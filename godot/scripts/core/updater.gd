@@ -1,25 +1,23 @@
 class_name Updater
 extends Node
-## Otomatik güncelleme: ana exe açılışta GitHub'daki public sürüm reposunun son release'ine bakar.
-## Daha yeni sürüm varsa sorar → exe'yi yanına indirir (ShinobiYolu.new) → küçük bir .bat ile eski exe'yi değiştirip yeniden açar.
-## Kayıtlar user:// klasöründe olduğundan güncellemede korunur. Yalnız gerçek ana exe'de çalışır (test/skilltest/editörde değil).
+## Yeni sürüm denetimi: ana exe açılışta GitHub'daki son sürüme bakar, yenisi varsa sorar. Oyun dosya indirmez / değiştirmez:
+## kabul edilince yanındaki launcher açılır ve oyun kapanır (indirme, kurma, yeniden açma launcher'ın işi); launcher yoksa
+## indirme sayfası açılır. Yalnız gerçek ana exe'de çalışır (test / skilltest / editörde değil).
 
-const REPO := "serpetian-spec/shinobi-yolu-surum"
+const REPO := "Sokucushindo/Chakra-Warriors"
 const API := "https://api.github.com/repos/%s/releases/latest"
-const ASSET := "ShinobiYolu.exe"
+const PAGE := "https://github.com/%s/releases/latest"
+const GAME_EXE := "ChakraWarriors.exe"
+const LAUNCHER := "ChakraWarriorsLauncher.exe"
 
 var http: HTTPRequest
-var dl: HTTPRequest
-var new_path := ""
-var bar: Label = null
-var total := 0
+var leaving := false   # launcher açıldı, oyun kapanıyor
 
 
 static func enabled() -> bool:
 	if not OS.has_feature("template") or Game.build_tag != "main":
 		return false
-	var exe = OS.get_executable_path().get_file().to_upper()
-	return exe == ASSET.to_upper()
+	return OS.get_executable_path().get_file().to_upper() == GAME_EXE.to_upper()
 
 
 ## Sürüm karşılaştırma: "0.275.0" > "0.274.0"
@@ -41,7 +39,7 @@ func check() -> void:
 	http.timeout = 15.0
 	add_child(http)
 	http.request_completed.connect(_on_info)
-	var err = http.request(API % REPO, ["User-Agent: ShinobiYolu-Updater", "Accept: application/vnd.github+json"])
+	var err = http.request(API % REPO, ["User-Agent: ChakraWarriors", "Accept: application/vnd.github+json"])
 	if err != OK:
 		http.queue_free()
 
@@ -54,75 +52,36 @@ func _on_info(result: int, code: int, _h: PackedStringArray, body: PackedByteArr
 	if not d is Dictionary:
 		return
 	var tag = String(d.get("tag_name", ""))
-	if not newer(tag, Game.version):
-		return
-	var url = ""
+	if not newer(tag, Game.version) or get_parent().mode != "menu":
+		return   # yanıt gelene dek oyuna / karakter yaratmaya girildiyse araya girme, sonraki açılışta sorulur
+	var total := 0
 	for a in d.get("assets", []):
-		if String(a.get("name", "")) == ASSET:
-			url = String(a.get("browser_download_url", ""))
+		var n = String(a.get("name", ""))
+		if n.begins_with("ChakraWarriors_") and n.ends_with(".zip"):
 			total = int(a.get("size", 0))
-	if url == "":
+	if total == 0:
 		return
-	var notes = String(d.get("body", "")).strip_edges()
+	var notes = String(d.get("body", "")).replace("**", "").replace("### ", "").replace("## ", "").strip_edges()   # markdown işaretleri pencerede çıplak görünmesin
 	if notes.length() > 600:
 		notes = notes.left(600) + "..."
-	Hud.dialog("Yeni Sürüm: %s" % tag, "Şu an v%s oynuyorsun. Yeni sürüm hazır (%d MB).\n\n%s" % [Game.version, total / 1048576, notes], [
-		{"label": "İndir ve güncelle", "cb": func(): _download(url, tag)},
+	Hud.dialog("Yeni Sürüm: %s" % tag, LazyFx.g("Lang").t("Şu an v%s oynuyorsun. Yeni sürüm hazır (%d MB).") % [Game.version, total / 1048576] + "\n\n" + notes, [
+		{"label": "İndir ve güncelle", "cb": _open_launcher},
 		{"label": "Sonra", "cb": func(): pass}])
+	# pencere ana menünün yerini alır: hangi yolla kapanırsa kapansın (Sonra / Kapat / Esc) menü geri gelir
+	var n: int = Hud.dialog_layer.get_child_count()
+	if n > 0:
+		Hud.dialog_layer.get_child(n - 1).tree_exited.connect(_menu_back, CONNECT_DEFERRED)
 
 
-func _download(url: String, tag: String) -> void:
-	new_path = OS.get_executable_path().get_base_dir().path_join("ShinobiYolu.new")
-	dl = HTTPRequest.new()
-	dl.download_file = new_path
-	dl.download_chunk_size = 1 << 20
-	dl.max_redirects = 10
-	add_child(dl)
-	dl.request_completed.connect(func(result, code, _h, _b): _on_done(result, code, tag))
-	var layer = CanvasLayer.new()
-	layer.layer = 120
-	add_child(layer)
-	bar = Label.new()
-	bar.add_theme_font_size_override("font_size", 28)
-	bar.add_theme_color_override("font_outline_color", Color.BLACK)
-	bar.add_theme_constant_override("outline_size", 8)
-	bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	bar.position = Vector2(-300, -120)
-	bar.size = Vector2(600, 50)
-	bar.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	layer.add_child(bar)
-	bar.text = "Güncelleme indiriliyor..."
-	if dl.request(url, ["User-Agent: ShinobiYolu-Updater"]) != OK:
-		bar.text = "İndirme başlatılamadı."
+func _menu_back() -> void:
+	if not leaving and is_inside_tree() and get_parent().mode == "menu" and not Hud.dialog_open():
+		Menus.main_menu(get_parent())
 
 
-func _process(_dt: float) -> void:
-	if dl and is_instance_valid(dl) and bar:
-		var got = dl.get_downloaded_bytes()
-		var tot = maxi(total, dl.get_body_size())
-		bar.text = "Güncelleme indiriliyor... %d / %d MB" % [got / 1048576, tot / 1048576] if tot > 0 else "Güncelleme indiriliyor... %d MB" % (got / 1048576)
-
-
-func _on_done(result: int, code: int, tag: String) -> void:
-	dl.queue_free()
-	dl = null
-	var ok = result == HTTPRequest.RESULT_SUCCESS and code == 200 and FileAccess.file_exists(new_path)
-	if ok and total > 0:
-		var f = FileAccess.open(new_path, FileAccess.READ)
-		ok = f != null and f.get_length() == total
-	if not ok:
-		if bar:
-			bar.text = "Güncelleme indirilemedi (internet?). Sonra tekrar denenecek."
-		DirAccess.remove_absolute(new_path)
+func _open_launcher() -> void:
+	var p = OS.get_executable_path().get_base_dir().path_join(LAUNCHER)
+	if FileAccess.file_exists(p) and OS.create_process(p, []) > 0:
+		leaving = true
+		get_tree().quit()   # launcher oyunun kapanmasını bekler, sonra günceller
 		return
-	bar.text = "%s indirildi — oyun yeniden açılıyor..." % tag
-	Game.save_game() if Game.player else null
-	var dir = OS.get_executable_path().get_base_dir()
-	var bat = dir.path_join("guncelle.bat")
-	var f = FileAccess.open(bat, FileAccess.WRITE)
-	# eski exe kapanana kadar bekle, yenisini yerine koy, oyunu aç, kendini sil
-	f.store_string("@echo off\r\ncd /d \"%s\"\r\n:bekle\r\nping -n 2 127.0.0.1 >nul\r\nmove /y \"ShinobiYolu.new\" \"%s\" >nul 2>&1 || goto bekle\r\nstart \"\" \"%s\"\r\ndel \"%%~f0\"\r\n" % [dir.replace("/", "\\"), ASSET, ASSET])
-	f.close()
-	await get_tree().create_timer(1.0).timeout
-	OS.create_process("cmd.exe", ["/c", bat.replace("/", "\\")])
-	get_tree().quit()
+	OS.shell_open(PAGE % REPO)

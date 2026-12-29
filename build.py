@@ -174,7 +174,9 @@ if os.path.isdir(sf_dir):
     unused = sorted(d for d in os.listdir(sf_dir) if os.path.isdir(os.path.join(sf_dir, d)) and d not in used)
     excl += ['assets/sketchfab/%s/*' % d for d in unused]
     print(f'Sketchfab: {len(used & set(os.listdir(sf_dir)))} model pakette, {len(unused)} dışarıda')
-open(presets, 'w', encoding='utf8', newline='').write(presets_orig.replace('exclude_filter="tests/*"', 'exclude_filter="%s"' % ', '.join(excl), 1))
+_pt = presets_orig.replace('exclude_filter="tests/*"', 'exclude_filter="%s"' % ', '.join(excl), 1)
+_pt = _pt.replace('application/company_name=', 'application/file_version="%s.0"\r\napplication/product_version="%s.0"\r\napplication/company_name=' % (version, version), 1)
+open(presets, 'w', encoding='utf8', newline='').write(_pt)
 try:
     subprocess.run([GODOT, '--log-file', os.path.join(ROOT, '_tmp', 'test_godot.log'), '--headless', '--path', PROJ, '--import'], capture_output=True)
     r = subprocess.run([GODOT, '--log-file', os.path.join(ROOT, '_tmp', 'test_godot.log'), '--headless', '--path', PROJ, '--export-release', 'Windows', exe], capture_output=True, text=True)

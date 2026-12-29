@@ -22,8 +22,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Chakra Warriors Launcher")]
 [assembly: AssemblyProduct("Chakra Warriors")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+// yayıncı / sürüm bilgisi: tools/build_launcher.py VERSION dosyasından üretir (bin/Version.cs)
 
 static class Program
 {
@@ -34,7 +33,12 @@ static class Program
     {
         bool fresh;
         Mutex m = new Mutex(true, "ChakraWarriorsLauncher_tek", out fresh);
-        if (!fresh) return;   // ikinci kopya açılmaz
+        if (!fresh)
+        {
+            // kendini yenileyen launcher'ın yeni kopyası eskisinin kapanmasını bekler; başka ikinci kopya açılmaz
+            if (Array.IndexOf(args, LauncherForm.AFTER_UPDATE) < 0) return;
+            try { if (!m.WaitOne(15000)) return; } catch (AbandonedMutexException) { }
+        }
         try { SetProcessDPIAware(); } catch { }
         ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;   // TLS 1.2 (GitHub)
         ServicePointManager.DefaultConnectionLimit = 8;
@@ -53,6 +57,7 @@ class NoteLine
 class LauncherForm : Form
 {
     const string REPO = "Sokucushindo/Chakra-Warriors";
+    public const string AFTER_UPDATE = "--after-update";
     const string GAME_EXE = "ChakraWarriors.exe";
     const float W = 1100f, H = 640f;
 
@@ -171,6 +176,7 @@ class LauncherForm : Form
         Log("Launcher açıldı, klasör " + dir + ", kurulu sürüm '" + installed + "'");
         Shown += delegate
         {
+            new Thread(CleanOld) { IsBackground = true }.Start();
             new Thread(CheckThread) { IsBackground = true }.Start();
             if (shotPath != null)
             {
@@ -567,27 +573,52 @@ class LauncherForm : Form
         }
     }
 
+    // Çalışan exe silinemez ama adı değiştirilebilir: eskisi .old olur, yenisi yerine konur ve doğrudan açılır.
+    // .old dosyasını yeni kopya açılışta siler (CleanOld).
     void SelfRestart()
     {
         st = St.SelfUpdate;
         Log("Launcher kendini güncelliyor");
-        string nw = selfExe + ".new";
-        string cmd = "/c ping 127.0.0.1 -n 3 >nul & move /y \"" + nw + "\" \"" + selfExe + "\" & start \"\" \"" + selfExe + "\" " + PassArgs();
-        ProcessStartInfo p = new ProcessStartInfo("cmd.exe", cmd);
-        p.CreateNoWindow = true;
-        p.WindowStyle = ProcessWindowStyle.Hidden;
-        p.UseShellExecute = false;
-        Process.Start(p);
+        string nw = selfExe + ".new", old = selfExe + ".old";
+        selfUpdate = false;
+        try
+        {
+            if (File.Exists(old)) File.Delete(old);
+            File.Move(selfExe, old);
+            try { File.Move(nw, selfExe); }
+            catch { File.Move(old, selfExe); throw; }
+            ProcessStartInfo p = new ProcessStartInfo(selfExe, AFTER_UPDATE + PassArgs());
+            p.WorkingDirectory = dir;
+            p.UseShellExecute = false;
+            Process.Start(p);
+        }
+        catch (Exception e)
+        {
+            // oyun kuruldu, yalnız launcher eski kaldı: oynamaya engel değil
+            Log("Launcher yenilenemedi: " + e.Message);
+            st = St.Ready;
+            Done();
+            return;
+        }
         System.Windows.Forms.Timer q = new System.Windows.Forms.Timer();
-        q.Interval = 700;
+        q.Interval = 300;
         q.Tick += delegate { q.Stop(); Close(); };
         q.Start();
+    }
+
+    void CleanOld()
+    {
+        string old = selfExe + ".old";
+        for (int i = 0; i < 20 && File.Exists(old); i++)
+        {
+            try { File.Delete(old); } catch { Thread.Sleep(500); }
+        }
     }
 
     string PassArgs()
     {
         StringBuilder sb = new StringBuilder();
-        foreach (string a in argv) if (!a.StartsWith("--shot")) sb.Append(" \"" + a + "\"");
+        foreach (string a in argv) if (!a.StartsWith("--shot") && a != AFTER_UPDATE) sb.Append(" \"" + a + "\"");
         return sb.ToString();
     }
 

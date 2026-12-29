@@ -313,13 +313,24 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().node_added.connect(_thr_node_added)
 	_load_build_info()
+	boot_log("v%s (%s) | %s | %s %s | %s" % [version, build_tag, OS.get_processor_name(), RenderingServer.get_video_adapter_name(),
+		RenderingServer.get_video_adapter_api_version(), RenderingServer.get_current_rendering_driver_name()])
 	load_settings()
 	if _driver_guard():
 		return
 	if "--test=res://tests/test_gdcheck.gd" in OS.get_cmdline_user_args():
 		return   # sözdizimi denetimi: dünya verisi gerekmez (~4 sn)
 	_load_world()
+	boot_log("dünya verisi okundu")
 	DirAccess.make_dir_recursive_absolute(save_dir())
+
+
+## Yükleme adımı kaydı: oyun yüklemede kapanırsa oyuncunun kaydından hangi adımda, ne kadar boş bellekle kaldığı okunur.
+## "Sürüm " diye başlatma: _prev_log_vulkan_crash o satırı "ilk kare çizildi" işareti sayar.
+static func boot_log(step: String) -> void:
+	var m := OS.get_memory_info()
+	print("YUKLEME %.1f sn | %s | RAM boş %d / %d MB" % [Time.get_ticks_msec() / 1000.0, step,
+		int(m.get("free", 0)) / 1048576, int(m.get("physical", 0)) / 1048576])
 
 
 ## Eski sürücüde Vulkan çökmesi (2026-12-16 Discord: AMD Radeon tümleşik, Vulkan 1.2.196 — "Can't create buffer, VkResult -10",
@@ -1732,6 +1743,7 @@ func load_settings() -> void:
 	else:
 		settings["lang"] = "en"   # ilk kurulum (ayar dosyası yok): oyun İngilizce açılır; Ayarlar > Dil'den değişir
 	_auto_quality()
+	_splash_lang_cfg()
 	apply_settings()
 
 
@@ -1890,7 +1902,30 @@ func save_settings() -> void:
 		cf.set_value("ayarlar", k, settings[k])
 	cf.save(SETTINGS_PATH)
 	_render_thread_cfg()
+	_splash_lang_cfg()
 	apply_settings()
+
+
+## İlk açılış resmi (motor betiklerden önce çizer) arayüz dilinde: varsayılan İngilizce, Türkçede exe'nin yanındaki
+## override.cfg'ye Türkçe resim yazılır; bir sonraki açılışta geçerli olur.
+const SPLASH_TR := "res://boot_splash_tr.png"
+func _splash_lang_cfg() -> void:
+	if not OS.has_feature("template") or OS.has_feature("mobile"):
+		return
+	var path := OS.get_executable_path().get_base_dir().path_join("override.cfg")
+	var cf := ConfigFile.new()
+	cf.load(path)
+	var want := SPLASH_TR if lang() == "tr" else ""
+	if String(cf.get_value("application", "boot_splash/image", "")) == want:
+		return
+	if want != "":
+		cf.set_value("application", "boot_splash/image", want)
+	else:
+		cf.erase_section_key("application", "boot_splash/image")
+	if cf.get_sections().is_empty():
+		DirAccess.remove_absolute(path)
+	else:
+		cf.save(path)
 
 
 ## Çizimi ayrı çekirdekte çalıştırma ayarı (motor bunu "deneysel" sayıyor: yalnız oyuncu açarsa). Motor bu seçimi açılışta

@@ -38,8 +38,10 @@ func _ready() -> void:
 		add_child(gdc)
 		return
 	LazyFx.warm_core()   # her karede çalışan sistemler menüde arka çekirdeklerde derlensin (oyunda ilk çağrı donması)
+	Game.boot_log("betikler hazır")
 	_show_loading()
 	await get_tree().process_frame
+	Game.boot_log("ilk kare çizildi")
 	world = GameWorld.new()
 	world.name = "World"
 	add_child(world)
@@ -86,8 +88,9 @@ func _ready() -> void:
 		_run_test()
 		return
 	to_main_menu()
+	Game.boot_log("menü açıldı")
 	ShaderWarm.start(self)   # jutsu efekt gölgelendiricileri menüde önceden derlenir (ilk atışta 0,1-3,7 sn donma)
-	var upd = LazyFx.g("Updater").new()   # ana exe: GitHub'da yeni sürüm varsa sorar, indirip kendini günceller
+	var upd = LazyFx.g("Updater").new()   # ana exe: GitHub'da yeni sürüm varsa sorar, güncellemeyi launcher yapar
 	upd.name = "Updater"
 	add_child(upd)
 	upd.check()
@@ -127,7 +130,11 @@ func _show_loading() -> void:
 	Hud.root.add_child(loading)
 
 
+var _boot_label := ""
 func _loading_progress(v: float, label: String) -> void:
+	if label != _boot_label:
+		_boot_label = label
+		Game.boot_log("%d%% %s" % [int(v * 100.0), label])
 	if loading:
 		(loading.find_child("L", true, false) as Label).text = LazyFx.g("Lang").t(label) + "..."   # "..." eklenince çeviri kaydı bulunmuyordu: İngilizce oyunda aşamalar Türkçe kalıyordu
 		(loading.find_child("B", true, false) as ProgressBar).value = v
