@@ -69,7 +69,7 @@ class LauncherForm : Form
     string gameLog = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Godot", "app_userdata", "Shinobi Yolu", "logs", "godot.log");
     string releasesFile = null, shotPath = null;
     int shotWait = 2500;
-    bool auto = true, exitWhenDone = false, tr, testPlay = false;
+    bool auto = true, noApi = false, exitWhenDone = false, tr, testPlay = false;
     float sc = 1f;
 
     // ---- durum
@@ -127,6 +127,7 @@ class LauncherForm : Form
             else if (a.StartsWith("--shot=")) shotPath = a.Substring(7);
             else if (a.StartsWith("--shot-wait=")) shotWait = int.Parse(a.Substring(12));
             else if (a == "--no-auto") auto = false;
+            else if (a == "--no-api") noApi = true;   // sınama: GitHub sorgusu reddedilmiş gibi
             else if (a.StartsWith("--lang=")) lang = a.Substring(7);
             else if (a == "--exit-when-done") exitWhenDone = true;
             else if (a.StartsWith("--game-log=")) gameLog = Path.GetFullPath(a.Substring(11));   // sınama
@@ -148,6 +149,9 @@ class LauncherForm : Form
         try { Icon = Icon.ExtractAssociatedIcon(selfExe); } catch { }
         using (Graphics g = CreateGraphics()) sc = g.DpiX / 96f;
         ClientSize = new Size((int)(W * sc), (int)(H * sc));
+        // CreateGraphics pencereyi varsayılan küçük boyuttayken oluşturup ortalıyor, sonra sağa / alta büyüyüp öteki ekrana taşıyordu: gerçek boyutla yeniden ortala
+        Rectangle wa = Screen.FromPoint(Cursor.Position).WorkingArea;
+        Location = new Point(wa.X + (wa.Width - Width) / 2, Math.Max(wa.Y, wa.Y + (wa.Height - Height) / 2));
         Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream("bg.jpg");
         if (s != null) bg = Image.FromStream(s);
         Stream s2 = Assembly.GetExecutingAssembly().GetManifestResourceStream("scroll_roller.png");
@@ -263,15 +267,21 @@ class LauncherForm : Form
     {
         try
         {
-            string json;
-            if (releasesFile != null) json = File.ReadAllText(releasesFile);
-            else
-                using (WebResponse resp = Req("https://api.github.com/repos/" + REPO + "/releases?per_page=8").GetResponse())
-                using (StreamReader sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
-                    json = sr.ReadToEnd();
-            JavaScriptSerializer js = new JavaScriptSerializer();
-            js.MaxJsonLength = int.MaxValue;
-            object[] rels = js.DeserializeObject(json) as object[];
+            object[] rels;
+            try
+            {
+                if (noApi) throw new WebException("--no-api");
+                JavaScriptSerializer js = new JavaScriptSerializer();
+                js.MaxJsonLength = int.MaxValue;
+                rels = js.DeserializeObject(releasesFile != null ? File.ReadAllText(releasesFile) : GetText("https://api.github.com/repos/" + REPO + "/releases?per_page=8")) as object[];
+            }
+            catch (WebException e)
+            {
+                // GitHub sorgu sınırı (IP başına saatte 60; VPN / ortak IP'de çabuk dolar -> 403): aynı bilgi sınırsız sayfalardan alınır
+                Log("GitHub sorgusu olmadı (" + e.Message + "), sürüm sayfasından bakılıyor");
+                try { rels = WebReleases(); }
+                catch (Exception e2) { Log("Sürüm sayfası da olmadı: " + e2.Message); throw e; }
+            }
             List<NoteLine> nl = new List<NoteLine>();
             string lt = "", lu = "", ln = "", lp = ""; long ls = 0;
             int shown = 0;
@@ -320,6 +330,73 @@ class LauncherForm : Form
                 Done();
             });
         }
+    }
+
+    string GetText(string url)
+    {
+        using (WebResponse resp = Req(url).GetResponse())
+        using (StreamReader sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+            return sr.ReadToEnd();
+    }
+
+    // dosyanın boyu; sürümde yoksa -1
+    long RemoteSize(string url)
+    {
+        HttpWebRequest h = (HttpWebRequest)Req(url);
+        h.Method = "HEAD";
+        try { using (WebResponse resp = h.GetResponse()) return resp.ContentLength; }
+        catch (WebException e)
+        {
+            HttpWebResponse r = e.Response as HttpWebResponse;
+            if (r != null && r.StatusCode == HttpStatusCode.NotFound) return -1;
+            throw;
+        }
+    }
+
+    // Sorgu arayüzü olmadan: sürüm akışı (releases.atom) + indirme adresleri. Dönen yapı GitHub sorgusununkiyle aynı alanları taşır.
+    object[] WebReleases()
+    {
+        string page = "https://github.com/" + REPO + "/releases";
+        List<object> r = new List<object>();
+        bool found = false;
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(GetText(page + ".atom"), "<entry>.*?</entry>", System.Text.RegularExpressions.RegexOptions.Singleline))
+        {
+            string tag = Rx(m.Value, "/releases/tag/([^\"]+)\"");
+            if (tag == "") continue;
+            Dictionary<string, object> d = new Dictionary<string, object>();
+            d["tag_name"] = tag;
+            d["published_at"] = Rx(m.Value, "<updated>(.*?)</updated>");
+            string t = WebUtility.HtmlDecode(Rx(m.Value, "<content[^>]*>(.*?)</content>"));
+            t = System.Text.RegularExpressions.Regex.Replace(t, "<h[1-6][^>]*>", "\n## ");
+            t = System.Text.RegularExpressions.Regex.Replace(t, "<li[^>]*>\\s*(<p[^>]*>)?", "\n- ");
+            t = System.Text.RegularExpressions.Regex.Replace(t, "<(p|br)\\b[^>]*>", "\n");
+            d["body"] = WebUtility.HtmlDecode(System.Text.RegularExpressions.Regex.Replace(t, "<[^>]+>", ""));
+            if (!found)
+            {
+                // yeni sürümün paketi hâlâ yükleniyorsa bir öncekine bakılır
+                List<object> assets = new List<object>();
+                foreach (string ext in new string[] { ".zip", ".parts" })
+                {
+                    string n = "ChakraWarriors_" + tag + ext, u = page + "/download/" + tag + "/" + n;
+                    long size = RemoteSize(u);
+                    if (size <= 0) { if (ext == ".zip") break; continue; }
+                    Dictionary<string, object> a = new Dictionary<string, object>();
+                    a["name"] = n; a["browser_download_url"] = u; a["size"] = size;
+                    assets.Add(a);
+                    found = true;
+                }
+                d["assets"] = assets.ToArray();
+            }
+            r.Add(d);
+            if (found && r.Count >= 8) break;
+        }
+        if (!found) throw new Exception("sürüm bulunamadı");
+        return r.ToArray();
+    }
+
+    static string Rx(string s, string p)
+    {
+        return System.Text.RegularExpressions.Regex.Match(s, p, System.Text.RegularExpressions.RegexOptions.Singleline).Groups[1].Value;
     }
 
     static bool Truthy(Dictionary<string, object> d, string k) { return d.ContainsKey(k) && d[k] is bool && (bool)d[k]; }
