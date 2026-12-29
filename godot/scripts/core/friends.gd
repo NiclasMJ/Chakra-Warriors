@@ -1879,6 +1879,11 @@ static func _job_pos(f: Dictionary) -> Vector3:
 	var h = f.get("home")
 	if h is Array and h.size() >= 3 and not f.has("from_fall"):   # köyü yıkılıp taşınanın eski evi eski köyde kaldı: yeni köyünde
 		return Vector3(float(h[0]), float(h[1]), float(h[2]))
+	# ailen seninle aynı evde yaşar: köy merkezi (Kage binası) değil, evin kapısı
+	if (f.has("kin") or f.get("child", false) or String(f.get("romance", "")) == "eş") and String(f.get("village", Progress.home())) == Progress.home():
+		var hd: Vector3 = HomeLife.door_pos()
+		if hd != Vector3.INF:
+			return hd
 	return Game.from_map(c)
 
 

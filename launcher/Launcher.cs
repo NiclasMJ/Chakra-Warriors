@@ -15,6 +15,7 @@ using System.IO.Compression;
 using System.Net;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Web.Script.Serialization;
@@ -61,10 +62,11 @@ class LauncherForm : Form
     const string GAME_EXE = "ChakraWarriors.exe";
     const float W = 1100f, H = 640f;
 
-    enum St { Checking, Ready, WaitGame, Downloading, Paused, Extracting, Error, Offline, Launching, SelfUpdate }
+    enum St { Checking, Ready, WaitGame, Planning, Downloading, Paused, Extracting, Error, Offline, Launching, SelfUpdate, GpuFail }
 
     // ---- ayarlar / yollar
     string dir, gameExe, verFile, tmpDir, logFile, selfExe;
+    string gameLog = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Godot", "app_userdata", "Shinobi Yolu", "logs", "godot.log");
     string releasesFile = null, shotPath = null;
     int shotWait = 2500;
     bool auto = true, exitWhenDone = false, tr, testPlay = false;
@@ -76,6 +78,7 @@ class LauncherForm : Form
     string latest = "";         // en yeni sürüm (v0.506.0)
     string assetUrl = "", assetName = "";
     long assetSize = 0;
+    string partsUrl = "";       // yeni sürümün parça listesi ("" = yok, tamamı iner)
     string errText = "";
     long done = 0, total = 0;
     double speed = 0;           // bayt / sn
@@ -126,6 +129,7 @@ class LauncherForm : Form
             else if (a == "--no-auto") auto = false;
             else if (a.StartsWith("--lang=")) lang = a.Substring(7);
             else if (a == "--exit-when-done") exitWhenDone = true;
+            else if (a.StartsWith("--game-log=")) gameLog = Path.GetFullPath(a.Substring(11));   // sınama
             else if (a == "--play") testPlay = true;   // sınama: hazır olunca Oyna'ya basılmış gibi
         }
         Directory.CreateDirectory(dir);
@@ -269,7 +273,7 @@ class LauncherForm : Form
             js.MaxJsonLength = int.MaxValue;
             object[] rels = js.DeserializeObject(json) as object[];
             List<NoteLine> nl = new List<NoteLine>();
-            string lt = "", lu = "", ln = ""; long ls = 0;
+            string lt = "", lu = "", ln = "", lp = ""; long ls = 0;
             int shown = 0;
             foreach (object o in rels)
             {
@@ -279,6 +283,7 @@ class LauncherForm : Form
                 if (lt == "")
                 {
                     object[] assets = r.ContainsKey("assets") ? r["assets"] as object[] : null;
+                    lp = "";
                     if (assets != null)
                         foreach (object ao in assets)
                         {
@@ -289,6 +294,7 @@ class LauncherForm : Form
                                 lt = tag; lu = Str(a, "browser_download_url"); ln = n;
                                 ls = Convert.ToInt64(a["size"]);
                             }
+                            else if (n.StartsWith("ChakraWarriors_") && n.EndsWith(".parts")) lp = Str(a, "browser_download_url");
                         }
                 }
                 if (shown < 6) { AddNotes(nl, tag, Str(r, "published_at"), Str(r, "body")); shown++; }
@@ -296,7 +302,7 @@ class LauncherForm : Form
             if (lt == "") throw new Exception(L("GitHub'da indirilecek oyun dosyası bulunamadı", "No game download found on GitHub"));
             Ui(delegate
             {
-                latest = lt; assetUrl = lu; assetName = ln; assetSize = ls;
+                latest = lt; assetUrl = lu; assetName = ln; assetSize = ls; partsUrl = lp;
                 notes = nl; noteLayout = null;
                 Log("En yeni sürüm " + lt + " (" + ln + ", " + ls + " bayt)");
                 if (installed != "" && CmpVer(installed, latest) >= 0) { st = St.Ready; Done(); }
@@ -377,6 +383,10 @@ class LauncherForm : Form
         try
         {
             Directory.CreateDirectory(tmpDir);
+            if (DeltaInstall()) { Finish(); return; }
+            if (cancel) return;
+            done = 0; total = assetSize; speed = 0;   // sayaçlar burada yazılır: Ui() gecikip işçinin yazdığı toplamı eziyordu (%165596364800)
+            Ui(delegate { if (!cancel) st = St.Downloading; });
             string zip = Path.Combine(tmpDir, assetName);
             string part = zip + ".part";
             // yer: indirilecek kalan + açılmış oyun (sıkıştırılmış boyutun ~1.6 katı)
@@ -393,7 +403,8 @@ class LauncherForm : Form
                 if (cancel) return;
                 File.Move(part, zip);
             }
-            Ui(delegate { st = St.Extracting; done = 0; total = 1; });
+            done = 0; total = 1;
+            Ui(delegate { st = St.Extracting; });
             try { Extract(zip); }
             catch (InvalidDataException)
             {
@@ -401,16 +412,7 @@ class LauncherForm : Form
                 try { File.Delete(zip); } catch { }
                 throw new Exception(L("İndirilen paket bozuk çıktı, tekrar denersen yeniden indirilecek", "The downloaded package was corrupt; retrying will download it again"));
             }
-            File.WriteAllText(verFile, latest);
-            try { Directory.Delete(tmpDir, true); } catch { }
-            Log("Kuruldu " + latest);
-            Ui(delegate
-            {
-                installed = latest;
-                if (selfUpdate) { SelfRestart(); return; }
-                st = St.Ready;
-                Done();
-            });
+            Finish();
         }
         catch (Exception e)
         {
@@ -525,52 +527,369 @@ class LauncherForm : Form
                 foreach (string[] s in staged) { try { File.Delete(s[0]); } catch { } }
                 throw;
             }
-            List<string[]> moved = new List<string[]>();
+            Commit(staged);
+        }
+    }
+
+    void Finish()
+    {
+        File.WriteAllText(verFile, latest);
+        try { Directory.Delete(tmpDir, true); } catch { }
+        Log("Kuruldu " + latest);
+        Ui(delegate
+        {
+            installed = latest;
+            if (selfUpdate) { SelfRestart(); return; }
+            st = St.Ready;
+            Done();
+        });
+    }
+
+    // yanına açılmış dosyaları yerine koyar; hata olursa o ana dek değişenler eskisine döner
+    void Commit(List<string[]> staged)
+    {
+        List<string[]> moved = new List<string[]>();
+        try
+        {
+        foreach (string[] s in staged)
+        {
+            string tmp = s[0], target = s[1];
+            for (int i = 0; ; i++)
+            {
+                try
+                {
+                    if (File.Exists(target))
+                    {
+                        if (File.Exists(target + ".old")) File.Delete(target + ".old");
+                        File.Move(target, target + ".old");
+                    }
+                    File.Move(tmp, target);
+                    moved.Add(s);
+                    break;
+                }
+                catch (IOException)
+                {
+                    if (i >= 10) throw new IOException(L("Dosya kullanımda (oyun açık mı?): ", "File in use (is the game running?): ") + Path.GetFileName(target));
+                    Thread.Sleep(500);
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    if (i >= 10) throw new IOException(L("Dosyaya yazılamadı (oyun açık mı?): ", "Cannot write file (is the game running?): ") + Path.GetFileName(target));
+                    Thread.Sleep(500);
+                }
+            }
+        }
+        }
+        catch
+        {
+            // geri al: yerine konanlar silinir, eskileri döner; açılmış ama konmamışlar atılır
+            for (int k = moved.Count - 1; k >= 0; k--)
+            {
+                string target = moved[k][1];
+                try { if (File.Exists(target)) File.Delete(target); } catch { }
+                try { if (File.Exists(target + ".old")) File.Move(target + ".old", target); } catch { }
+            }
+            foreach (string[] s in staged) { try { if (File.Exists(s[0])) File.Delete(s[0]); } catch { } }
+            throw;
+        }
+        foreach (string[] s in moved) { try { if (File.Exists(s[1] + ".old")) File.Delete(s[1] + ".old"); } catch { } }
+    }
+
+    // ================================================================ yalnız değişen parçalar
+    // Yayınlanan zip parça parça sıkıştırılmıştır (tools/parts_zip.py). Kurulu dosyalardaki parçalar yeniden kullanılır, eksikler
+    // aynı zip'in içinden aralık isteğiyle iner. Uygulanamazsa (liste yok, dosya bozuk, kazanç yok) false: tamamı indirilir.
+    const string PARTS = "parts.dat";
+
+    class Chunk { public string h; public int raw, clen; public long off, coff; }
+    class PartFile { public string name; public long size; public List<Chunk> chunks = new List<Chunk>(); }
+    class Span { public long start, end, pos; }   // zip'teki aralık [start, end) -> indirilen dosyada pos
+
+    static List<PartFile> ReadParts(string path)
+    {
+        List<PartFile> r = new List<PartFile>();
+        using (StreamReader sr = new StreamReader(new GZipStream(File.OpenRead(path), CompressionMode.Decompress), Encoding.UTF8))
+        {
+            string l = sr.ReadLine();
+            if (l == null || !l.StartsWith("CWP1 ")) throw new InvalidDataException("parça listesi tanınmadı");
+            PartFile f = null; long off = 0, coff = 0;
+            while ((l = sr.ReadLine()) != null)
+            {
+                if (l.StartsWith("F|"))
+                {
+                    string[] p = l.Split(new char[] { '|' }, 4);
+                    f = new PartFile { size = long.Parse(p[1]), name = p[3] };
+                    off = 0; coff = long.Parse(p[2]);
+                    r.Add(f);
+                }
+                else
+                {
+                    string[] p = l.Split(' ');
+                    Chunk c = new Chunk { h = p[0], raw = int.Parse(p[1]), clen = int.Parse(p[2]), off = off, coff = coff };
+                    if (c.raw <= 0 || c.raw > (1 << 20) || c.clen <= 0 || c.clen > (1 << 21)) throw new InvalidDataException("parça boyu");
+                    f.chunks.Add(c);
+                    off += c.raw; coff += c.clen;
+                }
+            }
+        }
+        return r;
+    }
+
+    static string Hash(SHA256 sha, byte[] b, int n)
+    {
+        byte[] d = sha.ComputeHash(b, 0, n);
+        StringBuilder sb = new StringBuilder(32);
+        for (int i = 0; i < 16; i++) sb.Append(d[i].ToString("x2"));
+        return sb.ToString();
+    }
+
+    static bool ReadFull(Stream s, byte[] b, int n)
+    {
+        int g = 0, k;
+        while (g < n && (k = s.Read(b, g, n - g)) > 0) g += k;
+        return g == n;
+    }
+
+    bool DeltaInstall()
+    {
+        string localList = Path.Combine(dir, PARTS);
+        if (partsUrl == "" || installed == "" || !File.Exists(localList)) return false;
+        done = 0; total = 1;
+        Ui(delegate { st = St.Planning; });
+        string newList = Path.Combine(tmpDir, "new.parts");
+        FetchSmall(partsUrl, newList);
+        string data = null;
+        List<string[]> staged = new List<string[]>();
+        try
+        {
+            List<PartFile> fresh = ReadParts(newList), old = ReadParts(localList);
+            string root = Path.GetFullPath(dir).TrimEnd('\\') + "\\";
+            HashSet<string> want = new HashSet<string>();
+            foreach (PartFile f in fresh)
+            {
+                if (!Path.GetFullPath(Path.Combine(dir, f.name)).StartsWith(root, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("dosya yolu");
+                foreach (Chunk c in f.chunks) want.Add(c.h);
+            }
+            // kurulu dosyalarda gerçekten duran parçalar (listeye güvenilmez, içerik özetiyle doğrulanır)
+            Dictionary<string, KeyValuePair<string, long>> have = new Dictionary<string, KeyValuePair<string, long>>();
+            HashSet<string> intact = new HashSet<string>();   // "dosya|konum|özet": değişmeyen dosyayı tanımak için
+            long all = 0, seen = 0;
+            foreach (PartFile f in old) all += f.size;
+            total = Math.Max(1, all);
+            byte[] buf = new byte[1 << 20];
+            using (SHA256 sha = new SHA256CryptoServiceProvider())
+            {
+                foreach (PartFile f in old)
+                {
+                    string p = Path.Combine(dir, f.name);
+                    if (!File.Exists(p)) { seen += f.size; continue; }
+                    using (FileStream s = new FileStream(p, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20, FileOptions.SequentialScan))
+                        foreach (Chunk c in f.chunks)
+                        {
+                            seen += c.raw; done = seen;
+                            if (!want.Contains(c.h)) continue;
+                            if (s.Position != c.off) s.Position = c.off;
+                            if (!ReadFull(s, buf, c.raw)) break;
+                            if (Hash(sha, buf, c.raw) != c.h) continue;
+                            have[c.h] = new KeyValuePair<string, long>(p, c.off);
+                            intact.Add(f.name + "|" + c.off + "|" + c.h);
+                        }
+                }
+
+                List<PartFile> changed = new List<PartFile>();
+                Dictionary<string, Chunk> miss = new Dictionary<string, Chunk>();
+                long outBytes = 0;
+                foreach (PartFile f in fresh)
+                {
+                    FileInfo fi = new FileInfo(Path.Combine(dir, f.name));
+                    bool same = fi.Exists && fi.Length == f.size;
+                    foreach (Chunk c in f.chunks)
+                    {
+                        if (same && !intact.Contains(f.name + "|" + c.off + "|" + c.h)) same = false;
+                        if (!have.ContainsKey(c.h) && !miss.ContainsKey(c.h)) miss[c.h] = c;
+                    }
+                    if (!same) { changed.Add(f); outBytes += f.size; }
+                }
+                List<Chunk> order = new List<Chunk>(miss.Values);
+                order.Sort(delegate (Chunk x, Chunk y) { return x.coff.CompareTo(y.coff); });
+                // yakın aralıklar birleşir: istek sayısı 300'ü geçmesin
+                List<Span> spans;
+                for (long gap = 32768; ; gap *= 2)
+                {
+                    spans = new List<Span>();
+                    foreach (Chunk c in order)
+                    {
+                        Span l = spans.Count > 0 ? spans[spans.Count - 1] : null;
+                        if (l != null && c.coff - l.end <= gap) l.end = c.coff + c.clen;
+                        else spans.Add(new Span { start = c.coff, end = c.coff + c.clen });
+                    }
+                    if (spans.Count <= 300) break;
+                }
+                long bytes = 0;
+                StringBuilder plan = new StringBuilder(latest);
+                foreach (Span s in spans) { s.pos = bytes; bytes += s.end - s.start; plan.Append('|').Append(s.start).Append('-').Append(s.end); }
+                string fullPart = Path.Combine(tmpDir, assetName) + ".part";
+                long fullLeft = assetSize - (File.Exists(fullPart) ? new FileInfo(fullPart).Length : 0);
+                if (File.Exists(Path.Combine(tmpDir, assetName))) fullLeft = 0;
+                Log("Fark: " + bytes + " / " + assetSize + " bayt, " + spans.Count + " aralık, " + changed.Count + " dosya");
+                if (bytes > fullLeft * 0.9) return false;
+                byte[] pb = Encoding.UTF8.GetBytes(plan.ToString());
+                data = Path.Combine(tmpDir, "delta_" + Hash(sha, pb, pb.Length) + ".part");   // plan aynıysa kaldığı yerden sürer
+                long got = File.Exists(data) ? new FileInfo(data).Length : 0;
+                long need = Math.Max(0, bytes - got) + outBytes + (64 << 20);
+                if (new DriveInfo(Path.GetPathRoot(dir)).AvailableFreeSpace < need)
+                    throw new Exception(string.Format(L("Diskte yer yok: {0} GB boş alan gerekiyor", "Not enough disk space: {0} GB free space needed"), (need / 1073741824.0).ToString("0.0", new CultureInfo(tr ? "tr-TR" : "en-US"))));
+                done = got; total = Math.Max(1, bytes); speed = 0;
+                Ui(delegate { if (!cancel) st = St.Downloading; });
+                DownloadSpans(data, spans, bytes);
+                if (cancel) return false;
+
+                done = 0; total = Math.Max(1, outBytes);
+                Ui(delegate { st = St.Extracting; });
+                long wrote = 0;
+                byte[] cb = new byte[1 << 21];
+                Dictionary<string, FileStream> src = new Dictionary<string, FileStream>();
+                try
+                {
+                    using (FileStream df = new FileStream(data, FileMode.OpenOrCreate, FileAccess.Read, FileShare.Read, 1 << 16))
+                        foreach (PartFile f in changed)
+                        {
+                            string target = Path.GetFullPath(Path.Combine(dir, f.name));
+                            if (target.Equals(Path.GetFullPath(selfExe), StringComparison.OrdinalIgnoreCase)) { target += ".new"; selfUpdate = true; }
+                            Directory.CreateDirectory(Path.GetDirectoryName(target));
+                            string tmp = target + ".partial";
+                            staged.Add(new string[] { tmp, target });
+                            using (FileStream o = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20))
+                                foreach (Chunk c in f.chunks)
+                                {
+                                    KeyValuePair<string, long> at;
+                                    if (have.TryGetValue(c.h, out at))
+                                    {
+                                        FileStream s;
+                                        if (!src.TryGetValue(at.Key, out s)) src[at.Key] = s = new FileStream(at.Key, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20);
+                                        if (s.Position != at.Value) s.Position = at.Value;
+                                        if (!ReadFull(s, buf, c.raw)) throw new InvalidDataException("kurulu dosya kısa");
+                                    }
+                                    else
+                                    {
+                                        Chunk m = miss[c.h];
+                                        int lo = 0, hi = spans.Count - 1;
+                                        while (lo < hi) { int mid = (lo + hi + 1) / 2; if (spans[mid].start <= m.coff) lo = mid; else hi = mid - 1; }
+                                        df.Position = spans[lo].pos + m.coff - spans[lo].start;
+                                        if (!ReadFull(df, cb, m.clen)) throw new InvalidDataException("inen parça kısa");
+                                        using (DeflateStream ds = new DeflateStream(new MemoryStream(cb, 0, m.clen), CompressionMode.Decompress))
+                                            if (!ReadFull(ds, buf, c.raw)) throw new InvalidDataException("parça açılmadı");
+                                    }
+                                    if (Hash(sha, buf, c.raw) != c.h) throw new InvalidDataException("parça özeti tutmadı");
+                                    o.Write(buf, 0, c.raw);
+                                    wrote += c.raw; done = wrote;
+                                }
+                        }
+                }
+                finally { foreach (FileStream s in src.Values) s.Dispose(); }
+            }
+            // liste de dosyalarla birlikte yerine konur
+            string lt = localList + ".partial";
+            File.Copy(newList, lt, true);
+            staged.Add(new string[] { lt, localList });
+            Commit(staged);
+            Log("Yalnız değişen parçalarla güncellendi");
+            return true;
+        }
+        catch (InvalidDataException e) { Log("Parçalı güncelleme olmadı, tamamı indirilecek: " + e.Message); }
+        catch (FormatException e) { Log("Parça listesi okunamadı, tamamı indirilecek: " + e.Message); }
+        catch { DropStaged(staged); throw; }
+        DropStaged(staged);
+        selfUpdate = false;
+        try { if (data != null) File.Delete(data); } catch { }
+        return false;
+    }
+
+    static void DropStaged(List<string[]> staged)
+    {
+        foreach (string[] s in staged) { try { File.Delete(s[0]); } catch { } }
+    }
+
+    void FetchSmall(string url, string path)
+    {
+        for (int tries = 1; ; tries++)
+        {
             try
             {
-            foreach (string[] s in staged)
+                using (WebResponse resp = Req(url).GetResponse())
+                using (Stream s = resp.GetResponseStream())
+                using (FileStream d = new FileStream(path, FileMode.Create))
+                    s.CopyTo(d);
+                return;
+            }
+            catch (Exception e)
             {
-                string tmp = s[0], target = s[1];
-                for (int i = 0; ; i++)
-                {
-                    try
-                    {
-                        if (File.Exists(target))
-                        {
-                            if (File.Exists(target + ".old")) File.Delete(target + ".old");
-                            File.Move(target, target + ".old");
-                        }
-                        File.Move(tmp, target);
-                        moved.Add(s);
-                        break;
-                    }
-                    catch (IOException)
-                    {
-                        if (i >= 10) throw new IOException(L("Dosya kullanımda (oyun açık mı?): ", "File in use (is the game running?): ") + Path.GetFileName(target));
-                        Thread.Sleep(500);
-                    }
-                    catch (UnauthorizedAccessException)
-                    {
-                        if (i >= 10) throw new IOException(L("Dosyaya yazılamadı (oyun açık mı?): ", "Cannot write file (is the game running?): ") + Path.GetFileName(target));
-                        Thread.Sleep(500);
-                    }
-                }
+                Log("Parça listesi denemesi " + tries + ": " + e.Message);
+                if (tries >= 4) throw;
+                Thread.Sleep(2000 * tries);
             }
-            }
-            catch
-            {
-                // geri al: yerine konanlar silinir, eskileri döner; açılmış ama konmamışlar atılır
-                for (int k = moved.Count - 1; k >= 0; k--)
-                {
-                    string target = moved[k][1];
-                    try { if (File.Exists(target)) File.Delete(target); } catch { }
-                    try { if (File.Exists(target + ".old")) File.Move(target + ".old", target); } catch { }
-                }
-                foreach (string[] s in staged) { try { if (File.Exists(s[0])) File.Delete(s[0]); } catch { } }
-                throw;
-            }
-            foreach (string[] s in moved) { try { if (File.Exists(s[1] + ".old")) File.Delete(s[1] + ".old"); } catch { } }
         }
+    }
+
+    void DownloadSpans(string path, List<Span> spans, long bytes)
+    {
+        int tries = 0;
+        string direct = null;   // GitHub'ın yönlendirdiği asıl adres: her aralıkta yeniden sorulmaz
+        byte[] buf = new byte[1 << 17];
+        using (FileStream dst = new FileStream(path, FileMode.OpenOrCreate, FileAccess.Write, FileShare.Read, 1 << 16))
+        {
+            if (dst.Length > bytes) dst.SetLength(0);
+            dst.Position = dst.Length;
+            long got = dst.Length;
+            done = got;
+            Stopwatch sw = Stopwatch.StartNew();
+            long mark = got; double markT = 0;
+            int i = 0;
+            while (got < bytes)
+            {
+                if (cancel) return;
+                while (spans[i].pos + spans[i].end - spans[i].start <= got) i++;
+                long from = spans[i].start + got - spans[i].pos, left = spans[i].end - from;
+                try
+                {
+                    HttpWebRequest h = (HttpWebRequest)Req(direct ?? assetUrl);
+                    h.AddRange(from, spans[i].end - 1);
+                    using (HttpWebResponse resp = (HttpWebResponse)h.GetResponse())
+                    {
+                        if (resp.StatusCode != HttpStatusCode.PartialContent) throw new InvalidDataException("sunucu aralık vermedi");
+                        direct = resp.ResponseUri.AbsoluteUri;
+                        using (Stream s = resp.GetResponseStream())
+                        {
+                            int n;
+                            while (left > 0 && (n = s.Read(buf, 0, (int)Math.Min(buf.Length, left))) > 0)
+                            {
+                                if (cancel) { h.Abort(); return; }
+                                dst.Write(buf, 0, n);
+                                got += n; left -= n; done = got; tries = 0;
+                                double el = sw.Elapsed.TotalSeconds;
+                                if (el - markT >= 0.5)
+                                {
+                                    double sp = (got - mark) / (el - markT);
+                                    speed = speed <= 0 ? sp : speed * 0.7 + sp * 0.3;
+                                    mark = got; markT = el;
+                                }
+                            }
+                        }
+                    }
+                    if (left > 0) throw new IOException(L("İndirme yarım kaldı", "Download was cut off"));
+                }
+                catch (InvalidDataException) { throw; }
+                catch (Exception e)
+                {
+                    if (cancel) return;
+                    direct = null;   // imzalı adresin süresi dolmuş olabilir
+                    tries++;
+                    Log("Parça indirme denemesi " + tries + ": " + e.Message);
+                    if (tries >= 4) throw;
+                    Thread.Sleep(2000 * tries);
+                }
+            }
+        }
+        Log("Parçalar indirildi " + bytes);
     }
 
     // Çalışan exe silinemez ama adı değiştirilebilir: eskisi .old olur, yenisi yerine konur ve doğrudan açılır.
@@ -641,6 +960,138 @@ class LauncherForm : Form
         }
     }
 
+    // ---------------------------------------------------------------- açılış koruması
+    // 2026-12-29: çok eski sürücüde (AMD Vega 11, Vulkan 1.1.101) gölgelendiriciler kurulamıyor, oyun kendi koduna gelmeden
+    // kapanıyor; oyunun içindeki koruma (_driver_guard) hiç çalışamıyor. Launcher açılışı izler: Vulkan'da ekran kartı hatasıyla
+    // kapanırsa bir kez DirectX 12 ile dener, o da kapanırsa seçimi geri alır ve sürücü güncelleme ekranını gösterir.
+    const int WATCH_SEC = 90;
+    const string DRV_KEY = "rendering_device/driver.windows", DRV_MARK = "launcher_d3d12";
+    static readonly string[] GPU_ERR = { "creating module for shader stage", "Parameter \"shader\" is null", "VkResult", "VK_ERROR", "vkCreate", "D3D12", "Direct3D 12", "CreateDevice" };
+    Process game;
+    DateTime gameStart;
+    bool triedDx = false;
+    string gpuVendor = "";
+    System.Windows.Forms.Timer watch;
+
+    string ReadGameLog()
+    {
+        try
+        {
+            if (!File.Exists(gameLog) || File.GetLastWriteTimeUtc(gameLog) < gameStart.AddSeconds(-2)) return "";
+            using (FileStream f = new FileStream(gameLog, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            using (StreamReader r = new StreamReader(f, Encoding.UTF8))
+            {
+                char[] buf = new char[1 << 20];   // açılış hataları başta; uzun kayıt belleğe alınmaz
+                int n = r.ReadBlock(buf, 0, buf.Length);
+                return new string(buf, 0, n);
+            }
+        }
+        catch { return ""; }
+    }
+
+    static bool GameReached(string log) { return log.Contains("YUKLEME ") || log.Contains("Sürüm "); }
+
+    void WatchGame()
+    {
+        if (watch != null) watch.Stop();
+        watch = new System.Windows.Forms.Timer();
+        watch.Interval = 1000;
+        watch.Tick += delegate
+        {
+            bool exited;
+            try { exited = game.HasExited; } catch { exited = false; }
+            double sec = (DateTime.UtcNow - gameStart).TotalSeconds;
+            if (!exited)
+            {
+                if (sec > 1.5 && Visible) Hide();
+                if (sec > WATCH_SEC || GameReached(ReadGameLog())) { watch.Stop(); Close(); }
+                return;
+            }
+            watch.Stop();
+            string log = ReadGameLog();
+            bool gpu = false;
+            if (!GameReached(log)) foreach (string k in GPU_ERR) if (log.Contains(k)) gpu = true;
+            if (!gpu) { Close(); return; }
+            GpuCrash(log);
+        };
+        watch.Start();
+    }
+
+    void GpuCrash(string log)
+    {
+        string head = log.Substring(0, Math.Min(600, log.Length)).ToUpperInvariant();
+        gpuVendor = head.Contains("NVIDIA") ? "nvidia" : head.Contains("INTEL") ? "intel" : head.Contains("AMD") || head.Contains("RADEON") ? "amd" : gpuVendor;
+        if (!triedDx && !DxSelected())
+        {
+            triedDx = true;
+            Log("Oyun açılışta ekran kartı hatasıyla kapandı (Vulkan): DirectX 12 ile deneniyor");
+            if (SetDx(true)) { Play(); return; }
+        }
+        else
+        {
+            Log("Oyun DirectX 12 ile de açılmadı: sürücü güncellenmeli");
+            SetDx(false);   // sürücü güncellenince yeniden Vulkan ile açılsın
+        }
+        triedDx = false;
+        st = St.GpuFail;
+        Show();
+        WindowState = FormWindowState.Normal;
+        Activate();
+        Done();
+    }
+
+    string OverridePath() { return Path.Combine(dir, "override.cfg"); }
+
+    bool DxSelected()
+    {
+        try
+        {
+            if (File.Exists(OverridePath()))
+                foreach (string l in File.ReadAllLines(OverridePath()))
+                    if (l.Trim().StartsWith(DRV_KEY + "=")) return l.Contains("d3d12");
+        }
+        catch { }
+        return false;
+    }
+
+    // override.cfg'deki öteki seçimlere dokunmadan sürücü satırını yazar / siler. [chakra] işareti oyuna "bu seçimi launcher yaptı" der.
+    bool SetDx(bool on)
+    {
+        try
+        {
+            string path = OverridePath();
+            List<string> o = new List<string>();
+            if (File.Exists(path))
+                foreach (string l in File.ReadAllLines(path))
+                {
+                    string s = l.Trim();
+                    if (!s.StartsWith(DRV_KEY + "=") && !s.StartsWith(DRV_MARK + "=") && s != "[chakra]") o.Add(l);
+                }
+            if (on)
+            {
+                int i = o.FindIndex(delegate(string l) { return l.Trim() == "[rendering]"; });
+                if (i < 0) { o.Add("[rendering]"); i = o.Count - 1; }
+                o.Insert(i + 1, DRV_KEY + "=\"d3d12\"");
+                o.Add("[chakra]");
+                o.Add(DRV_MARK + "=true");
+            }
+            if (!o.Exists(delegate(string l) { return l.Contains("="); })) File.Delete(path);
+            else File.WriteAllLines(path, o.ToArray(), new UTF8Encoding(false));
+            return true;
+        }
+        catch (Exception e) { Log("override.cfg yazılamadı: " + e.Message); return false; }
+    }
+
+    void DriverPage()
+    {
+        string url = gpuVendor == "nvidia" ? "https://www.nvidia.com/en-us/drivers/"
+            : gpuVendor == "intel" ? "https://www.intel.com/content/www/us/en/download-center/home.html"
+            : gpuVendor == "amd" ? "https://www.amd.com/en/support/download/drivers.html"
+            : "https://www.google.com/search?q=graphics+driver+download";
+        try { Process.Start(url); } catch { }
+        st = St.Ready;   // güncelledikten sonra buradan yeniden oynayabilsin
+    }
+
     void Play()
     {
         if (!File.Exists(gameExe)) return;
@@ -649,9 +1100,11 @@ class LauncherForm : Form
             ProcessStartInfo p = new ProcessStartInfo(gameExe);
             p.WorkingDirectory = dir;
             p.UseShellExecute = true;
-            Process.Start(p);
+            gameStart = DateTime.UtcNow;
+            game = Process.Start(p);
             Log("Oyun başlatıldı " + installed);
             st = St.Launching;
+            if (game != null) { WatchGame(); return; }
             System.Windows.Forms.Timer q = new System.Windows.Forms.Timer();
             q.Interval = 1500;
             q.Tick += delegate { q.Stop(); Close(); };
@@ -669,6 +1122,7 @@ class LauncherForm : Form
                 else if (latest != "") BeginUpdate();
                 break;
             case St.Offline: Play(); break;
+            case St.GpuFail: DriverPage(); break;
             case St.Downloading: cancel = true; st = St.Paused; Log("İndirme durduruldu"); break;
             case St.Paused: StartDownload(); break;
             case St.WaitGame: break;
@@ -690,11 +1144,13 @@ class LauncherForm : Form
                 return installed == "" ? L("Oyun kurulu değil", "Game is not installed") : L("Yeni sürüm var: ", "New version available: ") + latest;
             case St.WaitGame: return L("Oyun açık: kapatınca güncelleme başlayacak", "The game is running: the update starts when you close it");
             case St.Downloading: return (installed == "" ? L("İndiriliyor ", "Downloading ") : L("Güncelleniyor ", "Updating to ")) + latest;
+            case St.Planning: return L("Değişen dosyalar bulunuyor...", "Finding changed files...");
             case St.Paused: return L("İndirme durduruldu", "Download paused");
             case St.Extracting: return L("Dosyalar yerleştiriliyor...", "Installing files...");
             case St.Error: return L("Bir sorun çıktı", "Something went wrong");
             case St.Offline: return L("Güncelleme denetlenemedi", "Could not check for updates");
-            case St.Launching: return L("Oyun açılıyor...", "Starting the game...");
+            case St.Launching: return triedDx ? L("DirectX 12 ile deneniyor...", "Trying with DirectX 12...") : L("Oyun açılıyor...", "Starting the game...");
+            case St.GpuFail: return L("Ekran kartı sürücün çok eski olabilir", "Your graphics driver may be outdated");
             case St.SelfUpdate: return L("Launcher güncellendi, yeniden açılıyor...", "Launcher updated, restarting...");
         }
         return "";
@@ -718,8 +1174,10 @@ class LauncherForm : Form
                 }
                 return s;
             }
+            case St.Planning:
             case St.Extracting: return ((done * 100) / Math.Max(1, total)) + "%";
             case St.Error: return errText;
+            case St.GpuFail: return L("Oyun ekran kartı hatasıyla açılamadı. Güncel sürücüyü kurup bilgisayarı yeniden başlat, sonra tekrar dene.", "The game could not start because of a graphics error. Install the latest driver, restart your PC, then try again.");
             case St.Offline: return L("İnternet bağlantını kontrol et. Kurulu sürümü oynayabilirsin.", "Check your internet connection. You can still play the installed version.") + "  (" + iv + ")";
         }
         return L("Kurulu sürüm: ", "Installed: ") + iv + "     " + L("En yeni: ", "Latest: ") + lv;
@@ -736,7 +1194,8 @@ class LauncherForm : Form
     {
         switch (st)
         {
-            case St.Checking: return "...";
+            case St.Checking:
+            case St.Planning: return "...";
             case St.Ready:
                 if (installed != "" && (latest == "" || CmpVer(installed, latest) >= 0)) return L("OYNA", "PLAY");
                 return installed == "" ? L("YÜKLE", "INSTALL") : L("GÜNCELLE", "UPDATE");
@@ -747,6 +1206,7 @@ class LauncherForm : Form
             case St.Extracting: return L("KURULUYOR", "INSTALLING");
             case St.Error: return L("TEKRAR DENE", "RETRY");
             case St.Launching: return L("AÇILIYOR", "STARTING");
+            case St.GpuFail: return L("SÜRÜCÜ İNDİR", "GET DRIVER");
             case St.SelfUpdate: return "...";
         }
         return "";
@@ -754,7 +1214,7 @@ class LauncherForm : Form
 
     bool BtnEnabled()
     {
-        return st == St.Ready || st == St.Offline || st == St.Downloading || st == St.Paused || st == St.Error;
+        return st == St.Ready || st == St.Offline || st == St.Downloading || st == St.Paused || st == St.Error || st == St.GpuFail;
     }
 
     static readonly Color RED = Color.FromArgb(204, 41, 28);
@@ -894,13 +1354,13 @@ class LauncherForm : Form
 
         // durum + ilerleme
         float y = H - 168;
-        using (SolidBrush b = new SolidBrush(st == St.Error ? Color.FromArgb(240, 120, 100) : CREAM)) g.DrawString(StatusText(), fStatus, b, 60, y);
-        bool busy = st == St.Checking || st == St.Extracting || st == St.Downloading || st == St.WaitGame || st == St.Launching || st == St.SelfUpdate;
+        using (SolidBrush b = new SolidBrush(st == St.Error || st == St.GpuFail ? Color.FromArgb(240, 120, 100) : CREAM)) g.DrawString(StatusText(), fStatus, b, 60, y);
+        bool busy = st == St.Checking || st == St.Planning || st == St.Extracting || st == St.Downloading || st == St.WaitGame || st == St.Launching || st == St.SelfUpdate;
         if (busy) Enso(g, new PointF(48, y + 17), 9f);
         RectangleF bar = new RectangleF(62, y + 44, 600, 12);
         using (Pen p = new Pen(Color.FromArgb(70, CREAM), 1f)) g.DrawLine(p, bar.X, bar.Bottom - 2, bar.Right, bar.Bottom - 2);
         float frac = 0;
-        if (st == St.Downloading || st == St.Paused || st == St.Extracting) frac = (float)done / Math.Max(1, total);
+        if (st == St.Downloading || st == St.Paused || st == St.Planning || st == St.Extracting) frac = (float)done / Math.Max(1, total);
         else if (st == St.Ready && installed != "" && latest != "" && CmpVer(installed, latest) >= 0) frac = 1f;
         else if (st == St.Launching) frac = 1f;
         if (st == St.Checking || st == St.WaitGame)

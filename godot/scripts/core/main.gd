@@ -37,7 +37,6 @@ func _ready() -> void:
 		gdc.set_script(load(test_script))
 		add_child(gdc)
 		return
-	LazyFx.warm_core()   # her karede çalışan sistemler menüde arka çekirdeklerde derlensin (oyunda ilk çağrı donması)
 	Game.boot_log("betikler hazır")
 	_show_loading()
 	await get_tree().process_frame
@@ -53,6 +52,8 @@ func _ready() -> void:
 	# jutsu efekt shader/parçacıklarını önceden derle (ilk yayında 50-140 ms takılma olmasın)
 	_loading_progress(0.99, "Jutsu efektleri hazırlanıyor")
 	await VFX.warmup()
+	await LazyFx.warm_core()   # her karede çalışan sistemler (oyunda ilk çağrı donması); dünya kurulurken DEĞİL: arka planda derleme açılışı kilitliyordu
+	Game.boot_log("sistemler hazır")
 	actors = Node3D.new()
 	actors.name = "Actors"
 	add_child(actors)
@@ -89,6 +90,7 @@ func _ready() -> void:
 		return
 	to_main_menu()
 	Game.boot_log("menü açıldı")
+	Game.boot_menu_reached()
 	ShaderWarm.start(self)   # jutsu efekt gölgelendiricileri menüde önceden derlenir (ilk atışta 0,1-3,7 sn donma)
 	var upd = LazyFx.g("Updater").new()   # ana exe: GitHub'da yeni sürüm varsa sorar, güncellemeyi launcher yapar
 	upd.name = "Updater"
@@ -394,7 +396,7 @@ func _start_new_game(from_creator := false) -> void:
 		var hd: Vector3 = HomeLife.door_pos()
 		if hd != Vector3.INF:
 			for it in Interact.items:
-				if String(it.get("room", "")) == "home_player" and not it.get("interior", false) and String(it.get("home_of", Progress.home())) == Progress.home():
+				if String(it.get("room", "")) == "home_player" and not it.get("interior", false) and String(it.get("home_of", "konoha")) == Progress.home():
 					Game.player.global_position = it.get("out", it["pos"]) + Vector3(0, 0.5, 0)
 					await Interiors.inst.enter(it)
 					break

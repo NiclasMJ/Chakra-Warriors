@@ -30,3 +30,5 @@ native/src/*.obj
 godot/bin/*.exp
 godot/bin/*.lib
 godot/bin/*.TMP
+ChakraWarriors_v*.zip
+ChakraWarriors_v*.parts

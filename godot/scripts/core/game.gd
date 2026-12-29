@@ -29,6 +29,7 @@ var settings := {
 	"aa": 2, "ssao": true, "res_scale": 1.0, "upscale": 0, "up_mode": 2, "grass": 3, "crowd": 2, "potato": false,
 	"render_thread": false,   # çok çekirdekli çizim (override.cfg); listede olmazsa açılışta okunmuyor, ilk kayıtta ayar kendini kapatıyordu
 	"render_driver": "vulkan",   # Windows çizim sürücüsü: vulkan / d3d12 (override.cfg, yeniden başlatınca)
+	"drv_fallback": 0,   # DirectX 12 açılışta kapanınca Vulkan denemesi (_d3d12_fallback)
 	"auto_q_616": false,         # ekran kartına göre kademe önerisi bir kez yapıldı mı
 	"drv_fix_616": false,        # eski çökme korumasının DX12'ye attığı oyuncu bir kez Vulkan'a döndürüldü mü
 }
@@ -325,16 +326,23 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(save_dir())
 
 
+## 8 GB ve altı bilgisayar: açılışta yalnız zorunlu ön hazırlık yapılır (i3-1115G4, 8 GB: "Ninjalar hazırlanıyor"da bellek bitip kapanıyordu)
+static func low_mem() -> bool:
+	var p := int(OS.get_memory_info().get("physical", -1))
+	return p > 0 and p < 9000 * 1048576 or OS.has_environment("LOWMEM")   # LOWMEM: deneme
+
+
 ## Yükleme adımı kaydı: oyun yüklemede kapanırsa oyuncunun kaydından hangi adımda, ne kadar boş bellekle kaldığı okunur.
 ## "Sürüm " diye başlatma: _prev_log_vulkan_crash o satırı "ilk kare çizildi" işareti sayar.
 static func boot_log(step: String) -> void:
 	var m := OS.get_memory_info()
-	print("YUKLEME %.1f sn | %s | RAM boş %d / %d MB" % [Time.get_ticks_msec() / 1000.0, step,
-		int(m.get("free", 0)) / 1048576, int(m.get("physical", 0)) / 1048576])
+	print("YUKLEME %.1f sn | %s | RAM boş %d / %d MB | ayrılabilir %d | oyun %d | ekran kartı %d" % [Time.get_ticks_msec() / 1000.0, step,
+		int(m.get("free", 0)) / 1048576, int(m.get("physical", 0)) / 1048576, int(m.get("available", 0)) / 1048576,
+		OS.get_static_memory_usage() / 1048576, int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)) / 1048576])
 
 
 ## Eski sürücüde Vulkan çökmesi (2026-12-16 Discord: AMD Radeon tümleşik, Vulkan 1.2.196 — "Can't create buffer, VkResult -10",
-## ekran kartı belleği 0 MB görünüyor, oyun açılışta kapanıyor). Açılış bir işaret bırakır; oyun 90 sn ayakta kalır ya da düzgün
+## ekran kartı belleği 0 MB görünüyor, oyun açılışta kapanıyor). Açılış bir işaret bırakır; oyun menüde 90 sn ayakta kalır ya da düzgün
 ## kapanırsa silinir. Önceki açılış Vulkan'da işaret silinmeden bittiyse VE önceki oturumun kaydında gerçek Vulkan hatası varsa
 ## exe'nin yanına DirectX 12 seçimi yazılır ve oyun kendini DirectX 12 ile yeniden başlatır. Yalnız bir kez. true: yeniden başlatılıyor.
 ## 0.612-0.615 koruması kaydı okumadan her erken kapanışı (yüklemede kapatma, Alt+F4) çökme sayıp oyuncuyu kalıcı DirectX 12'ye
@@ -362,11 +370,50 @@ func _driver_guard() -> bool:
 		if String(oc.get_value("rendering", "rendering_device/driver.windows", "")) != "d3d12":
 			push_warning("Önceki açılış Vulkan'da çöktü: DirectX 12 ile yeniden başlatılıyor")
 			return _restart_with_driver(path, "d3d12")
+	var other := _d3d12_fallback(drv, String(cf.get_value("boot", "driver", "")))
+	if other != "":
+		push_warning("Önceki açılış yüklemede kapandı: %s ile yeniden başlatılıyor" % other)
+		return _restart_with_driver(path, other)
 	cf = ConfigFile.new()
 	cf.set_value("boot", "driver", drv)
 	cf.save(BOOT_GUARD)
-	get_tree().create_timer(90.0).timeout.connect(_boot_ok)
 	return false
+
+
+## Ters yön (2026-12-29 kaydı: RX 470, DirectX 12, "20% Arazi"den sonra hata satırı olmadan kapanıyor): DirectX 12 menüye varmadan
+## kapandıysa bir kez Vulkan denenir; Vulkan da açılışı bitiremezse DirectX 12'ye dönülür ve bir daha karışılmaz.
+## DRV_FALLBACK_KEY: 0 denenmedi, 1 Vulkan'a geçiliyor, 2 Vulkan ilk açılışta, 3 bitti. left: silinmemiş açılış işaretinin sürücüsü.
+const DRV_FALLBACK_KEY := "drv_fallback"
+
+
+## Bu DirectX 12 seçimini launcher mı yaptı (override.cfg [chakra] işareti)
+static func launcher_dx() -> bool:
+	return bool(ProjectSettings.get_setting("chakra/launcher_d3d12", false)) and RenderingServer.get_current_rendering_driver_name() == "d3d12"
+
+
+func _d3d12_fallback(drv: String, left: String) -> String:
+	if launcher_dx():
+		return ""   # Vulkan'da hiç açılamadığı için launcher DirectX 12'ye geçirdi: geri çevirme
+	var st := int(settings.get(DRV_FALLBACK_KEY, 0))
+	# tümleşik kart + az bellek: DirectX 12 aynı sahnede Vulkan'ın iki katından çok bellek ayırıyor (ölçüm 3762 / 1674 MB), yükleme %85'te
+	# kapanıyordu. Çökmeyi beklemeden bir kez Vulkan denenir; o da açılmazsa aşağıdaki kol DirectX 12'ye döner.
+	if drv == "d3d12" and st == 0 and low_mem() and RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU:
+		settings[DRV_FALLBACK_KEY] = 1
+		return "vulkan"
+	if drv == "d3d12" and st == 0 and left == "d3d12":
+		var t := _prev_log_text()
+		if t.find("| d3d12 |") >= 0 and t.find("menü açıldı") < 0:
+			settings[DRV_FALLBACK_KEY] = 1
+			return "vulkan"
+	elif drv == "vulkan" and st == 1:
+		settings[DRV_FALLBACK_KEY] = 2
+		_save_settings_now()
+	elif drv == "vulkan" and st == 2:
+		settings[DRV_FALLBACK_KEY] = 3
+		if left == "vulkan" and _prev_log_text().find("menü açıldı") < 0:
+			return "d3d12"
+		_save_settings_now()
+	return ""
 
 
 ## exe'nin yanındaki override.cfg'ye sürücüyü yazar (vulkan = anahtarı siler), ayarları kaydeder, oyunu yeniden başlatır.
@@ -408,20 +455,30 @@ func _save_settings_now() -> void:
 
 ## Önceki oturumun kaydı (logs/ içindeki en yeni yedek) gerçek bir Vulkan hatası içeriyor mu, ya da oyun daha açılmadan mı kesildi.
 func _prev_log_vulkan_crash() -> bool:
-	var dir := "user://logs"
-	var best := ""
-	for f in DirAccess.get_files_at(dir):
-		if f.begins_with("godot") and f.ends_with(".log") and f != "godot.log" and f > best:
-			best = f
-	if best == "":
+	var t := _prev_log_text()
+	if t == "":
 		return false
-	var t := FileAccess.get_file_as_string(dir.path_join(best))
 	if t.find("Sürüm ") < 0:
 		return true   # oyunun ilk satırına bile gelmeden kesildi
 	for key in ["VkResult", "VK_ERROR", "vkCreate", "Vulkan device", "vulkan_context"]:
 		if t.find(key) >= 0:
 			return true
 	return false
+
+
+func _prev_log_text() -> String:
+	var dir := "user://logs"
+	var best := ""
+	for f in DirAccess.get_files_at(dir):
+		if f.begins_with("godot") and f.ends_with(".log") and f != "godot.log" and f > best:
+			best = f
+	return "" if best == "" else FileAccess.get_file_as_string(dir.path_join(best))
+
+
+## Menü açıldı: 90 sn daha ayakta kalırsa açılış işareti silinir. Süre açılıştan sayılınca yavaş bilgisayarda (Vega 11, yükleme
+## 90 sn'yi aşıyor) işaret yükleme sürerken siliniyor, ardından gelen Vulkan çökmesi hiç yakalanmıyordu.
+func boot_menu_reached() -> void:
+	get_tree().create_timer(90.0).timeout.connect(_boot_ok)
 
 
 func _boot_ok() -> void:
@@ -1742,6 +1799,10 @@ func load_settings() -> void:
 			_quality_details(int(settings["quality"]))
 	else:
 		settings["lang"] = "en"   # ilk kurulum (ayar dosyası yok): oyun İngilizce açılır; Ayarlar > Dil'den değişir
+	# Launcher, Vulkan'da açılamayan oyunu DirectX 12 ile başlattıysa seçim korunur (eski ayar / bir kerelik Vulkan dönüşü ezmesin)
+	if launcher_dx():
+		settings["render_driver"] = "d3d12"
+		settings[DRV_FIX_KEY] = true
 	_auto_quality()
 	_splash_lang_cfg()
 	apply_settings()

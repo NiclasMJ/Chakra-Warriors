@@ -473,6 +473,22 @@ func kanji(p: Vector3, text: String, size: float, col: Color, yaw := 0.0) -> voi
 
 
 ## Yerel uzayda döndürülmüş ofset
+static func seeded(n: int) -> RandomNumberGenerator:
+	var r := RandomNumberGenerator.new()   # tohum verilmezse her açılışta farklı
+	r.seed = n
+	return r
+
+
+## Tohumlu karıştırma. Köy kurulumunda genel rastgele (shuffle / pick_random / randf) KULLANILMAZ: aynı kod her kurulumda aynı
+## köyü vermeli, yoksa değişmeyen köy de farklı pişer ve oyuncu her güncellemede bütün köyleri yeniden indirir.
+static func mix(arr: Array, r: RandomNumberGenerator) -> void:
+	for i in range(arr.size() - 1, 0, -1):
+		var j := r.randi_range(0, i)
+		var tmp = arr[i]
+		arr[i] = arr[j]
+		arr[j] = tmp
+
+
 static func rot(lx: float, ln: float, yaw: float) -> Vector2:
 	var a = deg_to_rad(yaw)
 	return Vector2(lx * cos(a) + ln * sin(a), -lx * sin(a) + ln * cos(a))

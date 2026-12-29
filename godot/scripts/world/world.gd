@@ -25,6 +25,7 @@ func build(progress: Callable = Callable()) -> void:
 	_p(progress, 0.2, "Arazi")
 	_make_sea()
 	await get_tree().process_frame
+	Game.boot_log("arazi çizildi")   # bu satır yoksa ekran kartı arazinin ilk karesinde, varsa orman kurulumunda kapanmıştır
 	vegetation = preload("res://scripts/world/vegetation.gd").new()
 	vegetation.name = "Vegetation"
 	add_child(vegetation)

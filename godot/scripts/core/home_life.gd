@@ -119,7 +119,7 @@ static func host_home() -> bool:
 ## Evin kapısı (kendi köyünde); köy kurulu değilse Vector3.INF
 static func door_pos() -> Vector3:
 	for it in Interact.items:
-		if String(it.get("room", "")) == "home_player" and not it.get("interior", false) and String(it.get("home_of", Progress.home())) == Progress.home():
+		if String(it.get("room", "")) == "home_player" and not it.get("interior", false) and String(it.get("home_of", "konoha")) == Progress.home():
 			return it["pos"]
 	return Vector3.INF
 

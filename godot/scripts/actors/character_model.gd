@@ -336,7 +336,7 @@ static func prewarm_looks(parent: Node, progress: Callable = Callable()) -> void
 	for fdn in FACE_DONORS_M + FACE_DONORS_F:
 		_donor_part(String(fdn), "Face")
 	for a in WARM_ARCHES:
-		if i >= WARM_NOW * 2:
+		if i >= (3 if Game.low_mem() else WARM_NOW) * 2:
 			break   # kalanı yükleme ekranını geciktirmesin: oyun açıldıktan sonra arka planda, iki karede bir model
 		for gd in ["m", "f"]:
 			_warm_one(holder, a, gd, vs, i)
@@ -345,7 +345,7 @@ static func prewarm_looks(parent: Node, progress: Callable = Callable()) -> void
 				if progress.is_valid():
 					progress.call(float(i) / total, "")
 				await parent.get_tree().process_frame
-	if i < total:
+	if i < total and not Game.low_mem():   # az bellekte kalanı hiç ısıtılmaz: kişi doğunca kurulur
 		_warm_rest(parent, holder, i, vs)   # beklenmez: arka planda sürer
 	else:
 		holder.queue_free()

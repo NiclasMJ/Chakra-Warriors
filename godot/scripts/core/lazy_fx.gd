@@ -340,28 +340,24 @@ const CORE := ["ClanPolitics", "ClanFolk", "KageSummit", "KageGuard", "KageInves
 	"KageOffice", "SecretUnits", "KageAttire", "VillageFall", "Outfits", "Props", "Loft", "AkaExtract", "BeastTransfer", "OrgPanel",
 	"ClanCouncil", "ClanIssues", "ClanTopics", "WarFront", "CatNPC", "SchoolVisit", "RogueBonds", "Kin", "MealInvite", "RogueKin", "WorldFolk",
 	"GiantSteps", "Adoption"]   # Adoption: her kare çağrılır, ilk karede 140 ms derleniyordu (2026-12-17 ölçüm); dev çağrı / bijū ilk adımında 80-110 ms derleniyordu
-static var _core_req := false
+## Yükleme ekranının sonunda, ana iş parçacığında sırayla. Eskiden dünya kurulurken 44'ü birden arka çekirdeklerde derleniyordu:
+## ana akış aynı anda betik yükleyince motor "Invalid Task ID" verip gri ekranda sonsuza dek bekliyordu (0.634, 4 iş parçacıklı işlemciler).
 static func warm_core() -> void:
-	if _core_req or OS.has_feature("mobile") or OS.has_feature("android"):
+	if OS.has_feature("mobile") or OS.has_feature("android"):
 		return
-	_core_req = true
 	for n in CORE:
 		if PATHS.has(n) and not _c.has(n):
-			ResourceLoader.load_threaded_request(PATHS[n], "", true)
+			g(n)
+			await Engine.get_main_loop().process_frame
 
 
 static func g(n: String):
 	var s = _c.get(n)
 	if s == null:
 		var t0 := Time.get_ticks_usec()
-		var branch := "sync"
-		if _core_req and ResourceLoader.load_threaded_get_status(PATHS[n]) in [ResourceLoader.THREAD_LOAD_IN_PROGRESS, ResourceLoader.THREAD_LOAD_LOADED]:
-			branch = "thread_get"
-			s = ResourceLoader.load_threaded_get(PATHS[n])   # arka çekirdekte derleniyor / derlendi: bitmesini bekle, yeniden derleme
-		else:
-			s = load(PATHS[n])
+		s = load(PATHS[n])
 		if OS.has_environment("LZPROF") and Time.get_ticks_usec() - t0 > 5000:   # GEÇİCİ ölçüm: iki kol da
-			print("LZ kare=%d %.0f ms %s %s" % [Engine.get_process_frames(), (Time.get_ticks_usec() - t0) / 1000.0, branch, n])
+			print("LZ kare=%d %.0f ms %s" % [Engine.get_process_frames(), (Time.get_ticks_usec() - t0) / 1000.0, n])
 		if OS.get_thread_caller_id() == _main_id:   # model iş parçacıklarından ortak sözlüğe yazılmaz (motor kendi önbelleğinden verir)
 			_c[n] = s
 	return s

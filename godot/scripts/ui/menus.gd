@@ -1364,7 +1364,7 @@ static func _family_row(text: String, cb: Callable) -> Button:
 ## Oyuncunun evinin kapısını haritada işaretle (küçük çocuklar orada yaşar)
 static func _mark_home() -> void:
 	for it in Interact.items:
-		if String(it.get("room", "")) == "home_player":
+		if String(it.get("room", "")) == "home_player" and not it.get("interior", false) and String(it.get("home_of", "konoha")) == Progress.home():   # başka köyün evi işaretlenmesin
 			var p: Vector3 = it["pos"]
 			Game.profile["waypoint"] = [p.x, p.y, p.z, "Evin"]
 			Game.profile["track"] = "waypoint"

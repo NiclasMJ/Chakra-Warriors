@@ -6,6 +6,8 @@ const OccGuard = preload("res://scripts/world/occ_guard.gd")
 ## Anahtar: dünya kodu + dünya verisinin içerik özeti (dev) ya da build.json "world" alanı (exe). Kod değişirse önbellek yenilenir.
 ## WorldDamage ev kayıtları da pişer (2026-12-08): çarpışma parçalarına "wd_h", MultiMesh'lere "wd_i" etiketi, temel veri .dat "wd".
 
+## Aynı kod hep aynı köyü vermeli: tools/bake_keep.py içeriği değişmeyen köyün eski dosyasını pakete koyar, oyuncu onu indirmez.
+
 const DIR := "user://bake"
 const VL = preload("res://scripts/world/village_life.gd")
 const RM = preload("res://scripts/world/road_map.gd")
@@ -102,6 +104,7 @@ static func save(root: Node3D, vid: String, snap: Dictionary) -> void:
 		if f.begins_with(vid + "_") and not f.contains(key()):
 			DirAccess.remove_absolute(_dir().path_join(f))
 	var lk = vid.to_lower()
+	_strip_arr(root)
 	var data = {
 		# kimlikle: kurulum boyunca başka sistemler listeden silince dilim kayıyor, köyün ilk eklenen noktaları
 		# (Kage kapısı) önbelleğe girmiyordu -> sonraki açılışlarda Kage binasına girilemiyordu
@@ -116,6 +119,7 @@ static func save(root: Node3D, vid: String, snap: Dictionary) -> void:
 		"lots": CityInfill.lots_by.get(vid, []), "lots_done": CityInfill.done.has(vid),
 		"wd": wd_base,
 	}
+	_only_own(vid, data)
 	# betikli düğümler (Hokage taş kafaları: CharacterModel) durağan: betik çıkar, iskelet pozu ve meshler kalsın
 	for n in root.find_children("*", "", true, false):
 		if n.get_script() != null:
@@ -131,6 +135,43 @@ static func save(root: Node3D, vid: String, snap: Dictionary) -> void:
 	var f = FileAccess.open(_path(vid, "dat"), FileAccess.WRITE)
 	f.store_var(data)
 	print("Pişirildi %s: %d ms" % [vid, Time.get_ticks_msec() - t0])
+
+
+## Köy kareler boyunca kurulurken aynı anda kurulan başka yerlerin (yol kenarı, başka köy) nokta / ışık / patikaları da listelere
+## giriyordu: Kiri'nin kaydında Konoha mezarlığı vardı, yüklenince çift kayıt oluyordu ve her pişirme farklı çıkıyordu.
+## Köyün kendi alanı ya da kendi etiketli noktasının (Nami: köprü, depo) çevresi kalır.
+static func _only_own(vid: String, data: Dictionary) -> void:
+	var v = Game.village(vid)
+	if v.is_empty():
+		return
+	var near: Array = [[Vector2(float(v["x"]), float(v["y"])), float(v["r"]) * 2.0 + 200.0]]
+	for it in data["inter"]:
+		if String(it.get("_koy", "")) == vid:
+			near.append([Game.to_map(it["pos"]), 300.0])
+	var own = func(q: Vector2) -> bool:
+		for c in near:
+			if q.distance_to(c[0]) < float(c[1]):
+				return true
+		return false
+	data["inter"] = (data["inter"] as Array).filter(func(it): return String(it.get("_koy", "")) == vid or own.call(Game.to_map(it["pos"])))
+	data["lights"] = (data["lights"] as Array).filter(func(p): return own.call(Game.to_map(p)))
+	data["leaf"] = (data["leaf"] as Array).filter(func(e): return own.call(Game.to_map(e[0])))
+	data["lanes"] = (data["lanes"] as Array).filter(func(e): return own.call(Vector2(e[0].x, -e[0].y)))
+	for k in ["lanes", "lights", "leaf"]:   # sıra önemsiz, kurulum zamanlamasına göre değişiyordu
+		(data[k] as Array).sort()
+
+
+## Modele iliştirilen ham veri (MeshArr) kaydedilmez: karakter kurulumuyla aynı ana denk gelen köy modellerine rastgele
+## ekleniyordu, her pişirme farklı ve gereksiz büyük çıkıyordu (gerekince yeniden okunur)
+static func _strip_arr(root: Node) -> void:
+	for n in root.find_children("*", "GeometryInstance3D", true, false):
+		var m: Mesh = null
+		if n is MeshInstance3D:
+			m = n.mesh
+		elif n is MultiMeshInstance3D and n.multimesh != null:
+			m = n.multimesh.mesh
+		if m != null and m.has_meta("_arr"):
+			m.remove_meta("_arr")
 
 
 ## Köyün WorldDamage ev kayıtlarını sahneye etiketle (kayıt nesne tutar, pişmez): ev numarası çarpışma parçasında

@@ -150,7 +150,7 @@ static func build_village(node: Node3D, v: Dictionary, rec: Dictionary) -> void:
 		"shimo": await shimo(node, v)
 		"tani": await tani(node, v)
 		"nami": await nami(node, v)
-		"uzushio": uzushio(node, v)
+		"uzushio": await uzushio(node, v)   # beklenmezse harabeler bitmeden (boş) pişiyordu
 		"tetsu": await tetsu(node, v)
 	if is_instance_valid(node):
 		_gates(node, v)
@@ -461,7 +461,7 @@ static func _fill(b: Builder, r: float, inner: float, spacing: float, style: Str
 				var wq = b.w(Vector3(px, 0, pn))
 				if b.area_free(Vector2(wq.x, wq.z), minf(hw, hd) * 0.4):
 					var yaw = rad_to_deg(a) + 180.0
-					b.house(px, pn, hw, hd, [2, 2, 3, 3, 4, 5].pick_random(), yaw, style, rng)
+					b.house(px, pn, hw, hd, [2, 2, 3, 3, 4, 5][rng.randi() % 6], yaw, style, rng)
 					count += 1
 					placed = true
 					if count % 12 == 0:
@@ -2295,7 +2295,7 @@ static func tani(parent: Node3D, v: Dictionary) -> void:
 					if Vector2(hx2, nn).distance_to(tsites[sk]) < float(LazyFx.g("BuildVillageStory").CLEAR[sk]) * 0.75 + ww * 0.5:
 						near_site = true
 				if not near_river and not near_hall and not near_site:
-					b.house(hx2, nn, ww, rng.randf_range(8.0, 11.0), [2, 2, 3].pick_random(), 90.0 * sx, "tani", rng)
+					b.house(hx2, nn, ww, rng.randf_range(8.0, 11.0), [2, 2, 3][rng.randi() % 3], 90.0 * sx, "tani", rng)
 					k2 += 1
 					if k2 % 10 == 0:
 						await _yield()

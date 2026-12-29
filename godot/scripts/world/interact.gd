@@ -68,7 +68,7 @@ static func glyph(key: String) -> String:
 func landmarks(center: Vector3, radius: float) -> Array:
 	var out = []
 	for it in items:
-		if it.get("interior", false) or (it.has("home_of") and String(it["home_of"]) != Progress.home()):
+		if it.get("interior", false) or (String(it.get("room", "")) == "home_player" and String(it.get("home_of", "konoha")) != Progress.home()):
 			continue
 		var key = String(it.get("room", "")) if it.get("kind", "") == "enter" else String(it.get("kind", ""))
 		if key == "secret_hq" and String(it.get("alias", "")) == "anbu":   # ANBU olunca karargâh (görev yeri) haritada / listede (Discord 23shot)

@@ -11,6 +11,10 @@ H = {'Authorization': 'token ' + tok, 'Accept': 'application/vnd.github+json'}
 repo = 'Sokucushindo/Chakra-Warriors'
 tag = 'v' + open('VERSION').read().strip()
 zipn = 'ChakraWarriors_%s.zip' % tag
+partsn = zipn[:-4] + '.parts'   # parça listesi: launcher yalnız değişen parçaları indirir (tools/parts_zip.py)
+for f in (zipn, partsn):
+    if not os.path.exists(f):
+        sys.exit('%s yok (önce python tools/make_zip.py)' % f)
 notes = sys.argv[1] if len(sys.argv) > 1 else ''
 body = {'tag_name': tag, 'target_commitish': 'main', 'name': 'Chakra Warriors ' + tag,
         'body': notes + '\n\nDownload: ChakraWarriorsLauncher.exe (installs the game and keeps it updated automatically) or ' + zipn +
@@ -20,6 +24,11 @@ try:
     r = json.load(urllib.request.urlopen(req))
 except urllib.error.HTTPError as e:
     sys.exit('release hata %s %s' % (e.code, e.read()[:300]))
+# parça listesi zip'ten ÖNCE yüklenir: launcher sürümü zip görününce fark eder, o anda liste hazır olmalı (yoksa tamamını indirir)
+req = urllib.request.Request(r['upload_url'].split('{')[0] + '?name=' + partsn, data=open(partsn, 'rb').read(),
+                             headers=dict(H, **{'Content-Type': 'application/octet-stream'}), method='POST')
+a = json.load(urllib.request.urlopen(req, timeout=600))
+print('OK parça listesi', a['state'], a['size'])
 up = r['upload_url'].split('{')[0] + '?name=' + zipn
 # curl -T ile akışla (2026-12-14: read() 1.4 GB'ı belleğe alıp bellek darlığında öldü, urllib akışı sonda 408 aldı)
 cp = subprocess.run(['curl', '-sS', '-X', 'POST', '-T', zipn, '-H', 'Authorization: token ' + tok, '-H', 'Content-Type: application/zip', up],

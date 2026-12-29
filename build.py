@@ -83,11 +83,15 @@ if mode != 'test':
                         os.path.join(ROOT, '_tmp', 'test_godot.log'), '--path', PROJ, '--resolution', '1280x720', '--',
                         '--test=res://tests/test_bake_villages.gd'], cwd=PROJ, env=_env)
     _mb = 0
+    # içeriği değişmeyen köyün ESKİ dosyası konur: oyuncu güncellemede o köyü yeniden indirmez (tools/bake_keep.py)
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    import bake_keep
+    _kept = bake_keep.pick(ROOT, PROJ, {v: _find(v) for v in _vids if _find(v)})
     for v in _vids:
-        c = _find(v)
+        c = _kept.get(v)
         if c:
-            for p in c:
-                shutil.copy(p, _pk)
+            for p, e in zip(c, ('scn', 'dat')):
+                shutil.copy(p, os.path.join(_pk, '%s_%s.%s' % (v, _wk, e)))
                 _mb += os.path.getsize(p)
         else:
             print('UYARI: %s önbelleği pişirilemedi, pakete konmadı' % v)
