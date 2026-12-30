@@ -777,7 +777,7 @@ static func build_tab(body: Control, lw: float, pick: Callable, redraw: Callable
 		_note(b, "$menus_there_no_free_tailed_beast$", LazyFx.g("UI").TEXT)
 	else:
 		var bi := _i("beast", free.size())
-		_desc_under(pick.call(b, "Canavar", beast_name(free[bi]), func(d): _step("beast", d, free.size()), true, _dots(bi, free.size())),
+		_desc_under(pick.call(b, "$misc_beast$", beast_name(free[bi]), func(d): _step("beast", d, free.size()), true, _dots(bi, free.size())),
 			"$menus_one_beasts_its_lair_or$")
 		var do_jin = func():
 			var fr = TailedBeasts.free_beasts()

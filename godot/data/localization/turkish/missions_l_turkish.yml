@@ -1251,3 +1251,5 @@ l_turkish:
  missions_agent_many: "{suna} Ajanı"
  missions_sound: "Ses"
  missions_inn_place: "han"
+ missions_alias_name: "«{alias}» {who}"
+ missions_alias_name_extra: "«{alias}» {who} — {extra}"

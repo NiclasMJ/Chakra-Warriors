@@ -2448,7 +2448,7 @@ static func begin_activity(id: String, kind: String) -> void:
 	Game.profile["track"] = "waypoint"
 	var lines = {"meal": Lang.f("friends_im_hungry_anyway_lets_go", {"lbl": lbl}), "train": "$friends_training_ground_come_lets_warm$",
 		"walk": "$friends_night_walk_all_right_lets$" if Orgs.is_rogue() else "$friends_night_walk_okay_shall_we$", "date": Lang.f("friends_date_okay_lets_make", {"lbl": lbl})}
-	comp.say(String(lines.get(kind, "Hadi gidelim!")), 3.5)
+	comp.say(String(lines.get(kind, "$friends_lets_go$")), 3.5)
 	Hud.msg(Lang.f("friends_coming_with_marked_map", {"who": Lang.who(f), "lbl": lbl}), Color(0.6, 1.0, 0.75))
 
 

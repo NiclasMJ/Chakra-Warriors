@@ -67,7 +67,7 @@ const SCENARIOS := [
 	{"id": "salgin", "kind": "donate", "good": true, "amb": ["$talk_peace$", "aile"], "title": "$talk_epidemic$",
 		"pitch": "$talk_theres_epidemic_hamlet_we_need$", "join": "$talk_saved_lives$", "refuse": "$talk_ill_find_another_way$"},
 	{"id": "eski_dost_kurtar", "kind": "fight", "good": true, "amb": ["intikam", "aile"], "title": "$talk_captive_friend$",
-		"pitch": "$talk_my_teammate_hands_rogue_gang$", "join": "$talk_right_away$", "refuse": "...Peki."},
+		"pitch": "$talk_my_teammate_hands_rogue_gang$", "join": "$talk_right_away$", "refuse": "$talk_fine_then$"},
 	{"id": "yeni_teknik", "kind": "donate", "good": true, "amb": ["$talk_power$"], "title": "$talk_testing_new_technique$",
 		"pitch": "$talk_im_developing_new_technique_if$", "join": "$talk_great_lets_train_together$", "refuse": "$talk_okay_4$"},
 	{"id": "kage_koruma", "kind": "spy", "good": true, "amb": ["kage", "$talk_peace$"], "title": "$talk_coup_warning$",

@@ -382,7 +382,7 @@ func transfer_from_jar(id: String) -> void:
 	if not "jinchuriki" in Game.profile["skills"]:
 		Game.profile["skills"].append("jinchuriki")
 	Sfx.play("seal", null, 0.6)
-	Hud.banner("AKTARILDI", Lang.f("beasts_passed_from_sealing_vessel_into", {"bname": _bname(id)}), LazyFx.g("BeastModels").INFO[id]["chakra"])
+	Hud.banner("$beasts_transferred$", Lang.f("beasts_passed_from_sealing_vessel_into", {"bname": _bname(id)}), LazyFx.g("BeastModels").INFO[id]["chakra"])
 	teach_beast_arts()
 	jinchuriki_changed.emit(player_jinchuriki())
 	Game.save_game()

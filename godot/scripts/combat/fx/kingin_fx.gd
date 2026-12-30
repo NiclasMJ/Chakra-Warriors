@@ -343,7 +343,7 @@ static func benihisago_kiroku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	if tt == null or not tt.has_meta("kotodama_word"):
 		Combat.popup_text(c.global_position + Vector3.UP * 2.4, "$combat_word_soul_must_be_drawn$", Color(0.8, 0.6, 0.6))
 		return
-	Combat.popup_text(c.global_position + Vector3.UP * 2.6, "«Kaydet!»", Color(1.0, 0.6, 0.55))
+	Combat.popup_text(c.global_position + Vector3.UP * 2.6, "$combat_record$", Color(1.0, 0.6, 0.55))
 	tt.set_meta("beni_rec", Game.now() + 12.0)
 	tt.set_meta("beni_by", c)
 	tt.set_meta("jid_t", float(tt.get_meta("jid_t", 0.0)) if tt.has_meta("jid_t") else Time.get_ticks_msec() / 1000.0)

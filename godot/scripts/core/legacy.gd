@@ -445,7 +445,7 @@ func _duel_scene() -> void:
 	# geçiş: yol çocuğa; katil onun hedefi (rakip sistemi: yıllar sonra karşısına çıkar)
 	var heir_short := kid_short
 	var me_id := _pass_on(Lang.f("family_died_at_hands_final_duel", {"who": Lang.who(q)}))
-	var me_word := "annemi" if String(Friends.all()[me_id].get("kin", "")) == "anne" else "$family_my_father$"
+	var me_word := "$family_my_mother$" if String(Friends.all()[me_id].get("kin", "")) == "anne" else "$family_my_father$"
 	var killer_kind := "rogue" if WorldPeople.is_rogue(q) else String(q.get("village", "rogue"))
 	pr()["rival"] = {"name": String(q["name"]), "kind": killer_kind, "element": String(q.get("element", "")), "lv": int(q["level"]), "wins": 1, "t": 900.0,
 		"pid": killer_pid, "parent": old_name, "parent_word": me_word}

@@ -1079,7 +1079,7 @@ func interact(it: Dictionary) -> void:
 			LazyFx.g("UchihaLife").interact(kind)
 		"shrine":
 			if Eyes.clear_hatred():
-				Hud.banner("HUZUR", "$progress_as_prayed_hatred_inside_dissolved$", Color(0.8, 0.85, 1.0))
+				Hud.banner("$progress_peace$", "$progress_as_prayed_hatred_inside_dissolved$", Color(0.8, 0.85, 1.0))
 			Buffs.add("shrine", 300.0, {"armor": 0.9, "melee": 1.05})
 			Game.player.chakra = Game.player.max_chakra
 			Game.save_game()

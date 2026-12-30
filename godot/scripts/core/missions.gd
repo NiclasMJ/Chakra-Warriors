@@ -4102,7 +4102,7 @@ func _bb_spawn(e: Dictionary, at: Vector3) -> void:
 	# Bingo kaçağı YALNIZ dolaşır: kamp kurmaz, eskortu yoktur
 	var a = Enemy.archetype("rogue", 0)
 	a["respawn"] = false
-	a["name"] = "«%s» %s" % [e["alias"], e["name"]]
+	a["name"] = Lang.f("missions_alias_name", {"alias": e["alias"], "who": Lang.who(e)})
 	var bb_rank = String(e.get("rank", "B"))
 	# eski kayıt dönüşümü artık doğuşta değil, bir kez kitapta yapılır (_bb_level_fix): güç kitapta / sahnede / yüklemede aynı (#84)
 	LazyFx.g("Stats").npc_ninja(a, int(e["level"]), {"C": 1.3, "B": 1.6, "A": 2.0, "S": 2.6}.get(bb_rank, 1.6))   # Bingo kaçağı = elit: rütbe çarpanı (S = Kage canı)
@@ -4123,7 +4123,7 @@ func _bb_spawn(e: Dictionary, at: Vector3) -> void:
 	a["look"] = _bb_look(e)
 	if e.has("beast"):
 		a["beast"] = e["beast"]
-		a["name"] = "«%s» %s — Jinchūriki" % [e["alias"], e["name"]]
+		a["name"] = Lang.f("missions_alias_name_extra", {"alias": e["alias"], "who": Lang.who(e), "extra": "Jinchūriki"})
 		a["hp"] = (180.0 + int(e["level"]) * 18.0) * 1.8
 	if e.has("mist_sword"):
 		# Sis'in kılıç ustası: kılıcı elinde, kılıca özgü tekniklerle (Swordsmen.tick)
@@ -4134,7 +4134,7 @@ func _bb_spawn(e: Dictionary, at: Vector3) -> void:
 		# efsane silah sahibi: silah elinde, silahın kombosuyla (KeyedCombos: AI aynı kombo)
 		var wid = String(e["legend_weapon"])
 		LazyFx.g("BossStyles").dress(a, String(e.get("rank", "A")), int(e["id"]) * 7919, "kenjutsu")
-		a["name"] = "«%s» %s — %s" % [e["alias"], e["name"], WH.weapon_name(wid)]
+		a["name"] = Lang.f("missions_alias_name_extra", {"alias": e["alias"], "who": Lang.who(e), "extra": WH.weapon_name(wid)})
 		var hlook = _bb_look({"look": WH.INFO[wid].get("look", {})})
 		for k in (WH.INFO[wid].get("look", {}) as Dictionary):   # kıyafet stili silahın tarzını ezmesin
 			a["look"][k] = hlook[k]

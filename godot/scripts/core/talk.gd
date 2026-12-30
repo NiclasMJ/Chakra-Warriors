@@ -393,7 +393,7 @@ static func _family_line(f: Dictionary, lost: bool) -> String:
 		return ""
 	var m: Dictionary = c.pick_random()
 	var who = String(m["rel"])
-	var mine = {"Babası": "$talk_my_father$", "Annesi": "$talk_my_mother$", "Kız kardeşi": "$talk_my_sister$", "Erkek kardeşi": "$talk_my_brother$", "Karısı": "$talk_my_wife$", "Kocası": "$talk_my_husband$", "Kızı": "$talk_my_daughter$", "Oğlu": "$talk_my_son$"}.get(who, "Bizimkiler")
+	var mine = {"Babası": "$talk_my_father$", "Annesi": "$talk_my_mother$", "Kız kardeşi": "$talk_my_sister$", "Erkek kardeşi": "$talk_my_brother$", "Karısı": "$talk_my_wife$", "Kocası": "$talk_my_husband$", "Kızı": "$talk_my_daughter$", "Oğlu": "$talk_my_son$"}.get(who, "$talk_my_family$")
 	var given = String(m.get("name", "")).split(" ")[-1]
 	var me := Lang.who({"name": given, "gender": "f" if who in ["Annesi", "Kız kardeşi", "Karısı", "Kızı"] else "m"})   # yakının cinsiyeti (he / she)
 	if lost:
@@ -650,7 +650,7 @@ static func kin_topic(f: Dictionary, kk: String, key: String) -> Array:
 		var line = String(t[0])
 		if Lang.src(line).contains("%NEWS"):
 			var nw: Array = WorldNews.recent()
-			line = "" if nw.is_empty() else line.replace("%NEWS", "Duydun mu? %s" % _dot(String(nw[randi() % nw.size()])))
+			line = "" if nw.is_empty() else line.replace("%NEWS", Lang.f("talk_did_hear_news", {"news": _dot(String(nw[randi() % nw.size()]))}))
 		if Lang.needs(line, "age"):
 			line = Lang.f(line, {"age": str(int(Aging.person_years(f)))})
 		if line != "":
@@ -668,7 +668,7 @@ static func you() -> String:
 	if y < 13.0:
 		return "$talk_little_one$"
 	if rk >= 3:
-		return "usta"
+		return "$talk_master$"
 	if y < 19.0:
 		return "$talk_young_ninja$"
 	return "ninja"
@@ -741,7 +741,7 @@ static func clan_hello(clan: String, given: String, eye_kind: int) -> String:
 		return head + "$talk_dont_stare_at_tomoe_my$"
 	if eye_kind == 3:
 		return head + "$talk_dont_be_afraid_my_red$"
-	return head + String(CLAN_HELLO.get(clan, "Ne istiyorsun, %s?" % you()))
+	return head + String(CLAN_HELLO.get(clan, Lang.f("talk_what_do_want", {"you": you()})))
 
 
 ## Rol sözü sana uymuyorsa (jōnine "akademi öğrencisi misin?") rütbene / yaşına uygun olanı

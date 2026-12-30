@@ -368,7 +368,7 @@ func _draw() -> void:
 	y += 100.0
 	_graph(Rect2(x, y, w - 32, 92), min_fps, top, "$menus_entire_session_per_minute_blue$", min_nodes)
 	y += 116.0
-	_txt(Vector2(x, y), "SAHNE", 12, LazyFx.g("UI").ACCENT, true)
+	_txt(Vector2(x, y), "$menus_perf_scene$", 12, LazyFx.g("UI").ACCENT, true)
 	y += 20.0
 	var nodes = int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
 	var mem = Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0

@@ -173,8 +173,8 @@ static func of_node(n: Node) -> Dictionary:
 static func _pass_away(vid: String, f: Dictionary) -> void:
 	var p = WorldPeople.get_p(String(f.get("kin", "")))
 	if not p.is_empty() and WorldPeople.alive(p):
-		var w = ("annesi" if f.get("f", false) else "babası") if String(f.get("rel", "")) == "parent" else "kardeşi"
-		WorldPeople.log_event(p, Lang.f("world_died_old_age", {"text": Lang.cap(w), "who": Lang.who(f)}))
+		var w = ("$value_their_mother$" if f.get("f", false) else "$value_their_father$") if String(f.get("rel", "")) == "parent" else "$value_their_sibling$"
+		WorldPeople.log_event(p, Lang.f("world_died_old_age", {"text": w, "who": Lang.who(f)}))
 	of(vid).erase(String(f["id"]))
 
 

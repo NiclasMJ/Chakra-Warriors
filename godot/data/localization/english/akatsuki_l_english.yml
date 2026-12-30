@@ -752,3 +752,7 @@ l_english:
  akatsuki_gedo_statue_has_awakened_red: "The Gedō Mazō has awakened. The red clouds are yours now: find candidates through the statue, fill the coffers, then gather the Tailed Beasts."
  akatsuki_died_beside_teammates: "Died beside {me?his|her|their} teammates"
  akatsuki_lost_ring_in_trial: "Lost {me?his|her|their} Akatsuki ring in a trial"
+ akatsuki_someone: "Someone"
+ akatsuki_akatsuki_leader: "Akatsuki — Leader"
+ akatsuki_was_expelled: "Was expelled from the Akatsuki"
+ akatsuki_who_was_expelled: "{who} was expelled from the Akatsuki."

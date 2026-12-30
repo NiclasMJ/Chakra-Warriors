@@ -1519,7 +1519,7 @@ static func _raid_offer(ids: Array) -> void:
 			Sfx.play("seal", Game.player.global_position, 0.6)
 			Orgs.add_infamy(150)   # Akatsuki'nin avını çaldın: örgüt bunu unutmaz
 			Hud.banner("$beasts_sealed$", Lang.f("akatsuki_was_taken_from_akatsuki_sealed", {"text": bn}), Color(1, 0.8, 0.4))
-			_news(Lang.f("akatsuki_broke_akatsukis_sealing_ritual_sealed", {"who": String(Game.profile.get("name", "Biri")), "text": bn}), true)
+			_news(Lang.f("akatsuki_broke_akatsukis_sealing_ritual_sealed", {"who": String(Game.profile.get("name", "$akatsuki_someone$")), "text": bn}), true)
 			_raid_offer(rest)})
 	opts.append({"label": "$family_release$", "tip": "$akatsuki_beast_returns_its_lair$", "cb": func(): _raid_offer(rest)})
 	var body := Lang.t("$akatsuki_ritual_was_broken_beast_tore$")
@@ -1927,7 +1927,7 @@ static func boss_dialog() -> void:
 	for id in TailedBeasts.jarred():
 		var bid = String(id)
 		opts.append({"label": Lang.f("akatsuki_seal_into_statue", {"bid": TailedBeasts._bname(bid)}), "cb": func(): capture(bid, String(Game.profile.get("name", "")), ["player"])})
-	Hud.dialog("Akatsuki — Lider", Lang.f("akatsuki_organization_yours_command_phase_beasts", {"biju": "$akatsuki_beast_hunt$" if String(d["phase"]) == "biju" else "$akatsuki_money_bounty_hunting$", "sealed_n": sealed_n(), "funds": int(d["funds"]), "members": members().size() + 1}), opts)
+	Hud.dialog("$akatsuki_akatsuki_leader$", Lang.f("akatsuki_organization_yours_command_phase_beasts", {"biju": "$akatsuki_beast_hunt$" if String(d["phase"]) == "biju" else "$akatsuki_money_bounty_hunting$", "sealed_n": sealed_n(), "funds": int(d["funds"]), "members": members().size() + 1}), opts)
 
 
 static func _assign_pick(pair: int) -> void:
@@ -1938,7 +1938,7 @@ static func _assign_pick(pair: int) -> void:
 		opts.append({"label": TailedBeasts._bname(bid), "cb": func():
 			d["assign"][str(pair)] = bid
 			boss_dialog()})
-	Hud.dialog("Akatsuki — Lider", Lang.f("akatsuki_which_beast_should_team_hunt", {"pair": pair}), opts)
+	Hud.dialog("$akatsuki_akatsuki_leader$", Lang.f("akatsuki_which_beast_should_team_hunt", {"pair": pair}), opts)
 
 
 ## Lider: yüzüğe aday (kaçak az ise köyüne bağı zayıf güçlüler de)
@@ -1986,8 +1986,8 @@ static func expel(pid: String) -> void:
 	if i > 0:
 		sl[i] = ""
 		(D()["assign"] as Dictionary).erase(str(i / 2))
-	WorldPeople.log_event(WorldPeople.get_p(pid), "Akatsuki'den kovuldu")
-	_news("%s Akatsuki'den kovuldu." % String(WorldPeople.get_p(pid)["name"]))
+	WorldPeople.log_event(WorldPeople.get_p(pid), "$akatsuki_was_expelled$")
+	_news(Lang.f("akatsuki_who_was_expelled", {"who": Lang.who(WorldPeople.get_p(pid))}))
 
 
 static func _recruit_pick() -> void:
@@ -1995,11 +1995,11 @@ static func _recruit_pick() -> void:
 	for p in ring_candidates().slice(0, 5):
 		var pid := String(p["id"])
 		opts.append({"label": Lang.f("akatsuki_power", {"who": Lang.who(p), "level": int(p["level"]), "village": WorldPeople.vname(String(p["village"]))}), "cb": func():
-			Hud.dialog("Akatsuki — Lider", offer_ring(pid), [])})
+			Hud.dialog("$akatsuki_akatsuki_leader$", offer_ring(pid), [])})
 	if opts.is_empty():
-		Hud.dialog("Akatsuki — Lider", Lang.f("akatsuki_no_rogue_worthy_ring_right", {"member_lv": MEMBER_LV}), [])
+		Hud.dialog("$akatsuki_akatsuki_leader$", Lang.f("akatsuki_no_rogue_worthy_ring_right", {"member_lv": MEMBER_LV}), [])
 		return
-	Hud.dialog("Akatsuki — Lider", "$akatsuki_who_should_receive_ring$", opts)
+	Hud.dialog("$akatsuki_akatsuki_leader$", "$akatsuki_who_should_receive_ring$", opts)
 
 
 static func _expel_pick() -> void:
@@ -2012,8 +2012,8 @@ static func _expel_pick() -> void:
 			if i > 0:
 				sl[i] = ""
 				(D()["assign"] as Dictionary).erase(str(i / 2))
-			WorldPeople.log_event(WorldPeople.get_p(pid), "Akatsuki'den kovuldu")
-			_news("%s Akatsuki'den kovuldu." % String(WorldPeople.get_p(pid)["name"]))
+			WorldPeople.log_event(WorldPeople.get_p(pid), "$akatsuki_was_expelled$")
+			_news(Lang.f("akatsuki_who_was_expelled", {"who": Lang.who(WorldPeople.get_p(pid))}))
 			boss_dialog()})
-	Hud.dialog("Akatsuki — Lider", "$akatsuki_whose_ring_should_be_taken$", opts)
+	Hud.dialog("$akatsuki_akatsuki_leader$", "$akatsuki_whose_ring_should_be_taken$", opts)
 

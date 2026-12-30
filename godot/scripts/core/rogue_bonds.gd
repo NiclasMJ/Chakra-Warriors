@@ -126,7 +126,7 @@ static func spare(e: Enemy) -> void:
 	var fs = Friends.all()
 	var id = "f%d" % (int(pr().get("friend_seq", 0)) + 1)
 	pr()["friend_seq"] = int(pr().get("friend_seq", 0)) + 1
-	var nm = String(e.display_name)
+	var nm = Lang.src(String(e.display_name))   # ad anahtarlı gelebilir: ayıklama Türkçe kaynağından
 	if "»" in nm:
 		nm = nm.split("» ")[-1]
 	nm = Lang.head(nm, " — ").split("  ")[0]

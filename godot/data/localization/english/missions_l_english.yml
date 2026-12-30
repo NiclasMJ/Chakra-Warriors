@@ -1251,3 +1251,5 @@ l_english:
  missions_agent_many: "{suna} agents"
  missions_sound: "Sound"
  missions_inn_place: "inn"
+ missions_alias_name: "\"{alias}\" {who}"
+ missions_alias_name_extra: "\"{alias}\" {who} — {extra}"

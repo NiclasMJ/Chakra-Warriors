@@ -752,3 +752,7 @@ l_turkish:
  akatsuki_gedo_statue_has_awakened_red: "Gedō Mazō uyandı. Kızıl bulutlar artık senin: heykelden üye aday et, kasayı doldur, sonra kuyruklu canavarları topla."
  akatsuki_died_beside_teammates: "Takım arkadaşlarının yanında öldü"
  akatsuki_lost_ring_in_trial: "Akatsuki yüzüğünü bir sınavda kaybetti"
+ akatsuki_someone: "Biri"
+ akatsuki_akatsuki_leader: "Akatsuki — Lider"
+ akatsuki_was_expelled: "Akatsuki'den kovuldu"
+ akatsuki_who_was_expelled: "{who} Akatsuki'den kovuldu."

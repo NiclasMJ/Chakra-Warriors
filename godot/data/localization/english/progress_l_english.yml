@@ -502,3 +502,4 @@ l_english:
  progress_enter_arena: "Enter the arena"
  progress_eating_soup: "Eating soup... ({n} s)"
  progress_medic_refuses_eye_jar: "The medical ninja looks at your jar and shakes their head: \"We don't transplant other people's eyes here — a clan's eyes belong to the clan. You'd better not show that to anyone again.\""
+ progress_peace: "PEACE"

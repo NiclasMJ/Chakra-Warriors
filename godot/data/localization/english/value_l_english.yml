@@ -445,7 +445,6 @@ l_english:
  value_keimu_butai: "Keimu Butai"
  value_hyuga: "Hyūga"
  value_juken: "Jūken!"
- value_equipment: "Equipment {1|d}%"
  value_cheats: "Cheats"
  value_mastery_multiplier: "Mastery multiplier"
  value_cheat_rules: "Cheat Rules"

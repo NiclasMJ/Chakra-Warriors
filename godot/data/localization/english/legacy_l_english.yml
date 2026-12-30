@@ -954,3 +954,4 @@ l_english:
  legacy_search_area: "Search area ({1})"
  legacy_issued_by: "Issued by: {1}"
  legacy_kekkei_genkai_awakens_at_power: "Kekkei Genkai: {1} (awakens at Power {2|d})"
+ legacy_to_their_mother: "their mother"

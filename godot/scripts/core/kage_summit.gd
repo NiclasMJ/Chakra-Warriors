@@ -772,7 +772,7 @@ static func _item(it: Dictionary, room: Node) -> String:
 			continue
 		_anim(nodes.get(v), "yes" if votes[v] else "no")
 		if not votes[v]:
-			_say(nodes.get(v), L().t("Kabul etmiyorum."))
+			_say(nodes.get(v), L().t("$kage_i_do_not_accept$"))
 	await Game.get_tree().create_timer(1.6).timeout
 	# oyuncunun tavrı taraflarca hatırlanır
 	if not party and b != "":

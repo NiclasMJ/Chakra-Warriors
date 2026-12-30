@@ -445,7 +445,6 @@ l_turkish:
  value_keimu_butai: "Keimu Butai"
  value_hyuga: "Hyūga"
  value_juken: "Jūken!"
- value_equipment: "Ekipman %{1|d}"
  value_cheats: "Hileler"
  value_mastery_multiplier: "Ustalık çarpanı"
  value_cheat_rules: "Hile Kuralları"

@@ -1440,3 +1440,8 @@ l_turkish:
  talk_epithet_hunter: "Kaçak Avcısı {name}"
  talk_epithet_akatsuki: "Kızıl Bulut {name}"
  talk_epithet_gentle: "Yumuşak Yumruk {name}"
+ talk_fine_then: "...Peki."
+ talk_my_family: "Bizimkiler"
+ talk_did_hear_news: "Duydun mu? {news}"
+ talk_what_do_want: "Ne istiyorsun, {you}?"
+ talk_master: "usta"

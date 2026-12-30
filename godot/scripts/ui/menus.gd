@@ -1052,7 +1052,7 @@ static func creator(main: Node, state: Dictionary, on_change: Callable, on_start
 			name_edit.add_theme_font_size_override("font_size", 18)
 			name_edit.text_changed.connect(func(t): state["name"] = t)
 			nrow.add_child(name_edit)
-			carousel.call("Cinsiyet", "gender", ["m", "f"], ["$menus_male$", "$menus_female$"])
+			carousel.call("$menus_gender$", "gender", ["m", "f"], ["$menus_male$", "$menus_female$"])
 			if not state.has("ironman"):
 				state["ironman"] = false
 			var irc: VBoxContainer = carousel.call("Oyun Modu", "ironman", [false, true], ["Normal", "Ironman"])
@@ -1074,7 +1074,7 @@ static func creator(main: Node, state: Dictionary, on_change: Callable, on_start
 			var clan_ids: Array = Data.clans.keys().filter(func(c): return hvil in Data.clans[c].get("villages", ["konoha"]) and not Progress.UNPLAYABLE_CLANS.has(c))
 			if not state["clan"] in clan_ids:
 				state["clan"] = "none"
-			var cc: VBoxContainer = carousel.call("Klan", "clan", clan_ids, clan_ids.map(func(c): return Data.clans[c]["name"]))
+			var cc: VBoxContainer = carousel.call("$menus_clan_2$", "clan", clan_ids, clan_ids.map(func(c): return Data.clans[c]["name"]))
 			var cl_d: Dictionary = Data.clans.get(state["clan"], {})
 			if cl_d.has("kg"):
 				note.call(cc, "Kekkei Genkai: " + String(cl_d["kg"]), LazyFx.g("UI").ACCENT)
@@ -1095,7 +1095,7 @@ static func creator(main: Node, state: Dictionary, on_change: Callable, on_start
 			cj.sort_custom(func(a, b): return int(a.get("level", 1)) < int(b.get("level", 1)))
 			if not cj.is_empty():
 				var names = cj.map(func(x): return Lang.f("menus_power_7", {"who": Lang.head(String(x["name"]), " ("), "level": int(x.get("level", 1))}))
-				note.call(cc, "Klan teknikleri: " + ", ".join(names), LazyFx.g("UI").GOLD)
+				note.call(cc, Lang.f("menus_clan_techniques_list", {"list": ", ".join(names)}), LazyFx.g("UI").GOLD)
 			# klansız: klan adı olmayan nadir kan soyu (Darui'nin Ranton'u, Pakura'nın Shakuton'u gibi) — yalnız o köyde doğar
 			var soy_ids: Array = [""]
 			if state["clan"] == "none":
@@ -1174,7 +1174,7 @@ static func creator(main: Node, state: Dictionary, on_change: Callable, on_start
 			carousel.call("Yüz Boyası", "face_paint", fpk, fpk.map(func(k): return CharacterModel.FACE_PAINTS[k]))
 			if String(state.get("face_paint", "yok")) != "yok":
 				var pck: Array = CharacterModel.FACE_PAINT_COLORS.keys()
-				carousel.call("Boya Rengi", "face_paint_col_name", pck, pck)
+				carousel.call("$menus_paint_color$", "face_paint_col_name", pck, pck)
 			if not state["clan"] in ["uchiha", "hyuga", "aburame"]:
 				swatches.call("Göz Rengi", "eye", CharacterModel.EYE_COLORS.values())
 		"kiyafet":
@@ -1709,7 +1709,7 @@ static func _creator_vroid(state: Dictionary, card: Callable, carousel: Callable
 			carousel.call("Yüz Boyası", "face_paint", fpk, fpk.map(func(k): return CharacterModel.FACE_PAINTS[k]))
 			if String(state.get("face_paint", "yok")) != "yok":
 				var pck: Array = CharacterModel.FACE_PAINT_COLORS.keys()
-				carousel.call("Boya Rengi", "face_paint_col_name", pck, pck)
+				carousel.call("$menus_paint_color$", "face_paint_col_name", pck, pck)
 		_:
 			for pp in VF.PART_PICKS.get(sec, []):
 				part_row.call(pp[0], pp[1])
@@ -3086,10 +3086,10 @@ static func _tab_inventory(main: Node, body: Control) -> void:
 		r.add_child(LazyFx.g("UI").label(val, 15, col, HORIZONTAL_ALIGNMENT_LEFT, true))
 		sv.add_child(r)
 	if pl:
-		stat_row.call("heart", "Can", "%d / %d" % [int(pl.hp), int(pl.max_hp)], LazyFx.g("UI").GOOD)
+		stat_row.call("heart", "$gear_health$", "%d / %d" % [int(pl.hp), int(pl.max_hp)], LazyFx.g("UI").GOOD)
 		stat_row.call("chakra", "Chakra", "%d / %d" % [int(pl.chakra), int(pl.max_chakra)], Color(0.5, 0.75, 1.0))
 	stat_row.call("star", "Toplam Ustalık", "%d" % int(LazyFx.g("Mastery").total(pr)))
-	stat_row.call("leaf", "Klan", Data.clans.get(pr["clan"], {}).get("name", "$clans_none_name$"))
+	stat_row.call("leaf", "$menus_clan_2$", Data.clans.get(pr["clan"], {}).get("name", "$clans_none_name$"))
 	if LazyFx.g("KgPaths").SOY.has(String(pr.get("soy", ""))):
 		stat_row.call("leaf", "Kan Soyu", LazyFx.g("KgPaths").SOY[String(pr["soy"])]["name"])
 	stat_row.call(LazyFx.g("UI").ELEMENT_ICONS.get(String(pr["elements"][0]) if not pr["elements"].is_empty() else "", "chakra"), "Chakra doğası", ", ".join((pr["elements"] as Array).map(func(e): return _el_name(String(e)))) if not pr["elements"].is_empty() else "—")
@@ -3600,10 +3600,10 @@ static func _susanoo_panel(main: Node, v: VBoxContainer, _h) -> void:
 			cfg[key] = values[i]
 			redraw.call()))
 	var tp = int(cfg.get("tier_pref", 5))
-	opt_row.call("Kademe", ["$menus_1_ribcage$", "$menus_2_skeleton$", "$menus_3_humanoid$", "$menus_4_armored$", "$menus_5_perfect$"], tp, "tier_pref", [1, 2, 3, 4, 5], mt)
+	opt_row.call("$menus_susanoo_tier_pref$", ["$menus_1_ribcage$", "$menus_2_skeleton$", "$menus_3_humanoid$", "$menus_4_armored$", "$menus_5_perfect$"], tp, "tier_pref", [1, 2, 3, 4, 5], mt)
 	opt_row.call("Zırh", Susanoo.ARMORS, int(cfg.get("armor", 0)), "armor", range(Susanoo.ARMORS.size()))
 	opt_row.call("Yüz", Susanoo.FACES, int(cfg.get("face", 0)), "face", range(Susanoo.FACES.size()))
-	opt_row.call("Silah", Susanoo.WEAPONS.values(), cfg.get("weapon", "kilic"), "weapon", Susanoo.WEAPONS.keys())
+	opt_row.call("$menus_weapon$", Susanoo.WEAPONS.values(), cfg.get("weapon", "kilic"), "weapon", Susanoo.WEAPONS.keys())
 	v.add_child(LazyFx.g("UI").label("Renk", 14, LazyFx.g("UI").MUTED, HORIZONTAL_ALIGNMENT_LEFT, true))
 	var cr = HFlowContainer.new()
 	cr.add_theme_constant_override("h_separation", 8)
@@ -4220,8 +4220,7 @@ static func _jutsu_card(jid: String, selected: bool, cb: Callable) -> Button:
 " % j["meaning"] if String(j.get("meaning", "")) != "" else "") + String(j.get("desc", "")) + ("
 
 " + fx.replace("  •  ", "
-") if fx != "" else "") + "
-%s   •   Bekleme: %.1f sn" % [_cost_text(j), Combat.jutsu_cd(j) * Combat.shuri_cd(String(jid), LazyFx.g("Mastery").get_v(Game.profile, "shurikenjutsu"))]
+") if fx != "" else "") + "\n" + Lang.f("menus_cost_and_cooldown", {"cost": _cost_text(j), "cd": Combat.jutsu_cd(j) * Combat.shuri_cd(String(jid), LazyFx.g("Mastery").get_v(Game.profile, "shurikenjutsu"))})
 	b.pressed.connect(func():
 		Sfx.play("click")
 		cb.call())
@@ -4396,7 +4395,7 @@ static func _tab_missions(main: Node, body: Control) -> void:
 	left.add_child(sc)
 	var sv = LazyFx.g("UI").vbox(8)
 	sc.add_child(sv)
-	sv.add_child(LazyFx.g("UI").icon_label("book", "YOLUN" if LazyFx.g("Journal").is_free() else "$menus_academy$", 15, LazyFx.g("UI").GOLD))
+	sv.add_child(LazyFx.g("UI").icon_label("book", "$menus_your_path$" if LazyFx.g("Journal").is_free() else "$menus_academy$", 15, LazyFx.g("UI").GOLD))
 	var st = LazyFx.g("UI").label(String(Progress.objective_text()), 18)
 	st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	st.custom_minimum_size = Vector2(700, 0)
@@ -4469,7 +4468,7 @@ static func _tab_missions(main: Node, body: Control) -> void:
 	h.add_child(right)
 	var rv = LazyFx.g("UI").vbox(12)
 	right.add_child(rv)
-	rv.add_child(LazyFx.g("UI").icon_label("check", "TAMAMLANANLAR", 15, LazyFx.g("UI").GOLD))
+	rv.add_child(LazyFx.g("UI").icon_label("check", "$menus_completed_caps$", 15, LazyFx.g("UI").GOLD))
 	var md: Dictionary = pr["missions_done"]
 	var grid = HBoxContainer.new()
 	grid.add_theme_constant_override("separation", 10)
@@ -4737,7 +4736,7 @@ static func _unroll(m: Dictionary, village_id: String) -> void:
 	br.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	br.custom_minimum_size = Vector2(620, 0)
 	v.add_child(br)
-	v.add_child(mk.call("HEDEFLER", 14, Color(0.6, 0.15, 0.1), true))
+	v.add_child(mk.call("$akatsuki_targets$", 14, Color(0.6, 0.15, 0.1), true))
 	var steps: Array = m.get("steps", [])
 	for i in steps.size():
 		var row = LazyFx.g("UI").hbox(10)
@@ -4766,7 +4765,7 @@ static func _unroll(m: Dictionary, village_id: String) -> void:
 	if rw[2] > 0.0:
 		var r3 = LazyFx.g("UI").hbox(8)
 		r3.add_child(LazyFx.g("Icons").view("chest", 22, Color(0.6, 0.42, 0.1)))
-		r3.add_child(mk.call("Ekipman %%%d" % int(rw[2] * 100), 15, ink))
+		r3.add_child(mk.call(Lang.f("menus_equipment_percent", {"n": int(rw[2] * 100)}), 15, ink))
 		rv.add_child(r3)
 	# hanko: kabul et
 	var hanko = Button.new()

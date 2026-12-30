@@ -110,7 +110,7 @@ static func ensure(kid: Dictionary) -> void:
 			kgs.append(e)
 	kid["element"] = String(els.pick_random()) if not els.is_empty() else String(KgPaths.BASE.pick_random())
 	kid["kg_els"] = kgs
-	kid["from"] = "sana" if dom_me else ("annesine" if String(ot.get("gender", "m")) == "f" else "$family_his_father$")
+	kid["from"] = "sana" if dom_me else ("$family_his_mother$" if String(ot.get("gender", "m")) == "f" else "$family_his_father$")
 	if not kid.has("tr"):
 		kid["tr"] = {}
 

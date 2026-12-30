@@ -298,7 +298,7 @@ static func _succeed(vid: String, c: String) -> void:
 	for c2 in clans_of(vid):
 		if c2 != c:
 			change(vid, c2, -15)
-	TailedBeasts._news("DARBE", Lang.f("clans_coup_clan_overthrew_new", {"village": vn, "clan": cn(c), "old": old, "title": title, "village2": Kage.kage_name(vid)}), Color(0.9, 0.3, 0.25))
+	TailedBeasts._news("$clans_coup_banner$", Lang.f("clans_coup_clan_overthrew_new", {"village": vn, "clan": cn(c), "old": old, "title": title, "village2": Kage.kage_name(vid)}), Color(0.9, 0.3, 0.25))
 	if exiled and not Orgs.is_rogue():
 		LazyFx.g("KageGuard").despawn()
 		Hud.banner(LazyFx.g("Lang").t("$clans_exiled_from_village$"), Lang.tf("clans_new_has_driven_out_village", {"title": title}), Color(0.9, 0.25, 0.2))

@@ -2,7 +2,8 @@
   python tools/loc_check.py          -> hatalar; hata yoksa 0, varsa 1 döner
   python tools/loc_check.py -v       -> kodda kalan çıplak Türkçe yazıları ve kullanılmayan anahtarları da listeler
 Bakılanlar: her anahtar iki dilde de var mı, kodun kullandığı her anahtar tanımlı mı, şablondaki değişkenler çağrıda
-veriliyor mu, iki dil aynı değişkenleri mi kullanıyor, satır biçimi bozuk mu, eski biçim (%s, %d) kalmış mı."""
+veriliyor mu, iki dil aynı değişkenleri mi kullanıyor, satır biçimi bozuk mu, eski biçim (%s, %d) kalmış mı,
+kodda Türkçe harfi olmayan Türkçe yazı ("Klan") duruyor mu (yml'de hiç geçmeyen sözcüğü tanıyamaz)."""
 import json
 import os
 import re
@@ -147,6 +148,35 @@ def args_of(s, i):
 
 bare = []
 raw = ""
+# Türkçe harfi olmayan Türkçe yazı ("Klan", "Can", "Cinsiyet"): oyun bunu tanıyamaz, İngilizcede de Türkçe kalır.
+# Aranan: yml'deki bir Türkçe yazının birebir aynısı ya da yalnız Türkçede geçen bir sözcük taşıyan yazı.
+WORD = re.compile("[a-zçğıöşüâāēīōū]{3,}")
+wset = lambda t: set(WORD.findall(" ".join(VAR.sub(" ", v) for v in t.values()).lower()))
+ROMAJI = set("uchi ura omote kame shippo shodai doku garuda okarina kazan gudōdama kanon emi hōseki kozō pāka jaketto kunoichi".split())   # Japonca adlar
+TR_ONLY = wset(tr) - wset(en) - ROMAJI
+SURNAMES = {"Omote Renge", "Ura Renge", "Hai Pāka", "Hai Jaketto", "Hai Kunoichi", "Baba", "Hata", "Oda", "Seki", "Kazan", "Kin", "Emi", "Kanon", "Alt", "Doku", "Garuda", "Okarina"}   # ad / tuş, yazı değil
+# oyuncuya gösterilmeyen aranan sözcükler: "dosya sonu": sözcükler
+SEARCHED = {"core/missions.gd": {"han sahibi", "eski kale"}, "core/mission_work.gd": {"kahraman suyu"}, "ui/notify_log.gd": {"av listesi", "silah ver"},
+    "core/world_people.gd": {"haritadan sildi", "yerle bir", "kuyruklu canavar", "feda etti"}, "combat/limbs.gd": {"sol kolunu"},
+    "world/city_landscape.gd": {"Peyzaj", "Patika"},
+    "core/main.gd": {"SAYIM dugum %d | nesne %d | kaynak %d | yetim %d | bellek %d MB"}}
+VALUES = {v for k, v in tr.items() if W["turkish"][k] == "value"}
+EXACT = {v for k, v in tr.items() if v != en.get(k) and W["turkish"][k] != "legacy"}
+NOT_SHOWN = re.compile(r"(?:[=!]=|\bin|\b(?:print|printerr|prints|push_error|push_warning|begins_with|ends_with|contains|replace|trim_prefix|trim_suffix|split|find|rfind|count|get|has|erase|get_node|get_node_or_null|has_node|get_meta|set_meta|has_meta|g)\()\s*$")
+
+
+def ascii_turkish(s, i, v):
+    t = re.sub(r"%[-+0-9.]*[sdf]|\[[^\]]*\]|\\[nt]", " ", v).strip()
+    if not t or "$" in v or "/" in v or "_" in v or v in VALUES or v in SURNAMES or "|%" in v or re.search("[çğıöşüÇĞİÖŞÜ]", v):
+        return False
+    if t not in EXACT and not set(WORD.findall(t.lower())) & TR_ONLY:
+        return False
+    if not re.search("[A-Z]", t[:4]) and " " not in t:   # tek küçük sözcük: iç ad
+        return False
+    a = s.rfind("\n", 0, i) + 1
+    before, after = s[a:i - 1], s[i + len(v) + 1:i + len(v) + 40].split("\n")[0]
+    return not (NOT_SHOWN.search(before) or re.match(r"\s*(?::|\]\s*(?:=|\.|\)|$)|[=!]=|in\b)", after)
+                or re.search(r"\bprint\w*\(|push_(?:error|warning)\(|Lang\.src\(", before))
 
 
 def strings(s):
@@ -211,6 +241,8 @@ for d, _, fs in os.walk(SCR):
         for i, v in strings(s):
             if re.search("[çğıöşüÇĞİÖŞÜ]", v) and " " in v:
                 bare.append("%s:%d %s" % (rel, ln(i), v[:110].replace("\n", "\\n")))
+            if ascii_turkish(s, i, v) and not any(rel.endswith(f) and v in w for f, w in SEARCHED.items()):
+                warn.append("%s:%d kodda Türkçe yazı, İngilizcede çevrilmez: %s" % (rel, ln(i), v[:90]))
 for fn in ("jutsu", "items", "clans", "skills"):
     s = open(os.path.join(ROOT, "godot", "data", fn + ".json"), encoding="utf-8").read()
     for m in TOK.finditer(s):
@@ -233,7 +265,7 @@ for k, v in tr.items():
 
 for e in err[:60]:
     print("HATA", e)
-for w in warn[:15]:
+for w in warn[:40]:
     print("uyarı", w)
 if "-v" in sys.argv:
     print("\n".join("çıplak " + b for b in bare))

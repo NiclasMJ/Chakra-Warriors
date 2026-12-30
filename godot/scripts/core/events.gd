@@ -866,7 +866,7 @@ func _duel_tick() -> void:
 		if stage == 3:
 			st["prelim_wins"] = int(st["prelim_wins"]) + 1
 			st["prelim_i"] = int(st["prelim_i"]) + 1
-			Hud.banner("KAZANDIN", Lang.f("world_proctor_winner", {"text": p()["name"]}), LazyFx.g("UI").GOOD)
+			Hud.banner("$menus_you_won$", Lang.f("world_proctor_winner", {"text": p()["name"]}), LazyFx.g("UI").GOOD)
 			get_tree().create_timer(2.5).timeout.connect(_next_prelim)
 		else:
 			st["final_wins"] = int(st["final_wins"]) + 1

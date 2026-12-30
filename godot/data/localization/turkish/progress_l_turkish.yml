@@ -502,3 +502,4 @@ l_turkish:
  progress_enter_arena: "Arenaya çık"
  progress_eating_soup: "Çorba içiyorsun... ({n} sn)"
  progress_medic_refuses_eye_jar: "Tıbbi ninja kavanozuna bakıp başını sallıyor: \"Başkasının gözünü burada takmayız — klan gözü klanın malıdır. Bunu bir daha göstermesen iyi olur.\""
+ progress_peace: "HUZUR"

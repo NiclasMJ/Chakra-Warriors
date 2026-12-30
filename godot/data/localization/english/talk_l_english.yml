@@ -1440,3 +1440,8 @@ l_english:
  talk_epithet_hunter: "{name} the Rogue Hunter"
  talk_epithet_akatsuki: "{name} of the Red Clouds"
  talk_epithet_gentle: "{name} of the Gentle Fist"
+ talk_fine_then: "...Fine."
+ talk_my_family: "My family"
+ talk_did_hear_news: "Did you hear? {news}"
+ talk_what_do_want: "What do you want, {you}?"
+ talk_master: "master"

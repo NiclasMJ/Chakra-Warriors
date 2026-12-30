@@ -954,3 +954,4 @@ l_turkish:
  legacy_search_area: "Arama bölgesi ({1})"
  legacy_issued_by: "Görevi veren: {1}"
  legacy_kekkei_genkai_awakens_at_power: "Kekkei Genkai: {1} (Güç {2|d}'de uyanır)"
+ legacy_to_their_mother: "annesine"
