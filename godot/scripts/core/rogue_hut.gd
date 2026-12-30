@@ -95,9 +95,9 @@ static func _raid_tick(h: Dictionary, pos: Vector3, dist: float) -> void:
 			return
 		h["raid_at"] = now + 200.0 + dist / 7.0
 		raiders = []
-		Game.profile["waypoint"] = [pos.x, pos.y, pos.z, "Barakan — av takımı yolda"]
+		Game.profile["waypoint"] = [pos.x, pos.y, pos.z, "$misc_barracks_hunting_party_way$"]
 		Game.profile["track"] = "waypoint"
-		Hud.banner("BARAKAN TEHLİKEDE", "Av takımı barakanın izini buldu ve yola çıktı. %d sn içinde yetişirsen savunabilirsin." % int(float(h["raid_at"]) - now), Color(1, 0.5, 0.4))
+		Hud.banner("$misc_barracks_danger$", Lang.f("misc_hunting_party_found_trail_barracks", {"raid_at": int(float(h["raid_at"]) - now)}), Color(1, 0.5, 0.4))
 		Sfx.play("alarm", null, 1.0, 0.6)
 		return
 	var live = raiders.filter(func(e): return is_instance_valid(e) and not e.is_dead())
@@ -109,21 +109,21 @@ static func _raid_tick(h: Dictionary, pos: Vector3, dist: float) -> void:
 			h.erase("raid_at")
 			RogueJobs.add_trail(-30.0)
 			_clear_mark()
-			Hud.banner("BARAKAN KURTULDU", "Av takımını barakanın başında durdurdun. İzin soğudu.", Color(0.6, 1.0, 0.7))
+			Hud.banner("$misc_barracks_saved$", "$misc_stopped_hunting_party_at_barracks$", Color(0.6, 1.0, 0.7))
 			Game.save_game()
 		elif dist > 300.0:
 			_burn(h)   # bırakıp gittin
 		return
 	if dist < 70.0:
 		raiders = Orgs.hunters_at(pos, 16.0)
-		Hud.banner("AV TAKIMI BARAKANDA", "Meşalelerle geldiler. Durdurursan baraka ayakta kalır.", Color(0.9, 0.3, 0.3))
+		Hud.banner("$misc_hunting_party_at_barracks$", "$misc_they_came_with_torches_if$", Color(0.9, 0.3, 0.3))
 	elif now > float(h["raid_at"]):
 		_burn(h)
 
 
 static func _clear_mark() -> void:
 	var wp = Game.profile.get("waypoint")
-	if wp is Array and wp.size() >= 4 and String(wp[3]).begins_with("Barakan"):
+	if wp is Array and wp.size() >= 4 and Lang.src(String(wp[3])).begins_with("Barakan"):
 		Game.profile.erase("waypoint")
 
 
@@ -136,13 +136,13 @@ static func _burn(h: Dictionary) -> void:
 			e.queue_free()
 	raiders = []
 	_clear_mark()
-	Hud.banner("BARAKAN YAKILDI", "Av takımı barakana senden önce vardı ve ateşe verdi.", Color(1, 0.5, 0.4))
+	Hud.banner("$misc_barracks_burned$", "$misc_hunting_party_reached_barracks_before$", Color(1, 0.5, 0.4))
 	var l = loot()
 	var lost = int(l.get("chest", 0)) - int(l.get("chest", 0)) / 2 + int(l.get("sack", 0)) - int(l.get("sack", 0)) / 2
 	l["chest"] = int(l.get("chest", 0)) / 2
 	l["sack"] = int(l.get("sack", 0)) / 2
 	var vn = WorldPeople.vname(String(Orgs.flags().get("rogue_from", Progress.home())))
-	WorldNews.headline("%s: av takımı kaçakların barakasını buldu ve ateşe verdi.%s" % [vn, (" İçindeki mallardan %d parça yandı." % lost) if lost > 0 else ""], Color(1, 0.5, 0.4))
+	WorldNews.headline(Lang.f("misc_hunting_party_found_fugitives_barracks", {"village": vn, "lost": (Lang.f("misc_pieces_goods_inside_burned", {"lost": lost})) if lost > 0 else ""}), Color(1, 0.5, 0.4))
 
 
 static func _solid(body: StaticBody3D, p: Vector3, size: Vector3, yaw := 0.0) -> void:
@@ -201,7 +201,7 @@ static func _build_ok(pos: Vector3, l: Dictionary) -> void:
 		var a = k * PI * 0.5
 		_solid(body, Vector3(cos(a) * 1.5, 1.6, sin(a) * 1.5), Vector3(0.12, 2.4, 3.0), -a)
 	_solid(body, Vector3(0, 0.25, 0), Vector3(3.0, 0.5, 3.0))
-	item = {"pos": pos + Vector3(2.3, 0, 0), "radius": 2.4, "kind": "rogue_hut", "label": "[F] Barakanda dinlen (can/chakra, kayıt)"}
+	item = {"pos": pos + Vector3(2.3, 0, 0), "radius": 2.4, "kind": "rogue_hut", "label": "$misc_f_rest_at_barracks_health$"}
 	Interact.add(item)
 
 
@@ -235,18 +235,18 @@ static func _build_burnt(pos: Vector3) -> void:
 	if em:
 		em.one_shot = false
 		em.emitting = true
-	item = {"pos": pos + Vector3(2.3, 0, 0), "radius": 2.6, "kind": "rogue_hut", "label": "[F] Yanık barakan"}
+	item = {"pos": pos + Vector3(2.3, 0, 0), "radius": 2.6, "kind": "rogue_hut", "label": "$misc_f_burned_barracks$"}
 	Interact.add(item)
 
 
 ## [F]: dinlen / yanıksa durum
 static func use() -> void:
 	if state() == "burnt":
-		Hud.msg("Baraka yakılmış. Yeniden kurmak için dülgerin işi sığınaktaki panoda.", Color(1, 0.7, 0.5), 5.0)
+		Hud.msg("$misc_barracks_has_been_burned_down$", Color(1, 0.7, 0.5), 5.0)
 		return
 	if Game.player:
 		Game.player.hp = Game.player.max_hp
 		Game.player.chakra = Game.player.max_chakra
 	Game.save_game()
 	var l = loot()
-	Hud.msg("Barakanda dinlendin. (Oyun kaydedildi)  •  İçerideki mal: %d sandık, %d çuval" % [int(l.get("chest", 0)), int(l.get("sack", 0))], Color(0.8, 0.9, 1), 5.0)
+	Hud.msg(Lang.f("misc_rested_at_barracks_game_saved", {"chest": int(l.get("chest", 0)), "sack": int(l.get("sack", 0))}), Color(0.8, 0.9, 1), 5.0)

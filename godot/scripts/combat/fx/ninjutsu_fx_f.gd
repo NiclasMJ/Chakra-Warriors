@@ -1094,7 +1094,7 @@ static func banbutsu_sozo_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			sm.facing = c.facing if c.get("facing") != null else 0.0
 			sm.say("...", 1.5)
 			_materialize(pj, sm, pj.gp(pp))
-			Combat.popup_text(pp + Vector3.UP * 1.5, "Yaratıldı: %s" % String(pick[2].get("name", "")), Color(0.6, 1.0, 0.65))))
+			Combat.popup_text(pp + Vector3.UP * 1.5, Lang.f("combat_created", {"who": Lang.who(pick[2])}), Color(0.6, 1.0, 0.65))))
 	Sfx.play("genjutsu", c.global_position, 0.6)
 
 
@@ -1320,7 +1320,7 @@ static func hachimon(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	_gate_ribbons(pj, c)
 	var a := _gate_aura(pj, c)
 	if c is Player:
-		Buffs.add("hachimon_3", 15.0, {"melee": 1.35, "speed": 1.2, "_name": "Üç Kapı Açık", "_desc": "yakın dövüş +%35, hız +%20; can yavaşça erir"})
+		Buffs.add("hachimon_3", 15.0, {"melee": 1.35, "speed": 1.2, "_name": "$combat_three_gates_open$", "_desc": "$combat_close_combat_35_speed_20$"})
 	pj.every(15.0, 1.0, func(_i: int, _k: float) -> void:
 		if pj.live(c) and c is Player:
 			c.hp = maxf(1.0, c.hp - c.max_hp * 0.01), func() -> void:
@@ -1979,7 +1979,7 @@ static func kugutsu_sandaime(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	_summon_scroll(pj, c.global_position + d * 2.0, d, 2.5)
 	pj.after(0.4, func() -> void:
 		if pj.live(c):
-			var w := _kazekage(pj, c, c.global_position + d * 2.2, "Üçüncü Kazekage", 25.0, 1.8)
+			var w := _kazekage(pj, c, c.global_position + d * 2.2, "$combat_third_kazekage$", 25.0, 1.8)
 			var ring := _iron_sand(w)
 			pj.every(25.0, 0.4, func(_i: int, _k: float) -> void:
 				if is_instance_valid(ring) and (not is_instance_valid(w) or w.dead):
@@ -2176,7 +2176,7 @@ static func kurohigi_sanshouo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		if is_instance_valid(sh):
 			_chips(pj, sh.global_position + Vector3.UP * 0.2 - sh.global_transform.basis.z * 0.9, DUST_D, 8, 4.0))
 	if c is Player:
-		Buffs.add("sanshouo", 8.0, {"armor": 0.25, "_name": "Semender Kalkanı", "_desc": "önündeki kukla darbeleri karşılar"})
+		Buffs.add("sanshouo", 8.0, {"armor": 0.25, "_name": "$combat_salamander_shield$", "_desc": "$combat_puppet_front_takes_blows$"})
 	pj.after(8.0, func() -> void:
 		if is_instance_valid(sh):
 			_splinters(pj, sh.global_position + Vector3.UP, 1.0)

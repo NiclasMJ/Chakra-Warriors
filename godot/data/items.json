@@ -3,295 +3,295 @@
   "name": "Kunai",
   "price": 10,
   "kind": "throw",
-  "desc": "Fırlat [R]. 10 hasar."
+  "desc": "$items_kunai_desc$"
  },
  "shuriken": {
   "name": "Shuriken",
   "price": 8,
   "kind": "throw",
-  "desc": "Üçlü yelpaze atış."
+  "desc": "$items_shuriken_desc$"
  },
  "tag": {
-  "name": "Patlayıcı Etiketli Kunai",
+  "name": "$items_tag_name$",
   "price": 45,
   "kind": "throw",
-  "desc": "Saplandığı yerde patlar."
+  "desc": "$items_tag_desc$"
  },
  "senbon": {
   "name": "Senbon",
   "price": 6,
   "kind": "throw",
-  "desc": "Üçlü hızlı iğne: az hasar, %35 zehir (yavaşlatır)."
+  "desc": "$items_senbon_desc$"
  },
  "smoke": {
   "name": "Kemuridama",
   "price": 30,
   "kind": "throw",
-  "desc": "Kâğıda sarılı duman topu. Bulutun ardını kimse göremez, sen görürsün. Algılayıcı, Byakugan ve Inuzuka burnu aldanmaz; rüzgâr dağıtır."
+  "desc": "$items_smoke_desc$"
  },
  "makibishi": {
   "name": "Makibishi",
   "price": 20,
   "kind": "throw",
-  "desc": "Yere diken saçar. Üstünde koşanın ayağına batar, topallatır; her diken bir kez batar. Duran ya da zıplayan etkilenmez."
+  "desc": "$items_makibishi_desc$"
  },
  "hikaridama": {
   "name": "Hikaridama",
   "price": 40,
   "kind": "throw",
-  "desc": "Işık bombası: ışığa bakanı kör eder, yakındaysan seni de. Gölge tekniklerinin menzilini kısa süre uzatır."
+  "desc": "$items_hikaridama_desc$"
  },
  "togarashi_dama": {
   "name": "Tōgarashi-dama",
   "price": 35,
   "kind": "throw",
-  "desc": "Üçlü acı biber topu. Tozun içindeki herkesi genjutsudan kurtarır, yenisini tutturmaz; içindeki öksürüp yavaşlar."
+  "desc": "$items_togarashi_dama_desc$"
  },
  "bakusaidama": {
   "name": "Bakusaidama",
   "price": 95,
   "kind": "throw",
-  "desc": "Kunai kaynaklı demir küre, içinde gizli etiket. Değdiği an parçalanır; kunailer her yöne saçılıp çevreye saplanır. Ne kadar yakınsan o kadar çok yersin."
+  "desc": "$items_bakusaidama_desc$"
  },
  "kibaku_fuda": {
   "name": "Kibaku Fuda",
   "price": 50,
   "kind": "throw",
-  "desc": "Patlayıcı etiket. Değdiği yüzeye ya da kişiye yapışır, en çok beş tane. Aleti iki kez atınca Sıçan mührüyle sırayla patlarlar. Alev de tutuşturur, süresi dolan kendiliğinden patlar."
+  "desc": "$items_kibaku_fuda_desc$"
  },
  "kosen": {
   "name": "Kōsen",
   "price": 60,
   "kind": "throw",
-  "desc": "Ucu kunaili ince çelik tel. Rakibe değerse dolanıp bağlar; Katon doğan varsa ateş telden akıp onu yakar. Yere düşerse ayak hizasında gerilir: üstünden koşan tökezler."
+  "desc": "$items_kosen_desc$"
  },
  "sode_kunai": {
   "name": "Sode Kunai",
   "price": 90,
   "kind": "throw",
-  "desc": "Kolluğun içindeki yaylı tel: kunai bir anda fırlar, geri çekilir. Kısa menzil. Rakip vuruşa kalkmışken yakalarsan saldırısını keser, sert yaralar. Blok tutarken de basılır."
+  "desc": "$items_sode_kunai_desc$"
  },
  "nuno_maki": {
   "name": "Nuno Maki",
   "price": 110,
   "kind": "throw",
-  "desc": "Sırttaki kumaş rulosunu yönetme. Rakibi sarar ve mühürler; blok tutarken çevrende dönüp üç darbeyi durdurur (kuru kumaş ateşte yanar, ıslakken dayanır); canın azken seni örtüp kaçırır. Sırtta Nuno Maki rulosu şart."
+  "desc": "$items_nuno_maki_desc$"
  },
  "zoketsugan": {
   "name": "Zōketsugan",
   "price": 90,
   "kind": "use",
-  "desc": "Kan yapımını hızlandıran hap. Eksik canının yarıya yakınını birkaç saniyede yerine koyar; çok yaralıyken işe yarar. [O] ile seç, [Y] ile yut."
+  "desc": "$items_zoketsugan_desc$"
  },
  "fuin_fuda": {
   "name": "Fūin Fuda",
   "price": 70,
   "kind": "throw",
-  "desc": "Kunaiye bağlı kızıl mühür etiketi. Yazı bedene yayılır: çağrılmış yaratığı mühürler, ninjanın Kuchiyose yapmasını keser. Bitmeden yer değiştirirse düşer. Üç etiket birleşirse hedef düğümlenir."
+  "desc": "$items_fuin_fuda_desc$"
  },
  "kekkai_fuda": {
   "name": "Kekkai Fuda",
   "price": 85,
   "kind": "throw",
-  "desc": "İndiği yere dört 結 etiketi saplar: dışarıdan mermi ve düşman giremez. Yakında kalmalısın, chakra akar. Alan jutsularını durdurmaz; içerideki düşman etiketleri sökebilir."
+  "desc": "$items_kekkai_fuda_desc$"
  },
  "suzu": {
   "name": "Suzu",
   "price": 70,
   "kind": "throw",
-  "desc": "Üç çıngıraklı senbon, altından bir sessiz senbon. Rakip sese döner, sessiz olan vurur. Çıngıraklar ipiyle çalar: iki çalışı yakından duyan felç olur, çevresinde sahte kopyalar görür. Uzaklaşan kurtulur."
+  "desc": "$items_suzu_desc$"
  },
  "boenkyo": {
   "name": "Bōenkyō",
   "price": 80,
   "kind": "throw",
-  "desc": "Gözdeki dürbünü açar: görüş daralır, görüşteki rakiplerin mesafesi yazar, nişangâha en yakın olan uzaktan kilitlenir. Yüzde Bōenkyō takılı olmalı."
+  "desc": "$items_boenkyo_desc$"
  },
  "toge_dama": {
   "name": "Toge-dama",
   "price": 75,
   "kind": "throw",
-  "desc": "Barutlu diken topu, üçlü atılır. Havada patlar, dikenler her yöne uçar. Siperin ardındakini vurmaz."
+  "desc": "$items_toge_dama_desc$"
  },
  "kemuri_fuda": {
   "name": "Kemuri Fuda",
   "price": 95,
   "kind": "throw",
-  "desc": "煙 yazılı etiket. Elde açılır, yeşil duman yavaşça çevreyi kaplar: düşman göremez, sen ve yoldaşların görürsünüz. Rüzgâr dağıtır."
+  "desc": "$items_kemuri_fuda_desc$"
  },
  "chusha_bari": {
   "name": "Chūsha-bari",
   "price": 80,
   "kind": "throw",
-  "desc": "Tıbbi uyku iğnesi. Değen önce uyuşur, sonra uyur; darbe alınca uyanır. Kısa sürede ikinci doz canından yer. Panzehir korur."
+  "desc": "$items_chusha_bari_desc$"
  },
  "raizutsu": {
   "name": "Raizutsu",
   "price": 65,
   "kind": "throw",
-  "desc": "Bambu tüp. Yere vurunca göğe tek şimşek çıkar: yakındakileri çarpar, yoldaşların sana yönelir. Bedeli: uzaktaki düşmanlar da yerini öğrenir."
+  "desc": "$items_raizutsu_desc$"
  },
  "hyodama": {
   "name": "Hyōdama",
   "price": 85,
   "kind": "throw",
-  "desc": "Kunaiye iple bağlı mavi kristal küre. Çarptığı yerde topraktan buz dikenleri fışkırır: içindekileri havaya kaldırır, kısa süre dondurur."
+  "desc": "$items_hyodama_desc$"
  },
  "mushu_dokugiri": {
   "name": "Mushū no Dokugiri",
   "price": 90,
   "kind": "throw",
-  "desc": "Etiketle saçılan kokusuz toz. İçindeki düşmanın duyuları bulanır: yavaşlar, tepkisi düşer. Sen etkilenmezsin."
+  "desc": "$items_mushu_dokugiri_desc$"
  },
  "kosho_mimikazari": {
   "name": "Koshō Mimikazari",
   "price": 45,
   "kind": "throw",
-  "desc": "Biber dolu küpe. Sıkınca yakındaki rakibin yüzüne fışkırır, kör eder; sen geri sıçrarsın."
+  "desc": "$items_kosho_mimikazari_desc$"
  },
  "hiko_tsubasa": {
   "name": "Hikō Tsubasa",
   "price": 1800,
   "kind": "throw",
-  "desc": "Chakrayla uçuran kanatlar. Yerden kaldırmaz: havadayken aç. Uçtukça chakra yer; alçalıp yere değince kapanır."
+  "desc": "$items_hiko_tsubasa_desc$"
  },
  "yuki_ita": {
   "name": "Yuki Ita",
   "price": 260,
   "kind": "throw",
-  "desc": "Kar kayağı. Yalnız karlı bölgede: tuşla bin, hızla kay, tuşla in."
+  "desc": "$items_yuki_ita_desc$"
  },
  "kibaku_dama": {
   "name": "Kibaku-dama",
   "price": 80,
   "kind": "throw",
-  "desc": "Patlayıcı etiketlerden top. Seker, yuvarlanır; rakibe değince ya da fitili bitince patlar."
+  "desc": "$items_kibaku_dama_desc$"
  },
  "doku": {
   "name": "Doku",
   "price": 60,
   "kind": "throw",
-  "desc": "Kesici silaha sürülen zehir. Altı kesik ya da yarım dakika dayanır; zehir biriktikçe yavaşlatır, sonunda chakrayı keser. Blok tutana işlemez."
+  "desc": "$items_doku_desc$"
  },
  "gedokuyaku": {
   "name": "Gedokuyaku",
   "price": 55,
   "kind": "throw",
-  "desc": "Panzehir kapsülü. Zehirliysen kendine vurursun, değilse yakındaki zehirli yoldaşına atarsın; kısa süre yeni zehirden de korur."
+  "desc": "$items_gedokuyaku_desc$"
  },
  "kemuri_senkodan": {
   "name": "Kemuri Senkōdan",
   "price": 75,
   "kind": "throw",
-  "desc": "Bilimsel ninja aracı: çarpınca güçlü ses ve ışık. Bakmayanı da sersemletir, keskin duyuları bile kapatır. Yakındaysan seni ve yoldaşlarını da vurur; duvar korur."
+  "desc": "$items_kemuri_senkodan_desc$"
  },
  "okarina": {
   "name": "Okarina",
   "price": 240,
   "kind": "throw",
-  "desc": "Kil okarina. Kısa ezgi çevrendeki yoldaşlarını ve seni güçlendirip hızlandırır, genjutsudan çıkarır. Çalarken savunmasızsın."
+  "desc": "$items_okarina_desc$"
  },
  "eiyu_mizu": {
   "name": "Eiyū no Mizu",
   "price": 0,
   "kind": "throw",
-  "desc": "Takigakure'nin Kahraman Suyu. Kısa süre chakran tükenmez, gücün artar, küçük silahlar üstünden savrulur. Bedeli ömründür: her şişe yıllarını alır. Tek kullanımlık."
+  "desc": "$items_eiyu_mizu_desc$"
  },
  "agiz_kozu": {
   "name": "Fukumi-bi",
   "price": 30,
   "kind": "throw",
-  "desc": "Ağızda saklanan köz. Isırıp tükürürsün: elin dolu olsa da olur. Az yakar, patlayıcı etiket gibi aleve duyarlı şeyleri tutuşturur."
+  "desc": "$items_agiz_kozu_desc$"
  },
  "aobiko": {
   "name": "Aobiko",
   "price": 110,
   "kind": "throw",
-  "desc": "Mavi ateş tozu kesesi. Yere yayılır; su, yağmur, Suiton ya da ıslak biri değince büyük patlar. Fukiya kuşanılıyken tozlu taş üflersin."
+  "desc": "$items_aobiko_desc$"
  },
  "inochi_kare": {
   "name": "Inochi no Karē",
   "price": 65,
   "kind": "throw",
-  "desc": "Ölmek üzere olanı kaldıran acı köri. Can azken çok daha iyi gelir, yakındaki bitkin yoldaşa da yedirirsin. Acıya alışık değilsen seni bayıltabilir. Tek kullanımlık."
+  "desc": "$items_inochi_kare_desc$"
  },
  "genjutsu_kosui": {
   "name": "Genjutsu Yaburi no Kōsui",
   "price": 150,
   "kind": "throw",
-  "desc": "Suna'nın koku panzehri. Sıkınca çevrede yoldaşların genjutsusu bir süre sürekli çözülür. Rüzgâr doğası kokuyu daha uzağa taşır."
+  "desc": "$items_genjutsu_kosui_desc$"
  },
  "genjutsu_yaku": {
   "name": "Genjutsu Yaku",
   "price": 180,
   "kind": "throw",
-  "desc": "Yutturulan felç hapı. Rakibin dibine girip ağzına tıkman gerekir; blok tutana işlemez. Bedeni kısa süre tutar, zihni bulandırır."
+  "desc": "$items_genjutsu_yaku_desc$"
  },
  "bijugan": {
   "name": "Bijūgan",
   "price": 0,
   "kind": "throw",
-  "desc": "Kuyruklu chakra pelerini veren kapsül. Chakran ne kadar doluysa o kadar kuyruk açılır; kuyruklar darbeleri savuşturur. Süreli; sersemlersen söner. Tek kullanımlık."
+  "desc": "$items_bijugan_desc$"
  },
  "salve": {
-  "name": "Şifalı Merhem",
+  "name": "$items_salve_name$",
   "price": 35,
   "kind": "use",
-  "desc": "Canının %35'i (en az 50) [H]."
+  "desc": "$items_salve_desc$"
  },
  "pill": {
-  "name": "Asker Hapı",
+  "name": "$items_pill_name$",
   "price": 70,
   "kind": "use",
-  "desc": "Chakranın %35'i (en az 60), 20sn güç [Y]."
+  "desc": "$items_pill_desc$"
  },
  "herb": {
-  "name": "Şifalı Ot",
+  "name": "$items_herb_name$",
   "price": 0,
   "kind": "quest",
   "sell": 6,
-  "desc": "Görev eşyası."
+  "desc": "$items_herb_desc$"
  },
  "package": {
-  "name": "Teslimat Paketi",
+  "name": "$items_package_name$",
   "price": 0,
   "kind": "quest",
-  "desc": "Görev eşyası."
+  "desc": "$items_herb_desc$"
  },
  "scroll_katon_housenka": {
   "name": "Parşömen: Housenka",
   "price": 400,
   "kind": "scroll",
   "jutsu": "katon_housenka",
-  "desc": "Katon kullanıcıları öğrenebilir."
+  "desc": "$items_scroll_katon_housenka_desc$"
  },
  "scroll_suiton_suijinheki": {
   "name": "Parşömen: Suijinheki",
   "price": 400,
   "kind": "scroll",
   "jutsu": "suiton_suijinheki",
-  "desc": "Suiton kullanıcıları."
+  "desc": "$items_scroll_suiton_suijinheki_desc$"
  },
  "scroll_fuuton_daitoppa": {
   "name": "Parşömen: Daitoppa",
   "price": 400,
   "kind": "scroll",
   "jutsu": "fuuton_daitoppa",
-  "desc": "Fuuton kullanıcıları."
+  "desc": "$items_scroll_fuuton_daitoppa_desc$"
  },
  "scroll_doton_doryuheki": {
   "name": "Parşömen: Doryuheki",
   "price": 400,
   "kind": "scroll",
   "jutsu": "doton_doryuheki",
-  "desc": "Doton kullanıcıları."
+  "desc": "$items_scroll_doton_doryuheki_desc$"
  },
  "scroll_kokuangyo": {
   "name": "Parşömen: Kokuangyo",
   "price": 900,
   "kind": "scroll",
   "jutsu": "kokuangyo",
-  "desc": "Seviye 15 + Chunin."
+  "desc": "$items_scroll_kokuangyo_desc$"
  },
  "scroll_kongo_roheki": {
   "name": "Parşömen: Kongō Rōheki",
@@ -1148,27 +1148,27 @@
   "desc": "C — Hedefleri düz yürüdüklerini sanırken daireler çizdirir; yol kaybettirme illüzyonu."
  },
  "hap_horenzai": {
-  "name": "Akimichi Hapı: Hōrenzai (Yeşil)",
+  "name": "$items_hap_horenzai_name$",
   "price": 0,
   "kind": "clan",
-  "desc": "Akimichi klanına özgü. [Y] ile ilk hap: kaloriler dolar, 30 sn güç ×1.5."
+  "desc": "$items_hap_horenzai_desc$"
  },
  "hap_kare": {
-  "name": "Akimichi Hapı: Karē (Sarı)",
+  "name": "$items_hap_kare_name$",
   "price": 0,
   "kind": "clan",
-  "desc": "Yeşil hap etkisindeyken [Y]: yağ chakraya dönüşür, 30 sn güç ×2 ve zırh."
+  "desc": "$items_hap_kare_desc$"
  },
  "hap_togarashi": {
-  "name": "Akimichi Hapı: Tōgarashi (Kırmızı)",
+  "name": "$items_hap_togarashi_name$",
   "price": 0,
   "kind": "clan",
-  "desc": "Sarı hap etkisindeyken [Y]: Kelebek Modu. Sonunda beden tükenir (can %10, 90 sn zayıflık)."
+  "desc": "$items_hap_togarashi_desc$"
  },
  "mizu_tsutsu": {
-  "name": "Mizu Tsutsu (su matarası)",
+  "name": "$items_mizu_tsutsu_name$",
   "price": 0,
   "kind": "clan",
-  "desc": "Hōzuki klanına özgü. [O] ile seç, [Y] ile iç: bedenindeki su dolar (+60). Tükenmez, 30 sn bekleme."
+  "desc": "$items_mizu_tsutsu_desc$"
  }
 }

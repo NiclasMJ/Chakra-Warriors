@@ -3,6 +3,7 @@ Liste: tools/video_jutsu_list.py içindeki VIDEO_JUTSU. İsim "Romaji (Türkçe 
   python tools/add_video_jutsu.py
 """
 import json, os, re
+import loc   # yazılar data/localization/*.yml içinde; veride anahtarı durur
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COST = [5, 10, 18, 28, 42, 60]
 CD = [3, 4, 6, 9, 14, 22]
@@ -33,6 +34,7 @@ for (jid, nm, en, el, ti, shape, learn, need, desc, sl) in ns['VIDEO_JUTSU']:
         e['meaning'] = meaning
     if jid not in data:
         n_new += 1
+    loc.keep({jid: e}, data, 'jutsu', ['desc', 'meaning'])
     data[jid] = e
 # var olan jutsulara kanon koşulu (gereken mod / canavar / elementler): EXTRA = {id: {alan: değer}}
 for jid, fields in ns.get('EXTRA', {}).items():

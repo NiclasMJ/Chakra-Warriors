@@ -161,11 +161,11 @@ static func strike(who: Node3D, i: int, dmg: float) -> void:
 			var sleep_hit = func(t: Node3D) -> void:
 				if t.has_method("apply_status"):
 					t.apply_status("slow", 1.0)
-				Combat.popup_text(t.global_position + Vector3.UP * 2.2, "Uyuşuyor...", Color(0.8, 0.85, 0.7))
+				Combat.popup_text(t.global_position + Vector3.UP * 2.2, "$combat_going_numb$", Color(0.8, 0.85, 0.7))
 				t.get_tree().create_timer(0.8).timeout.connect(func():
 					if U.alive(t) and t.has_method("apply_status"):
 						t.apply_status("stun", 2.0)
-						Combat.popup_text(t.global_position + Vector3.UP * 2.2, "Uyudu!", Color(0.8, 0.85, 0.7)))
+						Combat.popup_text(t.global_position + Vector3.UP * 2.2, "$combat_asleep$", Color(0.8, 0.85, 0.7)))
 			_dart(who, aim, dmg * 0.3, sleep_hit, _sleep_mesh())
 		4:   # Sanren: bir nefeste üç iğne, biraz dağılır
 			for k in 3:
@@ -177,5 +177,5 @@ static func strike(who: Node3D, i: int, dmg: float) -> void:
 			var kill_hit = func(t: Node3D) -> void:
 				_poison(t, POISON * 2.0)
 				if sure:
-					Combat.popup_text(t.global_position + Vector3.UP * 2.3, "Tek nefes!", Color(0.7, 0.9, 0.55))
+					Combat.popup_text(t.global_position + Vector3.UP * 2.3, "$combat_one_breath$", Color(0.7, 0.9, 0.55))
 			_dart(who, aim, dmg * (KILL_MUL if sure else 0.9), kill_hit)

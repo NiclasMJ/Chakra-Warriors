@@ -15,21 +15,21 @@ func build(progress: Callable = Callable()) -> void:
 	env = preload("res://scripts/world/environment.gd").new()
 	env.name = "Env"
 	add_child(env)
-	_p(progress, 0.1, "Gökyüzü ve ışık")
+	_p(progress, 0.1, "$places_sky_light$")
 	road_map = preload("res://scripts/world/road_map.gd").new()
 	road_map.name = "RoadMap"
 	add_child(road_map)
 	terrain = preload("res://scripts/world/terrain.gd").new()
 	terrain.name = "Terrain"
 	add_child(terrain)
-	_p(progress, 0.2, "Arazi")
+	_p(progress, 0.2, "$places_terrain$")
 	_make_sea()
 	await get_tree().process_frame
 	Game.boot_log("arazi çizildi")   # bu satır yoksa ekran kartı arazinin ilk karesinde, varsa orman kurulumunda kapanmıştır
 	vegetation = preload("res://scripts/world/vegetation.gd").new()
 	vegetation.name = "Vegetation"
 	add_child(vegetation)
-	_p(progress, 0.45, "Ormanlar")
+	_p(progress, 0.45, "$places_forests$")
 	await get_tree().process_frame
 	var sites = Node3D.new()
 	sites.name = "Sites"
@@ -39,14 +39,14 @@ func build(progress: Callable = Callable()) -> void:
 	LazyFx.g("ContractRealms").build_all(sites)  # gizli sözleşme diyarları (kurbağa/yılan/sümüklüböcek) + köy sözleşme ustaları
 	LazyFx.g("KgPaths").build_all(sites)  # keşiş kulübesi (Hyōton), volkan krateri (Yōton), toz tapınağı (Jinton)
 	LegendPaths.build_all(sites)  # Efsane Yolları: ustaların inleri (yılan ini, demirhane...)
-	_p(progress, 0.85, "Köyler")
+	_p(progress, 0.85, "$places_villages$")
 	await get_tree().process_frame
-	await CharacterModel.prewarm_looks(self, func(f: float, _l: String): _p(progress, 0.85 + f * 0.05, "Ninjalar hazırlanıyor"))   # giysi önbellekleri: dövüşte ilk NPC donması olmasın
-	await CharacterModel.SetEl.prewarm_missing(self, func(f: float, _l: String): _p(progress, 0.9 + f * 0.04, "Kıyafetler hazırlanıyor"))   # güncellemeden sonra ilk açılışta bir kez: oyunda kıyafet kurulumu donması olmasın
+	await CharacterModel.prewarm_looks(self, func(f: float, _l: String): _p(progress, 0.85 + f * 0.05, "$places_ninja_getting_ready$"))   # giysi önbellekleri: dövüşte ilk NPC donması olmasın
+	await CharacterModel.SetEl.prewarm_missing(self, func(f: float, _l: String): _p(progress, 0.9 + f * 0.04, "$places_preparing_outfits$"))   # güncellemeden sonra ilk açılışta bir kez: oyunda kıyafet kurulumu donması olmasın
 	stream = preload("res://scripts/world/world_stream.gd").new()
 	stream.name = "WorldStream"
 	add_child(stream)
-	_p(progress, 0.95, "Yollar, tapınaklar, kayalıklar")
+	_p(progress, 0.95, "$places_roads_shrines_cliffs$")
 	var grass = preload("res://scripts/world/grass.gd").new()
 	grass.name = "Grass"
 	add_child(grass)

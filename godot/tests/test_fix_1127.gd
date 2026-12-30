@@ -81,7 +81,7 @@ func _ready() -> void:
 	# hastane kapısı etkileşimi
 	var found = false
 	for it in Interact.items:
-		if String(it.get("label", "")).contains("Hastanesi") and Vector2(it["pos"].x, it["pos"].z).distance_to(Vector2(hp.x, -hp.y)) < 30.0:
+		if Lang.src(String(it.get("label", ""))).contains("Hastanesi") and Vector2(it["pos"].x, it["pos"].z).distance_to(Vector2(hp.x, -hp.y)) < 30.0:
 			found = true
 			print("FIX hastane kapisi ", it["label"], " uzaklik ", Vector2(it["pos"].x, it["pos"].z).distance_to(Vector2(hp.x, -hp.y)))
 	print("FIX hastane kapisi bulundu=", found)

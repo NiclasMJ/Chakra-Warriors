@@ -47,7 +47,9 @@ func _ready() -> void:
 	var bad := {}
 	for t in heard:
 		var en = Lang.t(t)
-		if _has_tr(en):
+		if heard.find(t) % 9 == 0:
+			print("NEWSLANG ORNEK ", en, "  ##  ", Lang.src(t))
+		if _has_tr(en) or "$" in en or "\uE000" in en or "{" in en:
 			# kalıbı tekilleştir: rakamları ve özel adları kabaca at
 			var key = en.substr(0, 70)
 			if not seen.has(key):

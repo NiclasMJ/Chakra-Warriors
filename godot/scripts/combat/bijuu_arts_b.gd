@@ -224,7 +224,7 @@ static func _tanuki_neiri(user: Node3D, c: Dictionary) -> void:
 		if is_instance_valid(user):
 			_fx("BijuShukakuFX").sand_fall(user.global_position + Vector3.UP * h * randf_range(0.3, 1.0), 0.5 * s, 5))
 	BA._later(1.4, user, func():
-		_pop(user, "SHUKAKU UYANDI!", Color(1.0, 0.8, 0.4))
+		_pop(user, "$combat_shukaku_awakens$", Color(1.0, 0.8, 0.4))
 		Sfx.play("roar", user.global_position, 0.9)
 		if not bl:
 			_fx("BijuShukakuFX").flood_ring(BA._gp(user.global_position), 6.0 * s, s)
@@ -874,7 +874,7 @@ static func _shabondama(user: Node3D, c: Dictionary) -> void:
 		BA._xx("saiken", "shabondama_trap", BA._gp(tgt.global_position), BA._flat(tgt.global_position - user.global_position), s, hh * 0.75 / (6.5 * kk), null, false, 1.1)
 	b.global_position = tgt.global_position + Vector3.UP * hh * 0.5
 	BA._bind(tgt, 3.0)
-	Combat.popup_text(tgt.global_position + Vector3.UP * (hh + 1.0), "KÖPÜĞE HAPSOLDU!", Color(0.8, 0.95, 1.0))
+	Combat.popup_text(tgt.global_position + Vector3.UP * (hh + 1.0), "$combat_trapped_foam$", Color(0.8, 0.95, 1.0))
 	var base: Vector3 = tgt.global_position
 	BA._ticker(base, 3.0, 0.05, func(_n: Node3D, el: float) -> void:
 		if not is_instance_valid(tgt) or not is_instance_valid(b):
@@ -924,7 +924,7 @@ static func _mushikui(user: Node3D, c: Dictionary) -> void:
 		else:
 			_fx("BijuChomeiFX").bite(q)
 		for f in BA._hit(user, q, 2.6 * s, {"dmg": c["dmg"] * 0.9, "element": "", "knock": 6.0, "kind": "heavy", "dir": d, "hitstop": 0.1}):
-			BA._corrode(f, 4.0, c["dmg"] * 0.05, Color(0.75, 0.1, 0.1), "KANIYOR!")
+			BA._corrode(f, 4.0, c["dmg"] * 0.05, Color(0.75, 0.1, 0.1), "$combat_bleeding$")
 		Sfx.play("hit_heavy", q, 1.2))
 
 
@@ -1056,7 +1056,7 @@ static func _manjigatame(user: Node3D, c: Dictionary) -> void:
 		var tw = m.create_tween()
 		tw.tween_property(m, "scale", Vector3(hh * 0.6, hh * 0.35, hh * 0.6), 0.9 + k * 0.5)
 		BA._fade_free(m, 3.2, false)
-	Combat.popup_text(tgt.global_position + Vector3.UP * (hh + 1.0), "MÜHÜRLENİYOR!", Color(0.6, 0.6, 0.7))
+	Combat.popup_text(tgt.global_position + Vector3.UP * (hh + 1.0), "$combat_being_sealed$", Color(0.6, 0.6, 0.7))
 	BA._later(3.0, user, func():
 		if is_instance_valid(tgt) and not tgt.is_dead():
 			BA._hit(user, tgt.global_position + Vector3.UP, 1.5, {"dmg": c["dmg"] * 0.8, "knock": 0.0, "kind": "heavy", "chakra_drain": 40.0, "sure": true, "no_blood": true})
@@ -1240,7 +1240,7 @@ static func _fu_kanchi(user: Node3D, c: Dictionary) -> void:
 		f.set_meta("kanchi_mark", Game.now() + 10.0)
 		if f is Player:
 			f.lay_low = false
-			Hud.msg("Kurama'nın sezisi seni buldu: gizlenmen bozuldu!", Color(1, 0.5, 0.3), 2.5)
+			Hud.msg("$combat_kuramas_senses_found_cover_blown$", Color(1, 0.5, 0.3), 2.5)
 		if f.has_method("remove_meta") and f.has_meta("invisible"):
 			f.remove_meta("invisible")
 		var mk = _ball(0.35, Color(1.0, 0.25, 0.1), 8)
@@ -1248,7 +1248,7 @@ static func _fu_kanchi(user: Node3D, c: Dictionary) -> void:
 		f.add_child(mk)
 		mk.position = Vector3.UP * (float(f.get("height")) + 0.7 if f.get("height") != null else 2.5)
 		BA._fade_free(mk, 10.0, false)
-	_pop(user, "%d DÜŞMANLIK SEZİLDİ" % n, BA.FOX)
+	_pop(user, Lang.f("combat_hostile_intents_sensed", {"n": n}), BA.FOX)
 
 
 ## Kyūbi Sōga (Kurama'nın pençeleri): iki pençe art arda biçer, ikincisi yere çakılır

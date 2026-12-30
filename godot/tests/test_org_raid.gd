@@ -22,7 +22,7 @@ func _ready() -> void:
 	var orgs = Orgs.random_orgs()
 	var o = null
 	for x in orgs:
-		if String(x["goal"]) == "Yasak parşömenleri toplamak":
+		if Lang.src(String(x["goal"])) == "Yasak parşömenleri toplamak":
 			o = x
 	if o == null:
 		o = orgs[0]

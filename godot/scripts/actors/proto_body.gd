@@ -1864,7 +1864,7 @@ const FACE_TYPES := [
 	[Vector4(-0.8, -0.8, 0.9, 0.8), 1, 3]]     # keskin, uzun, ince (Orochimaru tipi)
 const FS_EG := 0.0011   # kaydırıcı adımı: göz arası (m)
 const FS_EH := 0.0013   # göz yüksekliği
-const CREATOR_SLIDERS := [["Göz Arası", "fs_eg"], ["Göz Yüksekliği", "fs_eh"], ["Göz Boyu", "fs_es"], ["Burun Yeri", "fs_nh"], ["Ağız Yeri", "fs_mh"], ["Çene Eni", "fs_jw"], ["Çene Ucu", "fs_ch"]]
+const CREATOR_SLIDERS := [["$misc_eye_spacing$", "fs_eg"], ["$misc_eye_height$", "fs_eh"], ["$misc_eye_size$", "fs_es"], ["$misc_nose_position$", "fs_nh"], ["$misc_mouth_position$", "fs_mh"], ["$misc_jaw_width$", "fs_jw"], ["$misc_chin$", "fs_ch"]]
 static var _cache := {}
 ## 2026-12-12 oyuncu kararı: beden ESKİ beden (kıyafetler ona ayarlı), yeni modelden yalnız KAFA (boyun + yüz + kulak + saç). PB_FULL=1: tam yeni beden
 static var head_only := OS.get_environment("PB_FULL") == ""

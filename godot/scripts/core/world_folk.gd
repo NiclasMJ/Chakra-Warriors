@@ -174,7 +174,7 @@ static func _pass_away(vid: String, f: Dictionary) -> void:
 	var p = WorldPeople.get_p(String(f.get("kin", "")))
 	if not p.is_empty() and WorldPeople.alive(p):
 		var w = ("annesi" if f.get("f", false) else "babası") if String(f.get("rel", "")) == "parent" else "kardeşi"
-		WorldPeople.log_event(p, "%s %s yaşlılıktan öldü" % [w.capitalize(), String(f["name"])])
+		WorldPeople.log_event(p, Lang.f("world_died_old_age", {"text": Lang.cap(w), "who": Lang.who(f)}))
 	of(vid).erase(String(f["id"]))
 
 
@@ -183,10 +183,10 @@ static func _pass_away(vid: String, f: Dictionary) -> void:
 static func kin_word(f: Dictionary, p: Dictionary) -> String:
 	var pf = bool(p.get("female", false))
 	if String(f.get("rel", "")) == "parent":
-		return "kızım" if pf else "oğlum"
+		return "$friends_my_daughter$" if pf else "$friends_my_son$"
 	if Aging.person_years(p) > Aging.years(f):
-		return "ablam" if pf else "ağabeyim"
-	return "kardeşim"
+		return "$world_my_older_sister$" if pf else "$world_my_older_brother$"
+	return "$family_my_sibling$"
 
 
 ## Sana bakışı: yakınını sen öldürdüysen sırtını döner; kurtardıysan eğilir
@@ -196,9 +196,9 @@ static func regard(f: Dictionary) -> Dictionary:
 		return {}
 	var pn = String(p["name"]).get_slice(" ", 1)
 	if not WorldPeople.alive(p) and p.get("slain_by_player", false):
-		return {"k": "nefret", "act": "turn", "line": "%s... %s senin elinden öldü. Yüzüne bakmak istemiyorum." % [pn, kin_word(f, p).capitalize()]}
+		return {"k": "nefret", "act": "turn", "line": Lang.f("world_died_at_hands_i_dont", {"who": pn, "kin_word": Lang.cap(kin_word(f, p))})}
 	if WorldPeople.alive(p) and (p.get("saved_by_player", false) or p.get("band_by_player", false)):
-		return {"k": "minnet", "act": "bow", "line": "%s eve döndüyse senin sayende. Bu borç ödenmez." % [kin_word(f, p).capitalize() + " " + pn]}
+		return {"k": "minnet", "act": "bow", "line": Lang.f("world_if_came_home_its_thanks", {"who": Lang.cap(kin_word(f, p)) + " " + pn})}
 	return {}
 
 
@@ -213,51 +213,51 @@ static func line(f: Dictionary, n: Node, base: String) -> String:
 	var o = []
 	var p = WorldPeople.get_p(String(f.get("kin", "")))
 	if not p.is_empty():
-		var kw = kin_word(f, p).capitalize()
+		var kw = Lang.cap(kin_word(f, p))
 		var pn = String(p["name"]).get_slice(" ", 1)
 		var who = "%s %s" % [kw, pn]
 		var rk = String(WorldPeople.RANK_NAMES[clampi(int(p["rank"]), 0, 3)])
 		if not WorldPeople.alive(p):
-			o.append("%s artık yok. Adı anıt taşında yazıyor; her sabah oraya gidiyorum." % who)
-			o.append("%s bir görevden dönmedi. Ninja ailesi olmak budur derler... alışılmıyor." % who)
+			o.append(Lang.f("world_gone_their_name_memorial_stone", {"who": who}))
+			o.append(Lang.f("world_didnt_return_from_mission_they", {"who": who}))
 		elif WorldPeople.is_rogue(p):
-			o.append("%s köyü terk etti. Komşular yüzüme bakmıyor artık." % who)
+			o.append(Lang.f("world_left_village_neighbors_dont_look", {"who": who}))
 		elif p.get("missing", false):
-			o.append("%s görevden dönmedi. Görev masası 'arıyoruz' diyor, başka bir şey demiyor." % who)
+			o.append(Lang.f("world_didnt_return_from_mission_mission", {"who": who}))
 		elif String(p.get("kage", "")) != "":
-			o.append("%s %s oldu! Bizim evden bir Kage çıktı, inanabiliyor musun?" % [who, Progress.kage_title(String(p["kage"]))])
+			o.append(Lang.f("world_became_kage_came_out_our", {"who": who, "title": Progress.kage_title(String(p["kage"]))}))
 		elif WorldDay.hurt(p):
-			o.append("%s hastanede yatıyor. Görevden yaralı döndü; yemeğini ben götürüyorum." % who)
+			o.append(Lang.f("world_lying_hospital_they_came_back", {"who": who}))
 		elif WorldDay.away(p):
-			o.append("%s görevde. Dönene kadar gözüme uyku girmez." % who)
+			o.append(Lang.f("world_mission_i_wont_sleep_until", {"who": who}))
 		else:
 			if y < 12.0:
-				o.append("%s bir %s! Ben de büyüyünce ninja olacağım." % [who, rk.to_lower()])
+				o.append(Lang.f("world_ill_be_ninja_too_when", {"who": who, "rank": Lang.low(rk)}))
 			else:
-				o.append("%s bu köyün %s'i. Eve geç gelir ama gelir, şükür." % [who, rk.to_lower()])
+				o.append(Lang.f("world_this_villages_they_come_home", {"who": who, "rank": Lang.low(rk)}))
 			var lg: Array = p.get("log", [])
 			if not lg.is_empty():
-				o.append("%s için diyorlar ki: %s. Evde hiç anlatmaz." % [who, String(lg.back())])
+				o.append(Lang.f("world_they_say_they_never_talk", {"who": who, "back": String(lg.back())}))
 			var dr = WorldDay.dream(p)
 			if dr == "kage":
-				o.append("%s 'bir gün şapkayı takacağım' diyor. Ben sağ dönsün, yeter diyorum." % who)
+				o.append(Lang.f("world_says_one_day_ill_wear", {"who": who}))
 			elif dr == "intikam":
-				o.append("%s değişti. Gözünde eski ışık yok; içinde bir hesap büyütüyor." % who)
+				o.append(Lang.f("world_has_changed_old_light_gone", {"who": who}))
 			elif dr == "rakip":
-				o.append("%s sabah akşam antrenmanda. Biri onu geçmiş, onu yiyip bitiriyor." % who)
+				o.append(Lang.f("world_training_morning_night_someone_has", {"who": who}))
 	if met == 0:
-		var intro = "Ben %s." % String(f["name"])
+		var intro = Lang.f("world_im", {"who": Lang.who(f)})
 		if String(f.get("site", "")) != "":
-			intro += " Bu tezgâh yıllardır bizim."
+			intro += "$world_this_stall_has_been_ours$"
 		elif y >= 62.0:
-			intro += " Bu köyde doğdum, burada yaşlandım."
+			intro += "$world_i_was_born_this_village$"
 		elif y < 12.0:
-			intro = "Benim adım %s!" % String(f["name"]).get_slice(" ", 1)
+			intro = Lang.f("world_my_name", {"who": String(f["name"]).get_slice(" ", 1)})
 		return intro + (" " + String(o.pick_random()) if not o.is_empty() else " " + base)
 	if met >= 6:
-		o.append("%s! Seni görmeden gün geçmiyor artık." % me)
+		o.append(Lang.f("world_not_day_passes_without_seeing", {"you": me}))
 	elif met >= 2:
-		o.append("Yine karşılaştık %s." % me)
+		o.append(Lang.f("world_we_meet_again", {"you": me}))
 	if o.is_empty() or randf() < 0.35:
 		return base
 	return String(o.pick_random())

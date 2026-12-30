@@ -356,7 +356,7 @@ static func kajugan_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt8 = pj.tg(c, t, 8.0)
 	var tt = pj.tg(c, t, 5.0)
 	if tt == null:
-		Hud.msg("Kajūgan: hedefe dokunmalısın (5 m)", Color(0.85, 0.8, 0.7))
+		Hud.msg("$clans_kajugan_must_touch_target_5$", Color(0.85, 0.8, 0.7))
 	else:
 		pj.anim(c, "cross", 1.4)
 		pj.st(tt, "slow", 8.0)
@@ -476,7 +476,7 @@ static func _divide_buff(c: Node3D) -> void:
 	var mods = {"armor": maxf(0.5, 0.9 - 0.06 * tier), "melee": 1.05 + 0.04 * tier}
 	Buffs.add(String(dd.get("id", "buff")), dur, mods)
 	if c is Player:
-		Hud.msg("%s: %d sn" % [String(dd.get("name", "")).split(" (")[0], int(dur)], Color(0.86, 0.74, 0.55))
+		Hud.msg(Lang.f("combat_s", {"who": Lang.head(String(dd.get("name", "")), " ("), "dur": int(dur)}), Color(0.86, 0.74, 0.55))
 	Sfx.play("seal", c.global_position, 0.8)
 
 
@@ -755,7 +755,7 @@ static func dorojigoku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		DL.grit(pj, at + Vector3(cos(a), 0.15, sin(a)) * 2.0, 6, pl["dust"], {"dir": (-Vector3(cos(a), 0, sin(a)) + Vector3.DOWN * 0.2).normalized(), "spread": 15.0, "vmin": 1.0, "vmax": 2.0, "r": 0.3, "life": 0.7, "g": 2.0, "size": 0.04}), Callable())
 	pj.st(tt, "bind", 3.5)
 	tt.take_hit(pj.inf(c, "doton_dorojigoku", 0.4, {"knock": 0.0, "kind": "light", "element": "doton"}))
-	Combat.popup_text(at + Vector3.UP * 2.2, "Toprağa hapsoldu!", Color(0.55, 0.42, 0.3).lightened(0.3))
+	Combat.popup_text(at + Vector3.UP * 2.2, "$combat_trapped_earth$", Color(0.55, 0.42, 0.3).lightened(0.3))
 	Sfx.play("earth", at, 0.9)
 
 
@@ -863,7 +863,7 @@ static func senpuku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			glow.emitting = false
 			DL.kill(pj, 0.7, glow))
 	if c is Player:
-		Buffs.add("stealth_senpuku", 3.0, {"stealth": 1.0, "armor": 0.0, "_desc": "Yerin altındasın: görünmez, hasar almazsın"})
+		Buffs.add("stealth_senpuku", 3.0, {"stealth": 1.0, "armor": 0.0, "_desc": "$combat_underground_invisible_take_no_damage$"})
 	pj.after(3.0, func():
 		if not pj.live(c):
 			return
@@ -1024,7 +1024,7 @@ static func kengan_no_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 					pb.global_position = p0.lerp(hp, u) + Vector3.UP * sin(u * PI) * 0.5, 0.0, 1.0, 0.22 + i * 0.02).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			tw.tween_callback(pb.queue_free)
 	if c is Player:
-		Buffs.add("kengan", 12.0, {"melee": 1.35, "_name": "Kaya Yumruk", "_desc": "yumruklar kaya kaplı: yakın dövüş +%35"})
+		Buffs.add("kengan", 12.0, {"melee": 1.35, "_name": "$combat_rock_fist$", "_desc": "$combat_fists_coated_rock_close_combat$"})
 	pj.after(12.0, func():
 		for pp in parts:
 			if is_instance_valid(pp):
@@ -1096,7 +1096,7 @@ static func keijugan_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		c.stop_flight()
 		return
 	var vis = _light_vis(pl)
-	c.start_flight("light", {"speed": 13.0, "lift": 9.0, "drain": 3.0, "vis": vis, "name": "Hafif Kaya"})
+	c.start_flight("light", {"speed": 13.0, "lift": 9.0, "drain": 3.0, "vis": vis, "name": "$clans_light_rock$"})
 	_light_vis_anim(vis)
 
 

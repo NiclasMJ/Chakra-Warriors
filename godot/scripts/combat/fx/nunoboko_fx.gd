@@ -125,7 +125,7 @@ static func _erase(who: Node3D, centre: Vector3, r: float) -> void:
 		_vanish(p, 0.5)
 		n += 1
 	if n > 0:
-		Combat.popup_text(who.global_position + Vector3.UP * 2.4, "Hükümsüz", Color(0.8, 0.82, 0.92))
+		Combat.popup_text(who.global_position + Vector3.UP * 2.4, "$combat_nullified$", Color(0.8, 0.82, 0.92))
 		Sfx.play("absorb", centre, 0.7, 0.7)
 
 

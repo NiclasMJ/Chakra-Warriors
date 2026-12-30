@@ -114,7 +114,7 @@ func _ready() -> void:
 	await _w(7.0)
 	var org2: Vector3 = Interiors.inst.origin
 	var ks: Array = get_tree().get_nodes_in_group("talkers").filter(func(n): return n.has_meta("summit_kage"))
-	var gs: Array = get_tree().get_nodes_in_group("talkers").filter(func(n): return n is Villager and String(n.display).ends_with("Guard") or String(n.display).ends_with("Muhafız"))
+	var gs: Array = get_tree().get_nodes_in_group("talkers").filter(func(n): return n is Villager and Lang.src(String(n.display)).ends_with("Guard") or Lang.src(String(n.display)).ends_with("Muhafız"))
 	print("VD Demir salonu: Kage=", ks.map(func(n): return "%s kalça %.2f" % [String(n.display).get_slice(" ", 0), n._hips_w().y - org2.y]), " muhafız=", gs.size())
 	Hud.show_game_hud(false)
 	var c := org2 + Vector3(0, 0, -24.0 * 0.52)

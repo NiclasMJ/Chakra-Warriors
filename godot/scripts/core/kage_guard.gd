@@ -100,7 +100,7 @@ static func tick(dt: float) -> void:
 			nodes.erase(m)   # ölüm ClanFolk.on_enemy_died ile kayda işlendi; yenisi gelene kadar bekle
 			_wait = RESPAWN
 			var r := _rec(String(k))
-			Hud.msg(LazyFx.g("Lang").t("Korumalarından %s düştü. Yerine yenisi atanıyor.") % (CF().pname(r[1], r[0]) if not (r[1] as Dictionary).is_empty() else "?"), Color(1, 0.6, 0.5), 4.0)
+			Hud.msg(Lang.tf("kage_bodyguard_has_fallen_replacement_being", {"is_empty": (CF().pname(r[1], r[0]) if not (r[1] as Dictionary).is_empty() else "?")}), Color(1, 0.6, 0.5), 4.0)
 			continue
 		# Kage'nin iki yanında, biraz arkasında (kanon duruş)
 		var side: Vector3 = back.cross(Vector3.UP).normalized() * (1.6 if i == 0 else -1.6)
@@ -151,16 +151,16 @@ static func despawn() -> void:
 static func talk_to(n: Node) -> void:
 	var L = LazyFx.g("Lang")
 	var t: String = Progress.kage_title(Progress.home())
-	Hud.dialog(String(n.display_name), L.t(["Emredin, %s-sama.", "Yanınızdayız, %s-sama.", "Bir emriniz mi var, %s-sama?"].pick_random()) % t, [
-		{"label": L.t("Yanımdan ayrılın, köyde kalın"), "cb": func():
+	Hud.dialog(String(n.display_name), Lang.fmt(["$kage_at_command_sama$", "$kage_we_at_side_sama$", "$kage_do_have_order_sama$"].pick_random(), t), [
+		{"label": L.t("$kage_leave_my_side_stay_village$"), "cb": func():
 			D()["on"] = false
-			Hud.dialog(String(n.display_name), L.t("Anlaşıldı. Çağırdığınızda yanınızda oluruz (ANBU komutanına söylemeniz yeter)."), [])
+			Hud.dialog(String(n.display_name), L.t("$kage_understood_well_be_at_side$"), [])
 			for m in nodes:
 				var gn = m.get("node")
 				if gn != null and is_instance_valid(gn) and not gn.is_dead():
 					FX.smoke_puff(gn.global_position + Vector3.UP, 0.8, 8)
 			despawn()},
-		{"label": L.t("Devam edin"), "cb": func(): pass}])
+		{"label": L.t("$kage_carry$"), "cb": func(): pass}])
 
 
 ## ANBU komutanından: korumaları bırak / geri çağır
@@ -169,11 +169,11 @@ static func options() -> Array:
 		return []
 	var L = LazyFx.g("Lang")
 	if bool(D()["on"]):
-		return [{"label": L.t("Korumalarımı yanımdan ayır"), "cb": func():
+		return [{"label": L.t("$kage_dismiss_my_bodyguards$"), "cb": func():
 			D()["on"] = false
 			despawn()
-			Hud.dialog(L.t("ANBU Komutanı"), L.t("Anlaşıldı. Korumalarınız köyde kalacak; çağırdığınızda yanınızda olurlar."), [])}]
-	return [{"label": L.t("Korumalarımı yanıma ver"), "cb": func():
+			Hud.dialog(L.t("$clans_anbu_commander$"), L.t("$kage_understood_bodyguards_will_stay_village$"), [])}]
+	return [{"label": L.t("$kage_assign_my_bodyguards_me$"), "cb": func():
 		D()["on"] = true
 		_fill()
-		Hud.dialog(L.t("ANBU Komutanı"), L.t("%s ve %s bundan sonra yanınızdan ayrılmayacak.") % (names() + ["?", "?"]).slice(0, 2), [])}]
+		Hud.dialog(L.t("$clans_anbu_commander$"), Lang.tf("kage_will_not_leave_side_from", (names() + ["?", "?"]).slice(0, 2)), [])}]

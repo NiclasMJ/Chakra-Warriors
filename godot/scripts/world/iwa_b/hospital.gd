@@ -49,4 +49,4 @@ static func build_site(b, v: Dictionary, _a: float) -> void:
 	b.box(Vector3(0, 0.15, -11.6), Vector3(5.0, 0.3, 1.8), ST_D)
 	for s in [-1.0, 1.0]:
 		K.lantern(b, s * 4.6, -12.6)
-	b.interact(Vector3(0, 0, DOOR_N), 4, "enter", "[F] Gir: %s Hastanesi" % v["name"], {"room": "hospital", "vid": v["id"], "out": b.w(Vector3(0, 0, DOOR_N - 2.0))})
+	b.interact(Vector3(0, 0, DOOR_N), 4, "enter", Lang.f("places_f_enter_hospital", {"village": Lang.who(v)}), {"room": "hospital", "vid": v["id"], "out": b.w(Vector3(0, 0, DOOR_N - 2.0))})

@@ -85,7 +85,7 @@ static func _tenro_tick(dt: float) -> void:
 	_tenro_t = 0.0
 	_tenro_next = randf_range(480.0, 900.0)
 	var SU = LazyFx.g("SecretUnits")
-	Hud.banner(L().t("TENRŌ-SHŪ"), L().t("Kusagakure'nin gözcüleri izini buldu. Hōzuki-jō'nun damgacıları bölgeyi arıyor!"), Color(0.85, 0.45, 0.25))
+	Hud.banner(L().t("TENRŌ-SHŪ"), L().t("$misc_kusagakures_watchers_have_picked_up$"), Color(0.85, 0.45, 0.25))
 	for i in 2:
 		var a: Dictionary = Enemy.archetype("rogue", i)
 		var fem := randf() < 0.3
@@ -192,9 +192,9 @@ static func begin(vid: String) -> void:
 	_ui_make()
 	_chain_make()
 	if vid == "hozuki":
-		Hud.banner(L().t("YAKALANDIN"), L().t("Kusagakure'nin gardiyanları seni zincire vurdu; silahların ve eşyaların alındı. Hōzuki-jō'ya götürülüyorsun: oradan dönen pek olmaz."), Color(0.85, 0.35, 0.3))
+		Hud.banner(L().t("$misc_captured$"), L().t("$misc_kusagakures_wardens_have_put_chains$"), Color(0.85, 0.35, 0.3))
 	else:
-		Hud.banner(L().t("YAKALANDIN"), L().t("%s ninjaları seni zincire vurdu; silahların ve eşyaların alındı. Hapishaneye götürülüyorsun.") % String(v.get("name", vid)), Color(0.85, 0.35, 0.3))
+		Hud.banner(L().t("$misc_captured$"), Lang.tf("misc_ninja_have_put_chains_taken", {"who": String(v.get("name", vid))}), Color(0.85, 0.35, 0.3))
 
 
 static func _confiscate() -> void:
@@ -242,7 +242,7 @@ static func restore() -> void:
 	LazyFx.g("Gear").apply_look(pr)
 	if Game.player:
 		Game.player.rebuild_model()
-	Hud.banner(L().t("EŞYALARIN"), L().t("Silahların, eşyaların ve paran yeniden sende."), Color(0.6, 0.9, 0.6))
+	Hud.banner(L().t("$misc_belongings$"), L().t("$misc_weapons_belongings_money_yours_again$"), Color(0.6, 0.9, 0.6))
 
 
 static func _spawn_guards(vid: String) -> void:
@@ -251,7 +251,7 @@ static func _spawn_guards(vid: String) -> void:
 	for i in 3:
 		var a: Dictionary = Orgs._village_arch(vid, i, "jonin" if i == 0 else "chunin")
 		a["respawn"] = false
-		a["name"] = L().t("Muhafız") if i > 0 else L().t("Muhafız Başı")
+		a["name"] = L().t("Muhafız") if i > 0 else L().t("$misc_head_guard$")
 		LazyFx.g("Stats").npc_ninja(a, maxi(40, int(Game.profile.get("level", 30))) * (1 if i > 0 else 1), 1.0)
 		var e := Enemy.new()
 		e.setup(a)
@@ -335,7 +335,7 @@ static func _transport(dt: float) -> void:
 			_held[a] = now
 		if hit == String(qte["a"]):
 			meter = minf(100.0, meter + QTE_GAIN)
-			Combat.popup_text(pl.global_position + Vector3.UP * 2.2, L().t("Kendine geliyorsun..."), Color(0.7, 0.95, 1.0))
+			Combat.popup_text(pl.global_position + Vector3.UP * 2.2, L().t("$misc_youre_coming$"), Color(0.7, 0.95, 1.0))
 			qte = {}
 			_qte_next = randf_range(2.2, 4.0)
 		elif hit != "" or float(qte["t"]) <= 0.0:
@@ -357,7 +357,7 @@ static func _qte_fail(lead: Enemy) -> void:
 	qte = {}
 	_qte_next = randf_range(2.0, 3.6)
 	pl.hp = maxf(1.0, pl.hp - pl.max_hp * 0.04)
-	Combat.popup_text(pl.global_position + Vector3.UP * 2.2, L().t("Muhafız sana vurdu!"), Color(1.0, 0.5, 0.4))
+	Combat.popup_text(pl.global_position + Vector3.UP * 2.2, L().t("$misc_guard_struck$"), Color(1.0, 0.5, 0.4))
 	Sfx.play("hit", pl.global_position, 0.9, 0.7)
 	if Game.world:
 		Game.world.env.add_shake(0.3)
@@ -367,10 +367,10 @@ static func _qte_fail(lead: Enemy) -> void:
 static func _faint() -> void:
 	faints += 1
 	if faints >= 2:
-		Hud.banner(L().t("BAYILDIN"), L().t("Gözlerini açtığında taş bir hücrenin soğuk zeminindesin..."), Color(0.75, 0.5, 0.5))
+		Hud.banner(L().t("$misc_passed_out$"), L().t("$misc_when_open_eyes_youre_lying$"), Color(0.75, 0.5, 0.5))
 		_to_prison()
 		return
-	Hud.banner(L().t("BAYILDIN"), L().t("Kendine geldiğinde yolun epey ilerisindesin. Bir daha bayılırsan hücrede uyanacaksın."), Color(0.75, 0.5, 0.5))
+	Hud.banner(L().t("$misc_passed_out$"), L().t("$misc_when_come_youre_far_down$"), Color(0.75, 0.5, 0.5))
 	var pl = Game.player
 	var jump: Vector3 = dir * 60.0
 	for g in guards:
@@ -385,7 +385,7 @@ static func _faint() -> void:
 
 ## Sahnedeki yol bitti: günlerce süren yolculuk -> hücre
 static func _long_road() -> void:
-	Hud.banner(L().t("YOLCULUK"), L().t("Kafile günlerce yürüdü. Kaçacak fırsat bulamadın."), Color(0.75, 0.6, 0.5))
+	Hud.banner(L().t("$misc_journey$"), L().t("$misc_convoy_marched_for_days_never$"), Color(0.75, 0.6, 0.5))
 	_to_prison()
 
 
@@ -398,7 +398,7 @@ static func _break_free() -> void:
 		pl.model.overlay.set_pose("seal", 0.0)
 	_chain_free()
 	_ui_free()
-	Hud.banner(L().t("ZİNCİRİ KIRDIN"), L().t("Muhafızlar silahlarına sarıldı! Eşyaların muhafız başının çantasında."), Color(1.0, 0.7, 0.3))
+	Hud.banner(L().t("$misc_chains_broken$"), L().t("$misc_guards_reach_for_their_weapons$"), Color(1.0, 0.7, 0.3))
 	if Game.world:
 		Game.world.env.add_shake(0.6)
 	Sfx.play("hit_heavy", pl.global_position, 0.8)
@@ -431,9 +431,9 @@ static func _to_fight_end() -> void:
 	mi.mesh = b.build(LazyFx.g("Props").toon())
 	pl.get_tree().current_scene.add_child(mi)
 	mi.global_position = at
-	bag = {"pos": at + Vector3.UP * 0.4, "radius": 2.5, "kind": "confiscated_bag", "label": L().t("[F] Eşyalarını al"), "node": mi}
+	bag = {"pos": at + Vector3.UP * 0.4, "radius": 2.5, "kind": "confiscated_bag", "label": L().t("$misc_f_take_belongings$"), "node": mi}
 	Interact.add(bag)
-	Hud.banner(L().t("KURTULDUN"), L().t("Muhafızlar yerde. Çantadaki eşyalarını al ve uzaklaş."), Color(0.6, 0.9, 0.6))
+	Hud.banner(L().t("$misc_free$"), L().t("$misc_guards_down_take_belongings_from$"), Color(0.6, 0.9, 0.6))
 	Orgs.add_infamy(40)
 
 
@@ -476,9 +476,9 @@ static func _to_prison() -> void:
 		Interiors.inst.enter({"pos": out, "out": out, "room": "prison_cell", "kind": "enter", "vid": _gvid(vid)})
 	if vid == "hozuki":
 		d["solitary"] = 0
-		Hud.banner(L().t("HŌZUKI-JŌ"), L().t("Efendinin Katon: Ten no Rō mührü bedenine kazındı: chakran kilitli. 23. Kural: kaçmaya kalkan disiplin hücresine atılır."), Color(0.9, 0.5, 0.3))
+		Hud.banner(L().t("$misc_hozuki_castle$"), L().t("$misc_masters_heavenly_prison_seal_has$"), Color(0.9, 0.5, 0.3))
 	else:
-		Hud.banner(L().t("HAPİSHANE"), L().t("%s hapishanesi. Gün geçtikçe zayıflayacaksın: bir yol bul.") % String(v.get("name", vid)), Color(0.7, 0.55, 0.5))
+		Hud.banner(L().t("$misc_prison$"), Lang.tf("misc_prison_youll_grow_weaker_with", {"who": String(v.get("name", vid))}), Color(0.7, 0.55, 0.5))
 
 
 ## Hücre (Interiors "prison_cell"): taş duvarlar, demir parmaklık, saman yatak, kova, tavan penceresinden ışık; koridorda gardiyan
@@ -586,13 +586,13 @@ static func build_cell(I) -> void:
 			I.cy(fx, 1.32, Dp - 0.07, 0.17, 0.01, Color(0.7, 0.1, 0.08), 12, Vector3(90, 0, 0))   # altta yuvarlak damga
 		I.bx(0, H - 0.45, 0.06, 2.4, 0.5, 0.04, Color(0.2, 0.15, 0.1))
 	# koridorda gardiyan
-	I.person("guard", 0.6, 2.0, 180.0, L().t("Gardiyan"), ["...", "Kıpırdama.", "Kaçmayı aklından bile geçirme."], {"look_extra": _guard_look()})
+	I.person("guard", 0.6, 2.0, 180.0, L().t("$misc_jailer$"), ["...", "$misc_dont_move$", "$misc_dont_even_think_about_escaping$"], {"look_extra": _guard_look()})
 	# hücre içi işler
-	I.act(-1.9, 7.3, 1.4, "prison_sleep", L().t("[F] Uyu (bir gün geçer)"))
-	I.act(-0.6, 4.6, 1.2, "prison_guard", L().t("[F] Gardiyanı çağır"))
-	I.act(0.62, 4.6, 1.2, "prison_escape", L().t("[F] Kaçmayı dene (parmaklıkları zorla)"))
+	I.act(-1.9, 7.3, 1.4, "prison_sleep", L().t("$misc_f_sleep_day_passes$"))
+	I.act(-0.6, 4.6, 1.2, "prison_guard", L().t("$misc_f_call_jailer$"))
+	I.act(0.62, 4.6, 1.2, "prison_escape", L().t("$misc_f_try_escape_force_bars$"))
 	if hz():   # Hōzuki-jō: mahkûmlar gündüz avluya çıkar (kanon), mühür yüzünden chakra yok
-		I.act(1.8, 5.6, 1.1, "prison_yard", L().t("[F] Avlu saatine çık (gündüz)"))
+		I.act(1.8, 5.6, 1.1, "prison_yard", L().t("$misc_f_go_out_for_yard$"))
 	if Game.player:   # hücrenin içinde (girişin parmaklıkların dışına düşmesin)
 		var pl = Game.player
 		pl.get_tree().create_timer(0.6).timeout.connect(func():
@@ -603,7 +603,7 @@ static func build_cell(I) -> void:
 			var q: Dictionary = mates.pick_random()
 			pl.get_tree().create_timer(4.0).timeout.connect(func():
 				if Interiors.inst and Interiors.inst.inside == "prison_cell":
-					Hud.msg(L().t("Yan hücreden bir ses: «Ben %s... %d gündür buradayım. Sen de mi kaçaksın?»") % [String(q["name"]), npc_day(q) + 1], Color(0.8, 0.8, 0.9), 7.0))
+					Hud.msg(Lang.tf("misc_voice_from_next_cell_im", {"who": Lang.who(q), "npc_day": npc_day(q) + 1}), Color(0.8, 0.8, 0.9), 7.0))
 
 
 static func _guard_look() -> Dictionary:
@@ -639,13 +639,13 @@ static func _pass_day() -> void:
 	if day >= WEAK_DAY:   # kuru ekmek, pis su: beden çöker
 		pl.max_hp = maxf(40.0, pl.max_hp * 0.85)
 		pl.hp = minf(pl.hp, pl.max_hp)
-		Hud.msg(L().t("Gün %d: Açlık ve rutubet seni tüketiyor. Bedenin zayıflıyor.") % day, Color(1.0, 0.5, 0.4), 6.0)
+		Hud.msg(Lang.tf("misc_day_hunger_damp_wearing_down", {"day": day}), Color(1.0, 0.5, 0.4), 6.0)
 	else:
-		Hud.msg(L().t("Gün %d: Hücrede bir gün daha.") % day, Color(0.8, 0.75, 0.7), 4.0)
+		Hud.msg(Lang.tf("misc_day_another_day_cell", {"day": day}), Color(0.8, 0.75, 0.7), 4.0)
 	if day == DEATH_DAY - 2:
-		Hud.banner(L().t("TEHLİKE"), L().t("Bu hücrede çok kalırsan öleceksin. Bir yol bul."), Color(1.0, 0.4, 0.35))
+		Hud.banner(L().t("$misc_danger$"), L().t("$misc_stay_this_cell_much_longer$"), Color(1.0, 0.4, 0.35))
 	if day >= DEATH_DAY:
-		_die("hapishanede açlık ve hastalıktan öldü")
+		_die("$misc_died_hunger_sickness_prison$")
 		return
 	_rescue_roll(day)
 
@@ -655,27 +655,27 @@ static func sleep() -> void:
 	pl.hp = minf(pl.max_hp, pl.hp + pl.max_hp * 0.2)
 	if Game.world:
 		Game.world.env.time_of_day = fposmod(Game.world.env.time_of_day + 0.5, 1.0)
-	Hud.banner(L().t("UYUDUN"), L().t("Saman yatakta kıvrılıp uyudun."), Color(0.7, 0.7, 0.85))
+	Hud.banner(L().t("$misc_slept$"), L().t("$misc_curled_up_straw_bed_slept$"), Color(0.7, 0.7, 0.85))
 	_cell_t = 0.0
 	_pass_day()
 
 
 static func guard_talk() -> void:
 	var opts := []
-	opts.append({"label": L().t("Yalvar / ikna et"), "cb": func(): _guard_try("talk")})
+	opts.append({"label": L().t("$misc_beg_persuade$"), "cb": func(): _guard_try("talk")})
 	if int((Game.profile.get("confiscated", {}) as Dictionary).get("ryo", 0)) > 0:
-		opts.append({"label": L().t("Rüşvet sözü ver (el konan paran onun olur)"), "cb": func(): _guard_try("bribe")})
+		opts.append({"label": L().t("$misc_offer_bribe_confiscated_money_becomes$"), "cb": func(): _guard_try("bribe")})
 	var gen: bool = LazyFx.g("Mastery").get_v(Game.profile, "genjutsu") >= 25.0
 	if hz():
 		if gen or _eye_best() in [1, 4, 5]:
-			Hud.msg(L().t("Ten no Rō: chakran mühürlü; genjutsu da göz tekniği de çalışmaz."), Color(1.0, 0.6, 0.4), 5.0)
+			Hud.msg(L().t("$misc_heavenly_prison_chakra_sealed_neither$"), Color(1.0, 0.6, 0.4), 5.0)
 	else:
 		if gen:
-			opts.append({"label": L().t("Genjutsu ile kandır"), "cb": func(): _guard_try("genjutsu")})
+			opts.append({"label": L().t("$misc_trick_him_with_genjutsu$"), "cb": func(): _guard_try("genjutsu")})
 		if _eye_best() in [1, 4, 5]:
-			opts.append({"label": L().t("Sharingan ile gözlerine bak"), "cb": func(): _guard_try("sharingan")})
-	opts.append({"label": L().t("Vazgeç"), "cb": func(): pass})
-	Hud.dialog(L().t("Gardiyan"), L().t("\"Ne var? Sesini kes ve otur.\""), opts)
+			opts.append({"label": L().t("$misc_look_into_his_eyes_with$"), "cb": func(): _guard_try("sharingan")})
+	opts.append({"label": L().t("$beasts_cancel$"), "cb": func(): pass})
+	Hud.dialog(L().t("$misc_jailer$"), L().t("$misc_what_shut_up_sit_down$"), opts)
 
 
 ## Takılı en güçlü Sharingan türü (1 Sharingan, 4 Mangekyō, 5 Ebedi; yoksa 0)
@@ -706,15 +706,15 @@ static func _guard_try(how: String) -> void:
 	if randf() < ch:
 		if how == "bribe":   # yozlaşmış subay: kanıt deposundaki paran onun
 			(Game.profile["confiscated"] as Dictionary)["ryo"] = 0
-		var line: String = {"bribe": "\"Depodaki keseni ben alırım. Gece nöbet değişiminde kapı açık kalacak; gerisi seni ilgilendirir.\"", "talk": "\"...Tamam, tamam. Sesini çıkarma; arka kapıdan çık ve beni hiç görmedin.\"", "genjutsu": "Gardiyanın gözleri bulanıklaşıyor. Anahtarı çevirip kenara çekiliyor.", "sharingan": "Gardiyanın gözlerinde tomoe dönüyor. Kapıyı açıp sessizce önünden çekiliyor."}[how]
-		Hud.dialog(L().t("Gardiyan"), L().t(line), [])
+		var line: String = {"bribe": "$misc_ill_take_purse_from_storehouse$", "talk": "$misc_fine_fine_keep_quiet_go$", "genjutsu": "$misc_jailers_eyes_glaze_over_he$", "sharingan": "$misc_tomoe_spin_jailers_eyes_he$"}[how]
+		Hud.dialog(L().t("$misc_jailer$"), L().t(line), [])
 		escape_out(false)
 		return
 	if how == "bribe" and hz():
-		_solitary(L().t("Subay rüşvet teklifini efendiye bildirdi."))
+		_solitary(L().t("$misc_officer_reported_bribe_master$"))
 		return
-	var fail: String = {"bribe": "\"Beni satın alabileceğini mi sandın? Otur yerine.\"", "talk": "\"Yalvarmaya devam et. Belki eğlenirim.\"", "genjutsu": "Gardiyan başını sallayıp kendine geliyor: \"Kai! Bir daha dene de görelim.\"", "sharingan": "Gardiyan gözlerini kapatıp arkasını dönüyor: \"Gözlerine bakmam!\""}[how]
-	Hud.dialog(L().t("Gardiyan"), L().t(fail), [])
+	var fail: String = {"bribe": "$misc_think_can_buy_me_sit$", "talk": "$misc_keep_begging_maybe_ill_be$", "genjutsu": "$misc_jailer_shakes_his_head_snaps$", "sharingan": "$misc_jailer_shuts_his_eyes_turns$"}[how]
+	Hud.dialog(L().t("$misc_jailer$"), L().t(fail), [])
 
 
 static func escape_try() -> void:
@@ -724,19 +724,19 @@ static func escape_try() -> void:
 	var ch: float = 0.06 + M.get_v(Game.profile, "taijutsu") * 0.002 + M.get_v(Game.profile, "dayaniklilik") * 0.0015
 	ch *= clampf(pl.hp / maxf(1.0, pl.max_hp), 0.3, 1.0)
 	if randf() < ch:
-		Hud.banner(L().t("KAÇTIN"), L().t("Parmaklıklar yerinden oynadı; arasından sıyrıldın."), Color(0.6, 0.9, 0.6))
+		Hud.banner(L().t("$misc_escaped$"), L().t("$misc_bars_gave_way_slipped_through$"), Color(0.6, 0.9, 0.6))
 		escape_out(true)
 		return
 	if hz():
-		_solitary(L().t("Parmaklıklar yerinden oynamadı; siren çaldı, gardiyanlar copla geldi."))
+		_solitary(L().t("$misc_bars_wouldnt_budge_siren_sounded$"))
 		return
 	d["fails"] = int(d.get("fails", 0)) + 1
 	var f := int(d["fails"])
 	pl.hp = maxf(1.0, pl.hp - pl.max_hp * 0.12)
 	if f >= EXHAUST_MAX:
-		_die("hapishaneden kaçmaya çalışırken bitkinlikten öldü")
+		_die("$misc_died_exhaustion_trying_escape_from$")
 		return
-	Hud.msg(L().t("Parmaklıklar yerinden oynamadı. Bitkinlik %d/%d.") % [f, EXHAUST_MAX], Color(1.0, 0.55, 0.45), 5.0)
+	Hud.msg(Lang.tf("misc_bars_wouldnt_budge_exhaustion", {"n": f, "exhaust_max": EXHAUST_MAX}), Color(1.0, 0.55, 0.45), 5.0)
 
 
 ## Hōzuki-jō 23. Kural (kanon): kaçma girişimi / sorun çıkaran disiplin hücresine; 1. 3 gün, 2. 5 gün, 3. bir hafta, 4. kalıcı.
@@ -748,11 +748,11 @@ static func _solitary(why: String) -> void:
 	var n := int(d["solitary"])
 	pl.hp = maxf(1.0, pl.hp - pl.max_hp * 0.15)
 	if n >= 4:
-		Hud.banner(L().t("23. KURAL"), L().t("Dördüncü ihlal: kalıcı disiplin hücresi. Bir daha gün ışığı görmedin."), Color(1.0, 0.35, 0.3))
-		_die("Hōzuki-jō'nun disiplin hücresinde öldü")
+		Hud.banner(L().t("$misc_regulation_23$"), L().t("$misc_fourth_offence_permanent_solitary_confinement$"), Color(1.0, 0.35, 0.3))
+		_die("$misc_died_disciplinary_cell_hozuki_castle$")
 		return
 	var days: int = [3, 5, 7][n - 1]
-	Hud.banner(L().t("23. KURAL"), "%s %s" % [why, L().t("%d gün disiplin hücresi (ihlal %d/4).") % [days, n]], Color(1.0, 0.45, 0.35))
+	Hud.banner(L().t("$misc_regulation_23$"), "%s %s" % [why, Lang.tf("misc_days_disciplinary_cell_offence_4", {"days": days, "n": n})], Color(1.0, 0.45, 0.35))
 	for i in days:
 		if not bool(d.get("in", false)):
 			return
@@ -770,7 +770,7 @@ static func _hozuki_out_tick(dt: float) -> void:
 		if pl.global_position.distance_to(cpos) > 320.0:
 			D()["tenro"] = false
 			pl.hp = maxf(1.0, pl.hp - pl.max_hp * 0.3)
-			Hud.banner(L().t("TEN NO RŌ"), L().t("Menzilden çıkınca mühür derini yakarak kırıldı. Chakran geri döndü."), Color(1.0, 0.5, 0.25))
+			Hud.banner(L().t("$misc_heavenly_prison$"), L().t("$misc_as_left_its_range_seal$"), Color(1.0, 0.5, 0.25))
 			if Game.world:
 				Game.world.env.add_shake(0.5)
 	if H().in_swirl(pl.global_position):   # girdap: aşağı çeker, nefes keser
@@ -779,7 +779,7 @@ static func _hozuki_out_tick(dt: float) -> void:
 		var mt := float(D().get("_swirl_msg", 0.0))
 		if Game.now() > mt:
 			D()["_swirl_msg"] = Game.now() + 4.0
-			Hud.msg(L().t("Girdap seni dibe çekiyor! Uzaklaş!"), Color(1.0, 0.45, 0.4), 3.0)
+			Hud.msg(L().t("$misc_whirlpool_dragging_under_get_away$"), Color(1.0, 0.45, 0.4), 3.0)
 		if pl.hp <= 0.0 and pl.has_method("die"):
 			pl.die()
 
@@ -818,11 +818,11 @@ static func _hozuki_break(loud: bool) -> void:
 	if loud:
 		d["alarm_until"] = Game.now() + 180.0
 		Sfx.play("alarm", gp, 1.0)
-		Hud.banner(L().t("SİREN"), L().t("Hōzuki-jō'da sirenler çalıyor! Arama ışıkları yandı, gardiyanlar köpekleriyle geliyor."), Color(1.0, 0.4, 0.3))
+		Hud.banner(L().t("$misc_siren$"), L().t("$misc_sirens_wail_across_hozuki_castle$"), Color(1.0, 0.4, 0.3))
 		for i in 4:
 			var a: Dictionary = Orgs._village_arch("kusa", i, "jonin" if i == 0 else "chunin")
 			a["respawn"] = false
-			a["name"] = L().t("Hōzuki Gardiyanı")
+			a["name"] = L().t("$misc_hozuki_guard$")
 			LazyFx.g("Stats").npc_ninja(a, maxi(45, int(Game.profile.get("level", 30))), 1.0)
 			var e := Enemy.new()
 			e.setup(a)
@@ -838,7 +838,7 @@ static func _hozuki_break(loud: bool) -> void:
 				e.set_meta("summon_cmd", "saldir")
 				_guard_dog(e, e.global_position + Vector3(1.5, 0, 0), "enemy")
 	else:
-		Hud.banner(L().t("AVLUDASIN"), L().t("Hücre bloğundan sessizce çıktın. Depodan eşyalarını al, köprüden geç: Ten no Rō menzilden çıkınca kırılır."), Color(0.7, 0.85, 1.0))
+		Hud.banner(L().t("$misc_courtyard$"), L().t("$misc_slipped_out_cell_block_take$"), Color(0.7, 0.85, 1.0))
 	Orgs.add_infamy(80)
 
 
@@ -862,15 +862,15 @@ static func _place_evidence(vid: String) -> void:
 	mi.mesh = b.build(LazyFx.g("Props").toon())
 	Game.player.get_tree().current_scene.add_child(mi)
 	mi.global_position = at
-	var it := {"pos": at + Vector3(0, 0.4, 2.2), "radius": 2.6, "kind": "evidence_store", "label": L().t("[F] Kanıt deposu: eşyalarını al"), "node": mi, "vid": vid}
+	var it := {"pos": at + Vector3(0, 0.4, 2.2), "radius": 2.6, "kind": "evidence_store", "label": L().t("$misc_f_evidence_storehouse_take_belongings$"), "node": mi, "vid": vid}
 	Interact.add(it)
 	D()["evidence"] = [at.x, at.y, at.z]
-	Game.profile["waypoint"] = [at.x, at.y, at.z, L().t("Kanıt deposu (eşyaların)")]
+	Game.profile["waypoint"] = [at.x, at.y, at.z, L().t("$misc_evidence_storehouse_belongings$")]
 	Game.profile["track"] = "waypoint"
 	if vid == "hozuki":
-		Hud.msg(L().t("Eşyaların avludaki depoda, kapının yanında; yeri haritada işaretli."), Color(1.0, 0.8, 0.5), 7.0)
+		Hud.msg(L().t("$misc_belongings_courtyard_storehouse_by_gate$"), Color(1.0, 0.8, 0.5), 7.0)
 	else:
-		Hud.msg(L().t("Eşyaların köyün kanıt deposunda; yeri haritada işaretli. Devriyelere yakalanma."), Color(1.0, 0.8, 0.5), 7.0)
+		Hud.msg(L().t("$misc_belongings_villages_evidence_storehouse_its$"), Color(1.0, 0.8, 0.5), 7.0)
 
 
 static func take_evidence(it: Dictionary) -> void:
@@ -880,7 +880,7 @@ static func take_evidence(it: Dictionary) -> void:
 		var cr = LazyFx.g("Crime").inst()
 		if cr != null:
 			cr._pend.append({"vid": String(it.get("vid", "")), "t0": Game.now()})
-		Hud.msg(L().t("Bir devriye seni gördü! Köy alarma geçiyor."), Color(1.0, 0.45, 0.4), 6.0)
+		Hud.msg(L().t("$misc_patrol_spotted_village_raising_alarm$"), Color(1.0, 0.45, 0.4), 6.0)
 	if is_instance_valid(it.get("node")):
 		(it["node"] as Node).queue_free()
 	Interact.items.erase(it)
@@ -902,8 +902,8 @@ static func _die(why: String) -> void:
 			var pos2: Vector3 = Progress._hospital_pos()
 			Legacy.fallen(heir_id)
 			Game.player.respawn(pos2)
-			Hud.banner(L().t("YENİ NESİL"), L().t("%s %s. Yolu çocuğunda sürüyor.") % [old_name, L().t(why)], Color(1.0, 0.85, 0.45))
-		DeathScene.start(pass_on, func(): Hud.banner(L().t("ÖLDÜN"), L().t("%s %s.") % [old_name, L().t(why)], Color(0.9, 0.3, 0.3)))
+			Hud.banner(L().t("$misc_new_generation$"), Lang.tf("misc_their_path_continues_through_their", {"old_name": old_name, "why": L().t(why)}), Color(1.0, 0.85, 0.45))
+		DeathScene.start(pass_on, func(): Hud.banner(L().t("$misc_died$"), L().t("%s %s.") % [old_name, L().t(why)], Color(0.9, 0.3, 0.3)))
 	if Legacy.choose_heir(L().t("%s %s.") % [old_name, L().t(why)], go_heir):
 		return
 	# mirasçı yoksa hapiste ölüm kalıcıdır: kayıt silinir (2026-12-09 kullanıcı: "çocuk yoksa yine sil, yoksa hapsin anlamı ne")
@@ -914,7 +914,7 @@ static func _die(why: String) -> void:
 		Game.delete_slot(slot_i)
 		if mn != null and mn.has_method("to_main_menu"):
 			mn.to_main_menu()
-	DeathScene.start(over, func(): Hud.banner(L().t("OYUN BİTTİ"), L().t("%s %s. Yolunu devralacak kimse yok.") % [old_name, L().t(why)], Color(0.9, 0.3, 0.3)))
+	DeathScene.start(over, func(): Hud.banner(L().t("$misc_game_over$"), Lang.tf("misc_there_no_one_carry_their", {"old_name": old_name, "why": L().t(why)}), Color(0.9, 0.3, 0.3)))
 
 
 # ================================================================== görseller (ölçek, QTE, zincir)
@@ -929,7 +929,7 @@ static func _ui_make() -> void:
 	box.position = Vector2(-260, 120)
 	box.custom_minimum_size = Vector2(520, 0)
 	ui.add_child(box)
-	var t: Label = UI.label(L().t("UYANMA"), 18, UI.CREAM, HORIZONTAL_ALIGNMENT_CENTER, true)
+	var t: Label = UI.label(L().t("$misc_waking_up$"), 18, UI.CREAM, HORIZONTAL_ALIGNMENT_CENTER, true)
 	box.add_child(t)
 	var bar = UI.bar(Color(0.55, 0.8, 1.0), 520, 16)
 	bar.name = "Bar"
@@ -937,7 +937,7 @@ static func _ui_make() -> void:
 	var key: Label = UI.label("", 44, Color(1.0, 0.9, 0.5), HORIZONTAL_ALIGNMENT_CENTER, true)
 	key.name = "Key"
 	box.add_child(key)
-	var hint: Label = UI.label(L().t("Tuş belirince hemen bas. Ölçek dolarsa zinciri kırarsın; boşalırsa bayılırsın."), 14, UI.MUTED, HORIZONTAL_ALIGNMENT_CENTER)
+	var hint: Label = UI.label(L().t("$misc_press_key_as_soon_as$"), 14, UI.MUTED, HORIZONTAL_ALIGNMENT_CENTER)
 	box.add_child(hint)
 
 
@@ -1042,15 +1042,15 @@ static func _rescue_roll(day: int) -> void:
 	var nm := String(f.get("name", "?"))
 	var opts := []
 	if night:
-		opts.append({"label": L().t("Sessizce çık (gece, alarm yok)"), "cb": func(): _rescue(id, "stealth")})
+		opts.append({"label": L().t("$misc_slip_out_quietly_night_no$"), "cb": func(): _rescue(id, "stealth")})
 	else:
-		opts.append({"label": L().t("Geceyi bekleyin, sessizce çıkarız"), "cb": func():
+		opts.append({"label": L().t("$misc_wait_for_nightfall_well_slip$"), "cb": func():
 			if Game.world:
 				Game.world.env.time_of_day = 0.92
 			_rescue(id, "stealth")})
-	opts.append({"label": L().t("Kapıyı kırın, savaşarak çıkalım"), "cb": func(): _rescue(id, "force")})
-	Hud.banner(L().t("BİRİ GELDİ"), L().t("Parmaklıkların ardında tanıdık bir yüz: %s seni kurtarmaya geldi!") % nm, Color(0.6, 0.95, 0.75))
-	Hud.dialog(nm, L().t("\"Sesini çıkarma. Seni burada çürümeye bırakacak değilim. Nasıl çıkalım?\""), opts)
+	opts.append({"label": L().t("$misc_break_door_we_fight_our$"), "cb": func(): _rescue(id, "force")})
+	Hud.banner(L().t("$misc_someone_came$"), Lang.tf("misc_familiar_face_behind_bars_has", {"who": nm}), Color(0.6, 0.95, 0.75))
+	Hud.dialog(nm, L().t("$misc_keep_quiet_im_not_leaving$"), opts)
 
 
 static func _rescue(id: String, how: String) -> void:
@@ -1063,19 +1063,19 @@ static func _rescue(id: String, how: String) -> void:
 		if has_gear:
 			_clear_evidence()
 			restore()
-			Hud.msg(L().t("%s: \"Bunları da depodan aşırdım. Al, seninler.\"") % nm, Color(0.6, 1.0, 0.7), 7.0)
+			Hud.msg(Lang.tf("misc_i_swiped_these_from_storehouse", {"who": nm}), Color(0.6, 1.0, 0.7), 7.0)
 		if spotted:
-			Hud.banner(L().t("GÖRÜLDÜNÜZ"), L().t("Bir devriye ikinizi fark etti! Muhafızlar geliyor."), Color(1.0, 0.45, 0.4))
+			Hud.banner(L().t("$misc_spotted$"), L().t("$misc_patrol_spotted_two_guards_coming$"), Color(1.0, 0.45, 0.4))
 			_rescue_fight(id, 3)
 		else:
-			Hud.banner(L().t("SESSİZ KAÇIŞ"), L().t("%s ile karanlıkta duvarların üstünden süzüldünüz. Kimse fark etmedi.") % nm, Color(0.6, 0.85, 1.0))
+			Hud.banner(L().t("$misc_silent_escape$"), Lang.tf("misc_slipped_over_walls_dark_nobody", {"who": nm}), Color(0.6, 0.85, 1.0))
 			_join_party(id)
 	else:
 		escape_out(true)
 		if has_gear:
 			_clear_evidence()
 			restore()
-		Hud.banner(L().t("ZORLA ÇIKIŞ"), L().t("%s kapıyı parçaladı! Köyün bütün muhafızları üstünüze geliyor.") % nm, Color(1.0, 0.55, 0.3))
+		Hud.banner(L().t("$misc_breakout$"), Lang.tf("misc_smashed_door_every_guard_village", {"who": nm}), Color(1.0, 0.55, 0.3))
 		_rescue_fight(id, 5)
 	Friends.add_bond(id, 10)
 
@@ -1157,9 +1157,9 @@ static func npc_jail(p: Dictionary, where: String, how: String) -> void:
 		b["tracked"] = false
 	p["missing"] = true
 	p["jailed"] = {"at": where, "t0": Time.get_unix_time_from_system(), "tries": 0}
-	var place: String = L().t("Hōzuki-jō") if where == "hozuki" else WorldPeople.vname(where)
-	WorldPeople.log_event(p, "%s: %s hapishanesine kondu" % [how, place])
-	Hud.msg(L().t("Haber: ") + L().t("Kaçak %s yakalandı: %s hapishanesinde.") % [String(p["name"]), place], Color(0.75, 0.85, 1.0), 6.0)
+	var place: String = L().t("$misc_hozuki_castle_2$") if where == "hozuki" else WorldPeople.vname(where)
+	WorldPeople.log_event(p, Lang.f("misc_put_prison", {"how": how, "place": place}))
+	Hud.msg(L().t("$misc_news$") + Lang.tf("misc_rogue_was_captured_held_prison", {"who": Lang.who(p), "place": place}), Color(0.75, 0.85, 1.0), 6.0)
 
 
 static func npc_day(p: Dictionary) -> int:
@@ -1178,7 +1178,7 @@ static func _npc_free(p: Dictionary, why: String) -> void:
 		if String(b.get("person_id", "")) == String(p["id"]) and String(b["status"]) == "jailed":
 			b["status"] = "alive"
 	WorldPeople.log_event(p, why)
-	Hud.msg(L().t("Haber: ") + L().t("%s hapisten kaçtı!") % String(p["name"]), Color(1.0, 0.7, 0.45), 6.0)
+	Hud.msg(L().t("$misc_news$") + Lang.tf("misc_escaped_from_prison", {"who": Lang.who(p)}), Color(1.0, 0.7, 0.45), 6.0)
 
 
 ## WorldPeople dünya turunda (90 sn) her hapisteki kaçak için: oyuncunun hücresiyle aynı kurallar
@@ -1192,7 +1192,7 @@ static func npc_tick() -> void:
 		# kaçış denemesi: güçlü kaçak daha kolay; Hōzuki'de Tenrō damgası yüzünden çok zor (oyuncuda damga 320 m'de yakar)
 		var esc := clampf(0.01 + float(q["level"]) / 4000.0, 0.01, 0.07) * (0.25 if hzk else 1.0)
 		if randf() < esc:
-			_npc_free(q, "Hapisten kaçtı (%d. gün)" % (day + 1))
+			_npc_free(q, Lang.f("misc_escaped_from_prison_day", {"day": (day + 1)}))
 			continue
 		j["tries"] = int(j.get("tries", 0)) + (1 if randf() < 0.3 else 0)
 		# Akatsuki ortağı kurtarmaya gelir (oyuncunun kaçak dostu gibi)
@@ -1200,8 +1200,8 @@ static func npc_tick() -> void:
 		if mate != "" and mate != "player" and day >= 1 and randf() < (0.04 if hzk else 0.1):
 			var m: Dictionary = WorldPeople.get_p(mate)
 			if not m.is_empty() and WorldPeople.alive(m) and not m.has("jailed"):
-				_npc_free(q, "%s onu hapisten kurtardı" % String(m["name"]))
-				WorldPeople.log_event(m, "Ortağı %s'yi hapisten kurtardı" % String(q["name"]))
+				_npc_free(q, Lang.f("misc_broke_them_out_prison", {"who": Lang.who(m)}))
+				WorldPeople.log_event(m, Lang.f("misc_broke_their_partner_out_prison", {"who": Lang.who(q)}))
 				continue
 		# uzun kalmak ölüm (oyuncu: DEATH_DAY; çok başarısız kaçış = bitkinlik); Hōzuki'de 23. Kural daha sert
 		if day >= DEATH_DAY or int(j["tries"]) >= EXHAUST_MAX + (0 if hzk else 2):
@@ -1210,7 +1210,7 @@ static func npc_tick() -> void:
 			for b in Missions._bingo()["list"]:
 				if String(b.get("person_id", "")) == String(q["id"]) and String(b["status"]) == "jailed":
 					b["status"] = "dead"
-			WorldPeople._die(q, "Hapiste öldü")
+			WorldPeople._die(q, "$misc_died_prison$")
 
 
 # ================================================================== Hōzuki-jō avlu saati + isyan + gardiyan köpekleri
@@ -1234,10 +1234,10 @@ static func yard_go() -> void:
 		return
 	var tod: float = Game.world.env.time_of_day if Game.world else 0.5
 	if tod < 0.3 or tod > 0.72:
-		Hud.msg(L().t("Avlu saati gündüz. Şimdi kapılar kapalı."), Color(0.85, 0.75, 0.65), 4.0)
+		Hud.msg(L().t("$misc_yard_time_during_day_doors$"), Color(0.85, 0.75, 0.65), 4.0)
 		return
 	if int(d.get("yard_day", -1)) == int(d.get("day", 0)):
-		Hud.msg(L().t("Bugünkü avlu saatini kullandın."), Color(0.85, 0.75, 0.65), 4.0)
+		Hud.msg(L().t("$misc_already_had_yard_time_today$"), Color(0.85, 0.75, 0.65), 4.0)
 		return
 	d["yard_day"] = int(d.get("day", 0))
 	if Interiors.inst and Interiors.inst.inside == "prison_cell":
@@ -1251,7 +1251,7 @@ static func yard_go() -> void:
 	pl.reset_physics_interpolation()
 	yard = {"t": YARD_T, "riot": false, "riot_t": 0.0, "warn": 0, "joined": false, "plan": false, "riot_at": randf_range(22.0, 40.0) if randf() < 0.25 else -1.0}
 	_yard_spawn(c)
-	Hud.banner(L().t("AVLU SAATİ"), L().t("Gardiyanlar ve köpekleri avluyu çeviriyor. Sınırın dışına adım atma."), Color(0.85, 0.75, 0.6))
+	Hud.banner(L().t("$misc_yard_time$"), L().t("$misc_guards_their_dogs_surround_yard$"), Color(0.85, 0.75, 0.6))
 
 
 static func _prisoner_look(fem: bool) -> Dictionary:
@@ -1271,9 +1271,9 @@ static func _yard_spawn(c: Vector3) -> void:
 		var v := Villager.new()
 		v.role = "walker"
 		var q: Dictionary = real[i] if i < real.size() else {}
-		v.display_override = String(q["name"]) if not q.is_empty() else L().t("Mahkûm")
+		v.display_override = String(q["name"]) if not q.is_empty() else L().t("$misc_prisoner$")
 		v.look_extra = _prisoner_look(randf() < 0.25 if q.is_empty() else bool(q.get("female", false)))
-		v.lines_override = [L().t("Burada gün ışığı bile mühürlü gibi."), L().t("Köpeklere yaklaşma. Kokunu bir kez aldılar mı bırakmazlar."), L().t("Mui'nin damgası... derin altında hâlâ yanıyor.")]
+		v.lines_override = [L().t("$misc_even_daylight_feels_sealed_here$"), L().t("$misc_stay_away_from_dogs_once$"), L().t("$misc_muis_mark_still_burns_under$")]
 		scene.add_child(v)
 		var p0 := c + Vector3(randf_range(-12, 12), 0.0, randf_range(-8, 8))
 		v.global_position = p0
@@ -1288,9 +1288,9 @@ static func _yard_spawn(c: Vector3) -> void:
 		var gp := c + Vector3(cos(a) * YARD_R * 0.8, 0.0, sin(a) * YARD_R * 0.6)
 		var g := Villager.new()
 		g.role = "keeper"   # yerinde durur, yaklaşana döner (nöbetçi rolü köy kapısı arıyordu)
-		g.display_override = L().t("Hōzuki Gardiyanı")
+		g.display_override = L().t("$misc_hozuki_guard$")
 		g.look_extra = _guard_look()
-		g.lines_override = [L().t("Yürü. Durma."), L().t("Sınırı geçersen köpekler seni parçalar.")]
+		g.lines_override = [L().t("$misc_keep_walking_dont_stop$"), L().t("$misc_cross_line_dogs_will_tear$")]
 		scene.add_child(g)
 		g.global_position = gp
 		g.home = gp
@@ -1349,26 +1349,26 @@ static func _yard_tick(dt: float) -> void:
 			yard["plan"] = true
 			var real := yard_nodes.filter(func(n): return is_instance_valid(n) and String(n.get_meta("inmate", "")) != "")
 			if not real.is_empty() or randf() < 0.5:
-				var who: String = String(real[0].display_override) if not real.is_empty() else L().t("Mahkûm")
-				Hud.dialog(who, L().t("\"Nöbet değişiminde köpekleri ahıra götürüyorlar. O an hepimiz aynı anda saldırırsak kapı açık kalır. Bizimle misin?\""), [
-					{"label": L().t("Katıl: isyanı başlatın"), "cb": func():
+				var who: String = String(real[0].display_override) if not real.is_empty() else L().t("$misc_prisoner$")
+				Hud.dialog(who, L().t("$misc_at_shift_change_they_take$"), [
+					{"label": L().t("$misc_join_start_riot$"), "cb": func():
 						yard["joined"] = true
 						yard["riot_at"] = YARD_T - float(yard["t"]) + 6.0},
-					{"label": L().t("Uzak dur (23. Kural)"), "cb": func(): pass}])
+					{"label": L().t("$misc_stay_out_rule_23$"), "cb": func(): pass}])
 		var dist := Vector2(pl.global_position.x - c.x, pl.global_position.z - c.z).length()
 		if dist > YARD_R:
 			if int(yard["warn"]) == 0:
 				yard["warn"] = 1
-				Hud.msg(L().t("Gardiyan: \"Sınıra dön! Bir adım daha atarsan köpekleri salarım!\""), Color(1.0, 0.5, 0.4), 4.0)
+				Hud.msg(L().t("$misc_guard_back_line_one_more$"), Color(1.0, 0.5, 0.4), 4.0)
 			elif dist > YARD_R + 8.0:
-				_yard_end(L().t("Avlu sınırını aştın; köpekler üstüne salındı."), true)
+				_yard_end(L().t("$misc_crossed_yard_line_dogs_were$"), true)
 				return
 		var elapsed := YARD_T - float(yard["t"])
 		if float(yard["riot_at"]) > 0.0 and elapsed >= float(yard["riot_at"]):
 			_riot_start()
 			return
 		if float(yard["t"]) <= 0.0:
-			_yard_end(L().t("Avlu saati bitti. Gardiyanlar herkesi hücrelerine geri soktu."), false)
+			_yard_end(L().t("$misc_yard_time_over_guards_herded$"), false)
 		return
 	# isyan
 	yard["riot_t"] = float(yard["riot_t"]) - dt
@@ -1379,7 +1379,7 @@ static func _yard_tick(dt: float) -> void:
 		return
 	var guards_left := yard_nodes.filter(func(n): return is_instance_valid(n) and n is Enemy and String(n.get("team")) == "enemy" and not n.dead)
 	if float(yard["riot_t"]) <= 0.0 or guards_left.is_empty() and float(yard["riot_t"]) < RIOT_T - 20.0:
-		_yard_end(L().t("İsyan bastırıldı. Elebaşları disiplin hücresine atıldı."), bool(yard["joined"]))
+		_yard_end(L().t("$misc_riot_was_crushed_ringleaders_were$"), bool(yard["joined"]))
 
 
 static func _riot_start() -> void:
@@ -1389,7 +1389,7 @@ static func _riot_start() -> void:
 	yard["riot_t"] = RIOT_T
 	D()["alarm_until"] = Game.now() + RIOT_T + 30.0
 	Sfx.play("alarm", c, 1.0)
-	Hud.banner(L().t("İSYAN"), L().t("Mahkûmlar gardiyanların üstüne çullandı! Kapı açık: köprüye koş — ya da kargaşadan uzak dur."), Color(1.0, 0.45, 0.3))
+	Hud.banner(L().t("$misc_riot$"), L().t("$misc_prisoners_pile_onto_guards_gate$"), Color(1.0, 0.45, 0.3))
 	var keep: Array = []
 	for n in yard_nodes:
 		if not is_instance_valid(n):
@@ -1432,7 +1432,7 @@ static func _riot_start() -> void:
 	# AI eşitliği: avludaki gerçek kaçaklar da kargaşada kaçmayı dener
 	for q in npc_inmates("hozuki"):
 		if randf() < 0.35:
-			_npc_free(q, "Hōzuki-jō isyanında kapıdan kaçtı")
+			_npc_free(q, "$misc_escaped_through_gate_during_hozuki$")
 
 
 static func _riot_escape() -> void:
@@ -1441,7 +1441,7 @@ static func _riot_escape() -> void:
 	d["in"] = false
 	d["tenro"] = true   # damga hâlâ derinde: menzilden çıkınca yakar ve kırılır
 	_place_evidence("hozuki")
-	Hud.banner(L().t("KAÇTIN"), L().t("İsyanın kargaşasında kapıdan çıktın! Köprüden geç: Ten no Rō menzilden çıkınca kırılır. Gardiyanlar ve köpekler peşinde."), Color(0.6, 0.9, 0.6))
+	Hud.banner(L().t("$misc_escaped$"), L().t("$misc_slipped_out_gate_chaos_riot$"), Color(0.6, 0.9, 0.6))
 	for n in yard_nodes:   # kalan gardiyan ve köpekler peşinde (artık avlu düğümü değil, dünyanın düşmanı)
 		if is_instance_valid(n) and n is Enemy and String(n.get("team")) == "enemy":
 			n.target = Game.player

@@ -56,7 +56,7 @@ static func kessho_no_yoroi(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	S.carpet(pj, c.global_position, 1.8, 0.5, {"t": 0.3, "out": 0.4})
 	S.sparkles(pj, c.global_position + Vector3.UP, {"n": 26, "r": 0.8, "vmin": 1.0, "vmax": 3.0})
 	if c is Player:
-		Buffs.add("kessho_yoroi", 15.0, {"armor": 0.7, "melee": 1.15, "_name": "Kristal Zırh", "_desc": "kristal plakalar: gelen hasar çok azalır, yumruklar sertleşir"})
+		Buffs.add("kessho_yoroi", 15.0, {"armor": 0.7, "melee": 1.15, "_name": "$combat_crystal_armor$", "_desc": "$combat_crystal_plates_incoming_damage_greatly$"})
 	pj.after(15.0, func():
 		for pp in parts:
 			if is_instance_valid(pp):
@@ -257,7 +257,7 @@ static func shoton_suisho_kyo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 				if best:
 					S.flash_in(best, 0.3), Callable())
 	if c is Player:
-		Buffs.add("suisho_kyo", 4.0, {"armor": 0.6, "_name": "Kristal Ayna", "_desc": "mermiler saldırgana geri yansır"})
+		Buffs.add("suisho_kyo", 4.0, {"armor": 0.6, "_name": "$combat_crystal_mirror$", "_desc": "$combat_projectiles_reflected_back_at_attacker$"})
 	Sfx.play("clink", c.global_position, 1.3)
 
 
@@ -507,7 +507,7 @@ static func _prison(pj: PathJutsu, c: Node3D, tt: Node3D, dur: float, sides: int
 		S.dust(pj, at + Vector3.UP * 1.5 * s, {"n": 30, "spread": 180.0, "vmin": 2.0, "vmax": 6.0}))
 	tw.tween_callback(mi.queue_free)
 	pj.st(tt, "bind", dur + 0.3)
-	Combat.popup_text(at + Vector3.UP * 3.4, "Kristale hapsoldu!", PINK_C)
+	Combat.popup_text(at + Vector3.UP * 3.4, "$combat_trapped_crystal$", PINK_C)
 
 
 # ================================================================== Shōton: Suishō Hari (Kristal İğneler)

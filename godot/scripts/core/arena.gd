@@ -28,7 +28,7 @@ var layer: CanvasLayer
 var duel: DuelHud
 var panel: PanelContainer
 var rows: Array = []
-const KINDS := ["Hepsi", "Klansız", "Klanlı"]
+const KINDS := ["$menus_all$", "$clans_none_name$", "$menus_clan_affiliated$"]
 
 
 func _ready() -> void:
@@ -138,7 +138,7 @@ func _build_ui() -> void:
 	vb.add_theme_constant_override("separation", 10)
 	panel.add_child(vb)
 	var ttl = Label.new()
-	ttl.text = "ARENA AYARLARI"
+	ttl.text = "$menus_arena_settings$"
 	ttl.add_theme_font_size_override("font_size", 30)
 	ttl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(ttl)
@@ -149,7 +149,7 @@ func _build_ui() -> void:
 		vb.add_child(l)
 		rows.append(l)
 	var hint = Label.new()
-	hint.text = "↑ ↓ satır  •  ← → değiştir  •  Enter: raundu başlat  •  F1: kapat"
+	hint.text = "$menus_row_change_enter_start_round$"
 	hint.add_theme_font_size_override("font_size", 18)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.modulate = Color(1, 1, 1, 0.7)
@@ -171,13 +171,13 @@ func _foe_label() -> String:
 		return "—"
 	var q: Dictionary = cands[foe_i]
 	var cl = String(q.get("clan", ""))
-	return "%s (%s, %s)" % [String(q["name"]), cl.capitalize() if cl != "" else "klansız", String((q["els"] as Array)[0])]
+	return "%s (%s, %s)" % [String(q["name"]), cl.capitalize() if cl != "" else "$menus_clanless$", String((q["els"] as Array)[0])]
 
 
 func _menu_text() -> void:
-	var vals = ["Rakip türü:  ◀  %s  ▶" % KINDS[kind_i], "Rakip:  ◀  %s  ▶   (%d / %d)" % [_foe_label(), foe_i + 1, cands.size()],
-		"Rakibin gücü:  ◀  %d  ▶" % foe_lv, "Senin gücün:  ◀  %d  ▶" % my_lv, "Rakip:  ◀  %s  ▶" % ("Durur (kukla)" if passive else "Dövüşür"),
-		"Kamera:  ◀  %s  ▶" % ("Düello (rakibi izler)" if duel_cam else "Serbest (fare)")]
+	var vals = [Lang.f("menus_opponent_type", {"kind_i": KINDS[kind_i]}), Lang.f("menus_opponent", {"foe_label": _foe_label(), "foe_i": foe_i + 1, "cands": cands.size()}),
+		Lang.f("menus_opponent_power", {"foe_lv": foe_lv}), Lang.f("menus_power", {"my_lv": my_lv}), Lang.f("menus_opponent_2", {"passive": ("$menus_stands_still_dummy$" if passive else "$menus_fights$")}),
+		Lang.f("menus_camera", {"duel_cam": ("$menus_duel_watches_opponent$" if duel_cam else "$menus_free_mouse$")})]
 	for i in rows.size():
 		rows[i].text = vals[i]
 		rows[i].modulate = Color(1, 0.85, 0.3) if i == row else Color(1, 1, 1)
@@ -270,8 +270,8 @@ func _new_round() -> void:
 		ClanWorld.after_spawn_enemy(foe, String(wp["clan"]), foe_lv, int(eye[0]))
 	foe.target = pl
 	pl.combat.lock_target = foe
-	duel.me["name"] = "Sen  •  Güç %d" % my_lv
-	duel.foe["name"] = "%s  •  Güç %d" % [String(wp["name"]), foe_lv]
+	duel.me["name"] = Lang.f("menus_power_2", {"my_lv": my_lv})
+	duel.foe["name"] = Lang.f("menus_power_3", {"who": Lang.who(wp), "foe_lv": foe_lv})
 	duel.me["trail"] = 1.0
 	duel.foe["trail"] = 1.0
 	duel.score = "%d – %d" % [wins, losses]
@@ -293,7 +293,7 @@ func player_down() -> void:
 	pl.hp = 1.0
 	pl.combat.invuln = 5.0
 	pl.combat.take_hit_down()
-	_end("KAYBETTİN", Color(1, 0.4, 0.35))
+	_end("$menus_lost$", Color(1, 0.4, 0.35))
 
 
 func _end(txt: String, col: Color) -> void:
@@ -304,7 +304,7 @@ func _end(txt: String, col: Color) -> void:
 	await get_tree().create_timer(1.15, true, false, true).timeout
 	if not over:
 		return
-	Hud.banner(txt, "Yeni raunt birazdan başlıyor  •  F1: ayarlar", col)
+	Hud.banner(txt, "$menus_new_round_starting_shortly_f1$", col)
 	await get_tree().create_timer(2.6).timeout
 	if over:
 		_new_round()
@@ -381,7 +381,7 @@ func _physics_process(_dt: float) -> void:
 			foe.facing = PI
 			foe.model.rotation.y = PI
 			foe.model.play("idle", 0.2)
-		duel.intro = "HAZIR" if intro_t < INTRO - 0.8 else "BAŞLA!"
+		duel.intro = "$MENUS_READY$" if intro_t < INTRO - 0.8 else "$menus_begin$"
 		duel.intro_k = clampf(intro_t / 0.25, 0.0, 1.0) if intro_t < INTRO - 0.8 else clampf((intro_t - (INTRO - 0.8)) / 0.2, 0.0, 1.0)
 		duel.intro_col = Color(1, 1, 1) if intro_t < INTRO - 0.8 else Color(1.0, 0.82, 0.3)
 		if intro_t >= INTRO:
@@ -394,7 +394,7 @@ func _physics_process(_dt: float) -> void:
 					foe.target = pl
 			if not _hinted:
 				_hinted = true
-				Hud.msg("F1: rakip ve güç ayarları  •  F2: raundu yeniden başlat  •  K: jutsuları yuvalara diz  •  Tab: ekipman", Color(1, 0.85, 0.4), 7.0)
+				Hud.msg("$menus_f1_opponent_power_settings_f2$", Color(1, 0.85, 0.4), 7.0)
 		return
 	if is_instance_valid(foe):
 		_combo_count("foe", clampf(foe.hp / maxf(1.0, foe.max_hp), 0.0, 1.0), _dt)
@@ -529,10 +529,10 @@ class DuelHud extends Control:
 			var a := float(d["cfade"])
 			var hy = py + 92.0 * u
 			var hx = (size.x - x0 - 400.0 * u) if mir else x0
-			var ht = "%d VURUŞ" % int(d["hits"])
+			var ht = Lang.tf("menus_hits", {"hits": int(d["hits"])})
 			draw_string_outline(font, Vector2(hx, hy), ht, al, 400.0 * u, int(54.0 * u), int(10.0 * u), Color(0, 0, 0, 0.9 * a))
 			draw_string(font, Vector2(hx, hy), ht, al, 400.0 * u, int(54.0 * u), Color(1.0, 0.82, 0.3, a))
-			var dt2 = "%%%.1f hasar" % (float(d["cdmg"]) * 100.0)
+			var dt2 = Lang.tf("menus_damage", {"cdmg": (float(d["cdmg"]) * 100.0)})
 			draw_string_outline(font, Vector2(hx, hy + 34.0 * u), dt2, al, 400.0 * u, int(24.0 * u), int(6.0 * u), Color(0, 0, 0, 0.9 * a))
 			draw_string(font, Vector2(hx, hy + 34.0 * u), dt2, al, 400.0 * u, int(24.0 * u), Color(1, 1, 1, a))
 

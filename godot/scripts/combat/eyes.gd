@@ -4,7 +4,7 @@ extends Node
 ## V: gözleri aç/kapa  •  göz teknikleri jutsu yuvalarına konur (göz açık değilse çalışmaz)
 ## V basılı (iki göz de Mangekyō/Ebedi): Susanoo  •  Düşmüş göz sahibinin yanında F: gözü al
 
-const KINDS := {1: "Sharingan", 2: "Byakugan", 3: "Ketsuryūgan", 4: "Mangekyō Sharingan", 5: "Ebedi Mangekyō", 6: "Rinnegan", 7: "Tenseigan", 8: "Jōgan"}
+const KINDS := {1: "Sharingan", 2: "Byakugan", 3: "Ketsuryūgan", 4: "Mangekyō Sharingan", 5: "$eyes_eternal_mangekyo$", 6: "Rinnegan", 7: "Tenseigan", 8: "Jōgan"}
 ## Gözler kapalıyken de görünen gözler (doğuştan desen)
 const ALWAYS_VISIBLE := [2, 6, 7]
 ## [ad, chakra, bekleme] — sağ / sol göz
@@ -15,8 +15,8 @@ const SKILLS := {
 	4: [["Amaterasu", 40.0, 20.0], ["Tsukuyomi", 45.0, 24.0]],
 	5: [["Amaterasu", 30.0, 14.0], ["Tsukuyomi", 32.0, 16.0]],
 	6: [["Shinra Tensei", 35.0, 14.0], ["Banshō Ten'in", 25.0, 10.0]],
-	7: [["Gudōdama", 30.0, 10.0], ["Çekim Darbesi", 25.0, 12.0]],
-	8: [["Jōgan Nüfuzu", 20.0, 12.0], ["Boyut Görüşü", 10.0, 8.0]],
+	7: [["Gudōdama", 30.0, 10.0], ["$eyes_gravity_strike$", 25.0, 12.0]],
+	8: [["$eyes_jogan_insight$", 20.0, 12.0], ["$eyes_dimensional_sight$", 10.0, 8.0]],
 }
 
 ## Mangekyō tarzları: her Mangekyō gözü uyanınca (ya da alınınca) rastgele bir tarza bağlanır. Tarz = 2 göz tekniği (sağ / sol göz
@@ -25,24 +25,24 @@ const SKILLS := {
 ## Yalnız animedeki teknikler. "@..." = jutsu değil, gözün YETENEĞİ (yuva harcamaz, göz tuşuyla): Kamui içine çekme /
 ## ışınlanma, Shisui'nin Shunshin'i. Obito tarzı Mangekyō ayrıca kaçma tuşunu Kamui geçirgenliğine çevirir (basılı tut).
 const MS_STYLES := {
-	"itachi": {"name": "Itachi tarzı", "theme": "Kara alev, ay rüyası ve Susanoo'nun kutsal hazineleri", "eyes": ["amaterasu", "tsukuyomi"],
+	"itachi": {"name": "$eyes_itachi_style$", "theme": "$eyes_black_flame_moons_dream_susanoos$", "eyes": ["amaterasu", "tsukuyomi"],
 		"jutsu": ["izanami", "yasaka_no_magatama", "tensha_fuin_amaterasu", "totsuka_no_tsurugi", "yata_no_kagami", "magen_karasu_bunshin",
 			"totsuka_renzokugiri", "tsukuyomi_mode"]},
-	"sasuke": {"name": "Sasuke tarzı", "theme": "Enton: biçimlenen kara alev", "eyes": ["enton_kagutsuchi", "amaterasu_entenka"],
+	"sasuke": {"name": "$eyes_sasuke_style$", "theme": "$eyes_enton_shaped_black_flame$", "eyes": ["enton_kagutsuchi", "amaterasu_entenka"],
 		"jutsu": ["susanoo_kagutsuchi_no_yumiya", "enton_kagutsuchi_no_tsurugi", "susanoo_chidori", "indora_no_ya", "amaterasu", "susanoo",
 			"enton_honoikazuchi", "amaterasu_zanka"]},
-	"obito": {"name": "Obito tarzı", "theme": "Kamui: içinden geçen, içine çeken, ışınlanan göz", "eyes": ["@kamui_kyuin", "@kamui_tobi"],
+	"obito": {"name": "$eyes_obito_style$", "theme": "$eyes_kamui_eye_that_phases_through$", "eyes": ["@kamui_kyuin", "@kamui_tobi"],
 		"jutsu": ["kamui", "kamuibashiri", "saten", "sain", "muzan", "mekkyaku", "tenso", "katon_bakufu_ranbu"]},
-	"kakashi": {"name": "Kakashi tarzı", "theme": "Uzak menzil Kamui ve şimşek", "eyes": ["kamui", "kamui_shuriken"],
+	"kakashi": {"name": "$eyes_kakashi_style$", "theme": "$eyes_long_range_kamui_lightning$", "eyes": ["kamui", "kamui_shuriken"],
 		"jutsu": ["kamui_raikiri", "raiden", "kamuibashiri", "susanoo", "raikiri_sosenko", "raikiri_issen", "raiju_hashiri_so", "susanoo_kamui_raikiri"]},
-	"madara": {"name": "Madara tarzı", "theme": "Susanoo ve kara alev", "eyes": ["susanoo_hozan", "susanoo_tsukumo"],
+	"madara": {"name": "$eyes_madara_style$", "theme": "$eyes_susanoo_black_flame$", "eyes": ["susanoo_hozan", "susanoo_tsukumo"],
 		"jutsu": ["susanoo", "susanoo_gokakyu", "enton_yasaka_no_magatama", "kyoso_enbu", "yasaka_no_magatama", "susanoo_dan", "susanoo_retsu",
 			"susanoo_nito_no_mai"]},
-	"shisui": {"name": "Shisui tarzı", "theme": "Kotoamatsukami ve göz açıp kapayan hız", "eyes": ["kotoamatsukami", "@shisui_shunshin"],
+	"shisui": {"name": "$eyes_shisui_style$", "theme": "$eyes_kotoamatsukami_blink_eye_speed$", "eyes": ["kotoamatsukami", "@shisui_shunshin"],
 		"jutsu": ["susanoo", "zanzo_bunshin", "bunshun", "uchiha_ryu_higasa_no_mai", "susanoo_kaien", "kotoamatsukami_kobo", "kotoamatsukami_zanko",
 			"kanseitai_susanoo_kishin"]},
 }
-const ABILITY_NAMES := {"@kamui_kyuin": "Kamui: içine çek", "@kamui_tobi": "Kamui: ışınlan", "@shisui_shunshin": "Shisui'nin Shunshin'i"}
+const ABILITY_NAMES := {"@kamui_kyuin": "$eyes_kamui_pull$", "@kamui_tobi": "$eyes_kamui_teleport$", "@shisui_shunshin": "$eyes_shisuis_shunshin$"}
 
 
 ## Göz eşyasının Mangekyō tarzı (yoksa uid'den sabit rastgele atanır ve kaydedilir)
@@ -369,7 +369,7 @@ func handle_input(e: InputEvent) -> bool:
 				return true
 			var cost = 6.0 + tr * 3.0
 			if p.chakra < cost:
-				Hud.msg("Susanoo savuruşu için chakra yetmiyor.", Color(0.6, 0.7, 1))
+				Hud.msg("$eyes_not_enough_chakra_for_susanoo$", Color(0.6, 0.7, 1))
 				return true
 			p.chakra -= cost
 			sus_swipe_ready = now + int((1.6 + tr * 0.45) * 1000.0)
@@ -377,11 +377,11 @@ func handle_input(e: InputEvent) -> bool:
 			return true
 		if e.is_action_pressed("guard"):
 			if now < sus_special_ready:
-				Hud.msg("Susanoo silahı hazır değil (%.0f sn)" % ((sus_special_ready - now) / 1000.0), Color(0.9, 0.8, 0.6))
+				Hud.msg(Lang.f("eyes_susanoo_weapon_not_ready", {"now": ((sus_special_ready - now) / 1000.0)}), Color(0.9, 0.8, 0.6))
 				return true
 			var cost2 = 14.0 + tr * 5.0
 			if p.chakra < cost2:
-				Hud.msg("Susanoo silahı için chakra yetmiyor.", Color(0.6, 0.7, 1))
+				Hud.msg("$eyes_not_enough_chakra_for_susanoo_2$", Color(0.6, 0.7, 1))
 				return true
 			p.chakra -= cost2
 			sus_special_ready = now + int((6.0 + tr * 1.5) * 1000.0)
@@ -396,7 +396,7 @@ func handle_input(e: InputEvent) -> bool:
 		_phase_end()
 		return true
 	if phasing and (e.is_action_pressed("attack") or e.is_action_pressed("throw") or Keys.slot_pressed(e) >= 0):
-		Hud.msg("Kamui'deyken saldıramazsın — bırak, katılaş.", Color(0.75, 0.6, 0.9), 1.2)
+		Hud.msg("$eyes_cant_attack_while_kamui_release$", Color(0.75, 0.6, 0.9), 1.2)
 		return true
 	if e.is_action_pressed("interact") and steal_target != null:
 		_steal(steal_target)
@@ -412,7 +412,7 @@ func toggle() -> void:
 		_end_susanoo()
 		return
 	if not has_eyes():
-		Hud.msg("Bir göz tekniğin yok. (Gözler: Tab > Gözler)", Color(0.8, 0.8, 0.8))
+		Hud.msg("$eyes_have_no_eye_technique_eyes$", Color(0.8, 0.8, 0.8))
 		return
 	if susanoo:
 		_end_susanoo()
@@ -440,7 +440,7 @@ func toggle() -> void:
 			var sn = _skill_name(sd)
 			if sn != "" and not sn in sk:
 				sk.append(sn)
-		Hud.msg("%s AÇILDI%s%s" % [" / ".join(names).to_upper(), ("  —  teknikler (jutsu yuvası): " + ", ".join(sk)) if not sk.is_empty() else "", "   (V basılı: Susanoo)" if _can_susanoo() else ""], Color(1, 0.45, 0.45) if main_kind != 2 else Color(0.85, 0.9, 1))
+		Hud.msg(Lang.f("eyes_activated", {"names": " / ".join(names).to_upper(), "is_empty": ("$eyes_techniques_jutsu_slot$" + ", ".join(sk)) if not sk.is_empty() else "", "can_susanoo": "$eyes_hold_v_susanoo$" if _can_susanoo() else ""}), Color(1, 0.45, 0.45) if main_kind != 2 else Color(0.85, 0.9, 1))
 		if shar or r in [3, 6] or l in [3, 6]:   # Ketsuryūgan da göze dalan açılışla (yoksa fark edilmiyordu)
 			_eye_closeup(r if r in [1, 3, 4, 5, 6] else l)
 		FX.ring(p.global_position + Vector3.UP * 1.5, Color(1, 0.2, 0.2) if main_kind != 2 else Color(0.8, 0.85, 1), 2.5, 0.35, false, -p.face_dir())
@@ -519,18 +519,18 @@ func _eye_buff() -> void:
 	var desc = []
 	if r in [1, 4, 5] or l in [1, 4, 5]:
 		mods["jutsu"] = 1.0 + 0.015 * maxi(_lvl("sag"), _lvl("sol")) + (0.05 if (r >= 4 and r <= 5) or (l >= 4 and l <= 5) else 0.0)
-		desc.append(LazyFx.g("Lang").t("Kaçınma %%%d" % int(dodge_chance() * 100.0)))   # birleşik açıklama parça parça çevrilirken "%15" kalıbı bölünüyordu: kaynağında çevir
-		desc.append("dünya yavaşlar (hareketleri okursun)")
+		desc.append(LazyFx.g("Lang").t(Lang.f("eyes_evasion", {"dodge_chance": int(dodge_chance() * 100.0)})))   # birleşik açıklama parça parça çevrilirken "%15" kalıbı bölünüyordu: kaynağında çevir
+		desc.append("$eyes_world_slows_down_read_movements$")
 		if r == 5 or l == 5:
-			desc.append("ağır saldırıları da okursun")
+			desc.append("$eyes_read_even_heavy_attacks$")
 		else:
-			desc.append("ağır saldırı ve jutsularda yarı şans")
+			desc.append("$eyes_half_chance_against_heavy_attacks$")
 	if r == 2 or l == 2:
 		mods["melee"] = 1.0   # Jūken bonusu melee_bonus() ile uygulanır; açıklamada yazılır
-		desc.append("Jūken: vuruşlar chakrayı söndürür, 8 vuruşta tenketsu kapanır; 360° görüş, düşman chakrası görünür")
+		desc.append("$eyes_juken_strikes_snuff_out_chakra$")
 	if r == 6 or l == 6:
 		mods["jutsu"] = float(mods.get("jutsu", 1.0)) * 1.08
-		desc.append("Altı Yol teknikleri açık, genjutsu tutmaz")
+		desc.append("$eyes_six_paths_techniques_unlocked_immune$")
 	if k in [3, 7, 8]:
 		mods["jutsu"] = float(mods.get("jutsu", 1.0)) * 1.04
 	if float(mods.get("melee", 0.0)) == 1.0:
@@ -544,7 +544,7 @@ func open_ms() -> void:
 	if not has_ms():
 		return
 	if blind() >= 1.0 and not _ems():
-		Hud.msg("Gözlerin kör: Mangekyō açılmıyor. Ebedi Mangekyō gerek.", Color(1, 0.45, 0.45))
+		Hud.msg("$eyes_eyes_blind_mangekyo_wont_activate$", Color(1, 0.45, 0.45))
 		return
 	ms_on = true   # toggle'dan önce: açılış mesajı ve görünüş doğrudan Mangekyō/Ebedi olsun
 	if not active:
@@ -557,7 +557,7 @@ func open_ms() -> void:
 		var sn = _skill_name(sd)
 		if sn != "" and not sn in sk:
 			sk.append(sn)
-	Hud.msg("MANGEKYŌ SHARINGAN%s%s" % [("  —  " + ", ".join(sk)) if not sk.is_empty() else "", "" if _ems() else "   (açık kaldıkça gözün kararır — V: kapat)"], Color(1, 0.3, 0.3), 5.0)
+	Hud.msg("MANGEKYŌ SHARINGAN%s%s" % [("  —  " + ", ".join(sk)) if not sk.is_empty() else "", "" if _ems() else "$eyes_sight_darkens_longer_stays_active$"], Color(1, 0.3, 0.3), 5.0)
 	_eye_buff()
 	refresh_visual()
 	p.model.play_ms_morph(1.4)   # animedeki gibi: tomoe hızlanarak döner, desen dönerek açılıp oturur
@@ -569,7 +569,7 @@ func drop_ms() -> void:
 	if susanoo:
 		_end_susanoo()
 	Sfx.play("sharingan", null, 1.2)
-	Hud.msg("Sharingan (3 tomoe)  —  V: kapat", Color(1, 0.4, 0.4), 3.0)
+	Hud.msg("$eyes_sharingan_3_tomoe_v_deactivate$", Color(1, 0.4, 0.4), 3.0)
 	_eye_buff()
 	refresh_visual()
 
@@ -642,7 +642,7 @@ static func eye_skill_label(pr: Dictionary, side: String, k: int) -> String:
 	if mj.begins_with("@"):
 		return String(ABILITY_NAMES.get(mj, mj))
 	if mj != "":
-		return String(Data.jutsu.get(mj, {}).get("name", mj)).split(" (")[0]
+		return Lang.head(String(Data.jutsu.get(mj, {}).get("name", mj)), " (")
 	return String(SKILLS[k][0 if side == "sag" else 1][0]) if SKILLS.has(k) else "—"
 
 
@@ -662,21 +662,21 @@ func _eye_pow() -> float:
 func use_skill(side: String) -> void:
 	var k = _kind(side)
 	if k == 0:
-		Hud.msg("%s gözünde dōjutsu yok." % ("Sağ" if side == "sag" else "Sol"), Color(0.8, 0.8, 0.8))
+		Hud.msg(Lang.f("eyes_theres_no_dojutsu_eye", {"sag": ("$eyes_right$" if side == "sag" else "$eyes_left$")}), Color(0.8, 0.8, 0.8))
 		return
 	if cd[side] > 0.0:
-		Hud.msg("%s hazır değil (%.0f sn)" % [_skill_name(side), cd[side]], Color(0.9, 0.8, 0.6))
+		Hud.msg(Lang.f("eyes_isnt_ready", {"side": _skill_name(side), "side2": cd[side]}), Color(0.9, 0.8, 0.6))
 		return
 	if k == 6 and Jutsu.tendo_wait(p) > 0.0:
-		Hud.msg("Tendō dolmadı — itme ve çekme peş peşe yapılamaz (%.1f sn)" % Jutsu.tendo_wait(p), Color(0.75, 0.9, 0.8))
+		Hud.msg(Lang.f("eyes_tendo_hasnt_recharged_push_pull", {"tendo_wait": Jutsu.tendo_wait(p)}), Color(0.75, 0.9, 0.8))
 		return
 	if k == 4 and blind() >= 1.0:
-		Hud.msg("Gözlerin kör: Mangekyō teknikleri kullanılamaz. Ebedi Mangekyō gerek.", Color(1, 0.45, 0.45))
+		Hud.msg("$eyes_eyes_blind_mangekyo_techniques_cant$", Color(1, 0.45, 0.45))
 		return
 	var sk: Array = SKILLS[k][0 if side == "sag" else 1]
 	var cost: float = sk[1] * _transplant_mult() * maxf(0.3, 1.0 + LazyFx.g("Stats").skill(Game.profile, "eye_cost"))
 	if p.chakra < cost:
-		Hud.msg("Yeterli chakra yok.", Color(0.6, 0.7, 1))
+		Hud.msg("$eyes_not_enough_chakra$", Color(0.6, 0.7, 1))
 		return
 	p.chakra -= cost
 	cd[side] = sk[2] * maxf(0.3, 1.0 + LazyFx.g("Stats").skill(Game.profile, "eye_cd")) * (1.0 + blind() * 1.2)   # bozulan göz: teknikler gecikir
@@ -700,12 +700,12 @@ func use_skill(side: String) -> void:
 			else:
 				var wounded = t != null and t.has_method("has_status") and (t.has_status("bleed") or (t.has_meta("last_wound") and Time.get_ticks_msec() - int(t.get_meta("last_wound")) < 20000))
 				if t == null or not wounded:
-					Hud.msg("Kan kontrolü için önce hedefi yaralamalısın (kanına chakra karışmalı).", Color(0.9, 0.3, 0.3))
+					Hud.msg("$eyes_control_blood_must_wound_target$", Color(0.9, 0.3, 0.3))
 					cd[side] = 1.0
 				else:
 					t.apply_status("bind", 3.0)
 					t.take_hit({"dmg": _eye_dmg(14.0), "knock": 0.0, "launch": 0.0, "kind": "light", "pierce_guard": true, "bleed": 3.0, "attacker": p})
-					Combat.popup_text(t.global_position + Vector3.UP * 2.4, "Kanı kontrol ediliyor", Color(0.85, 0.1, 0.12))
+					Combat.popup_text(t.global_position + Vector3.UP * 2.4, "$eyes_their_blood_being_controlled$", Color(0.85, 0.1, 0.12))
 					VFX.debris(t.global_position + Vector3.UP, Color(0.6, 0.02, 0.04), 8, 3.0, 0.2)
 		4, 5:
 			var mj = _ms_eye_jutsu(side)
@@ -779,7 +779,7 @@ func _genjutsu_gaze(t: Node3D, stun: float, dmg: float) -> void:
 		stun *= rs
 		dmg *= rs
 	if t == null:
-		Hud.msg("Göz göze gelecek hedef yok.", Color(0.8, 0.8, 0.8))
+		Hud.msg("$eyes_theres_no_target_make_eye$", Color(0.8, 0.8, 0.8))
 		return
 	var gm = 1.0 + LazyFx.g("Stats").skill(Game.profile, "gen_power")
 	var gmas = LazyFx.g("Mastery").get_v(Game.profile, "genjutsu")   # genjutsu ustalığı göz genjutsusunu da büyütür (hasar + süre)
@@ -879,12 +879,12 @@ func _start_susanoo() -> void:
 	if bcl != null and String(bcl.ride_id) != "":
 		# kanon (Madara–Kurama): Isō Susanoo bilen, bindiği canavara Susanoo'yu zırh olarak giydirir (BeastSus); bilmeyen inmeli
 		if not "iso_susanoo" in Game.profile.get("learned", []):
-			Hud.msg("Kuyruklu canavarın tepesindeyken Susanoo'yu ona giydirmek için Isō: Susanoo gerekir; yoksa önce in (F).", Color(1, 0.6, 0.45))
+			Hud.msg("$eyes_clothe_tailed_beast_riding_susanoo$", Color(1, 0.6, 0.45))
 			return
 		iso_ride = true
 	var free_sus: bool = Susanoo.bound(Game.profile)
 	if blind() >= 1.0 and not _ems() and not free_sus:
-		Hud.msg("Gözlerin kör: Susanoo'yu çağıramıyorsun.", Color(1, 0.45, 0.45))
+		Hud.msg("$eyes_eyes_blind_cant_summon_susanoo$", Color(1, 0.45, 0.45))
 		return
 	if has_ms() and (blind() < 1.0 or _ems()):
 		if not active:
@@ -899,12 +899,12 @@ func _start_susanoo() -> void:
 	susanoo_node = sn
 	# kanon: Susanoo darbeyi gövdesiyle tutar (Kirin'i karşıladı), çatlar, chakra ile yeniden şekillenir -> kademeye göre
 	# kalkan canı, darbe almadan 3 sn sonra dolar. Eskiden kademeye göre "alınan hasar -%35..65" idi (kaldırıldı).
-	Buffs.add("susanoo", 9999.0, {"_desc": "kalkan: darbeyi gövdesiyle tutar, çatlarsa yeniden şekillenir"})
+	Buffs.add("susanoo", 9999.0, {"_desc": "$eyes_shield_takes_blows_with_its$"})
 	Combat.set_shield(p, "susanoo", p.max_hp * [0.0, 0.5, 0.7, 0.9, 1.1, 1.4][sn.tier], true)
 	var final_scale = sn.scale
 	sn.scale = final_scale * 0.1
 	sn.create_tween().tween_property(sn, "scale", final_scale, 0.6).set_trans(Tween.TRANS_BACK)
-	Hud.banner("SUSANOO", "Kademe %d — %s   (sol tık: dev savuruş, sağ tık: silah)" % [sn.tier, Susanoo.TIER_NAMES[sn.tier]], Color(sn.mat.get_shader_parameter("col")))
+	Hud.banner("SUSANOO", Lang.f("eyes_stage_left_click_giant_swing", {"tier": sn.tier, "tier2": Susanoo.TIER_NAMES[sn.tier]}), Color(sn.mat.get_shader_parameter("col")))
 	Sfx.play("susanoo_open", p.global_position, 1.0, 1.0)
 	var h = Susanoo.TIER_HEIGHT[sn.tier]
 	if iso_ride:
@@ -916,8 +916,8 @@ func _start_susanoo() -> void:
 		p.model_lift = h * Susanoo.USER_SEAT[sn.tier] if sn.tier >= 4 else 0.0   # İnsansı: kullanıcı yerde durur (uçmaz)
 	# kanatlı tam Susanoo: havadayken Space ile uçuşa geç
 	if sn.tier >= 5 and Susanoo.config(Game.profile).get("wings", true) and p.has_method("start_flight"):
-		p.set_meta("wing_flight", {"speed": 24.0, "lift": 13.0, "drain": 1.2, "name": "Susanoo kanatları", "land_stop": true})
-		Hud.msg("Kanatlar: havadayken Space ile uç", Color(0.8, 0.9, 1.0))
+		p.set_meta("wing_flight", {"speed": 24.0, "lift": 13.0, "drain": 1.2, "name": "$eyes_susanoo_wings$", "land_stop": true})
+		Hud.msg("$eyes_wings_fly_with_space_while$", Color(0.8, 0.9, 1.0))
 	LazyFx.g("BeastSus").sync(p)   # tam dönüşümdeki canavar Susanoo'yu zırh olarak giyer
 
 
@@ -976,7 +976,7 @@ func _take_cells(f: Node3D) -> void:
 	var fl: Dictionary = Game.profile["flags"]
 	fl["senju_jar"] = int(fl.get("senju_jar", 0)) + 1
 	VFX.debris(f.global_position + Vector3.UP * 0.6, Color(0.6, 0.05, 0.05), 6, 2.0, 0.15)
-	Hud.banner("SENJU HÜCRESİ", "Doku kavanoza kondu (%d) — nakledilirse Mokuton uyanır, Ebedi Mangekyō Rinnegan'a dönüşebilir. Nakil: Tab > Gözler, tıbbi ninja ya da Kara Cerrah [Tab > Envanter]" % int(fl["senju_jar"]), Color(0.55, 0.9, 0.5))
+	Hud.banner("$eyes_senju_cells$", Lang.f("eyes_tissue_sealed_jar_once_transplanted", {"senju_jar": int(fl["senju_jar"])}), Color(0.55, 0.9, 0.5))
 	Sfx.play("seal", p.global_position, 0.7)
 
 
@@ -1011,13 +1011,13 @@ func _steal(f: Node3D) -> void:
 	LazyFx.g("Mastery").gain(Game.profile, "iryo", 0.8 * n_eyes)
 	Game.profile["flags"]["goz_hirsizi"] = int(Game.profile["flags"].get("goz_hirsizi", 0)) + 1
 	if n_eyes == 1:
-		Hud.dialog(String(f.get_meta("eye_share")), "Dur! Diğer göz bana lazım. Yardım ettiğin için bölüşelim: biri senin, biri benim.", [])
+		Hud.dialog(String(f.get_meta("eye_share")), "$eyes_wait_i_need_other_eye$", [])
 	var L = LazyFx.g("Lang")
 	if got == 0:
-		Hud.banner(L.t("AMELİYAT BAŞARISIZ"), L.t("Göz çıkarılırken parçalandı (tıbbi ustalık %d: her göz için başarı %%%d).") % [int(iryo), int(ok_ch * 100.0)], Color(0.7, 0.3, 0.3))
+		Hud.banner(L.t("$eyes_surgery_failed$"), Lang.tf("eyes_eye_was_destroyed_during_removal", {"iryo": int(iryo), "ok_ch": int(ok_ch * 100.0)}), Color(0.7, 0.3, 0.3))
 		return
 	var lost: int = n_eyes - got
-	Hud.banner(L.t("GÖZ ALINDI") if got == 1 else L.t("GÖZLER ALINDI"), L.t("%s x%d kavanoza kondu — Tab > Gözler > Saklanan Gözler; nakil hastanede") % [KINDS.get(int(e["kind"]), "Göz"), got] + ((" " + L.t("(%d göz ameliyatta zarar gördü; tıbbi ustalık %d)") % [lost, int(iryo)]) if lost > 0 else ""), Color(0.9, 0.3, 0.3))
+	Hud.banner(L.t("$eyes_eye_taken$") if got == 1 else L.t("$eyes_eyes_taken$"), Lang.tf("eyes_x_put_jar_tab_eyes", {"kind": KINDS.get(int(e["kind"]), "Göz"), "got": got}) + ((" " + Lang.tf("eyes_eye_was_ruined_during_surgery", {"lost": lost, "iryo": int(iryo)})) if lost > 0 else ""), Color(0.9, 0.3, 0.3))
 	Sfx.play("seal", p.global_position, 0.7)
 
 
@@ -1044,10 +1044,11 @@ func _on_jutsu_cast(caster: Node, id: String) -> void:
 	# Sharingan yalnızca senin de yapabileceğin teknikleri kopyalar: seviye/rütbe sınırını aşar ama
 	# sahip olmadığın element, başka klanın hiden tekniği, kekkei genkai, göz/sennin gerektiren ve yasak/özel teknikler kopyalanamaz
 	var why = Progress.can_learn(id)
-	if why != "" and not why.begins_with("Güç") and not why.begins_with("Ustalık") and not why.ends_with("rütbesi gerekli"):
+	var why_src := Lang.src(why)
+	if why != "" and not why_src.begins_with("Güç") and not why_src.begins_with("Ustalık") and not why_src.ends_with("rütbesi gerekli"):
 		if not _copy_warned.has(id):
 			_copy_warned[id] = true
-			Hud.msg("Sharingan gördü ama kopyalayamaz: %s (%s)" % [Data.jutsu[id].get("name", id), why], Color(0.75, 0.55, 0.55))
+			Hud.msg(Lang.f("eyes_sharingan_saw_but_cant_copy", {"who": Data.jutsu[id].get("name", id), "why": why}), Color(0.75, 0.55, 0.55))
 		return
 	# mühürler okunur: rakibin elleri izlenir (kanon: Kakashi / Sasuke mühürleri ezberler)
 	var seals: Array = Data.jutsu[id].get("seals", [])
@@ -1055,9 +1056,9 @@ func _on_jutsu_cast(caster: Node, id: String) -> void:
 		Combat.popup_text(caster.global_position + Vector3.UP * 2.8, " - ".join(seals.slice(0, 6)), Color(1, 0.45, 0.45))
 	if randf() < 0.2 * tl:
 		Progress.learn(id)
-		Hud.msg("SHARINGAN KOPYALADI: %s" % Data.jutsu[id].get("name", id), Color(1, 0.35, 0.35))
+		Hud.msg(Lang.f("eyes_sharingan_copied", {"who": Data.jutsu[id].get("name", id)}), Color(1, 0.35, 0.35))
 		FX.ring(p.global_position + Vector3.UP * 1.6, Color(0.9, 0.1, 0.12), 1.4, 0.4, false)
-		LazyFx.g("Journal").add("Sharingan ile kopyaladım: %s" % Data.jutsu[id].get("name", id), "jutsu")
+		LazyFx.g("Journal").add(Lang.f("eyes_i_copied_with_sharingan", {"who": Data.jutsu[id].get("name", id)}), "jutsu")
 
 
 # ------------------------------------------------------------------ güncelleme
@@ -1086,7 +1087,7 @@ func _process(dt: float) -> void:
 		if not _enemies_in(25.0).is_empty():   # yalnız dövüşürken gelişir (boşta açık tutmak saymaz)
 			cfg["mastery"] = float(cfg.get("mastery", 0.0)) + dt
 		if Susanoo.max_tier(Game.profile) > before:
-			Hud.banner("SUSANOO USTALIĞI", "Yeni kademe açıldı: %s" % Susanoo.TIER_NAMES[Susanoo.max_tier(Game.profile)], Color(0.8, 0.6, 1.0))
+			Hud.banner("$eyes_susanoo_mastery$", Lang.f("eyes_new_stage_unlocked", {"profile": Susanoo.TIER_NAMES[Susanoo.max_tier(Game.profile)]}), Color(0.8, 0.6, 1.0))
 	if active:
 		var ems = _ems()
 		var drain = 2.0 * _transplant_mult() * (0.6 if ems else 1.0) * maxf(0.3, 1.0 + LazyFx.g("Stats").skill(Game.profile, "eye_cost"))
@@ -1098,7 +1099,7 @@ func _process(dt: float) -> void:
 		p.chakra -= drain * dt
 		if p.chakra <= 0.0:
 			p.chakra = 0.0
-			Hud.msg("Chakra bitti, gözlerin kapandı.", Color(0.8, 0.8, 1))
+			Hud.msg("$eyes_out_chakra_eyes_have_closed$", Color(0.8, 0.8, 1))
 			_close()
 			refresh_visual()
 		if _kind("sag") == 2 or _kind("sol") == 2:
@@ -1111,7 +1112,7 @@ func _process(dt: float) -> void:
 		p.chakra -= p.max_chakra * (0.012 + 0.004 * susanoo_node.tier) * maxf(0.65, 1.0 + LazyFx.g("Stats").skill(Game.profile, "eye_cost")) * dt
 		if p.chakra <= 0.0:
 			p.chakra = 0.0
-			Hud.msg("Chakran bitti, Susanoo dağıldı.", Color(0.8, 0.8, 1))
+			Hud.msg("$eyes_out_chakra_susanoo_fades_away$", Color(0.8, 0.8, 1))
 			_end_susanoo()
 	# kanon (Kakashi): Uchiha kanı olmayan bedende nakil Sharingan kapanmaz — kapalıyken de chakrayı yavaşça emer
 	if not active and String(Game.profile.get("clan", "")) != "uchiha":
@@ -1133,18 +1134,18 @@ func _process(dt: float) -> void:
 			steal_target = f
 			if not f.has_meta("eye_prompt"):
 				f.set_meta("eye_prompt", true)
-				Combat.popup_text(f.global_position + Vector3.UP * 1.5, "[F] Gözleri al", Color(1, 0.4, 0.4))
+				Combat.popup_text(f.global_position + Vector3.UP * 1.5, "$eyes_f_take_eyes$", Color(1, 0.4, 0.4))
 			break
 	cell_target = null
 	if steal_target == null:
 		for f in get_tree().get_nodes_in_group("senju_bearers"):
 			if f != p and not f.has_meta("cells_taken") and f.has_method("is_dead") and f.is_dead() and f.global_position.distance_to(p.global_position) < 4.5:
-				if not _salvage_ok(f, "cell_roll", CELL_SALVAGE, "Senju hücreleri kullanılamaz durumda", Color(0.75, 0.85, 0.6)):
+				if not _salvage_ok(f, "cell_roll", CELL_SALVAGE, "$eyes_senju_cells_unusable$", Color(0.75, 0.85, 0.6)):
 					continue
 				cell_target = f
 				if not f.has_meta("cell_prompt"):
 					f.set_meta("cell_prompt", true)
-					Combat.popup_text(f.global_position + Vector3.UP * 1.5, "[F] Senju hücresi al", Color(0.55, 0.9, 0.5))
+					Combat.popup_text(f.global_position + Vector3.UP * 1.5, "$eyes_f_take_senju_cells$", Color(0.55, 0.9, 0.5))
 				break
 
 
@@ -1175,7 +1176,7 @@ func check_awaken(dt: float) -> void:
 			LazyFx.g("Gear").grant(pr, dormant, "sol_goz", null, null, {"lvl": 1, "origin": "dogustan", "xp": 0.0})
 			LazyFx.g("Gear").apply_look(pr)
 			p.rebuild_model()
-			Hud.banner("SHARINGAN UYANDI", "Ölümün eşiğinde gözlerin açıldı", Color(1, 0.2, 0.2))
+			Hud.banner("$eyes_sharingan_awakened$", "$eyes_brink_death_eyes_opened$", Color(1, 0.2, 0.2))
 			Sfx.play("genjutsu", p.global_position, 1.3)
 			if not active:
 				toggle.call_deferred()
@@ -1190,7 +1191,7 @@ func check_awaken(dt: float) -> void:
 			if g["xp"] >= 600.0 * int(g.get("lvl", 1)):   # 2 tomoe: 10 dk dövüş, 3 tomoe: +20 dk
 				g["xp"] = 0.0
 				g["lvl"] = int(g.get("lvl", 1)) + 1
-				Hud.banner("SHARINGAN GELİŞTİ", "%d tomoe" % int(g["lvl"]), Color(1, 0.3, 0.3))
+				Hud.banner("$eyes_sharingan_evolved$", "%d tomoe" % int(g["lvl"]), Color(1, 0.3, 0.3))
 				LazyFx.g("Gear").apply_look(pr)  # görünüm sözlüğü (eye_r/eye_l lvl) güncellensin, yoksa göz eski tomoe'da kalır
 				refresh_visual()
 
@@ -1199,7 +1200,7 @@ func check_awaken(dt: float) -> void:
 ## Enemy.die çağırır. İkinci yol: yanında ölen dost (on_ally_died).
 func on_close_kill(who: String) -> void:
 	if _awaken_mangekyo():
-		Hud.msg("%s'i kendi ellerinle öldürdün..." % who, Color(1, 0.6, 0.6), 6.0)
+		Hud.msg(Lang.f("eyes_killed_with_own_hands", {"who": who}), Color(1, 0.6, 0.6), 6.0)
 
 
 ## Mangekyō (kanon, ikinci yol): 3 tomoe iken YANINDA savaşan dost biri (takım arkadaşı, eskort edilen, peşinden gelen) gözünün
@@ -1218,7 +1219,7 @@ func on_ally_died(ally: Node3D, fid := "") -> void:
 	if nm == "" and ally.get("display") != null:
 		nm = String(ally.get("display"))
 	if _awaken_mangekyo():
-		Hud.msg("%s gözlerinin önünde öldü..." % (nm if nm != "" else "Yoldaşın"), Color(1, 0.6, 0.6), 6.0)
+		Hud.msg(Lang.f("eyes_died_before_eyes", {"who": (nm if nm != "" else "$eyes_comrade$")}), Color(1, 0.6, 0.6), 6.0)
 
 
 func _awaken_mangekyo() -> bool:
@@ -1236,10 +1237,10 @@ func _awaken_mangekyo() -> bool:
 		var sts = ms_styles(pr)
 		if not sts.is_empty():
 			var st: Dictionary = MS_STYLES[sts[0]]
-			Hud.msg("Mangekyō tarzın: %s — %s" % [st["name"], st["theme"]], Color(1, 0.5, 0.5), 7.0)
+			Hud.msg(Lang.f("eyes_mangekyo_style", {"who": Lang.who(st), "theme": st["theme"]}), Color(1, 0.5, 0.5), 7.0)
 		LazyFx.g("Gear").apply_look(pr)
 		p.rebuild_model()
-		Hud.banner("MANGEKYŌ SHARINGAN", "Acı, gözlerini sonsuza dek değiştirdi", Color(0.8, 0.05, 0.1))
+		Hud.banner("MANGEKYŌ SHARINGAN", "$eyes_pain_has_changed_eyes_forever$", Color(0.8, 0.05, 0.1))
 		Sfx.play("roar", p.global_position, 0.7, 0.5)
 		start_hatred()
 	return ok
@@ -1269,7 +1270,7 @@ static func transplant(pr: Dictionary, uid: int, slot: String) -> void:
 			g["ms_style_own"] = cst
 		if cur.has("design"):
 			g["design"] = (cur["design"] as Dictionary).duplicate(true)
-		Hud.banner("EBEDİ MANGEKYŌ", "Gözlerin artık hiç kararmayacak", Color(0.9, 0.2, 0.3))
+		Hud.banner("$eyes_eternal_mangekyo_2$", "$eyes_eyes_will_never_darken_again$", Color(0.9, 0.2, 0.3))
 	pr["equip"][slot] = uid
 	Buffs.add("nakil", 120.0, {"speed": 0.85, "melee": 0.85})
 	LazyFx.g("Gear").apply_look(pr)
@@ -1355,7 +1356,7 @@ static func juken_hit(attacker: Node, f: Node) -> void:
 		if f.has_method("apply_status"):
 			f.apply_status("sealed", 4.0)
 			f.apply_status("slow", 2.0)
-		Combat.popup_text((f as Node3D).global_position + Vector3.UP * 2.3, "Tenketsu kapandı!", Color(0.6, 0.8, 1.0))
+		Combat.popup_text((f as Node3D).global_position + Vector3.UP * 2.3, "$eyes_tenketsu_sealed$", Color(0.6, 0.8, 1.0))
 	f.set_meta("tenketsu_n", n)
 
 
@@ -1410,7 +1411,7 @@ func _awaken_rinnegan() -> void:
 	if rs.is_empty():
 		return
 	_replace_eyes("goz_rinnegan", rs, 3)
-	Hud.banner("RINNEGAN", "Indra ile Ashura'nın chakrası birleşti: Altı Yolun gözü uyandı", Color(0.7, 0.55, 0.95))
+	Hud.banner("RINNEGAN", "$eyes_chakra_indra_ashura_have_united$", Color(0.7, 0.55, 0.95))
 	if p:
 		Sfx.play("roar", p.global_position, 0.6, 0.5)
 		VFX.shockwave(p.global_position + Vector3.UP, Color(0.7, 0.55, 0.95), 16.0, 0.6, false)
@@ -1446,7 +1447,7 @@ func evolve_tick(dt: float) -> void:
 				g["xp"] = 0.0
 				g["lvl"] = int(g.get("lvl", 1)) + 1
 				var nm = "BYAKUGAN" if g["id"] == "goz_byakugan" else "KETSURYŪGAN"
-				Hud.banner(nm + " GELİŞTİ", "Ustalık %d / 3" % int(g["lvl"]), Color(0.85, 0.9, 1.0) if g["id"] == "goz_byakugan" else Color(0.9, 0.2, 0.25))
+				Hud.banner(nm + "$eyes_evolved$", Lang.f("eyes_mastery_3", {"lvl": int(g["lvl"])}), Color(0.85, 0.9, 1.0) if g["id"] == "goz_byakugan" else Color(0.9, 0.2, 0.25))
 	# 2) Tenseigan (Ay Mabedi) Ōtsutsuki bölümüne kadar kapalı
 	_evo_cd -= dt
 	if _evo_cd > 0.0:
@@ -1457,13 +1458,13 @@ func evolve_tick(dt: float) -> void:
 	if (_raw_kind("sag") == 5 or _raw_kind("sol") == 5) and not has_senju_dna(pr) and int(pr["flags"].get("senju_jar", 0)) <= 0 \
 			and not pr["flags"].get("senju_hint", false) and not Hud.dialog_open() and not Game.ui_open:
 		pr["flags"]["senju_hint"] = true
-		Hud.dialog(Lang.t("Gözlerindeki Ses"), Lang.t("Ebedi Mangekyō'nun ötesi var: Madara gibi Rinnegan'a ulaşmak için gözlerin Ashura'nın, yani Senju'nun chakrasını istiyor. Senju hücresini iki yoldan bulursun: güçlü bir Senju'yu yenip bedenine eğilerek [F] hücresini al ya da Ateş Ülkesi'ndeki Kök'ün terk edilmiş laboratuvarına git (Güç 30). Kavanozdaki hücreyi Tab > Gözler'den naklettirirsin; sonra EMS'in açıkken zamanla (Güç 100) uyanır."), [
-			{"label": Lang.t("Laboratuvarı haritada işaretle"), "cb": func():
+		Hud.dialog(Lang.t("$eyes_voice_eyes$"), Lang.t("$eyes_there_something_beyond_eternal_mangekyo$"), [
+			{"label": Lang.t("$eyes_mark_laboratory_map$"), "cb": func():
 				var lw: Vector3 = LazyFx.g("KgPaths").site_world("lab")
 				if lw != Vector3.INF:
-					Game.profile["waypoint"] = [lw.x, lw.y, lw.z, Lang.t("Kök'ün Terk Edilmiş Laboratuvarı")]
+					Game.profile["waypoint"] = [lw.x, lw.y, lw.z, Lang.t("$eyes_roots_abandoned_laboratory$")]
 					Game.profile["track"] = "waypoint"},
-			{"label": Lang.t("Tamam"), "cb": func(): pass}])
+			{"label": Lang.t("$eyes_ok$"), "cb": func(): pass}])
 	# 3) Rinnegan: Ebedi Mangekyō + (Senju gücü ve Sv.45) ya da Sv.60; ölümün eşiğinde dövüşürken uyanır
 	# kanon (Madara): Ebedi Mangekyō + Senju hücresi (Ashura chakrası) — Rinnegan zamanla uyanır. Senju hücresi olmadan ASLA.
 	if (_raw_kind("sag") == 5 or _raw_kind("sol") == 5) and has_senju_dna(pr) and lv >= 100:   # en az bir göz EMS (nakil göz başına: tek göz EMS de olur; kullanıcı) + Güç 100
@@ -1474,23 +1475,22 @@ func evolve_tick(dt: float) -> void:
 			fl2["rinne_xp"] = float(fl2.get("rinne_xp", 0.0)) + 2.0   # bu blok 2 sn'de bir çalışır
 			var need = RINNE_NEED
 			if int(float(fl2["rinne_xp"]) / 60.0) != int((float(fl2["rinne_xp"]) - 2.0) / 60.0) and float(fl2["rinne_xp"]) < need:
-				Hud.msg("Gözlerinde Ashura'nın chakrası kımıldıyor... (%d / %d dk)" % [int(float(fl2["rinne_xp"]) / 60.0), int(need / 60.0)], Color(0.75, 0.65, 1.0), 3.0)
+				Hud.msg(Lang.f("eyes_ashuras_chakra_stirs_eyes_min", {"rinne_xp": int(float(fl2["rinne_xp"]) / 60.0), "need": int(need / 60.0)}), Color(0.75, 0.65, 1.0), 3.0)
 		if not rwait and float(fl2.get("rinne_xp", 0.0)) >= RINNE_NEED and not Hud.dialog_open():
 			# kullanıcı: İLK soru EMS açıkken 15 dk sonra; istemezse 5 saatte bir. 2026-12-14: pencere Esc / başka yoldan kapanınca
 			# "Hayır" sayılmıyordu (sayaç sıfırlanıp 15 dk sonra yine soruyordu): bekleme soru açılırken kurulur, sayaç dolu kalır
 			fl2["rinne_next"] = Time.get_unix_time_from_system() + 5.0 * 3600.0
-			Hud.dialog("Rinnegan", "Gözlerinde Indra ile Ashura'nın chakrası birleşmek üzere. Ebedi Mangekyō gözün Rinnegan'a dönüşsün mü?
-(Hayır dersen EMS kalır; 5 saat sonra yeniden sorulur.)", [
-				{"label": "Evet, Rinnegan uyansın", "cb": func(): _awaken_rinnegan()},
-				{"label": "Hayır, EMS kalsın", "cb": func():
-					Hud.msg("Ebedi Mangekyō olduğu gibi kaldı.", Color(0.85, 0.3, 0.3))}])
+			Hud.dialog("Rinnegan", "$eyes_rinnegan_awaken_question$", [
+				{"label": "$eyes_yes_let_rinnegan_awaken$", "cb": func(): _awaken_rinnegan()},
+				{"label": "$eyes_no_keep_ems$", "cb": func():
+					Hud.msg("$eyes_eternal_mangekyo_remains_as$", Color(0.85, 0.3, 0.3))}])
 	# 4) Rinne-Sharingan (alında üçüncü göz) kaldırıldı
 	# 5) Jōgan: Uzumaki soyunda nadir, Sv.20+ her 2 sn'de çok düşük olasılık (yalnız gözsüz sağ yuva)
 	if false and String(pr.get("clan", "")) == "uzumaki" and lv >= 20 and not pr.get("flags", {}).get("jogan_rolled_%d" % lv, false):   # Jōgan Ōtsutsuki bölümüne kadar kapalı
 		pr["flags"]["jogan_rolled_%d" % lv] = true
 		if LazyFx.g("Gear").equipped(pr, "sag_goz").is_empty() and randf() < 0.12:
 			_replace_eyes("goz_jogan", ["sag_goz"], 1)
-			Hud.banner("JŌGAN", "Sağ gözün mavi parladı: görünmeyeni görüyorsun", Color(0.4, 0.65, 1.0))
+			Hud.banner("JŌGAN", "$eyes_right_eye_glowed_blue_see$", Color(0.4, 0.65, 1.0))
 
 
 # ------------------------------------------------------------------ Mangekyō körlüğü (kanon: Itachi / Sasuke)
@@ -1511,14 +1511,14 @@ func add_blind(amount: float) -> void:
 	var mult = 1.35 if pr.get("flags", {}).get("hatred", false) else 1.0
 	var now = minf(1.0, before + amount * mult)
 	pr["ms_blind"] = now
-	for th in [[0.35, "Gözlerin kanıyor... Mangekyō'yu her kullanışında görüşün biraz daha bulanıklaşıyor."],
-			[0.65, "Görüşün kararıyor. Böyle giderse kör olacaksın — Ebedi Mangekyō tek çare."],
-			[0.9, "Neredeyse hiçbir şey göremiyorsun. Bir kez daha zorlarsan gözlerin kapanacak."]]:
+	for th in [[0.35, "$eyes_eyes_bleeding_every_time_use$"],
+			[0.65, "$eyes_vision_darkening_at_this_rate$"],
+			[0.9, "$eyes_can_barely_see_anything_push$"]]:
 		if before < th[0] and now >= th[0]:
 			Hud.msg(th[1], Color(1, 0.4, 0.4), 6.0)
 	if before < 1.0 and now >= 1.0:
-		Hud.banner("GÖZLERİN KARARDI", "Mangekyō'nun bedeli: körsün. Ebedi Mangekyō (yakınının gözü) ışığı geri getirir.", Color(0.5, 0.05, 0.08))
-		LazyFx.g("Journal").add("Mangekyō gözlerimi kör etti.", "milestone")
+		Hud.banner("$eyes_eyes_have_gone_dark$", "$eyes_price_mangekyo_youre_blind_eternal$", Color(0.5, 0.05, 0.08))
+		LazyFx.g("Journal").add("$eyes_mangekyo_blinded_my_eyes$", "milestone")
 		if susanoo:
 			_end_susanoo()
 
@@ -1535,7 +1535,7 @@ func _blind_tick(dt: float) -> void:
 	# Ebedi Mangekyō: körlük iyileşir
 	if _ems() and blind() > 0.0:
 		pr["ms_blind"] = 0.0
-		Hud.banner("EBEDİ MANGEKYŌ", "Karanlık dağıldı: gözlerin bir daha kararmayacak", Color(0.9, 0.2, 0.25))
+		Hud.banner("$eyes_eternal_mangekyo_2$", "$eyes_darkness_lifted_eyes_will_never$", Color(0.9, 0.2, 0.25))
 	if susanoo and is_instance_valid(susanoo_node) and not _ems():
 		add_blind(dt * 0.0006)   # açık Susanoo da gözü yorar (~28 dk sürekli kullanım = körlük)
 	elif active and ms_on and not _ems():
@@ -1554,7 +1554,7 @@ func _blind_tick(dt: float) -> void:
 # ------------------------------------------------------------------ İzanagi bedeli (yasak Uchiha tekniği)
 ## İzanagi jutsusunun süresi bitince çağrılır: kullanılan Sharingan gözü sonsuza dek ışığını kaybeder (eşya silinir).
 ## Önce sol göz (kanon: Danzō / Itachi tek gözü karartır).
-func izanagi_cost(tech := "İzanagi") -> void:
+func izanagi_cost(tech := "$eyes_izanagi$") -> void:
 	var pr = Game.profile
 	var slot = ""
 	for s in ["sol_goz", "sag_goz"]:
@@ -1570,8 +1570,8 @@ func izanagi_cost(tech := "İzanagi") -> void:
 	pr["gear"] = (pr.get("gear", []) as Array).filter(func(x): return int(x["uid"]) != int(g2["uid"]))
 	pr["flags"]["izanagi_used"] = int(pr["flags"].get("izanagi_used", 0)) + 1
 	LazyFx.g("Gear").apply_look(pr)
-	Hud.banner("%s'NİN BEDELİ" % tech.to_upper(), "%s gözün sonsuza dek ışığını kaybetti" % ("Sol" if slot == "sol_goz" else "Sağ"), Color(0.75, 0.05, 0.08))
-	LazyFx.g("Journal").add("%s kullandım; bir gözüm sonsuza dek karardı." % tech, "milestone")
+	Hud.banner(Lang.f("eyes_price", {"tech": tech.to_upper()}), Lang.f("eyes_eye_has_lost_its_light", {"sol_goz": ("$eyes_left$" if slot == "sol_goz" else "$eyes_right$")}), Color(0.75, 0.05, 0.08))
+	LazyFx.g("Journal").add(Lang.f("eyes_i_used_one_my_eyes", {"tech": tech}), "milestone")
 	Sfx.play("genjutsu", p.global_position, 0.6, 0.9)
 	if not has_eyes() and active:
 		_close()
@@ -1586,12 +1586,12 @@ func start_hatred() -> void:
 	var pr = Game.profile
 	pr["flags"]["hatred"] = true
 	_apply_hatred_buff()
-	Hud.msg("Kaybın içinde bir nefret uyandırdı. Gözlerin güçlü ama ruhun karanlık... (Bir tapınakta huzur bulabilirsin)", Color(0.85, 0.35, 0.4), 8.0)
-	LazyFx.g("Journal").add("Nefretin Laneti: kaybım gözlerimi uyandırdı ama içimi kararttı.", "milestone")
+	Hud.msg("$eyes_loss_awakened_hatred_inside_eyes$", Color(0.85, 0.35, 0.4), 8.0)
+	LazyFx.g("Journal").add("$eyes_curse_hatred_my_loss_awakened$", "milestone")
 
 
 func _apply_hatred_buff() -> void:
-	Buffs.add("hatred", 99999.0, {"jutsu": 1.12, "_name": "Nefretin Laneti", "_desc": "jutsu +%12, Mangekyō körlüğü %35 hızlı; tapınakta dua et"})
+	Buffs.add("hatred", 99999.0, {"jutsu": 1.12, "_name": "$eyes_curse_hatred$", "_desc": "$eyes_jutsu_12_mangekyo_blindness_35$"})
 
 
 static func clear_hatred() -> bool:
@@ -1600,12 +1600,12 @@ static func clear_hatred() -> bool:
 		return false
 	pr["flags"].erase("hatred")
 	Buffs.remove("hatred")
-	LazyFx.g("Journal").add("Tapınakta dua ettim; nefret yerini huzura bıraktı.", "milestone")
+	LazyFx.g("Journal").add("$eyes_i_prayed_at_shrine_hatred$", "milestone")
 	return true
 
 
 var _hatred_t := 120.0
-const HATRED_LINES := ["Onu kurtaramadın...", "Güç... daha fazla güç olsaydı.", "Bu acıyı unutmayacaksın.", "Nefret seni ayakta tutuyor, ama neye mal oluyor?"]
+const HATRED_LINES := ["$eyes_couldnt_save_them$", "$eyes_power_if_only_id_had$", "$eyes_wont_forget_this_pain$", "$eyes_hatred_keeps_standing_but_at$"]
 func _hatred_tick(dt: float) -> void:
 	var pr = Game.profile
 	if not pr.get("flags", {}).get("hatred", false):
@@ -1673,19 +1673,19 @@ static func genjutsu_land(caster: Node3D, t: Node3D, need_eye := true) -> float:
 	if t == null or not is_instance_valid(t) or t.is_dead():
 		return 0.0
 	if Game.now() < float(t.get_meta("togarashi_until", 0.0)):
-		Combat.popup_text(t.global_position + Vector3.UP * 2.4, "Genjutsu tutmadı", Color(1.0, 0.55, 0.3))
+		Combat.popup_text(t.global_position + Vector3.UP * 2.4, "$combat_genjutsu_didnt_take$", Color(1.0, 0.55, 0.3))
 		return 0.0
 	if need_eye and t.has_method("face_dir") and not (t.has_method("has_status") and (t.has_status("stun") or t.has_status("bind"))):
 		var v = caster.global_position - t.global_position
 		v.y = 0.0
 		if v.length() > 0.5 and t.face_dir().dot(v.normalized()) < 0.25:
-			Combat.popup_text(t.global_position + Vector3.UP * 2.3, "Göz göze gelmedi", Color(0.8, 0.8, 0.8))
+			Combat.popup_text(t.global_position + Vector3.UP * 2.3, "$eyes_no_eye_contact$", Color(0.8, 0.8, 0.8))
 			return 0.0
 	var kyo = (t == Game.player and Buffs.has("magen_kyo")) or (t.has_meta("kyo_until") and Time.get_ticks_msec() < int(t.get_meta("kyo_until")))
 	if kyo and caster != t and is_instance_valid(caster) and not caster.is_dead():
 		# ayna: genjutsu çözülür ve aynen saldırana döner
 		Combat.popup_text(t.global_position + Vector3.UP * 2.4, "Kyō Tenchi-ten!", Color(1, 0.35, 0.4))
-		Combat.popup_text(caster.global_position + Vector3.UP * 2.4, "Genjutsu geri döndü!", Color(1, 0.35, 0.4))
+		Combat.popup_text(caster.global_position + Vector3.UP * 2.4, "$eyes_genjutsu_was_turned_back$", Color(1, 0.35, 0.4))
 		VFX.star(t.global_position + Vector3.UP * 1.65, Color(1, 0.2, 0.25), 2.2, 0.2)
 		VFX.shockwave(caster.global_position + Vector3.UP * 1.6, Color(0.9, 0.1, 0.15), 3.0, 0.35, false)
 		caster.apply_status("stun", 3.0)
@@ -1695,7 +1695,7 @@ static func genjutsu_land(caster: Node3D, t: Node3D, need_eye := true) -> float:
 		return 0.0
 	var rs = genjutsu_resist(t)
 	if rs < 1.0:
-		Combat.popup_text(t.global_position + Vector3.UP * 2.4, "Genjutsu kırıldı!" if rs == 0.0 else "Sharingan direndi", Color(1, 0.5, 0.5))
+		Combat.popup_text(t.global_position + Vector3.UP * 2.4, "$eyes_genjutsu_was_broken$" if rs == 0.0 else "$eyes_sharingan_resisted$", Color(1, 0.5, 0.5))
 	return rs
 
 
@@ -1726,7 +1726,7 @@ func _kamui_absorb(t: Node3D) -> void:
 	if (tg == null or tg.global_position.distance_to(p.global_position) > 3.0) and preload("res://scripts/world/kamui_space.gd").absorb_projectile(p):
 		return   # kanon: üstüne gelen saldırıyı boyuta yutar; Kamui: Hōshutsu onu geri çıkarır
 	if tg == null:
-		Hud.msg("Kamui: dokunacak kadar yakında hedef yok (7 m).", Color(0.8, 0.8, 0.8))
+		Hud.msg("$eyes_kamui_no_target_close_enough$", Color(0.8, 0.8, 0.8))
 		cd["sag"] = 0.5
 		return
 	var KS = preload("res://scripts/world/kamui_space.gd")
@@ -1741,7 +1741,7 @@ func _kamui_absorb(t: Node3D) -> void:
 			p.combat.action = "")
 	if weak or (tg is Enemy and tg.has_meta("kamui_prisoner")):
 		KS.swallow(p, tg, at, 1.1, func():
-			Combat.popup_text(at + Vector3.UP, "Kamui boyutuna çekildi", Color(0.7, 0.55, 0.9))
+			Combat.popup_text(at + Vector3.UP, "$misc_pulled_into_kamui_dimension$", Color(0.7, 0.55, 0.9))
 			Game.profile["kamui_store"] = int(Game.profile.get("kamui_store", 0)) + 1
 			tg.die({"execute": true, "attacker": p, "kamui": true, "dmg": 9999.0})
 			if is_instance_valid(tg) and tg.is_dead():
@@ -1752,7 +1752,7 @@ func _kamui_absorb(t: Node3D) -> void:
 	get_tree().create_timer(1.15).timeout.connect(func():
 		if not is_instance_valid(tg) or tg.is_dead():
 			return
-		Combat.popup_text(at + Vector3.UP, "Direndi!", Color(1, 0.6, 0.5))
+		Combat.popup_text(at + Vector3.UP, "$misc_resisted$", Color(1, 0.6, 0.5))
 		tg.take_hit({"dmg": float(tg.get("max_hp")) * 0.25 * _eye_pow(), "kind": "heavy", "knock": 10.0, "attacker": p, "dir": (tg.global_position - p.global_position).normalized()})
 		VFX.star(at, Color(0.6, 0.45, 0.9), 2.4, 0.15))
 
@@ -1846,7 +1846,7 @@ func _phase_end() -> void:
 	_set_phase_look(false)
 	if is_instance_valid(_phase_vortex):
 		_phase_vortex.queue_free()
-	Combat.popup_text(p.global_position + Vector3.UP * 2.2, "Katılaştı", Color(0.75, 0.6, 0.9))
+	Combat.popup_text(p.global_position + Vector3.UP * 2.2, "$eyes_solidified$", Color(0.75, 0.6, 0.9))
 
 
 func _phase_tick(dt: float) -> void:

@@ -35,7 +35,7 @@ static func build(b, x: float, n: float, rng: RandomNumberGenerator) -> void:
 		K.prim(c, "box", Vector3(0, 0.055, -D * 0.5 + k * 4.0), Vector3(W, 0.02, 0.08), PAVE_D)
 	K.prim(c, "box", Vector3(0, 0.03, 0), Vector3(W + 1.0, 0.06, D + 1.0), PAVE_D.darkened(0.1))
 	_hall(c, Vector3(0, 0, 0), rng)
-	b.interact(Vector3(x, 0, n - 13.0), 6, "shop_items", "[F] Kiri Pazarı")
+	b.interact(Vector3(x, 0, n - 13.0), 6, "shop_items", "$places_f_kiri_market$")
 	# tezgâh sıraları: doğu ve batı kenarı (içe bakar), güney kenarı
 	var cnt := 0
 	for s in [-1.0, 1.0]:

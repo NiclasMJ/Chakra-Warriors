@@ -749,7 +749,7 @@ static func nendo_kawarimi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	L.shrapnel(pj, at + Vector3.UP * 1.0, 7, 3.0, 0.07, {"up": 0.4, "life": 0.7})
 	var back = pj.gp(at - pj.fwd(c, t) * 7.0)
 	c.global_position = back + Vector3.UP * 0.2
-	Buffs.add("nendo_kawarimi", 0.6, {"armor": 0.0, "_desc": "kil kopya"})
+	Buffs.add("nendo_kawarimi", 0.6, {"armor": 0.0, "_desc": "$combat_clay_copy$"})
 	L.fuse(twin, 0.5, 0.9)
 	L.kill(pj, 1.0, twin)
 	pj.after(0.5, func():

@@ -41,7 +41,7 @@ func setup_beast(id: String, m: Node3D, lv: int) -> void:
 	team = "enemy"
 	height = float(BeastModels.INFO.get(id, BeastModels.INFO["kurama"])["height"])
 	radius = height * 0.2
-	display_name = String(BeastModels.INFO.get(id, {}).get("name", id)).split(" — ")[0]
+	display_name = Lang.head(String(BeastModels.INFO.get(id, {}).get("name", id)), " — ")
 	var pl = Game.player
 	max_hp = maxf(900.0, float(pl.max_hp) * 6.0)   # zor: senin canının altı katı
 	hp = max_hp

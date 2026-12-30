@@ -15,8 +15,8 @@ const SUSP := 0.25
 const INVEST := 0.6
 const ASK_R := 3.6          # araştıran bu mesafeye gelince sorguya çeker
 const TD_R := 2.1           # sessiz suikast menzili (arkasından)
-const SHOUT := ["Kimsin sen?", "Burada ne arıyorsun?", "Dur orada!", "Hey! Sen!", "Kim var orada?"]
-const LOSE := ["Hm... rüzgâr mıydı?", "Bir şey yokmuş.", "Gözüm oynuyor herhalde."]
+const SHOUT := ["$combat_who$", "$combat_what_doing_here$", "$combat_stop_right_there$", "Hey! Sen!", "$combat_whos_there$"]
+const LOSE := ["$combat_hm_just_wind$", "$combat_nothing_there$", "$combat_my_eyes_must_be_playing$"]
 
 ## PEŞİNE DÜŞENLER (2026-12-10 kullanıcı: "izimi kaybettirmişim götümün dibinde bitiyorlar", "daha ekibi dövmemişim diğer ekip
 ## geliyor"): av-ninjaları, ödül avcısı, hırslı rakip... senin gerçek yerini bilmez. Görüş dışından (160-220 m) gelir, seni son
@@ -103,7 +103,7 @@ static func _seek_watch(es: Array, guess: Vector3, leave := true) -> void:
 				return
 			for e in alive:
 				e.queue_free()
-			Hud.msg(LazyFx.g("Lang").t("Seni arayanlar izini kaybetti ve çekildi."), Color(0.7, 0.9, 1.0), 5.0)
+			Hud.msg(LazyFx.g("Lang").t("$combat_pursuers_lost_trail_withdrew$"), Color(0.7, 0.9, 1.0), 5.0)
 			return
 
 
@@ -330,23 +330,23 @@ static func interrogate(e: Node, pl: Node3D) -> void:
 	var gen = Mastery.get_v(Game.profile, "genjutsu")
 	var genc = clampf(0.25 + gen * 0.006 - (float(e.level) - float(Mastery.power(Game.profile))) * 0.01, 0.05, 0.95)
 	var opts = []
-	opts.append({"label": (Lang.t("\"Ben de %s ninjasıyım, görevdeyim.\"") % Lang.t(vname)) if vname != "" else Lang.t("\"Sizdenim, görevdeyim.\""),
-		"tip": Lang.t("İnandırma şansı %%%d (o tarafın kıyafeti ve gizlilik ustalığı artırır)") % int(claim * 100.0),
+	opts.append({"label": (Lang.tf("combat_im_ninja_too_mission", {"village": Lang.t(vname)})) if vname != "" else Lang.t("$combat_im_one_mission$"),
+		"tip": Lang.tf("combat_chance_convince_their_sides_outfit", {"claim": int(claim * 100.0)}),
 		"cb": func(): _answer(e, pl, claim, 70.0)})
-	opts.append({"label": Lang.t("\"Yolumu kaybettim, hemen çıkıyorum.\""), "tip": Lang.t("İnandırma şansı %%%d; kabul ederse bir süre göz yumar") % int(excuse * 100.0),
+	opts.append({"label": Lang.t("$combat_i_got_lost_im_leaving$"), "tip": Lang.tf("combat_chance_convince_if_accepted_they", {"excuse": int(excuse * 100.0)}),
 		"cb": func(): _answer(e, pl, excuse, 30.0)})
 	if gen >= 15.0:
-		opts.append({"label": Lang.t("(Genjutsu) Gözlerine bak: \"Burada kimse yok.\""), "tip": Lang.t("Başarı şansı %%%d (genjutsu ustalığı; güçlü hedef direnir)") % int(genc * 100.0),
+		opts.append({"label": Lang.t("$combat_genjutsu_look_into_their_eyes$"), "tip": Lang.tf("combat_chance_success_genjutsu_mastery_strong", {"genc": int(genc * 100.0)}),
 			"cb": func(): _answer(e, pl, genc, 120.0, true)})
-	opts.append({"label": Lang.t("Saldır"), "tip": Lang.t("Sorgu biter, dövüş başlar"), "cb": func():
+	opts.append({"label": Lang.t("$beasts_attack$"), "tip": Lang.t("$combat_questioning_ends_fight_begins$"), "cb": func():
 		e.remove_meta("aw_talk")
 		e.set_meta("aw", 1.0)
 		e.target = pl
 		e.state = "chase"
 		alarm(e, pl)})
 	Hud.forced_speaker = e
-	var who = String(e.display) if String(e.display) != "" else Lang.t("Nöbetçi")
-	Hud.dialog(who, Lang.t("\"%s\" Yolunu kesip seni süzüyor.") % Lang.t(SHOUT[randi() % SHOUT.size()]), opts)
+	var who = String(e.display) if String(e.display) != "" else Lang.t("$combat_sentry$")
+	Hud.dialog(who, Lang.tf("combat_they_block_way_size_up", {"shout": Lang.t(SHOUT[randi() % SHOUT.size()])}), opts)
 	if e.model:
 		e.model.play("talk", 0.2)
 
@@ -361,14 +361,14 @@ static func _answer(e: Node, pl: Node3D, chance: float, ignore_s: float, genjuts
 		e.set_meta("aw_st", 0)
 		e.set_meta("aw_ignore", Game.now() + ignore_s)
 		e.set_meta("aw_asked", Game.now() + ignore_s)
-		Combat.popup_text(head, Lang.t("Gözlerinin önü bulanıyor...") if genjutsu else Lang.t("Peki. Geç."), Color(0.7, 0.95, 0.7))
+		Combat.popup_text(head, Lang.t("$combat_their_eyes_glaze_over$") if genjutsu else Lang.t("$combat_fine_move_along$"), Color(0.7, 0.95, 0.7))
 		if e.model:
 			e.model.play("yes", 0.2)
 		Mastery.gain(Game.profile, "gizlilik", 0.5)
 		if genjutsu:
 			Mastery.gain(Game.profile, "genjutsu", 0.2)
 	else:
-		Combat.popup_text(head, Lang.t("Yalan söylüyorsun!"), Color(1.0, 0.35, 0.25))
+		Combat.popup_text(head, Lang.t("$combat_youre_lying$"), Color(1.0, 0.35, 0.25))
 		e.set_meta("aw", 1.0)
 		e.target = pl
 		e.state = "chase"
@@ -398,7 +398,7 @@ static func scan(pl: Node3D) -> void:
 		td_target = f
 	if td_target != null and td_target != _td_shown:
 		_td_shown = td_target
-		Combat.popup_text(td_target.global_position + Vector3.UP * 2.2, Lang.t("[F] Sessiz suikast"), Color(0.9, 0.9, 1.0))
+		Combat.popup_text(td_target.global_position + Vector3.UP * 2.2, Lang.t("$combat_f_silent_takedown$"), Color(0.9, 0.9, 1.0))
 	elif td_target == null:
 		_td_shown = null
 
@@ -438,7 +438,7 @@ static func takedown(pl: Node3D, e: Node) -> void:
 		e.hp = 0.0
 		e.die({"dmg": mx, "attacker": pl, "kind": "melee", "dir": fw.normalized(), "silent": true})
 	if is_instance_valid(e) and not e.is_dead():
-		Combat.popup_text(e.global_position + Vector3.UP * 2.3, Lang.t("Sezdi!"), Color(1.0, 0.5, 0.3))
+		Combat.popup_text(e.global_position + Vector3.UP * 2.3, Lang.t("$combat_sensed$"), Color(1.0, 0.5, 0.3))
 		e.set_meta("aw", 1.0)
 		alarm(e, pl)
 		Mastery.gain(Game.profile, "gizlilik", 0.3)

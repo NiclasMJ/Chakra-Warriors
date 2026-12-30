@@ -29,12 +29,12 @@ static func on_home_fallen(vid: String, by: String) -> void:
 	var vn := WorldPeople.vname(vid)
 	# yeni Kage kampta seçilir (oyunun Kage halef sistemi); köy kurulunca yeniden seçim olmaz
 	VF().rec(vid)["camp_kage"] = true
-	Kage.succeed(vid, "köyün yıkılışından sonra kampta seçildi")
+	Kage.succeed(vid, "$world_elected_at_camp_after_village$")
 	var cp := camp_pos(vid)
-	Game.profile["waypoint"] = [cp.x, cp.y, cp.z, Lang.t("Sağ kalanların kampı")]
+	Game.profile["waypoint"] = [cp.x, cp.y, cp.z, Lang.t("$world_survivors_camp$")]
 	Game.profile["track"] = "waypoint"
-	Hud.banner(Lang.t("%s DÜŞTÜ") % vn.to_upper(), Lang.t("%s köyü yerle bir etti. Sağ kalanlar kapının dışında kamp kurdu; yeni Kage: %s.") % [by, Kage.kage_name(vid)], Color(1.0, 0.45, 0.3))
-	LazyFx.g("Journal").add(Lang.t("%s köyümü yerle bir etti. Sağ kalanlarla kapının dışındaki kampa sığındık.") % by, "milestone")
+	Hud.banner(Lang.tf("world_has_fallen", {"village": vn.to_upper()}), Lang.tf("world_razed_village_survivors_set_up", {"text": by, "village": Kage.kage_name(vid)}), Color(1.0, 0.45, 0.3))
+	LazyFx.g("Journal").add(Lang.f("world_razed_my_village_we_took", {"text": by}), "milestone")
 
 
 static func VF():
@@ -97,12 +97,12 @@ static func _end(vid: String) -> void:
 	if _node != null and _node.get_ref() != null:
 		_node.get_ref().queue_free()
 	_node = null
-	if Game.profile.has("waypoint") and String(Game.profile["waypoint"][3]) == Lang.t("Sağ kalanların kampı"):
+	if Game.profile.has("waypoint") and Lang.src(String(Game.profile["waypoint"][3])) == Lang.src("$world_survivors_camp$"):
 		Game.profile.erase("waypoint")
 		Game.profile["track"] = ""
 	if String(f.get("choice", "")) in ["", "camp"]:
-		Hud.banner(Lang.t("%s YENİDEN KURULUYOR") % WorldPeople.vname(vid).to_upper(), Lang.t("Kamp kalkıyor: köy dışından içine doğru yeniden inşa ediliyor. Evine dönebilirsin."), Color(1.0, 0.85, 0.45))
-		LazyFx.g("Journal").add(Lang.t("Kamptan köye döndük; %s yeniden kuruluyor.") % WorldPeople.vname(vid), "milestone")
+		Hud.banner(Lang.tf("world_being_rebuilt", {"village": WorldPeople.vname(vid).to_upper()}), Lang.t("$world_camp_breaking_up_village_being$"), Color(1.0, 0.85, 0.45))
+		LazyFx.g("Journal").add(Lang.f("world_we_moved_back_from_camp", {"village": WorldPeople.vname(vid)}), "milestone")
 
 
 ## Sığınılacak köy: yıkık olmayan, savaşta olmadığın en yakın büyük köy
@@ -125,11 +125,11 @@ static func refuge_for(vid: String) -> String:
 static func _ask(vid: String) -> void:
 	var vn := WorldPeople.vname(vid)
 	var rv := refuge_for(vid)
-	var opts := [{"label": Lang.t("Kampta kal: köyün yeniden kurulmasına yardım et"), "cb": func(): _choose("camp")}]
+	var opts := [{"label": Lang.t("$world_stay_at_camp_help_rebuild$"), "cb": func(): _choose("camp")}]
 	if rv != "":
-		opts.append({"label": Lang.t("%s köyüne sığınmacı olarak geç") % WorldPeople.vname(rv), "cb": func(): _refuge(vid, rv)})
-	opts.append({"label": Lang.t("Kendi isteğinle köyü terk et (kaçak ol)"), "cb": func(): _choose("rogue")})
-	Hud.dialog(VF().remains_name(vn), Lang.t("Köyün yıkıldı ama sen kaçak değilsin: sağ kalanlar kapının dışında kamp kurdu, yeni Kage orada seçildi. Kampta kalıp yeniden yapıma yardım edebilir (enkaz kaldırmak işi hızlandırır), müttefik bir köye sığınabilir ya da bandını çizip kendi yoluna gidebilirsin."), opts)
+		opts.append({"label": Lang.tf("world_take_refuge", {"village": WorldPeople.vname(rv)}), "cb": func(): _refuge(vid, rv)})
+	opts.append({"label": Lang.t("$world_leave_village_own_will_go$"), "cb": func(): _choose("rogue")})
+	Hud.dialog(VF().remains_name(vn), Lang.t("$world_village_was_destroyed_but_not$"), opts)
 
 
 static func _choose(c: String) -> void:
@@ -138,7 +138,7 @@ static func _choose(c: String) -> void:
 		return
 	f["choice"] = c
 	if c == "camp":
-		Hud.msg(Lang.t("Kamptasın: çadırda uyuyabilir, köyün kenarındaki enkaz yığınlarını [F] ile kaldırıp yeniden yapımı hızlandırabilirsin."), Color(1.0, 0.85, 0.45), 9.0)
+		Hud.msg(Lang.t("$world_youre_at_camp_can_sleep$"), Color(1.0, 0.85, 0.45), 9.0)
 	elif c == "rogue":
 		var vid := String(f["vid"])
 		Game.profile.erase("fall_home")
@@ -161,8 +161,8 @@ static func _refuge(vid: String, rv: String) -> void:
 	var c: Vector3 = VF().center(rv)
 	Game.profile["waypoint"] = [c.x, c.y, c.z, WorldPeople.vname(rv)]
 	Game.profile["track"] = "waypoint"
-	Hud.banner(Lang.t("SIĞINMACI"), Lang.t("%s seni ve köyünün sağ kalanlarını kabul etti. Artık burası evin.") % WorldPeople.vname(rv), Color(0.8, 0.9, 1.0))
-	LazyFx.g("Journal").add(Lang.t("%s yıkılınca %s köyüne sığındım.") % [WorldPeople.vname(vid), WorldPeople.vname(rv)], "milestone")
+	Hud.banner(Lang.t("$world_refugee$"), Lang.tf("world_took_villages_survivors_this_home", {"village": WorldPeople.vname(rv)}), Color(0.8, 0.9, 1.0))
+	LazyFx.g("Journal").add(Lang.f("world_when_fell_i_took_refuge", {"village": WorldPeople.vname(vid), "village2": WorldPeople.vname(rv)}), "milestone")
 	Game.save_game()
 
 
@@ -173,7 +173,7 @@ static func help_done() -> void:
 	f["help"] = float(f.get("help", 0.0)) + HELP
 	f["cleared"] = int(f.get("cleared", 0)) + 1
 	var pct := clampf((Aging.clock() - float(f["t"]) + float(f["help"])) / CAMP_REGROW, 0.0, 1.0)
-	Hud.msg(Lang.t("Enkaz kaldırıldı. Yeniden yapıma hazırlık: %%%d") % int(pct * 100.0), Color(1.0, 0.85, 0.45), 5.0)
+	Hud.msg(Lang.tf("world_rubble_cleared_rebuilding_preparations", {"percent": int(pct * 100.0)}), Color(1.0, 0.85, 0.45), 5.0)
 
 
 # ------------------------------------------------------------------ sahne
@@ -222,7 +222,7 @@ class CampScene extends Node3D:
 		# uyuma çadırı (evin yıkıldı)
 		var bed := CampSpot.new()
 		bed.kind = "bed"
-		bed.catch_label = Lang.t("Kamp çadırı: uyu")
+		bed.catch_label = Lang.t("$world_camp_tent_sleep$")
 		add_child(bed)
 		var bp := Vector3(cos(0.3), 0, sin(0.3)) * 6.6
 		bed.global_position = global_position + bp + Vector3(0, Game.ground_height(o.x + bp.x, o.z + bp.z) - o.y, 0)
@@ -256,7 +256,7 @@ class CampScene extends Node3D:
 					break
 			var s := CampSpot.new()
 			s.kind = "pile"
-			s.catch_label = Lang.t("Enkaz yığını: kaldır")
+			s.catch_label = Lang.t("$world_rubble_pile_clear$")
 			add_child(s)
 			s.global_position = p
 			s.build_pile(rng)
@@ -272,7 +272,7 @@ class CampScene extends Node3D:
 			var wd: Dictionary = WorldDay.dress(q, "bank")
 			for k in wd:
 				vg.set(k, wd[k])
-			vg.lines_override = [Lang.t("Evimiz gitti... ama hepimiz buradayız."), Lang.t("Yeni Kage yeniden kuracağımıza söz verdi."), Lang.t("Enkazı kaldırmaya yardım eder misin?"), Lang.t("Çocuklar korkuyor, geceleri ateşi söndürmüyoruz.")]
+			vg.lines_override = [Lang.t("$world_our_homes_gone_but_were$"), Lang.t("$world_new_kage_promised_well_rebuild$"), Lang.t("$world_will_help_clear_rubble$"), Lang.t("$world_children_scared_we_keep_fire$")]
 			var a := TAU * n / 7.0
 			var p := global_position + Vector3(cos(a), 0, sin(a)) * (2.4 if n < 4 else 5.5)
 			p.y = Game.ground_height(p.x, p.z)
@@ -323,7 +323,7 @@ class CampSpot extends Node3D:
 		if busy:
 			return
 		if kind == "bed":
-			Progress._sleep(0, Lang.t("Kamp çadırında, ateşin çıtırtısıyla uyudun... Sabah oldu. (Oyun kaydedildi)"))
+			Progress._sleep(0, Lang.t("$world_slept_camp_tent_crackle_fire$"))
 			return
 		var pl = Game.player
 		if pl == null:

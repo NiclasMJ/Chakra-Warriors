@@ -95,7 +95,7 @@ static func _play(I: Interiors, id: String, bn: String) -> void:
 		[I.L(9.0, 3.2, AkatsukiCave.STATUE_D - 62.0), spot + Vector3(0, 2.5, 0), 5.0],  # önden yakın: bedenden çıkan chakra, arkada heykel
 		[I.L(-4.0, 4.0, AkatsukiCave.STATUE_D - 58.0), mouth, 5.5],                     # arkadan: chakra ağza akar, göz açılır
 	]
-	Hud.banner(L().t("GENRYŪ KYŪ FŪJIN"), L().t("Gedō Mazō'nun ağzından dokuz ejder çıkıyor. %s bedeninden sökülüyor...") % bn, Color(0.5, 0.7, 1.0))
+	Hud.banner(L().t("GENRYŪ KYŪ FŪJIN"), Lang.tf("akatsuki_nine_dragons_pour_from_gedo", {"text": bn}), Color(0.5, 0.7, 1.0))
 	Sfx.play("seal", spot, 0.5)
 	# canavarın chakrası kendi biçiminde (gerçek canavar modeli, saydam chakra rengi): önce bedenden kabarır, sonra ağza çekilir
 	var rig: Node3D = LazyFx.g("BeastModels").build(id, 9.0)
@@ -188,7 +188,7 @@ static func _play(I: Interiors, id: String, bn: String) -> void:
 				Game.world.env.add_shake(0.8)
 			Sfx.play("seal", mouth, 0.4)
 			pl.model.play("death", 0.2, 0.8, true)
-			Hud.banner(L().t("GEDŌ MAZŌ"), L().t("%s heykele çekildi; heykelin bir gözü daha açıldı. İçin bomboş...") % bn, Color(0.75, 0.6, 1.0))
+			Hud.banner(L().t("GEDŌ MAZŌ"), Lang.tf("akatsuki_was_drawn_into_statue_another", {"text": bn}), Color(0.75, 0.6, 1.0))
 	if is_instance_valid(stream):
 		stream.queue_free()
 	if is_instance_valid(glow):
@@ -223,5 +223,5 @@ static func _end(id: String, fin: Callable) -> void:
 	if pl:
 		pl.set_physics_process(true)
 		pl.input_locked = 0.0
-	LazyFx.g("Journal").add(L().t("Akatsuki beni Gedō Mazō'nun önüne sürükledi. %s içimden söküldü.") % TailedBeasts._bname(id), "milestone")
+	LazyFx.g("Journal").add(Lang.f("akatsuki_akatsuki_dragged_me_before_gedo", {"bname": TailedBeasts._bname(id)}), "milestone")
 	fin.call()

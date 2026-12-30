@@ -55,7 +55,7 @@ func _ready() -> void:
 			continue
 		if card == null and c.custom_minimum_size == Vector2(300, 92):
 			card = c
-		if c.custom_minimum_size == Vector2(112, 130) and c.text.begins_with("["):
+		if c.custom_minimum_size == Vector2(112, 130) and Lang.src(c.text).begins_with("["):
 			slots.append(c)
 	print("UI found card=", card != null, " slots=", slots.size())
 	if card and slots.size() >= 3:

@@ -109,7 +109,7 @@ static func amenotejikara(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.3)
 	if tt == null:
 		if c is Player:
-			Hud.msg("Amenotejikara: menzilde (22 m) yer değiştirecek hedef yok.", Color(0.75, 0.65, 0.95))
+			Hud.msg("$combat_amenotejikara_no_target_swap_within$", Color(0.75, 0.65, 0.95))
 		return
 	var a = c.global_position
 	var b = tt.global_position
@@ -141,7 +141,7 @@ static func amenotejikara(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	if was_bound:   # kanon: bağdan kurtulup rakibi kendi yerine bırakır
 		c.statuses.erase("bind")
 		pj.st(tt, "bind", 2.0)
-		Combat.popup_text(a + Vector3.UP * 2.6, "Yerine bağlandı!", Color(0.85, 0.75, 1.0))
+		Combat.popup_text(a + Vector3.UP * 2.6, "$combat_bound_place$", Color(0.85, 0.75, 1.0))
 	if c is Player:
 		c.combat.face_to(tt)
 	pj.after(0.08, func():
@@ -183,18 +183,18 @@ static func chikushodo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	L.eye_glint(pj, c, 1, 1.6, 0.34)
 	var fd: Vector3 = c.face_dir()
 	var specs = [
-		{"contract": "köpek", "base": Contracts.DEFS["köpek"]["tiers"][2], "name": "Çok Başlı Dev Köpek (Rinnegan)", "h": 5.5, "hp": 900.0, "split": true,
-			"sig": "Bölünen Sürü", "off": fd * 11.0 + fd.cross(Vector3.UP) * 9.0},
-		{"contract": "şahin", "base": Contracts.DEFS["şahin"]["tiers"][2], "name": "Matkap Gagalı Dev Kuş (Rinnegan)", "h": 7.0, "hp": 1100.0, "split": false,
-			"sig": "Matkap Gaga Dalışı", "off": fd * 7.0 - fd.cross(Vector3.UP) * 14.0 + Vector3.UP * 3.0},
+		{"contract": "köpek", "base": Contracts.DEFS["köpek"]["tiers"][2], "name": "$combat_multi_headed_giant_dog_rinnegan$", "h": 5.5, "hp": 900.0, "split": true,
+			"sig": "$combat_splitting_pack$", "off": fd * 11.0 + fd.cross(Vector3.UP) * 9.0},
+		{"contract": "şahin", "base": Contracts.DEFS["şahin"]["tiers"][2], "name": "$combat_drill_beaked_giant_bird_rinnegan$", "h": 7.0, "hp": 1100.0, "split": false,
+			"sig": "$combat_drill_beak_dive$", "off": fd * 7.0 - fd.cross(Vector3.UP) * 14.0 + Vector3.UP * 3.0},
 	]
-	var heavy = [["rin_rhino", "Dev Gergedan (Rinnegan)", "Boynuz Hücumu", 5.0], ["rin_ox", "Dev Öküz (Rinnegan)", "Boynuz Hücumu", 5.5], ["rin_panda", "Dev Panda (Rinnegan)", "Pençe Ezmesi", 5.0],
-		["rin_centipede", "Dev Çıyan (Rinnegan)", "Yer Altından Saldırı", 3.0], ["rin_crab", "Dev Kabuklu (Rinnegan)", "Suiton: Haran Banshō", 4.0]].pick_random()
+	var heavy = [["rin_rhino", "$combat_giant_rhinoceros_rinnegan$", "$beasts_horn_charge$", 5.0], ["rin_ox", "$combat_giant_ox_rinnegan$", "$beasts_horn_charge$", 5.5], ["rin_panda", "$combat_giant_panda_rinnegan$", "$combat_claw_crush$", 5.0],
+		["rin_centipede", "$combat_giant_centipede_rinnegan$", "$combat_underground_attack$", 3.0], ["rin_crab", "$combat_giant_crustacean_rinnegan$", "Suiton: Haran Banshō", 4.0]].pick_random()
 	specs.append({"contract": "köpek", "base": Contracts.DEFS["köpek"]["tiers"][2], "name": heavy[1], "h": heavy[3], "hp": 1300.0, "split": false,
 		"sig": heavy[2], "off": -fd * 9.0 + fd.cross(Vector3.UP) * 16.0, "model": heavy[0]})   # dev hayvanlar ayrı ayrı yerlere çıkar (eskiden 3-5 m arayla iç içe doğuyorlardı)
 	# Dev Bukalemun (kanon): içine aldığı bedenleri görünmez kılar — can azsa çağırıcıyı saklar
 	if float(c.get("hp")) < float(c.get("max_hp")) * 0.5:
-		specs.append({"contract": "köpek", "base": Contracts.DEFS["köpek"]["tiers"][2], "name": "Dev Bukalemun (Rinnegan)", "h": 3.0, "hp": 600.0, "split": false,
+		specs.append({"contract": "köpek", "base": Contracts.DEFS["köpek"]["tiers"][2], "name": "$combat_giant_chameleon_rinnegan$", "h": 3.0, "hp": 600.0, "split": false,
 			"sig": "", "off": -fd * 6.0 - fd.cross(Vector3.UP) * 5.0, "model": "rin_chameleon", "hide": true})
 	if c.has_meta("rin_dogs"):
 		c.set_meta("rin_dogs", 1)
@@ -299,7 +299,7 @@ static func shurado(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		stw.tween_property(saw, "rotation:y", TAU, 1.2).as_relative()
 	var DUR = 20.0
 	if c is Player:
-		Buffs.add("shurado", DUR, {"melee": 1.35, "armor": 0.8, "speed": 1.15, "_name": "Shuradō", "_desc": "ek kollar ve testere kuşağı; ek kollar yakındakilere vurur"})
+		Buffs.add("shurado", DUR, {"melee": 1.35, "armor": 0.8, "speed": 1.15, "_name": "Shuradō", "_desc": "$combat_extra_arms_saw_belt_extra$"})
 	elif c.has_method("add_buff"):
 		c.add_buff("shurado", DUR, {"melee": 1.35, "armor": 0.8, "speed": 1.15})
 	var wa = weakref(arms) if arms else null
@@ -363,7 +363,7 @@ static func _pierce(pj: PathJutsu, c: Node3D, h: Node3D, dur: float) -> void:
 		var dm = L.disc_mat(0, L.RIN, L.RIN_LINE, L.RIN_DEEP, {"bill": true, "count": 3.0, "speed": 3.0, "alpha": 0.7, "prog": 0.0, "near_cut": 1.2})
 		var d = L.disc(pj, r.global_position, 0.7, dm, false)
 		L.disc_life(d, 0.12, 0.05, 0.18), Callable())
-	Combat.popup_text(h.global_position + Vector3.UP * 2.4, "Çakrası bozuldu", Color(0.7, 0.6, 0.9))
+	Combat.popup_text(h.global_position + Vector3.UP * 2.4, "$combat_chakra_disrupted$", Color(0.7, 0.6, 0.9))
 
 
 ## Kuroki Jūshinki (kanon, Pain / Obito / Madara): avucun içinden kara alıcılar uzar (referans: çubuk avuçtan büyür), dört çubuk
@@ -421,7 +421,7 @@ static func fujutsu_kyuin(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	pj.busy(c, 0.4)
 	var DUR = 6.0
 	if c is Player:
-		Buffs.add("fujutsu_kyuin", DUR, {"_name": "Fūjutsu Kyūin", "_desc": "ninjutsu emilir (fiziksel saldırı emilmez; senjutsu taşlaştırır)"})
+		Buffs.add("fujutsu_kyuin", DUR, {"_name": "Fūjutsu Kyūin", "_desc": "$combat_ninjutsu_absorbed_physical_attacks_not$"})
 	else:
 		c.set_meta("kyuin_until", Time.get_ticks_msec() / 1000.0 + DUR)
 	L.eye_glint(pj, c, 1, 1.0, 0.3)
@@ -560,7 +560,7 @@ static func chibaku_tensei(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 						e.statuses.erase("bind")
 						e.remove_meta("chibaku_hold")
 						L.chips(pj, e.global_position + Vector3.UP, 20, 0.8, 12.0, Vector3.UP, 180.0)
-						Combat.popup_text(e.global_position + Vector3.UP * 2.6, "Canavar gücüyle kayaları parçaladı!", Color(1, 0.6, 0.3)))
+						Combat.popup_text(e.global_position + Vector3.UP * 2.6, "$combat_shattered_rocks_with_beast_power$", Color(1, 0.6, 0.3)))
 			# 2026-12-08 Discord: "düşman kara küreye yapışmıyor, çekilip sekiyor" — tween konumu çekip bırakıyordu, kendi fiziği
 			# (yerçekimi + biriken düşüş hızı) her karede geri çekiyordu. Fizik karesinde konumu kürenin içine sabitler, hızı sıfırlar;
 			# tutma süresi bitince ya da canavar gücüyle kurtulunca (chibaku_hold kalkar) bırakır.
@@ -574,7 +574,7 @@ static func chibaku_tensei(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				if u > 1.6 and not e.has_status("bind"):   # bağ çözüldü (güçlü hedef: ortak güç oranı kuralı): kayaları kırıp düşer
 					e.remove_meta("chibaku_hold")
 					L.chips(pj, e.global_position + Vector3.UP, 20, 0.8, 12.0, Vector3.UP, 180.0)
-					Combat.popup_text(e.global_position + Vector3.UP * 2.6, LazyFx.g("Lang").t("Kayaları kırıp kurtuldu!"), Color(1, 0.75, 0.4))
+					Combat.popup_text(e.global_position + Vector3.UP * 2.6, LazyFx.g("Lang").t("$combat_smashed_rocks_broke_free$"), Color(1, 0.75, 0.4))
 					return
 				var k = clampf(u / 1.6, 0.0, 1.0)
 				e.global_position = p0.lerp(spot, k * k)
@@ -930,7 +930,7 @@ static func mazo_no_kusari(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			targets = [tt]
 	if targets.is_empty():
 		if c is Player:
-			Hud.msg("Mazō no Kusari: menzilde hedef yok.", Color(0.8, 0.75, 1.0))
+			Hud.msg("$combat_mazo_no_kusari_no_target$", Color(0.8, 0.75, 1.0))
 		return
 	L.eye_glint(pj, c, 1, 1.2, 0.3)
 	var sc = 7.0 if statue else 1.4
@@ -963,7 +963,7 @@ static func mazo_no_kusari(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				pj.st(tt, "bind", hold)
 				if beast:
 					pj.st(tt, "sealed", hold + 3.0)   # lanet mührü: kuyruklu canavar gücü bastırılır
-					Combat.popup_text(tt.global_position + Vector3.UP * 3.0, "Canavar gücü bastırıldı", Color(0.8, 0.7, 1.0))
+					Combat.popup_text(tt.global_position + Vector3.UP * 3.0, "$combat_beast_power_suppressed$", Color(0.8, 0.7, 1.0))
 				tt.take_hit(pj.inf(c, "mazo_no_kusari", 0.9, {"knock": 0.0, "launch": 0.0, "kind": "light", "pierce_guard": true}))
 				# heykele (ya da kullanıcıya) sürüklenir
 				if not boss and not (tt is TailedBeast):
@@ -1040,7 +1040,7 @@ static func _shinra(pj: PathJutsu, c: Node3D, center: Vector3, r: float, power: 
 		for spt in Amaterasu.spots.duplicate():
 			if spt["target"] == c:
 				Amaterasu._drop(spt, 2.0)
-				Combat.popup_text(c.global_position + Vector3.UP * 2.6, "Kara alevler savruldu", Color(0.8, 0.9, 0.85))
+				Combat.popup_text(c.global_position + Vector3.UP * 2.6, "$combat_black_flames_were_flung_off$", Color(0.8, 0.9, 0.85))
 	for f in pj.get_tree().get_nodes_in_group("fighters"):
 		if Combat.hostile(c, f) and not f.is_dead() and f.global_position.distance_to(center) < r + f.radius:
 			var dd = f.global_position - center
@@ -1075,7 +1075,7 @@ static func tendo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		"size": 1.0, "tex": "dust", "colors": [Color(0.66, 0.58, 0.48, 0.0), Color(0.66, 0.58, 0.48, 0.8), Color(0.6, 0.53, 0.44, 0.0)]})
 	pj.after(1.1, func():
 		if pj.live(c):
-			Combat.popup_text(c.global_position + Vector3.UP * 2.6, "Shinra Tensei...", Color(0.85, 0.97, 0.9))
+			Combat.popup_text(c.global_position + Vector3.UP * 2.6, "$combat_soul_devoured$", Color(0.85, 0.97, 0.9))
 			for k in 3:
 				pj.after(k * 0.25, func():
 					if pj.live(c):
@@ -1088,9 +1088,9 @@ static func tendo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		if Game.world:
 			Game.world.env.screen_flash(0.3)
 		c.hp = maxf(1.0, c.hp - c.max_hp * 0.08)
-		Combat.popup_text(c.global_position + Vector3.UP * 3.0, "Ömür bedeli", Color(0.75, 0.4, 0.45))
+		Combat.popup_text(c.global_position + Vector3.UP * 3.0, "$combat_lifespan_cost$", Color(0.75, 0.4, 0.45))
 		if c is Player:
-			Buffs.add("tendo_bitkin", 8.0, {"speed": 0.8, "_name": "Bitkin", "_desc": "Chō Shinra Tensei: chakra ve beden tükendi"}))
+			Buffs.add("tendo_bitkin", 8.0, {"speed": 0.8, "_name": "$combat_accepted_their_fate$", "_desc": "$combat_cho_shinra_tensei_chakra_body$"}))
 	Sfx.play("wind", c.global_position, 0.5)
 
 
@@ -1186,7 +1186,7 @@ static func ningendo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 6.0)
 	if tt == null:
 		if c is Player:
-			Hud.msg("Ningendō: eli başına koymak için hedefe yakın olmalısın.", Color(0.75, 0.85, 1.0))
+			Hud.msg("$combat_ningendo_must_be_close_target$", Color(0.75, 0.85, 1.0))
 		return
 	pj.busy(c, 1.8)
 	var dv = pj._face(c, tt)
@@ -1201,7 +1201,7 @@ static func ningendo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		pj.st(tt, "bind", 1.6)
 		if c is Player:
 			c.input_locked = 1.5
-		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Zihni okunuyor...", Color(0.8, 0.88, 1.0))
+		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_reading_mind$", Color(0.8, 0.88, 1.0))
 		var resist = (tt is Player and Buffs.has("beast")) or tt.has_meta("jinchuriki")
 		var boss = tt is Player or tt.has_meta("boss") or tt is TailedBeast
 		# avuçta mor tutuş ışığı (el kemiğine iliştirili)
@@ -1241,17 +1241,17 @@ static func ningendo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			if not (pj.live(c) and pj.live(tt)):
 				return
 			if resist:
-				Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Canavar gücüyle direndi!", Color(1, 0.6, 0.3))
+				Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_resisted_with_beasts_power$", Color(1, 0.6, 0.3))
 				tt.take_hit(pj.inf(c, "ningendo", 1.2, {"knock": 0.0, "launch": 0.0, "kind": "light", "pierce_guard": true}))
 			elif boss:
 				pj.st(tt, "stun", 2.0)
 				if tt is Player:
 					tt.chakra = maxf(0.0, tt.chakra * 0.4)
 				tt.take_hit(pj.inf(c, "ningendo", 0.0, {"dmg": float(tt.max_hp) * (0.22 if tt is Player else 0.1), "knock": 0.0, "launch": 0.0, "kind": "light", "pierce_guard": true}))
-				Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Ruhu yarı söküldü", Color(0.8, 0.88, 1.0))
+				Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_soul_half_torn_out$", Color(0.8, 0.88, 1.0))
 			else:
 				tt.take_hit(pj.inf(c, "ningendo", 0.0, {"dmg": float(tt.max_hp) * 4.0, "no_blood": true, "knock": 0.0, "launch": 0.0, "kind": "light", "pierce_guard": true}))
-				Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Ruhu söküldü", Color(0.8, 0.88, 1.0))
+				Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_soul_torn_out$", Color(0.8, 0.88, 1.0))
 			L.burst(pj, ghost.global_position + Vector3.UP, {"amount": 22, "life": 0.9, "size": 0.35, "radius": 0.5, "vmin": 1.0, "vmax": 3.0, "dir": Vector3.UP, "spread": 60.0, "add": true,
 				"colors": [Color(0.95, 0.95, 1, 0.9), Color(0.65, 0.5, 1, 0.6), Color(0.5, 0.4, 1, 0)]}))
 		tw.tween_property(ghost, "scale", Vector3.ONE * 0.05, 0.4)
@@ -1271,10 +1271,10 @@ static func izanagi(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	c.set_meta("izanagi_hp", start_hp)
 	c.set_meta("izanagi_until", Time.get_ticks_msec() + int(dur * 1000.0))
 	if c is Player:
-		Buffs.add("izanagi", dur, {"_name": "İzanagi", "_desc": "%d sn: ölüm dahil başına gelen her şey yanılsama; sonunda bir Sharingan gözün kararır" % int(dur)})
-		Hud.msg("İzanagi: gerçekle yanılsama yer değiştirdi (%d sn). Bedeli bir göz." % int(dur), Color(1, 0.45, 0.45), 5.0)
+		Buffs.add("izanagi", dur, {"_name": "$eyes_izanagi$", "_desc": Lang.f("combat_everything_that_happens_even_death", {"dur": int(dur)})})
+		Hud.msg(Lang.f("combat_izanagi_reality_illusion_swapped_places", {"dur": int(dur)}), Color(1, 0.45, 0.45), 5.0)
 	else:
-		Combat.popup_text(c.global_position + Vector3.UP * 2.6, "İzanagi!", Color(0.9, 0.15, 0.2))
+		Combat.popup_text(c.global_position + Vector3.UP * 2.6, "$combat_izanagi$", Color(0.9, 0.15, 0.2))
 	L.eye_glint(pj, c, 0, dur, 0.45, 1)
 	var h = _h(c)
 	L.ripple(pj, c.global_position + Vector3.UP * h * 0.55, h * 2.4, 0.35, false, Color(0.9, 0.15, 0.2), 0.04, 0.6)
@@ -1313,7 +1313,7 @@ static func izanagi(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 				c.combat.modes.eyes.izanagi_cost()
 		elif c.has_meta("eyes"):
 			c.set_meta("eyes", {"kind": 0, "lvl": 0})
-			Combat.popup_text(c.global_position + Vector3.UP * 2.6, "Gözü karardı", Color(0.7, 0.2, 0.25)))
+			Combat.popup_text(c.global_position + Vector3.UP * 2.6, "$combat_eye_went_dark$", Color(0.7, 0.2, 0.25)))
 	Sfx.play("genjutsu", c.global_position, 0.8)
 
 
@@ -1334,7 +1334,7 @@ static func kotoamatsukami(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				break
 	if tt == null:
 		if c is Player:
-			Hud.msg("Kotoamatsukami: hedef yok.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_kotoamatsukami_no_target$", Color(0.8, 0.8, 0.8))
 		return
 	var gm = Eyes.genjutsu_land(c, tt, true)
 	if gm <= 0.0:
@@ -1372,7 +1372,7 @@ static func kotoamatsukami(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			return
 		if tt.has_meta("boss") or not ("team" in tt):
 			pj.st(tt, "stun", 6.0)
-			Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "İradesi sarsıldı", red.lightened(0.3))
+			Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "$combat_will_shaken$", red.lightened(0.3))
 			return
 		# irade değişti: yeni tarafının dostu olur, eski dostlarına saldırır; süre bitince eski hâline döner
 		var old_team = String(tt.team)

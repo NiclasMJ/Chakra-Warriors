@@ -1667,7 +1667,7 @@ static func doro_yoroi(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	pj.every(1.2, 0.08, wet_drip)
 	splat(pj, c.global_position, 1.0, 2.5, 0.4, 0.2)
 	Sfx.play("water", c.global_position, 0.6)
-	var mods = {"armor": 0.45, "speed": 0.85, "_name": "Doro Yoroi", "_desc": "kil zırh: darbeleri yutar, ağırdır"}
+	var mods = {"armor": 0.45, "speed": 0.85, "_name": "Doro Yoroi", "_desc": "$combat_clay_armor_absorbs_blows_heavy$"}
 	if c is Player:
 		Buffs.add(id, DUR, mods)
 	elif c.has_method("add_buff"):

@@ -55,7 +55,7 @@ func _ready() -> void:
 	if OS.get_environment("STELE") != "":   # Kusa kapı taşları: dikey "草" yazılı Label3D'lerin önüne
 		var cs2 := ""
 		for l in get_tree().current_scene.find_children("*", "Label3D", true, false):
-			if String(l.text).begins_with("草" + String.chr(10)):
+			if Lang.src(String(l.text)).begins_with("草" + String.chr(10)):
 				var lp: Vector3 = l.global_position
 				var f: Vector3 = l.global_transform.basis.z
 				var o := lp - c

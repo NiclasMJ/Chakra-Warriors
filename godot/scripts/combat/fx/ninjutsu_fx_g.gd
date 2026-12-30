@@ -982,7 +982,7 @@ static func satsui_no_shisen(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			pj.st(e, "fear", 3.0)
 			pj.st(e, "stun", 2.0)
 			_death_vision(pj, c, e)
-			Combat.popup_text(e.global_position + Vector3.UP * 2.4, "Korkudan donakaldı!", Color(0.85, 0.3, 0.35))
+			Combat.popup_text(e.global_position + Vector3.UP * 2.4, "$combat_frozen_fear$", Color(0.85, 0.3, 0.35))
 	Sfx.play("genjutsu", c.global_position, 0.3)
 
 
@@ -1306,7 +1306,7 @@ static func sharinnegan_genjutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		_genjutsu_mark(pj, f, eye, float(hold))
 		Combat.popup_text(f.global_position + Vector3.UP * 2.6, "Genjutsu", Color(0.8, 0.6, 1.0))
 	if c is Player and n == 0:
-		Hud.msg("Bakışının önünde genjutsuya düşecek kimse yok.", Color(0.8, 0.7, 1.0))
+		Hud.msg("$combat_there_no_one_fall_under$", Color(0.8, 0.7, 1.0))
 	Sfx.play("genjutsu", c.global_position, 1.0)
 
 
@@ -2148,7 +2148,7 @@ static func kisei_kikai_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.6)
 	if tt == null:
 		if c is Player:
-			Hud.msg("Bitişikteki hedef yok (dokunarak girer).", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_no_adjacent_target_enters_by$", Color(0.8, 0.8, 0.8))
 		return
 	var cm := cel(FLESH, 0.01, Color(0.35, 0.1, 0.1), false, 1.0)
 	var a0: Vector3 = c.global_position + Vector3.UP
@@ -2191,7 +2191,7 @@ static func kisei_kikai_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				"smin": 0.05, "smax": 0.1})
 			tt.take_hit(pj.inf(c, "kisei_kikai_no_jutsu", 0.16, {"knock": 0.0, "kind": "light", "pierce_guard": true}))
 			if randf() < 0.4:
-				Combat.popup_text(tt.global_position + Vector3.UP * 2.3, "Hücreler yıkılıyor!", Color(0.85, 0.35, 0.35)), Callable())
+				Combat.popup_text(tt.global_position + Vector3.UP * 2.3, "$combat_cells_collapsing$", Color(0.85, 0.35, 0.35)), Callable())
 
 
 ## Ukon'un yüzü (ref): kırmızı uzun yüz, alından boynuz, sarı göz, sivri diş sırası ve iki aşağı bakan köpek dişi, uzun beyaz saç
@@ -2293,7 +2293,7 @@ static func kugutsu_haruchugeki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.anim(c, "cast", 1.1)
 	if tt == null:
 		if c is Player:
-			Hud.msg("Hedef yok.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_no_target$", Color(0.8, 0.8, 0.8))
 		return
 	var actor = pj._ally_for(c)
 	if actor != c:
@@ -2373,7 +2373,7 @@ static func soen_hitomi_goku(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		Buffs.add("soen_hitomi_goku", dur, mods)
 	elif actor.has_method("add_buff"):
 		actor.add_buff("soen_hitomi_goku", dur, mods)
-	Combat.popup_text(actor.global_position + Vector3.UP * 2.4, "Kukla gösterisi!", CSTRING.lightened(0.3))
+	Combat.popup_text(actor.global_position + Vector3.UP * 2.4, "$combat_puppet_show$", CSTRING.lightened(0.3))
 	Sfx.play("th_puppet", actor.global_position, 1.1)
 
 
@@ -2609,7 +2609,7 @@ static func kisei_bunshin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				blob.scale = Vector3.ONE * 0.1
 				blob.create_tween().tween_property(blob, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_BACK)
 				pj.free_after(8.0, ba)
-			Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "Asalak yapıştı!", Color(0.9, 0.9, 0.85))
+			Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "$combat_parasite_stuck$", Color(0.9, 0.9, 0.85))
 			var dm := glow(Color(0.5, 0.78, 1.0, 0.9), 1.0, 0.4)
 			pj.every(8.0, 1.0, func(_i, _k):
 				if pj.live(tt):
@@ -2694,7 +2694,7 @@ static func oiroke_gyaku_haremu_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) ->
 			var boss = e is Boss or e.has_meta("kage_of")
 			var dur = 1.2 if boss else (4.0 if female else 1.8)
 			pj.st(e, "stun", dur)
-			Combat.popup_text(e.global_position + Vector3.UP * 2.4, "Bayıldı!" if female and not boss else "Dikkati dağıldı!", Color(1.0, 0.6, 0.8))
+			Combat.popup_text(e.global_position + Vector3.UP * 2.4, "$combat_fainted$" if female and not boss else "$combat_distracted$", Color(1.0, 0.6, 0.8))
 			if female and not boss:
 				burst(pj, e.global_position + Vector3.UP * 1.9, heart, hm, 6, 1.2, {"r": 0.3, "dir": Vector3.UP, "spread": 30.0, "vmin": 0.6, "vmax": 1.4,
 					"g": Vector3(0, 0.5, 0), "smin": 0.5, "smax": 0.8, "spin": 60.0}))

@@ -2362,11 +2362,11 @@ static func _samehada_eat(who: Node3D, h: Node3D, feast: bool) -> void:
 		if h.combat and String(h.combat.get("action")) == "cast":   # mühür yaparken: jutsu yutuldu
 			h.combat.action = ""
 			h.model.overlay.set_pose("seal", 0.0)
-			Combat.popup_text(h.global_position + Vector3.UP * 2.2, "Jutsu yutuldu!", blue)
+			Combat.popup_text(h.global_position + Vector3.UP * 2.2, "$combat_jutsu_swallowed$", blue)
 		if Buffs.active.keys().any(func(k): return k in Buffs.MODE_GROUP or k == "beast"):
 			Buffs.clear_modes()
 			Buffs.remove("beast")
-			Combat.popup_text(h.global_position + Vector3.UP * 2.5, "Chakra pelerini yenildi!", blue)
+			Combat.popup_text(h.global_position + Vector3.UP * 2.5, "$combat_chakra_cloak_defeated$", blue)
 	else:
 		if "chakra" in h:
 			got = minf(take, float(h.chakra))
@@ -2378,10 +2378,10 @@ static func _samehada_eat(who: Node3D, h: Node3D, feast: bool) -> void:
 			h.state_t = 0.0
 			if h.get("model"):
 				h.model.overlay.set_pose("seal", 0.0)
-			Combat.popup_text(h.global_position + Vector3.UP * 2.2, "Jutsu yutuldu!", blue)
+			Combat.popup_text(h.global_position + Vector3.UP * 2.2, "$combat_jutsu_swallowed$", blue)
 		if h.get("buffs") is Dictionary and not (h.buffs as Dictionary).is_empty():
 			h.buffs.clear()
-			Combat.popup_text(h.global_position + Vector3.UP * 2.5, "Güçlendirme yenildi!", blue)
+			Combat.popup_text(h.global_position + Vector3.UP * 2.5, "$combat_buff_defeated$", blue)
 	# sahibine geçer
 	if who is Player:
 		who.chakra = minf(who.max_chakra, who.chakra + maxf(got, 2.0))
@@ -2432,7 +2432,7 @@ static func _shatter(who: Node3D, h: Node3D) -> void:
 		if h.has_method("apply_status"):
 			h.apply_status("armor_broken", 5.0)
 	if broke:
-		Combat.popup_text(h.global_position + Vector3.UP * 2.4, "Zırh Kırıldı!", Color(1, 0.8, 0.4))
+		Combat.popup_text(h.global_position + Vector3.UP * 2.4, "$combat_armor_broken$", Color(1, 0.8, 0.4))
 
 
 ## Rüzgar Chakra Bıçağı: her savuruşta ileri uçan rüzgar kesiği — görsel (perde + akım çizgileri) ve yol boyunca fuuton hasarı
@@ -4343,7 +4343,7 @@ static func _bubble_trap(who: Node3D, tg: Node3D, dur: float) -> void:
 			bub.queue_free())
 	if tg.has_method("apply_status"):
 		tg.apply_status("bind", dur)
-	Combat.popup_text(tg.global_position + Vector3.UP * (h + 0.8), "KÖPÜĞE HAPSOLDU!", Color(0.75, 0.95, 0.9))
+	Combat.popup_text(tg.global_position + Vector3.UP * (h + 0.8), "$combat_trapped_foam$", Color(0.75, 0.95, 0.9))
 
 
 ## Fū: sırttan dört şeffaf böcek kanadı (Chōmei kanat malzemesi), hızla çırpar, dur sn
@@ -4459,10 +4459,10 @@ static func _jashin_draw(who: Node3D) -> bool:
 			break
 	if cursed:
 		who.set_meta("jashin_link", [cursed.get_instance_id(), Time.get_ticks_msec() / 1000.0 + 6.0, atj])
-		Combat.popup_text(cursed.global_position + Vector3.UP * 2.4, "Lanet bağı!", Color(0.75, 0.1, 0.12))
+		Combat.popup_text(cursed.global_position + Vector3.UP * 2.4, "$combat_curse_bond$", Color(0.75, 0.1, 0.12))
 		FX.aura(who, Color(0.08, 0.08, 0.1), 1.2, Vector3(0, 0.9, 0), 6.0)   # beden kara-ak ölüm desenine bürünür (aura)
 		return true
-	Combat.popup_text(who.global_position + Vector3.UP * 2.4, "Kan yok...", Color(0.7, 0.6, 0.6))
+	Combat.popup_text(who.global_position + Vector3.UP * 2.4, "$combat_no_blood$", Color(0.7, 0.6, 0.6))
 	return false
 ## Jashin lanet bağı: kendine saplarsın — bağlıysa (çemberdeyken) rakip aynı yarayı alır. Bedel: kendi canının bir kısmı.
 static func _jashin_self(who: Node3D, dmg: float, mul: float, cost: float, txt: String) -> bool:
@@ -4659,7 +4659,7 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 							h.apply_status("slow", 1.2)
 						VFX.puffs(h.global_position + Vector3.UP, {"amount": 14, "life": 0.5, "size": 0.25, "radius": 0.5, "vmin": 2, "vmax": 4, "dir": (who.global_position - h.global_position).normalized(), "spread": 25.0,
 							"colors": [Color(0.75, 0.9, 1.0, 1), Color(0.5, 0.7, 1.0, 0)]})
-						Combat.popup_text(h.global_position + Vector3.UP * 2.3, "Chakra emildi", violet)
+						Combat.popup_text(h.global_position + Vector3.UP * 2.3, "$combat_chakra_drained$", violet)
 				5:   # bitiriş: büyük Shinra Tensei
 					Jutsu.shinra_core(who, who.global_position + Vector3.UP, 9.0, 1.0)
 					Combat.popup_text(who.global_position + Vector3.UP * 2.6, "Shinra Tensei!", violet)
@@ -5011,7 +5011,7 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 					Combat.hit_sphere(who, who.global_position + Vector3.UP, 2.6, _kinfo(dmg, 0.8, {"element": "doton", "knock": 10.0, "kind": "heavy"}))
 					if who is Player:
 						who.combat.invuln = maxf(who.combat.invuln, 0.6)
-						Buffs.add("suna_tate_k", 2.0, {"armor": 0.5, "_name": "Kum Kalkanı"})
+						Buffs.add("suna_tate_k", 2.0, {"armor": 0.5, "_name": "$combat_sand_shield$"})
 				5:   # dev kum pençe yere + büyük Renkūdan
 					var g = who.global_position + f * 2.0
 					g.y = Game.ground_height(g.x, g.z)
@@ -5293,7 +5293,7 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 				3:   # Jashin çemberi: ayakla çizilir; yakında kanını aldığın biri varsa lanet bağı kurulur
 					_jashin_draw(who)
 				4:   # bacağına sapla: bağlı rakip aynı yarayı alır (kendi canından küçük bedel)
-					_jashin_self(who, dmg, 1.4, 0.03, "Bacağa!")
+					_jashin_self(who, dmg, 1.4, 0.03, "$combat_leg$")
 				5:   # kalbe sapla: bağlı rakibe ağır yara; bağ yoksa tırpanı yere çakar
 					if not _jashin_self(who, dmg, 3.2, 0.06, "Jashin-sama!"):
 						var g = who.global_position + f * 1.5
@@ -6078,7 +6078,7 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 						if tg.has_method("apply_status"):
 							tg.apply_status("bind", 1.5)
 						_kikai_drain(who, tg, 0.1)
-						Combat.popup_text(tg.global_position + Vector3.UP * 2.4, "Chakra mühürlendi!", Color(1.0, 0.85, 0.4))
+						Combat.popup_text(tg.global_position + Vector3.UP * 2.4, "$combat_chakra_sealed$", Color(1.0, 0.85, 0.4))
 				4:   # Rensa Senpū: dört zincir çevreyi süpürür
 					for k in 4:
 						var dd = f.rotated(Vector3.UP, k * TAU / 4.0)
@@ -6463,7 +6463,7 @@ static func _bee_dart(who: Node3D, from: Vector3, tg: Node3D, dmg: float, delay:
 			pj.shot(who, sp, (to2 - sp).normalized(), 46.0, _sting_mesh(), _kinfo(dmg * 0.5, 1.0, {"element": "", "knock": 0.3, "kind": "light", "slow": 1.5}), tg, false, 0.6, func(_p2, h2):
 				if sleep and h2 and is_instance_valid(h2) and h2.has_method("apply_status"):
 					h2.apply_status("stun", 1.6)
-					Combat.popup_text(h2.global_position + Vector3.UP * 2.3, "Zehir: uyudu!", Color(0.85, 0.7, 1.0)))))
+					Combat.popup_text(h2.global_position + Vector3.UP * 2.3, "$combat_poison_fell_asleep$", Color(0.85, 0.7, 1.0)))))
 
 
 ## Bal patlaması: iri turuncu yapışkan bal öbekleri (lava_mat "honey" — yapışkan sıvı sistemi), yere yapışır
@@ -6663,7 +6663,7 @@ static func _mateki_strike(who: Node3D, i: int, dmg: float, f: Vector3, side: Ve
 				if tg.has_method("apply_status"):
 					tg.apply_status("bind", 1.0)
 				tg.take_hit(_kinfo(dmg, 0.5, {"element": "", "knock": 0.0, "kind": "light", "attacker": who}))
-				Combat.popup_text(tg.global_position + Vector3.UP * 2.4, "Ses zinciri!", MATEKI_RED)
+				Combat.popup_text(tg.global_position + Vector3.UP * 2.4, "$combat_sound_chain$", MATEKI_RED)
 		4:   # Reigeki: flütten ruh solucanı rakibe dalar, chakra yer
 			if tg and is_instance_valid(tg):
 				var from = _flute_tip(who)
@@ -6735,7 +6735,7 @@ static func _kg_cost(who: Node3D, id: String, frac: float) -> bool:
 	var c = mx * frac
 	if float(who.chakra) < c:
 		if who is Player:
-			Combat.popup_text(who.global_position + Vector3.UP * 2.3, "Chakra yetmiyor", Color(0.6, 0.75, 1.0))
+			Combat.popup_text(who.global_position + Vector3.UP * 2.3, "$combat_not_enough_chakra_2$", Color(0.6, 0.75, 1.0))
 		return false
 	who.chakra = float(who.chakra) - c
 	return true
@@ -7300,7 +7300,7 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 					_lime_stream(who, mouth, to, 0.3)
 					for h in Combat.hit_zone(who, who.global_position, f, 8.0, 14.0, 2.8, _kinfo(dmg, 0.55, {"element": "yoton", "knock": 0.5, "kind": "light", "slow": 2.5})):
 						h.set_meta("kg_lime_ms", Time.get_ticks_msec())
-						Combat.popup_text(h.global_position + Vector3.UP * 2.3, "Kireçlendi", KG_LIME)
+						Combat.popup_text(h.global_position + Vector3.UP * 2.3, "$combat_calcified$", KG_LIME)
 				3:   # avuç: kireçlenmiş hedefte kireç taşa döner (bağlar); kireç yoksa lav avucu
 					for h in Combat.hit_sphere(who, at + f * 0.3, 1.3, _kinfo(dmg, 0.9, {"element": "yoton", "knock": 4.0, "kind": "heavy", "melee": true, "burn": 1.5})):
 						if Time.get_ticks_msec() - int(h.get_meta("kg_lime_ms", -99999)) < 4500:
@@ -7460,7 +7460,7 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 						for h in hits:
 							_dry_steam(h, 2.5)
 						if not hits.is_empty():
-							Combat.popup_text(c5 + Vector3.UP * 1.4, "Kavruldu!", Color(1.0, 0.55, 0.55))
+							Combat.popup_text(c5 + Vector3.UP * 1.4, "$combat_scorched$", Color(1.0, 0.55, 0.55))
 						_shake(who, 0.4))
 		"style_shoton":
 			var tg = _near_foe(who, 16.0)
@@ -7577,7 +7577,7 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 						Combat.hit_sphere(who, tg.global_position + Vector3.UP, 1.3, _kinfo(dmg, 0.6, {"element": "doton", "knock": 0.5, "kind": "heavy", "slow": 2.5}))
 						if tg is CharacterBody3D:
 							tg.velocity.y = -14.0
-						Combat.popup_text(tg.global_position + Vector3.UP * 2.3, "Ağırlaştı", Color(0.8, 0.72, 0.55))
+						Combat.popup_text(tg.global_position + Vector3.UP * 2.3, "$combat_weighed_down_2$", Color(0.8, 0.72, 0.55))
 		"style_mokuton":
 			var tg = _near_foe(who, 16.0)
 			var hand = who.global_position + Vector3.UP * 1.3 + f * 0.6
@@ -7621,7 +7621,7 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 					for h in Combat.hit_sphere(who, p3 + Vector3.UP, 1.4, _kinfo(dmg, 0.6, {"element": "mokuton", "knock": 0.0, "kind": "heavy"})):
 						if paid3 and h.has_method("apply_status"):
 							h.apply_status("bind", 1.4)
-							Combat.popup_text(h.global_position + Vector3.UP * 2.4, "Kafeslendi", Color(0.75, 0.6, 0.4))
+							Combat.popup_text(h.global_position + Vector3.UP * 2.4, "$combat_caged$", Color(0.75, 0.6, 0.4))
 				4:   # Mokujōheki: çevreden kavisli ahşap duvar yükselir, yaklaşanı iter
 					for k in 6:
 						var a4 = TAU * k / 6.0

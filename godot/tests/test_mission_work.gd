@@ -936,11 +936,11 @@ func _ready() -> void:
 		var ts = Missions._templates("S", vid)
 		print("MW S titles=", ts.map(func(x): return x["title"]))
 		for q5 in ts:
-			if ("snake" in which and "Yılan" in q5["title"]) or ("puppet" in which and "Kukla" in q5["title"]):
+			if ("snake" in which and "Yılan" in Lang.src(q5["title"])) or ("puppet" in which and "Kukla" in Lang.src(q5["title"])):
 				await _start(q5, "S")
 				await get_tree().create_timer(1.0).timeout
 				main.world.env.time_of_day = 0.45
-				var first = "anne" if "Yılan" in q5["title"] else "tanik"
+				var first = "anne" if "Yılan" in Lang.src(q5["title"]) else "tanik"
 				await _npc_shots(first, "S_%s" % first, 1)
 				if Missions._cur().get("kind", "") != "collect":
 					Missions._next_step()

@@ -373,7 +373,7 @@ static func chokajugan_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	# --- ana ağaçtaki c_doton_chokajugan_no_jutsu (oynanış birebir)
 	var tt = pj.tg(c, t, 6.0)
 	if tt == null:
-		Hud.msg("Chōkajūgan: hedefe dokunmalısın (6 m)", Color(0.85, 0.8, 0.7))
+		Hud.msg("$clans_chokajugan_must_touch_target_6$", Color(0.85, 0.8, 0.7))
 	else:
 		pj.anim(c, "cross", 1.2)
 		pj.st(tt, "bind", 4.0)
@@ -1064,7 +1064,7 @@ void fragment() {
 static func tsuchigumo_kinjutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	if not c.has_meta("dohatsuten_until") or float(c.get_meta("dohatsuten_until")) < Time.get_ticks_msec() / 1000.0:
 		if c is Player:
-			Hud.msg("Dohatsuten için önce Tenchi Kaibyaku ile doğa enerjisi toplamalısın.", Color(1, 0.75, 0.45), 5.0)
+			Hud.msg("$combat_for_dohatsuten_must_first_gather$", Color(1, 0.75, 0.45), 5.0)
 		# şart yok: ayak altında kısa, sönük bir enerji yarığı titreyip söner (oynanış yok; tekniğin neden çıkmadığı görünsün)
 		var fz = DL.disc(pj, pj.gp(c.global_position), 1.6, _shader("dohatsu", ENERGY_SHADER))
 		fz.set_instance_shader_parameter("seed", randf() * 10.0)

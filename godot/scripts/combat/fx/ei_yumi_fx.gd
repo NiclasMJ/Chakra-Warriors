@@ -100,7 +100,7 @@ static func disrupt(who: Node3D, t: Node3D) -> void:
 	if n >= 3:
 		n = 0
 		t.apply_status("sealed", 2.5)
-		Combat.popup_text(t.global_position + Vector3.UP * 2.3, "Chakra felci!", Color(0.6, 0.92, 0.96))
+		Combat.popup_text(t.global_position + Vector3.UP * 2.3, "$combat_chakra_paralysis$", Color(0.6, 0.92, 0.96))
 	t.set_meta("ei_n", n)
 	if is_instance_valid(who):
 		U.credit(who, t)

@@ -51,17 +51,17 @@ func has(name: String) -> bool:
 
 
 ## Buff anahtarı -> ekranda görünen ad (yoksa anahtar)
-const NAMES := {"ev_yemegi": "Ev Yemeği", "dinlenmis": "Dinlenmiş", "inochi_kare": "Hayat Körisi", "bijugan": "Bijūgan Pelerini", "mushu_dokugiri": "Mushū no Dokugiri", "okarina": "Okarina Ezgisi", "eiyu_mizu": "Kahraman Suyu", "summon_tank": "Çağrının Koruması", "beast": "Kuyruklu Canavar Pelerini", "bijuu_asit": "Asit (zayıf düştün)", "suna_tate": "Kum Kalkanı",
-	"yoton_yoroi": "Lav Zırhı", "hane": "Kanat Hızı", "shindenshin_no_jin": "Zihin Ağı", "bubun_baika": "Kısmi Genişleme", "cho_baika": "Süper Genişleme",
-	"karori": "Kalori Kontrolü", "cho_modo": "Kelebek Modu", "shikyaku": "Dört Ayak", "karamatsu": "Kemik Kalkanı", "gosuiwan": "Güçlü Kol",
-	"henge_ash": "Kül Örtüsü", "hien": "Uçan Kırlangıç", "sameodori": "Köpekbalığı Dansı", "suna_no_yoroi": "Kum Zırhı", "sabaku_arashi": "Kum Fırtınası",
-	"kakogan": "Dev Yumruk", "koka": "Sertleşme", "eyes": "Dōjutsu", "susanoo": "Susanoo", "nakil": "Göz Nakli (iyileşme)", "raiton_armor": "Yıldırım Zırhı", "mode_tired": "Mod bitkinliği", "raiton_chakura_modo": "Raiton Chakra Modu",
-	"henge": "Henge", "baika": "Genişleme", "bone_armor": "Kemik Zırhı", "suika": "Su Beden (Suika)", "kirigakure": "Sis Gizlenmesi", "entenka": "Ateş Kalkanı",
-	"kusanagi": "Kusanagi", "juin1": "Lanetli Mühür I", "juin2": "Lanetli Mühür II", "hakuja": "Ak Yılan Sennin Modu", "yamata": "Sekiz Başlı Yılan",
-	"gates": "Sekiz Kapı", "sage": "Sennin Modu", "susanoo_shield": "Susanoo Kalkanı", "uzmanlik": "Uzmanlık", "pill": "Asker Hapı", "shrine": "Tapınak Lütfu",
-	"bbq": "Yakiniku Gücü", "kabutowari": "Zırh Kırıldı", "tapinak": "Tapınak Lütfu", "asker_hapi": "Asker Hapı"}
-const DESCS := {"henge": "Düşmanlar seni fark etmez", "kirigakure": "Görünmezsin", "susanoo_shield": "Neredeyse tüm hasar engellenir"}
-const LABELS := {"melee": "Yakın dövüş", "jutsu": "Jutsu hasarı", "speed": "Hız", "reach": "Menzil", "armor": "Alınan hasar", "katon": "Katon", "suiton": "Suiton", "fuuton": "Fūton", "raiton": "Raiton", "doton": "Doton"}
+const NAMES := {"ev_yemegi": "$misc_home_cooking$", "dinlenmis": "$misc_well_rested$", "inochi_kare": "$misc_life_curry$", "bijugan": "$misc_bijugan_cloak$", "mushu_dokugiri": "Mushū no Dokugiri", "okarina": "$misc_ocarina_tune$", "eiyu_mizu": "Kahraman Suyu", "summon_tank": "$misc_summons_protection$", "beast": "$misc_tailed_beast_cloak$", "bijuu_asit": "$misc_acid_weakened$", "suna_tate": "$combat_sand_shield$",
+	"yoton_yoroi": "$misc_lava_armor$", "hane": "$misc_wing_speed$", "shindenshin_no_jin": "$misc_mind_web$", "bubun_baika": "$misc_partial_expansion$", "cho_baika": "$misc_super_expansion$",
+	"karori": "$misc_calorie_control$", "cho_modo": "$misc_butterfly_mode$", "shikyaku": "$misc_four_legs$", "karamatsu": "$misc_bone_shield$", "gosuiwan": "$misc_strong_arm$",
+	"henge_ash": "$misc_ash_cloak$", "hien": "$combat_flying_swallow$", "sameodori": "$misc_shark_dance$", "suna_no_yoroi": "$misc_sand_armor$", "sabaku_arashi": "$misc_sandstorm$",
+	"kakogan": "$misc_giant_fist$", "koka": "$misc_hardening$", "eyes": "Dōjutsu", "susanoo": "Susanoo", "nakil": "$misc_eye_transplant_recovery$", "raiton_armor": "$misc_lightning_armor$", "mode_tired": "$misc_mode_exhaustion$", "raiton_chakura_modo": "$misc_raiton_chakra_mode$",
+	"henge": "Henge", "baika": "$misc_expansion$", "bone_armor": "$misc_bone_armor$", "suika": "$misc_water_body_suika$", "kirigakure": "$misc_mist_concealment$", "entenka": "$misc_fire_shield$",
+	"kusanagi": "Kusanagi", "juin1": "$misc_cursed_seal_i$", "juin2": "$misc_cursed_seal_ii$", "hakuja": "$misc_white_snake_sage_mode$", "yamata": "$misc_eight_headed_serpent$",
+	"gates": "$misc_eight_gates$", "sage": "$misc_sage_mode$", "susanoo_shield": "$misc_susanoo_shield$", "uzmanlik": "$misc_specialty$", "pill": "$items_pill_name$", "shrine": "$misc_shrines_grace$",
+	"bbq": "$misc_yakiniku_power$", "kabutowari": "$misc_armor_broken$", "tapinak": "$misc_shrines_grace$", "asker_hapi": "$items_pill_name$"}
+const DESCS := {"henge": "$misc_enemies_dont_notice$", "kirigakure": "$misc_invisible$", "susanoo_shield": "$misc_almost_all_damage_blocked$"}
+const LABELS := {"melee": "$misc_melee$", "jutsu": "$misc_jutsu_damage$", "speed": "$combat_speed$", "reach": "$misc_range$", "armor": "$misc_damage_taken$", "katon": "Katon", "suiton": "Suiton", "fuuton": "Fūton", "raiton": "Raiton", "doton": "Doton"}
 
 
 ## "Yakın dövüş +30%, Hız +15%" — mods sözlüğünden; "_desc" ek açıklama
@@ -74,7 +74,7 @@ static func describe(mods: Dictionary) -> String:
 	if mods.has("_desc"):
 		parts.append(LazyFx.g("Lang").t(String(mods["_desc"])))
 	if mods.has("stealth") and not mods.has("_desc"):
-		parts.append(LazyFx.g("Lang").t("Gizlisin"))
+		parts.append(LazyFx.g("Lang").t("$misc_hidden$"))
 	return ", ".join(parts)
 
 
@@ -91,11 +91,11 @@ func lines() -> Array:
 			continue
 		var title = String(b["mods"].get("_name", NAMES.get(n, n.replace("_", " ").capitalize())))
 		if n.begins_with("dome_"):
-			title = "Kubbe Kalkanı"
+			title = "$misc_dome_shield$"
 		elif n.begins_with("stealth_"):
-			title = "Gizlenme"
+			title = "$misc_concealment$"
 		elif n.begins_with("counter_"):
-			title = "Karşı Koyma"
+			title = "$misc_counter$"
 		out.append([title, d, float(b["t"]) if float(b["t"]) < 9000.0 else -1.0])
 	return out
 

@@ -48,7 +48,7 @@ func _ready() -> void:
 	# Kage'den: öğretmenlik + genin takımı
 	print("ACAD kage opts=", Friends._kage_teach_opts().map(func(o): return o["label"]))
 	for o2 in Friends._kage_teach_opts():
-		if String(o2["label"]).begins_with("Bir genin"):
+		if Lang.src(String(o2["label"])).begins_with("Bir genin"):
 			o2["cb"].call()
 	Menus.clear()
 	print("ACAD students=", Friends.all().values().filter(func(f): return f.get("student", false)).map(func(f): return f["name"]))

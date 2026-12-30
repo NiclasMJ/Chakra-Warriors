@@ -1427,7 +1427,7 @@ static func kekkai_gama_hyoro(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			if is_instance_valid(body):
 				body.visible = true)
 	pj.st(tt, "bind", 5.3)
-	Combat.popup_text(at + UP * 4.0, "Kabağa hapsedildi!", Color(0.95, 0.5, 0.4))
+	Combat.popup_text(at + UP * 4.0, "$combat_trapped_gourd$", Color(0.95, 0.5, 0.4))
 	Sfx.play("poof", at, 0.7)
 
 
@@ -1555,7 +1555,7 @@ static func jagei_jubaku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	for e in victims:
 		pj.st(e, "stun", 3.5)
 		pj.st(e, "fear", 3.5)
-		Combat.popup_text(e.global_position + UP * (e.height + 0.8), "Dehşet!", Color(0.85, 0.6, 1.0))
+		Combat.popup_text(e.global_position + UP * (e.height + 0.8), "$combat_terror$", Color(0.85, 0.6, 1.0))
 		pj.hit(c, e.global_position + UP, e.radius + 0.4, pj.inf(c, "jagei_jubaku", 0.2, {"knock": 0.0, "kind": "light"}))
 		_bind_snakes(pj, e)
 
@@ -1608,7 +1608,7 @@ static func sen_ei_jashu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				if tt and pj.live(tt):
 					_venom(pj, c, tt, "sen_ei_jashu", 0.45, 4.0)
 					pj.st(tt, "bind", 2.4)
-					Combat.popup_text(tt.global_position + UP * (tt.height + 0.8), "Yılanlar sardı!", Color(0.7, 0.75, 0.5))
+					Combat.popup_text(tt.global_position + UP * (tt.height + 0.8), "$combat_snakes_wrapped_around$", Color(0.7, 0.75, 0.5))
 				else:
 					_dust(pj, pj.gp(c.global_position + d * 16.0), 0.6, Color(0.66, 0.6, 0.5), 5))
 	if tt:
@@ -1771,7 +1771,7 @@ static func chakura_no_mesu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			blades.append(fa)
 	Sfx.play("chidori", c.global_position, 2.0, 0.3)
 	if c is Player:
-		Buffs.add("chakura_no_mesu", 12.0, {"melee": 1.25, "_name": "Chakra Neşteri", "_desc": "vurduğun düşman yavaşlar (kas kesildi)"})
+		Buffs.add("chakura_no_mesu", 12.0, {"melee": 1.25, "_name": "$skills_scalpel_name$", "_desc": "$combat_enemy_hit_slows_muscle_cut$"})
 	pj.every(12.0, 0.25, func(_i, _k):
 		for e in pj.enemies_near(c, c.global_position, 2.2):
 			if randf() < 0.25:
@@ -1835,7 +1835,7 @@ static func sozo_saisei(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	Sfx.play("heal", c.global_position, 0.8)
 	pj.heal(c, c.max_hp)
 	if c is Player:
-		Buffs.add("sozo_saisei", 10.0, {"armor": 0.92, "_name": "Yaradılış Yenilenmesi", "_desc": "tam iyileşme + 10 sn her sn canın %2'si yenilenir (ömürden yer)"})
+		Buffs.add("sozo_saisei", 10.0, {"armor": 0.92, "_name": "$combat_creation_rebirth$", "_desc": "$combat_full_heal_10_2_health$"})
 	pj.every(10.0, 1.0, func(_i, _k):
 		if pj.live(c):
 			pj.heal(c, c.max_hp * 0.02), func():
@@ -1906,7 +1906,7 @@ static func shikon_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		_spray(pj, at + UP * 0.2, {"n": 16, "life": 0.9, "col": Color(0.3, 0.24, 0.18), "mesh": bx, "dir": UP, "spread": 55.0, "v0": 2.5, "v1": 5.5, "spin": 9.0, "s0": 0.6, "s1": 1.2, "r": 0.5})
 		_dust(pj, at, 0.8, Color(0.5, 0.44, 0.36), 6)
 		_dead_eyes(pj, d)
-		Combat.popup_text(at + UP * 2.4, "Ceset kalktı!", Color(0.6, 0.85, 0.6)))
+		Combat.popup_text(at + UP * 2.4, "$combat_corpse_rose$", Color(0.6, 0.85, 0.6)))
 
 
 ## Cesedin gözlerinde beyaz ölü bakışı (baş kemiğini izler, ceset yaşadıkça)
@@ -1974,7 +1974,7 @@ static func saikan_chushutsu_no_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> v
 				elif "statuses" in c:
 					c.statuses.erase(s)
 			pj.heal(c, c.max_hp * 0.25)
-			Combat.popup_text(c.global_position + UP * 2.6, "Zehir çekildi", MEDC))
+			Combat.popup_text(c.global_position + UP * 2.6, "$combat_poison_drew_back$", MEDC))
 
 
 # ================================================================== Dokugiri
@@ -2037,7 +2037,7 @@ static func in_yu_shometsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 				ba.queue_free())
 	pj.free_after(4.5, motes)
 	if c is Player:
-		Buffs.add("in_yu_shometsu", 15.0, {"_name": "Hücre Yenileme", "_desc": "her sn canın %4'ü yenilenir"})
+		Buffs.add("in_yu_shometsu", 15.0, {"_name": "$skills_med_can_name$", "_desc": "$combat_regenerate_4_health_every_second$"})
 	var bones = ["UpperChest", "Hips", "LeftUpperArm", "RightUpperArm", "LeftUpperLeg", "RightUpperLeg", "Neck"]
 	pj.every(15.0, 1.0, func(_i, _k):
 		if pj.live(c):

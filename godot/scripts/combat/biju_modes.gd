@@ -19,15 +19,15 @@ const BARYON_S := 180.0   # kanon: dövüş boyu (Modes.MODE_S["barion"] ile ayn
 ##   Son Gokū lav (yanık + itiş) • Kokuō buhar itişi (sert itiş, ek hız) • Saiken asit (yavaşlatır + aşındırıp sonradan yakar) •
 ##   Chōmei pul tozu (yavaşlatır, ek hız) • Gyūki dokunaç (uzun erişim, yavaşlatır) • On Kuyruk her 4. vuruşta sersemletir + yavaşlatır
 const PERK := {
-	"shukaku": {"slow": 1.2, "desc": "kum bağlar: vurduğun yavaşlar"},
-	"matatabi": {"burn": 2.5, "desc": "mavi alev: vurduğun yanar"},
-	"isobu": {"stun": 0.7, "every": 3, "desc": "mercan hapsi: her üçüncü vuruş sersemletir"},
-	"son_goku": {"burn": 1.5, "knock": 3.0, "desc": "lav yumruk: yakar ve iter"},
-	"kokuo": {"knock": 6.0, "speed": 0.12, "desc": "buhar itişi: sert savurur, daha hızlısın"},
-	"saiken": {"slow": 1.5, "acid": 3, "desc": "asit: yavaşlatır, sonradan aşındırıp yakar"},
-	"chomei": {"slow": 0.8, "speed": 0.12, "desc": "pul tozu: yavaşlatır, kanatlarla daha hızlısın"},
-	"gyuki": {"slow": 1.0, "reach": 1.35, "desc": "dokunaç: uzağa erişir, yakalar"},
-	"jubi": {"stun": 0.6, "every": 4, "slow": 1.0, "desc": "On Kuyruk'un ağırlığı: yavaşlatır, her dördüncü vuruş sersemletir"},
+	"shukaku": {"slow": 1.2, "desc": "$beasts_sand_binds_whoever_hit_slowed$"},
+	"matatabi": {"burn": 2.5, "desc": "$beasts_blue_flame_whoever_hit_burns$"},
+	"isobu": {"stun": 0.7, "every": 3, "desc": "$beasts_coral_prison_every_third_hit$"},
+	"son_goku": {"burn": 1.5, "knock": 3.0, "desc": "$beasts_lava_fist_burns_knocks_back$"},
+	"kokuo": {"knock": 6.0, "speed": 0.12, "desc": "$beasts_steam_burst_hurls_foes_hard$"},
+	"saiken": {"slow": 1.5, "acid": 3, "desc": "$beasts_acid_slows_then_corrodes_over$"},
+	"chomei": {"slow": 0.8, "speed": 0.12, "desc": "$beasts_scale_powder_slows_foes_wings$"},
+	"gyuki": {"slow": 1.0, "reach": 1.35, "desc": "$beasts_tentacles_longer_reach_they_grab$"},
+	"jubi": {"stun": 0.6, "every": 4, "slow": 1.0, "desc": "$beasts_weight_ten_tails_slows_every$"},
 }
 
 ## canavar gözleri (göz bebeği biçimi = canavarın kendi gözü; anime ref refs/eyes_modes): 1 dikey yarık 2 yatay çubuk 3 yuvarlak
@@ -65,12 +65,12 @@ static func lock_reason(t: int) -> String:
 	var b := beast()
 	if b == "":
 		if TailedBeasts.player_jinchuriki() == "kurama":
-			return "Kurama'nın kendi modları var: Kyūbi Chakra Modu, Kurama Bağ Modu, Baryon Modu."
-		return "Kurama dışında bir Kuyruklu Canavarın (ya da On Kuyruk'un) jinchūriki'si olmalısın."
+			return "$beasts_kurama_has_its_own_modes$"
+		return "$beasts_must_be_jinchuriki_tailed_beast$"
 	if b == "jubi":
 		return ""
 	if not TailedBeasts.bound(b):
-		return "Önce canavarının chakrasını zihin dünyasında savaşarak al."
+		return "$beasts_first_win_beasts_chakra_by$"
 	return ""
 
 
@@ -152,7 +152,7 @@ static func tick(dt: float) -> void:
 		p.chakra -= DRAIN[tier] * dt
 		if p.chakra <= 0.0:
 			p.chakra = 0.0
-			Hud.msg(L().t("Chakran tükendi: %s söndü.") % tier_name(tier, bid), Color(1, 0.7, 0.45))
+			Hud.msg(Lang.tf("beasts_out_chakra_faded", {"bid": tier_name(tier, bid)}), Color(1, 0.7, 0.45))
 			stop()
 			return
 	_t += dt

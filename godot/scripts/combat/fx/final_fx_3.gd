@@ -1066,7 +1066,7 @@ static func _tenketsu_seal(pj: PathJutsu, h: Node3D, p: Vector3, dur: float) -> 
 	if not pj.live(h):
 		return
 	pj.st(h, "sealed", dur)
-	Combat.popup_text(h.global_position + Vector3.UP * (_hgt(h) + 1.0), "Chakra noktaları kapandı!", TCH)
+	Combat.popup_text(h.global_position + Vector3.UP * (_hgt(h) + 1.0), "$clans_chakra_points_sealed$", TCH)
 	# nokta: daralan halka (akış tıkanıyor)
 	var pt = _face_sheet(pj, p, 0.45, 9, TCH, INK, NEAR_S, 0.08)
 	_anim_sheet(pt, 1.0, 0.15, 0.3, 0.25, 0.3)
@@ -1126,14 +1126,14 @@ static func hiraijin_no_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			allies.append(f)
 	if allies.size() < 2:
 		if c is Player:
-			Hud.msg("Hiraijin üç kişiyle yapılır: yanında (6 m) en az iki takım arkadaşın olmalı.", Color(1, 0.75, 0.45), 5.0)
+			Hud.msg("$combat_hiraijin_done_with_three_people$", Color(1, 0.75, 0.45), 5.0)
 		return
 	if Interiors.inst and Interiors.inst.inside != "":
 		if c is Player:
-			Hud.msg("Kapalı bir yerdesin: işarete ışınlanmak için dışarıda ol.", Color(1, 0.75, 0.45))
+			Hud.msg("$combat_indoors_be_outside_teleport_mark$", Color(1, 0.75, 0.45))
 		return
 	if c is Player and Orgs.is_rogue():
-		Hud.msg("İşaret köyünün Kage'sinde — kaçak bir ninjaya o halka açılmaz.", Color(1, 0.6, 0.5))
+		Hud.msg("$combat_mark_at_villages_kage_that$", Color(1, 0.6, 0.5))
 		return
 	var vid = Progress.home() if c is Player else String(c.get("look").get("village", "konoha") if c.get("look") is Dictionary else "konoha")
 	var dest = Missions.open_ground(Exams.find_point(["mission_board"], vid), 25.0)
@@ -1163,7 +1163,7 @@ static func hiraijin_no_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			_hiraijin_blink(pj, q, true)
 		_hiraijin_mark(pj, pj.gp(dest))
 		if c is Player:
-			Hud.msg("Hiraijin — takım %s Kulesi'nin önüne indi." % Progress.kage_title(vid), Color(1, 0.9, 0.5)))
+			Hud.msg(Lang.f("combat_hiraijin_team_landed_front_tower", {"village": Progress.kage_title(vid)}), Color(1, 0.9, 0.5)))
 
 
 static func _hiraijin_ring(pj: PathJutsu, group: Array, dur: float) -> void:
@@ -1542,7 +1542,7 @@ static func makitsuki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.8)
 	if tt == null:
 		if c is Player:
-			Hud.msg("Hedef yok.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_no_target$", Color(0.8, 0.8, 0.8))
 		return
 	var fit = pj._tgt_fit(tt)
 	var g = pj.gp(tt.global_position)
@@ -1851,7 +1851,7 @@ static func formation_ino_shika_cho(pj: PathJutsu, c: Node3D, t: Node3D) -> void
 	var clan = String(Game.profile.get("clan", "")) if c is Player else String(c.get("arch").get("clan", "")) if c.get("arch") is Dictionary else ""
 	if not clan in ["yamanaka", "nara", "akimichi"]:
 		if c is Player:
-			Hud.msg("Ino–Shika–Chō düzeni yalnız Yamanaka, Nara ya da Akimichi klanından biri yapabilir.", Color(1.0, 0.7, 0.4))
+			Hud.msg("$combat_inoshikacho_formation_can_only_be$", Color(1.0, 0.7, 0.4))
 		return
 	var tt = pj.tg(c, t, 18.0)
 	pj.busy(c, 1.6)
@@ -2141,7 +2141,7 @@ static func shindenshin_no_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D, with_seal
 		if n < 8:
 			_mind_thread(pj, c, e, 0.9, MIND, n * 0.04)
 		n += 1
-	Hud.msg("Zihin ağı: düşmanların yerini görüyorsun", Color(0.85, 0.7, 1.0))
+	Hud.msg("$combat_mind_web_can_see_where$", Color(0.85, 0.7, 1.0))
 	Sfx.play("genjutsu", c.global_position, 1.5)
 
 
@@ -2249,7 +2249,7 @@ static func chakura_kami_torappu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				pj.st(e, "bind", 3.5)
 				pj.st(e, "marked", 3.5)   # kıpırdayamayan kolay hedef
 				_hair_wrap(pj, e, hair, 3.5)
-				Combat.popup_text(e.global_position + Vector3.UP * 2.4, "Saç tuzağı!", Color(0.95, 0.9, 0.6))
+				Combat.popup_text(e.global_position + Vector3.UP * 2.4, "$combat_hair_trap$", Color(0.95, 0.9, 0.6))
 	pj.every(4.0, 0.15, snare, Callable())
 
 
@@ -2365,7 +2365,7 @@ static func shinten_bunshin_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D, with_s
 	else:
 		Jutsu.execute(tt, jl.pick_random(), others[0])
 	_mind_thread(pj, tt, others[0], 0.8, MIND, sdur, 0.045)
-	Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Kendi dostuna saldırdı!", Color(0.8, 0.6, 1))
+	Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_attacked_its_own_friend$", Color(0.8, 0.6, 1))
 	pj.after(1.2, func():
 		if is_instance_valid(tt):
 			tt.team = old

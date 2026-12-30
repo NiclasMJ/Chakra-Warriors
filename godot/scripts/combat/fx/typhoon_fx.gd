@@ -895,7 +895,7 @@ static func mofu_daireppa(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		var cc = cw.get_ref()
 		if cc != null and is_instance_valid(cc):
 			cc.remove_meta("taiton_eye_until"))
-	var mods = {"armor": 2.0, "_name": "Fırtınanın gözü", "_desc": "kasırga sürerken içinde savunmasızsın: içeri giren seni ağır vurur"}
+	var mods = {"armor": 2.0, "_name": "$combat_eye_storm$", "_desc": "$combat_while_tornado_lasts_defenceless_inside$"}
 	if c is Player:   # kanon zayıflığı: göze ulaşan darbe iki kat işler
 		Buffs.add("taiton_eye", 4.2, mods)
 	elif c.has_method("add_buff"):
@@ -1190,7 +1190,7 @@ static func bofu_no_yoroi(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	var id = "taiton_bofu_no_yoroi"
 	pj._yama_seal(c)
 	var DUR = 6.0
-	var mods = {"armor": 0.7, "_name": "Bōfū no Yoroi", "_desc": "tayfun zırhı: atışlar geri savrulur, yakın darbeler yumuşar"}
+	var mods = {"armor": 0.7, "_name": "Bōfū no Yoroi", "_desc": "$combat_typhoon_armor_projectiles_flung_back$"}
 	if c is Player:
 		Buffs.add(id, DUR, mods)
 	elif c.has_method("add_buff"):

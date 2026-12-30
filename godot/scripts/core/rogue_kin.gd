@@ -46,7 +46,7 @@ static func tick(dt: float) -> void:
 		var p = clampf(0.1 + 0.12 * (float(s["visits"]) - 1.0), 0.05, 0.6)
 		if randf() < p:
 			Orgs._hunter_t = Orgs._hunter_next   # köyden çıkar çıkmaz
-			Hud.msg("Sokağın ucunda bir gölge kıpırdadı... Ev gözetleniyordu. Köyden çıkınca peşine düşecekler.", Color(1.0, 0.6, 0.5), 7.0)
+			Hud.msg("$family_shadow_stirred_at_end_street$", Color(1.0, 0.6, 0.5), 7.0)
 	_was_home = home_now
 	var hid = HomeLife.host_id()
 	if hid == "" or String(Friends.all()[hid].get("status", "")) != "":
@@ -68,7 +68,7 @@ static func interrogate(hid: String) -> void:
 	var covers = randf() < (0.9 if strong else 0.3)
 	s["leak"] = not covers
 	s["care"] = maxi(int(s.get("care", 0)) - 1, 0)
-	Friends.log_event(f, "ANBU seni sordu; " + ("hiçbir şey söylemedi" if covers else "dayanamadı, konuştu"))
+	Friends.log_event(f, "$family_anbu_asked_about$" + ("$family_said_nothing$" if covers else "$family_couldnt_hold_out_talked$"))
 	if not covers:
 		Orgs._hunter_t = Orgs._hunter_next   # izini buldular
 

@@ -5,8 +5,8 @@ extends RefCounted
 ## eski seviye kontrolleri (jutsu şartı, düşman ölçeği) ustalıklardan türeyen GÜÇ değerini (profile["level"]) kullanır.
 
 const KEYS := ["ninjutsu", "taijutsu", "kenjutsu", "chakra", "dayaniklilik", "hiz", "genjutsu", "fuinjutsu", "iryo", "senjutsu", "kuchiyose", "shurikenjutsu", "gizlilik"]
-const NAMES := {"ninjutsu": "Ninjutsu", "taijutsu": "Taijutsu", "kenjutsu": "Kenjutsu", "chakra": "Chakra Kontrolü", "dayaniklilik": "Dayanıklılık", "hiz": "Hız",
-	"genjutsu": "Genjutsu", "fuinjutsu": "Fūinjutsu", "iryo": "Iryō Ninjutsu (Tıbbi)", "senjutsu": "Senjutsu", "kuchiyose": "Kuchiyose", "shurikenjutsu": "Shurikenjutsu", "gizlilik": "Gizlilik"}
+const NAMES := {"ninjutsu": "Ninjutsu", "taijutsu": "Taijutsu", "kenjutsu": "Kenjutsu", "chakra": "$skills_nin1_name$", "dayaniklilik": "$skills_vit1_name$", "hiz": "$combat_speed$",
+	"genjutsu": "Genjutsu", "fuinjutsu": "Fūinjutsu", "iryo": "$misc_iryo_ninjutsu_medical$", "senjutsu": "Senjutsu", "kuchiyose": "Kuchiyose", "shurikenjutsu": "Shurikenjutsu", "gizlilik": "$misc_stealth$"}
 ## Teknik kategorisi -> ustalık dalı (yapıldıkça o dal gelişir; yapabilme şartı da o dala bakar)
 const BRANCH := {"genjutsu": "genjutsu", "fuinjutsu": "fuinjutsu", "medical": "iryo", "senjutsu": "senjutsu", "summoning": "kuchiyose",
 	"kenjutsu": "kenjutsu", "taijutsu": "taijutsu"}
@@ -59,7 +59,7 @@ static func gain(p: Dictionary, key: String, amount: float) -> void:
 		Hud.float_text("%s %d" % [NAMES.get(key, key), int(nv)], Color(0.6, 0.95, 1.0))
 		Sfx.play("pickup", null, 1.3, 0.35)
 		if int(nv) % 10 == 0:
-			Hud.banner(NAMES.get(key, key).to_upper(), "Ustalık %d" % int(nv), Color(0.6, 0.95, 1.0))
+			Hud.banner(NAMES.get(key, key).to_upper(), Lang.f("misc_mastery", {"n": int(nv)}), Color(0.6, 0.95, 1.0))
 	elif int(nv * 4.0) > int(v * 4.0):   # yavaş gelişimde de artış görünsün: her çeyrek puanda küçük yazı (6 kat yavaşlatmadan sonra tam sayı çok seyrek geliyordu)
 		if Game.player and is_instance_valid(Game.player):
 			Combat.popup_text(Game.player.global_position + Vector3.UP * 2.1, "%s %.2f" % [NAMES.get(key, key), nv], Color(0.55, 0.85, 0.95))
@@ -161,7 +161,7 @@ static func cast_check(p: Dictionary, j: Dictionary) -> String:
 	if need <= 3.0:
 		return ""
 	if nin < need * 0.55:
-		return "%s ustalığın yetersiz (%d / %d) — bu tekniği yapamazsın" % [NAMES.get(br, "Ninjutsu"), int(nin), int(need)]
+		return Lang.f("misc_mastery_insufficient_cant_perform_this", {"names": NAMES.get(br, "Ninjutsu"), "nin": int(nin), "need": int(need)})
 	if nin < need:
 		return "fail:%.3f" % clampf((need - nin) / (need * 0.45), 0.05, 0.85)
 	return ""

@@ -208,7 +208,7 @@ static func yoton_chakura_modo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 				if is_instance_valid(cm):
 					cm.queue_free())
 	if c is Player:
-		Buffs.add("yoton_chakura", LazyFx.g("Modes").mode_s("yoton_chakura"), {"melee": 1.35, "armor": 0.75, "_name": "Lav Çakra Modu", "_desc": "lav örtüsü: dokunan yanar, güç artar"})
+		Buffs.add("yoton_chakura", LazyFx.g("Modes").mode_s("yoton_chakura"), {"melee": 1.35, "armor": 0.75, "_name": "$combat_lava_chakra_mode$", "_desc": "$combat_lava_cloak_whoever_touches_burns$"})
 	elif c.has_method("add_buff"):
 		c.add_buff("yoton_chakura", LazyFx.g("Modes").mode_s("yoton_chakura"), {"melee": 1.35, "armor": 0.75})
 	LazyFx.g("Modes").watch(c, "yoton_chakura", LazyFx.g("Modes").mode_s("yoton_chakura"), 0.5, func(i):
@@ -271,7 +271,7 @@ static func yoton_kaisekifu_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> voi
 		if h and pj.live(h):
 			pj.st(h, "bind", 2.5)
 			pj.st(h, "slow", 5.0)
-			Combat.popup_text(h.global_position + Vector3.UP * 2.3, "Taşlaşıyor!", Color(0.7, 0.7, 0.72))
+			Combat.popup_text(h.global_position + Vector3.UP * 2.3, "$combat_turning_stone$", Color(0.7, 0.7, 0.72))
 			_ash_encase(pj, h, 2.5))
 	pr.homing_turn = 2.0
 	_set_tick(pr, 0.06, func(pp): L.paste_drops(pj, pp.global_position, 1, 1.5, L.K_ASH, Vector3.DOWN, 0.9, 0.07, 0.9))
@@ -1159,7 +1159,7 @@ static func yoton_gomu_heki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tw = wall.create_tween()
 	tw.tween_property(wall, "scale", Vector3(1, 1.08, 1), 0.3).set_trans(Tween.TRANS_ELASTIC)
 	tw.tween_property(wall, "scale", Vector3(1, 1, 1), 0.2)
-	Buffs.add("gomu_heki", 6.0, {"armor": 0.35, "_name": "Lastik Duvar", "_desc": "önden gelen darbeler esner"})
+	Buffs.add("gomu_heki", 6.0, {"armor": 0.35, "_name": "$combat_rubber_wall$", "_desc": "$combat_blows_from_front_softened$"})
 	pj.every(6.0, 0.25, func(_i, _k):
 		for e in pj.enemies_near(c, at, 2.2):
 			var v = e.global_position - at

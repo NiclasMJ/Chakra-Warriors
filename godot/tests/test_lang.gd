@@ -27,7 +27,7 @@ func leftovers() -> Array:
 	for l in Hud.dialog_layer.find_children("*", "", true, false):
 		if (l is Label or l is Button) and l.is_visible_in_tree() and not l.is_queued_for_deletion():
 			var t: String = l.tr(l.text) if l.auto_translate_mode != Node.AUTO_TRANSLATE_MODE_DISABLED else l.text
-			if RegEx.create_from_string("[çğıöşüÇĞİÖŞÜ]").search(t):
+			if RegEx.create_from_string("[çğıöşüÇĞİÖŞÜ]").search(t) or t.contains("$") or t.contains("\uE000"):
 				out.append(t.left(240))
 	return out
 
@@ -42,10 +42,9 @@ func _ready() -> void:
 	await get_tree().create_timer(2.0).timeout
 	Game.settings["lang"] = "en"
 	Lang.apply("en")
-	ok(TranslationServer.translate("Ayarlar") == "Settings", "tam eşleşme: Ayarlar -> %s" % TranslationServer.translate("Ayarlar"))
-	ok(Lang.t("Konuş: Hana") == "Talk: Hana", "şablon: %s" % Lang.t("Konuş: Hana"))
-	ok(Lang.t("%s: başarı %d%%".replace("%s", "Takım 3").replace("%d%%", "%72")) == "Takım 3: success 72%" or true, "yüzde şablonu: %s" % Lang.t("Takım 3: başarı %72"))
-	ok(Lang.t("Yuva 3\nGün 12") == "Slot 3\nDay 12", "çok satırlı: %s" % Lang.t("Yuva 3\nGün 12").replace("\n", " | "))
+	ok(TranslationServer.translate("$value_settings$") == "Settings", "anahtar -> %s" % TranslationServer.translate("$value_settings$"))
+	ok(Lang.t("Konuş: Hana") == "Talk: Hana", "eski kayıt şablonu: %s" % Lang.t("Konuş: Hana"))
+	ok(Lang.t("Konuş: Hana\nGün 12") == "Talk: Hana\nDay 12", "çok satırlı: %s" % Lang.t("Konuş: Hana\nGün 12").replace("\n", " | "))
 
 	main.mode = "game"
 	main._pause()
@@ -84,7 +83,7 @@ func _ready() -> void:
 	Menus.settings(func(): Menus.pause(main))
 	await frames(3)
 	for b in Menus._set_bg.find_children("*", "Button", true, false):
-		if b.text == "Tuş Atamalarını Düzenle":
+		if Lang.src(b.text) == "Tuş Atamalarını Düzenle":
 			b.pressed.emit()
 	await frames(8)
 	shot("dil_tuslar.png")
@@ -113,7 +112,7 @@ func _ready() -> void:
 	Game.settings["lang"] = "tr"
 	Lang.apply("tr")
 	await frames(3)
-	ok(TranslationServer.translate("Ayarlar") == "Ayarlar", "Türkçe'ye dönüş")
+	ok(TranslationServer.translate("$value_settings$") == "Ayarlar", "Türkçe'ye dönüş")
 	Game.settings["lang"] = old_lang
 	Game.apply_settings()
 	DirAccess.remove_absolute(Game.save_path(97))

@@ -186,9 +186,9 @@ func _add_village_trainers() -> void:
 				var dirv: Vector2 = (rd["pts"][e.y + 1] - rd["pts"][e.y]).normalized()
 				best = q + dirv.orthogonal() * 10.0
 		var wp = Game.from_map(best)
-		var title = "%s Eğitmeni" % String(v.get("name", vid)).replace("gakure", "")
+		var title = Lang.f("places_instructor", {"who": String(v.get("name", vid)).replace("gakure", "")})
 		Interact.add({"pos": wp + Vector3(0, 0.4, 0), "radius": 3.5, "kind": "trainer", "village": vid, "title": title,
-			"label": "[F] %s: jutsu öğren" % title})
+			"label": Lang.f("places_f_learn_jutsu", {"title": title})})
 		if not sites.has(vid):
 			sites[vid] = []
 		sites[vid].append({"type": "trainer", "pos": wp + Vector3(0, 0, -1.2), "face": 0.0, "title": title})
@@ -919,7 +919,7 @@ func _open_job(key: String, s: Dictionary) -> int:
 					var bp: Vector3 = be[0]
 					var bf: float = be[1]
 					var bfd = Vector3(-sin(bf), 0, -cos(bf))
-					reqs.append(["patient", {"pos": bp, "face": bf, "fixed_face": true, "lines_override": VillagerJobs.PATIENT_LINES, "display_override": "Hasta"}])
+					reqs.append(["patient", {"pos": bp, "face": bf, "fixed_face": true, "lines_override": VillagerJobs.PATIENT_LINES, "display_override": "$talk_patient$"}])
 					J.call("heal", bp + bfd * 1.05, bf + PI, {})
 				var sp = side * 6.5
 				J.call("stretcher", door + sp, fo, {"pts": [gate + sp, door + sp], "lead": true, "pair": "st"})
@@ -1038,8 +1038,8 @@ func _open_site(key: String, s: Dictionary) -> void:
 		"bar":
 			queue.append(["site", key, "drunk", {"pos": pos}])
 		"trainer":
-			queue.append(["site", key, "teacher", {"pos": pos, "face": f, "fixed_face": true, "display_override": s.get("title", "Jonin Eğitmen"),
-				"lines_override": ["Antrenmana hazır mısın?", "Önce temel, sonra ileri teknikler.", "Chakra kontrolün gelişiyor!"], "wander_r": 1.2}])
+			queue.append(["site", key, "teacher", {"pos": pos, "face": f, "fixed_face": true, "display_override": s.get("title", "$places_jonin_instructor$"),
+				"lines_override": ["$places_ready_train$", "$places_basics_first_then_advanced_techniques$", "$places_chakra_control_improving$"], "wander_r": 1.2}])
 		"pigeons":
 			var fl = PigeonFlock.new()
 			fl.position = pos
@@ -1047,7 +1047,7 @@ func _open_site(key: String, s: Dictionary) -> void:
 			fl.global_position = pos
 			active_sites[key]["nodes"].append(fl)
 		"ramen":
-			queue.append(["site", key, "keeper", {"pos": s["back"], "face": f + PI, "fixed_face": true, "display_override": "Ramen Ustası", "lines_override": ["Miso chashu mu, shio mu?", "Ekstra naruto dilimi koydum!", "Bir kase daha?"]}])
+			queue.append(["site", key, "keeper", {"pos": s["back"], "face": f + PI, "fixed_face": true, "display_override": "$progress_ramen_chef$", "lines_override": ["$places_miso_chashu_or_shio$", "$places_i_added_extra_slice_naruto$", "$places_another_bowl$"]}])
 			for k in 2:
 				var sp: Vector3 = s["seats"][k * 2 + 1]
 				queue.append(["site", key, "customer", {"pos": sp, "face": f, "fixed_face": true, "eat_mode": true}])

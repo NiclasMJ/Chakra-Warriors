@@ -8,33 +8,33 @@ extends RefCounted
 
 ## [anahtar, ad, açıklama]
 const TOGGLES := [
-	["god", "Ölümsüzlük", "Hasar almazsın, ölmezsin; canın hep dolu kalır."],
-	["chakra", "Sınırsız chakra", "Chakran hiç azalmaz: jutsu, göz, mod ve uçuş bedava."],
-	["stamina", "Sınırsız dayanıklılık", "Koşu, kaçış atlayışı ve tırmanış dayanıklılığı hiç bitmez."],
-	["nocd", "Bekleme süresi yok", "Jutsu, mod, göz tekniği, Kawarimi, alet, canavar bombası ve asker hapı beklemeleri sıfırlanır."],
-	["onehit", "Tek vuruşta öldür", "Değen her darbe ve jutsun rakibi anında yere serer."],
-	["invis", "Düşmanlara görünmez", "Düşmanlar seni fark etmez; peşindeyse izini kaybeder."],
-	["ryo", "Sınırsız Ryō", "Kesende hep en az 1.000.000 Ryō olur."],
-	["speed", "Süper hız", "Koşu ve depar hızın 2,5 katına çıkar."],
-	["jump", "Süper zıplama", "Zıplaman iki kat yükseğe çıkar."],
-	["fly", "Serbest uçuş", "Space yüksel, Ctrl alçal, Shift hızlan; duvarların ve evlerin içinden geçersin."],
-	["noblind", "Mangekyō körlüğü yok", "Mangekyō gözlerini karartmaz; birikmiş körlük de silinir."],
-	["noage", "Yaşlılıktan ölüm yok", "Yaşlanırsın ama ömrün dolunca ölmezsin; yolunu çocuğuna bırakmak zorunda kalmazsın."],
-	["nomodecost", "Mod bedelleri yok", "Sekiz Kapı can yemez, Ölüm Kapısı öldürmez, üst üste açık modlar chakra yemez, canavar pelerini bedeni yakmaz ve kontrolden çıkmaz."],
+	["god", "Ölümsüzlük", "$menus_take_no_damage_cannot_die$"],
+	["chakra", "$menus_infinite_chakra$", "$menus_chakra_never_drops_jutsu_eyes$"],
+	["stamina", "$menus_infinite_stamina$", "$menus_stamina_for_running_evasive_leaps$"],
+	["nocd", "$menus_no_cooldowns$", "$menus_jutsu_mode_eye_technique_kawarimi$"],
+	["onehit", "$menus_one_hit_kills$", "$menus_every_strike_jutsu_that_lands$"],
+	["invis", "$menus_invisible_enemies$", "$menus_enemies_dont_notice_if_they$"],
+	["ryo", "$menus_infinite_ryo$", "$menus_purse_always_holds_at_least$"],
+	["speed", "$menus_super_speed$", "$menus_running_sprinting_speed_multiplied_by$"],
+	["jump", "$menus_super_jump$", "$menus_jump_twice_as_high$"],
+	["fly", "$menus_free_flight$", "$menus_space_rise_ctrl_descend_shift$"],
+	["noblind", "$menus_no_mangekyo_blindness$", "$menus_mangekyo_doesnt_darken_eyes_accumulated$"],
+	["noage", "$menus_no_death_from_old_age$", "$menus_still_age_but_dont_die$"],
+	["nomodecost", "$menus_no_mode_costs$", "$menus_eight_gates_dont_drain_health$"],
 ]
 
 ## [göz eşyası, ustalık (Sharingan'da tomoe), görünen ad]
 const EYES := [
 	["goz_sharingan", 1, "Sharingan (1 tomoe)"], ["goz_sharingan", 2, "Sharingan (2 tomoe)"], ["goz_sharingan", 3, "Sharingan (3 tomoe)"],
-	["goz_mangekyo", 3, "Mangekyō Sharingan"], ["goz_ems", 3, "Ebedi Mangekyō Sharingan"], ["goz_rinnegan", 3, "Rinnegan"],
+	["goz_mangekyo", 3, "Mangekyō Sharingan"], ["goz_ems", 3, "$menus_eternal_mangekyo_sharingan$"], ["goz_rinnegan", 3, "Rinnegan"],
 	["goz_byakugan", 3, "Byakugan"], ["goz_ketsuryugan", 3, "Ketsuryūgan"], ["goz_tenseigan", 3, "Tenseigan"], ["goz_jogan", 3, "Jōgan"],
 ]
-const SIDES := [["Sağ göz", ["sag_goz"]], ["Sol göz", ["sol_goz"]], ["İki göz", ["sag_goz", "sol_goz"]]]
+const SIDES := [["$menus_right_eye$", ["sag_goz"]], ["$menus_left_eye$", ["sol_goz"]], ["$menus_both_eyes$", ["sag_goz", "sol_goz"]]]
 const POWER_STEPS := [1, 10, 20, 30, 45, 60, 80, 100, 130, 160, 200, 300]
 const MASTERY_STEPS := [25, 50, 75, 100, 150, 200, 300]
-const ITEM_CATS := [["w", "Silah"], ["set", "Kıyafet seti"], ["head", "Kafa / yüz"], ["back", "Sırt"], ["tool", "Alet ve hap"]]
-const TIMES := [[0.25, "Şafak"], [0.33, "Sabah"], [0.5, "Öğle"], [0.66, "İkindi"], [0.76, "Gün batımı"], [0.9, "Gece"], [0.0, "Gece yarısı"]]
-const WEATHERS := [["", "Doğal (bölgeye göre)"], ["açık", "Açık hava"], ["bulutlu", "Bulutlu"], ["yağmur", "Yağmur"], ["sis", "Sis"], ["kar", "Kar"], ["kum fırtınası", "Kum fırtınası"]]
+const ITEM_CATS := [["w", "$menus_weapon$"], ["set", "$menus_outfit_set$"], ["head", "$menus_head_face$"], ["back", "$menus_back$"], ["tool", "$menus_tools_pills$"]]
+const TIMES := [[0.25, "$menus_dawn$"], [0.33, "$menus_morning$"], [0.5, "$menus_noon$"], [0.66, "$menus_afternoon$"], [0.76, "$menus_sunset$"], [0.9, "$menus_night$"], [0.0, "$menus_midnight$"]]
+const WEATHERS := [["", "$menus_natural_by_region$"], ["açık", "$menus_clear$"], ["bulutlu", "$menus_cloudy$"], ["yağmur", "$menus_rain$"], ["sis", "$menus_mist$"], ["kar", "$menus_snow$"], ["kum fırtınası", "$menus_sandstorm$"]]
 const OVERCAST := {"açık": 0.0, "bulutlu": 0.5, "yağmur": 0.85, "sis": 0.7, "kar": 0.6, "kum fırtınası": 0.8}
 
 static var sel := {}            # menüdeki seçici konumları (yeniden çizimde korunur)
@@ -154,7 +154,7 @@ static func tick(p: Node) -> void:
 		pr["ms_blind"] = 0.0
 	if cs.get("fly", false):
 		if p.fly_src == "" and p.hp > 0.0 and not p.has_meta("dying"):
-			p.start_flight("hile", {"name": "Serbest uçuş", "drain": 0.0, "speed": 30.0, "lift": 16.0})
+			p.start_flight("hile", {"name": "$menus_free_flight$", "drain": 0.0, "speed": 30.0, "lift": 16.0})
 		p.collision_mask = 0 if p.fly_src == "hile" else 1   # uçarken duvarlardan geçer (zemin altına inmez: uçuş yere yapışır)
 
 
@@ -202,7 +202,7 @@ static func heal() -> void:
 	Game.profile["ms_blind"] = 0.0
 	FX.aura(p, Color(0.5, 1, 0.6), 0.8)
 	Sfx.play("heal", p.global_position)
-	Hud.msg("İyileştin: can, chakra ve dayanıklılık doldu.", Color(0.6, 1.0, 0.7))
+	Hud.msg("$menus_healed_health_chakra_stamina_full$", Color(0.6, 1.0, 0.7))
 
 
 ## Yaşı büyütür / küçültür (en az 8). Anne, baba ve kardeşlerin yaşı da seninle aynı miktarda kayar.
@@ -219,7 +219,7 @@ static func shift_age(dy: float) -> void:
 	(pr.get("flags", {}) as Dictionary).erase("old_warned")
 	if Game.player and is_instance_valid(Game.player):
 		Game.player.rebuild_model()
-	Hud.msg(LazyFx.g("Lang").t("Yaşın artık %d.") % int(ny), Color(0.85, 0.8, 0.7))
+	Hud.msg(Lang.tf("menus_now_years_old", {"n": int(ny)}), Color(0.85, 0.8, 0.7))
 
 
 static func add_ryo(n := 100000) -> void:
@@ -269,22 +269,22 @@ static func give_eye(ei: int, side: int, style: int) -> void:
 	LazyFx.g("SpecialSlots").refresh(pr)
 	if ey:
 		ey.refresh_visual()
-	Hud.msg("%s takıldı: %s." % [String(e[2]), String(SIDES[side][0])], Color(1, 0.6, 0.6))
+	Hud.msg(Lang.f("menus_fitted", {"text": String(e[2]), "side": String(SIDES[side][0])}), Color(1, 0.6, 0.6))
 	Game.save_game()
 
 
 static func eye_summary() -> String:
 	var pr = Game.profile
 	var parts = []
-	for s in [["sag_goz", "Sağ"], ["sol_goz", "Sol"]]:
+	for s in [["sag_goz", "$eyes_right$"], ["sol_goz", "$eyes_left$"]]:
 		var g = LazyFx.g("Gear").equipped(pr, s[0])
 		var nm = "yok" if g.is_empty() else String(LazyFx.g("Gear").item(g["id"]).get("name", g["id"]))
 		if not g.is_empty() and String(g["id"]) == "goz_sharingan":
 			nm = "%s, %d tomoe" % [nm, int(g.get("lvl", 1))]
 		if not g.is_empty() and Eyes.MS_STYLES.has(String(g.get("ms_style", ""))):
-			nm = "%s, tarz: %s" % [nm, String(Eyes.MS_STYLES[g["ms_style"]]["name"])]
+			nm = Lang.f("menus_style", {"who": nm, "ms_style": String(Eyes.MS_STYLES[g["ms_style"]]["name"])})
 		parts.append(nm)
-	return "Sağ göz: %s  ·  Sol göz: %s" % parts
+	return Lang.f("menus_right_eye_left_eye", parts)
 
 
 # ================================================================== jutsu
@@ -292,9 +292,9 @@ static func eye_summary() -> String:
 static func unlock_groups() -> Array:
 	if not _groups.is_empty():
 		return _groups
-	var out: Array = [["all", "Tüm jutsular"]]
+	var out: Array = [["all", "$menus_all_jutsu$"]]
 	for e in LazyFx.g("KgPaths").BASE:
-		out.append(["el:" + e, "Doğa: %s" % LazyFx.g("Elements").NAMES.get(e, e)])
+		out.append(["el:" + e, Lang.f("menus_nature", {"names": LazyFx.g("Elements").NAMES.get(e, e)})])
 	var kgs := []
 	var clans := []
 	for jid in Data.jutsu:
@@ -312,10 +312,10 @@ static func unlock_groups() -> Array:
 		out.append(["kg:" + n, "Kekkei genkai: %s" % Menus._el_name(n)])
 	clans.sort_custom(func(a, b): return String(Data.clans[a].get("name", a)) < String(Data.clans[b].get("name", b)))
 	for c in clans:
-		out.append(["clan:" + c, "Klan: %s" % String(Data.clans[c].get("name", c))])
-	out.append(["sage", "Senjutsu (Sennin modu dahil)"])
-	out.append(["eye", "Göz teknikleri (takılı gözlerin)"])
-	out.append(["weapon", "Silah teknikleri"])
+		out.append(["clan:" + c, Lang.f("menus_clan", {"who": String(Data.clans[c].get("name", c))})])
+	out.append(["sage", "$menus_senjutsu_including_sage_mode$"])
+	out.append(["eye", "$menus_eye_techniques_fitted_eyes$"])
+	out.append(["weapon", "$menus_weapon_techniques$"])
 	_groups = out
 	return out
 
@@ -441,7 +441,7 @@ static func set_power(target: int) -> void:
 		pr["mastery"][k] = avg
 	pr["mastery"]["kenjutsu"] = minf(LazyFx.g("Mastery").get_v(pr, "kenjutsu"), avg)
 	_after_power()
-	Hud.msg("Güç %d" % int(pr["level"]), Color(0.6, 0.95, 1.0))
+	Hud.msg(Lang.f("menus_power_4", {"level": int(pr["level"])}), Color(0.6, 0.95, 1.0))
 	Game.save_game()
 
 
@@ -453,7 +453,7 @@ static func set_all_mastery(v: float) -> void:
 	for k in LazyFx.g("Mastery").KEYS:
 		pr["mastery"][k] = v
 	_after_power()
-	Hud.msg("Bütün ustalıklar %d. Güç %d" % [int(v), int(pr["level"])], Color(0.6, 0.95, 1.0))
+	Hud.msg(Lang.f("menus_all_masteries_power", {"n": int(v), "level": int(pr["level"])}), Color(0.6, 0.95, 1.0))
 	Game.save_game()
 
 
@@ -477,7 +477,7 @@ static func set_rank(r: int) -> void:
 
 # ================================================================== kuyruklu canavar
 static func beast_name(id: String) -> String:
-	return String(LazyFx.g("BeastModels").INFO.get(id, {}).get("name", id)).split(" — ")[0]
+	return Lang.head(String(LazyFx.g("BeastModels").INFO.get(id, {}).get("name", id)), " — ")
 
 
 static func become_jinchuriki(id: String) -> void:
@@ -493,7 +493,7 @@ static func full_bond() -> void:
 		TailedBeasts.add_trust(100.0, id)
 		if TailedBeasts.beasts().has(id):
 			TailedBeasts.beasts()[id]["unbound"] = true   # chakrası da alınmış sayılır: Chakra / Bağ / Baryon modları açılır
-	Hud.msg("Taşıdığın canavarlarla bağın tam.", Color(1, 0.7, 0.4))
+	Hud.msg("$menus_bond_with_beasts_carry_complete$", Color(1, 0.7, 0.4))
 
 
 # ================================================================== eşya
@@ -543,7 +543,7 @@ static func give_item(cat: String, id: String, equip: bool) -> void:
 		LazyFx.g("Gear").apply_look(pr)
 		if Game.player:
 			Game.player.rebuild_model()
-	Hud.msg(("%s verildi ve kuşanıldı." if equip else "%s verildi.") % String(LazyFx.g("Gear").item(id).get("name", id)), Color(0.9, 0.85, 0.6))
+	Hud.msg(Lang.f("menus_given_equipped" if equip else "menus_given", {"who": String(LazyFx.g("Gear").item(id).get("name", id))}), Color(0.9, 0.85, 0.6))
 	Game.save_game()
 
 
@@ -680,7 +680,7 @@ static func build_tab(body: Control, lw: float, pick: Callable, redraw: Callable
 	var pr = Game.profile
 	if pr.is_empty() or Game.player == null or not is_instance_valid(Game.player):
 		var s0 = Menus._set_section(body, "skull", "Hile Kuralları")
-		_note(s0, "Hileler yalnız oyun içinde, bir kayıt yüklüyken kullanılabilir.", LazyFx.g("UI").TEXT)
+		_note(s0, "$menus_cheats_can_only_be_used$", LazyFx.g("UI").TEXT)
 		return
 	var again = func(cb: Callable) -> Callable:   # işi yap, sonra ekranı yenile (yeni durum görünsün)
 		return func():
@@ -688,9 +688,9 @@ static func build_tab(body: Control, lw: float, pick: Callable, redraw: Callable
 			redraw.call()
 	# ---- açık / kapalı hileler
 	var t = Menus._set_section(body, "skull", "Hile Kuralları")
-	_note(t, "Hileler yalnız sana işler. Herhangi bir hileyi kullanmak kaydını \"hileli\" olarak işaretler; açık hile varken ekranın solunda \"Hile açık\" yazar.")
+	_note(t, "$menus_cheats_only_affect_using_any$")
 	if bool(pr.get("flags", {}).get("cheated", false)):
-		_note(t, "Bu kayıt hileli.", Color(1.0, 0.55, 0.4))
+		_note(t, "$menus_this_save_cheated$", Color(1.0, 0.55, 0.4))
 	for row in TOGGLES:
 		var k: String = row[0]
 		var onv := on(k)
@@ -699,100 +699,100 @@ static func build_tab(body: Control, lw: float, pick: Callable, redraw: Callable
 	var xi := maxi(0, XP_STEPS.find(int(xp_mul())))
 	_desc_under(pick.call(t, "Ustalık çarpanı", "Kapalı" if xi == 0 else "%dx" % XP_STEPS[xi],
 		func(d): set_xp_mul(XP_STEPS[clampi(XP_STEPS.find(int(xp_mul())) + d, 0, XP_STEPS.size() - 1)]), false, _dots(xi, XP_STEPS.size())),
-		"Kazandığın her ustalık (yakın dövüş, ninjutsu, doğalar...) bu kat hızlı gelişir. Yeni karakterle denemeler için.")
+		"$menus_every_mastery_gain_taijutsu_ninjutsu$")
 	# ---- anında
 	var a = Menus._set_section(body, "heart", "Anında")
-	_btn_row(a, lw, "İyileş", "Can, chakra ve dayanıklılık dolar; yanık, zehir, sersemlik gibi durumlar ve Mangekyō körlüğü silinir.", [["Uygula", "heart", func(): heal()]])
-	_btn_row(a, lw, "Yaş", LazyFx.g("Lang").t("Karakterinin yaşı (şu an %d). Anne, baba ve kardeşlerin de seninle birlikte büyür / küçülür.") % int(Aging.player_years()),
-		[["-1 yaş", "star", again.call(func(): shift_age(-1.0))], ["+1 yaş", "star", again.call(func(): shift_age(1.0))]])
-	_btn_row(a, lw, "Yaş (5'er)", "Yaşı beşer yıl değiştirir.",
-		[["-5 yaş", "star", again.call(func(): shift_age(-5.0))], ["+5 yaş", "star", again.call(func(): shift_age(5.0))]])
-	_btn_row(a, lw, "Ryō ekle", "Kesene 100.000 Ryō eklenir (şu an %d Ryō)." % int(pr.get("ryo", 0)), [["+100.000 Ryō", "coin", again.call(func(): add_ryo())]])
+	_btn_row(a, lw, "$menus_heal$", "$menus_health_chakra_stamina_refilled_conditions$", [["$menus_apply$", "heart", func(): heal()]])
+	_btn_row(a, lw, "$menus_age_4$", Lang.tf("menus_characters_age_currently_parents_siblings", {"player_years": int(Aging.player_years())}),
+		[["$menus_1_year$", "star", again.call(func(): shift_age(-1.0))], ["$menus_1_year_2$", "star", again.call(func(): shift_age(1.0))]])
+	_btn_row(a, lw, "$menus_age_by_5$", "$menus_changes_age_five_years_at$",
+		[["$menus_5_years$", "star", again.call(func(): shift_age(-5.0))], ["$menus_5_years_2$", "star", again.call(func(): shift_age(5.0))]])
+	_btn_row(a, lw, "$menus_add_ryo$", Lang.f("menus_adds_100_000_ryo_purse", {"ryo": int(pr.get("ryo", 0))}), [["$menus_100_000_ryo$", "coin", again.call(func(): add_ryo())]])
 	# ---- göz
 	var e = Menus._set_section(body, "eye", "Göz Ver")
-	_note(e, "Şu an  ·  %s" % eye_summary())
+	_note(e, Lang.f("menus_now", {"eye_summary": eye_summary()}))
 	var ei := _i("eye", EYES.size())
 	_desc_under(pick.call(e, "Göz", EYES[ei][2], func(d): _step("eye", d, EYES.size()), false, _dots(ei, EYES.size())),
-		"Takılacak dōjutsu. Gerçek göz olarak takılır: göz teknikleri (V), özel göz yuvaları ve göze bağlı jutsular hemen açılır.")
+		"$menus_dojutsu_fit_fitted_as_real$")
 	var si := _i("side", SIDES.size())
 	if not sel.has("side"):
 		si = 2
 		sel["side"] = 2
 	_desc_under(pick.call(e, "Göz yuvası", SIDES[si][0], func(d): _step("side", d, SIDES.size()), false, _dots(si, SIDES.size())),
-		"Gözün takılacağı yuva. Yerinden çıkan eski göz kavanoza gider (Tab > Gözler'den geri takılabilir).")
+		"$menus_socket_fit_eye_into_old$")
 	if String(EYES[ei][0]) in ["goz_mangekyo", "goz_ems"]:
 		var sk = ms_style_keys()
 		var ti := _i("style", sk.size())
 		_desc_under(pick.call(e, "Mangekyō tarzı", String(Eyes.MS_STYLES[sk[ti]]["name"]), func(d): _step("style", d, sk.size()), false, _dots(ti, sk.size())),
-			"%s — tarzın iki göz tekniği ve altı jutsusu açılır." % String(Eyes.MS_STYLES[sk[ti]]["theme"]))
-	_btn_row(e, lw, "Gözü tak", "Seçili göz, seçili yuvaya takılır.", [["Uygula", "eye", again.call(func(): give_eye(_i("eye", EYES.size()), _i("side", SIDES.size()), _i("style", ms_style_keys().size())))]])
+			Lang.f("menus_unlocks_styles_two_eye_techniques", {"theme": String(Eyes.MS_STYLES[sk[ti]]["theme"])}))
+	_btn_row(e, lw, "$menus_fit_eye$", "$menus_selected_eye_fitted_into_selected$", [["$menus_apply$", "eye", again.call(func(): give_eye(_i("eye", EYES.size()), _i("side", SIDES.size()), _i("style", ms_style_keys().size())))]])
 	# ---- jutsu
 	var j = Menus._set_section(body, "scroll", "Jutsu Aç")
-	_note(j, "Bildiğin jutsu: %d  ·  Güç %d" % [(pr.get("learned", []) as Array).size(), int(pr.get("level", 1))])
+	_note(j, Lang.f("menus_jutsu_known_power", {"learned": (pr.get("learned", []) as Array).size(), "level": int(pr.get("level", 1))}))
 	var gs = unlock_groups()
 	var gi := _i("group", gs.size())
 	var gh = pick.call(j, "Grup", String(gs[gi][1]), func(d): _step("group", d, gs.size()), false, _dots(gi, gs.size()))
 	_tail(gh, _of(gi, gs.size()))
 	_desc_under(gh,
-		"Öğrenilecek teknikler: hepsi, bir doğa, kekkei genkai, klan, senjutsu, göz ya da silah teknikleri. Gereken doğa / kekkei genkai de verilir.")
-	_btn_row(j, lw, "Öğren", "Seçili gruptaki bütün teknikler öğrenilir. Yüksek rütbeli teknikleri atabilmek için Güç / ninjutsu ustalığı da gerekir (aşağıdan ayarla).",
-		[["Uygula", "scroll", again.call(func(): Hud.msg("%d yeni jutsu öğrenildi." % unlock(String(unlock_groups()[_i("group", unlock_groups().size())][0])), Color(0.5, 0.85, 1.0)))]])
-	_btn_row(j, lw, "Efsane Yolları", "Bütün Efsane Yolları'na katılırsın (pasif bonuslar) ve her yolun bütün tekniklerini öğrenirsin.",
-		[["Hepsini öğren", "book", again.call(func(): Hud.msg("Efsane Yolları: %d yeni jutsu öğrenildi." % learn_paths(), Color(0.85, 0.7, 1.0)))]])
+		"$menus_techniques_learn_all_one_nature$")
+	_btn_row(j, lw, "$menus_learn$", "$menus_every_technique_selected_group_learned$",
+		[["$menus_apply$", "scroll", again.call(func(): Hud.msg(Lang.f("menus_new_jutsu_learned", {"group": unlock(String(unlock_groups()[_i("group", unlock_groups().size())][0]))}), Color(0.5, 0.85, 1.0)))]])
+	_btn_row(j, lw, "$menus_legend_paths$", "$menus_join_every_legend_path_passive$",
+		[["$menus_learn_all$", "book", again.call(func(): Hud.msg(Lang.f("menus_legend_paths_new_jutsu_learned", {"learn_paths": learn_paths()}), Color(0.85, 0.7, 1.0)))]])
 	# ---- güç / ustalık / rütbe
 	var g = Menus._set_section(body, "star", "Güç ve Rütbe")
-	_note(g, "Şu an  ·  Güç %d  ·  %s" % [int(pr.get("level", 1)), Data.RANKS[clampi(int(pr.get("rank", 0)), 0, Data.RANKS.size() - 1)]])
+	_note(g, Lang.f("menus_now_power", {"level": int(pr.get("level", 1)), "rank": Data.RANKS[clampi(int(pr.get("rank", 0)), 0, Data.RANKS.size() - 1)]}))
 	var pi := _i("power", POWER_STEPS.size())
 	if not sel.has("power"):
 		pi = POWER_STEPS.find(100)
 		sel["power"] = pi
 	_desc_under(pick.call(g, "Güç", str(POWER_STEPS[pi]), func(d): _step("power", d, POWER_STEPS.size()), true, _dots(pi, POWER_STEPS.size())),
-		"Ninjutsu, dövüş, chakra ve dayanıklılık ustalıkları bu Güç'e göre ayarlanır; can ve chakra da büyür.")
-	_btn_row(g, lw, "Gücü ayarla", "Seçili Güç uygulanır.", [["Uygula", "star", again.call(func(): set_power(POWER_STEPS[_i("power", POWER_STEPS.size())]))]])
+		"$menus_ninjutsu_combat_chakra_durability_masteries$")
+	_btn_row(g, lw, "$menus_set_power$", "$menus_selected_power_applied$", [["$menus_apply$", "star", again.call(func(): set_power(POWER_STEPS[_i("power", POWER_STEPS.size())]))]])
 	var mi := _i("mastery", MASTERY_STEPS.size())
 	if not sel.has("mastery"):
 		mi = MASTERY_STEPS.find(100)
 		sel["mastery"] = mi
 	_desc_under(pick.call(g, "Tüm ustalıklar", str(MASTERY_STEPS[mi]), func(d): _step("mastery", d, MASTERY_STEPS.size()), true, _dots(mi, MASTERY_STEPS.size())),
-		"On iki ustalığın hepsi (genjutsu, fūinjutsu, tıbbi, senjutsu, kuchiyose, shurikenjutsu...) bu değere ayarlanır.")
-	_btn_row(g, lw, "Ustalıkları ayarla", "Seçili değer bütün ustalıklara uygulanır.", [["Uygula", "star", again.call(func(): set_all_mastery(MASTERY_STEPS[_i("mastery", MASTERY_STEPS.size())]))]])
+		"$menus_all_twelve_masteries_genjutsu_fuinjutsu$")
+	_btn_row(g, lw, "$menus_set_masteries$", "$menus_selected_value_applied_every_mastery$", [["$menus_apply$", "star", again.call(func(): set_all_mastery(MASTERY_STEPS[_i("mastery", MASTERY_STEPS.size())]))]])
 	var ri := _i("rank", Data.RANKS.size())
 	if not sel.has("rank"):
 		ri = clampi(int(pr.get("rank", 0)), 0, Data.RANKS.size() - 1)
 		sel["rank"] = ri
 	_desc_under(pick.call(g, "Rütbe", Data.RANKS[ri], func(d): _step("rank", d, Data.RANKS.size()), false, _dots(ri, Data.RANKS.size())),
-		"Rütbe gerçek terfiyle verilir (alın koruyucusu, rütbe kıyafeti, takım). Kage seçilirse köyde yemin töreni başlar.")
+		"$menus_rank_given_through_real_promotion$")
 	var do_rank = func():
 		var r = _i("rank", Data.RANKS.size())
 		set_rank(r)
 		if r < 6:
 			redraw.call()
-	_btn_row(g, lw, "Rütbeyi ver", "Seçili rütbe uygulanır.", [["Uygula", "check", do_rank]])
+	_btn_row(g, lw, "$menus_grant_rank$", "$menus_selected_rank_applied$", [["$menus_apply$", "check", do_rank]])
 	# ---- kuyruklu canavar
 	var b = Menus._set_section(body, "flame", "Kuyruklu Canavar")
 	var held = TailedBeasts.held()
-	_note(b, "Taşıdığın canavar: %s" % (", ".join(PackedStringArray(held.map(func(x): return beast_name(x)))) if not held.is_empty() else "yok"))
+	_note(b, Lang.f("menus_beast_carry", {"yok": (", ".join(PackedStringArray(held.map(func(x): return beast_name(x)))) if not held.is_empty() else "yok")}))
 	var free = TailedBeasts.free_beasts()
 	if free.is_empty():
-		_note(b, "Şu an serbest kuyruklu canavar yok (hepsi bir taşıyıcıda ya da sende).", LazyFx.g("UI").TEXT)
+		_note(b, "$menus_there_no_free_tailed_beast$", LazyFx.g("UI").TEXT)
 	else:
 		var bi := _i("beast", free.size())
 		_desc_under(pick.call(b, "Canavar", beast_name(free[bi]), func(d): _step("beast", d, free.size()), true, _dots(bi, free.size())),
-			"İninde ya da serbest dolaşan canavarlardan biri.")
+			"$menus_one_beasts_its_lair_or$")
 		var do_jin = func():
 			var fr = TailedBeasts.free_beasts()
 			if not fr.is_empty():
 				become_jinchuriki(fr[_i("beast", fr.size())])
-		_btn_row(b, lw, "Jinchūriki ol", "Seçili canavar içine mühürlenir: [B] chakra pelerini (Tab > Modlar), mod kapalıyken [B] basılı zihin dünyası, canavarın teknikleri.",
-			[["Uygula", "flame", again.call(do_jin)]])
+		_btn_row(b, lw, "$menus_become_jinchuriki$", "$menus_selected_beast_sealed_inside_b$",
+			[["$menus_apply$", "flame", again.call(do_jin)]])
 	if not held.is_empty():
-		_btn_row(b, lw, "Tam bağ", "Taşıdığın canavarlarla güven tam olur ve chakraları alınmış sayılır: Chakra / Bağ / Baryon modları açılır, canavar kontrolden çıkmaz.", [["Uygula", "heart", again.call(func(): full_bond())]])
+		_btn_row(b, lw, "$menus_full_bond$", "$menus_full_trust_with_beasts_carry$", [["$menus_apply$", "heart", again.call(func(): full_bond())]])
 	# ---- eşya
 	var it = Menus._set_section(body, "bag", "Eşya Ver")
 	var ci := _i("cat", ITEM_CATS.size())
 	_desc_under(pick.call(it, "Tür", ITEM_CATS[ci][1], func(d):
 		_step("cat", d, ITEM_CATS.size())
-		sel["item"] = 0, false, _dots(ci, ITEM_CATS.size())), "Silahlar, kıyafet setleri, kafa / yüz eşyaları, sırt eşyaları ya da atılan aletler ve haplar.")
+		sel["item"] = 0, false, _dots(ci, ITEM_CATS.size())), "$menus_weapons_outfit_sets_head_face$")
 	var cat: String = ITEM_CATS[ci][0]
 	var lst = items(cat)
 	if not lst.is_empty():
@@ -800,12 +800,12 @@ static func build_tab(body: Control, lw: float, pick: Callable, redraw: Callable
 		var ih = pick.call(it, "Eşya", String(lst[ii][1]), func(d): _step("item", d, lst.size()), false, _dots(ii, lst.size()))
 		_tail(ih, _of(ii, lst.size()))
 		_desc_under(ih,
-			"Ok tuşları ya da fare tekeriyle hızlıca gez." if cat != "tool" else "Aletler onar onar verilir.")
-		var buttons = [["Ver", "plus", again.call(func(): give_item(cat, items(cat)[_i("item", items(cat).size())][0], false))]]
+			"$menus_browse_quickly_with_arrow_keys$" if cat != "tool" else "$menus_tools_given_ten_at_time$")
+		var buttons = [["$menus_give$", "plus", again.call(func(): give_item(cat, items(cat)[_i("item", items(cat).size())][0], false))]]
 		if cat != "tool":
-			buttons.append(["Ver ve kuşan", "check", again.call(func(): give_item(cat, items(cat)[_i("item", items(cat).size())][0], true))])
-		_btn_row(it, lw, "Seçili eşya", "Eşya envanterine eklenir (Tab > Ekipman / Envanter).", buttons)
-		_btn_row(it, lw, "Bu türün hepsi", "Bu türde sahip olmadığın bütün eşyalar verilir.", [["Hepsini ver", "bag", again.call(func(): Hud.msg("%d eşya verildi." % give_all(cat), Color(0.9, 0.85, 0.6)))]])
+			buttons.append(["$menus_give_equip$", "check", again.call(func(): give_item(cat, items(cat)[_i("item", items(cat).size())][0], true))])
+		_btn_row(it, lw, "$menus_selected_item$", "$menus_item_added_inventory_tab_equipment$", buttons)
+		_btn_row(it, lw, "$menus_all_this_type$", "$menus_every_item_this_type_dont$", [["$menus_give_all$", "bag", again.call(func(): Hud.msg(Lang.f("menus_items_given", {"cat": give_all(cat)}), Color(0.9, 0.85, 0.6)))]])
 	# ---- dünya
 	var w = Menus._set_section(body, "map", "Işınlanma ve Dünya")
 	var pl = places()
@@ -814,8 +814,8 @@ static func build_tab(body: Control, lw: float, pick: Callable, redraw: Callable
 		var ph = pick.call(w, "Gidilecek yer", String(pl[pli][3]), func(d): _step("place", d, pl.size()), false, _dots(pli, pl.size()))
 		_tail(ph, _of(pli, pl.size()))
 		_desc_under(ph,
-			"Köyler (keşfedilmemiş olanlar da), haritadaki önemli yerler ve ülkeler.")
-		_btn_row(w, lw, "Işınlan", "Hızlı seyahatle seçili yere gidersin (menü kapanır).", [["Işınlan", "map", func(): teleport(_i("place", places().size()))]])
+			"$menus_villages_undiscovered_ones_too_landmarks$")
+		_btn_row(w, lw, "$menus_teleport$", "$menus_fast_travel_takes_selected_place$", [["$menus_teleport$", "map", func(): teleport(_i("place", places().size()))]])
 	var env = Game.world.get("env") if Game.world else null
 	if env:
 		var tod = float(env.time_of_day)
@@ -826,10 +826,10 @@ static func build_tab(body: Control, lw: float, pick: Callable, redraw: Callable
 		var th = pick.call(w, "Saat", TIMES[tn][1], func(d): set_time(float(TIMES[posmod(tn + d, TIMES.size())][0])), false, _dots(tn, TIMES.size()))
 		_tail(th, "%02d:%02d" % [int(tod * 24.0), int(fmod(tod * 1440.0, 60.0))])
 		_desc_under(th,
-			"Günün saati hemen değişir; gün yine kendi akışıyla ilerler.")
+			"$menus_time_day_changes_at_once$")
 		var wi := 0
 		for i in WEATHERS.size():
 			if WEATHERS[i][0] == weather:
 				wi = i
 		_desc_under(pick.call(w, "Hava", WEATHERS[wi][1], func(d): set_weather(String(WEATHERS[posmod(wi + d, WEATHERS.size())][0])), false, _dots(wi, WEATHERS.size())),
-			"Hava durumu her yerde bu olur; \"Doğal\" bölgenin kendi havasına döner.")
+			"$menus_weather_becomes_this_everywhere_natural$")

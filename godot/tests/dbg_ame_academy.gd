@@ -81,7 +81,7 @@ func _ready() -> void:
 	for vid in []:
 		var ap := Vector3.INF
 		for it in Interact.items:
-			if String(it.get("vid", "")) == vid and String(it.get("label", "")).contains("Akademi"):
+			if String(it.get("vid", "")) == vid and Lang.src(String(it.get("label", ""))).contains("Akademi"):
 				ap = it["pos"]
 		var n := 0
 		var nn := 1e9

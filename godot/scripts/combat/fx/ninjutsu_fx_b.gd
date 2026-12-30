@@ -964,7 +964,7 @@ static func shikigami_no_mai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	for k in 6:
 		flies.append(_butterfly(ring, sheet_m))
 	if c is Player:
-		Buffs.add("shikigami", 1.2, {"armor": 0.3, "_name": "Kâğıt Kalkan"})
+		Buffs.add("shikigami", 1.2, {"armor": 0.3, "_name": "$combat_paper_shield$"})
 	var orbit = func(_i, k):
 		if pj.live(c) and is_instance_valid(ring):
 			ring.global_position = c.global_position + Vector3.UP * 1.1
@@ -1439,7 +1439,7 @@ static func _buff_port(c: Node3D, id: String, kind: String, col: Color) -> void:
 		dur = 8.0 + tier * 2.0
 	Buffs.add(String(d.get("id", "buff")), dur, mods)
 	if c is Player:
-		Hud.msg("%s: %d sn" % [String(d.get("name", "")).split(" (")[0], int(dur)], col.lightened(0.3))
+		Hud.msg(Lang.f("combat_s", {"who": Lang.head(String(d.get("name", "")), " ("), "dur": int(dur)}), col.lightened(0.3))
 	Sfx.play("seal", c.global_position, 0.8)
 
 
@@ -1679,7 +1679,7 @@ static func gofu_kekkai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	fade_free(pulse, pm, 0.2, 0.3)
 	for e in pj.enemies_near(c, at, 3.0):
 		pj.st(e, "bind", 6.0)
-		Combat.popup_text(e.global_position + Vector3.UP * 2.3, "Mühür bariyeri!", col)
+		Combat.popup_text(e.global_position + Vector3.UP * 2.3, "$combat_seal_barrier$", col)
 	Sfx.play("seal", at, 0.8)
 
 

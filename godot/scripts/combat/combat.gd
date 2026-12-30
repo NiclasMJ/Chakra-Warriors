@@ -65,7 +65,7 @@ func cap_one_shot(target: Node, info: Dictionary) -> Dictionary:
 	out.erase("execute")
 	if float(target.get_meta("_os_pop", 0.0)) < Game.now():
 		target.set_meta("_os_pop", Game.now() + 2.0)
-		popup_text(target.global_position + Vector3.UP * 2.4, "Direndi!", Color(1.0, 0.8, 0.4))
+		popup_text(target.global_position + Vector3.UP * 2.4, "$misc_resisted$", Color(1.0, 0.8, 0.4))
 	return out
 
 
@@ -101,7 +101,7 @@ func speed_dodge(target: Node, info: Dictionary) -> bool:
 	for q in 3:
 		var o = Vector3.UP * (0.4 + q * 0.5)
 		LazyFx.g("WindFX").streak(func(u: float) -> Vector3: return p0.lerp(p1, u) + o, 0.15, 0.05, Color(0.95, 0.97, 1.0, 0.7), 0.0, 5)
-	popup_text(p1 + Vector3.UP * 2.1, "Iska!", Color(0.75, 0.9, 1.0))
+	popup_text(p1 + Vector3.UP * 2.1, "$misc_miss$", Color(0.75, 0.9, 1.0))
 	Sfx.play("whoosh", p1, 1.7)
 	return true
 
@@ -206,7 +206,7 @@ func cc_dur(n: Node, kind: String, d: float) -> float:
 	if kind in CC and (kind in ["fear", "kokuangyo"] or _genjutsu_src(n)) and Eyes.genjutsu_resist(n) <= 0.0:
 		if float(n.get_meta("_gimm_pop", 0.0)) < Time.get_ticks_msec() / 1000.0:
 			n.set_meta("_gimm_pop", Time.get_ticks_msec() / 1000.0 + 2.0)
-			_cc_pop(n, "Genjutsu tutmadı")
+			_cc_pop(n, "$combat_genjutsu_didnt_take$")
 		return 0.0
 	# genjutsuların çoğu hasar vermez, kilitler: atanın jutsu güçlendirmesi (Lanetli Mühür, modlar...) kilidi uzatır / kısaltır
 	# (2026-12-16 Discord: Tayuya mührü açıkken genjutsular hiç güçlenmiyordu). Oyuncu ve NPC aynı.
@@ -232,13 +232,13 @@ func cc_dur(n: Node, kind: String, d: float) -> float:
 		d *= pk
 		if float(n.get_meta("_ccp_pop", 0.0)) < Time.get_ticks_msec() / 1000.0:
 			n.set_meta("_ccp_pop", Time.get_ticks_msec() / 1000.0 + 3.0)
-			_cc_pop(n, "Kırdı!")
+			_cc_pop(n, "$combat_broke$")
 	# kanon teknikler ortak sınırdan muaf (kullanıcı kuralı: anime neyse o) — ör. Kagemane chakra yettikçe tutar
 	if kind == "bind" and (n.has_meta("kagemane_hold") or n.has_meta("chibaku_hold") or n.has_meta("gaki_hold") or n.has_meta("mugen_hold")):
 		return d
 	var now = Time.get_ticks_msec() / 1000.0
 	if now < float(n.get_meta("cc_imm", 0.0)):
-		_cc_pop(n, "Direnç!")
+		_cc_pop(n, "$combat_resisted$")
 		return 0.0
 	var held = false
 	for k in CC:
@@ -249,14 +249,14 @@ func cc_dur(n: Node, kind: String, d: float) -> float:
 			n.set_meta("cc_imm", now + 3.0)
 			n.set_meta("cc_n", 0)
 			_cc_free(n)
-			_cc_pop(n, "Kurtuldu!")
+			_cc_pop(n, "$misc_broke_free$")
 			return 0.0
 		return d
 	var cnt = int(n.get_meta("cc_n", 0)) if now - float(n.get_meta("cc_last", -99.0)) < 8.0 else 0
 	if cnt >= 3:
 		n.set_meta("cc_imm", now + 4.0)
 		n.set_meta("cc_n", 0)
-		_cc_pop(n, "Direnç!")
+		_cc_pop(n, "$combat_resisted$")
 		return 0.0
 	n.set_meta("cc_n", cnt + 1)
 	n.set_meta("cc_last", now)
@@ -687,7 +687,7 @@ func armor_to_shield(n: Node, bname: String, mods: Dictionary) -> Dictionary:
 	else:
 		set_shield(n, bname, float(n.get("max_hp")) * (1.0 - a) * 0.6)
 	if not mods.has("_desc"):
-		mods["_desc"] = "kalkan: darbeyi emer, kırılınca söner" if a > 0.05 else "darbeler boşa gider"
+		mods["_desc"] = "$combat_shield_absorbs_blows_fades_when$" if a > 0.05 else "$combat_blows_wasted$"
 	return mods
 
 
@@ -717,7 +717,7 @@ func absorb(n: Node, dmg: float) -> float:
 			continue
 		var s: Dictionary = sh[bname]
 		if float(s["max"]) < 0.0:
-			popup_text(pos, "Iska!", Color(0.75, 0.9, 1.0))
+			popup_text(pos, "$misc_miss$", Color(0.75, 0.9, 1.0))
 			return 0.0
 		if s["regen"] and float(s["hp"]) < float(s["max"]):
 			s["hp"] = minf(float(s["max"]), float(s["hp"]) + float(s["max"]) * 0.12 * maxf(0.0, now - float(s["t"]) - 3.0))
@@ -728,7 +728,7 @@ func absorb(n: Node, dmg: float) -> float:
 		s["hp"] = float(s["hp"]) - took
 		dmg -= took
 		if float(s["hp"]) <= 0.0:
-			popup_text(pos, "Kalkan kırıldı!", Color(1.0, 0.6, 0.4))
+			popup_text(pos, "$combat_shield_broken$", Color(1.0, 0.6, 0.4))
 			FX.hit_spark(pos, Color(0.7, 0.85, 1.0), 1.6)
 			Sfx.play("hit_heavy", pos, 0.8)
 		if dmg <= 0.0:
@@ -749,7 +749,7 @@ func exhaust_k(n: Node) -> float:
 	if float(n.chakra) < float(n.max_chakra) * 0.12:
 		if not n.has_meta("tukendi"):
 			n.set_meta("tukendi", true)
-			popup_text((n as Node3D).global_position + Vector3.UP * 2.3, "Chakra tükendi", Color(0.6, 0.75, 1.0))
+			popup_text((n as Node3D).global_position + Vector3.UP * 2.3, "$combat_chakra_exhausted$", Color(0.6, 0.75, 1.0))
 		return 0.8
 	if n.has_meta("tukendi") and float(n.chakra) > float(n.max_chakra) * 0.2:
 		n.remove_meta("tukendi")
@@ -1013,7 +1013,7 @@ func _combo_break(attacker: Node, f: Node, inf: Dictionary) -> void:
 		inf["knock"] = maxf(float(inf.get("knock", 2.0)), 9.0)
 		inf["stun"] = maxf(float(inf.get("stun", 0.0)), COMBO_STUN)
 		inf["combo_break"] = true
-		popup_text((f as Node3D).global_position + Vector3.UP * 2.3, "Kombo!", Color(1.0, 0.82, 0.35))
+		popup_text((f as Node3D).global_position + Vector3.UP * 2.3, "$combat_combo$", Color(1.0, 0.82, 0.35))
 	_combo_rec[key] = rec
 	if _combo_rec.size() > 400:
 		_combo_rec.clear()
@@ -1186,7 +1186,7 @@ func larch_counter(def: Node3D, info: Dictionary) -> bool:
 		atk.take_hit({"dmg": dmg * (1.6 if heavy else 1.1) + 6.0, "knock": 4.0, "kind": "heavy" if heavy else "light", "bleed": 3.0,
 			"attacker": def, "dir": (atk.global_position - def.global_position).normalized()})
 		VFX.debris(atk.global_position + Vector3.UP, Color(0.75, 0.05, 0.05), 8, 5.0, 0.25)
-		popup_text(atk.global_position + Vector3.UP * 2.3, "Kemiklere saplandı!", Color(1.0, 0.85, 0.7))
+		popup_text(atk.global_position + Vector3.UP * 2.3, "$combat_embedded_bones$", Color(1.0, 0.85, 0.7))
 	return true
 
 
@@ -1322,7 +1322,7 @@ func _process(_dt: float) -> void:
 	if _grass_t <= 0.0:
 		_grass_t = 0.5
 		if Game.player != null and is_instance_valid(Game.player) and tall_grass_at(Game.player.global_position):
-			Buffs.add("cimen_gizli", 0.7, {"_name": "Çimende Gizli", "_desc": "uzun çimende 7 m ötesinden görülmezsin"})
+			Buffs.add("cimen_gizli", 0.7, {"_name": "$combat_hidden_grass$", "_desc": "$combat_tall_grass_cant_be_seen$"})
 	if hitstop_until > 0 and Time.get_ticks_msec() >= hitstop_until:
 		hitstop_until = 0
 		Engine.time_scale = base_time_scale
@@ -1398,7 +1398,7 @@ func popup_text(pos: Vector3, text: String, col := Color(1, 1, 1)) -> void:
 	if not _pop_ok(pos):
 		return
 	var l = Label3D.new()
-	l.text = Keys.fix(text)
+	l.text = Keys.fix(Lang.t(text))
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true
 	l.fixed_size = true

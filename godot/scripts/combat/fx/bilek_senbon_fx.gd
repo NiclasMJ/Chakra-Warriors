@@ -202,11 +202,11 @@ static func dose(t: Node3D, d: float) -> void:
 	t.set_meta("bs_doz_t", now)
 	if nd >= 5:   # kanon: zehir felç eder
 		t.apply_status("stun", 1.1)
-		Combat.popup_text(t.global_position + Vector3.UP * 2.2, "Felç!", POISON.lightened(0.5))
+		Combat.popup_text(t.global_position + Vector3.UP * 2.2, "$combat_paralysis$", POISON.lightened(0.5))
 		nd = 0
 	elif nd >= 3:
 		t.apply_status("slow", 2.5)
-		Combat.popup_text(t.global_position + Vector3.UP * 2.2, "Zehir", POISON.lightened(0.5))
+		Combat.popup_text(t.global_position + Vector3.UP * 2.2, "$combat_poison$", POISON.lightened(0.5))
 	t.set_meta("bs_doz", nd)
 
 
@@ -241,7 +241,7 @@ static func _volley(who: Node3D, count: int, gap: float, aim: Vector3, tg: Node3
 	if have <= 0:
 		Sfx.play("click", who.global_position + Vector3.UP * 1.3, 0.6, 0.6)
 		if who is Player:
-			Combat.popup_text(who.global_position + Vector3.UP * 2.1, "Namlular boş", Color(0.8, 0.82, 0.88))
+			Combat.popup_text(who.global_position + Vector3.UP * 2.1, "$combat_barrels_empty$", Color(0.8, 0.82, 0.88))
 		return
 	var n = mini(count, have)
 	who.set_meta("bs_t", Game.now())

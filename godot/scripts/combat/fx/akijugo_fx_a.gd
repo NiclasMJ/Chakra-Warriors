@@ -1282,7 +1282,7 @@ static func baika(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	if c is Player:
 		c.combat.modes.set_size(3.0, 20.0)
 		Buffs.add("baika", 20.0, {"melee": 1.45, "speed": 0.85, "armor": 0.85, "reach": 2.2})
-		Hud.msg("Baika no Jutsu! (20 sn dev)", Color(1, 0.8, 0.5))
+		Hud.msg("$combat_baika_no_jutsu_20_giant$", Color(1, 0.8, 0.5))
 	_chakra_coil(pj, c, 4, 1.0, 2.2, 0.95, 2.0)
 	pj.after(0.45, func():
 		var p = pj.gp(c.global_position)
@@ -1456,12 +1456,12 @@ static func chodan_bakugeki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var in_mode = (c is Player and Buffs.has("cho_modo")) or (not (c is Player) and c.get("buffs") != null and c.buffs.has("cho_modo"))
 	if not in_mode:
 		if c is Player:
-			Hud.msg("Chōdan Bakugeki yalnız Kelebek Modu'nda (Chō Mōdo) yapılır.", Color(0.6, 0.8, 1.0))
+			Hud.msg("$combat_chodan_bakugeki_can_only_be$", Color(0.6, 0.8, 1.0))
 		return
 	if c is Player and Buffs.has("hap_togarashi"):
 		pj.after(1.4, func():
 			Buffs.remove("cho_modo")
-			Hud.msg("Kanatlardaki bütün chakra yumrukta tükendi.", Color(0.6, 0.8, 1.0)))
+			Hud.msg("$combat_all_chakra_wings_was_spent$", Color(0.6, 0.8, 1.0)))
 	var at = pj.gp(Jutsu._aim_ground(c, t, 8.0, 18.0))
 	_wings(pj, c, 1.6, 1.0)
 	pj.busy(c, 1.2)
@@ -1522,7 +1522,7 @@ static func cho_modo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		var back = -_flat(c.face_dir())
 		var q = ch + back * randf_range(0.3, 0.9) + _side(back) * randf_range(-1.4, 1.4) + UP * randf_range(-0.3, 1.4)
 		_puff(pj, q, 0.22, 1.1, UP * 0.8 + back * 0.3, Color(0.7, 0.95, 1.0), 2))
-	Hud.msg("Chō Mōdo! Kalorilerin yanıyor", Color(0.6, 0.8, 1.0))
+	Hud.msg("$clans_cho_modo_calories_burning$", Color(0.6, 0.8, 1.0))
 
 
 ## Karorī Kontorōru: yağ chakraya döner — bedenden fışkıran turuncu kalori buharı (sonra 15 sn ince buhar), ayak altında sıcak
@@ -1640,7 +1640,7 @@ static func cho_baika_no_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			_decal(pj, p, 8.0, 3, 0.0, {"col": Color(0.92, 0.84, 0.66), "grow_t": 0.35, "a": 0.8})
 			pj.hit(c, p + UP, 8.0, pj.inf(c, "cho_baika_no_jutsu", 0.5, {"knock": 8.0, "launch": 3.0, "kind": "heavy"}))
 			pj.shake(0.35))
-	Hud.msg("Chō Baika! (15 sn dağ gibi)", Color(1, 0.8, 0.5))
+	Hud.msg("$clans_cho_baika_15_huge_as$", Color(1, 0.8, 0.5))
 
 
 ## Chōharite (ref): gerçek kol + açık avuç devleşir, avuç mavi chakra pusuyla sarılır; yandan savrulan tokat: önde mavi-beyaz
@@ -2193,7 +2193,7 @@ static func jugo_ofke(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	var mods = {"melee": 1.35, "speed": 1.12, "armor": 0.8} if stage == 1 else {"melee": 1.7, "speed": 1.25, "armor": 0.65}
 	if is_p:
 		Buffs.remove("jugo_senninka")
-		Buffs.add(key, DUR, mods.merged({"_name": "Senninka %d. aşama" % stage, "_desc": "doğa enerjisiyle dönüşmüş beden; öldürme nöbetleri gelebilir"}))
+		Buffs.add(key, DUR, mods.merged({"_name": Lang.f("combat_senninka_stage", {"stage": stage}), "_desc": "$combat_body_transformed_by_natural_energy$"}))
 	elif c.has_method("add_buff"):
 		c.add_buff(key, DUR, mods)
 	Combat.popup_text(c.global_position + UP * 2.6, "Senninka %d" % stage, NATURE_O)
@@ -2210,7 +2210,7 @@ static func jugo_ofke(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			if dd < bd:
 				bd = dd
 				near = f
-		Combat.popup_text(c.global_position + UP * 2.8, "Öldürme dürtüsü!", Color(0.9, 0.25, 0.15))
+		Combat.popup_text(c.global_position + UP * 2.8, "$combat_urge_kill$", Color(0.9, 0.25, 0.15))
 		_star(pj, c.global_position + UP * 1.5, 1.6, Color(0.25, 0.05, 0.05), Color(0.95, 0.35, 0.15), 0.3)
 		if is_p:
 			c.input_locked = 1.6

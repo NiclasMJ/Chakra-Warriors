@@ -95,7 +95,7 @@ func _col_rod(a: Vector3, c: Vector3, r: float) -> void:
 
 
 func _build(parent: Node3D, l: Dictionary) -> void:
-	b = Builder.new(parent, l["x"], l["y"], l["base"], "Kamp")
+	b = Builder.new(parent, l["x"], l["y"], l["base"], "$places_camp$")
 	b.landscape = false
 	rng.seed = 2131
 	# kapı, Konoha'dan gelen yolun son parçasına bakar

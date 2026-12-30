@@ -36,14 +36,14 @@ func talk() -> void:
 	var opts := []
 	var cn := ClanWorld.clan_name(clan)
 	var grown: bool = look.get("age", "adult") != "child" and not has_meta("bedside")   # hastane yatağındaki yaralı düello / ders vermez
-	opts.append({"label": "%s klanını anlat" % cn, "cb": func(): Hud.dialog(display, _lines().pick_random(), [])})
+	opts.append({"label": Lang.f("clans_tell_me_about_clan", {"clan": cn}), "cb": func(): Hud.dialog(display, _lines().pick_random(), [])})
 	if grown and duel_cd <= 0.0:
-		opts.append({"label": "Dostça düello teklif et", "cb": _duel})
+		opts.append({"label": "$clans_offer_friendly_duel$", "cb": _duel})
 	var friend: bool = Game.profile.get("flags", {}).get("klan_dostu_" + clan, false)
 	if String(Game.profile.get("clan", "")) == clan and grown:
-		opts.append({"label": "Klan büyüğünden ders iste", "cb": _lesson})
+		opts.append({"label": "$clans_ask_clan_elder_for_lesson$", "cb": _lesson})
 	elif friend and grown:
-		opts.append({"label": "Klan dostu olarak antrenman iste", "cb": _lesson})
+		opts.append({"label": "$clans_ask_for_training_as_clan$", "cb": _lesson})
 	opts.append_array(LazyFx.g("ClanPolitics").head_options(self))   # Kage isen klan başıyla: ödenek, konsey daveti, klanın hali
 	opts.append_array(LazyFx.g("Friends").options_for(self))   # tanış / sohbet / hediye / takıma al
 	opts.append_array(LazyFx.g("Crime").attack_option(self))   # gerçek saldırı (suç)
@@ -51,9 +51,7 @@ func talk() -> void:
 	if has_meta("friend_id") and LazyFx.g("Friends").all().has(String(get_meta("friend_id"))):
 		hello = LazyFx.g("Friends").greeting(String(get_meta("friend_id")))
 	if friend:
-		hello += "
-
-(Klanımızın kaçağını yakalamana yardım ettiğini duyduk. Sen bizdensin artık.)"
+		hello += "\n\n" + "$clans_heard_you_helped_catch_rogue$"
 	Hud.dialog(display, hello, opts)
 
 
@@ -67,7 +65,7 @@ func _duel() -> void:
 	visible = false
 	collision_layer = 0
 	remove_from_group("talkers")
-	var e: Enemy = ClanWorld.spawn_enemy(clan, lv, at, {"duel": true, "outfit": "chunin", "village": vid, "name": "%s (düello)" % given,
+	var e: Enemy = ClanWorld.spawn_enemy(clan, lv, at, {"duel": true, "outfit": "chunin", "village": vid, "name": Lang.f("clans_duel", {"given": given}),
 		"female": look.get("gender", "m") == "f", "look": look})
 	var t: ClanTrait = e.get_node("ClanTrait")
 	t.on_yield = func(won: bool):
@@ -81,8 +79,8 @@ func _duel() -> void:
 				Progress.add_xp(30 + lv * 12)
 				if has_meta("friend_id"):
 					LazyFx.g("Friends").add_bond(String(get_meta("friend_id")), 6)
-				say("İyi dövüştün! %s klanı seni tanıyacak." % ClanWorld.clan_name(clan), 3.5)
-	Hud.banner("DOSTÇA DÜELLO", "%s — %s klan teknikleri" % [given, ClanWorld.clan_name(clan)], Color(0.9, 0.85, 0.55))
+				say(Lang.f("clans_fought_well_clan_will_remember", {"clan": ClanWorld.clan_name(clan)}), 3.5)
+	Hud.banner("$clans_friendly_duel$", Lang.f("clans_clan_techniques", {"given": given, "clan": ClanWorld.clan_name(clan)}), Color(0.9, 0.85, 0.55))
 
 
 func _lesson() -> void:
@@ -91,13 +89,13 @@ func _lesson() -> void:
 	var fl: Dictionary = Game.profile["flags"]
 	var now := Time.get_unix_time_from_system()
 	if now - float(fl.get("clan_lesson_t", 0.0)) < 600.0:
-		Hud.dialog(display, "Bugünlük yeter. Öğrendiklerini sindir, sonra yine gel.", [])
+		Hud.dialog(display, "$clans_thats_enough_for_today_let$", [])
 		return
 	fl["clan_lesson_t"] = now
 	var plv := int(Game.profile.get("level", 1))
 	Progress.add_xp(40 + plv * 10)
 	if String(Game.profile.get("clan", "")) != clan:
-		Hud.dialog(display, "Gizli tekniklerimizi öğretemem ama dostumuza idman borcumuz var. Hadi, gardını al!", [])
+		Hud.dialog(display, "$clans_i_cant_teach_our_secret$", [])
 		return
 	var learned: Array = Game.profile.get("learned", [])
 	for id in ClanWorld.clan_jutsu(clan, plv, 12):
@@ -105,6 +103,6 @@ func _lesson() -> void:
 		if id in learned or int(j.get("level", 1)) > plv:
 			continue
 		if Progress.learn(id):
-			Hud.dialog(display, "Klanımızın tekniği: %s. Ellerini böyle tut... evet, işte böyle." % j.get("name", id), [])
+			Hud.dialog(display, Lang.f("clans_our_clans_technique_hold_hands", {"who": j.get("name", id)}), [])
 			return
-	Hud.dialog(display, "Bildiğin her şeyi zaten biliyorsun. Sana sadece pratik kalıyor — biraz idman yaptık.", [])
+	Hud.dialog(display, "$clans_already_know_everything_need_all$", [])

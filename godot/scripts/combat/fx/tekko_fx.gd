@@ -87,6 +87,6 @@ static func on_hit(who: Node3D, i: int, h: Node3D) -> void:
 	h.set_meta(key + "_t", now)
 	if n >= STACK_N and h.has_method("apply_status"):
 		h.apply_status("stun", 0.75)
-		Combat.popup_text(h.global_position + Vector3.UP * 2.2, "Ezildi!", Color(1.0, 0.82, 0.55))
+		Combat.popup_text(h.global_position + Vector3.UP * 2.2, "$combat_crushed$", Color(1.0, 0.82, 0.55))
 		n = 0
 	h.set_meta(key, n)

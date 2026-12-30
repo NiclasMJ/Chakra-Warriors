@@ -519,7 +519,7 @@ func special(dmg: float, force := "") -> bool:
 			# çağıranın çevresine iki kat dolanır (34-84 arası darbeler gövdesine iner), yaklaşana tıslayıp atılır (kanon olay: Boruto 76, Sarada)
 			_play("sk_koruma", [[0, func(): _cover_move(12.0, 10.0)], [10, func(): _fx("koruma")], [34, func():
 				if is_instance_valid(s.owner_f) and s.owner_f.global_position.distance_to(s.global_position + s.face_dir() * 12.0 * _u) < 4.5 * _u:
-					_ward(s.owner_f, 50.0 / FPS, "Toguro Mamori", "Aoda çevrene dolandı: darbeler ona iner")], [49, func():
+					_ward(s.owner_f, 50.0 / FPS, "Toguro Mamori", "$misc_aoda_has_coiled_around_blows$")], [49, func():
 				Combat.hit_zone(s, s.global_position + s.face_dir() * 12.0 * _u, s.face_dir(), 15.0 * _u, 70.0, s.height, _info(dmg * 0.9, {"knock": 16.0, "launch": 4.0}))
 				Sfx.play("th_snake", s.global_position, 0.8)
 				_shake(0.5)]])
@@ -797,7 +797,7 @@ func special(dmg: float, force := "") -> bool:
 				for f in get_tree().get_nodes_in_group("fighters"):
 					if Combat.hostile(s, f) and not f.is_dead() and f.global_position.distance_to(s.global_position) < 70.0:
 						s._mark(f, Color(1.0, 0.85, 0.3))
-				s.say("Düşman görüyorum!", 2.0)]])
+				s.say("$misc_i_see_enemy$", 2.0)]])
 		"ning_don":
 			# kabuğuna çekilip topaç gibi döner, 22-60 arası hedefe sürülür
 			_play("sk_donus", [[22, func(): _spin(dmg)]])
@@ -811,7 +811,7 @@ func special(dmg: float, force := "") -> bool:
 			# çağıranın önüne geçip kabuk levhalarını duvar gibi büyütür (16-54)
 			_play("sk_kalkan", [[0, _front_of_owner], [14, func(): _fx("kalkan")], [16, func():
 				if is_instance_valid(s.owner_f) and s.owner_f.global_position.distance_to(s.global_position) < 4.0 * _k:
-					_ward(s.owner_f, 38.0 / FPS, "Kōra Tate", "Ningame kabuğunu önüne gerdi: darbelerin çoğu ona iner", 0.15)]])
+					_ward(s.owner_f, 38.0 / FPS, "Kōra Tate", "$misc_ningame_raised_its_shell_front$", 0.15)]])
 		"ning_siper":
 			_play("sk_siper", [[12, func():
 				_fx("siper")
@@ -858,7 +858,7 @@ func special(dmg: float, force := "") -> bool:
 				_fx("siper")
 				guard = 0.1
 				for f in _friends(20.0 * _k, s.global_position):
-					_ward(f, 78.0 / FPS, "Kōra Yōsai", "Genbu'nun kaya siperi seni koruyor", 0.2)
+					_ward(f, 78.0 / FPS, "Kōra Yōsai", "$misc_genbus_rock_bulwark_shielding$", 0.2)
 				Sfx.play("earth", s.global_position, 0.5)
 				_shake(0.9)], [112, func(): guard = 1.0]])
 		"baku_yut":
@@ -929,7 +929,7 @@ func special(dmg: float, force := "") -> bool:
 				var fx := _fx("dagil")
 				if fx != null:
 					fx.global_position = o.global_position
-				_ward(o, 1.6, "Karasu Bunshin", "Kargalara dağıldın: darbeler boşa gidiyor")
+				_ward(o, 1.6, "Karasu Bunshin", "$misc_scattered_into_crows_blows_pass$")
 				Combat.hit_zone(s, o.global_position, Vector3.ZERO, 5.0, 180.0, 3.0, _info(dmg * 0.4, {"knock": 0.0, "kind": "light", "stun": 1.6}))
 				Sfx.play("genjutsu", o.global_position, 1.2)]])
 		"ken_patla":
@@ -1754,7 +1754,7 @@ func _cover_move(far := 6.5, frames := 22.0) -> void:
 		s.global_position = s.global_position.move_toward(to, 0.6 + 0.9 * x), 0.0, 1.0, frames / FPS)
 
 
-func _ward(f: Node3D, dur: float, ad := "Katsuyu Kabai", ne := "Katsuyu üstüne kapandı: darbeler ona iner", arm := 0.0) -> void:
+func _ward(f: Node3D, dur: float, ad := "Katsuyu Kabai", ne := "$misc_katsuyu_closed_over_blows_land$", arm := 0.0) -> void:
 	if f is Player:
 		Buffs.add("katsuyu_koruma", dur, {"armor": arm, "_name": ad, "_desc": ne})
 	elif f.has_method("add_buff"):

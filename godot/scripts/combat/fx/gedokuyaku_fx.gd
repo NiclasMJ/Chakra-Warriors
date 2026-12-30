@@ -67,7 +67,7 @@ static func _apply(t: Node3D) -> void:
 	var had = Doku.cure(t, PROTECT)
 	_rise(t)
 	Sfx.play("heal", t.global_position + Vector3.UP, 1.35, 0.5)
-	Combat.popup_text(t.global_position + Vector3.UP * 2.2, "Zehir söndü" if had else "Panzehir", Color(0.82, 0.9, 0.55))
+	Combat.popup_text(t.global_position + Vector3.UP * 2.2, "$combat_poison_wore_off$" if had else "$combat_antidote$", Color(0.82, 0.9, 0.55))
 
 
 static func _pose(who: Node3D) -> void:
@@ -148,10 +148,10 @@ static func player_use(p: Node3D) -> void:
 		return
 	var nm = str(Data.items.get("gedokuyaku", {"name": "Gedokuyaku"})["name"])
 	if not c.tool_owned("gedokuyaku"):
-		Hud.msg("%s sende yok — pazardan bir kez al, sonra sınırsız." % nm, Color(1, 0.6, 0.5))
+		Hud.msg(Lang.f("combat_dont_have_buy_once_from", {"who": nm}), Color(1, 0.6, 0.5))
 		return
 	if float(c.tool_cd.get("gedokuyaku", 0.0)) > 0.0:
-		Hud.msg("%s hazır değil: %d sn" % [nm, ceili(float(c.tool_cd["gedokuyaku"]))], Color(1, 0.75, 0.5))
+		Hud.msg(Lang.f("combat_not_ready", {"who": nm, "doku": ceili(float(c.tool_cd["gedokuyaku"]))}), Color(1, 0.75, 0.5))
 		return
 	c.tool_cd["gedokuyaku"] = CD
 	c.action = "throw"

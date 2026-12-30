@@ -9,21 +9,21 @@ const MAX_LOG := 200
 
 ## Seçilebilir kişisel hedefler (hepsi isteğe bağlı; birden fazla seçilebilir)
 const GOALS := {
-	"chunin": {"name": "Chūnin ol", "desc": "Güç 30, 8 D-rank ve 4 C-rank görevle Chūnin Seçme Sınavı'na başvur ve jüriyi etkile.", "icon": "star"},
-	"jonin": {"name": "Jōnin ol", "desc": "Chūnin'ken Güç 90, 6 B-rank + 4 A-rank görev ve ikinci doğa ile Kage Kulesi'nde terfi değerlendirmesi.", "icon": "star"},
-	"anbu": {"name": "ANBU'ya katıl", "desc": "Jōnin + Güç 130 + 8 A-rank ve 2 S-rank görevle ANBU seçmelerine çağrılırsın.", "icon": "mask"},
-	"kage": {"name": "Köyün Kage'si ol", "desc": "Güç 180, 5 S-rank görev ve köyde itibarla adaylık, Güç 200'de seçim. Köyün kaderi senin elinde olur.", "icon": "crown"},
-	"legend": {"name": "Bir Efsane Yolu'na katıl", "desc": "Söylentileri takip et; gizli bir ustayı bul ve sınavını geç.", "icon": "scroll"},
-	"beast": {"name": "Bir Kuyruklu Canavarla bağ kur", "desc": "Bir canavarı mühürle ya da onunla anlaş. Bedeli ağır olabilir.", "icon": "flame"},
-	"summon": {"name": "Bir çağırma sözleşmesi imzala", "desc": "Sözleşme ustalarını ve gizli diyarları bul.", "icon": "scroll"},
-	"explore": {"name": "Beş Büyük Köyü gör", "desc": "Konoha, Suna, Kiri, Kumo ve Iwa'ya ayak bas.", "icon": "map"},
-	"dojutsu": {"name": "Bir dōjutsu uyandır", "desc": "Klanının gözü ya da başka bir yol... gözlerin açılsın.", "icon": "eye"},
-	"master": {"name": "40 jutsu ustası ol", "desc": "Parşömenler, hocalar, klanın ve yollar: 40 farklı teknik öğren.", "icon": "book"},
-	"bingo": {"name": "Ödül avcısı: 5 Bingo kaydı", "desc": "Bingo Kitabı'ndaki 5 kaçağı yakala ya da yen.", "icon": "target"},
-	"rep": {"name": "Köyünün kahramanı ol", "desc": "Köyündeki itibarını 150'ye çıkar.", "icon": "heart"},
-	"sage": {"name": "Sennin ol", "desc": "Doğa enerjisini kontrol etmeyi öğren.", "icon": "leaf"},
-	"rich": {"name": "100.000 Ryō biriktir", "desc": "Görevler, ödüller, ticaret... ya da başka yollar.", "icon": "coin"},
-	"rogue": {"name": "Köyünden kaç", "desc": "Alın bandını çiz, kendi yolunda yürü. Av-ninjaları peşine düşer.", "icon": "skull"},
+	"chunin": {"name": "$progress_become_chunin$", "desc": "$progress_with_power_30_8_d$", "icon": "star"},
+	"jonin": {"name": "$progress_become_jonin$", "desc": "$progress_as_chunin_with_power_90$", "icon": "star"},
+	"anbu": {"name": "$progress_join_anbu$", "desc": "$progress_with_jonin_rank_power_130$", "icon": "mask"},
+	"kage": {"name": "$progress_become_villages_kage$", "desc": "$progress_candidacy_with_power_180_5$", "icon": "crown"},
+	"legend": {"name": "$progress_join_legendary_path$", "desc": "$progress_follow_rumours_find_hidden_master$", "icon": "scroll"},
+	"beast": {"name": "$progress_bond_with_tailed_beast$", "desc": "$progress_seal_beast_or_come_terms$", "icon": "flame"},
+	"summon": {"name": "$progress_sign_summoning_contract$", "desc": "$progress_find_contract_masters_hidden_realms$", "icon": "scroll"},
+	"explore": {"name": "$progress_see_five_great_villages$", "desc": "$progress_set_foot_konoha_suna_kiri$", "icon": "map"},
+	"dojutsu": {"name": "$progress_awaken_dojutsu$", "desc": "$progress_clans_eye_or_some_other$", "icon": "eye"},
+	"master": {"name": "$progress_master_40_jutsu$", "desc": "$progress_scrolls_teachers_clan_paths_learn$", "icon": "book"},
+	"bingo": {"name": "$progress_bounty_hunter_5_bingo_entries$", "desc": "$progress_capture_or_defeat_5_rogues$", "icon": "target"},
+	"rep": {"name": "$progress_become_villages_hero$", "desc": "$progress_raise_reputation_village_150$", "icon": "heart"},
+	"sage": {"name": "$progress_become_sage$", "desc": "$progress_learn_control_natural_energy$", "icon": "leaf"},
+	"rich": {"name": "$progress_save_100_000_ryo$", "desc": "$progress_missions_bounties_trade_or_other$", "icon": "coin"},
+	"rogue": {"name": "$progress_desert_village$", "desc": "$progress_slash_headband_walk_own_path$", "icon": "skull"},
 }
 
 static var _t := 0.0
@@ -71,7 +71,7 @@ static func pick(id: String) -> void:
 	if id in goals() or id in done_goals() or not GOALS.has(id):
 		return
 	goals().append(id)
-	add("Kendine bir hedef koydun: %s." % GOALS[id]["name"], "goal")
+	add(Lang.f("progress_set_yourself_goal", {"goals": Lang.who(GOALS[id])}), "goal")
 	Hud.objective_changed()
 
 
@@ -116,20 +116,20 @@ static func goal_done(id: String) -> bool:
 static func goal_progress(id: String) -> String:
 	var p = pr()
 	match id:
-		"chunin": return LazyFx.g("Lang").t("Güç %d/30 • D-rank %d/8 • C-rank %d/4") % [int(p["level"]), int(p["missions_done"].get("D", 0)), int(p["missions_done"].get("C", 0))]
-		"jonin": return LazyFx.g("Lang").t("Güç %d/90 • B-rank %d/6 • A-rank %d/4") % [int(p["level"]), int(p["missions_done"].get("B", 0)), int(p["missions_done"].get("A", 0))]
-		"anbu": return LazyFx.g("Lang").t("Güç %d/130 • A-rank %d/8 • S-rank %d/2") % [int(p["level"]), int(p["missions_done"].get("A", 0)), int(p["missions_done"].get("S", 0))]
-		"kage": return LazyFx.g("Lang").t("Güç %d/180 • S-rank %d/5 (adaylık)") % [int(p["level"]), int(p["missions_done"].get("S", 0))]
+		"chunin": return Lang.tf("progress_power_30_d_rank_8", {"level": int(p["level"]), "missions_done": int(p["missions_done"].get("D", 0)), "missions_done2": int(p["missions_done"].get("C", 0))})
+		"jonin": return Lang.tf("progress_power_90_b_rank_6", {"level": int(p["level"]), "missions_done": int(p["missions_done"].get("B", 0)), "missions_done2": int(p["missions_done"].get("A", 0))})
+		"anbu": return Lang.tf("progress_power_130_rank_8_rank", {"level": int(p["level"]), "missions_done": int(p["missions_done"].get("A", 0)), "missions_done2": int(p["missions_done"].get("S", 0))})
+		"kage": return Lang.tf("progress_power_180_rank_5_candidacy", {"level": int(p["level"]), "missions_done": int(p["missions_done"].get("S", 0))})
 		"explore":
 			var n = 0
 			for v in ["konoha", "suna", "kiri", "kumo", "iwa"]:
 				if v in p.get("visited", []):
 					n += 1
-			return LazyFx.g("Lang").t("%d/5 köy") % n
+			return Lang.tf("progress_5_villages", {"n": n})
 		"master": return LazyFx.g("Lang").t("%d/40 jutsu") % (p.get("learned", []) as Array).size()
-		"bingo": return LazyFx.g("Lang").t("%d/5 kaçak") % int(p.get("stats", {}).get("bingo_caught", 0))
-		"rep": return LazyFx.g("Lang").t("İtibar %d/150") % int(p.get("rep", {}).get(Progress.home(), 0))
-		"rich": return LazyFx.g("Lang").t("%d / 100.000 Ryō") % int(p.get("ryo", 0))
+		"bingo": return Lang.tf("progress_5_rogues", {"bingo_caught": int(p.get("stats", {}).get("bingo_caught", 0))})
+		"rep": return Lang.tf("progress_reputation_150", {"rep": int(p.get("rep", {}).get(Progress.home(), 0))})
+		"rich": return Lang.tf("progress_100_000_ryo", {"ryo": int(p.get("ryo", 0))})
 	return ""
 
 
@@ -180,13 +180,13 @@ static func objective_text() -> String:
 	var gs = goals()
 	if gs.is_empty():
 		if Orgs.is_rogue():
-			return "Kaçak ninjasın. Av-ninjalarından uzak dur, kendi yolunu çiz. (Tab > Görevler > Yolun)"
-		return "Yolun açık. Görev panosundan iş al, dünyayı dolaş ya da Tab > Görevler > Yolun'dan kendine bir hedef seç."
+			return "$progress_youre_rogue_ninja_stay_away$"
+		return "$progress_path_open_take_work_from$"
 	var parts = []
 	for g in gs:
 		var pg = goal_progress(String(g))
 		parts.append(GOALS[g]["name"] + (" (%s)" % pg if pg != "" else ""))
-	return "Hedeflerin: " + ", ".join(parts)
+	return "$progress_goals$" + ", ".join(parts)
 
 
 # ------------------------------------------------------------------ zaman içinde kontroller (Progress._process'ten)
@@ -201,8 +201,8 @@ static func tick(dt: float) -> void:
 		if goal_done(String(g)):
 			goals().erase(g)
 			done_goals().append(g)
-			add("Hedefine ulaştın: %s." % GOALS[g]["name"], "goal_done")
-			Hud.banner("HEDEF TAMAM", GOALS[g]["name"], Color(1, 0.85, 0.4))
+			add(Lang.f("progress_reached_goal", {"goals": Lang.who(GOALS[g])}), "goal_done")
+			Hud.banner("$progress_goal_complete$", GOALS[g]["name"], Color(1, 0.85, 0.4))
 			Progress.add_xp(300 + 25 * int(pr().get("level", 1)))
 			Sfx.play("levelup", null, 1.2, 0.6)
 			Hud.objective_changed()
@@ -222,7 +222,7 @@ static func on_player_defeated() -> void:
 		return
 	var nm = String(e.display_name)
 	pr()["rival"] = {"name": nm, "kind": String(a["kind"]), "element": String(a.get("element", "")), "level": int(e.level), "wins": int(pr().get("rival", {}).get("wins", 0)) + 1 if String(pr().get("rival", {}).get("name", "")) == nm else 1, "t": 0.0}
-	add("%s seni yere serdi. Bu yüzü unutmayacaksın." % nm, "rival")
+	add(Lang.f("progress_knocked_down_wont_forget_that", {"who": nm}), "rival")
 
 
 static func _rival_tick(dt: float) -> void:
@@ -246,7 +246,7 @@ static func _rival_tick(dt: float) -> void:
 	var wq: Dictionary = WorldPeople.get_p(String(r.get("pid", ""))) if r.has("pid") else {}
 	var a = WorldPeople.arch_of(wq) if not wq.is_empty() and WorldPeople.alive(wq) else Enemy.archetype(String(r["kind"]) if String(r["kind"]) in ["rogue", "oto", "kumo", "kiri", "iwa", "suna", "samurai", "genin_rival", "bandit"] else "rogue", 0)
 	a["respawn"] = false
-	a["name"] = "«Rakip» " + String(r["name"]).replace("«Rakip» ", "")
+	a["name"] = "$progress_rival$" + Lang.src(String(r["name"])).replace("«Rakip» ", "")
 	# rakip seni yenen kişinin Güç'üyle döner ve kendi hızıyla güçlenir: her karşılaşmada biraz daha güçlü
 	# (eskiden kayıttaki "level" okunmuyordu: kim yenerse yensin Güç 6-12 + ayrı can formülü -> tek vuruşluk)
 	var rlv = int(r.get("lv", r.get("level", randi_range(6, 12))))
@@ -267,9 +267,9 @@ static func _rival_tick(dt: float) -> void:
 	if not wq.is_empty():
 		WorldPeople.after_spawn(e, wq)
 	if r.has("parent"):   # son düelloda anneni / babanı öldüren: intikam
-		Hud.banner("İNTİKAM", "%s: \"%s'in çocuğu, ha? Gözlerin onunkiler gibi.\"" % [String(r["name"]), String(r["parent"]).split(" ")[-1]], Color(1, 0.4, 0.3))
+		Hud.banner("$progress_revenge$", Lang.f("progress_child_huh_have_their_eyes", {"who": Lang.who(r), "parent": String(r["parent"]).split(" ")[-1]}), Color(1, 0.4, 0.3))
 	else:
-		Hud.banner("ESKİ BİR YÜZ", "%s: \"Seni yine buldum. Bu sefer de kazanacağımı mı sanıyorsun?\"" % String(r["name"]), Color(1, 0.5, 0.35))
+		Hud.banner("$progress_familiar_face$", Lang.f("progress_i_found_again_think_ill", {"who": Lang.who(r)}), Color(1, 0.5, 0.35))
 	Hud.boss_bar(e)
 
 
@@ -277,16 +277,16 @@ static func on_enemy_killed(e: Node) -> void:
 	if e.has_meta("rival"):
 		var r: Dictionary = pr().get("rival", {})
 		if r.has("parent"):
-			add("%s'in intikamını aldım: %s yenildi." % [String(r["parent"]), String(r.get("name", ""))], "rival")
-			Hud.banner("İNTİKAM ALINDI", "%s artık huzur içinde yatabilir." % String(r["parent"]), Color(1, 0.85, 0.4))
+			add(Lang.f("progress_i_avenged_has_fallen", {"parent": String(r["parent"]), "who": Lang.who(r)}), "rival")
+			Hud.banner("$progress_revenge_taken$", Lang.f("progress_can_finally_rest_peace", {"parent": String(r["parent"])}), Color(1, 0.85, 0.4))
 		else:
-			add("Seni bir zamanlar yenen %s'i bu kez sen yendin." % String(r.get("name", "rakibin")), "rival")
-			Hud.banner("RÖVANŞ", "Eski rakibini yendin!", Color(1, 0.85, 0.4))
+			add(Lang.f("progress_this_time_defeated_who_once", {"who": String(r.get("name", "rakibin"))}), "rival")
+			Hud.banner("$progress_rematch$", "$progress_defeated_old_rival$", Color(1, 0.85, 0.4))
 		Progress.add_xp(200 + 30 * int(pr().get("level", 1)))
 		pr()["rival"] = {}
 	elif e.has_meta("bingo_id"):
 		pr()["stats"]["bingo_caught"] = int(pr()["stats"].get("bingo_caught", 0)) + 1
-		add("Bingo Kitabı'ndaki %s artık bir tehdit değil." % String(e.display_name), "bingo")
+		add(Lang.f("progress_from_bingo_book_no_longer", {"display_name": String(e.display_name)}), "bingo")
 
 
 ## Eski kayıtlar: Naruto hikâye adımları (4..14) serbest oyuna çevrilir
@@ -313,4 +313,4 @@ static func migrate(p: Dictionary) -> void:
 		if not p.get("journal") is Array:
 			p["journal"] = []
 		(p["journal"] as Array).append({"lv": int(p.get("level", 1)), "rank": Data.RANKS[clampi(int(p.get("rank", 0)), 0, Data.RANKS.size() - 1)],
-			"text": "Bundan sonrası tamamen senin hikâyen. Hedeflerini kendin seç.", "kind": "goal"})
+			"text": "$progress_from_here_its_entirely_story$", "kind": "goal"})

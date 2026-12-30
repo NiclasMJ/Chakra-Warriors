@@ -103,13 +103,13 @@ static func parry(who: Node3D, info: Dictionary) -> bool:
 	if thrown:
 		if atk is Node3D and is_instance_valid(atk):
 			_bounce(who, c, atk, float(info.get("dmg", 6.0)))
-		Combat.popup_text(who.global_position + Vector3.UP * 2.2, "Geri Çevrildi!", Color(0.8, 0.88, 1.0))
+		Combat.popup_text(who.global_position + Vector3.UP * 2.2, "$combat_sent_back$", Color(0.8, 0.88, 1.0))
 	elif win and now - float(who.get_meta("ht_win0", -9.0)) <= FRESH and atk is Node3D and is_instance_valid(atk):
 		if atk.has_method("stagger"):
 			atk.stagger(0.6)
 		elif atk.has_method("apply_status"):
 			atk.apply_status("stun", 0.4)
-		Combat.popup_text(who.global_position + Vector3.UP * 2.2, "Çelindi!", Color(0.8, 0.88, 1.0))
+		Combat.popup_text(who.global_position + Vector3.UP * 2.2, "$combat_stolen$", Color(0.8, 0.88, 1.0))
 	return true
 
 

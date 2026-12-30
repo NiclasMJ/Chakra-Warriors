@@ -414,7 +414,7 @@ static func fujinheki(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			if e.get("velocity") != null:
 				e.velocity += (e.global_position - c.global_position).normalized() * 6.0, Callable())
 	if c is Player:
-		Buffs.add("fujinheki", 4.0, {"armor": 0.6, "_name": "Rüzgâr Duvarı"})
+		Buffs.add("fujinheki", 4.0, {"armor": 0.6, "_name": "$combat_wind_wall$"})
 	Sfx.play("wind", c.global_position, 0.9)
 
 
@@ -701,5 +701,5 @@ static func futon_fuhakujun(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				_deflect_pop(pj, p.global_position, FutonLib.LAV)
 				p.queue_free(), Callable())
 	if c is Player:
-		Buffs.add("fuhakujun", 4.0, {"armor": 0.5, "_name": "Rüzgâr Kalkanı"})
+		Buffs.add("fuhakujun", 4.0, {"armor": 0.5, "_name": "$combat_wind_shield$"})
 	Sfx.play("wind", c.global_position, 1.0)

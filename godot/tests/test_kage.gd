@@ -86,7 +86,7 @@ func _ready() -> void:
 	await _wait(0.4)
 	var d = Hud.dialog_layer.find_children("*", "Button", true, false)
 	for b in d:
-		if (b as Button).text.contains("Kâğıdı"):
+		if Lang.src((b as Button).text).contains("Kâğıdı"):
 			b.pressed.emit()
 	await _wait(0.5)
 	await _shot("k06_chunin_yazili")
@@ -112,7 +112,7 @@ func _ready() -> void:
 	await _wait(1.5)
 	print("CHUNIN stage after tower=", ChuninExam.stage)
 	for bb in Hud.dialog_layer.find_children("*", "Button", true, false):
-		if (bb as Button).text.contains("Eşleşmeleri"):
+		if Lang.src((bb as Button).text).contains("Eşleşmeleri"):
 			bb.pressed.emit()
 	await _wait(0.6)
 	await _shot("k10_on_eleme_tablo")
@@ -141,7 +141,7 @@ func _ready() -> void:
 	await _wait(1.0)
 	await _shot("k14_istila_uyari")
 	for bb in Hud.dialog_layer.find_children("*", "Button", true, false):
-		if (bb as Button).text.contains("Savaş"):
+		if Lang.src((bb as Button).text).contains("Savaş"):
 			bb.pressed.emit()
 	await _wait(2.5)
 	await _shot("k15_istila")
@@ -154,7 +154,7 @@ func _ready() -> void:
 				e.die({})
 	await _wait(1.5)
 	for bb in Hud.dialog_layer.find_children("*", "Button", true, false):
-		if (bb as Button).text.contains("Kararı"):
+		if Lang.src((bb as Button).text).contains("Kararı"):
 			bb.pressed.emit()
 	await _wait(0.8)
 	await _shot("k16_juri_karari")
@@ -217,7 +217,7 @@ func _ready() -> void:
 
 func _first_ink_button() -> Button:
 	for b in Hud.dialog_layer.find_children("*", "Button", true, false):
-		if (b as Button).text.begins_with("A)") or (b as Button).text.begins_with("Soruyu alıyorum"):
+		if Lang.src((b as Button).text).begins_with("A)") or Lang.src((b as Button).text).begins_with("Soruyu alıyorum"):
 			return b
 	return null
 

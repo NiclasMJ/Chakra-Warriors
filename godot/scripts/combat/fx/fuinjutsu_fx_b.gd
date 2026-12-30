@@ -893,7 +893,7 @@ static func _utility_buff(c: Node3D, id: String, col: Color) -> void:
 		dur = 8.0 + tier * 2.0
 	Buffs.add(String(d.get("id", "buff")), dur, mods)
 	if c is Player:
-		Hud.msg("%s: %d sn" % [String(d.get("name", "")).split(" (")[0], int(dur)], col.lightened(0.3))
+		Hud.msg(Lang.f("combat_s", {"who": Lang.head(String(d.get("name", "")), " ("), "dur": int(dur)}), col.lightened(0.3))
 	Sfx.play("seal", c.global_position, 0.8)
 
 
@@ -972,7 +972,7 @@ static func byakugo_no_in(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	var hl = store
 	pj.heal(c, c.max_hp * hl)
 	if c is Player:
-		Buffs.add("byakugo", 20.0 * store, {"armor": 0.8, "melee": 1.4, "_name": "Yüz Mühür Gücü", "_desc": "biriken chakra serbest: hızlı yenilenme"})
+		Buffs.add("byakugo", 20.0 * store, {"armor": 0.8, "melee": 1.4, "_name": "$combat_power_hundred_seals$", "_desc": "$combat_stored_chakra_released_rapid_regeneration$"})
 	pj.every(20.0, 1.0, func(_i, _k):
 		if pj.live(c):
 			pj.heal(c, c.max_hp * 0.05)
@@ -1020,7 +1020,7 @@ static func infuin_kai(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	_skin_seal(pj, c, 6.0, 0.15)
 	pj.heal(c, c.max_hp * 0.5)
 	if c is Player:
-		Buffs.add("infuin_kai", 6.0, {"armor": 0.9, "_name": "Yin Mührü", "_desc": "hücreler anında yenilenir: her 0.5 sn can"})
+		Buffs.add("infuin_kai", 6.0, {"armor": 0.9, "_name": "$combat_yin_seal$", "_desc": "$combat_cells_regenerate_instantly_health_every$"})
 	var ring_pts = []
 	var ring_r = []
 	for i in 25:
@@ -1572,7 +1572,7 @@ static func shikokumujin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.anim(c, "seal", 1.0)
 	if tt == null:
 		if c is Player:
-			Hud.msg("Hedef yok.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_no_target$", Color(0.8, 0.8, 0.8))
 		return
 	load("res://scripts/combat/fx/seishingan_fx.gd").fog_seal(tt)   # kanon: Seishingan bulaşması bu mühürde sahte ölüme döner
 	var fit = pj._tgt_fit(tt)
@@ -1603,7 +1603,7 @@ static func shikokumujin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		var dur = 4.5
 		pj.st(tt, "bind", dur)
 		pj.st(tt, "sealed", dur)
-		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Mühürlendi!", FOG_PURPLE.lightened(0.3))
+		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_sealed$", FOG_PURPLE.lightened(0.3))
 		_tp(root, "fill", 1.0, 0.0, 0.5, dur)
 		_fade_free(root, dur + 0.1, 0.5)
 		pj.every(dur, 0.25, func(i, _k):

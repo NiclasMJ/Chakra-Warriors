@@ -66,7 +66,7 @@ static func add(t: Node3D, d: float) -> void:
 	if t.has_method("is_dead") and t.is_dead():
 		return
 	if Game.now() < float(t.get_meta("doku_bagisik", 0.0)):
-		Combat.popup_text(t.global_position + Vector3.UP * 2.2, "Panzehir", Color(0.8, 0.9, 0.55))
+		Combat.popup_text(t.global_position + Vector3.UP * 2.2, "$combat_antidote$", Color(0.8, 0.9, 0.55))
 		return
 	t.apply_status("poison", minf(left(t) + d, MAX_DUR))
 	_watch(t)
@@ -246,14 +246,14 @@ static func player_use(p: Node3D) -> void:
 		return
 	var nm = str(Data.items.get("doku", {"name": "Doku"})["name"])
 	if not c.tool_owned("doku"):
-		Hud.msg("%s sende yok — pazardan bir kez al, sonra sınırsız." % nm, Color(1, 0.6, 0.5))
+		Hud.msg(Lang.f("combat_dont_have_buy_once_from", {"who": nm}), Color(1, 0.6, 0.5))
 		return
 	if float(c.tool_cd.get("doku", 0.0)) > 0.0:
-		Hud.msg("%s hazır değil: %d sn" % [nm, ceili(float(c.tool_cd["doku"]))], Color(1, 0.75, 0.5))
+		Hud.msg(Lang.f("combat_not_ready", {"who": nm, "doku": ceili(float(c.tool_cd["doku"]))}), Color(1, 0.75, 0.5))
 		return
 	c._quick_draw()
 	if not can_coat(p):
-		Hud.msg("Zehir yalnız kesici yakın dövüş silahına sürülür.", Color(1, 0.75, 0.5))
+		Hud.msg("$combat_poison_can_only_be_applied$", Color(1, 0.75, 0.5))
 		return
 	c.tool_cd["doku"] = PlayerCombat.TOOL_CD / (1.0 + LazyFx.g("Mastery").get_v(Game.profile, "shurikenjutsu") / 50.0)
 	c.action = "throw"

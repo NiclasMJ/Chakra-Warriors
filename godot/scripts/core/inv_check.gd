@@ -87,12 +87,12 @@ static func run(tree: SceneTree, center: Vector3, R := 35.0) -> void:
 			gz += 1.5
 		gx += 1.5
 	sb.queue_free()
-	var lines = ["Konum: %s  köy: %s  zaman: %s" % [str(center.snapped(Vector3(0.1, 0.1, 0.1))), LazyFx.g("Outfits").village_near(center), Time.get_datetime_string_from_system()]]
-	lines.append("Görünmez çarpışma: %d nokta" % bad.size())
+	var lines = [Lang.f("misc_position_village_time", {"vector3": str(center.snapped(Vector3(0.1, 0.1, 0.1))), "center": LazyFx.g("Outfits").village_near(center), "get_datetime_string_from_system": Time.get_datetime_string_from_system()})]
+	lines.append(Lang.f("misc_invisible_collision_points", {"bad": bad.size()}))
 	for k in bad:
 		lines.append("  " + String(bad[k]))
 	var f = FileAccess.open("user://gorunmez_rapor.txt", FileAccess.READ_WRITE if FileAccess.file_exists("user://gorunmez_rapor.txt") else FileAccess.WRITE)
 	if f:
 		f.seek_end()
 		f.store_string("\n".join(lines) + "\n\n")
-	Hud.msg("Görünmez yapı taraması: %d nokta (rapor: gorunmez_rapor.txt)" % bad.size(), Color(1, 0.8, 0.4) if bad.size() > 0 else Color(0.6, 1, 0.6), 6.0)
+	Hud.msg(Lang.f("misc_invisible_structure_scan_points_report", {"bad": bad.size()}), Color(1, 0.8, 0.4) if bad.size() > 0 else Color(0.6, 1, 0.6), 6.0)

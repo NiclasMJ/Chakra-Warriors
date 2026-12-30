@@ -1,7 +1,7 @@
 extends Node
 ## Statik oyun verisi (autoload "Data"). Jutsu/klan/eşya tabloları research/ JSON'larından derlenmiş data/*.json'dan yüklenir.
 
-const RANKS := ["Akademi Öğrencisi", "Genin", "Chunin", "Jonin", "ANBU", "Kage Adayı", "Kage"]
+const RANKS := ["$talk_academy_student$", "Genin", "Chūnin", "Jōnin", "ANBU", "$misc_kage_candidate$", "Kage"]
 
 var jutsu = {}
 var clans = {}
@@ -19,43 +19,16 @@ func _ready() -> void:
 		if not jutsu.has(k):
 			jutsu[k] = LegendPaths.EXTRA_JUTSU[k].duplicate(true)
 			jutsu[k]["id"] = k
-	apply_lang()
+	bind_text()
 
 
-## Dil: veri yazılarını (açıklama, eşya adı...) seçili dile çevir. Jutsu adları (romaji) değişmez; jutsunun anlamı
-## İngilizcede verideki İngilizce adıdır. Türkçe asıllar "_tr" altında saklanır: dil her değiştiğinde yerinde döner.
-const LANG_FIELDS := {"jutsu": ["desc", "meaning"], "items": ["name", "desc"], "clans": ["name", "desc", "kg"]}
-func apply_lang() -> void:
-	var en = LazyFx.g("Lang").is_en()
-	for table in LANG_FIELDS:
-		var tb: Dictionary = get(table)
-		for id in tb:
-			if tb[id] is Dictionary:
-				_lang_entry(tb[id], LANG_FIELDS[table], en, table == "jutsu")
-	for id in skills.get("nodes", {}):
-		if skills["nodes"][id] is Dictionary:
-			_lang_entry(skills["nodes"][id], ["name", "desc"], en, false)
-	for b in skills.get("branches", []):
-		if b is Dictionary:
-			_lang_entry(b, ["name"], en, false)
+## Betikte tanımlı tekniklerin anlamı: Türkçesi "meaning", İngilizcesi "name_en" (veri dosyasındakiler zaten anahtar)
+func bind_text() -> void:
+	for id in jutsu:
+		var e = jutsu[id]
+		if e is Dictionary and String(e.get("meaning", "")) != "" and String(e.get("name_en", "")) != "" and not Lang.has_token(String(e["meaning"])):
+			e["meaning"] = Lang.pick(String(e["meaning"]), String(e["name_en"]))
 	LazyFx.g("JuinForms").desc_sync()
-
-
-func _lang_entry(e: Dictionary, fields: Array, en: bool, is_jutsu: bool) -> void:
-	if not e.has("_tr"):
-		var keep := {}
-		for f in fields:
-			if e.get(f) is String:
-				keep[f] = e[f]
-		e["_tr"] = keep
-	var tr: Dictionary = e["_tr"]
-	for f in tr:
-		if not en:
-			e[f] = tr[f]
-		elif is_jutsu and f == "meaning" and String(e.get("name_en", "")) != "":
-			e[f] = e["name_en"]
-		else:
-			e[f] = LazyFx.g("Lang").t(tr[f])
 
 
 func xp_for_level(lv: int) -> int:

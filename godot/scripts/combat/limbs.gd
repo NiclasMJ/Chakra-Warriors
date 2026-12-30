@@ -12,7 +12,7 @@ const LOWER = {"arm_l": "LeftLowerArm", "arm_r": "RightLowerArm", "leg_l": "Left
 const UPPER = {"arm_l": "LeftUpperArm", "arm_r": "RightUpperArm", "leg_l": "LeftUpperLeg", "leg_r": "RightUpperLeg"}
 const TIP = {"arm_l": "LeftHand", "arm_r": "RightHand", "leg_l": "LeftFoot", "leg_r": "RightFoot"}
 const NAME = {"arm_l": "sol kolunu", "arm_r": "sağ kolunu", "leg_l": "sol bacağını", "leg_r": "sağ bacağını"}
-const NPC_NAME = {"arm_l": "SOL KOLU", "arm_r": "SAĞ KOLU", "leg_l": "SOL BACAĞI", "leg_r": "SAĞ BACAĞI"}
+const NPC_NAME = {"arm_l": "$combat_left_arm$", "arm_r": "$combat_right_arm$", "leg_l": "$combat_left_leg$", "leg_r": "$combat_right_leg$"}
 const ARM_W = {"lost": 1.0, "broken": 0.6, "prost": 0.25, "puppet": 0.15}
 const LEG_W = {"lost": 1.0, "broken": 0.5, "prost": 0.2, "puppet": 0.12}
 const TWO_H = ["heavy", "staff", "dual"]
@@ -221,19 +221,19 @@ static func hurt(a, part: String, kind: String, info = {}) -> void:
 		var t1: String
 		var t2: String
 		if kind == "lost":
-			t1 = {"arm_l": "SOL KOLUNU KAYBETTİN", "arm_r": "SAĞ KOLUNU KAYBETTİN", "leg_l": "SOL BACAĞINI KAYBETTİN", "leg_r": "SAĞ BACAĞINI KAYBETTİN"}[part]
-			t2 = "Tek kolla mühür yavaş, iki elli silah tutamazsın, yumrukların zayıf." if arm else "Topallıyorsun: yavaşsın, depar yok, zıplaman kısa."
-			t2 += " Hastanede protez (Gishu) taktırabilir, büyük tıbbi ninjaya yeniletebilir ya da Senju hücresiyle yeniden büyütebilirsin."
-			LazyFx.g("Journal").add({"arm_l": "Savaşta sol kolumu kaybettim.", "arm_r": "Savaşta sağ kolumu kaybettim.", "leg_l": "Savaşta sol bacağımı kaybettim.", "leg_r": "Savaşta sağ bacağımı kaybettim."}[part])
+			t1 = {"arm_l": "$combat_lost_left_arm$", "arm_r": "$combat_lost_right_arm$", "leg_l": "$combat_lost_left_leg$", "leg_r": "$combat_lost_right_leg$"}[part]
+			t2 = "$combat_with_one_arm_hand_signs$" if arm else "$combat_youre_limping_slower_no_sprinting$"
+			t2 += "$combat_at_hospital_can_get_prosthetic$"
+			LazyFx.g("Journal").add({"arm_l": "$combat_i_lost_my_left_arm$", "arm_r": "$combat_i_lost_my_right_arm$", "leg_l": "$combat_i_lost_my_left_leg$", "leg_r": "$combat_i_lost_my_right_leg$"}[part])
 		else:
-			t1 = "%s KIRILDI" % NPC_NAME[part]
-			t2 = "Kırık kol: mühür yavaş, iki elli silah yok. Zamanla kaynar; hastanede hemen sarılır." if arm else "Kırık bacak: yavaşsın, depar yok. Zamanla kaynar; hastanede hemen sarılır."
+			t1 = Lang.f("combat_broken", {"part": NPC_NAME[part]})
+			t2 = "$combat_broken_arm_slow_hand_signs$" if arm else "$combat_broken_leg_slower_no_sprinting$"
 		Hud.banner(t1, t2, Color(0.95, 0.25, 0.2))
 		if arm and String(LazyFx.g("Gear").weapon(Game.profile).get("style", "fist")) in TWO_H and no_two_hand(a):
-			Hud.msg("İki elli silahını tek kolla tutamıyorsun: yumrukla dövüşüyorsun.", Color(1, 0.6, 0.4), 3.0)
+			Hud.msg("$combat_cant_hold_two_handed_weapon$", Color(1, 0.6, 0.4), 3.0)
 	else:
 		a.set_meta("limb_evt", true)
-		Combat.popup_text(pos + Vector3.UP * 2.4, "%s %s!" % [NPC_NAME[part], "KOPTU" if kind == "lost" else "KIRILDI"], Color(1.0, 0.35, 0.3))
+		Combat.popup_text(pos + Vector3.UP * 2.4, "%s %s!" % [NPC_NAME[part], "$combat_severed$" if kind == "lost" else "$combat_broken_2$"], Color(1.0, 0.35, 0.3))
 		if a.has_meta("world_person"):
 			var rec: Dictionary = WorldPeople.get_p(String(a.get_meta("world_person")))
 			if not rec.is_empty() and kind == "lost":
@@ -261,7 +261,7 @@ static func _npc_react(e, part: String) -> void:
 	e.set_meta("limb_flee", true)
 	e.state = "flee"
 	e.state_t = 0.0
-	Combat.popup_text((e as Node3D).global_position + Vector3.UP * 2.0, ["Geri çekil!", "Bitti... yeter!", "Kolum!"].pick_random() if part.begins_with("arm") else "Geri çekil!", Color(1, 0.8, 0.6))
+	Combat.popup_text((e as Node3D).global_position + Vector3.UP * 2.0, ["$combat_fall_back$", "$combat_thats_enough$", "$combat_my_arm$"].pick_random() if part.begins_with("arm") else "$combat_fall_back$", Color(1, 0.8, 0.6))
 
 
 ## Kaçan NPC 45 m uzaklaşınca savaştan çıkar (ölmeden gider; ganimet yok)
@@ -392,7 +392,7 @@ static func tick(a, dt: float) -> void:
 			if float(e["t"]) <= 0.0:
 				d.erase(k)
 				if a is Player:
-					Hud.msg("Kırık kolun kaynadı." if String(k).begins_with("arm") else "Kırık bacağın kaynadı.", Color(0.7, 1.0, 0.7), 3.0)
+					Hud.msg("$combat_broken_arm_has_mended$" if String(k).begins_with("arm") else "$combat_broken_leg_has_mended$", Color(0.7, 1.0, 0.7), 3.0)
 	apply(a)
 
 
@@ -430,27 +430,27 @@ static func hospital_options(vid: String) -> Array:
 			if String(d[k].get("s", "")) == "broken":
 				d.erase(k)
 		apply(Game.player)
-		Hud.msg("Kırık sarıldı ve kaynatıldı.", Color(0.7, 1.0, 0.7), 3.0)
+		Hud.msg("$combat_fracture_was_set_mended$", Color(0.7, 1.0, 0.7), 3.0)
 	for k in lost:
 		var s = String(d[k].get("s", ""))
 		if s == "lost":
-			out.append({"label": "Gishu protez taktır: %s (1500 Ryō)" % _short(k), "tip": "Takma uzuv: iki elli silah ve depar geri gelir; mühür biraz yavaş kalır.", "cb": func(): _fix(k, "prost", 1500)})
+			out.append({"label": Lang.f("combat_get_gishu_prosthetic_1500_ryo", {"short": _short(k)}), "tip": "$combat_artificial_limb_two_handed_weapons$", "cb": func(): _fix(k, "prost", 1500)})
 			if vid == "suna":
-				out.append({"label": "Kugutsu protezi: %s (4000 Ryō)" % _short(k), "tip": "Kukla ustalarının gizli senbonlu takma uzvu: Gishu Senbon tekniğini verir.", "cb": func(): _fix(k, "puppet", 4000)})
+				out.append({"label": Lang.f("combat_kugutsu_prosthetic_4000_ryo", {"short": _short(k)}), "tip": "$combat_puppet_masters_artificial_limb_with$", "cb": func(): _fix(k, "puppet", 4000)})
 		var self_med: bool = LazyFx.g("Mastery").get_v(Game.profile, "iryo") >= 90.0
-		out.append({"label": "Saisei Ninjutsu: %s yenilet (%s)" % [_short(k), "kendin" if self_med else "9000 Ryō"], "tip": "Büyük tıbbi ninja kopan uzvu hücre hücre yeniden örer. Uzun ve pahalı.", "cb": func(): _fix(k, "", 0 if self_med else 9000)})
+		out.append({"label": Lang.f("combat_saisei_ninjutsu_regrow", {"short": _short(k), "kendin": "kendin" if self_med else "9000 Ryō"}), "tip": "$combat_great_medical_ninja_reweaves_lost$", "cb": func(): _fix(k, "", 0 if self_med else 9000)})
 		if Eyes.has_senju_dna(Game.profile) or int(Game.profile.get("flags", {}).get("senju_jar", 0)) > 0:
-			out.append({"label": "Hashirama hücreli kol / bacak: %s (2500 Ryō)" % _short(k), "tip": "Senju hücresinden büyütülen uzuv: eskisi gibi, protez kusuru yok.", "cb": func(): _fix(k, "", 2500, true)})
+			out.append({"label": Lang.f("combat_hashirama_cell_limb_2500_ryo", {"short": _short(k)}), "tip": "$combat_limb_grown_from_senju_cells$", "cb": func(): _fix(k, "", 2500, true)})
 	return out
 
 
 static func _short(k: String) -> String:
-	return {"arm_l": "sol kol", "arm_r": "sağ kol", "leg_l": "sol bacak", "leg_r": "sağ bacak"}[k]
+	return {"arm_l": "$combat_left_arm_2$", "arm_r": "$combat_right_arm_2$", "leg_l": "$combat_left_leg_2$", "leg_r": "$combat_right_leg_2$"}[k]
 
 
 static func _fix(k: String, to: String, price: int, cells = false) -> void:
 	if int(Game.profile.get("ryo", 0)) < price:
-		Hud.msg("Yeterli Ryō yok.", Color(1, 0.5, 0.4))
+		Hud.msg("$combat_not_enough_ryo$", Color(1, 0.5, 0.4))
 		return
 	if price > 0:
 		Progress.add_ryo(-price)
@@ -465,7 +465,7 @@ static func _fix(k: String, to: String, price: int, cells = false) -> void:
 		Progress.learn("gishu_senbon")
 	apply(Game.player)
 	var what = _short(k)
-	var line = {"prost": "Gishu protez takıldı: %s yeniden iş görüyor.", "puppet": "Kugutsu protezi takıldı: %s, içinde gizli senbon yuvasıyla.", "": "%s yeniden büyüdü, eskisi gibi."}[to] % what
-	Hud.banner("TEDAVİ", line, Color(0.6, 1.0, 0.7))
+	var line = Lang.fmt({"prost": "$combat_gishu_prosthetic_fitted_works_again$", "puppet": "$combat_kugutsu_prosthetic_fitted_with_hidden$", "": "$combat_has_grown_back_good_as$"}[to], what)
+	Hud.banner("$combat_treatment$", line, Color(0.6, 1.0, 0.7))
 	LazyFx.g("Journal").add(line)
 	Game.save_game()

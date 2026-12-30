@@ -244,7 +244,7 @@ static func _toll(c: Node3D) -> void:
 	if strong or c.get("hp") == null:
 		return
 	c.hp = maxf(1.0, float(c.hp) - float(c.max_hp) * 0.12)
-	Combat.popup_text(c.global_position + Vector3.UP * 2.5, "Hazine canını emiyor", Color(1.0, 0.5, 0.4))
+	Combat.popup_text(c.global_position + Vector3.UP * 2.5, "$combat_treasure_draining_life$", Color(1.0, 0.5, 0.4))
 
 
 ## El tutamağında beliren araç (teknik sırasında): mesh + süre
@@ -302,7 +302,7 @@ static func kokinjo_shibari(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		pj.hit(x, _chest(y), 1.0, pj.inf(x, "kokinjo_shibari", 0.4, {"knock": 0.0, "dir": Vector3.ZERO, "kind": "light"}))
 		y.set_meta("kotodama_t", Game.now() + 15.0)
 		_soul_orb(y, 15.0)
-		Combat.popup_text(y.global_position + Vector3.UP * 2.6, "Söz ruhu çekildi", Color(1.0, 0.95, 0.7)))
+		Combat.popup_text(y.global_position + Vector3.UP * 2.6, "$combat_word_soul_drawn_out$", Color(1.0, 0.95, 0.7)))
 
 
 # ================================================================== SHICHISEIKEN: lanet (kombo vuruşu)
@@ -326,8 +326,8 @@ static func curse_hit(who: Node3D) -> void:
 		word = "_sessiz"   # tekniksiz kurban: sessizlik kendisi tetikler
 	tg.set_meta("kotodama_word", word)
 	tg.set_meta("kotodama_t", 0.0)
-	var nm = "…" if word == "_sessiz" else String(Data.jutsu.get(word, {}).get("name", word)).split(" (")[0]
-	Combat.popup_text(tg.global_position + Vector3.UP * 2.8, "Lanet: «%s»" % nm, Color(0.75, 0.85, 1.0))
+	var nm = "…" if word == "_sessiz" else Lang.head(String(Data.jutsu.get(word, {}).get("name", word)), " (")
+	Combat.popup_text(tg.global_position + Vector3.UP * 2.8, Lang.f("combat_curse", {"who": nm}), Color(0.75, 0.85, 1.0))
 	Sfx.play("seal", tg.global_position, 1.1)
 
 
@@ -341,7 +341,7 @@ static func benihisago_kiroku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	_toll(c)
 	_in_hand(pj, c, gourd_mesh(), 1.0, Vector3(0, 0.05, 0.1), 0.8)
 	if tt == null or not tt.has_meta("kotodama_word"):
-		Combat.popup_text(c.global_position + Vector3.UP * 2.4, "Önce söz ruhu çekilip lanetlenmeli", Color(0.8, 0.6, 0.6))
+		Combat.popup_text(c.global_position + Vector3.UP * 2.4, "$combat_word_soul_must_be_drawn$", Color(0.8, 0.6, 0.6))
 		return
 	Combat.popup_text(c.global_position + Vector3.UP * 2.6, "«Kaydet!»", Color(1.0, 0.6, 0.55))
 	tt.set_meta("beni_rec", Game.now() + 12.0)
@@ -396,7 +396,7 @@ static func suck(y: Node3D) -> void:
 			var z = yw.get_ref()
 			return null if z == null else z.global_position + Vector3(cos(a0 + Game.now() * 4.0), 0.4, sin(a0 + Game.now() * 4.0)) * 1.2, func():
 			return top + Vector3.DOWN * 0.9, 1.3, 0.05, Color(1.0, 0.55, 0.5, 0.7), -0.2)
-	Combat.popup_text(y.global_position + Vector3.UP * 2.8, "Benihisago'ya çekildi!", Color(1.0, 0.5, 0.5))
+	Combat.popup_text(y.global_position + Vector3.UP * 2.8, "$combat_drawn_into_benihisago$", Color(1.0, 0.5, 0.5))
 	Sfx.play("seal", y.global_position, 0.8)
 	var m = y.get("model")
 	if m is Node3D:
@@ -425,8 +425,8 @@ static func kohaku_yobikake(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var pot = _in_hand(pj, c, pot_mesh(), 1.6, Vector3(0, 0.05, 0.12), 0.75)
 	if tt == null:
 		return
-	var nm = String(tt.get("display_name")) if tt.get("display_name") != null and String(tt.get("display_name")) != "" else ("Sen" if tt is Player else "Hey")
-	Combat.popup_text(c.global_position + Vector3.UP * 2.7, "«%s!»" % nm.split(" — ")[0].split(" (")[0], Color(1.0, 0.75, 0.4))
+	var nm = String(tt.get("display_name")) if tt.get("display_name") != null and String(tt.get("display_name")) != "" else ("$combat_you$" if tt is Player else "Hey")
+	Combat.popup_text(c.global_position + Vector3.UP * 2.7, "«%s!»" % Lang.head(Lang.head(nm, " — "), " ("), Color(1.0, 0.75, 0.4))
 	var cw = weakref(c)
 	var tw = weakref(tt)
 	var done := [false]
@@ -445,13 +445,13 @@ static func kohaku_yobikake(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.after(1.3, func():
 		var y = tw.get_ref()
 		if not done[0] and y != null and is_instance_valid(y):
-			Combat.popup_text(y.global_position + Vector3.UP * 2.6, "Cevap vermedi", Color(0.75, 0.75, 0.8)))
+			Combat.popup_text(y.global_position + Vector3.UP * 2.6, "$combat_didnt_answer$", Color(0.75, 0.75, 0.8)))
 
 
 static func _seal_pot(x: Node3D, y: Node3D, pot: Node3D) -> void:
 	var yw = weakref(y)
 	var pw = weakref(pot) if pot != null else null
-	Combat.popup_text(y.global_position + Vector3.UP * 2.8, "Kohaku no Jōhei'ye mühürlendi!", Color(1.0, 0.7, 0.35))
+	Combat.popup_text(y.global_position + Vector3.UP * 2.8, "$combat_sealed_into_kohaku_no_johei$", Color(1.0, 0.7, 0.35))
 	Sfx.play("seal", y.global_position, 0.7)
 	# hedeften küpe akan koyu sıvı: kalın kara-kehribar ip
 	_rope(func():

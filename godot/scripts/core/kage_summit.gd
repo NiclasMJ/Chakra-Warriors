@@ -95,11 +95,11 @@ static func _call() -> void:
 		if v != host and not (_player_kage() and v == Progress.home()):
 			d["cur"]["arr"][v] = Aging.clock() + WAIT * randf_range(ARRIVE.x, ARRIVE.y)
 	var hn: String = _hn(host)
-	WR()._news(L().t("Kage Zirvesi bu kez %s'de toplanıyor. Gündemde %d madde var.") % [hn, items.size()], Color(1, 0.85, 0.5))
+	WR()._news(Lang.f("kage_this_time_kage_summit_meets", {"who": hn, "items": items.size()}), Color(1, 0.85, 0.5))
 	if _player_kage():
 		_invite(host)
 	else:   # 2026-12-09 Discord: "zirveye gittim, toplantıyı bulamadım" — kanon: zirve kapalı oturum, yalnız Kage'ler ve korumaları
-		WR()._news(L().t("Zirve kapalı oturum: yalnız Kage'ler ve korumaları katılır. Kage olursan davet edilirsin."), Color(0.85, 0.85, 0.9))
+		WR()._news(L().t("$kage_summit_closed_session_only_kage$"), Color(0.85, 0.85, 0.9))
 		_resolve(host, items, {})
 		_close()
 
@@ -140,12 +140,12 @@ static func title(it: Dictionary) -> String:
 	var a: String = WR().vn(String(it["a"]))
 	var b: String = WR().vn(String(it.get("b", ""))) if String(it.get("b", "")) != "" else ""
 	match String(it["t"]):
-		"ateskes": return L().t("%s ile %s arasında ateşkes") % [a, b]
-		"saldirmazlik": return L().t("%s ile %s arasında saldırmazlık antlaşması") % [a, b]
-		"ticaret": return L().t("%s ile %s arasında ticaret antlaşması") % [a, b]
-		"ittifak": return L().t("%s ile %s arasında ittifak") % [a, b]
-		"akatsuki": return L().t("Akatsuki'ye karşı ortak cephe")
-		"sinav": return L().t("%s'de ortak Chūnin Sınavı") % a
+		"ateskes": return Lang.tf("kage_ceasefire_between", {"text": a, "text2": b})
+		"saldirmazlik": return Lang.tf("kage_non_aggression_pact_between", {"text": a, "text2": b})
+		"ticaret": return Lang.tf("kage_trade_agreement_between", {"text": a, "text2": b})
+		"ittifak": return Lang.tf("kage_alliance_between", {"text": a, "text2": b})
+		"akatsuki": return L().t("$kage_united_front_against_akatsuki$")
+		"sinav": return Lang.tf("kage_joint_chunin_exam", {"text": a})
 	return ""
 
 
@@ -156,12 +156,12 @@ static func pitch(it: Dictionary, by := "") -> String:
 	if by != "" and by == String(it.get("b", "")):
 		b = a   # sözü taraflardan öbürü alıyorsa karşı taraf a
 	match String(it["t"]):
-		"ateskes": return L().t("%s ile aramızdaki savaş iki köyün de en iyi ninjalarını yiyip bitiriyor. Bu masada bir yıllık ateşkes öneriyorum.") % b
-		"saldirmazlik": return L().t("%s ile sınırımızda kan durmuyor. Bir yıl boyunca birbirimizin toprağına adım atmayalım: saldırmazlık antlaşması.") % b
-		"ticaret": return L().t("%s ile ilişkimiz iyi. Kervanlarımız serbestçe gidip gelsin; ticaret antlaşması öneriyorum.") % b
-		"ittifak": return L().t("%s ile yıllardır yan yanayız. Bunu resmîleştirelim: biri saldırıya uğrarsa öbürü yanında durur.") % b
-		"akatsuki": return L().t("Akatsuki kuyruklu canavarları tek tek topluyor. Köyler tek başına durursa hepimiz düşeriz. İstihbaratımızı paylaşalım.")
-		"sinav": return L().t("Bu yıl Chūnin Sınavı'na %s ev sahipliği yapmak istiyor. Gençlerimiz aynı arenada yarışsın, köylerimiz birbirini tanısın.") % a
+		"ateskes": return Lang.tf("kage_war_with_devouring_best_ninja", {"text": b})
+		"saldirmazlik": return Lang.tf("kage_blood_keeps_flowing_our_border", {"text": b})
+		"ticaret": return Lang.tf("kage_our_relations_with_good_let", {"text": b})
+		"ittifak": return Lang.tf("kage_we_have_stood_beside_for", {"text": b})
+		"akatsuki": return L().t("$kage_akatsuki_gathering_tailed_beasts_one$")
+		"sinav": return Lang.tf("kage_this_year_wishes_host_chunin", {"text": a})
 	return ""
 
 
@@ -235,10 +235,10 @@ static func _apply(host: String, it: Dictionary, votes: Dictionary) -> String:
 						for y in yes:
 							if y != r:
 								WR().change(r, y, -6)
-			return L().t("Reddedildi: %s. (%d evet, %d hayır)") % [title(it), yes.size(), no.size()]
+			return Lang.tf("kage_rejected_for_against", {"title": title(it), "yes": yes.size(), "n": no.size()})
 		match t:
 			"ateskes":
-				WR()._end_war(WR().key(a, b), L().t("Kage Zirvesi'nde ateşkes imzalandı.") if not cur().is_empty() and live.size() >= 0 and String(cur().get("host", "")) == host else L().t("İki Kage arasında ateşkes imzalandı."))
+				WR()._end_war(WR().key(a, b), L().t("$kage_ceasefire_was_signed_at_kage$") if not cur().is_empty() and live.size() >= 0 and String(cur().get("host", "")) == host else L().t("$kage_ceasefire_was_signed_between_two$"))
 				WR().set_treaty(a, b, "ateskes")
 			"saldirmazlik":
 				WR().set_treaty(a, b, "saldirmazlik")
@@ -255,7 +255,7 @@ static func _apply(host: String, it: Dictionary, votes: Dictionary) -> String:
 			if y != a and y != b:
 				WR().change(y, a, 2)
 				WR().change(y, b, 2)
-		return L().t("Kabul edildi: %s. (%d evet, %d hayır)") % [title(it), yes.size(), no.size()]
+		return Lang.tf("kage_accepted_for_against", {"title": title(it), "yes": yes.size(), "n": no.size()})
 	# Chūnin Sınavı çoğunluk (3/5) ister; reddedilirse de bir yerde yapılır: rakip teklif varsa orada, yoksa masada en sevilen köyde
 	if t == "sinav" and yes.size() < 3:
 		var fb := String(it.get("rival", ""))
@@ -272,24 +272,24 @@ static func _apply(host: String, it: Dictionary, votes: Dictionary) -> String:
 					best = sc
 					fb = v
 		if fb != "" and fb != a:
-			ChuninExam.set_host(fb, "zirvede ev sahipliği teklifi reddedildi")
-		return L().t("Reddedildi: %s. (%d evet, %d hayır) Sınav bu yıl %s'de yapılacak.") % [title(it), yes.size(), no.size(), WR().vn(fb)]
+			ChuninExam.set_host(fb, "$kage_hosting_bid_was_rejected_at$")
+		return Lang.tf("kage_rejected_for_against_exam_will", {"title": title(it), "yes": yes.size(), "n": no.size(), "village": WR().vn(fb)})
 	# çok taraflı: destekleyenler katılır
 	if yes.size() < 2:
-		return L().t("Destek bulamadı: %s. (%d evet, %d hayır)") % [title(it), yes.size(), no.size()]
+		return Lang.tf("kage_found_no_support_for_against", {"title": title(it), "yes": yes.size(), "n": no.size()})
 	for i in yes.size():
 		for j in range(i + 1, yes.size()):
 			WR().change(String(yes[i]), String(yes[j]), 4 if t == "akatsuki" else 2)
 	if t == "akatsuki":   # gerçek etki: bir yıl boyunca katılan köylerin jinchūriki'si korunur (WorldAkatsuki av şansı yarıya iner)
 		WR().D()["akatsuki_front"] = {"until": Aging.clock() + WR().TREATY_LEN, "members": yes.duplicate()}
 	if t == "sinav":   # gerçek etki: bu yılın Chūnin Sınavı gerçekten ev sahibinde yapılır + ev sahibine sınav geliri
-		ChuninExam.set_host(a, "Kage Zirvesi kararı")
+		ChuninExam.set_host(a, "$kage_kage_summit_decision$")
 		if Kage.is_kage() and a == Progress.home():
 			Kage.st()["funds"] = int(Kage.st()["funds"]) + 4000 * yes.size()
 	if t == "sinav":
 		for y in yes:
 			WR().change(y, a, 3)
-	return L().t("Kabul edildi: %s. Katılanlar: %s.") % [title(it), ", ".join(PackedStringArray(yes.map(func(x): return WR().vn(String(x)))))]
+	return Lang.tf("kage_accepted_joined_by", {"title": title(it), "village": ", ".join(PackedStringArray(yes.map(func(x): return WR().vn(String(x)))))})
 
 
 static func _player_pact(a: String, b: String, what: String) -> void:
@@ -302,8 +302,8 @@ static func _resolve(host: String, items: Array, fixed: Dictionary) -> Array:
 	var out := []
 	if randf() < raid_chance():   # AI eşitliği: oyuncusuz zirve de basılabilir; ilk maddeden sonra dağılır
 		items = items.slice(0, 1)
-		var who: String = _raider().get("name", L().t("kimliği bilinmeyen bir kaçak"))
-		WR()._news(L().t("Kage Zirvesi (%s) basıldı! Saldırgan: %s. Toplantı yarıda kaldı.") % [_hn(host), who], Color(1, 0.5, 0.4))
+		var who: String = _raider().get("name", L().t("$kage_unidentified_rogue$"))
+		WR()._news(Lang.f("kage_kage_summit_was_attacked_attacker", {"host": _hn(host), "who": who}), Color(1, 0.5, 0.4))
 		for v in members():
 			WR().change(v, host, -3)   # ev sahibi güvenliği sağlayamadı
 	for it in items:
@@ -312,7 +312,7 @@ static func _resolve(host: String, items: Array, fixed: Dictionary) -> Array:
 			votes[v] = bool(fixed[v]) if fixed.has(v) else npc_vote(v, it)
 		out.append(_apply(host, it, votes))
 	if not out.is_empty():
-		WR()._news(L().t("Kage Zirvesi (%s) sona erdi: %s") % [_hn(host), " ".join(PackedStringArray(out))], Color(0.8, 0.95, 1.0))
+		WR()._news(Lang.f("kage_kage_summit_has_ended", {"host": _hn(host), "out": " ".join(PackedStringArray(out))}), Color(0.8, 0.95, 1.0))
 	return out
 
 
@@ -328,7 +328,7 @@ static func _resolve_without_player() -> void:
 		for v in members():
 			if v != home:
 				WR().change(home, v, -2)
-		Kage.add_log(L().t("Kage Zirvesi'ne (%s) gitmedin. Kage'ler senin yokluğunda karar verdi.") % _hn(host))
+		Kage.add_log(Lang.tf("kage_did_not_attend_kage_summit", {"host": _hn(host)}))
 	_resolve(host, c["items"], fixed)
 	_close()
 
@@ -361,18 +361,18 @@ static func host_door(host: String) -> Dictionary:
 
 
 static func _invite(host: String) -> void:
-	var msg: String = L().t("Kage-sama, Kage Zirvesi bu kez %s'de toplanıyor. Diğer Kage'ler korumalarıyla yola çıktı; siz gelmeden zirve açılmaz. Yeri haritada işaretledim.") % _hn(host)
+	var msg: String = Lang.tf("kage_kage_sama_this_time_kage", {"host": _hn(host)})
 	if host == Progress.home():
-		msg = L().t("Kage-sama, Kage Zirvesi'ne bu kez biz ev sahipliği yapıyoruz. Kage'ler korumalarıyla köyümüze geliyor; kulemizdeki zirve salonunda toplanacağız.")
+		msg = L().t("$kage_kage_sama_this_time_we$")
 	_mark(host)
 	var pl = Game.player
 	if pl != null and LazyFx.g("VillageFall").vid_at(pl.global_position, 1.0) == Progress.home() and (Interiors.inst == null or Interiors.inst.inside == ""):
 		LazyFx.g("ClanIssues").messenger(Progress.home(), "", msg, true, host, "", {}, journey_options(host))
 	else:
-		Hud.banner(L().t("ULAK ŞAHİN"), msg, Color(1, 0.85, 0.5))
+		Hud.banner(L().t("$kage_messenger_hawk$"), msg, Color(1, 0.85, 0.5))
 		if host != Progress.home() and not Hud.dialog_open():
-			Hud.dialog(L().t("ULAK ŞAHİN"), msg, journey_options(host))
-	Kage.add_log(L().t("Kage Zirvesi'ne davet: %s.") % _hn(host))
+			Hud.dialog(L().t("$kage_messenger_hawk$"), msg, journey_options(host))
+	Kage.add_log(Lang.tf("kage_invitation_kage_summit", {"host": _hn(host)}))
 
 
 ## Haritada zirvenin kapısını işaretle (köy yüklü değilse köyün kendisi; yaklaşınca kapı)
@@ -387,7 +387,7 @@ static func _mark(host: String) -> void:
 			return
 		p = Game.from_map(Vector2(float(v["x"]), float(v["y"])))
 		p.y = Game.ground_height(p.x, p.z)
-	Game.profile["waypoint"] = [p.x, p.y, p.z, L().t("Kage Zirvesi — %s") % _hn(host)]
+	Game.profile["waypoint"] = [p.x, p.y, p.z, Lang.tf("kage_kage_summit", {"host": _hn(host)})]
 	Game.profile["track"] = "waypoint"
 
 
@@ -402,7 +402,7 @@ static func _remind(dt: float) -> void:
 	if in_hall(host):
 		return
 	var wp = Game.profile.get("waypoint")
-	var ours: bool = wp is Array and wp.size() > 3 and String(wp[3]) == L().t("Kage Zirvesi — %s") % _hn(host)
+	var ours: bool = wp is Array and wp.size() > 3 and String(wp[3]) == Lang.tf("kage_kage_summit", {"host": _hn(host)})
 	if not _marked_door and not host_door(host).is_empty():
 		_marked_door = true
 		if ours or not (wp is Array):
@@ -413,7 +413,7 @@ static func _remind(dt: float) -> void:
 	if not (wp is Array) and Missions.active().is_empty():
 		_mark(host)
 	if host != Progress.home() or LazyFx.g("VillageFall").vid_at(Game.player.global_position, 1.0) != host:
-		Hud.msg(L().t("Kage'ler %s'de zirve için seni bekliyor (haritada işaretli).") % _hn(host), Color(1, 0.85, 0.5), 6.0)
+		Hud.msg(Lang.tf("kage_kage_waiting_for_for_summit", {"host": _hn(host)}), Color(1, 0.85, 0.5), 6.0)
 
 
 # ------------------------------------------------------------------ yolculuk + geliş
@@ -426,9 +426,9 @@ const ARRIVE := Vector2(0.12, 0.55)   # NPC Kage'nin varışı: davetten sonra W
 static func journey_options(host: String) -> Array:
 	if host == Progress.home():
 		return []
-	return [{"label": L().t("Korumalarımla yola çıkıyorum"), "cb": func(): depart(host)},
-		{"label": L().t("Kendim giderim (haritada işaretli)"), "cb": func():
-			Hud.msg(L().t("Zirve %s'de; Kage'ler seni bekliyor (haritada işaretli).") % _hn(host), Color(1, 0.85, 0.5), 5.0)}]
+	return [{"label": L().t("$kage_ill_set_out_with_my$"), "cb": func(): depart(host)},
+		{"label": L().t("$kage_ill_go_my_own_marked$"), "cb": func():
+			Hud.msg(Lang.tf("kage_summit_kage_waiting_for_marked", {"host": _hn(host)}), Color(1, 0.85, 0.5), 5.0)}]
 
 
 ## Yol süresi (gün): köyler arası harita uzaklığından
@@ -451,12 +451,12 @@ static func depart(host: String) -> void:
 		II.abort()
 	# yol kartı: ekran kararır, kimin nereden nereye kaç günde gittiği yazar
 	if II != null:
-		II.title_lbl.text = L().t("%s korumalarıyla yola çıktı") % Kage.kage_name(home) + "
-" + L().t("%s → %s · %d gün yol") % [WR().vn(home), _hn(host), days]
+		II.title_lbl.text = Lang.tf("kage_set_out_with_their_guards", {"home": Kage.kage_name(home)}) + "
+" + Lang.tf("kage_days_road", {"village": WR().vn(home), "host": _hn(host), "days": days})
 		await II._fade(1.0, 0.6)
 		II.title_lbl.modulate.a = 1.0
 		await Game.get_tree().create_timer(2.6).timeout
-	await main.fast_travel(host, L().t("Kage Zirvesi için geldin"))
+	await main.fast_travel(host, L().t("$kage_arrived_for_kage_summit$"))
 	if II != null:
 		II.title_lbl.modulate.a = 0.0
 		II._fade(0.0, 0.6)
@@ -481,22 +481,22 @@ static func _arrive_gate(host: String) -> void:
 		if n != null and is_instance_valid(n):
 			n.global_position = pl.global_position + Vector3(randf_range(-2, 2), 0.3, randf_range(2, 3))
 	_mark(host)
-	var who: String = L().t("%s Muhafızı") % _hn(host)
+	var who: String = Lang.tf("kage_guard", {"host": _hn(host)})
 	var lk: Dictionary = Interiors.envoy_look(host) if host != "tetsu" else {}
 	var waiting: Array = members().filter(func(v): return v != host and v != Progress.home() and not arrived(v)).map(func(v): return Progress.kage_title(v))
 	var here_now: Array = members().filter(func(v): return v != Progress.home() and (v == host or arrived(v))).map(func(v): return Progress.kage_title(v))
-	var msg: String = L().t("Hoş geldiniz, %s-sama. Zirve salonu kulede; sizi bekliyorlar.") % Progress.kage_title(Progress.home())
+	var msg: String = Lang.tf("kage_welcome_sama_summit_hall_tower", {"title": Progress.kage_title(Progress.home())})
 	if host == "tetsu":
-		msg = L().t("Demir Ülkesi'ne hoş geldiniz, %s-sama. General Mifune kalede, zirve salonunda bekliyor.") % Progress.kage_title(Progress.home())
+		msg = Lang.tf("kage_welcome_land_iron_sama_general", {"title": Progress.kage_title(Progress.home())})
 	if not here_now.is_empty():
-		msg += "\n" + L().t("Gelenler: %s.") % ", ".join(PackedStringArray(here_now))
+		msg += "\n" + Lang.tf("kage_arrived", {"here_now": ", ".join(PackedStringArray(here_now))})
 	if not waiting.is_empty():
-		msg += "\n" + L().t("Yolda olanlar: %s.") % ", ".join(PackedStringArray(waiting))
+		msg += "\n" + Lang.tf("kage_still_road", {"waiting": ", ".join(PackedStringArray(waiting))})
 	await Game.get_tree().create_timer(1.2).timeout
 	if host != "tetsu":
 		LazyFx.g("ClanIssues").messenger(host, "", msg, false, host, who, lk)
 	else:
-		Hud.dialog(L().t("Samuray Muhafız"), msg, [])
+		Hud.dialog(L().t("$kage_samurai_guard$"), msg, [])
 
 
 ## Dünyada ev sahibi köyden konuk köye doğru yön (yatay birim vektör)
@@ -562,7 +562,7 @@ static func _announce(v: String) -> void:
 	var pl = Game.player
 	if pl != null and (Interiors.inst == null or Interiors.inst.inside == "") and LazyFx.g("VillageFall").vid_at(pl.global_position, 1.0) == host:
 		_procession(v, host)
-	Hud.msg(L().t("%s korumalarıyla zirve için %s'ye vardı.") % [Kage.kage_name(v), _hn(host)], Color(1, 0.88, 0.6), 5.0)
+	Hud.msg(Lang.tf("kage_arrived_for_summit_with_their", {"kage_name": Kage.kage_name(v), "host": _hn(host)}), Color(1, 0.88, 0.6), 5.0)
 
 
 ## Köyde: Kage ve iki koruması geldikleri yönden kuleye yürür, kapıdan girer
@@ -578,12 +578,12 @@ static func _procession(v: String, host: String) -> void:
 	for k in 3:
 		var n := Villager.new()
 		n.role = "walker"
-		n.display_override = Kage.kage_name(v) if k == 0 else L().t("%s Muhafız") % WR().vn(v)
+		n.display_override = Kage.kage_name(v) if k == 0 else Lang.tf("kage_bodyguard", {"village": WR().vn(v)})
 		var lk: Dictionary = LazyFx.g("KageAttire").look(v) if k == 0 else ClanWorld.clan_look("", "jonin", v, k == 2, "adult")
 		lk = lk.duplicate()
 		lk["whole"] = true
 		n.look_extra = lk
-		n.lines_override = [L().t("Zirve için geldik.")] if k else [L().t("Zirvede görüşürüz.")]
+		n.lines_override = [L().t("$kage_we_came_for_summit$")] if k else [L().t("$kage_well_talk_at_summit$")]
 		Game.get_tree().current_scene.add_child(n)
 		if k == 0:
 			LazyFx.g("KageAttire").hat(n.model, v)
@@ -665,7 +665,7 @@ static func open_meeting(room: Node) -> void:
 	Interact.items = Interact.items.filter(func(x): return String(x.get("kind", "")) != "summit_seat")
 	var late: Array = members().filter(func(v): return v != home and not arrived(v))
 	if not late.is_empty() and Interiors.inst != null:
-		Hud.msg(L().t("Yoldaki Kage'ler bekleniyor: %s") % ", ".join(PackedStringArray(late.map(func(v): return Progress.kage_title(v)))), Color(1, 0.88, 0.6), 5.0)
+		Hud.msg(Lang.tf("kage_waiting_for_kage_still_road", {"title": ", ".join(PackedStringArray(late.map(func(v): return Progress.kage_title(v))))}), Color(1, 0.88, 0.6), 5.0)
 		for v in late:
 			c["arr"][v] = Aging.clock()
 			c["ann"][v] = true
@@ -687,7 +687,7 @@ static func open_meeting(room: Node) -> void:
 	Game.player.input_locked = maxf(Game.player.input_locked, 1.0)
 	var hn = nodes.get(host)
 	var chair = hn if hn != null else (nodes.values()[0] if not nodes.is_empty() else null)
-	_say(chair, L().t("Kage Zirvesi açıldı. Gündemde %d madde var.") % (c["items"] as Array).size() if host != home else "")
+	_say(chair, Lang.tf("kage_kage_summit_session_there_items", {"items": (c["items"] as Array).size()}) if host != home else "")
 	await Game.get_tree().create_timer(2.2).timeout
 	if _gone(room):
 		return
@@ -702,14 +702,14 @@ static func open_meeting(room: Node) -> void:
 			raided = true
 			var ok: bool = await _raid(room, host)
 			if not ok:   # baskın püskürtülemedi: zirve dağılır, kalan maddeler görüşülemez
-				WR()._news(L().t("Kage Zirvesi (%s) basıldı ve dağıldı. Kalan maddeler görüşülemedi.") % _hn(host), Color(1, 0.5, 0.4))
+				WR()._news(Lang.f("kage_kage_summit_was_attacked_broke", {"host": _hn(host)}), Color(1, 0.5, 0.4))
 				live = {}
 				_close()
 				return
 		results.append(await _item(c["items"][i], room))
 	_anim_all("yes")
-	_say(chair, L().t("Zirve sona erdi. Bir sonraki zirve yarım yıl sonra."))
-	WR()._news(L().t("Kage Zirvesi (%s) sona erdi: %s") % [_hn(host), " ".join(PackedStringArray(results))], Color(0.8, 0.95, 1.0))
+	_say(chair, L().t("$kage_summit_has_ended_next_summit$"))
+	WR()._news(Lang.f("kage_kage_summit_has_ended", {"host": _hn(host), "out": " ".join(PackedStringArray(results))}), Color(0.8, 0.95, 1.0))
 	if host != home and host in WR().GREAT:
 		WR().change(home, host, 3)   # ayağına giden konuk: ev sahibi memnun
 	await Game.get_tree().create_timer(2.0).timeout
@@ -745,11 +745,11 @@ static func _item(it: Dictionary, room: Node) -> String:
 	var opts := []
 	var done := [false, true]
 	if party:
-		opts = [{"label": L().t("Kabul ediyorum"), "cb": func(): done[1] = true; done[0] = true},
-			{"label": L().t("Reddediyorum"), "cb": func(): done[1] = false; done[0] = true}]
+		opts = [{"label": L().t("$progress_i_accept$"), "cb": func(): done[1] = true; done[0] = true},
+			{"label": L().t("$kage_i_refuse$"), "cb": func(): done[1] = false; done[0] = true}]
 	else:
-		opts = [{"label": L().t("Destekliyorum"), "cb": func(): done[1] = true; done[0] = true},
-			{"label": L().t("Karşıyım"), "cb": func(): done[1] = false; done[0] = true}]
+		opts = [{"label": L().t("$kage_i_support$"), "cb": func(): done[1] = true; done[0] = true},
+			{"label": L().t("$kage_i_oppose$"), "cb": func(): done[1] = false; done[0] = true}]
 	var txt: String = "[%s]\n%s" % [title(it), pitch(it, by)]
 	if by == home:   # oyuncunun maddesi: konuşmayı kendisi yapar, oyu evet
 		done[0] = true
@@ -780,7 +780,7 @@ static func _item(it: Dictionary, room: Node) -> String:
 		for x in [a, b]:
 			WR().change(home, x, d if it["t"] in ["ateskes", "saldirmazlik", "ittifak", "ticaret"] else 0)
 	var r := _apply(String(cur()["host"]), it, votes)
-	Hud.dialog(L().t("Kage Zirvesi"), r, [])
+	Hud.dialog(L().t("$kage_kage_summit_2$"), r, [])
 	await Game.get_tree().create_timer(2.4).timeout
 	Hud.close_dialog()
 	_anim_all("sit")
@@ -825,7 +825,7 @@ static func _raider() -> Dictionary:
 		var cs: Array = WorldPeople.all().values().filter(func(q): return WorldPeople.alive(q) and not WorldPeople.is_rogue(q) and String(q.get("kage", "")) == "" and int(q.get("rank", 0)) >= 3 and not q.get("porg", false))
 		cs.sort_custom(func(a, b): return int(a.get("loyalty", 50)) < int(b.get("loyalty", 50)))
 		if not cs.is_empty():
-			WorldPeople.defect(cs[0], "Kage Zirvesi'ni basmak için köyünü terk etti")
+			WorldPeople.defect(cs[0], "$kage_left_their_village_attack_kage$")
 			return cs[0]
 	ps.sort_custom(func(a, b): return int(a["level"]) > int(b["level"]))
 	return ps[0] if not ps.is_empty() else {}
@@ -845,9 +845,9 @@ static func _raid(room: Node, host: String) -> bool:
 	e.set_meta("summit_raid", true)
 	_anim_all("idle")
 	var nm: String = String(p.get("name", ""))
-	Hud.banner(L().t("ZİRVE BASILDI"), L().t("%s salona daldı! Kage'leri koru.") % nm, Color(1, 0.35, 0.3))
+	Hud.banner(L().t("$kage_summit_under_attack$"), Lang.tf("kage_has_burst_into_hall_protect", {"who": nm}), Color(1, 0.35, 0.3))
 	for n in (live.get("nodes", {}) as Dictionary).values():
-		_say(n, [L().t("Muhafızlar!"), L().t("Bu saldırı kimin işi?!"), L().t("Geri çekilin!")].pick_random())
+		_say(n, [L().t("$talk_guards$"), L().t("$kage_who_behind_this_attack$"), L().t("$kage_fall_back$")].pick_random())
 	Game.player.input_locked = 0.0
 	var tw := 0.0
 	while is_instance_valid(e) and not e.dead and tw < 150.0 and is_instance_valid(room) and Interiors.inst != null and Interiors.inst.inside == "zirve" and not Game.player.is_dead():
@@ -860,15 +860,15 @@ static func _raid(room: Node, host: String) -> bool:
 		for v in members():
 			if v != Progress.home():
 				WR().change(Progress.home(), v, 5)   # Kage'leri koruyan köy itibar kazanır
-		Hud.banner(L().t("SALDIRI PÜSKÜRTÜLDÜ"), L().t("%s yenildi. Kage'ler sana minnettar; zirve sürüyor.") % nm, Color(0.6, 0.9, 0.6))
-		Kage.add_log(L().t("Kage Zirvesi'ni basan %s'yi püskürttün.") % nm)
+		Hud.banner(L().t("$kage_assault_repelled$"), Lang.tf("kage_has_been_defeated_kage_grateful", {"who": nm}), Color(0.6, 0.9, 0.6))
+		Kage.add_log(Lang.tf("kage_repelled_who_attacked_kage_summit", {"who": nm}))
 		if is_instance_valid(room):
 			await Game.get_tree().create_timer(2.5).timeout
 		_anim_all("sit")
 		return true
 	for v in members():
 		WR().change(v, host, -3)
-	Kage.add_log(L().t("Kage Zirvesi %s tarafından basıldı; toplantı dağıldı.") % nm)
+	Kage.add_log(Lang.tf("kage_kage_summit_was_attacked_by", {"who": nm}))
 	return false
 
 
@@ -884,13 +884,13 @@ static func _player_motion(c: Dictionary, room: Node) -> void:
 			opts.append({"label": title(mm), "cb": func(): ch[0] = JSON.stringify(mm)})
 		if opts.is_empty():
 			return
-		opts.append({"label": L().t("Sunacak maddem yok"), "cb": func(): ch[0] = "-"})
-		var q: String = L().t("Gündeme bir madde sunmak ister misin, %s-sama?") % Progress.kage_title(home) if added == 0 else L().t("Başka bir madde?")
-		Hud.dialog(L().t("Kage Zirvesi"), q, opts)
+		opts.append({"label": L().t("$kage_i_have_nothing_propose$"), "cb": func(): ch[0] = "-"})
+		var q: String = Lang.tf("kage_would_like_put_motion_agenda", {"title": Progress.kage_title(home)}) if added == 0 else L().t("$kage_another_motion$")
+		Hud.dialog(L().t("$kage_kage_summit_2$"), q, opts)
 		while ch[0] == "" and is_instance_valid(room):
 			await Game.get_tree().create_timer(0.2).timeout
 			if not Hud.dialog_open() and ch[0] == "":
-				Hud.dialog(L().t("Kage Zirvesi"), q, opts)
+				Hud.dialog(L().t("$kage_kage_summit_2$"), q, opts)
 		if ch[0] == "-" or ch[0] == "":
 			return
 		var it: Dictionary = JSON.parse_string(ch[0])
@@ -967,11 +967,11 @@ static func audience(vid: String) -> void:
 	var last := float(_dk()["visit"].get(vid, -1e9))
 	var fresh := Aging.clock() - last > VISIT_CD
 	var r: int = WR().rel(home, vid)
-	var txt: String = L().t("%s-sama. Kendi ayağınla geldin; bunu unutmam. Ne konuşmak istersin?") % Progress.kage_title(home)
+	var txt: String = Lang.tf("kage_sama_came_person_i_will", {"title": Progress.kage_title(home)})
 	if r <= WR().TENSE_AT:
-		txt = L().t("Cesaretin var, %s-sama; köyüme kendin gelmişsin. Dinliyorum... ama çabuk ol.") % Progress.kage_title(home)
+		txt = Lang.tf("kage_have_nerve_sama_coming_my", {"title": Progress.kage_title(home)})
 	if not fresh:
-		Hud.dialog(who, L().t("Bu mevsim zaten konuştuk. Sözümüzün arkasındayım; yeni bir teklif için biraz zaman geçsin."), [])
+		Hud.dialog(who, L().t("$kage_we_already_spoke_this_season$"), [])
 		return
 	var opts := []
 	var items := []
@@ -987,19 +987,19 @@ static func audience(vid: String) -> void:
 	for it in items:
 		var itc: Dictionary = it
 		opts.append({"label": _offer_label(String(itc["t"])), "cb": func(): _propose(vid, itc)})
-	opts.append({"label": L().t("Sadece görüşmeye geldim (sohbet)"), "cb": func():
+	opts.append({"label": L().t("$kage_i_only_came_talk$"), "cb": func():
 		_dk()["visit"][vid] = Aging.clock()
 		WR().change(home, vid, 4)
-		Hud.dialog(who, L().t("Kage'ler birbirini masada tanır, savaş alanında değil. İyi ki geldin.") if r > WR().TENSE_AT else L().t("...Hm. Konuşmak savaşmaktan iyidir. Bunu hatırlayacağım."), [])})
+		Hud.dialog(who, L().t("$kage_kage_should_know_each_other$") if r > WR().TENSE_AT else L().t("$kage_hm_talking_better_than_fighting$"), [])})
 	Hud.dialog(who, txt, opts)
 
 
 static func _offer_label(t: String) -> String:
 	match t:
-		"ateskes": return L().t("Ateşkes öner")
-		"saldirmazlik": return L().t("Saldırmazlık antlaşması öner")
-		"ticaret": return L().t("Ticaret antlaşması öner")
-		"ittifak": return L().t("İttifak öner")
+		"ateskes": return L().t("$kage_propose_ceasefire$")
+		"saldirmazlik": return L().t("$kage_propose_non_aggression_pact$")
+		"ticaret": return L().t("$kage_propose_trade_agreement$")
+		"ittifak": return L().t("$kage_propose_alliance$")
 	return t
 
 
@@ -1012,12 +1012,12 @@ static func _propose(vid: String, it: Dictionary) -> void:
 	var yes: bool = npc_vote(vid, it) or randf() < clampf(0.3 + lt.y * 0.3, 0.05, 0.6)
 	if not yes:
 		WR().change(home, vid, -2)
-		Hud.dialog(who, L().t("Hayır. Köyümün çıkarı bunu kaldırmaz. Belki bir gün."), [])
+		Hud.dialog(who, L().t("$kage_no_my_villages_interests_will$"), [])
 		return
 	var votes := {home: true, vid: true}
 	var r := _apply(home, it, votes)
 	WR().change(home, vid, 3)
-	Hud.dialog(who, L().t("Anlaştık. Mühürlerimizi basalım.") + "\n" + r, [])
+	Hud.dialog(who, L().t("$kage_agreed_let_us_set_our$") + "\n" + r, [])
 	Kage.add_log(r)
 
 
@@ -1030,21 +1030,21 @@ static func envoy_menu() -> void:
 			continue
 		var vv: String = v
 		opts.append({"label": WR().vn(vv) + "  (%+d)" % WR().rel(home, vv), "cb": func(): _envoy_what(vv)})
-	Hud.dialog(L().t("Diplomasi Elçisi"), L().t("Hangi köye elçi gönderelim, Kage-sama? Sıradan işleri ben götürürüm; ateşkes, saldırmazlık ve ittifak gibi ağır işleri Kage'ler yüz yüze konuşur."), opts)
+	Hud.dialog(L().t("$kage_diplomatic_envoy$"), L().t("$kage_which_village_shall_we_send$"), opts)
 
 
 static func _envoy_what(vid: String) -> void:
 	var home := Progress.home()
 	var opts := []
-	var kinds := [["dostluk", L().t("Dostluk mektubu")], ["sinav", L().t("Ortak Chūnin Sınavı daveti")]]
+	var kinds := [["dostluk", L().t("$kage_letter_friendship$")], ["sinav", L().t("$kage_invitation_joint_chunin_exam$")]]
 	if WR().at_war(home, vid):
-		kinds = [["baris", L().t("Barış mesajı (savaşı bitirme isteği)")]]
+		kinds = [["baris", L().t("$kage_message_peace_asking_end_war$")]]
 	elif WR().rel(home, vid) >= WR().TRADE_AT and WR().pact(home, vid) == "":
-		kinds.append(["ticaret", L().t("Ticaret teklifi")])
+		kinds.append(["ticaret", L().t("$kage_trade_offer$")])
 	for k in kinds:
 		var kk: String = k[0]
 		opts.append({"label": String(k[1]), "cb": func(): send_envoy(vid, kk)})
-	Hud.dialog(L().t("Diplomasi Elçisi"), L().t("%s'ye ne götüreyim?") % WR().vn(vid), opts)
+	Hud.dialog(L().t("$kage_diplomatic_envoy$"), Lang.tf("kage_what_shall_i_take", {"village": WR().vn(vid)}), opts)
 
 
 ## Elçi: köyün gerçek bir ninjası; yol süresi köyler arası mesafeden
@@ -1052,7 +1052,7 @@ static func send_envoy(vid: String, kind: String) -> void:
 	var home := Progress.home()
 	var ps: Array = WR()._people(home, 2)
 	if ps.is_empty():
-		Hud.dialog(L().t("Diplomasi Elçisi"), L().t("Elçi olarak gönderebileceğimiz bir chūnin ya da jōnin kalmadı."), [])
+		Hud.dialog(L().t("$kage_diplomatic_envoy$"), L().t("$kage_there_no_chunin_or_jonin$"), [])
 		return
 	var p: Dictionary = ps.pick_random()
 	var a: Dictionary = Game.village(home)
@@ -1061,9 +1061,9 @@ static func send_envoy(vid: String, kind: String) -> void:
 	var trip: float = clampf(dist / 80.0, 12.0, 60.0)
 	(_dk()["envoys"] as Array).append({"wid": String(p["id"]), "to": vid, "kind": kind, "arrive": Aging.clock() + trip, "back": Aging.clock() + trip * 2.0, "res": ""})
 	p["away_t"] = Aging.clock() + trip * 2.0
-	WorldPeople.log_event(p, L().t("%s'ye elçi olarak yola çıktı") % WR().vn(vid))
-	Hud.dialog(L().t("Diplomasi Elçisi"), L().t("%s yola çıkıyor. Yol uzun; cevabı dönüşte getirir.") % String(p["name"]), [])
-	Kage.add_log(L().t("%s, elçi olarak %s'ye gönderildi.") % [String(p["name"]), WR().vn(vid)])
+	WorldPeople.log_event(p, Lang.f("kage_set_out_as_envoy", {"village": WR().vn(vid)}))
+	Hud.dialog(L().t("$kage_diplomatic_envoy$"), Lang.tf("kage_setting_out_road_long_answer", {"who": Lang.who(p)}), [])
+	Kage.add_log(Lang.tf("kage_was_sent_as_envoy", {"who": Lang.who(p), "village": WR().vn(vid)}))
 
 
 ## Elçilerin yolculuğu (tick)
@@ -1079,11 +1079,11 @@ static func _envoy_tick() -> void:
 			if p.is_empty() or not WorldPeople.alive(p):
 				e["res"] = "dead"
 			elif randf() < danger:
-				WorldPeople._die(p, L().t("%s yolunda elçiyken pusuya düşürüldü") % WR().vn(vid))
+				WorldPeople._die(p, Lang.f("kage_was_ambushed_road_while_serving", {"village": WR().vn(vid)}))
 				WR().change(home, vid, -6)
 				e["res"] = "dead"
-				WR()._news(L().t("%s elçisi %s, %s yolunda öldürüldü.") % [WR().vn(home), String(p["name"]), WR().vn(vid)], Color(1, 0.55, 0.45))
-				Hud.banner(L().t("ELÇİ ÖLDÜRÜLDÜ"), L().t("%s'ye giden elçin %s yolda pusuya düşürüldü.") % [WR().vn(vid), String(p["name"])], Color(1, 0.55, 0.45))
+				WR()._news(Lang.f("kage_envoy_was_killed_road", {"village": WR().vn(home), "who": Lang.who(p), "village2": WR().vn(vid)}), Color(1, 0.55, 0.45))
+				Hud.banner(L().t("$kage_envoy_killed$"), Lang.tf("kage_envoy_was_ambushed_road", {"village": WR().vn(vid), "who": Lang.who(p)}), Color(1, 0.55, 0.45))
 				es.erase(e)
 				continue
 			else:
@@ -1091,8 +1091,8 @@ static func _envoy_tick() -> void:
 		if String(e["res"]) != "" and Aging.clock() >= float(e["back"]):
 			es.erase(e)
 			var nm: String = String(p.get("name", "?"))
-			Hud.banner(L().t("ELÇİ DÖNDÜ"), L().t("%s, %s'den döndü: %s") % [nm, WR().vn(vid), String(e["res"])], Color(0.8, 0.95, 1.0))
-			Kage.add_log(L().t("Elçi %s döndü (%s): %s") % [nm, WR().vn(vid), String(e["res"])])
+			Hud.banner(L().t("$kage_envoy_returned_2$"), Lang.tf("kage_returned_from", {"who": nm, "village": WR().vn(vid), "res": String(e["res"])}), Color(0.8, 0.95, 1.0))
+			Kage.add_log(Lang.tf("kage_envoy_returned", {"who": nm, "village": WR().vn(vid), "res": String(e["res"])}))
 
 
 static func _envoy_result(vid: String, kind: String) -> String:
@@ -1102,23 +1102,23 @@ static func _envoy_result(vid: String, kind: String) -> String:
 		"dostluk":
 			var n := 3 + int(maxf(0.0, lt.y) * 4.0)
 			WR().change(home, vid, n)
-			return L().t("%s mektubu okudu ve selamını yolladı.") % Kage.kage_name(vid)
+			return Lang.tf("kage_read_letter_sent_their_greetings", {"village": Kage.kage_name(vid)})
 		"sinav":
 			if WR().rel(home, vid) >= -10:
 				WR().change(home, vid, 4)
-				ChuninExam.set_host(home, "ortak sınav daveti")
-				return L().t("%s davet ettiğimiz Chūnin Sınavı'na geninlerini gönderecek.") % WR().vn(vid)
-			return L().t("%s davetimizi geri çevirdi.") % WR().vn(vid)
+				ChuninExam.set_host(home, "$kage_joint_exam_invitation$")
+				return Lang.tf("kage_will_send_their_genin_chunin", {"village": WR().vn(vid)})
+			return Lang.tf("kage_declined_our_invitation", {"village": WR().vn(vid)})
 		"ticaret":
 			var it := {"t": "ticaret", "a": home, "b": vid}
 			if npc_vote(vid, it):
 				return _apply(home, it, {home: true, vid: true})
-			return L().t("%s ticaret teklifimizi reddetti.") % Kage.kage_name(vid)
+			return Lang.tf("kage_rejected_our_trade_offer", {"village": Kage.kage_name(vid)})
 		"baris":
 			var it2 := {"t": "ateskes", "a": home, "b": vid}
 			if npc_vote(vid, it2) and randf() < 0.6:   # elçiyle barış yüz yüzeden zor
 				return _apply(home, it2, {home: true, vid: true})
-			return L().t("%s barış mesajımızı yanıtsız bıraktı. Yüz yüze konuşmak gerekebilir.") % Kage.kage_name(vid)
+			return Lang.tf("kage_left_our_message_peace_unanswered", {"village": Kage.kage_name(vid)})
 	return ""
 
 
@@ -1131,6 +1131,6 @@ static func war_options(vid: String) -> Array:
 			continue
 		var vv: String = v
 		if WR().rel(home, vv) <= -40:
-			var warn: String = L().t(" (antlaşmayı bozar!)") if WR().treaty(home, vv) != "" else ""
-			opts.append({"label": L().t("%s'ye savaş ilan et") % WR().vn(vv) + warn, "cb": func(): Hud.dialog(L().t("ANBU Komutanı"), L().t(Kage.diplomacy(vv, "savas")), [])})
+			var warn: String = L().t("$kage_breaks_treaty$") if WR().treaty(home, vv) != "" else ""
+			opts.append({"label": Lang.tf("kage_declare_war", {"village": WR().vn(vv)}) + warn, "cb": func(): Hud.dialog(L().t("$clans_anbu_commander$"), L().t(Kage.diplomacy(vv, "savas")), [])})
 	return opts

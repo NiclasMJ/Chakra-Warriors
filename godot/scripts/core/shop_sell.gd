@@ -25,8 +25,8 @@ static func buyer_of(title: String) -> String:
 
 
 static func buyer_text(buyer: String) -> String:
-	return {"cloth": "Terzi yalnız giysi, kafalık ve sırt eşyası alır.", "weapon": "Silahçı yalnız silah ve ninja aleti alır.",
-		"general": "Eczacı yalnız ilaç ve sarf malzemesi alır.", "black": "Kara pazar her şeyi alır, ama ucuza."}.get(buyer, "")
+	return {"cloth": "$misc_tailor_only_buys_clothing_headwear$", "weapon": "$misc_weaponsmith_only_buys_weapons_ninja$",
+		"general": "$misc_apothecary_only_buys_medicine_consumables$", "black": "$misc_black_market_buys_anything_but$"}.get(buyer, "")
 
 
 static func _gear_cat(id: String) -> String:
@@ -43,29 +43,29 @@ static func gear_block(id: String) -> String:
 	var it = LazyFx.g("Gear").item(id)
 	var b = LazyFx.g("Gear").base_id(id)
 	if id in HEIRLOOMS or b in HEIRLOOMS:
-		return "Aile yadigârı: satılmaz."
+		return "$misc_family_heirloom_cant_be_sold$"
 	if it.get("legend", false) or id in LazyFx.g("Gear").LEGENDARY or LazyFx.g("Gear").WH.INFO.has(id):
-		return "Efsanevi eşya: hiçbir tüccar alamaz."
+		return "$misc_legendary_item_no_merchant_can$"
 	if id in REGALIA or id in LazyFx.g("Gear").KAGE_SETS or id in LazyFx.g("Gear").KAGE_HATS:
-		return "Makam / örgüt giysisi: satılmaz."
+		return "$misc_office_organization_attire_cant_be$"
 	return ""
 
 
 static func item_block(id: String, buyer: String) -> String:
 	if not Data.items.has(id):
-		return "Görev eşyası: satılmaz."
+		return "$misc_quest_item_cant_be_sold$"
 	var it: Dictionary = Data.items[id]
 	var k = String(it.get("kind", ""))
 	if k == "quest":
-		return "Görev eşyası: satılmaz."
+		return "$misc_quest_item_cant_be_sold$"
 	if k == "clan":
-		return "Klan sırrı: dışarıya satılmaz."
+		return "$misc_clan_secret_never_sold_outsiders$"
 	if LazyFx.g("Stats").unlimited(id):
-		return "Sınırsız alet: bir kez alınır, sahipliği kalıcıdır — satılmaz."
+		return "$misc_unlimited_tool_bought_once_owned$"
 	if k == "scroll" and buyer != "black" and String(Data.jutsu.get(String(it.get("jutsu", "")), {}).get("learn", "")).begins_with("kinjutsu"):
-		return "Yasak parşömen: dürüst bir dükkân bunu almaz (kara pazar alır)."
+		return "$misc_forbidden_scroll_no_honest_shop$"
 	if int(it.get("price", 0)) <= 0:
-		return "Değeri biçilemez: satılmaz."
+		return "$misc_priceless_cant_be_sold$"
 	return ""
 
 
@@ -99,7 +99,7 @@ static func entries(pr: Dictionary, buyer: String) -> Array:
 		var free = int(by[gid]["owned"]) - int(by[gid]["eq"])
 		var why = gear_block(gid)
 		if why == "" and free <= 0:
-			why = "Üstünde takılı: önce çıkar."
+			why = "$misc_currently_equipped_take_off_first$"
 		out.append({"type": "gear", "id": gid, "name": String(it.get("name", gid)), "desc": String(it.get("desc", "")),
 			"count": free if why == "" else 0, "owned": int(by[gid]["owned"]), "equipped": int(by[gid]["eq"]),
 			"price": unit_price(int(it.get("price", 0)), int(it.get("rank", 0)), buyer), "reason": why, "rarity": LazyFx.g("UI").rarity_of_gear(gid)})
@@ -119,7 +119,7 @@ static func entries(pr: Dictionary, buyer: String) -> Array:
 	out.sort_custom(func(a, b):
 		if (a["reason"] == "") != (b["reason"] == ""):
 			return a["reason"] == ""
-		return String(a["name"]) < String(b["name"]))
+		return Lang.t(String(a["name"])) < Lang.t(String(b["name"])))
 	return out
 
 

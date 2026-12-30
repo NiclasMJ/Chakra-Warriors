@@ -4,7 +4,7 @@ extends Fighter
 ## mode: "idle" (durur, konuşur), "escort" (path boyunca yürür, oyuncuyu bekler), "follow" (oyuncuyu izler),
 ## "kid" (etrafta koşturur), "cower" (çömelir)
 
-var display := "Köylü"
+var display := "$misc_villager$"
 var mode := "idle"
 var path: Array = []          # escort: Vector3 noktaları
 var path_i := 0

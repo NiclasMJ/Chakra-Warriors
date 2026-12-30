@@ -65,7 +65,7 @@ func _ready() -> void:
 	var men: Node3D = null
 	for m in get_tree().current_scene.find_children("*", "CharacterModel", true, false):
 		for ch in m.get_children():
-			if ch is Label3D and String(ch.text).begins_with("Raik"):
+			if ch is Label3D and Lang.src(String(ch.text)).begins_with("Raik"):
 				men = m
 	if men:
 		var cam = Camera3D.new()

@@ -18,7 +18,7 @@ const CLAN_MODE := {
 	"senju": {"name": "Senpō: Sennin Mōdo", "mods": {"armor": 0.8, "melee": 1.35, "jutsu": 1.35, "speed": 1.15}, "col": Color(1.0, 0.6, 0.2),
 		"add": ["mokuton_jukai_kotan", "mokuton_mokuryu_no_jutsu", "mokuton_daijurin_no_jutsu", "mokuton_mokujoheki"]},
 	"sabaku": {"name": "Suna no Yoroi", "cast": ["suna_no_yoroi", "sabaku_fuyu"], "mods": {"armor": 0.78}, "col": Color(0.85, 0.72, 0.45)},
-	"jugo": {"name": "Senninka (Jūgo öfkesi)", "cast": ["jugo_ofke"], "mods": {"melee": 1.3, "armor": 0.85}, "col": Color(0.95, 0.55, 0.2)},
+	"jugo": {"name": "$kage_sage_transformation_jugos_rage$", "cast": ["jugo_ofke"], "mods": {"melee": 1.3, "armor": 0.85}, "col": Color(0.95, 0.55, 0.2)},
 	"hozuki": {"name": "Gōsuiwan", "cast": ["suiton_gosuiwan_no_jutsu"], "mods": {"armor": 0.85, "melee": 1.25}, "col": Color(0.5, 0.75, 1.0)},
 	"yotsuki": {"name": "Raiton no Yoroi", "cast": ["raiton_armor"], "mods": {"speed": 1.35, "armor": 0.82, "melee": 1.3}, "col": Color(0.55, 0.8, 1.0)},
 	"shirogane": {"name": "Chikamatsu Jikki", "cast": ["shirohigi_jikki_chikamatsu_no_shu"], "mods": {"armor": 0.9}, "col": Color(0.75, 0.75, 0.85)},
@@ -89,7 +89,7 @@ static func _open_mode(e: Enemy, t: Node3D) -> void:
 	FX.aura(e, m["col"], 1.3, Vector3(0, 0.9, 0), 0.0)
 	if String(m["name"]) != "":
 		Combat.popup_text(e.global_position + Vector3.UP * 2.6, String(m["name"]) + "!", m["col"].lightened(0.3))
-		Hud.banner(e.display_name.split(" — ")[0], "%s!" % m["name"], m["col"])
+		Hud.banner(Lang.head(e.display_name, " — "), "%s!" % m["name"], m["col"])
 	if Game.world:
 		Game.world.env.add_shake(0.4)
 
@@ -100,7 +100,7 @@ static func _resolve(e: Enemy, t: Node3D) -> void:
 	e.add_buff("kage_resolve", 9999.0, {"armor": 0.9, "melee": 1.2, "jutsu": 1.2, "speed": 1.1})
 	e.arch["aggr"] = float(e.arch.get("aggr", 0.7)) * 1.4
 	e.skill = minf(0.98, e.skill + 0.08)
-	Hud.banner(e.display_name.split(" — ")[0], "Köyümü sana bırakmayacağım!" if e.has_meta("kage_of") else "Başımdaki ödülü sen mi alacaksın? Hiç sanmam!", Color(1, 0.45, 0.3))
+	Hud.banner(Lang.head(e.display_name, " — "), "$kage_i_wont_leave_my_village$" if e.has_meta("kage_of") else "$kage_youre_going_claim_bounty_my$", Color(1, 0.45, 0.3))
 	var js: Array = e.arch.get("jutsu", [])
 	var best = ""
 	for id in js:

@@ -69,7 +69,7 @@ func take_hit(info: Dictionary) -> void:
 	if hp <= 0.0:
 		dead = true
 		FX.smoke_puff(global_position + Vector3.UP * 0.5, 0.7, 10)
-		Hud.msg("Ninken yaralandı ve çekildi. (Jutsu ile tekrar çağır)", Color(0.9, 0.7, 0.6))
+		Hud.msg("$misc_ninken_was_wounded_withdrew_summon$", Color(0.9, 0.7, 0.6))
 		queue_free()
 
 

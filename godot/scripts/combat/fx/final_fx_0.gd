@@ -632,7 +632,7 @@ static func _gogyo_seal_mesh() -> ArrayMesh:
 static func gogyo_fuin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 9.0)
 	if tt == null:
-		Hud.msg("Gogyō Fūin: hedef en fazla 9 metrede olmalı", Color(0.85, 0.75, 1.0))
+		Hud.msg("$combat_gogyo_fuin_target_must_be$", Color(0.85, 0.75, 1.0))
 		return
 	# hazırlık: elin üstünde parmak uçları sırasıyla beş mor alev (el izlenir)
 	var holder = Node3D.new()
@@ -706,7 +706,7 @@ static func gogyo_fuin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				tw3.tween_property(lk, "scale", Vector3(0.02, 0.03, 1.0), 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 				tw3.chain().tween_callback(lk.queue_free)
 			_ring(front - dn * 0.02, 3.0, -dn, PURPLE_LT, PURPLE_INK, 0.15, 1.2, 0.05, 0.32, {"near_a": 0.4, "near_b": 1.5})
-			Combat.popup_text(belly + Vector3.UP * 1.2, "Beş Element Mühürü: chakra kilitlendi!", Color(0.85, 0.65, 1.0))
+			Combat.popup_text(belly + Vector3.UP * 1.2, "$combat_five_elements_seal_chakra_locked$", Color(0.85, 0.65, 1.0))
 			Sfx.play("seal", belly, 0.8)))
 
 
@@ -723,7 +723,7 @@ static func _gogyo_lock(pj: PathJutsu, tt: Node3D, dur: float, front: Vector3, d
 	if not pj.live(tt):
 		return
 	pj.st(tt, "sealed", dur)
-	Combat.popup_text(tt.global_position + Vector3.UP * (tt.height + 1.0), "Chakra noktaları kapandı!", Color(0.85, 0.55, 1.0))
+	Combat.popup_text(tt.global_position + Vector3.UP * (tt.height + 1.0), "$clans_chakra_points_sealed$", Color(0.85, 0.55, 1.0))
 	var seal = _mi(_gogyo_seal_mesh(), _mat("flat"))
 	tt.add_child(seal)
 	seal.global_position = front - dn * 0.01
@@ -758,7 +758,7 @@ static func kokumu_gakure_no_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void
 	_black_fog_bloom(at)
 	Sfx.play("wind", at, 0.6, 0.6)
 	var DUR = 6.0
-	var mods = {"speed": 1.2, "_name": "Kokumu Gakure", "_desc": "kara siste gizlisin: rakipler seni kaybeder"}
+	var mods = {"speed": 1.2, "_name": "Kokumu Gakure", "_desc": "$combat_hidden_black_fog_opponents_lose$"}
 	if c is Player:
 		Buffs.add(id, DUR, mods)
 	elif c.has_method("add_buff"):
@@ -819,7 +819,7 @@ static func hankyotei_no_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	if CanonRules.rainy():   # kanon zayıflık: gök gürültüsü yankıyı bozar
 		_echo_out(c, 10.0, 1, true)
 		if c == Game.player:
-			Hud.msg("Gök gürültüsü yankıları bozuyor: algı tutmadı.", Color(0.7, 0.8, 0.9))
+			Hud.msg("$combat_thunder_ruins_echoes_sensing_failed$", Color(0.7, 0.8, 0.9))
 		return
 	_echo_out(c, 40.0, 4, false)
 	pj.after(0.45, func():
@@ -832,9 +832,9 @@ static func hankyotei_no_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			pj.st(e, "marked", 10.0)   # yeri belli: fazla hasar alır, saklanamaz
 			var p: Vector3 = e.global_position + Vector3.UP * 1.0
 			_echo_return(e, cc, 10.0)
-			Combat.popup_text(p + Vector3.UP * 1.6, "Yankı!", Color(0.6, 0.9, 1.0))
+			Combat.popup_text(p + Vector3.UP * 1.6, "$combat_echo_2$", Color(0.6, 0.9, 1.0))
 		if cc == Game.player:
-			Hud.msg("Yankı: %d hedefin yeri belli." % n, Color(0.6, 0.9, 1.0)))
+			Hud.msg(Lang.f("combat_echo_targets_revealed", {"n": n}), Color(0.6, 0.9, 1.0)))
 
 
 ## Yay teli: elin önünde ince dikey tel çekilip bırakılır, sönümlenerek titreşir
@@ -996,7 +996,7 @@ static func funato_shiomaneki(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	_claw_arrive(st)
 	pj._crab_snap(st, 32.0, 0.15, 0.1)
 	if c is Player:
-		Buffs.add("shiomaneki", 25.0, {"melee": 1.25, "_name": "Shiomaneki", "_desc": "Kemancı yengeç kıskacı: yakın dövüş +%25"})
+		Buffs.add("shiomaneki", 25.0, {"melee": 1.25, "_name": "Shiomaneki", "_desc": "$combat_fiddler_crab_claw_close_combat$"})
 	elif c.has_method("add_buff"):
 		c.add_buff("shiomaneki", 25.0, {"melee": 1.25})
 	pj.after(25.0, func():
@@ -1059,7 +1059,7 @@ static func funato_iso_ryodan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var st = pj._crab_of(c)
 	if st.is_empty():
 		if c is Player:
-			Hud.msg("Önce Kuchiyose: Shiomaneki ile kıskacı çağır.", Color(1, 0.75, 0.45))
+			Hud.msg("$combat_summon_claw_first_with_kuchiyose$", Color(1, 0.75, 0.45))
 		return
 	var tt = pj.tg(c, t, 12.0)
 	pj.busy(c, 0.7)
@@ -1219,7 +1219,7 @@ static func _track_line(from: Vector3, to: Vector3) -> void:
 static func hatake_ninken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 30.0)
 	if tt == null:
-		Hud.msg("Ninken sürüsü: önce bir hedef seç", Color(0.9, 0.8, 0.6))
+		Hud.msg("$clans_ninken_pack_pick_target_first$", Color(0.9, 0.8, 0.6))
 		return
 	pj.busy(c, 0.6)
 	# kanon: başparmaktan kan, parşömen yere açılır, çağırma formülü — köpekler yeraltından kokuyu izler
@@ -1262,7 +1262,7 @@ static func hatake_ninken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		if pj.live(tt):
 			pj.hit(c, tt.global_position + Vector3.UP * 0.8, 0.9, pj.inf(c, "hatake_ninken", 0.15, {"knock": 0.0, "launch": 0.0, "kind": "crush"}))   # ısırma tiki: bağlı hedef devrilmez
 			Sfx.play("punch", tt.global_position, 1.6, 0.4))
-	Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "Ninkenler yakaladı!", Color(0.9, 0.8, 0.6))
+	Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "$clans_ninken_caught$", Color(0.9, 0.8, 0.6))
 
 
 ## Tek köpeğin çıkışı: küçük yarık, kesek, alçak toz
@@ -1387,8 +1387,8 @@ static func _fur_scatter(p: Vector3) -> void:
 static func suika(_j, c: Node3D, _t: Node3D) -> void:
 	# referans (Suika karesi): bedenin KENDİSİ suya döner. Oyuncu: Buff; düşman: aynı kural meta "suika_until" (Enemy.take_hit)
 	if c is Player:
-		Buffs.add("suika", 15.0, {"_desc": "Hafif darbeler içinden geçer (chakra yer), ağır darbe yarı hasar; Raiton 2x hasar ve bedeni dağıtır"})
-		Hud.msg("Suika no Jutsu: 15 sn hafif darbeler içinden geçer (chakra harcar). Raiton'a karşı çok zayıf!", Color(0.5, 0.75, 1))
+		Buffs.add("suika", 15.0, {"_desc": "$combat_light_blows_pass_through_eats$"})
+		Hud.msg("$combat_suika_no_jutsu_for_15$", Color(0.5, 0.75, 1))
 	else:
 		c.set_meta("suika_until", Time.get_ticks_msec() / 1000.0 + 15.0)
 	_liquid_body(c, 15.0)
@@ -1565,7 +1565,7 @@ static func magen_kijo_no_rokaku(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 				_steam_release(m.global_position)
 				m.queue_free()
 		if broken:
-			Combat.popup_text(at + Vector3.UP * 2.0, "İstiridye düştü: yanılsama bozuldu!", Color(0.8, 0.9, 1.0))
+			Combat.popup_text(at + Vector3.UP * 2.0, "$combat_oyster_dropped_illusion_broke$", Color(0.8, 0.9, 1.0))
 		elif is_instance_valid(clam) and not clam.dead:
 			_steam_jet(at, 0.6)
 			clam.vanish()
@@ -1708,7 +1708,7 @@ static func _tenketsu_close(pj: PathJutsu, t: Node3D, dur: float, col := Color(0
 	if not pj.live(t):
 		return
 	pj.st(t, "sealed", dur)
-	Combat.popup_text(t.global_position + Vector3.UP * (t.height + 1.0), "Chakra noktaları kapandı!", col)
+	Combat.popup_text(t.global_position + Vector3.UP * (t.height + 1.0), "$clans_chakra_points_sealed$", col)
 	var b = MB.new()
 	var h: float = t.height
 	var r: float = t.radius
@@ -1906,14 +1906,14 @@ static func hyuga_soke_no_juinjutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void
 	var tt = pj.tg(c, t, 30.0)
 	if tt == null or not pj._caged_bird(tt):
 		if c is Player:
-			Hud.msg("Kafes Kuş Mührü yalnız alnı mühürlü Hyūga yan aile üyelerinde işler.", Color(0.6, 1.0, 0.7))
+			Hud.msg("$combat_caged_bird_seal_only_works$", Color(0.6, 1.0, 0.7))
 			c.combat.cooldowns["hyuga_soke_no_juinjutsu"] = 1.0
 		return
 	pj.busy(c, 0.6)
 	pj.anim(c, "cast", 1.4)   # tek el mührü
 	_hand_glyph(pj.hand_pos(c, true), c.face_dir())
 	var seal = _caged_bird_seal(pj, tt)
-	Combat.popup_text(tt.global_position + Vector3.UP * (tt.height + 0.9), "Kafes Kuş Mührü!", Color(0.45, 1.0, 0.6))
+	Combat.popup_text(tt.global_position + Vector3.UP * (tt.height + 0.9), "$combat_caged_bird_seal$", Color(0.45, 1.0, 0.6))
 	Sfx.play("seal", tt.global_position, 0.9)
 	pj.st(tt, "stun", 4.0)
 	pj.every(4.0, 0.4, func(i, _k):

@@ -1,6 +1,6 @@
 extends Node
 ## Çeviri denetçisi: oyunu İngilizce'ye alır, AUDIT_TEST ile verilen akış testini içinde koşturur ve o sırada ekrana çıkan
-## bütün yazıları (Label / Button / RichTextLabel / Label3D) AUDIT_OUT dosyasına döker. Ayıklama: tools/i18n_audit.py
+## bütün yazıları (Label / Button / RichTextLabel / Label3D) AUDIT_OUT dosyasına döker. Ayıklama: tools/loc_audit.py
 ## Oyuncunun ayar dosyasına dokunmaz (yalnız bellekte dil değişir).
 var main: Node
 var seen := {}

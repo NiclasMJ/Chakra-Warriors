@@ -262,7 +262,7 @@ static func _wrap(who: Node3D, dmg: float) -> void:
 			tg.apply_status("bind", BIND_T)
 			who.set_meta("kf_bound", tg.get_instance_id())
 			who.set_meta("kf_bound_t", Game.now() + BIND_T + 0.4)
-			Combat.popup_text(tg.global_position + Vector3.UP * (_h(tg) + 0.3), "Zincirlendi!", Color(0.8, 0.84, 0.92))
+			Combat.popup_text(tg.global_position + Vector3.UP * (_h(tg) + 0.3), "$combat_chained$", Color(0.8, 0.84, 0.92))
 		Sfx.play("hit_chain", tg.global_position + Vector3.UP, 1.0, 0.85)
 	_fly(who, "Right", T, path, tick)
 
@@ -320,7 +320,7 @@ static func parry(who: Node3D, info: Dictionary) -> bool:
 	if to.length() < 0.05 or to.normalized().dot(_face(who)) < 0.3:
 		return false
 	who.remove_meta("kf_uke")
-	Combat.popup_text(who.global_position + Vector3.UP * 2.3, "Zincirle Yakalandı!", Color(0.85, 0.9, 0.98))
+	Combat.popup_text(who.global_position + Vector3.UP * 2.3, "$combat_caught_by_chain$", Color(0.85, 0.9, 0.98))
 	Sfx.play("hit_chain", who.global_position + Vector3.UP * 1.3, 1.3, 0.9)
 	if atk.has_method("stagger"):
 		atk.stagger(0.6)

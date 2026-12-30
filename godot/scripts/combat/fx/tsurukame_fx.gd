@@ -111,7 +111,7 @@ static func _spend(who: Node3D, n: int) -> int:
 	if have <= 0:
 		Sfx.play("click", who.global_position + Vector3.UP * 1.2, 0.6, 0.8)
 		if who is Player:
-			Combat.popup_text(who.global_position + Vector3.UP * 2.1, "Kabuk boş: parşömen sür", Color(0.85, 0.88, 0.92))
+			Combat.popup_text(who.global_position + Vector3.UP * 2.1, "$combat_shell_empty_apply_scroll$", Color(0.85, 0.88, 0.92))
 		return 0
 	var u = mini(n, have)
 	who.set_meta("tk_ammo", have - u)
@@ -258,7 +258,7 @@ static func strike(who: Node3D, i: int, dmg: float) -> void:
 		_chain(who, tg, aim, dmg)
 	elif i == 3:
 		who.set_meta("tk_ammo", AMMO)
-		Combat.popup_text(who.global_position + Vector3.UP * 2.1, "Dolduruldu", Color(0.85, 0.92, 0.85))
+		Combat.popup_text(who.global_position + Vector3.UP * 2.1, "$combat_reloaded$", Color(0.85, 0.92, 0.85))
 		Sfx.play("click", who.global_position + Vector3.UP * 1.2, 1.2, 0.8)
 	elif i == 4:
 		var u = _spend(who, 3)

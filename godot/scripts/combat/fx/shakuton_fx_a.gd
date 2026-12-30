@@ -213,7 +213,7 @@ static func shakuton_kaiten_shakkyu(pj: PathJutsu, c: Node3D, _t: Node3D) -> voi
 		ShakutonLib.tail(pj, o, 0.3, 11)
 	ShakutonLib.haze(pj, Vector3.UP * 1.2, 4.0, 3.0, 8.0, c)
 	if c is Player:
-		Buffs.add("kaiten_shakkyu", 8.0, {"armor": 0.15, "_name": "Dönen Kavurucu Küreler", "_desc": "yaklaşanı kavurur"})
+		Buffs.add("kaiten_shakkyu", 8.0, {"armor": 0.15, "_name": "$combat_spinning_scorching_spheres$", "_desc": "$combat_scorches_whoever_approaches$"})
 	pj.every(8.0, 0.03, func(_i, _k):
 		for k in orbs.size():
 			var o = orbs[k]
@@ -412,7 +412,7 @@ static func shakuton_shakkyu_hoijin(pj: PathJutsu, c: Node3D, t: Node3D) -> void
 	var tt = pj.tg(c, t, 20.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Kürelerin saracağı hedef yok", Color(1, 0.7, 0.5))
+			Hud.msg("$combat_no_target_for_orbs_surround$", Color(1, 0.7, 0.5))
 		return
 	pj._face(c, tt)
 	var orbs = []

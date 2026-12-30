@@ -794,7 +794,7 @@ static func kiyome_no_ike(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			if f.get("chakra") != null and f.get("max_chakra") != null:
 				f.chakra = minf(f.max_chakra, f.chakra + f.max_chakra * 0.03)
 			if i % 4 == 0:
-				Combat.popup_text(f.global_position + Vector3.UP * 2.3, LazyFx.g("Lang").t("Arınma"), JADE_LIGHT), func():
+				Combat.popup_text(f.global_position + Vector3.UP * 2.3, LazyFx.g("Lang").t("$combat_purified$"), JADE_LIGHT), func():
 		if not is_instance_valid(pool):
 			return
 		var tw2 := pool.create_tween()

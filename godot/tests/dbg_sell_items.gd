@@ -38,7 +38,7 @@ func _find_entry(buyer: String, id: String) -> Dictionary:
 ## Satış ekranındaki "Sat — N Ryō" düğmesine bas (gerçek arayüz akışı)
 func _press_sell() -> bool:
 	for b in Hud.dialog_layer.find_children("*", "Button", true, false):
-		if String(b.text).begins_with("Sat —") or String(b.text).begins_with("Sell —"):
+		if Lang.src(String(b.text)).begins_with("Sat —") or Lang.src(String(b.text)).begins_with("Sell —"):
 			b.pressed.emit()
 			return true
 	return false

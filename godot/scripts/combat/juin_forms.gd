@@ -264,9 +264,7 @@ static func desc_sync() -> void:
 	var txt := ""
 	if known and PathJutsu.JUIN_FORMS.has(String(pr["juin_form"])):
 		var F: Dictionary = PathJutsu.JUIN_FORMS[String(pr["juin_form"])]
-		txt = T.t("Ten rengin değişir ve mührün kendi biçiminde uyanır — %s. %s. Güç ve hız patlar; can her saniye hızla erir.") % [T.t(String(F["name"])), T.t(String(F["desc"]))]
+		txt = Lang.f("combat_skin_changes_colour_seal_awakens", {"who": T.t(String(F["name"])), "desc": T.t(String(F["desc"]))})
 	else:
-		txt = T.t("Ten rengin değişir ve mührün kendi biçiminde uyanır: kanat, boynuz, dev gövde ya da ek kollar (hangisi olduğu öğrenince belli olur). Güç ve hız patlar; can her saniye hızla erir.")
+		txt = T.t("$combat_skin_changes_colour_seal_awakens_2$")
 	e["desc"] = txt
-	if e.get("_tr") is Dictionary:
-		e["_tr"].erase("desc")   # dil değişiminde eski kanatlı yazı geri gelmesin; apply_lang sonunda bu işlev yeniden çağrılır

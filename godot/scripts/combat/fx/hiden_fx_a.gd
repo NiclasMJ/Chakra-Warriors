@@ -1255,7 +1255,7 @@ static func nenkin_no_yoroi(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			if pj.live(c):
 				_gold_drip(pj, pj.hand_pos(c, right)))
 	if c is Player:
-		Buffs.add("nenkin_yoroi", 15.0, {"armor": 0.68, "_name": "Altın Zırh", "_desc": "yapışkan altın zırh: gelen hasar çok azalır"})
+		Buffs.add("nenkin_yoroi", 15.0, {"armor": 0.68, "_name": "$combat_golden_armor$", "_desc": "$combat_sticky_golden_armor_incoming_damage$"})
 	pj.after(14.5, func():
 		for s2 in shells:
 			if is_instance_valid(s2) and s2.is_inside_tree():
@@ -1291,14 +1291,14 @@ static func jujutsu_shiji_hyoketsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 24.0)
 	# anime: lanet ancak hedefin kanı alınmışsa (tırpan/kazık) kurulur; çemberdeyken sana gelen her acı ona da gelir
 	if c is Player and (tt == null or not tt.has_meta("jashin_kan") or Time.get_ticks_msec() - int(tt.get_meta("jashin_kan")) > 30000):
-		Hud.msg("Lanet için önce hedefin kanını almalısın: Sanjin no Ōgama ya da Kaeri Yari ile yarala (30 sn).", Color(1, 0.5, 0.45))
+		Hud.msg("$combat_for_curse_must_first_take$", Color(1, 0.5, 0.45))
 		return
 	pj.busy(c, 2.0)
 	if tt == null:
 		return
 	if c is Player:
 		c.set_meta("jashin_link", [tt, Time.get_ticks_msec() + 12000])
-		Hud.msg("Lanet bağı kuruldu: 12 sn boyunca sana gelen her acı hedefe de gelir.", Color(0.9, 0.3, 0.3), 4.0)
+		Hud.msg("$combat_curse_bond_established_for_12$", Color(0.9, 0.3, 0.3), 4.0)
 	var at = pj.gp(c.global_position)
 	var circ = MeshInstance3D.new()
 	var pm = PlaneMesh.new()
@@ -1452,7 +1452,7 @@ static func nan_no_kaizo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 				b2.queue_free()
 	pj.every(15.0, 2.5, tick, fin)
 	if c is Player:
-		Buffs.add("nan_no_kaizo", 15.0, {"reach": 1.8, "_name": "Lastik Beden", "_desc": "uzuvlar uzadı: yakın dövüş menzili +%80"})
+		Buffs.add("nan_no_kaizo", 15.0, {"reach": 1.8, "_name": "$combat_rubber_body$", "_desc": "$combat_limbs_extended_close_combat_range$"})
 	Sfx.play("whoosh", c.global_position, 0.7)
 
 
@@ -1520,7 +1520,7 @@ static func kumo_shibari(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		_fluff(pj, p, 10)
 		if h and pj.live(h):
 			pj.st(h, "bind", 3.0)
-			Combat.popup_text(h.global_position + Vector3.UP * 2.3, "Ağa takıldı!", PathJutsu.WEB)
+			Combat.popup_text(h.global_position + Vector3.UP * 2.3, "$combat_caught_web$", PathJutsu.WEB)
 			_wrap(pj, h, 3.0))
 	Game.safe_loops(ball.create_tween()).tween_property(ball, "rotation:z", TAU, 0.4).from(0.0)
 	_rope(pj, _hand_fn(pj, c, true), _follow(pr, Vector3.ZERO), 0.018, 1.0, {"sag": 0.15})
@@ -1743,7 +1743,7 @@ static func kumo_sokei(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		for e in pj.enemies_near(c, at, 5.0):
 			pj.st(e, "bind", 0.5)
 			if randf() < 0.1:
-				Combat.popup_text(e.global_position + Vector3.UP * 2.2, "Ağa bastı!", PathJutsu.WEB), Callable())
+				Combat.popup_text(e.global_position + Vector3.UP * 2.2, "$combat_stepped_into_web$", PathJutsu.WEB), Callable())
 	Sfx.play("whoosh", at, 1.3)
 
 
@@ -1779,7 +1779,7 @@ static func kumo_soka(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 					return
 				for e in pj.enemies_near(c, p, 2.8):
 					pj.st(e, "bind", 3.5)
-					Combat.popup_text(e.global_position + Vector3.UP * 2.3, "Ağa takıldı!", PathJutsu.WEB))
+					Combat.popup_text(e.global_position + Vector3.UP * 2.3, "$combat_caught_web$", PathJutsu.WEB))
 			w.create_tween().tween_property(w, "scale", Vector3.ONE * 3.0, 0.5))
 	Sfx.play("whoosh", from, 1.1)
 
@@ -2000,7 +2000,7 @@ static func amagumo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 					for h in pj.hit(c, land + Vector3.UP * 0.6, 1.8, pj.inf(c, "amagumo", 0.06, {"knock": 0.0, "kind": "light"}), hits):
 						hits.append(h)
 						pj.st(h, "bind", 2.8)
-						Combat.popup_text(h.global_position + Vector3.UP * 2.3, "İplere sarıldı!", Color(0.95, 0.95, 0.9))))
+						Combat.popup_text(h.global_position + Vector3.UP * 2.3, "$combat_wrapped_strings$", Color(0.95, 0.95, 0.9))))
 
 
 # ================================================================== Kumo Sōkai
@@ -2048,7 +2048,7 @@ static func kumosokai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			pj.st(e, "bind", 3.4)
 			if e is CharacterBody3D:
 				e.velocity = Vector3.ZERO
-			Combat.popup_text(e.global_position + Vector3.UP * 2.3, "Ağa asıldı!", Color(0.95, 0.95, 0.9)))
+			Combat.popup_text(e.global_position + Vector3.UP * 2.3, "$combat_hung_web$", Color(0.95, 0.95, 0.9)))
 	Sfx.play("whoosh", from, 1.4, 0.5)
 
 

@@ -42,7 +42,7 @@ static func try_fuse(p: Dictionary) -> void:
 		return
 	Progress.awaken_nature(n, false)
 	var parts: Array = JINTON if n == "jinton" else RECIPES[n]
-	Hud.banner("DOĞA BİRLEŞİMİ", "%s — %s" % [NAMES.get(n, n.capitalize()), " + ".join(parts.map(func(e): return Elements.NAMES.get(e, e)))], Color(0.9, 0.75, 0.3))
+	Hud.banner("$paths_nature_fusion$", "%s — %s" % [NAMES.get(n, n.capitalize()), " + ".join(parts.map(func(e): return Elements.NAMES.get(e, e)))], Color(0.9, 0.75, 0.3))
 	Sfx.play("levelup", null, 0.6)
 	if Game.player and is_instance_valid(Game.player):
 		FX.aura(Game.player, Color(0.9, 0.75, 0.3), 2.0)
@@ -59,28 +59,28 @@ static func fuse_rows(p: Dictionary) -> Array:
 		var done = n in p.get("natures", [])
 		out.append([String(NAMES.get(n, n)), String(Elements.NAMES.get(r[0], r[0])), mini(int(Mastery.el_v(p, r[0])), int(FUSE_AT)), String(Elements.NAMES.get(r[1], r[1])), mini(int(Mastery.el_v(p, r[1])), int(FUSE_AT)), done])
 	return out
-const NAMES := {"hyoton": "Hyōton (Buz)", "yoton": "Yōton (Lav)", "futton": "Futton (Kaynar Buhar)", "ranton": "Ranton (Fırtına)",
-	"shakuton": "Shakuton (Kavurucu)", "bakuton": "Bakuton (Patlama)", "jiton": "Jiton (Mıknatıs)", "jinton": "Jinton (Toz — Kekkei Tōta)", "koton": "Kōton (Çelik)", "taiton": "Taiton (Tayfun)", "meiton": "Meiton (Karanlık)", "jinton_swift": "Jinton (Hız)", "deiton": "Deiton (Çamur)"}
+const NAMES := {"hyoton": "$paths_hyoton_ice$", "yoton": "$paths_yoton_lava$", "futton": "$paths_futton_boiling_steam$", "ranton": "$paths_ranton_storm$",
+	"shakuton": "$paths_shakuton_scorch$", "bakuton": "$paths_bakuton_explosion$", "jiton": "$clans_sabaku_kg$", "jinton": "$paths_jinton_dust_kekkei_tota$", "koton": "$paths_koton_steel$", "taiton": "$paths_taiton_typhoon$", "meiton": "$paths_meiton_dark$", "jinton_swift": "$paths_jinton_swift$", "deiton": "$paths_deiton_mud$"}
 ## Klansız kan soyları: doğa, uyanış seviyesi (kan doğuştan gelir: baştan uyanık, klanlardaki gibi), hangi köylerde doğar
 const SOY := {
-	"ranton": {"name": "Ranton Soyu", "nature": "ranton", "level": 1, "villages": ["kumo"], "desc": "Kumo'da Darui gibi klan adı olmayan bir soy: su ve şimşeği tek chakrada taşır."},
-	"yoton": {"name": "Yōton Soyu", "nature": "yoton", "level": 1, "villages": ["iwa"], "desc": "Iwa'da Kurotsuchi gibi ateş ve toprağı eriten kan."},
-	"bakuton": {"name": "Bakuton Soyu", "nature": "bakuton", "level": 1, "villages": ["iwa"], "desc": "Iwa Patlama Birliği'nin kanı (Gari gibi): chakra dokunduğu yerde patlar."},
-	"shakuton": {"name": "Shakuton Soyu", "nature": "shakuton", "level": 1, "villages": ["suna", "kusa"], "desc": "Suna'da Pakura gibi nadir bir kan: ateş ve rüzgâr kavurucu kürelere döner."},
-	"koton": {"name": "Kōton Soyu", "nature": "koton", "level": 1, "chance": 0.04, "villages": ["iwa"], "desc": "Ishigakure'li Metoro Konjiki gibi nadir bir kan: toprak ve şimşek chakrası çeliğe döner."},
-	"taiton": {"name": "Taiton Soyu", "nature": "taiton", "level": 1, "chance": 0.03, "villages": ["kiri"], "desc": "Su Ülkesi adalarında Nowaki gibi nadir doğan kan: rüzgârı tayfuna çevirir. Çocukken köyünü yıkan fırtınanın suçu ona yüklendi."},
-	"meiton": {"name": "Meiton Soyu", "nature": "meiton", "level": 1, "chance": 0.01, "villages": ["konoha", "suna", "kiri", "kumo", "iwa"], "desc": "Adı bilinmeyen nadir bir kan (Hiruko onu Kimera tekniğiyle çaldı): elindeki işaretten rakibin chakrasını emer ve geri salar."},
-	"jinton_swift": {"name": "Hız Soyu", "nature": "jinton_swift", "level": 1, "chance": 0.01, "villages": ["konoha", "suna", "kiri", "kumo", "iwa", "kusa"], "desc": "Adı bilinmeyen nadir bir kan (Hiruko onu da Kimera ile aldı): rüzgâr ve şimşek bedeni bir bulanıklık hızına taşır."},
-	"deiton": {"name": "Deiton Soyu", "nature": "deiton", "level": 1, "chance": 0.02, "villages": ["iwa", "kiri"], "desc": "Ameyuki gibi pek bilinmeyen bir kan: su ve toprak tek chakrada çamura döner; bu çamur sertleşip kile dönüşür. Kirli diye dışlanır."},
-	"shoton": {"name": "Shōton Soyu", "nature": "shoton", "level": 1, "villages": ["konoha", "suna", "kiri", "kumo", "iwa"], "desc": "Guren gibi nadir doğan kristal kanı: chakra kristale dönüşür."},
+	"ranton": {"name": "$paths_ranton_bloodline$", "nature": "ranton", "level": 1, "villages": ["kumo"], "desc": "$paths_clanless_bloodline_kumo_like_darui$"},
+	"yoton": {"name": "$paths_yoton_bloodline$", "nature": "yoton", "level": 1, "villages": ["iwa"], "desc": "$paths_blood_that_melts_fire_earth$"},
+	"bakuton": {"name": "$paths_bakuton_bloodline$", "nature": "bakuton", "level": 1, "villages": ["iwa"], "desc": "$paths_blood_iwas_explosion_corps_like$"},
+	"shakuton": {"name": "$paths_shakuton_bloodline$", "nature": "shakuton", "level": 1, "villages": ["suna", "kusa"], "desc": "$paths_rare_bloodline_suna_like_pakura$"},
+	"koton": {"name": "$paths_koton_bloodline$", "nature": "koton", "level": 1, "chance": 0.04, "villages": ["iwa"], "desc": "$paths_rare_blood_like_metoro_konjiki$"},
+	"taiton": {"name": "$paths_taiton_bloodline$", "nature": "taiton", "level": 1, "chance": 0.03, "villages": ["kiri"], "desc": "$paths_rare_blood_born_islands_land$"},
+	"meiton": {"name": "$paths_meiton_bloodline$", "nature": "meiton", "level": 1, "chance": 0.01, "villages": ["konoha", "suna", "kiri", "kumo", "iwa"], "desc": "$paths_rare_blood_unknown_name_hiruko$"},
+	"jinton_swift": {"name": "$paths_swift_bloodline$", "nature": "jinton_swift", "level": 1, "chance": 0.01, "villages": ["konoha", "suna", "kiri", "kumo", "iwa", "kusa"], "desc": "$paths_rare_blood_unknown_name_hiruko_2$"},
+	"deiton": {"name": "$paths_deiton_bloodline$", "nature": "deiton", "level": 1, "chance": 0.02, "villages": ["iwa", "kiri"], "desc": "$paths_little_known_blood_like_ameyukis$"},
+	"shoton": {"name": "$paths_shoton_bloodline$", "nature": "shoton", "level": 1, "villages": ["konoha", "suna", "kiri", "kumo", "iwa"], "desc": "$paths_rarely_born_crystal_blood_like$"},
 }
 ## Kök laboratuvarı (Senju hücresi nakli) şartları
 const LAB_LEVEL := 30
 const LAB_COST_MULT := 1.3   # nakil hücreyle Mokuton chakrayı daha çok yer (beden yabancı hücreyle savaşır)
 ## Özel yerler (dünya harita koordinatı ülke merkezine göre)
 const SITES := {
-	"dust": {"country": "earth", "off": Vector2(2200, -4200), "nature": "jinton", "level": 70, "title": "Tozun Ustası"},
-	"lab": {"country": "fire", "off": Vector2(3100, -2300), "nature": "mokuton", "level": LAB_LEVEL, "title": "Kök'ün Terk Edilmiş Laboratuvarı"},
+	"dust": {"country": "earth", "off": Vector2(2200, -4200), "nature": "jinton", "level": 70, "title": "$paths_master_dust$"},
+	"lab": {"country": "fire", "off": Vector2(3100, -2300), "nature": "mokuton", "level": LAB_LEVEL, "title": "$eyes_roots_abandoned_laboratory$"},
 	# Ay Mabedi (Tenseigan) Ōtsutsuki bölümüne kadar kapalı: "moon": {"country": "north", "off": Vector2(1500, 1200), "nature": "", "level": 40, "title": "Ay Mabedi"},
 }
 
@@ -120,31 +120,31 @@ static func _near(at: Array, d: float) -> Array:
 static func site_quest(kind: String, at: Array) -> Dictionary:
 	match kind:
 		"lab":
-			return {"title": "Senju Hücresi", "rank": "A", "village": Progress.home(), "hook": "Progress.kg_quest_done", "kg": "mokuton_nakil",
-				"brief": "Kök'ün terk edilmiş laboratuvarında Shodai'nin hücreleriyle yapılan deneylerin kayıtları ve son hücre kabı duruyor. Altmış denekten yalnız biri sağ çıkmış. Kayıtları topla, kaçan deneği durdur ve nakle dayan.",
+			return {"title": "$paths_senju_cells$", "rank": "A", "village": Progress.home(), "hook": "Progress.kg_quest_done", "kg": "mokuton_nakil",
+				"brief": "$paths_roots_abandoned_laboratory_holds_records$",
 				"steps": [
-					{"kind": "goto", "at": at, "r": 10.0, "name": "Laboratuvar Girişi", "text": "Laboratuvarın girişini bul."},
-					{"kind": "collect", "at": _near(at, 90.0), "item": "deney kaydı", "n": 5, "spread": 22, "text": "Dağılmış deney kayıtlarını topla (5)."},
+					{"kind": "goto", "at": at, "r": 10.0, "name": "$paths_laboratory_entrance$", "text": "$paths_find_laboratory_entrance$"},
+					{"kind": "collect", "at": _near(at, 90.0), "item": "$paths_experiment_record$", "n": 5, "spread": 22, "text": "$paths_gather_scattered_experiment_records_5$"},
 					{"kind": "kill", "at": _near(at, 260.0), "enemy": "rogue", "n": 3, "camp": true,
-						"boss": {"name": "Kaçak Denek: Kırk Yedi Numara", "hp": 2600.0, "level": 34, "power": 2.8}, "text": "Bedeni ağaca dönmeye başlamış kaçak deneği durdur."},
-					{"kind": "points", "at": at, "n": 1, "spread": 2, "label": "[F] Hücre kabını aç ve nakle gir", "fx": "seal", "text": "Son hücre kabıyla nakle gir."},
-					{"kind": "defend", "at": at, "enemy": "rogue", "waves": [2, 3, 3], "text": "Hücreler bedeninde kök salarken laboratuvarı basan Kök ajanlarına dayan."}]}
+						"boss": {"name": "$paths_escaped_subject_number_forty_seven$", "hp": 2600.0, "level": 34, "power": 2.8}, "text": "$paths_stop_escaped_subject_whose_body$"},
+					{"kind": "points", "at": at, "n": 1, "spread": 2, "label": "$paths_f_open_cell_container_undergo$", "fx": "seal", "text": "$paths_undergo_transplant_with_last_cell$"},
+					{"kind": "defend", "at": at, "enemy": "rogue", "waves": [2, 3, 3], "text": "$paths_hold_out_against_root_agents$"}]}
 		"moon":
-			return {"title": "Ay Mabedi (Gizli S-Rank)", "rank": "S", "village": Progress.home(), "hook": "Progress.kg_quest_done", "kg": "tenseigan",
-				"brief": "Mabedin taşlarında, gökten inen eski bir soyun ay chakrası mühürlü. Byakugan'ın onu görebiliyor: mühür taşlarını aç, mabedin bekçisini yen ve chakrayı gözlerine al.",
+			return {"title": "$paths_moon_sanctuary_secret_rank$", "rank": "S", "village": Progress.home(), "hook": "Progress.kg_quest_done", "kg": "tenseigan",
+				"brief": "$paths_moon_chakra_ancient_line_that$",
 				"steps": [
-					{"kind": "points", "at": at, "n": 5, "spread": 22, "label": "[F] Ay mühürünü çöz", "fx": "seal", "text": "Byakugan ile gördüğün ay mühürlerini çöz (5)."},
+					{"kind": "points", "at": at, "n": 5, "spread": 22, "label": "$paths_f_release_moon_seal$", "fx": "seal", "text": "$paths_release_moon_seals_see_with$"},
 					{"kind": "kill", "at": _near(at, 260.0), "enemy": "rogue", "n": 3, "camp": true,
-						"boss": {"name": "Ay Mabedi Bekçisi", "hp": 3800.0, "level": 50, "power": 3.8}, "text": "Mühürleri koruyan bekçiyi yen."},
-					{"kind": "goto", "at": at, "r": 10.0, "name": "Ay Sunağı", "text": "Sunağa dön ve ay chakrasını gözlerine al."}]}
+						"boss": {"name": "$paths_moon_sanctuary_guardian$", "hp": 3800.0, "level": 50, "power": 3.8}, "text": "$paths_defeat_guardian_protecting_seals$"},
+					{"kind": "goto", "at": at, "r": 10.0, "name": "$paths_moon_altar$", "text": "$paths_return_altar_take_moon_chakra$"}]}
 		"dust":
-			return {"title": "Toz Tapınağı (Gizli S-Rank)", "rank": "S", "village": Progress.home(), "hook": "Progress.kg_quest_done", "kg": "jinton",
-				"brief": "Kumların altındaki tapınak, üç doğayı tek bir küpte birleştiren yasak tekniği saklıyor. Muhafızı geçen, tozun sırrını öğrenir.",
+			return {"title": "$paths_dust_temple_secret_rank$", "rank": "S", "village": Progress.home(), "hook": "Progress.kg_quest_done", "kg": "jinton",
+				"brief": "$paths_temple_beneath_sands_hides_forbidden$",
 				"steps": [
-					{"kind": "track", "from": at, "to": _near(at, 700.0), "text": "Kumdaki eski izleri takip et."},
+					{"kind": "track", "from": at, "to": _near(at, 700.0), "text": "$paths_follow_ancient_tracks_sand$"},
 					{"kind": "kill", "at": _near(at, 700.0), "enemy": "rogue", "n": 4, "camp": true,
-						"boss": {"name": "Toz Tapınağı Muhafızı", "hp": 4500.0, "level": 75, "power": 4.2}, "text": "Tapınak muhafızını yen."},
-					{"kind": "goto", "at": at, "r": 12.0, "name": "Tapınak Sunağı", "text": "Sunağa dön ve tozun sırrını öğren."}]}
+						"boss": {"name": "$paths_dust_temple_guardian$", "hp": 4500.0, "level": 75, "power": 4.2}, "text": "$paths_defeat_temple_guardian$"},
+					{"kind": "goto", "at": at, "r": 12.0, "name": "$paths_temple_altar$", "text": "$paths_return_altar_learn_secret_dust$"}]}
 	return {}
 
 
@@ -158,32 +158,30 @@ static func interact_site(it: Dictionary) -> void:
 		_moon_site(it, s)
 		return
 	if Progress.has_nature(nat):
-		Hud.dialog(s["title"], "Kan ve hücre zaten bedeninde. Ustalaşmaya devam et." if kind == "lab" else "Tozun sırrı artık senin. Ustalaşmaya devam et.", [])
+		Hud.dialog(s["title"], "$paths_blood_cells_already_body_keep$" if kind == "lab" else "$paths_secret_dust_yours_now_keep$", [])
 		return
 	var at = [Game.to_map(it["pos"]).x, Game.to_map(it["pos"]).y]
 	var need = ""
 	if kind == "dust":
 		# Jinton yalnız Iwa'da, Tsuchikage soyunun ustasından çırağına geçer (Mū -> Ōnoki)
 		if Progress.home() != "iwa":
-			need = "Usta sırrını yalnız Iwa'nın shinobisine, kendi çırağına verir."
+			need = "$paths_master_only_gives_secret_shinobi$"
 		for n in JINTON:
 			if need == "" and not knows(n):
-				need = "Üç doğayı bilmelisin: Fūton, Katon ve Doton."
+				need = "$paths_must_know_three_natures_futon$"
 		if need == "" and Gear.eff_rank(p) < 3:
-			need = "Bu sır yalnızca Jōnin ve üstüne açılır."
+			need = "$paths_this_secret_only_revealed_jonin$"
 		if need == "" and int(p["missions_done"].get("S", 0)) < 1:
-			need = "En az bir S-rank görevi başarmış olmalısın."
+			need = "$paths_must_have_completed_at_least$"
 	elif kind == "lab":
 		if String(p.get("clan", "")) == "senju":
-			need = "Senju kanı zaten bu hücreleri taşıyor."
+			need = "$paths_senju_blood_already_carries_these$"
 		elif Gear.eff_rank(p) < 2:
-			need = "Kayıtlara bakılırsa denekler en az Chūnin seviyesindeymiş. Bedenin henüz dayanamaz."
+			need = "$paths_according_records_subjects_were_at$"
 	if need == "" and int(p.get("level", 1)) < int(s["level"]):
-		need = LazyFx.g("Lang").t("Henüz hazır değilsin (Güç %d gerekli).") % int(s["level"])
-	var intro = {"lab": "Paslı demir kapının ardında kırık cam tüpler ve kurumuş kökler var. Duvardaki kayıt: \"Denek 60/60... yalnız biri hayatta. Hücreler yabancı bedeni reddediyor.\"
-
-Nakil Mokuton'u açar ama bedenin hücrelerle savaşır: Mokuton teknikleri %30 fazla chakra yer, Hashirama seviyesi teknikler (Mokujin, Mokuryū, Shin Sūsenju...) hiç açılmaz.",
-		"dust": "Kayalara oyulmuş kulübede yaşlı bir Iwa ustası seni süzüyor: \"Üç doğayı tek küpte birleştiren, her şeyi toza çevirir. Bu sırrı ustam bana, ben de yalnız bir çırağa veririm.\""}.get(kind, "")
+		need = Lang.tf("paths_youre_not_ready_yet_power", {"level": int(s["level"])})
+	var intro = {"lab": "$paths_root_lab_intro$",
+		"dust": "$paths_hut_carved_into_rocks_old$"}.get(kind, "")
 	# 2026-12-14 Discord: "Root lab intro is in Turkish": parçalar birleştirilmeden önce çevrilir (birleşik metin çeviride eşleşmiyordu)
 	intro = LazyFx.g("Lang").t(intro)
 	need = LazyFx.g("Lang").t(need) if need != "" else ""
@@ -191,15 +189,15 @@ Nakil Mokuton'u açar ama bedenin hücrelerle savaşır: Mokuton teknikleri %30 
 		Hud.dialog(s["title"], intro + "\n\n" + need, [])
 		return
 	if not Missions.active().is_empty():
-		Hud.dialog(s["title"], intro + "\n\n" + LazyFx.g("Lang").t("Önce elindeki görevi bitir."), [])
+		Hud.dialog(s["title"], intro + "\n\n" + LazyFx.g("Lang").t("$paths_finish_current_mission_first$"), [])
 		return
-	Hud.dialog(s["title"], intro, [{"label": "Sınavı kabul et", "cb": func(): Missions.accept(site_quest(kind, at))}])
+	Hud.dialog(s["title"], intro, [{"label": "$paths_accept_trial$", "cb": func(): Missions.accept(site_quest(kind, at))}])
 
 
 ## Ay Mabedi: ustalaşmış (3/3) iki Byakugan + Sv.40, yalnız gece açılır
 static func _moon_site(it: Dictionary, s: Dictionary) -> void:
 	var p = pr()
-	var intro = "Taş sunakta soluk mavi bir ay oyulmuş. Gözlerin olmadan bakınca sadece taş görüyorsun."
+	var intro = "$paths_pale_blue_moon_carved_into$"
 	var both = true
 	for slot in ["sag_goz", "sol_goz"]:
 		var g = Gear.equipped(p, slot)
@@ -207,31 +205,29 @@ static func _moon_site(it: Dictionary, s: Dictionary) -> void:
 			both = false
 	var have = Gear.equipped(p, "sag_goz").get("id", "") == "goz_tenseigan"
 	if have:
-		Hud.dialog(s["title"], "Sunaktaki ay artık senin gözlerinde parlıyor.", [])
+		Hud.dialog(s["title"], "$paths_moon_altar_now_shines_eyes$", [])
 		return
 	var need = ""
 	if not both:
-		need = "Mühürleri yalnızca iki gözünde de tam ustalaşmış (3/3) Byakugan olan görebilir."
+		need = "$paths_seals_can_only_be_seen$"
 	elif int(p.get("level", 1)) < int(s["level"]):
-		need = LazyFx.g("Lang").t("Henüz hazır değilsin (Güç %d gerekli).") % int(s["level"])
+		need = Lang.tf("paths_youre_not_ready_yet_power", {"level": int(s["level"])})
 	else:
 		var tod = float(Game.world.env.time_of_day) if Game.world and Game.world.get("env") else 0.5
 		if not (tod < 0.2 or tod > 0.8):
-			need = "Mühürler yalnız ay ışığında görünür. Gece geri gel."
+			need = "$paths_seals_only_visible_moonlight_come$"
 	if need == "":
-		intro = "Byakugan'ınla bakınca taşın içinde dönen eski bir chakra görüyorsun: ayın chakrası. Mühürler gözlerini çağırıyor."
+		intro = "$paths_looking_with_byakugan_see_ancient$"
 	if need != "":
 		Hud.dialog(s["title"], intro + "
 
 " + need, [])
 		return
 	if not Missions.active().is_empty():
-		Hud.dialog(s["title"], intro + "
-
-Önce elindeki görevi bitir.", [])
+		Hud.dialog(s["title"], intro + "\n\n" + "$paths_finish_current_mission_first$", [])
 		return
 	var at = [Game.to_map(it["pos"]).x, Game.to_map(it["pos"]).y]
-	Hud.dialog(s["title"], intro, [{"label": "Mühürleri çöz", "cb": func(): Missions.accept(site_quest("moon", at))}])
+	Hud.dialog(s["title"], intro, [{"label": "$paths_release_seals$", "cb": func(): Missions.accept(site_quest("moon", at))}])
 
 
 ## Görev bitince: uyanış
@@ -245,18 +241,18 @@ static func quest_done(m: Dictionary, ok: bool) -> void:
 		var ey = Game.player.combat.modes.eyes if Game.player and Game.player.combat and Game.player.combat.modes else null
 		if ey:
 			ey._replace_eyes("goz_tenseigan", ["sag_goz", "sol_goz"], 3)
-		Hud.banner("TENSEIGAN", "Ayın eski chakrası Byakugan'ını mavi ay gözüne dönüştürdü", Color(0.55, 0.8, 1.0))
+		Hud.banner("TENSEIGAN", "$paths_moons_ancient_chakra_turned_byakugan$", Color(0.55, 0.8, 1.0))
 		Sfx.play("chakra", Game.player.global_position, 0.6)
 		FX.aura(Game.player, Color(0.55, 0.8, 1.0), 2.0)
 		return
 	if kg == "mokuton_nakil":   # Senju hücresi nakli: Mokuton açılır, beden hücreyle savaşır (chakra bedeli)
 		pr()["flags"]["senju_cells"] = true
 		Progress.awaken_nature("mokuton")
-		Hud.msg("Senju hücreleri bedeninde kök saldı. Mokuton artık senin — ama bedelini chakranla ödeyeceksin.", Color(0.55, 0.85, 0.45), 5.0)
+		Hud.msg("$paths_senju_cells_have_taken_root$", Color(0.55, 0.85, 0.45), 5.0)
 		return
 	Progress.awaken_nature(kg)
 	if kg == "jinton":
-		Hud.msg("Kekkei Tōta: üç doğa artık tek bir küpte birleşiyor.", Color(0.95, 0.9, 0.7), 4.0)
+		Hud.msg("$paths_kekkei_tota_three_natures_now$", Color(0.95, 0.9, 0.7), 4.0)
 
 
 ## Özel yerin dünya konumu (build_all ile aynı hesap): harita işareti için
@@ -310,7 +306,7 @@ static func build_all(parent: Node3D) -> void:
 					var a2 = -0.9 + k * 0.3
 					b.cyl(Vector3(sin(a2) * 3.0, y + 0.25, -1.0 - cos(a2) * 2.0), 0.18, 0.5, Color(0.36, 0.26, 0.17), true, 6)
 				b.lantern(-3.0, -2.0)
-				b.interact(Vector3(0, y, -2.5), 7, "kg_site", "[F] Laboratuvar kapısını incele", {"site": "lab"})
+				b.interact(Vector3(0, y, -2.5), 7, "kg_site", "$paths_f_examine_laboratory_door$", {"site": "lab"})
 			"dust":
 				var y = g.call(0, 0)
 				for i in 8:
@@ -318,7 +314,7 @@ static func build_all(parent: Node3D) -> void:
 					b.box(Vector3(cos(a) * 14, y + 3.5, sin(a) * 14), Vector3(1.6, 7.0 if i % 3 != 0 else 3.0, 1.6), Color(0.78, 0.68, 0.5))
 				b.box(Vector3(0, y + 0.6, 0), Vector3(9, 1.2, 9), Color(0.7, 0.6, 0.45))
 				b.box(Vector3(0, y + 2.2, 0), Vector3(2.2, 2.2, 2.2), Color(0.95, 0.92, 0.85))  # toz küpü sunağı
-				b.interact(Vector3(0, y, -6), 7, "kg_site", "[F] Yaşlı ustayla konuş", {"site": "dust"})
+				b.interact(Vector3(0, y, -6), 7, "kg_site", "$paths_f_talk_old_master$", {"site": "dust"})
 			"moon":
 				var y = g.call(0, 0)
 				b.cyl(Vector3(0, y + 0.4, 0), 18.0, 0.8, Color(0.82, 0.84, 0.9), true, 24)   # ay biçimli taş kaide
@@ -330,5 +326,5 @@ static func build_all(parent: Node3D) -> void:
 				b.cyl(Vector3(0, y + 3.2, 0), 1.8, 0.25, Color(0.6, 0.8, 1.0), false, 20)   # oyulmuş ay diski
 				b.lantern(3.0, -6.0)
 				b.lantern(-3.0, -6.0)
-				b.interact(Vector3(0, y, -4.5), 7, "kg_site", "[F] Ay sunağına bak", {"site": "moon"})
+				b.interact(Vector3(0, y, -4.5), 7, "kg_site", "$paths_f_look_at_moon_altar$", {"site": "moon"})
 		b.finish()

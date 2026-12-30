@@ -11,7 +11,7 @@ func _btns(n: Node, txt: String) -> Array:
 	return out
 func _lbl(n: Node, prefix: String) -> String:
 	for c in n.find_children("*", "Label", true, false):
-		if c.is_visible_in_tree() and String(c.text).begins_with(prefix):
+		if c.is_visible_in_tree() and Lang.src(String(c.text)).begins_with(prefix):
 			return c.text
 	return "?"
 func _ready() -> void:

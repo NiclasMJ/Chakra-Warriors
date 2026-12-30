@@ -14,7 +14,7 @@ static func index() -> int:
 
 
 static func label(i: int) -> String:
-	return Lang.t("Kurulum %d") % (i + 1)
+	return Lang.tf("misc_build", {"n": (i + 1)})
 
 
 static func _ensure() -> Array:

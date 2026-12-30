@@ -84,9 +84,9 @@ static func tick(vid: String) -> void:
 	if CP().player_kage_of(vid):
 		d["called"] = true
 		var L = LazyFx.g("Lang")
-		var who_wait: String = L.t("Klan başları") if not seated(vid).is_empty() else L.t("Köy büyükleri")
-		CI().messenger(vid, "", (L.t("Kage-sama, konsey toplandı. %s salonda sizi bekliyor.") if not urgent else L.t("Kage-sama, konsey olağanüstü toplandı! %s salonda sizi bekliyor.")) % who_wait, true)
-		Kage.add_log(L.t("Konsey toplandı."))
+		var who_wait: String = L.t("$clans_clan_heads$") if not seated(vid).is_empty() else L.t("$clans_village_elders$")
+		CI().messenger(vid, "", Lang.tf("clans_kage_sama_council_has_convened" if not urgent else "clans_kage_sama_council_has_called", {"who_wait": who_wait}), true)
+		Kage.add_log(L.t("$clans_council_has_convened$"))
 	else:
 		_npc_meeting(vid)
 
@@ -130,7 +130,7 @@ static func open_meeting(vid: String, room: Node) -> void:
 	var d := D(vid)
 	var pl = Game.player
 	if not d.get("called", false):
-		Hud.dialog(L.t("Köy Büyüğü"), L.t("Konsey bu mevsim toplanmadı. Toplanınca danışman haber verir."), [])
+		Hud.dialog(L.t("$clans_village_elder$"), L.t("$clans_council_has_not_convened_this$"), [])
 		return
 	var nodes := {}
 	var elders := []
@@ -145,22 +145,22 @@ static func open_meeting(vid: String, room: Node) -> void:
 	_anim_all("sit")
 	var items: Array = agenda(vid)
 	if not elders.is_empty():
-		_say(elders[0], L.t("Konsey açıldı. Gündemde %d madde var.") % items.size() if not items.is_empty() else L.t("Konsey açıldı. Bu mevsim klanların önemli bir derdi yok; köy huzurlu."))
+		_say(elders[0], Lang.tf("clans_council_session_there_items_agenda", {"items": items.size()}) if not items.is_empty() else L.t("$clans_council_session_clans_have_no$"))
 		await room.get_tree().create_timer(2.5).timeout
 	for a in items:
 		await _item(vid, String(a["clan"]), a["e"], room)
 	var w := seated(vid).filter(func(c): return int(CP().rec(vid, c).get("plot", 0)) == 1 and CP().rec(vid, c).get("watch", false))
 	for c in w:
 		if not elders.is_empty():
-			_say(elders[0], L.t("ANBU raporu: %s klanı gizlice toplanıyor. Konseyin önünde açıkça soruluyor.") % CP().cn(c))
+			_say(elders[0], Lang.tf("clans_anbu_report_clan_gathering_secret", {"clan": CP().cn(c)}))
 		var n = nodes.get(c)
 		if n != null and is_instance_valid(n):
 			_anim(n, "no")
-			_say(n, L.t("Bu bir iftira! Klanımız köye sadıktır."))
+			_say(n, L.t("$clans_this_slander_our_clan_loyal$"))
 		await room.get_tree().create_timer(3.0).timeout
 	_anim_all("yes")
 	if not elders.is_empty():
-		_say(elders[0], L.t("Konsey dağıldı. Bir sonraki toplantı gelecek mevsim."))
+		_say(elders[0], L.t("$clans_council_adjourned_next_meeting_next$"))
 	await room.get_tree().create_timer(2.0).timeout
 	_anim_all("sit")
 	d["next"] = Aging.clock() + SEASON
@@ -215,14 +215,14 @@ static func _item(vid: String, c: String, e: Dictionary, room: Node) -> void:
 	for oc in no:
 		if nodes.has(oc) and is_instance_valid(nodes[oc]):
 			_anim(nodes[oc], "no")
-			_say(nodes[oc], L.t("Karşıyım!"))
+			_say(nodes[oc], L.t("$clans_i_object$"))
 	await room.get_tree().create_timer(1.6).timeout
 	var apply := true
 	if no.size() > yes.size():
 		var dd := [false, true]
-		Hud.dialog(L.t("Konsey"), L.t("Konsey karara karşı çıktı: %d karşı, %d evet (%s karşı).") % [no.size(), yes.size(), ", ".join(PackedStringArray(no.map(func(x): return CP().cn(x))))], [
-			{"label": L.t("Kararımda ısrar ediyorum"), "cb": func(): dd[1] = true; dd[0] = true},
-			{"label": L.t("Konseyin kararına uyuyorum"), "cb": func(): dd[1] = false; dd[0] = true}])
+		Hud.dialog(L.t("$clans_council$"), Lang.tf("clans_council_opposes_decision_against_for", {"n": no.size(), "yes": yes.size(), "clan": ", ".join(PackedStringArray(no.map(func(x): return CP().cn(x))))}), [
+			{"label": L.t("$clans_i_stand_by_my_decision$"), "cb": func(): dd[1] = true; dd[0] = true},
+			{"label": L.t("$clans_i_accept_councils_decision$"), "cb": func(): dd[1] = false; dd[0] = true}])
 		while not dd[0]:
 			await room.get_tree().create_timer(0.2).timeout
 		apply = dd[1]
@@ -233,9 +233,9 @@ static func _item(vid: String, c: String, e: Dictionary, room: Node) -> void:
 		var r: String = CI().resolve(vid, c, int(e["id"]), key)
 		for oc in yes:
 			CP().change(vid, oc, 2)
-		Hud.dialog(L.t("Konsey"), (r if r != "" else "...") + ("\n" + L.t("(%d evet, %d karşı)") % [yes.size(), no.size()]), [])
+		Hud.dialog(L.t("$clans_council$"), (r if r != "" else "...") + ("\n" + Lang.tf("clans_for_against", {"yes": yes.size(), "n": no.size()})), [])
 	else:
-		Hud.dialog(L.t("Konsey"), L.t("Karar ertelendi. %s klanının derdi açık kalıyor.") % CP().cn(c), [])
+		Hud.dialog(L.t("$clans_council$"), Lang.tf("clans_decision_postponed_clans_matter_stays", {"clan": CP().cn(c)}), [])
 	await room.get_tree().create_timer(2.2).timeout
 	Hud.close_dialog()
 	_anim_all("sit")

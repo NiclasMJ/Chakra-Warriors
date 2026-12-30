@@ -164,7 +164,7 @@ static func shinju_zanshu_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		tw.tween_property(body, "position:y", y0 - tt.height * 0.75, 0.25)
 		tw.tween_interval(2.6)
 		tw.tween_property(body, "position:y", y0, 0.3)
-		Combat.popup_text(at + Vector3.UP * 1.2, "Toprağa gömüldü!", PathJutsu.EARTH.lightened(0.3))
+		Combat.popup_text(at + Vector3.UP * 1.2, "$combat_buried_earth$", PathJutsu.EARTH.lightened(0.3))
 		pj.shake(0.4)
 		Sfx.play("earth", at, 1.0))
 
@@ -685,7 +685,7 @@ static func earth_release_rock_shelter(pj: PathJutsu, c: Node3D, _t: Node3D) -> 
 	tw.tween_callback(dome.queue_free)
 	pj.shake(0.7)
 	if c is Player:
-		Buffs.add("rock_shelter", 5.0, {"armor": 0.15, "_name": "Kaya Sığınağı", "_desc": "kubbenin içindesin: gelen hasar çok azalır"})
+		Buffs.add("rock_shelter", 5.0, {"armor": 0.15, "_name": "$combat_rock_shelter$", "_desc": "$combat_inside_dome_incoming_damage_greatly$"})
 	Sfx.play("earth", at, 0.8)
 
 

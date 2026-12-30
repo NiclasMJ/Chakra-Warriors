@@ -66,7 +66,7 @@ func _ready() -> void:
 	M.tap()
 	await _w(0.5)
 	for o in Hud.last_options:
-		if String(o.get("label", "")).begins_with("Baryon"):
+		if Lang.src(String(o.get("label", ""))).begins_with("Baryon"):
 			o["cb"].call()
 	Hud.close_dialog()
 	await _w(1.5)

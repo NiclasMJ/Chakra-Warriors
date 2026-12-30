@@ -80,9 +80,7 @@ static func pick(vid: String, c: String) -> String:
 
 
 static func _fmt(s: String, c: String) -> String:
-	var L = LazyFx.g("Lang")
-	var t: String = L.t(s)
-	return t % CP().cn(c) if "%s" in t else t
+	return Lang.t(Lang.fmt(s, CP().cn(c)))
 
 
 static func title(c: String, id: String) -> String:
@@ -114,7 +112,7 @@ static func apply(vid: String, c: String, id: String, key: String, by_npc: bool)
 	if player:
 		var k = Kage.st()
 		if int(o["cost"]) > 0 and int(k["funds"]) < int(o["cost"]):
-			Hud.msg(L.t("Hazine yetersiz: %d Ryō gerekiyor.") % int(o["cost"]), Color(1, 0.6, 0.5))
+			Hud.msg(Lang.tf("clans_not_enough_treasury_ryo_needed", {"cost": int(o["cost"])}), Color(1, 0.6, 0.5))
 			return ""
 		k["funds"] = int(k["funds"]) - int(o["cost"])
 		k["clan_inc"] = int(k.get("clan_inc", 0)) + int(o["inc"])

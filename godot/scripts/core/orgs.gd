@@ -12,19 +12,19 @@ signal player_pardoned()
 
 ## Akatsuki: iki kişilik takımlar (özgün üyeler; kanon karakter yok)
 const AKATSUKI := [
-	{"name": "Kuroshio Ren", "style": "kenjutsu", "alias": "Derinlerin Dişi", "v": "kiri", "el": "suiton", "j": ["suiton_suiryuudan", "suiton_suikoudan"], "weapon": "nodachi", "hair": "dağınık", "hp": 3200.0, "pair": 0},
-	{"name": "Hibana Seiji", "style": "bakuton", "alias": "Kül Yağmuru", "v": "iwa", "el": "katon", "j": ["katon_goukakyuu", "katon_housenka"], "weapon": "", "hair": "uzun", "hp": 2900.0, "pair": 0},
-	{"name": "Raikō Tsubasa", "style": "kenjutsu", "alias": "Mavi Şimşek", "v": "kumo", "el": "raiton", "j": ["raiton_chidori", "raiton_nagashi"], "weapon": "katana", "hair": "diken", "hp": 3000.0, "pair": 1},
-	{"name": "Sunagami Ezo", "style": "kugutsu", "alias": "Kum Kuklacısı", "v": "suna", "el": "fuuton", "j": ["fuuton_daitoppa", "fuuton_shinkuu"], "weapon": "", "hair": "kısa", "hp": 2800.0, "pair": 1},
-	{"name": "Mukuro Shinya", "style": "fuin", "alias": "Mezar Bekçisi", "v": "konoha", "el": "doton", "j": ["doton_doryuheki", "doton_doryuusou"], "weapon": "kusarigama", "hair": "kase", "hp": 3400.0, "pair": 2},
-	{"name": "Amane Kiyoha", "style": "genjutsu", "alias": "Kağıt Melek", "v": "ame", "el": "fuuton", "j": ["fuuton_shinkuu"], "weapon": "", "hair": "uzun", "hp": 2700.0, "pair": 2, "f": true},
-	{"name": "Gekkō Saizō", "style": "kenjutsu", "alias": "Ay Gölgesi", "v": "oto", "el": "katon", "j": ["katon_goukakyuu"], "weapon": "katana", "hair": "uzun", "hp": 3100.0, "pair": 3},
-	{"name": "Tsuchigumo Bō", "style": "taijutsu", "alias": "Bin Yaralı", "v": "taki", "el": "doton", "j": ["doton_doryuusou"], "weapon": "savas_cekici", "hair": "kısa", "hp": 3800.0, "pair": 3},
-	{"name": "Yoake no Kami", "style": "genjutsu", "alias": "Örgütün Lideri", "v": "ame", "el": "suiton", "j": ["suiton_suiryuudan", "raiton_nagashi", "fuuton_daitoppa"], "weapon": "", "hair": "diken", "hp": 6500.0, "pair": 4, "leader": true},
+	{"name": "Kuroshio Ren", "style": "kenjutsu", "alias": "$akatsuki_fang_depths$", "v": "kiri", "el": "suiton", "j": ["suiton_suiryuudan", "suiton_suikoudan"], "weapon": "nodachi", "hair": "dağınık", "hp": 3200.0, "pair": 0},
+	{"name": "Hibana Seiji", "style": "bakuton", "alias": "$akatsuki_ash_rain$", "v": "iwa", "el": "katon", "j": ["katon_goukakyuu", "katon_housenka"], "weapon": "", "hair": "uzun", "hp": 2900.0, "pair": 0},
+	{"name": "Raikō Tsubasa", "style": "kenjutsu", "alias": "$akatsuki_blue_lightning$", "v": "kumo", "el": "raiton", "j": ["raiton_chidori", "raiton_nagashi"], "weapon": "katana", "hair": "diken", "hp": 3000.0, "pair": 1},
+	{"name": "Sunagami Ezo", "style": "kugutsu", "alias": "$akatsuki_sand_puppeteer$", "v": "suna", "el": "fuuton", "j": ["fuuton_daitoppa", "fuuton_shinkuu"], "weapon": "", "hair": "kısa", "hp": 2800.0, "pair": 1},
+	{"name": "Mukuro Shinya", "style": "fuin", "alias": "$akatsuki_gravekeeper$", "v": "konoha", "el": "doton", "j": ["doton_doryuheki", "doton_doryuusou"], "weapon": "kusarigama", "hair": "kase", "hp": 3400.0, "pair": 2},
+	{"name": "Amane Kiyoha", "style": "genjutsu", "alias": "$akatsuki_paper_angel$", "v": "ame", "el": "fuuton", "j": ["fuuton_shinkuu"], "weapon": "", "hair": "uzun", "hp": 2700.0, "pair": 2, "f": true},
+	{"name": "Gekkō Saizō", "style": "kenjutsu", "alias": "$akatsuki_moon_shadow$", "v": "oto", "el": "katon", "j": ["katon_goukakyuu"], "weapon": "katana", "hair": "uzun", "hp": 3100.0, "pair": 3},
+	{"name": "Tsuchigumo Bō", "style": "taijutsu", "alias": "$akatsuki_thousand_scars$", "v": "taki", "el": "doton", "j": ["doton_doryuusou"], "weapon": "savas_cekici", "hair": "kısa", "hp": 3800.0, "pair": 3},
+	{"name": "Yoake no Kami", "style": "genjutsu", "alias": "$akatsuki_leader_organization$", "v": "ame", "el": "suiton", "j": ["suiton_suiryuudan", "raiton_nagashi", "fuuton_daitoppa"], "weapon": "", "hair": "diken", "hp": 6500.0, "pair": 4, "leader": true},
 ]
 
 ## Kaçak rütbeleri: şöhret (infamy) eşiği, ad, alınabilecek en yüksek iş rütbesi
-const ROGUE_RANKS := [[0, "Nukenin", "C"], [300, "Yōhei", "B"], [900, "Tehaisha", "A"], [2000, "Yami no Tehaisha", "S"], [4000, "Densetsu no Nukenin", "S"]]   # 抜け忍, 傭兵 (paralı asker), 手配者 (aranan), 闇の手配者, 伝説の抜け忍
+const ROGUE_RANKS := [[0, "$family_rogue_ninja$", "C"], [300, "Yōhei", "B"], [900, "Tehaisha", "A"], [2000, "Yami no Tehaisha", "S"], [4000, "Densetsu no Nukenin", "S"]]   # 抜け忍, 傭兵 (paralı asker), 手配者 (aranan), 闇の手配者, 伝説の抜け忍
 ## Kaçak bu büyük gizli köylerde düşmandır (muhafızlar saldırır); küçük kasabalarda saklanabilir
 const ROGUE_BANNED := ["konoha", "suna", "kiri", "kumo", "iwa", "ame"]
 
@@ -79,8 +79,8 @@ func start_beast_hunt() -> void:
 		return
 	state()["hunt"] = true
 	beast_hunt_started.emit()
-	Hud.banner("AKATSUKİ HAREKETE GEÇTİ", "Kızıl bulutlu pelerinliler jinchūriki avına çıktı", Color(0.85, 0.15, 0.15))
-	Hud.dialog(Progress.home_info()["kage"], "İstihbarat doğrulandı: Akatsuki adlı kaçak ninja örgütü kuyruklu canavarları topluyor. Dokuz S-rank kaçak, ikişerli takımlar halinde. Yollarda dikkatli ol; karşılaşırsan tek başına savaşma!", [])
+	Hud.banner("$akatsuki_akatsuki_has_made_its_move$", "$akatsuki_red_clouded_cloaks_have_begun$", Color(0.85, 0.15, 0.15))
+	Hud.dialog(Progress.home_info()["kage"], "$akatsuki_intelligence_confirmed_rogue_ninja_organization$", [])
 
 
 func akatsuki_look(m: Dictionary) -> Dictionary:
@@ -141,26 +141,26 @@ func anbu_hq() -> void:
 	for m in anbu_missions():
 		opts.append({"label": "[%s] %s" % [m["rank"], m["title"]], "tip": m["brief"], "cb": func(): Missions.accept(m)})
 	if flags().get("root_member", false):
-		opts.append({"label": "◼ Kök'ün gölgesindeki görevler", "cb": root_board})
-	Hud.dialog("ANBU Karargâhı", "Maskeni tak. Bugünün özel görevleri:", opts)
+		opts.append({"label": "$akatsuki_missions_shadow_root$", "cb": root_board})
+	Hud.dialog("$progress_anbu_headquarters$", "$akatsuki_put_mask_todays_special_missions$", opts)
 
 
 func anbu_missions() -> Array:
 	var vid = Progress.home()
 	var out = []
 	var rogue_camp = Missions._spot(vid, 600, 1200)
-	out.append({"title": "ANBU: Kaçak Takibi", "rank": "A", "village": vid, "giver": "ANBU Komutanı", "brief": "Köyden kaçan bir chūnin gizli belgelerle sınıra ilerliyor. Yakala ya da etkisiz bırak.",
-		"steps": [{"kind": "goto", "at": Missions._near_spot(rogue_camp, 120, 160), "r": 12.0, "name": "Son Görülen Yer", "text": "Kaçağın son görüldüğü yere git."},
-			{"kind": "kill", "at": rogue_camp, "enemy": "rogue", "n": 3, "camp": true, "boss": {"name": "Kaçak Chūnin Hyōma", "hp": 1500.0, "level": 30, "power": 2.3, "flee": true}, "text": "Kaçağı ve yardakçılarını yakala."}]})
+	out.append({"title": "$akatsuki_anbu_rogue_pursuit$", "rank": "A", "village": vid, "giver": "$clans_anbu_commander$", "brief": "$akatsuki_chunin_who_fled_village_heading$",
+		"steps": [{"kind": "goto", "at": Missions._near_spot(rogue_camp, 120, 160), "r": 12.0, "name": "$akatsuki_last_known_location$", "text": "$akatsuki_go_where_fugitive_was_last$"},
+			{"kind": "kill", "at": rogue_camp, "enemy": "rogue", "n": 3, "camp": true, "boss": {"name": "$akatsuki_hyoma_rogue_chunin$", "hp": 1500.0, "level": 30, "power": 2.3, "flee": true}, "text": "$akatsuki_capture_fugitive_their_accomplices$"}]})
 	var spy = Missions._spot(vid, 300, 800)
-	out.append({"title": "ANBU: Casus Ağı", "rank": "S", "village": vid, "giver": "ANBU Komutanı", "brief": "Başka bir köyün casusları Kage'ye suikast planlıyor. Kampa gece sız, planı ele geçir, liderlerini sustur.",
-		"steps": [{"kind": "goto", "at": Missions._near_spot(spy, 80, 100), "r": 10.0, "night": true, "name": "Casus Kampı", "text": "Gece kampın yakınına git."},
-			{"kind": "stealth", "at": spy, "enemy": ["kumo", "iwa", "kiri", "suna"].pick_random(), "n": 5, "goal": "Suikast Planı", "text": "Planı fark edilmeden al [F]."},
-			{"kind": "kill", "at": Missions._near_spot(spy, 120, 200), "enemy": "rogue", "n": 3, "boss": {"name": "Casus Şefi Kagerō", "hp": 2400.0, "level": 36, "power": 2.6}, "text": "Casus şefini sustur."}]})
+	out.append({"title": "$akatsuki_anbu_spy_network$", "rank": "S", "village": vid, "giver": "$clans_anbu_commander$", "brief": "$akatsuki_another_villages_spies_planning_assassinate$",
+		"steps": [{"kind": "goto", "at": Missions._near_spot(spy, 80, 100), "r": 10.0, "night": true, "name": "$akatsuki_spy_camp$", "text": "$akatsuki_go_near_camp_at_night$"},
+			{"kind": "stealth", "at": spy, "enemy": ["kumo", "iwa", "kiri", "suna"].pick_random(), "n": 5, "goal": "$akatsuki_assassination_plan$", "text": "$akatsuki_take_plan_without_being_noticed$"},
+			{"kind": "kill", "at": Missions._near_spot(spy, 120, 200), "enemy": "rogue", "n": 3, "boss": {"name": "$akatsuki_kagero_spy_chief$", "hp": 2400.0, "level": 36, "power": 2.6}, "text": "$akatsuki_silence_spy_chief$"}]})
 	var bd = Missions._spot(vid, 400, 900)
-	out.append({"title": "ANBU: Kage Muhafızlığı", "rank": "A", "village": vid, "giver": "ANBU Komutanı", "brief": "Kage sınırdaki bir görüşmeye gidiyor. Pusuya düşürülmeden geri getir.",
-		"steps": [{"kind": "defend", "at": bd, "enemy": "rogue", "waves": [4, 4, 5], "text": "Görüşme yerini pusulara karşı koru."},
-			{"kind": "goto", "at": Missions._inside(vid, 0.0, 0.25), "r": 20.0, "name": "Kage Kulesi", "text": "Köye dön."}]})
+	out.append({"title": "$akatsuki_anbu_kage_guard$", "rank": "A", "village": vid, "giver": "$clans_anbu_commander$", "brief": "$akatsuki_kage_going_meeting_at_border$",
+		"steps": [{"kind": "defend", "at": bd, "enemy": "rogue", "waves": [4, 4, 5], "text": "$akatsuki_protect_meeting_place_against_ambushes$"},
+			{"kind": "goto", "at": Missions._inside(vid, 0.0, 0.25), "r": 20.0, "name": "$progress_kage_tower$", "text": "$missions_return_village$"}]})
 	out.append_array(anbu_world_missions())
 	return out
 
@@ -180,31 +180,31 @@ func anbu_world_missions() -> Array:
 		var c: String = low[0]
 		var doors: Array = CF.clan_doors(vid, c)
 		var at = Game.to_map(doors[0]) if not doors.is_empty() else Missions._inside(vid, 0.3, 0.6)
-		var inf = Missions._npc("muhbir", "%s klanından muhbir" % CP.cn(c), "civ")
+		var inf = Missions._npc("muhbir", Lang.f("akatsuki_informant_from_clan", {"clan": CP.cn(c)}), "civ")
 		var plot: bool = int(CP.rec(vid, c).get("plot", 0)) == 1
-		out.append({"title": "ANBU: %s Gözetimi" % CP.cn(c), "rank": "A", "village": vid, "giver": "Kage", "hook": "Orgs.anbu_done", "anbu": "gozetim", "clan": c,
-			"brief": "%s klanının Kage'ye bağlılığı düştü. Mahallelerinde, gece, klandan bir muhbirle gizlice buluş; neler döndüğünü öğren." % CP.cn(c),
-			"steps": [{"kind": "goto", "at": [at.x, at.y] if at is Vector2 else at, "r": 14.0, "night": true, "name": "%s mahallesi" % CP.cn(c), "text": "Gece klanın mahallesine git."},
-				{"kind": "talk", "at": [at.x + 6.0, at.y + 4.0] if at is Vector2 else at, "npc": inf, "text": "Muhbirle gizlice konuş.",
-					"say": ("Klan büyükleri her gece toplanıyor... Kage'yi devirmekten söz ediyorlar. Kimseye benden duyduğunu söyleme." if plot else "Kızgınlar, evet; ama darbe falan yok. Sadece dinlenmek istiyorlar.")},
-				{"kind": "goto", "at": Missions._inside(vid, 0.0, 0.2), "r": 18.0, "name": "Kage Kulesi", "text": "Kage'ye rapor ver."}]})
+		out.append({"title": Lang.f("akatsuki_anbu_watch", {"clan": CP.cn(c)}), "rank": "A", "village": vid, "giver": "Kage", "hook": "Orgs.anbu_done", "anbu": "gozetim", "clan": c,
+			"brief": Lang.f("akatsuki_clans_loyalty_kage_has_fallen", {"clan": CP.cn(c)}),
+			"steps": [{"kind": "goto", "at": [at.x, at.y] if at is Vector2 else at, "r": 14.0, "night": true, "name": Lang.f("akatsuki_district", {"clan": CP.cn(c)}), "text": "$akatsuki_go_clans_district_at_night$"},
+				{"kind": "talk", "at": [at.x + 6.0, at.y + 4.0] if at is Vector2 else at, "npc": inf, "text": "$akatsuki_talk_informant_secret$",
+					"say": ("$akatsuki_clan_elders_meet_every_night$" if plot else "$akatsuki_theyre_angry_yes_but_theres$")},
+				{"kind": "goto", "at": Missions._inside(vid, 0.0, 0.2), "r": 18.0, "name": "$progress_kage_tower$", "text": "$akatsuki_report_kage$"}]})
 		# 2) bilinen darbe hazırlığı: elebaşlarını sustur
 		if plot:
 			var hd: Dictionary = CF.head(vid, c)
-			var bn: String = CF.pname(hd, c) if not hd.is_empty() else "%s elebaşı" % CP.cn(c)
+			var bn: String = CF.pname(hd, c) if not hd.is_empty() else Lang.f("akatsuki_ringleader", {"clan": CP.cn(c)})
 			var spot = Missions._spot(vid, 250, 500)
-			out.append({"title": "ANBU: Darbeyi Önle", "rank": "S", "village": vid, "giver": "Kage", "hook": "Orgs.anbu_done", "anbu": "darbe", "clan": c,
-				"brief": "%s klanının elebaşları köyün dışında gizlice toplanıyor. Darbe gününden önce toplantıyı dağıt." % CP.cn(c),
-				"steps": [{"kind": "goto", "at": Missions._near_spot(spot, 90, 120), "r": 12.0, "night": true, "name": "Gizli Toplantı", "text": "Toplantı yerine yaklaş."},
-					{"kind": "kill", "at": spot, "enemy": "rogue", "n": 3, "boss": {"name": bn, "hp": 2600.0, "level": 40, "power": 2.6}, "text": "Darbecileri dağıt."}]})
+			out.append({"title": "$akatsuki_anbu_stop_coup$", "rank": "S", "village": vid, "giver": "Kage", "hook": "Orgs.anbu_done", "anbu": "darbe", "clan": c,
+				"brief": Lang.f("akatsuki_ringleaders_clan_meeting_secret_outside", {"clan": CP.cn(c)}),
+				"steps": [{"kind": "goto", "at": Missions._near_spot(spot, 90, 120), "r": 12.0, "night": true, "name": "$akatsuki_secret_meeting$", "text": "$akatsuki_approach_meeting_place$"},
+					{"kind": "kill", "at": spot, "enemy": "rogue", "n": 3, "boss": {"name": bn, "hp": 2600.0, "level": 40, "power": 2.6}, "text": "$akatsuki_scatter_plotters$"}]})
 	# 3) gergin köy: sınırdaki casus kampı
 	for v in WR.GREAT:
 		if v != vid and WR.rel(vid, v) <= WR.TENSE_AT and not WR.at_war(vid, v):
 			var sp = Missions._spot(vid, 500, 1000)
-			out.append({"title": "ANBU: %s Casusları" % WR.vn(v), "rank": "A", "village": vid, "giver": "Kage", "hook": "Orgs.anbu_done", "anbu": "casus", "foe": v,
-				"brief": "%s ile gerginlik sürerken sınırımıza bir casus kampı kurulmuş. Belgelerini al, kampı dağıt." % WR.vn(v),
-				"steps": [{"kind": "stealth", "at": sp, "enemy": v, "n": 4, "goal": "Casus Raporları", "text": "Raporları fark edilmeden al [F]."},
-					{"kind": "kill", "at": Missions._near_spot(sp, 80, 140), "enemy": v, "n": 3, "text": "Casusları dağıt."}]})
+			out.append({"title": Lang.f("akatsuki_anbu_spies", {"village": WR.vn(v)}), "rank": "A", "village": vid, "giver": "Kage", "hook": "Orgs.anbu_done", "anbu": "casus", "foe": v,
+				"brief": Lang.f("akatsuki_with_tension_high_with_spy", {"village": WR.vn(v)}),
+				"steps": [{"kind": "stealth", "at": sp, "enemy": v, "n": 4, "goal": "$akatsuki_spy_reports$", "text": "$akatsuki_take_reports_unseen_f$"},
+					{"kind": "kill", "at": Missions._near_spot(sp, 80, 140), "enemy": v, "n": 3, "text": "$akatsuki_scatter_spies$"}]})
 			break
 	# 3b) SESSİZ EMİR (gizlilik, 2026-12-10): gergin / savaştaki köyün casus şefi ya da köyün kaçak muhbiri, nöbetçilerinin ortasında
 	var foe := "rogue"
@@ -214,39 +214,39 @@ func anbu_world_missions() -> Array:
 			break
 	var asp2 = Missions._spot(vid, 450, 900)
 	var tn: String = ["Kagenui Sōma", "Yamiyo Kenta", "Shirabe Tōru", "Kurogane Hisa", "Utsuro Gen"].pick_random()
-	out.append({"title": "ANBU: Sessiz Emir", "rank": "S", "village": vid, "giver": "Kage", "hook": "Orgs.anbu_done", "anbu": "suikast", "foe": foe,
-		"brief": "%s köyümüzün ninjalarının adlarını satıyor. Gece kampına sız, nöbetçileri uyandırmadan onu sustur. Alarm çalarsa kaçar." % tn,
-		"steps": [{"kind": "goto", "at": Missions._near_spot(asp2, 90, 120), "r": 12.0, "night": true, "name": "Kampın Kıyısı", "text": "Gece kampın kıyısına git. Lay Low ile sin [Z]."},
+	out.append({"title": "$akatsuki_anbu_silent_order$", "rank": "S", "village": vid, "giver": "Kage", "hook": "Orgs.anbu_done", "anbu": "suikast", "foe": foe,
+		"brief": Lang.f("akatsuki_selling_names_our_villages_ninja", {"text": tn}),
+		"steps": [{"kind": "goto", "at": Missions._near_spot(asp2, 90, 120), "r": 12.0, "night": true, "name": "$akatsuki_edge_camp$", "text": "$akatsuki_go_edge_camp_at_night$"},
 			{"kind": "stealth", "at": asp2, "enemy": foe if foe != "rogue" else "rogue", "n": 4, "vip": {"name": tn, "hp": 1800.0, "level": 46, "power": 2.6, "flee": true},
-				"text": "Hedefi fark edilmeden arkasından indir [F]."},
-			{"kind": "goto", "at": Missions._inside(vid, 0.0, 0.2), "r": 18.0, "name": "Kage Kulesi", "text": "Kage'ye rapor ver."}]})
+				"text": "$akatsuki_take_target_down_from_behind$"},
+			{"kind": "goto", "at": Missions._inside(vid, 0.0, 0.2), "r": 18.0, "name": "$progress_kage_tower$", "text": "$akatsuki_report_kage$"}]})
 	# 3c) GÖLGE TAKİBİ: köyden gizlice çıkan şüpheliyi izle, kiminle buluştuğunu gör (fark edilirsen kaçar)
 	var ta = Missions._spot(vid, 150, 260)
 	var tb = Missions._near_spot(ta, 180, 240)
 	var sus: String = ["Hiyama Kōji", "Sugawa Ren", "Mizuchi Akane", "Tobe Haruo"].pick_random()
-	out.append({"title": "ANBU: Gölge Takibi", "rank": "A", "village": vid, "giver": "Kage", "hook": "Orgs.anbu_done", "anbu": "takip", "foe": foe,
-		"brief": "Arşiv memuru %s her gece köyden çıkıyor. Fark ettirmeden izle, kiminle buluştuğunu gör, buluşmayı dağıt." % sus,
-		"steps": [{"kind": "goto", "at": Missions._near_spot(ta, 30, 45), "r": 14.0, "night": true, "name": "Şüphelinin Çıkış Yolu", "text": "Şüphelinin çıktığı yola git."},
+	out.append({"title": "$akatsuki_anbu_shadow_tail$", "rank": "A", "village": vid, "giver": "Kage", "hook": "Orgs.anbu_done", "anbu": "takip", "foe": foe,
+		"brief": Lang.f("akatsuki_archive_clerk_leaves_village_every", {"sus": sus}),
+		"steps": [{"kind": "goto", "at": Missions._near_spot(ta, 30, 45), "r": 14.0, "night": true, "name": "$akatsuki_suspects_way_out$", "text": "$akatsuki_go_road_suspect_takes$"},
 			{"kind": "tail", "at": ta, "to": tb, "enemy": "rogue", "suspect": {"name": sus, "hp": 900.0, "level": 30, "power": 2.0, "flee": true},
-				"text": "Şüpheliyi uzaktan izle; arkasına baktığında görüş alanında kalma."},
-			{"kind": "kill", "at": tb, "enemy": foe if foe != "rogue" else "rogue", "n": 3, "text": "Buluşmayı dağıt."},
-			{"kind": "goto", "at": Missions._inside(vid, 0.0, 0.2), "r": 18.0, "name": "Kage Kulesi", "text": "Kage'ye rapor ver."}]})
+				"text": "$akatsuki_follow_suspect_from_distance_dont$"},
+			{"kind": "kill", "at": tb, "enemy": foe if foe != "rogue" else "rogue", "n": 3, "text": "$akatsuki_break_up_meeting$"},
+			{"kind": "goto", "at": Missions._inside(vid, 0.0, 0.2), "r": 18.0, "name": "$progress_kage_tower$", "text": "$akatsuki_report_kage$"}]})
 	# 4) Akatsuki izi (av sürüyorsa)
 	if is_hunting():
 		var am: Dictionary = AKATSUKI.pick_random()
 		var asp = Missions._spot(vid, 700, 1300)
-		out.append({"title": "ANBU: Akatsuki İzi", "rank": "S", "village": vid, "giver": "Kage", "hook": "Orgs.anbu_done", "anbu": "akatsuki",
-			"brief": "Bir Akatsuki üyesi köyümüzün jinchūriki'sinin izini sürüyor. Önce sen onu bul.",
-			"steps": [{"kind": "goto", "at": Missions._near_spot(asp, 120, 160), "r": 14.0, "name": "Son İz", "text": "İzi takip et."},
-				{"kind": "kill", "at": asp, "enemy": "rogue", "n": 2, "boss": {"name": "%s «%s»" % [am["name"], am["alias"]], "hp": 3400.0, "level": 48, "power": 3.0, "look": akatsuki_look(am), "flee": true}, "text": "Akatsuki üyesini durdur ya da kaçır."}]})
+		out.append({"title": "$akatsuki_anbu_akatsuki_trail$", "rank": "S", "village": vid, "giver": "Kage", "hook": "Orgs.anbu_done", "anbu": "akatsuki",
+			"brief": "$akatsuki_akatsuki_member_tracking_our_villages$",
+			"steps": [{"kind": "goto", "at": Missions._near_spot(asp, 120, 160), "r": 14.0, "name": "$akatsuki_last_trace$", "text": "$akatsuki_follow_trail$"},
+				{"kind": "kill", "at": asp, "enemy": "rogue", "n": 2, "boss": {"name": "%s «%s»" % [am["name"], am["alias"]], "hp": 3400.0, "level": 48, "power": 3.0, "look": akatsuki_look(am), "flee": true}, "text": "$akatsuki_stop_akatsuki_member_or_drive$"}]})
 	# 5) köyden kaçmış gerçek Bingo kaçağı
 	for e in Missions._bingo().get("list", []):
 		if String(e.get("village", "")) == vid and String(e.get("status", "")) == "":
 			var rsp = Missions._spot(vid, 600, 1200)
 			out.append({"title": "ANBU: %s" % String(e["name"]), "rank": String(e.get("rank", "A")), "village": vid, "giver": "Kage", "hook": "Orgs.anbu_done", "anbu": "kacak",
-				"brief": "Köyümüzden kaçan %s («%s») köyün sırlarını taşıyor. Bul ve getir." % [String(e["name"]), String(e.get("alias", ""))],
-				"steps": [{"kind": "goto", "at": Missions._near_spot(rsp, 120, 160), "r": 14.0, "name": "Son Görüldüğü Yer", "text": "Kaçağın izini sür."},
-					{"kind": "kill", "at": rsp, "enemy": "rogue", "n": 2, "boss": {"name": String(e["name"]), "hp": 2200.0, "level": int(e.get("level", 35)), "power": 2.5, "look": e.get("look", {}), "flee": true}, "text": "Kaçağı yakala."}]})
+				"brief": Lang.f("akatsuki_who_fled_our_village_carries", {"who": Lang.who(e), "alias": String(e.get("alias", ""))}),
+				"steps": [{"kind": "goto", "at": Missions._near_spot(rsp, 120, 160), "r": 14.0, "name": "$akatsuki_last_seen$", "text": "$akatsuki_track_rogue$"},
+					{"kind": "kill", "at": rsp, "enemy": "rogue", "n": 2, "boss": {"name": String(e["name"]), "hp": 2200.0, "level": int(e.get("level", 35)), "power": 2.5, "look": e.get("look", {}), "flee": true}, "text": "$akatsuki_capture_rogue$"}]})
 			break
 	return out
 
@@ -263,15 +263,15 @@ func anbu_done(m: Dictionary, ok: bool) -> void:
 			r["watch"] = true
 			if int(r.get("plot", 0)) == 1:
 				r["told"] = true
-				Kage.add_log("ANBU raporu: %s klanı darbe hazırlığında." % CP.cn(String(m["clan"])))
+				Kage.add_log(Lang.f("akatsuki_anbu_report_clan_preparing_coup", {"clan": CP.cn(String(m["clan"]))}))
 			Missions._rep(vid, 6)
 		"darbe":
 			var r2: Dictionary = CP.rec(vid, String(m["clan"]))
 			r2["plot"] = 0
 			r2["rel"] = mini(int(r2["rel"]), -15)
-			LazyFx.g("ClanFolk").kill(vid, String(m["clan"]), 3, "darbe toplantısı ANBU tarafından dağıtılırken öldürüldü", false)
+			LazyFx.g("ClanFolk").kill(vid, String(m["clan"]), 3, "$akatsuki_killed_when_anbu_broke_up$", false)
 			Missions._rep(vid, 20)
-			Hud.banner("DARBE ÖNLENDİ", "%s klanının planı darbe gününden önce çöktü." % CP.cn(String(m["clan"])), Color(0.85, 0.75, 0.5))
+			Hud.banner("$akatsuki_coup_prevented$", Lang.f("akatsuki_clans_plan_collapsed_before_day", {"clan": CP.cn(String(m["clan"]))}), Color(0.85, 0.75, 0.5))
 		"casus":
 			LazyFx.g("WorldRelations").change(vid, String(m["foe"]), -4)
 			Missions._rep(vid, 10)
@@ -301,25 +301,25 @@ func anbu_call(dt: float) -> void:
 		return
 	var m: Dictionary = ws.pick_random()
 	var L = LazyFx.g("Lang")
-	var msg: String = L.t("%s özel bir emir gönderdi: %s. ANBU karargâhına gel.") % [Kage.kage_name(Progress.home()), L.t(String(m["title"]))]
+	var msg: String = Lang.tf("akatsuki_sent_special_order_come_anbu", {"home": Kage.kage_name(Progress.home()), "title": L.t(String(m["title"]))})
 	var pl = Game.player
 	if pl != null and LazyFx.g("VillageFall").vid_at(pl.global_position, 1.0) == Progress.home() and (Interiors.inst == null or Interiors.inst.inside == ""):
 		LazyFx.g("ClanIssues").messenger(Progress.home(), "", msg, true)
 	else:
-		Hud.banner(L.t("ULAK ŞAHİN"), msg, Color(0.8, 0.85, 1.0))
+		Hud.banner(L.t("$kage_messenger_hawk$"), msg, Color(0.8, 0.85, 1.0))
 
 
 func root_board() -> void:
 	var vid = Progress.home()
-	var target = Missions._npc("hedef", "Muhalif Konsey Üyesi Sanada", "vip")
+	var target = Missions._npc("hedef", "$akatsuki_sanada_dissenting_councillor$", "vip")
 	var spot = Missions._inside(vid, 0.3, 0.6)
-	var m = {"title": "Kök: Sessiz Emir", "rank": "S", "village": vid, "giver": "Kök", "brief": "Köyün içinde savaşa karşı çıkan bir konsey üyesi var. Kök onun 'ortadan kaybolmasını' istiyor. Ama gerçekten hain mi?",
-		"steps": [{"kind": "talk", "at": spot, "npc": target, "text": "Hedefle gizlice konuş.", "say": "Sen... Kök'ten misin? Ben sadece barış istiyorum. Kök'ün gölgedeki yöntemleri köyü zehirliyor... (Yaşlı adam titreyerek sana bakıyor.)",
-			"choices": [{"label": "Emri uygula", "ok": true, "vote": 0, "reply": "...Gölgeler sessizdir. Görev tamamlandı. Bu yükü taşıyacaksın."},
-				{"label": "Onu köyden kaçır, Kök'e öldü de", "ok": true, "vote": 1, "reply": "Teşekkür ederim... Asla unutmayacağım. (Kök şüphelenebilir.)"},
-				{"label": "Kage'ye götür, Kök'ü ifşa et", "ok": true, "vote": 2, "reply": "Gerçek ortaya çıkacak. (Kök senden intikam isteyecek.)"}]},
-			{"kind": "goto", "at": Missions._inside(vid, 0.0, 0.2), "r": 16.0, "name": "Kök Karargâhı", "text": "Rapor ver."}], "hook": "Orgs.root_done"}
-	Hud.dialog("Kök", "Görev kâğıdı yok. Sadece fısıltı: 'Köy için.'", [{"label": "Görevi al", "cb": func(): Missions.accept(m)}])
+	var m = {"title": "$akatsuki_root_silent_order$", "rank": "S", "village": vid, "giver": "$akatsuki_root$", "brief": "$akatsuki_theres_council_member_village_who$",
+		"steps": [{"kind": "talk", "at": spot, "npc": target, "text": "$akatsuki_talk_target_secret$", "say": "$akatsuki_from_root_i_only_want$",
+			"choices": [{"label": "$akatsuki_carry_out_order$", "ok": true, "vote": 0, "reply": "$akatsuki_shadows_silent_mission_complete_will$"},
+				{"label": "$akatsuki_smuggle_him_out_village_tell$", "ok": true, "vote": 1, "reply": "$akatsuki_thank_ill_never_forget_this$"},
+				{"label": "$akatsuki_take_him_kage_expose_root$", "ok": true, "vote": 2, "reply": "$akatsuki_truth_will_come_out_root$"}]},
+			{"kind": "goto", "at": Missions._inside(vid, 0.0, 0.2), "r": 16.0, "name": "$akatsuki_root_headquarters$", "text": "$akatsuki_report$"}], "hook": "Orgs.root_done"}
+	Hud.dialog("$akatsuki_root$", "$akatsuki_theres_no_mission_paper_just$", [{"label": "$akatsuki_take_mission$", "cb": func(): Missions.accept(m)}])
 
 
 func root_done(m: Dictionary, ok: bool) -> void:
@@ -330,14 +330,14 @@ func root_done(m: Dictionary, ok: bool) -> void:
 		0:
 			Progress.add_ryo(3000)
 			Missions._rep(Progress.home(), -10)
-			Hud.msg("Kök ödülünü bıraktı. Vicdanın ağırlaştı (−10 itibar).", Color(0.7, 0.7, 0.8))
+			Hud.msg("$akatsuki_root_left_reward_conscience_grows$", Color(0.7, 0.7, 0.8))
 		1:
 			Missions._rep(Progress.home(), 10)
-			Hud.msg("Bir hayat kurtardın. Kök henüz bir şey sezmedi.", Color(0.7, 0.9, 0.8))
+			Hud.msg("$akatsuki_saved_life_root_hasnt_sensed$", Color(0.7, 0.9, 0.8))
 		2:
 			flags()["root_member"] = false
 			Missions._rep(Progress.home(), 40)
-			Hud.banner("KÖK İFŞA EDİLDİ", "Kage gizli birimi dağıttı (+40 itibar). Kök'ün kalıntıları sana düşman.", Color(0.9, 0.8, 0.4))
+			Hud.banner("$akatsuki_root_exposed$", "$akatsuki_kage_disbanded_secret_unit_40$", Color(0.9, 0.8, 0.4))
 
 
 # ================================================================== kaçak ninja (köyü terk etmek)
@@ -345,9 +345,9 @@ func defect_prompt() -> void:
 	if is_rogue():
 		pardon_prompt()
 		return
-	Hud.dialog("Köy Kapısı", "Alın koruyucunun sembolünü çizip köyü terk etmek üzeresin. Bundan sonra kaçak ninja olarak anılacaksın: av-ninjaları peşine düşer, köyünde düşman sayılırsın ve adın Bingo Kitabı'na yazılır. Emin misin?", [
-		{"label": "Sembolü çiz ve köyü terk et", "cb": defect},
-		{"label": "Hayır, köyüme sadığım", "cb": func(): pass}])
+	Hud.dialog("$akatsuki_village_gate$", "$akatsuki_youre_about_slash_symbol_forehead$", [
+		{"label": "$akatsuki_slash_symbol_leave_village$", "cb": defect},
+		{"label": "$akatsuki_no_im_loyal_my_village$", "cb": func(): pass}])
 
 
 func defect() -> void:
@@ -377,26 +377,26 @@ func _defect_apply() -> void:
 	f.erase("hideout")
 	player_defected.emit()
 	var hp = hideout_pos()
-	Hud.banner("KAÇAK NİNJA", "Alın koruyucundaki sembol artık bir çizik. Av-ninjaları peşinde. Gizli köylere giremezsin; sığınağın: %s" % Game.region_name(hp), Color(0.85, 0.2, 0.2))
-	Game.profile["waypoint"] = [hp.x, hp.y, hp.z, "Kaçak Sığınağı"]
+	Hud.banner("$akatsuki_rogue_ninja$", Lang.f("akatsuki_symbol_forehead_protector_now_scratch", {"region_name": Game.region_name(hp)}), Color(0.85, 0.2, 0.2))
+	Game.profile["waypoint"] = [hp.x, hp.y, hp.z, "$akatsuki_rogue_hideout$"]
 	Game.profile["track"] = "waypoint"
 	Sfx.play("roar", null, 0.6, 0.5)
 	Game.save_game()
 
 
 func pardon_prompt() -> void:
-	Hud.dialog("Kapı Nöbetçisi", "Dur! Sen kaçak %s'sin! ...Ama gözlerinde pişmanlık var. Kage seni ancak köye büyük bir hizmetle affeder: Akatsuki'nin ya da bir S-rank kaçağın başını getir." % p()["name"], [
-		{"label": "Af için görevi kabul et", "cb": func(): Missions.accept(_pardon_mission())},
-		{"label": "Uzaklaş", "cb": func(): pass}])
+	Hud.dialog("$talk_gate_guard$", Lang.f("akatsuki_halt_youre_rogue_but_theres", {"text": p()["name"]}), [
+		{"label": "$akatsuki_accept_mission_for_pardon$", "cb": func(): Missions.accept(_pardon_mission())},
+		{"label": "$akatsuki_walk_away$", "cb": func(): pass}])
 
 
 func _pardon_mission() -> Dictionary:
 	var vid = String(flags().get("rogue_from", Progress.home()))
 	var camp = Missions._spot(vid, 900, 1600)
-	return {"title": "Kefaret", "rank": "S", "village": vid, "giver": "Kapı Nöbetçisi", "hook": "Orgs.pardon_done",
-		"brief": "Köye dönmenin tek yolu kanıtla: köyün en çok aradığı kaçağı yen.",
-		"steps": [{"kind": "kill", "at": camp, "enemy": "rogue", "n": 3, "camp": true, "boss": {"name": "Aranan Kaçak Shinra", "hp": 3000.0, "level": maxi(30, int(p()["level"])), "power": 2.8, "flee": true}, "text": "S-rank kaçağı yen."},
-			{"kind": "goto", "at": Missions._inside(vid, 0.0, 0.25), "r": 20.0, "name": "Kage Kulesi", "text": "Kanıtla köye dön."}]}
+	return {"title": "$akatsuki_atonement$", "rank": "S", "village": vid, "giver": "$talk_gate_guard$", "hook": "Orgs.pardon_done",
+		"brief": "$akatsuki_only_way_back_village_with$",
+		"steps": [{"kind": "kill", "at": camp, "enemy": "rogue", "n": 3, "camp": true, "boss": {"name": "$akatsuki_shinra_wanted_rogue$", "hp": 3000.0, "level": maxi(30, int(p()["level"])), "power": 2.8, "flee": true}, "text": "$akatsuki_defeat_rank_rogue$"},
+			{"kind": "goto", "at": Missions._inside(vid, 0.0, 0.25), "r": 20.0, "name": "$progress_kage_tower$", "text": "$akatsuki_return_village_with_proof$"}]}
 
 
 func pardon_done(_m: Dictionary, ok: bool) -> void:
@@ -418,7 +418,7 @@ func _pardon_apply() -> void:
 	player_pardoned.emit()
 	LazyFx.g("GeninSquad").on_pardon()
 	LazyFx.g("Friends").on_player_pardon()
-	Hud.banner("AFFEDİLDİN", "Köyüne yeniden hoş geldin. İtibarın sıfırdan başlıyor.", Color(0.6, 1, 0.7))
+	Hud.banner("$akatsuki_pardoned$", "$akatsuki_welcome_back_village_reputation_starts$", Color(0.6, 1, 0.7))
 
 
 ## Bingo Kitabı sınıfın: kaçak rütbenin harfi (Nukenin C … Yami no Tehaisha/Densetsu S) ile eski köy rütben (Jōnin+ = S,
@@ -438,9 +438,9 @@ func own_bingo_entry() -> Dictionary:
 	var pr = p()
 	var L: Dictionary = (pr.get("look", {}) as Dictionary).duplicate(true)
 	var vid = String(flags().get("rogue_from", Progress.home()))
-	return {"id": -1, "self": true, "name": pr["name"], "alias": "Kaçak " + String(Game.village(vid).get("name", vid)), "village": vid,
+	return {"id": -1, "self": true, "name": pr["name"], "alias": "$akatsuki_rogue$" + String(Game.village(vid).get("name", vid)), "village": vid,
 		"village_name": Game.village(vid).get("name", vid), "rank": _own_bingo_rank(),
-		"bounty": int(state().get("bounty", 5000)), "crimes": ["Köyünü terk etti", "Av-ninjalarına direndi (%d)" % int(flags().get("hunters_beaten", 0))],
+		"bounty": int(state().get("bounty", 5000)), "crimes": ["$akatsuki_left_their_village$", Lang.f("akatsuki_resisted_hunter_nin", {"hunters_beaten": int(flags().get("hunters_beaten", 0))})],
 		"element": (pr["elements"] as Array)[0], "status": "alive", "tracked": false, "level": int(pr["level"]), "look": L,
 		"region": Game.region_name(Game.player.global_position) if Game.player else "", "area": [0, 0], "hide": [0, 0], "known": 0.0}
 
@@ -493,7 +493,7 @@ func add_infamy(n: int) -> void:
 	state()["bounty"] = int(state().get("bounty", 5000)) + n * 10
 	var after = rogue_rank()
 	if after > before:
-		Hud.banner("KAÇAK RÜTBESİ: %s" % String(ROGUE_RANKS[after][1]).to_upper(), "Adın yeraltında yayılıyor. Simsar artık %s-rank işler veriyor; av-ninjaları da daha güçlü." % ROGUE_RANKS[after][2], Color(0.85, 0.25, 0.25))
+		Hud.banner(Lang.f("akatsuki_rogue_rank", {"after": String(ROGUE_RANKS[after][1]).to_upper()}), Lang.f("akatsuki_name_spreading_underworld_broker_now", {"after": ROGUE_RANKS[after][2]}), Color(0.85, 0.25, 0.25))
 
 
 func rogue_rank() -> int:
@@ -542,7 +542,7 @@ func _ensure_hideout() -> void:
 	# (Interiors "rogue_hideout"); dışarıda ateş başında takılan kaçaklar ve antrenman kuklaları
 	var my: Vector3 = at + Vector3(0, 0, -10)
 	my.y = Game.ground_height(my.x, my.z)   # ağız kendi yerinin yüksekliğinde (yamaçta kapı metrelerce havada / toprakta kalıyordu)
-	_hideout_node = Missions._lair_mouth(my, false, "rogue_hideout", "[F] Sığınağa gir (simsar, kara pazar, dinlen)")
+	_hideout_node = Missions._lair_mouth(my, false, "rogue_hideout", "$akatsuki_f_enter_hideout_broker_black$")
 	Interact.items = Interact.items.filter(func(it): return not String(it.get("kind", "")) in ROGUE_KINDS)
 	# ağız köye bakar (Missions._lair_mouth döndürür): ateş/kuklalar ağzın önüne, kayanın içine değil
 	var fz: Vector3 = _hideout_node.global_transform.basis.z.normalized()
@@ -578,7 +578,7 @@ func _ensure_hideout() -> void:
 	# eski kayıt: sığınakta tanıştığın (yeri kaydedilmemiş) kaçaklar ateş başına yerleşir
 	for fid0 in LazyFx.g("Friends").all():
 		var f0: Dictionary = LazyFx.g("Friends").all()[fid0]
-		if LazyFx.g("Friends").is_rogue(f0) and String(f0.get("status", "")) == "" and not f0.has("site") and String(f0.get("title", "")).begins_with("Kaçak ninja"):
+		if LazyFx.g("Friends").is_rogue(f0) and String(f0.get("status", "")) == "" and not f0.has("site") and Lang.src(String(f0.get("title", ""))).begins_with("Kaçak ninja"):
 			for k in 4:
 				if LazyFx.g("Friends").at_site("hideout_%d" % k) == "":
 					f0["site"] = "hideout_%d" % k
@@ -597,7 +597,7 @@ func _ensure_hideout() -> void:
 		vg.display_override = String(fr["name"])
 		vg.wander_r = 2.0
 		vg.look_extra = LazyFx.g("Friends").look_of(fr)
-		vg.lines_override = ["Burada kimse geçmişini sormaz.", "Köyüm beni sattı, ben de onları.", "Bir iş varsa haber ver, ortak olalım.", "Av-ninjalarından sakın; dün iki kişiyi aldılar."]
+		vg.lines_override = ["$akatsuki_nobody_asks_about_past_here$", "$akatsuki_my_village_sold_me_out$", "$akatsuki_if_theres_job_let_me$", "$akatsuki_watch_out_for_hunter_nin$"]
 		_hideout_node.add_child(vg)
 		var a2 = TAU * i / 4.0 + 0.4
 		var q2 = fire_at + Vector3(cos(a2), 0, sin(a2)) * 2.6
@@ -641,11 +641,11 @@ func _org_guards(mouth: Vector3, fz: Vector3, fx: Vector3) -> void:
 
 const ROGUE_KINDS := ["rogue_broker", "rogue_tailor", "rogue_weapons", "rogue_scrolls", "rogue_summoner", "rogue_surgeon"]
 ## [tür, etiket, tabela, yan eşya]
-const ROGUE_STALLS := [["rogue_tailor", "[F] Kara Terzi (kıyafet, zırh, maske)", "裏呉服", "crate"],
-	["rogue_weapons", "[F] Kara Silahçı (alet, silah)", "裏武器", "barrel"],
-	["rogue_scrolls", "[F] Kara Parşömenci (parşömenler, mühür teknikleri)", "裏巻物", "sack"],
-	["rogue_summoner", "[F] Kaçak Sözleşme Ustası (kuchiyose)", "口寄せ", "crate"],
-	["rogue_surgeon", "[F] Kara Cerrah (göz nakli, tedavi)", "闇医者", "barrel"]]
+const ROGUE_STALLS := [["rogue_tailor", "$akatsuki_f_black_market_tailor_outfits$", "裏呉服", "crate"],
+	["rogue_weapons", "$akatsuki_f_black_market_weaponsmith_tools$", "裏武器", "barrel"],
+	["rogue_scrolls", "$akatsuki_f_black_market_scrolls_scrolls$", "裏巻物", "sack"],
+	["rogue_summoner", "$akatsuki_f_rogue_contract_master_kuchiyose$", "口寄せ", "crate"],
+	["rogue_surgeon", "$akatsuki_f_black_surgeon_eye_transplants$", "闇医者", "barrel"]]
 
 
 ## Sığınak tezgâhları (Progress.interact -> rogue_*)
@@ -653,11 +653,11 @@ func rogue_shop(kind: String) -> void:
 	var tag = "kacak|%s" % String(flags().get("rogue_from", "konoha"))
 	match kind:
 		"rogue_tailor":
-			Hud.gear_shop("Kara Terzi", LazyFx.g("Gear").shop_stock("c", tag))
+			Hud.gear_shop("$akatsuki_black_market_tailor$", LazyFx.g("Gear").shop_stock("c", tag))
 		"rogue_weapons":
-			Hud.dialog("Kara Silahçı", "Ucuz değil, ama kimse nereden aldığını sormaz.", [
-				{"label": "Ninja aletleri", "cb": func(): Hud.shop("Kara Silahçı", ["kunai", "shuriken", "mushu_dokugiri", "kosho_mimikazari", "hiko_tsubasa", "yuki_ita", "toge_dama", "kemuri_fuda", "chusha_bari", "senbon", "tag", "makibishi", "smoke", "kemuri_senkodan", "okarina", "agiz_kozu", "aobiko", "inochi_kare", "genjutsu_kosui", "genjutsu_yaku", "hikaridama", "togarashi_dama", "doku", "gedokuyaku", "kibaku_dama", "hyodama", "raizutsu", "suzu", "boenkyo", "bakusaidama", "kibaku_fuda", "kosen", "sode_kunai", "nuno_maki", "fuin_fuda", "kekkai_fuda", "salve"])},
-				{"label": "Silahlar", "cb": func(): Hud.gear_shop("Kara Silahçı", LazyFx.g("Gear").shop_stock("w", tag))}])
+			Hud.dialog("$akatsuki_black_market_weaponsmith$", "$akatsuki_its_not_cheap_but_nobody$", [
+				{"label": "$akatsuki_ninja_tools$", "cb": func(): Hud.shop("$akatsuki_black_market_weaponsmith$", ["kunai", "shuriken", "mushu_dokugiri", "kosho_mimikazari", "hiko_tsubasa", "yuki_ita", "toge_dama", "kemuri_fuda", "chusha_bari", "senbon", "tag", "makibishi", "smoke", "kemuri_senkodan", "okarina", "agiz_kozu", "aobiko", "inochi_kare", "genjutsu_kosui", "genjutsu_yaku", "hikaridama", "togarashi_dama", "doku", "gedokuyaku", "kibaku_dama", "hyodama", "raizutsu", "suzu", "boenkyo", "bakusaidama", "kibaku_fuda", "kosen", "sode_kunai", "nuno_maki", "fuin_fuda", "kekkai_fuda", "salve"])},
+				{"label": "$akatsuki_weapons$", "cb": func(): Hud.gear_shop("$akatsuki_black_market_weaponsmith$", LazyFx.g("Gear").shop_stock("w", tag))}])
 		"rogue_scrolls":
 			var r = rogue_rank()
 			var sc = Progress.scroll_shop_items(10 + r * 3, 2 + r * 3)
@@ -666,13 +666,13 @@ func rogue_shop(kind: String) -> void:
 			var fo: Array = Progress.trainer_options(["fuin"])
 			var so: Array = []
 			if not sc.is_empty():
-				so.append({"label": "Element parşömenleri", "cb": func(): Hud.shop("Kara Parşömenci", sc)})
+				so.append({"label": "$akatsuki_elemental_scrolls$", "cb": func(): Hud.shop("$akatsuki_black_market_scroll_seller$", sc)})
 			if not fo.is_empty():
-				so.append({"label": "Mühür teknikleri (fūinjutsu)", "cb": func(): Hud.dialog("Kara Parşömenci", "Mühür sanatı köylerin tekelinde değil. Ryō'nu getir, öğreteyim.", fo)})
+				so.append({"label": "$akatsuki_sealing_techniques_fuinjutsu$", "cb": func(): Hud.dialog("$akatsuki_black_market_scroll_seller$", "$akatsuki_sealing_arts_dont_belong_villages$", fo)})
 			if so.is_empty():
-				Hud.dialog("Kara Parşömenci", "Sana uygun yeni parşömen ya da mühür tekniği yok. Gücün ya da şöhretin artınca tekrar uğra.", [])
+				Hud.dialog("$akatsuki_black_market_scroll_seller$", "$akatsuki_theres_no_new_scroll_or$", [])
 			else:
-				Hud.dialog("Kara Parşömenci", "Ne arıyorsun?", so)
+				Hud.dialog("$akatsuki_black_market_scroll_seller$", "$akatsuki_what_looking_for$", so)
 		"rogue_summoner":
 			LazyFx.g("Contracts").keeper_interact({"village": "*rogue"})
 		"rogue_surgeon":
@@ -680,80 +680,80 @@ func rogue_shop(kind: String) -> void:
 			if Game.player:
 				Game.player.hp = Game.player.max_hp
 			var opts = EyeSurgery.options("black")   # Orochimaru/Kabuto benzeri gizli ameliyat
-			var stxt = "Yaralarını sardım. Kavanozunda göz varsa takarım; nereden geldiği beni ilgilendirmez." if not opts.is_empty() else "Yaralarını sardım. Takacak bir gözün yok; getirirsen takarım, soru sormam."
+			var stxt = "$akatsuki_ive_dressed_wounds_if_youve$" if not opts.is_empty() else "$akatsuki_ive_dressed_wounds_have_no$"
 			# takımında getirdiğin dosta da takar: tek göz ya da iki göz (EyeSurgery.friend_*)
 			var fo = EyeSurgery.friend_options("black")
 			opts.append_array(fo)
 			if fo.is_empty() and not opts.is_empty():
-				stxt += "\nBir dostuna takmamı istiyorsan onu takımında yanına getir."
-			Hud.dialog("Kara Cerrah", stxt, opts)
+				stxt += "$akatsuki_if_want_me_transplant_into$"
+			Hud.dialog("$eyes_black_surgeon$", stxt, opts)
 
 
 func broker_dialog() -> void:
 	var r = rogue_rank()
-	var nxt = ("  •  Sonraki rütbe: %d şöhret" % int(ROGUE_RANKS[r + 1][0])) if r + 1 < ROGUE_RANKS.size() else ""
+	var nxt = (Lang.f("akatsuki_next_rank_notoriety", {"rogue_ranks": int(ROGUE_RANKS[r + 1][0])})) if r + 1 < ROGUE_RANKS.size() else ""
 	var opts = []
 	if Missions.active().is_empty():
-		opts.append({"label": "İş panosuna bak", "tip": "Yeraltının işleri duvardaki panoda asılı: soygun, kaçak mal, tutsak kurtarma, suikast...", "cb": func():
+		opts.append({"label": "$akatsuki_look_at_job_board$", "tip": "$akatsuki_underworlds_jobs_hang_board_wall$", "cb": func():
 			Hud.close_dialog()
 			Hud.show_mission_board(LazyFx.g("RogueJobs").BOARD)})
 	else:
-		opts.append({"label": "(Önce elindeki işi bitir)", "cb": func(): pass})
+		opts.append({"label": "$akatsuki_finish_current_job_first$", "cb": func(): pass})
 	# parşömenler mağaradaki Kara Parşömenci tezgâhında (simsarda ikinci bir parşömen seçeneği yok)
 	if r >= 2:
-		opts.append({"label": "Yasak teknikler (kinjutsu)", "tip": "Kara Listede ve üstü: yasak parşömenlerin nerede saklandığını satar (çıkarmak sana kalmış).", "cb": _kinjutsu_dialog})
+		opts.append({"label": "$akatsuki_forbidden_techniques_kinjutsu$", "tip": "$akatsuki_blacklisted_above_sells_locations_hidden$", "cb": _kinjutsu_dialog})
 	else:
-		opts.append({"label": "(Yasak teknikler: «Kara Listede» rütbesinde açılır)", "cb": func(): pass})
+		opts.append({"label": "$akatsuki_forbidden_techniques_unlock_at_blacklisted$", "cb": func(): pass})
 	# Akatsuki: «Aranan Gölge» ve üstü kaçaklara davet
 	if WorldAkatsuki.can_invite():
-		opts.append({"label": "Kızıl bulutlardan bir mesaj var...", "tip": "Akatsuki seni görmek istiyor: mağaralarının önünde sınanacaksın.", "cb": WorldAkatsuki.invite_dialog})
+		opts.append({"label": "$akatsuki_theres_message_from_red_clouds$", "tip": "$akatsuki_akatsuki_want_see_will_be$", "cb": WorldAkatsuki.invite_dialog})
 	elif WorldAkatsuki.exists() and not WorldAkatsuki.player_in() and String((WorldAkatsuki.D()["me"] as Dictionary).get("test", "")) != "":
 		# çağrıyı zaten kabul etti: harita işareti başka bir işle silindiyse simsar yolu yeniden tarif eder (davet kaybolmuş sanılıyordu)
-		opts.append({"label": "Kızıl bulutların yerini yeniden tarif et", "tip": "Akatsuki çağrın hâlâ geçerli: mağara haritada yeniden işaretlenir.", "cb": func():
+		opts.append({"label": "$akatsuki_tell_me_again_where_red$", "tip": "$akatsuki_akatsuki_invitation_still_stands_cave$", "cb": func():
 			WorldAkatsuki._mark()
-			Hud.msg("Akatsuki mağarası haritada işaretlendi.", Color(0.9, 0.4, 0.4))})
+			Hud.msg("$akatsuki_akatsuki_cave_was_marked_map$", Color(0.9, 0.4, 0.4))})
 	elif not WorldAkatsuki.player_in() and WorldAkatsuki.why_not() != "":
-		opts.append({"label": LazyFx.g("Lang").t("(Akatsuki daveti: %s)") % WorldAkatsuki.why_not(), "cb": func(): pass})
-	opts.append({"label": "Ateşin başında dinlen (can/chakra, kayıt)", "cb": func():
+		opts.append({"label": Lang.tf("akatsuki_akatsuki_invitation", {"why_not": WorldAkatsuki.why_not()}), "cb": func(): pass})
+	opts.append({"label": "$akatsuki_rest_by_fire_health_chakra$", "cb": func():
 		if Game.player:
 			Game.player.hp = Game.player.max_hp
 			Game.player.chakra = Game.player.max_chakra
 		Game.save_game()
-		Hud.msg("Dinlendin. (Oyun kaydedildi)", Color(0.8, 0.9, 1))})
-	Hud.dialog("Yeraltı Simsarı", "Kapüşonlu adam ateşi karıştırıyor: \"Kaçaklar için iş hep vardır, %s. Ödülü yüksek olanın riski de yüksek.\"\n\nKaçak rütben: %s  (şöhret %d)%s\nBaşındaki ödül: %d Ryō" % [p()["name"], rogue_rank_name(), infamy(), nxt, int(state().get("bounty", 0))], opts)
+		Hud.msg("$akatsuki_rested_game_saved$", Color(0.8, 0.9, 1))})
+	Hud.dialog("$akatsuki_underworld_broker$", Lang.f("akatsuki_hooded_man_stirs_fire_theres", {"text": p()["name"], "rogue_rank_name": rogue_rank_name(), "infamy": infamy(), "nxt": nxt, "bounty": int(state().get("bounty", 0))}), opts)
 
 
 ## Kaçak işleri: suikast, kervan soygunu, haraç, kaçakçılık (ödül + şöhret)
 func _rogue_job(rk: String, only := "") -> Dictionary:
 	var vid = String(flags().get("rogue_from", Progress.home()))
 	var h: Array = flags().get("hideout", [0, 0])
-	var back = {"kind": "goto", "at": h, "r": 14.0, "name": "Kaçak Sığınağı", "text": "Sığınağa dön, simsara haber ver."}
+	var back = {"kind": "goto", "at": h, "r": 14.0, "name": "$akatsuki_rogue_hideout$", "text": "$akatsuki_return_hideout_tell_broker$"}
 	var lv = maxi(int(p()["level"]), 10)
 	var pw = float({"C": 1.4, "B": 1.9, "A": 2.4, "S": 3.0}[rk])
 	var cnt = int({"C": 2, "B": 3, "A": 4, "S": 5}[rk])
 	var far = Missions._near_spot(h, 500.0, 1100.0)
-	var base = {"rank": rk, "village": "kacak", "giver": "Yeraltı Simsarı", "hook": "Orgs.rogue_job_done"}
+	var base = {"rank": rk, "village": "kacak", "giver": "$akatsuki_underworld_broker$", "hook": "Orgs.rogue_job_done"}
 	var kind = only if only != "" else ["suikast", "soygun", "harac", "kacakcilik"].pick_random()
 	match kind:
 		"suikast":
-			var t = ["Yozlaşmış Vali Takenori", "Köle Tüccarı Gonbei", "Rüşvetçi Komutan Isao", "Tefeci Kanemaru"].pick_random()
-			return base.merged({"title": "Suikast: %s" % t, "brief": "%s korumalarıyla şehir dışında konaklıyor. Korumaları dağıt, hedefi indir." % t,
+			var t = ["$akatsuki_takenori_corrupt_governor$", "$akatsuki_gonbei_slave_trader$", "$akatsuki_isao_bribed_commander$", "$akatsuki_kanemaru_loan_shark$"].pick_random()
+			return base.merged({"title": Lang.f("akatsuki_assassination", {"text": t}), "brief": Lang.f("akatsuki_staying_outside_city_with_their", {"text": t}),
 				"steps": [{"kind": "kill", "at": far, "enemy": "samurai", "n": cnt, "camp": true, "night": true,
-					"boss": {"name": t, "hp": 500.0 + lv * 25.0, "level": lv, "power": pw}, "text": "Korumaları ve hedefi etkisiz hale getir."}, back]})
+					"boss": {"name": t, "hp": 500.0 + lv * 25.0, "level": lv, "power": pw}, "text": "$akatsuki_neutralize_bodyguards_target$"}, back]})
 		"soygun":
-			return base.merged({"title": "Kervan Soygunu", "brief": "Daimyo'nun vergi kervanı yakından geçiyor. Muhafızları yen, sandıkları al.",
-				"steps": [{"kind": "kill", "at": far, "enemy": "samurai", "n": cnt + 1, "camp": true, "text": "Kervan muhafızlarını yen."},
-					{"kind": "points", "at": far, "n": 3, "spread": 10, "label": "[F] Sandığı aç", "fx": "tag", "text": "Vergi sandıklarını boşalt (3)."}, back]})
+			return base.merged({"title": "$akatsuki_caravan_heist$", "brief": "$akatsuki_daimyos_tax_caravan_passing_nearby$",
+				"steps": [{"kind": "kill", "at": far, "enemy": "samurai", "n": cnt + 1, "camp": true, "text": "$akatsuki_defeat_caravan_guards$"},
+					{"kind": "points", "at": far, "n": 3, "spread": 10, "label": "$akatsuki_f_open_chest$", "fx": "tag", "text": "$akatsuki_empty_tax_chests_3$"}, back]})
 		"harac":
-			var gang = ["Kızıl Akrep", "Kara Tilki", "Demir Diş"].pick_random()
-			return base.merged({"title": "Haraç: %s Çetesi" % gang, "brief": "%s Çetesi simsarın payını ödemiyor. Liderlerine kimin patron olduğunu hatırlat." % gang,
+			var gang = ["$akatsuki_red_scorpion$", "$akatsuki_black_fox$", "$akatsuki_iron_tooth$"].pick_random()
+			return base.merged({"title": Lang.f("akatsuki_protection_money_gang", {"gang": gang}), "brief": Lang.f("akatsuki_gang_isnt_paying_brokers_cut", {"gang": gang}),
 				"steps": [{"kind": "kill", "at": far, "enemy": "bandit", "n": cnt + 1, "camp": true,
-					"boss": {"name": "%s Lideri" % gang, "hp": 400.0 + lv * 20.0, "level": lv, "power": pw * 0.9}, "text": "Çeteyi ve liderini yen."}, back]})
+					"boss": {"name": Lang.f("akatsuki_leader", {"gang": gang}), "hp": 400.0 + lv * 20.0, "level": lv, "power": pw * 0.9}, "text": "$akatsuki_defeat_gang_its_leader$"}, back]})
 		_:
 			var drop = Missions._near_spot(h, 900.0, 1600.0)
-			return base.merged({"title": "Kaçakçılık", "brief": "Mühürlü bir sandığı sınırdaki alıcıya götür. Köyün av-ninjaları yolu tutmuş olabilir.",
-				"steps": [{"kind": "goto", "at": drop, "r": 14.0, "name": "Buluşma Noktası", "text": "Sandığı buluşma noktasına götür."},
-					{"kind": "kill", "at": drop, "enemy": vid if vid in ["kumo", "kiri", "iwa", "suna"] else "rogue", "n": cnt, "text": "Pusuya düşürüldün! Av-ninjalarını savuştur."}, back]})
+			return base.merged({"title": "$akatsuki_smuggling$", "brief": "$akatsuki_deliver_sealed_chest_buyer_at$",
+				"steps": [{"kind": "goto", "at": drop, "r": 14.0, "name": "$akatsuki_meeting_point$", "text": "$akatsuki_take_chest_meeting_point$"},
+					{"kind": "kill", "at": drop, "enemy": vid if vid in ["kumo", "kiri", "iwa", "suna"] else "rogue", "n": cnt, "text": "$akatsuki_youve_been_ambushed_fend_off$"}, back]})
 
 
 ## Yasak teknikler: yalnız "kinjutsu" öğrenme türü (karakter imzaları/yollar hariç), seviye ve rütbeye göre
@@ -770,7 +770,7 @@ func _kinjutsu_dialog() -> void:
 	var opts = []
 	var active = String(flags().get("kinjutsu_lead", ""))
 	if active != "":
-		Hud.dialog("Yeraltı Simsarı", "\"Sana zaten bir iz sattım: %s. Önce onu çıkar.\"" % String(Data.jutsu.get(active, {}).get("name", active)), [])
+		Hud.dialog("$akatsuki_underworld_broker$", Lang.f("akatsuki_i_already_sold_lead_dig", {"who": String(Data.jutsu.get(active, {}).get("name", active))}), [])
 		return
 	for jid in Data.jutsu:
 		var j = Data.jutsu[jid]
@@ -782,17 +782,17 @@ func _kinjutsu_dialog() -> void:
 		if lv > int(pr["level"]) + r * 2:
 			continue
 		var price = 600 + lv * 60
-		opts.append({"label": "İz: %s  (Güç %d) — %d Ryō" % [j.get("name", jid), lv, price], "tip": "Parşömenin saklandığı harabenin yeri. Bekçileri yenip parşömeni kendin çıkarmalısın.", "cb": func():
+		opts.append({"label": Lang.f("akatsuki_lead_power_ryo", {"who": j.get("name", jid), "level": lv, "cost": price}), "tip": "$akatsuki_location_ruin_where_scroll_hidden$", "cb": func():
 			if int(pr["ryo"]) < price:
-				Hud.msg("Yeterli ryō yok.", Color(1, 0.6, 0.5))
+				Hud.msg("$akatsuki_not_enough_ryo$", Color(1, 0.6, 0.5))
 				return
 			pr["ryo"] = int(pr["ryo"]) - price
 			flags()["kinjutsu_lead"] = jid
 			Missions.accept(_kinjutsu_quest(jid))})
 	if opts.is_empty():
-		Hud.dialog("Yeraltı Simsarı", "\"Şimdilik sana uygun yasak bir parşömenin izi yok. Gücün ya da adın büyüsün, gel.\"", [])
+		Hud.dialog("$akatsuki_underworld_broker$", "$akatsuki_no_forbidden_scroll_leads_fit$", [])
 		return
-	Hud.dialog("Yeraltı Simsarı — Yasak Parşömenlerin İzi", "Simsar haritaya eğiliyor: \"Bunları köyler yakmaya kıyamadı, gömdü. Nerede olduklarını bilirim — çıkarmak sana kalmış.\"", opts)
+	Hud.dialog("$akatsuki_underworld_broker_leads_forbidden_scrolls$", "$akatsuki_broker_leans_over_map_villages$", opts)
 
 
 ## Yasak parşömen görevi: uzak bir harabe, parşömen bekçileri (güçlü kaçaklar + lider), mühürlü parşömeni aç
@@ -802,12 +802,12 @@ func _kinjutsu_quest(jid: String) -> Dictionary:
 	var at = Missions._near_spot(h, 1400.0, 2600.0)
 	var lv = maxi(int(p()["level"]), int(j.get("level", 10)) + 4)
 	var nm = String(j.get("name", jid))
-	return {"title": "Yasak Parşömen: %s" % nm, "rank": "S" if int(j.get("level", 10)) >= 25 else "A", "village": "kacak", "giver": "Yeraltı Simsarı",
+	return {"title": Lang.f("akatsuki_forbidden_scroll", {"who": nm}), "rank": "S" if int(j.get("level", 10)) >= 25 else "A", "village": "kacak", "giver": "$akatsuki_underworld_broker$",
 		"hook": "Orgs.kinjutsu_found", "jid": jid,
-		"brief": "%s tekniğinin mühürlü parşömeni eski bir harabede saklı. Onu yıllardır bekleyen kaçaklar var." % nm,
+		"brief": Lang.f("akatsuki_sealed_scroll_technique_hidden_old", {"who": nm}),
 		"steps": [{"kind": "kill", "at": at, "enemy": "rogue", "n": 4, "camp": true, "night": true,
-				"boss": {"name": "Parşömen Bekçisi", "hp": 600.0 + lv * 28.0, "level": lv, "power": 2.6}, "text": "Parşömenin bekçilerini yen."},
-			{"kind": "points", "at": at, "n": 1, "spread": 4, "label": "[F] Mühürlü parşömeni aç", "fx": "tag", "text": "Mühürlü parşömeni bul ve aç."}]}
+				"boss": {"name": "$akatsuki_scroll_guardian$", "hp": 600.0 + lv * 28.0, "level": lv, "power": 2.6}, "text": "$akatsuki_defeat_scrolls_guardians$"},
+			{"kind": "points", "at": at, "n": 1, "spread": 4, "label": "$akatsuki_f_open_sealed_scroll$", "fx": "tag", "text": "$akatsuki_find_open_sealed_scroll$"}]}
 
 
 func kinjutsu_found(m: Dictionary, ok: bool) -> void:
@@ -817,25 +817,25 @@ func kinjutsu_found(m: Dictionary, ok: bool) -> void:
 		return
 	Progress.learn(jid)
 	add_infamy(60)
-	Hud.banner("YASAK TEKNİK", "Mühürlü parşömeni açtın: %s" % String(Data.jutsu[jid].get("name", jid)), Color(0.75, 0.2, 0.3))
-	LazyFx.g("Journal").add("Yasak parşömenden %s tekniğini öğrendim." % String(Data.jutsu[jid].get("name", jid)), "milestone")
+	Hud.banner("$akatsuki_forbidden_technique$", Lang.f("akatsuki_opened_sealed_scroll", {"who": String(Data.jutsu[jid].get("name", jid))}), Color(0.75, 0.2, 0.3))
+	LazyFx.g("Journal").add(Lang.f("akatsuki_i_learned_technique_from_forbidden", {"who": String(Data.jutsu[jid].get("name", jid))}), "milestone")
 
 
 func rogue_job_done(m: Dictionary, ok: bool) -> void:
 	if not ok:
 		return
 	add_infamy(int({"C": 80, "B": 180, "A": 350, "S": 600}.get(String(m.get("rank", "C")), 80)))
-	Hud.msg("Yeraltında adın büyüyor (şöhret %d — %s)" % [infamy(), rogue_rank_name()], Color(0.9, 0.5, 0.45))
+	Hud.msg(Lang.f("akatsuki_name_growing_underworld_notoriety", {"infamy": infamy(), "rogue_rank_name": rogue_rank_name()}), Color(0.9, 0.5, 0.45))
 
 
 ## Kaçak büyük gizli köye girerse köy düşman olur: muhafızlar dalga dalga saldırır (Chūnin → Jōnin → ANBU → en son Kage).
 ## Köyden çıkıp uzak durunca alarm söner. Kefaret görevinin son adımında (köye kanıtla dönüş) alarm çalmaz.
 const RAID_KAGE_AFTER := 600.0   # Kage baskının en erken 10. dakikasında gelir (2026-12-10 kullanıcı: "kage geliyor 3 dkda")
 const RAID_WAVES := [
-	{"title": "Köy Muhafızları", "kind": "chunin", "n": 3, "lv": 0, "hp": 1.1},
-	{"title": "Jōnin Takımı", "kind": "chunin", "n": 3, "lv": 6, "hp": 1.2},
-	{"title": "Klanlar Ayaklandı", "kind": "clan", "n": 5, "lv": 0, "hp": 1.0},
-	{"title": "ANBU Birliği", "kind": "anbu", "n": 4, "lv": 9, "hp": 1.35},
+	{"title": "$akatsuki_village_guards$", "kind": "chunin", "n": 3, "lv": 0, "hp": 1.1},
+	{"title": "$akatsuki_jonin_team$", "kind": "chunin", "n": 3, "lv": 6, "hp": 1.2},
+	{"title": "$akatsuki_clans_rose_up$", "kind": "clan", "n": 5, "lv": 0, "hp": 1.0},
+	{"title": "$akatsuki_anbu_squad$", "kind": "anbu", "n": 4, "lv": 9, "hp": 1.35},
 ]
 
 
@@ -863,7 +863,7 @@ func blood_alarm(vid: String) -> void:
 	_blood = {"vid": vid, "until": Game.now() + 75.0}
 	if _raid.is_empty():
 		_raid = {"vid": vid, "wave": 0, "t": 4.0, "out_t": 0.0, "nodes": [], "kage": false}
-		Hud.banner("KÖY ALARMDA!", "%s'de kan döküldü: köyün ninjaları sana saldıracak, halk kaçıyor." % Game.village(vid).get("name", vid), Color(0.95, 0.25, 0.2))
+		Hud.banner("$akatsuki_village_alert$", Lang.f("akatsuki_blood_was_spilled_villages_ninja", {"who": Game.village(vid).get("name", vid)}), Color(0.95, 0.25, 0.2))
 		Sfx.play("roar", null, 0.7, 0.5)
 
 
@@ -877,7 +877,7 @@ func feud_start(vid: String) -> void:
 	if not Game.profile.has("kage_feud") or not Game.profile["kage_feud"] is Dictionary:
 		Game.profile["kage_feud"] = {}
 	Game.profile["kage_feud"][vid] = Aging.clock() + 450.0 * FEUD_YEARS
-	Hud.msg("%s halkı Kage'lerinin kanını unutmayacak: köye girersen sivilleri bile sana saldırır." % Game.village(vid).get("name", vid), Color(0.95, 0.35, 0.3), 9.0)
+	Hud.msg(Lang.f("akatsuki_people_will_never_forget_their", {"who": Game.village(vid).get("name", vid)}), Color(0.95, 0.35, 0.3), 9.0)
 
 
 func feud_on(vid: String) -> bool:
@@ -951,7 +951,7 @@ func _village_ban(dt: float) -> void:
 		# gizlice girdin: biri seni görmedikçe alarm yok (görüş mesafesi, görüş hattı, gece, gizlilik, Henge)
 		if not _sneak_note:
 			_sneak_note = true
-			Hud.msg("%s'e gizlice girdin. Biri seni görürse alarm çalar." % Game.village(inside).get("name", inside), Color(0.85, 0.8, 0.6))
+			Hud.msg(Lang.f("akatsuki_snuck_into_if_anyone_sees", {"who": Game.village(inside).get("name", inside)}), Color(0.85, 0.8, 0.6))
 		var sp = _spotted_by(inside)
 		if pl.in_fight():
 			sp = 2   # köyün içinde dövüşüyorsun: gizlilik kalmadı, alarm hemen çalar
@@ -964,7 +964,7 @@ func _village_ban(dt: float) -> void:
 		if _sneak_t < 1.2:
 			return
 		_raid = {"vid": inside, "wave": 0, "t": 2.0, "out_t": 0.0, "nodes": [], "kage": false}
-		Hud.banner("KAÇAK KÖYDE!", "%s alarmda: muhafızlar sana saldıracak. Kaldıkça daha güçlüleri gelir — en sonunda Kage." % Game.village(inside).get("name", inside), Color(0.95, 0.25, 0.2))
+		Hud.banner("$akatsuki_rogue_village$", Lang.f("akatsuki_alert_guards_will_attack_longer", {"who": Game.village(inside).get("name", inside)}), Color(0.95, 0.25, 0.2))
 		Sfx.play("roar", null, 0.7, 0.5)
 	if not _raid.has("vid"):
 		_raid = {}
@@ -989,7 +989,7 @@ func _village_ban(dt: float) -> void:
 	if inside != vid:
 		_raid["out_t"] = float(_raid["out_t"]) + dt
 		if float(_raid["out_t"]) > 25.0:
-			Hud.msg("%s alarmı söndü." % Game.village(vid).get("name", vid), Color(0.8, 0.8, 0.8))
+			Hud.msg(Lang.f("akatsuki_alarm_has_died_down", {"who": Game.village(vid).get("name", vid)}), Color(0.8, 0.8, 0.8))
 			_end_raid()
 		return
 	_raid["out_t"] = 0.0
@@ -1116,10 +1116,10 @@ func rogue_confront(v: Node) -> bool:
 		if not vv.is_empty() and not welcome(vid) and not LazyFx.g("VillageFall").down(vid) and m.distance_to(Vector2(vv["x"], vv["y"])) < float(vv["r"]) * 1.08:
 			inside = vid
 			break
-	Combat.popup_text(v.global_position + Vector3.UP * 2.3, "Sen... kaçak ninja! Alarm!" if is_rogue() else "Katil! Durdurun onu!", Color(1, 0.35, 0.3))
+	Combat.popup_text(v.global_position + Vector3.UP * 2.3, "$akatsuki_rogue_ninja_alarm$" if is_rogue() else "$akatsuki_murderer_stop_them$", Color(1, 0.35, 0.3))
 	if is_rogue() and inside != "" and _raid.is_empty() and not (_pardon_active() and inside == String(flags().get("rogue_from", ""))):
 		_raid = {"vid": inside, "wave": 0, "t": 2.0, "out_t": 0.0, "nodes": [], "kage": false}
-		Hud.banner("KAÇAK KÖYDE!", "%s alarmda: muhafızlar sana saldıracak. Kaldıkça daha güçlüleri gelir — en sonunda Kage." % Game.village(inside).get("name", inside), Color(0.95, 0.25, 0.2))
+		Hud.banner("$akatsuki_rogue_village$", Lang.f("akatsuki_alert_guards_will_attack_longer", {"who": Game.village(inside).get("name", inside)}), Color(0.95, 0.25, 0.2))
 	LazyFx.g("Crime").inst().attack(v, true)
 	return true
 
@@ -1170,7 +1170,7 @@ func _field_hunt(dt: float) -> void:
 		if not space.intersect_ray(q).is_empty():
 			continue
 		first = false
-		Combat.popup_text(n.global_position + Vector3.UP * 2.3, "Kaçak ninja! Yakalayın!", Color(1, 0.4, 0.35))
+		Combat.popup_text(n.global_position + Vector3.UP * 2.3, "$akatsuki_rogue_ninja_seize_them$", Color(1, 0.4, 0.35))
 		LazyFx.g("Crime").inst().attack(n, true)
 
 
@@ -1192,7 +1192,7 @@ func _alarm_ninjas(dt: float) -> void:
 		if v.global_position.distance_to(pp) > 60.0:
 			continue
 		n += 1
-		Combat.popup_text(v.global_position + Vector3.UP * 2.3, "Kaçak! Durdurun onu!" if is_rogue() else "Katil! Durdurun onu!", Color(1, 0.4, 0.35))
+		Combat.popup_text(v.global_position + Vector3.UP * 2.3, "$akatsuki_rogue_stop_them$" if is_rogue() else "$akatsuki_murderer_stop_them$", Color(1, 0.4, 0.35))
 		LazyFx.g("Crime").inst().attack(v, true)
 
 
@@ -1201,12 +1201,12 @@ func _raid_wave(vid: String, wd: Dictionary) -> void:
 	if String(wd["kind"]) == "clan":
 		_raid_clans(vid, int(wd["n"]))
 		return
-	Hud.banner(String(wd["title"]).to_upper(), "%s seni arıyor!" % vname, Color(0.9, 0.35, 0.3))
+	Hud.banner(String(wd["title"]).to_upper(), Lang.f("akatsuki_searching_for", {"village": vname}), Color(0.9, 0.35, 0.3))
 	var ws: Array = []
 	for i in int(wd["n"]):
 		var a = _village_arch(vid, i, "anbu" if wd["kind"] == "anbu" else ("chunin" if int(wd["lv"]) == 0 else "jonin"))   # ANBU kendi kıyafetiyle (koyu takım, metal plaka, maske)
 		a["respawn"] = false
-		a["name"] = "%s %s" % [vname, "ANBU" if wd["kind"] == "anbu" else ("Jōnin" if int(wd["lv"]) > 0 else "Muhafızı")]
+		a["name"] = "%s %s" % [vname, "ANBU" if wd["kind"] == "anbu" else ("Jōnin" if int(wd["lv"]) > 0 else "$kage_guard_2$")]
 		# köy ninjaları yoldaki aynı rütbeyle aynı eğride (muhafız chūnin ~16-22, jōnin ~28-36, ANBU ~34-42); kaçak ünü biraz yükseltir
 		LazyFx.g("Stats").npc_ninja(a, randi_range(35, 45) + int(wd["lv"]) * 5 + rogue_rank() * 3, float(wd["hp"]))   # muhafız ~35-55, jōnin ~65-85, ANBU ~80-100
 		var e = Enemy.new()
@@ -1267,9 +1267,9 @@ func _raid_clans(vid: String, n: int) -> void:
 		return
 	var names: Array = per.keys().map(func(c): return ClanWorld.clan_name(String(c)))   # aile adları da (fam_ iç adı yazılmasın)
 	if sg:
-		Hud.banner("SON SAVUNMA", "%s — köyde %d klan ninjası kaldı." % [", ".join(names), WorldPeople.clans_left(vid)], Color(0.9, 0.35, 0.3))
+		Hud.banner("$akatsuki_last_stand$", Lang.f("akatsuki_clan_ninja_remain_village", {"names": ", ".join(names), "village": WorldPeople.clans_left(vid)}), Color(0.9, 0.35, 0.3))
 	else:
-		Hud.banner("KLANLAR AYAKLANDI", "%s köyü savunmaya geldi!" % ", ".join(names), Color(0.9, 0.35, 0.3))
+		Hud.banner("$akatsuki_clans_have_risen$", Lang.f("akatsuki_have_come_defend_village", {"names": ", ".join(names)}), Color(0.9, 0.35, 0.3))
 	var cs2: Array = []
 	var i := 0
 	for p in picked:
@@ -1317,7 +1317,7 @@ func _raid_kage(vid: String) -> void:
 	(_raid["nodes"] as Array).append(e)
 	_spawned.append(e)
 	_raid_seek(vid, [e])
-	Hud.banner(title.to_upper(), "Köyün lideri seni bizzat arıyor!", Color(1, 0.6, 0.2))
+	Hud.banner(title.to_upper(), "$akatsuki_village_leader_searching_for_person$", Color(1, 0.6, 0.2))
 
 
 ## Köyün gerçek Kage'si savaşçı olarak sahneye (baskında düşman, köy saldırısında savunan); yeri çağıran belirler
@@ -1326,7 +1326,7 @@ func kage_fighter(vid: String) -> Enemy:
 	a["respawn"] = false
 	# köyün GERÇEK Kage'si (Kage.reign: adı, görünüşü, klanı) — eskiden isimsiz şablondu: 2 temel jutsu, ölünce haber yok
 	var kname = Kage.kage_name(vid)
-	a["name"] = "%s — köyünü koruyor" % kname
+	a["name"] = Lang.f("akatsuki_protecting_their_village", {"kname": kname})
 	var lv = randi_range(185, 215)   # Kage = köyün en güçlüsü: Güç ~200 (eskiden 130-170, Güç 75 oyuncu kıpırdamadan eritiyordu)
 	LazyFx.g("Stats").npc_ninja(a, lv, 2.6)
 	# kopuk kural: rol çarpanı (2.6 = Kage dayanıklılığı) cana olduğu kadar vuruşa da biniyordu -> Güç 200 Kage, Güç ~500 gibi
@@ -1352,7 +1352,7 @@ func kage_fighter(vid: String) -> Enemy:
 		if not r.is_empty() and String(r.get("friend", "")) == "":
 			r["clan"] = kc
 			r["name"] = ClanWorld.person_name(kc, String(r.get("persona", {}).get("gender", "m")) == "f")
-			a["name"] = "%s — köyünü koruyor" % Kage.kage_name(vid)
+			a["name"] = Lang.f("akatsuki_protecting_their_village", {"kname": Kage.kage_name(vid)})
 	var js: Array = []
 	if kc != "":
 		a["clan"] = kc
@@ -1411,10 +1411,10 @@ func on_player_defeated() -> void:
 		var lost = int(int(p().get("ryo", 0)) * 0.15)
 		if lost > 0:
 			Progress.add_ryo(-lost)
-		Hud.msg("Av-ninjaları seni ölü sanıp bıraktı; kesendekilerin bir kısmını (%d Ryō) aldılar. Bir süre izini kaybettiler." % lost, Color(1, 0.6, 0.5), 7.0)
+		Hud.msg(Lang.f("akatsuki_hunter_nin_left_for_dead", {"lost": lost}), Color(1, 0.6, 0.5), 7.0)
 	if not _raid.is_empty():
 		_end_raid()
-		Hud.msg("Kuşatma bitti: köyün muhafızları seni püskürttü.", Color(1, 0.6, 0.5), 6.0)
+		Hud.msg("$akatsuki_siege_over_village_guards_drove$", Color(1, 0.6, 0.5), 6.0)
 
 
 func _hunter_tick(dt: float) -> void:
@@ -1445,7 +1445,7 @@ func _hunter_tick(dt: float) -> void:
 	_hunter_t = 0.0
 	_hunter_next = randf_range(600.0, 1200.0)
 	var vid = String(flags().get("rogue_from", "konoha"))
-	Hud.banner("AV-NİNJALARI", "%s izini sürüyor! Saklan ya da yüzleş." % Game.village(vid).get("name", vid), Color(0.9, 0.3, 0.3))
+	Hud.banner("$akatsuki_hunter_nin_2$", Lang.f("akatsuki_trail_hide_or_face_them", {"who": Game.village(vid).get("name", vid)}), Color(0.9, 0.3, 0.3))
 	var vv: Dictionary = Game.village(vid)
 	var vdir := Vector3.ZERO
 	if vv.has("x"):
@@ -1465,7 +1465,7 @@ func hunters_at(pp: Vector3, ring: float) -> Array:
 		var a = Enemy.archetype(kind, i)
 		# kişisel ad (eskiden yalnız "Av-Ninjası": bağışlanıp dost olan, sonra Kage seçilen "Av-Ninjası Hokage" oluyordu)
 		var fem_h = randf() < 0.3
-		a["name"] = "%s — Av-Ninjası" % (ClanWorld.GIVEN_F if fem_h else ClanWorld.GIVEN_M).pick_random()
+		a["name"] = Lang.f("akatsuki_hunter_nin", {"given_m": (ClanWorld.GIVEN_F if fem_h else ClanWorld.GIVEN_M).pick_random()})
 		a["respawn"] = false
 		LazyFx.g("Stats").npc_ninja(a, randi_range(70, 85) + rogue_rank() * 4, 1.35)   # av-ninjası: ANBU dengi   # av-ninjası: ANBU eğrisi (eskiden +6/rütbe ile S'de kesilemiyordu)
 		# köyün gizli birliğinin üniforması (Konoha Anbu, Kiri Oinin...; karargâhtakilerle aynı: SecretUnits.look). Eskiden genel
@@ -1479,7 +1479,7 @@ func hunters_at(pp: Vector3, ring: float) -> Array:
 		if hn < base_n:
 			Enemy.toughen(a, ceili(float(base_n) / hn), "B")
 		e.setup(a)
-		if not e.display_name.contains(" ") or e.display_name.begins_with(String(a["name"]).split(" — ")[0]):
+		if not Lang.src(e.display_name).contains(" ") or Lang.src(e.display_name).begins_with(Lang.src(Lang.head(a["name"], " — "))):
 			e.display_name = "%s %s" % [String(Missions.BB_FAMILY.pick_random()), e.display_name]   # klansızsa soyadı
 		e.set_meta("hunter_nin", true)
 		e.set_meta("faction", "hunter")
@@ -1508,7 +1508,7 @@ func on_enemy_killed(e: Node) -> void:
 		if not n in dead:
 			dead.append(n)
 		state()["akatsuki_dead"] = dead
-		Hud.banner("AKATSUKİ ÜYESİ DÜŞTÜ", n, Color(0.95, 0.4, 0.3))
+		Hud.banner("$akatsuki_akatsuki_member_down$", n, Color(0.95, 0.4, 0.3))
 		Missions._rep(Progress.home(), 30)
 
 
@@ -1516,7 +1516,7 @@ func on_enemy_killed(e: Node) -> void:
 ## Ses ninjaları + dev yılanlar stadyumu basar. done(won: bool)
 func exam_invasion(center: Vector3, done: Callable) -> void:
 	_invasion = {"done": done, "enemies": [], "t": 0.0}
-	Hud.banner("İSTİLA!", "Ses ninjaları ve dev yılanlar stadyumu bastı!", Color(0.9, 0.2, 0.2))
+	Hud.banner("$akatsuki_invasion$", "$akatsuki_sound_ninja_giant_snakes_have$", Color(0.9, 0.2, 0.2))
 	Sfx.play("roar", center, 0.6, 0.9)
 	FX.smoke_puff(center + Vector3.UP * 6, 4.0, 40)
 	for i in 8:
@@ -1547,7 +1547,7 @@ func exam_invasion(center: Vector3, done: Callable) -> void:
 		_invasion["enemies"].append(s)
 	Missions.target_marker = center
 	Missions.has_marker = true
-	Missions.target_name = "İstila — Stadyum"
+	Missions.target_name = "$akatsuki_invasion_stadium$"
 
 
 func _invasion_tick(dt: float) -> void:
@@ -1558,7 +1558,7 @@ func _invasion_tick(dt: float) -> void:
 	for e in _invasion["enemies"]:
 		if is_instance_valid(e) and not e.is_dead():
 			alive += 1
-	Hud.objective_progress("İstilacılar: %d kaldı" % alive)
+	Hud.objective_progress(Lang.f("akatsuki_invaders_left", {"alive": alive}))
 	if alive == 0 or float(_invasion["t"]) > 300.0:
 		var cb: Callable = _invasion["done"]
 		var won = alive == 0
@@ -1601,13 +1601,13 @@ func _border_war() -> void:
 		Kage.change_relation(rival, -30)
 	var outpost = Missions._spot(home, 700, 1300)
 	var kind = rival if rival in ["kumo", "kiri", "iwa", "suna"] else "rogue"
-	var m = {"title": "Sınır Savaşı: %s Öncüleri" % Game.village(rival).get("name", rival), "rank": "B", "village": home, "giver": Progress.home_info()["kage"], "hook": "Orgs.event_done", "event": "border_war",
-		"brief": "%s sınır karakolumuza saldırdı. Karakolu savun, komutanlarını püskürt; bu bir savaşa dönüşmeden önce." % Game.village(rival).get("name", rival),
-		"steps": [{"kind": "goto", "at": Missions._near_spot(outpost, 60, 80), "r": 14.0, "name": "Sınır Karakolu", "text": "Sınır karakoluna yetiş."},
-			{"kind": "defend", "at": outpost, "enemy": kind, "waves": [3, 4, 5], "text": "Saldırı dalgalarını püskürt."},
-			{"kind": "kill", "at": Missions._near_spot(outpost, 80, 120), "enemy": kind, "n": 2, "boss": {"name": "Öncü Komutanı", "hp": 1800.0, "level": maxi(20, int(p()["level"])), "power": 2.3}, "text": "Öncü komutanını yen."}]}
-	Hud.dialog("Ulak", "Acil haber! %s sınır karakolumuza saldırdı. %s seni hemen çağırıyor!" % [Game.village(rival).get("name", rival), Progress.home_info()["kage"]], [
-		{"label": "Hemen yola çık", "cb": func(): Missions.accept(m)}, {"label": "Şimdi gidemem (itibar kaybı)", "cb": func():
+	var m = {"title": Lang.f("akatsuki_border_war_vanguard", {"who": Game.village(rival).get("name", rival)}), "rank": "B", "village": home, "giver": Progress.home_info()["kage"], "hook": "Orgs.event_done", "event": "border_war",
+		"brief": Lang.f("akatsuki_attacked_our_border_post_defend", {"who": Game.village(rival).get("name", rival)}),
+		"steps": [{"kind": "goto", "at": Missions._near_spot(outpost, 60, 80), "r": 14.0, "name": "Sınır Karakolu", "text": "$akatsuki_hurry_border_post$"},
+			{"kind": "defend", "at": outpost, "enemy": kind, "waves": [3, 4, 5], "text": "$missions_repel_waves_attackers$"},
+			{"kind": "kill", "at": Missions._near_spot(outpost, 80, 120), "enemy": kind, "n": 2, "boss": {"name": "$akatsuki_vanguard_commander$", "hp": 1800.0, "level": maxi(20, int(p()["level"])), "power": 2.3}, "text": "$akatsuki_defeat_vanguard_commander$"}]}
+	Hud.dialog("$friends_messenger$", Lang.f("akatsuki_urgent_news_attacked_our_border", {"who": Game.village(rival).get("name", rival), "kage": Progress.home_info()["kage"]}), [
+		{"label": "$akatsuki_set_out_at_once$", "cb": func(): Missions.accept(m)}, {"label": "$akatsuki_i_cant_go_now_reputation$", "cb": func():
 			Missions._rep(Progress.home(), -15)
 			state()["events"]["border_war"] = "ignored"}])
 
@@ -1623,7 +1623,7 @@ func event_done(m: Dictionary, ok: bool) -> void:
 func _great_war_prompt() -> void:
 	state()["war"] = "called"
 	war_started.emit()
-	Hud.banner("DÖRDÜNCÜ BÜYÜK NİNJA SAVAŞI", "Müttefik Shinobi Kuvvetleri toplanıyor", Color(1, 0.55, 0.2))
+	Hud.banner("$akatsuki_fourth_great_ninja_war$", "$akatsuki_allied_shinobi_forces_assembling$", Color(1, 0.55, 0.2))
 	var field = null
 	for l in Game.world_info.get("landmarks", []):
 		if l.get("arena", false):
@@ -1632,20 +1632,20 @@ func _great_war_prompt() -> void:
 	if field == null:
 		field = Missions._spot(Progress.home(), 2000, 3000)
 	var lead = AKATSUKI[AKATSUKI.size() - 1]
-	var m = {"title": "Büyük Ninja Savaşı", "rank": "S", "village": Progress.home(), "giver": "Müttefik Kuvvetler Başkomutanı", "hook": "Orgs.war_done",
-		"brief": "Beş büyük köy tek bir orduda birleşti. Akatsuki'nin beyaz klon ordusu ve liderleri savaş alanında. Cepheyi tut, liderleri düşür.",
-		"steps": [{"kind": "goto", "at": Missions._near_spot(field, 150, 200), "r": 25.0, "name": "Müttefik Karargâhı", "text": "Savaş alanındaki müttefik karargâhına git."},
-			{"kind": "defend", "at": field, "enemy": "rogue", "ename": "Beyaz Klon", "waves": [6, 7, 8, 9], "text": "Beyaz klon ordusunun dalgalarını durdur."},
-			{"kind": "kill", "at": Missions._near_spot(field, 60, 100), "enemy": "rogue", "n": 1, "boss": {"name": "%s «%s»" % [AKATSUKI[0]["name"], AKATSUKI[0]["alias"]], "hp": 3600.0, "level": 45, "power": 3.0, "look": akatsuki_look(AKATSUKI[0]), "style": aka_style(AKATSUKI[0])}, "text": "Akatsuki komutanını yen."},
-			{"kind": "kill", "at": field, "enemy": "rogue", "n": 2, "boss": {"name": "%s «%s»" % [lead["name"], lead["alias"]], "hp": 7000.0, "level": 55, "power": 3.8, "look": akatsuki_look(lead), "style": aka_style(lead)}, "text": "Örgütün liderini yen."}]}
-	Hud.dialog("Müttefik Kuvvetler Başkomutanı", "Kage Zirvesi'nde verdiğimiz söz yerine geliyor: beş köy tek bir ordu. Sen cephenin kalbinde olacaksın.", [{"label": "Savaşa katıl", "cb": func(): Missions.accept(m)}, {"label": "Hazırlanmam lazım", "cb": func(): state()["war"] = "none"}])
+	var m = {"title": "$akatsuki_great_ninja_war$", "rank": "S", "village": Progress.home(), "giver": "$akatsuki_allied_forces_commander_chief$", "hook": "Orgs.war_done",
+		"brief": "$akatsuki_five_great_villages_have_united$",
+		"steps": [{"kind": "goto", "at": Missions._near_spot(field, 150, 200), "r": 25.0, "name": "$akatsuki_allied_headquarters$", "text": "$akatsuki_go_allied_headquarters_battlefield$"},
+			{"kind": "defend", "at": field, "enemy": "rogue", "ename": "$akatsuki_white_clone$", "waves": [6, 7, 8, 9], "text": "$akatsuki_stop_waves_white_clone_army$"},
+			{"kind": "kill", "at": Missions._near_spot(field, 60, 100), "enemy": "rogue", "n": 1, "boss": {"name": "%s «%s»" % [AKATSUKI[0]["name"], AKATSUKI[0]["alias"]], "hp": 3600.0, "level": 45, "power": 3.0, "look": akatsuki_look(AKATSUKI[0]), "style": aka_style(AKATSUKI[0])}, "text": "$akatsuki_defeat_akatsuki_commander$"},
+			{"kind": "kill", "at": field, "enemy": "rogue", "n": 2, "boss": {"name": "%s «%s»" % [lead["name"], lead["alias"]], "hp": 7000.0, "level": 55, "power": 3.8, "look": akatsuki_look(lead), "style": aka_style(lead)}, "text": "$akatsuki_defeat_organizations_leader$"}]}
+	Hud.dialog("$akatsuki_allied_forces_commander_chief$", "$akatsuki_promise_we_made_at_kage$", [{"label": "$akatsuki_join_war$", "cb": func(): Missions.accept(m)}, {"label": "$akatsuki_i_need_prepare$", "cb": func(): state()["war"] = "none"}])
 
 
 func war_done(_m: Dictionary, ok: bool) -> void:
 	state()["war"] = "won" if ok else "none"
 	war_ended.emit(ok)
 	if ok:
-		Hud.banner("SAVAŞ BİTTİ", "Beş köy birlikte kazandı. Adın efsanelere yazıldı.", Color(1, 0.85, 0.4))
+		Hud.banner("$akatsuki_war_over$", "$akatsuki_five_villages_won_together_name$", Color(1, 0.85, 0.4))
 		Progress.add_xp(5000)
 		var gid = LazyFx.g("Gear").random_legendary()
 		if gid != "":
@@ -1678,15 +1678,15 @@ func _process(dt: float) -> void:
 			_spawned.erase(e)
 
 # ------------------------------------------------------------------ rastgele üretilen örgütler (Akatsuki benzeri, her kayıtta farklı)
-const RO_A := ["Kızıl", "Kara", "Gümüş", "Solgun", "Kanlı", "Sessiz", "Demir", "Gece", "Kül", "Fırtına"]
-const RO_B := ["Hilal", "Lotus", "Turna", "Yılan Dişi", "Ay", "Örümcek", "Yelpaze", "Kurt", "Alev", "Gölge"]
+const RO_A := ["$akatsuki_crimson$", "$akatsuki_black$", "$akatsuki_silver$", "$akatsuki_pale$", "$akatsuki_bloody$", "$missions_silent$", "$akatsuki_iron$", "$menus_night$", "$akatsuki_ash$", "$combat_storm$"]
+const RO_B := ["$akatsuki_crescent$", "Lotus", "$akatsuki_crane$", "$akatsuki_snake_fang$", "$akatsuki_moon$", "$akatsuki_spider$", "$akatsuki_fan$", "$akatsuki_wolf$", "$akatsuki_flame$", "$akatsuki_shadow$"]
 const RO_GOALS := [
-	["Yasak parşömenleri toplamak", "Köylerin yaktığı yasak teknikler bizde toplanacak. Parşömenin varsa, artık bizim."],
-	["Daimyo'yu devirmek", "Ülkeleri yöneten aç gözlü lordlar düşecek; ninjalar efendisiz yaşayacak."],
-	["Paralı asker imparatorluğu kurmak", "Savaş en iyi iştir. Her köy bizi kiralayacak ya da bize yenilecek."],
-	["Ölümsüzlük", "Bedenden bedene geçmenin yolu var. Senin bedenin de güzel bir kap olur."],
-	["Kayıp bir klanın intikamı", "Klanımızı yok eden köyler aynı acıyı tadacak. Sen de onlardansın."],
-	["Kuyruklu canavarları satmak", "Canavarlar en pahalı mal. Taşıyıcıları yakalar, en yüksek teklifi verene satarız."],
+	["Yasak parşömenleri toplamak", "$akatsuki_forbidden_techniques_villages_burned_will$"],
+	["Daimyo'yu devirmek", "$akatsuki_greedy_lords_who_rule_nations$"],
+	["Paralı asker imparatorluğu kurmak", "$akatsuki_war_best_business_every_village$"],
+	["Ölümsüzlük", "$akatsuki_theres_way_pass_from_body$"],
+	["Kayıp bir klanın intikamı", "$akatsuki_villages_that_destroyed_our_clan$"],
+	["$akatsuki_selling_tailed_beasts$", "$akatsuki_beasts_most_valuable_goods_we$"],
 ]
 const RO_STYLES := ["kenjutsu", "kugutsu", "genjutsu", "taijutsu", "fuin", "bakuton", "kuchiyose"]
 var _ro_t := 0.0
@@ -1722,8 +1722,8 @@ func random_orgs() -> Array:
 	all_o.append(o)
 	st["rorgs"] = all_o
 	st.erase("rorg_gone_t")
-	Hud.banner("YENİ BİR ÖRGÜT", "Yeraltındaki boşluğu biri doldurdu: %s. Amaçları: %s" % [o["name"], o["goal"]], Color.html(o["accent"]))
-	LazyFx.g("Journal").add("Yeraltında yeni bir örgüt doğdu: %s (%s)." % [o["name"], o["goal"]], "milestone")
+	Hud.banner("$akatsuki_new_organization$", Lang.f("akatsuki_someone_has_filled_void_underworld", {"who": Lang.who(o), "goal": o["goal"]}), Color.html(o["accent"]))
+	LazyFx.g("Journal").add(Lang.f("akatsuki_new_organization_was_born_underworld", {"who": Lang.who(o), "goal": o["goal"]}), "milestone")
 	return [o]
 
 
@@ -1746,7 +1746,7 @@ func _make_org(oi: int) -> Dictionary:
 		for mi in 5:
 			var first = ["Aoi", "Raiden", "Kuro", "Shiki", "Tenma", "Yami", "Hokuto", "Saru", "Ginga", "Kaen", "Mizore", "Toki"][rng.randi() % 12]
 			var last = ["Hayabusa", "Kurogane", "Amagiri", "Tsukikage", "Ishida", "Mibu", "Kasumi", "Onibi"][rng.randi() % 8]
-			members.append({"name": "%s %s" % [last, first], "alias": ("%s'in Lideri" % name) if mi == 0 else ["Sessiz Bıçak", "Zehirli Gölge", "Taş Yürek", "Kızıl Pençe", "Rüzgâr Hayaleti", "Kemik Kıran"][rng.randi() % 6],
+			members.append({"name": "%s %s" % [last, first], "alias": (Lang.f("akatsuki_leader_2", {"text": name})) if mi == 0 else ["$akatsuki_silent_blade$", "$akatsuki_poisoned_shadow$", "$missions_stone_heart$", "$missions_red_claw$", "$akatsuki_wind_phantom$", "$missions_bonebreaker$"][rng.randi() % 6],
 				"v": vids[rng.randi() % vids.size()], "el": els[rng.randi() % els.size()], "style": RO_STYLES[rng.randi() % RO_STYLES.size()],
 				"f": rng.randf() < 0.3, "hair": ["uzun", "diken", "kısa", "dağınık", "atkuyruğu"][rng.randi() % 5], "leader": mi == 0, "hp": 5000.0 if mi == 0 else 2600.0})
 		# örgütün kıyafet kimliği: pelerin tipi, desen, başlık, maske — bütün üyeler aynısını giyer
@@ -1823,7 +1823,7 @@ func _ro_tick(dt: float) -> void:
 	alive.shuffle()
 	for m in alive.slice(0, 1):   # 1v1: örgüt üyesi tek başına gelir
 		spawn_ro_member(o, m, pp + Vector3(randf_range(-6, 6), 0, randf_range(-6, 6)))
-	Hud.banner(String(o["name"]).to_upper(), "«%s» — amaçları: %s" % [o["speech"], o["goal"]], Color.html(o["accent"]))
+	Hud.banner(String(o["name"]).to_upper(), Lang.f("akatsuki_their_goal", {"speech": o["speech"], "goal": o["goal"]}), Color.html(o["accent"]))
 
 
 ## Bingo Kitabı'nda örgüt üyeleri (izlenemez)
@@ -1834,10 +1834,10 @@ func ro_bingo_entries() -> Array:
 		for m in o["members"]:
 			i += 1
 			out.append({"id": -300 - i, "self": true, "org": true, "name": m["name"], "alias": m["alias"], "village": m["v"],
-				"village_name": "%s (amaç: %s)" % [o["name"], o["goal"]], "rank": "S" if m["leader"] else "A",
-				"bounty": 60000 if m["leader"] else 25000, "crimes": ["%s üyesi" % o["name"], o["goal"]], "element": m["el"],
+				"village_name": Lang.f("akatsuki_goal", {"who": Lang.who(o), "goal": o["goal"]}), "rank": "S" if m["leader"] else "A",
+				"bounty": 60000 if m["leader"] else 25000, "crimes": [Lang.f("akatsuki_member", {"who": Lang.who(o)}), o["goal"]], "element": m["el"],
 				"status": "dead" if String(m["name"]) in o["dead"] else "alive", "tracked": false, "level": 60 if m["leader"] else 40,
-				"look": _ro_look(o, m), "region": "Bilinmiyor — ikili gezerler", "area": [0, 0], "hide": [0, 0], "known": 0.0})
+				"look": _ro_look(o, m), "region": "$akatsuki_unknown_they_travel_pairs$", "area": [0, 0], "hide": [0, 0], "known": 0.0})
 	return out
 
 
@@ -1857,32 +1857,32 @@ func ro_goal_job(o: Dictionary) -> Dictionary:
 		"look": _ro_look(o, m), "style": m["style"], "rank": "A"}
 	var near = Missions._spot(vid, 300, 900)
 	var far = Missions._spot(vid, 900, 1700)
-	var base = {"rank": "A", "village": vid, "giver": "Köy Haberci Kuşu", "hook": "Orgs.ro_goal_done", "rorg": [o["name"], m["name"]]}
+	var base = {"rank": "A", "village": vid, "giver": "$akatsuki_village_messenger_bird$", "hook": "Orgs.ro_goal_done", "rorg": [o["name"], m["name"]]}
 	var t = {}
 	match String(o["goal"]):
 		"Yasak parşömenleri toplamak":
-			t = {"title": "%s: Tapınak Baskını" % o["name"], "brief": "%s köyün yakınındaki mühür tapınağına saldırdı; yasak parşömenleri çalıyorlar. Parşömenleri kurtar, baskıncıyı yen." % o["name"],
-				"steps": [{"kind": "kill", "at": near, "enemy": "rogue", "n": 3, "camp": true, "boss": boss, "text": "Tapınağı basanları ve örgüt üyesini yen."},
-					{"kind": "collect", "at": near, "item": "mühür parşömeni", "n": 3, "spread": 20, "text": "Saçılan parşömenleri topla (3)."}]}
+			t = {"title": Lang.f("akatsuki_temple_raid", {"who": Lang.who(o)}), "brief": Lang.f("akatsuki_attacked_sealing_temple_near_village", {"who": Lang.who(o)}),
+				"steps": [{"kind": "kill", "at": near, "enemy": "rogue", "n": 3, "camp": true, "boss": boss, "text": "$akatsuki_defeat_temple_raiders_organization_member$"},
+					{"kind": "collect", "at": near, "item": "$missions_sealing_scroll$", "n": 3, "spread": 20, "text": "$akatsuki_gather_scattered_scrolls_3$"}]}
 		"Daimyo'yu devirmek":
-			t = {"title": "%s: Elçiye Suikast" % o["name"], "brief": "Daimyo'nun elçisi yolda; %s onu öldürüp ülkeyi karıştırmak istiyor. Pusuyu boz." % o["name"],
-				"steps": [{"kind": "goto", "at": near, "r": 18.0, "name": "Elçi Kervanı", "text": "Elçi kervanına yetiş."},
-					{"kind": "kill", "at": near, "enemy": "rogue", "n": 3, "boss": boss, "text": "Suikastçıları ve örgüt üyesini yen."}]}
+			t = {"title": Lang.f("akatsuki_assassination_envoy", {"who": Lang.who(o)}), "brief": Lang.f("akatsuki_daimyos_envoy_road_want_kill", {"who": Lang.who(o)}),
+				"steps": [{"kind": "goto", "at": near, "r": 18.0, "name": "$akatsuki_envoys_caravan$", "text": "$akatsuki_catch_up_with_envoys_caravan$"},
+					{"kind": "kill", "at": near, "enemy": "rogue", "n": 3, "boss": boss, "text": "$akatsuki_defeat_assassins_organization_member$"}]}
 		"Paralı asker imparatorluğu kurmak":
-			t = {"title": "%s: Kiralık Ordu" % o["name"], "brief": "%s köy sınırına kiralık bir ordu yığıyor. Kampı dağıt, komutanlarını yen." % o["name"],
-				"steps": [{"kind": "kill", "at": far, "enemy": "rogue", "n": 5, "camp": true, "boss": boss, "text": "Paralı asker kampını dağıt."}]}
+			t = {"title": Lang.f("akatsuki_hired_army", {"who": Lang.who(o)}), "brief": Lang.f("akatsuki_massing_hired_army_at_village", {"who": Lang.who(o)}),
+				"steps": [{"kind": "kill", "at": far, "enemy": "rogue", "n": 5, "camp": true, "boss": boss, "text": "$akatsuki_break_up_mercenary_camp$"}]}
 		"Ölümsüzlük":
-			t = {"title": "%s: Kayıp Köylüler" % o["name"], "brief": "Köylüler kayboluyor; %s onları beden deneyleri için kaçırıyor. İzlerini sür, esirleri kurtar." % o["name"],
-				"steps": [{"kind": "track", "from": near, "to": far, "text": "Kaçıranların izini sür."},
-					{"kind": "kill", "at": far, "enemy": "rogue", "n": 3, "camp": true, "boss": boss, "text": "Deney inini bas, örgüt üyesini yen."}]}
+			t = {"title": Lang.f("akatsuki_missing_villagers", {"who": Lang.who(o)}), "brief": Lang.f("akatsuki_villagers_disappearing_kidnapping_them_for", {"who": Lang.who(o)}),
+				"steps": [{"kind": "track", "from": near, "to": far, "text": "$akatsuki_follow_kidnappers_trail$"},
+					{"kind": "kill", "at": far, "enemy": "rogue", "n": 3, "camp": true, "boss": boss, "text": "$akatsuki_raid_experiment_lair_defeat_organization$"}]}
 		"Kayıp bir klanın intikamı":
-			t = {"title": "%s: İntikam Baskını" % o["name"], "brief": "%s köyün dış mahallelerini ateşe vermek için harekete geçti. Baskını durdur." % o["name"],
-				"steps": [{"kind": "defend", "at": Missions._spot(vid, 60, 160), "enemy": "rogue", "waves": [3, 4], "text": "Dış mahalleyi savun."},
-					{"kind": "kill", "at": near, "enemy": "rogue", "n": 1, "boss": boss, "text": "Baskını yöneten örgüt üyesini yen."}]}
+			t = {"title": Lang.f("akatsuki_revenge_raid", {"who": Lang.who(o)}), "brief": Lang.f("akatsuki_have_moved_set_villages_outer", {"who": Lang.who(o)}),
+				"steps": [{"kind": "defend", "at": Missions._spot(vid, 60, 160), "enemy": "rogue", "waves": [3, 4], "text": "$akatsuki_defend_outer_district$"},
+					{"kind": "kill", "at": near, "enemy": "rogue", "n": 1, "boss": boss, "text": "$akatsuki_defeat_organization_member_leading_raid$"}]}
 		_:
-			t = {"title": "%s: Taşıyıcı Avı" % o["name"], "brief": "%s bir jinchūriki'nin peşinde; canavarı satacaklar. Önce sen yetiş." % o["name"],
-				"steps": [{"kind": "goto", "at": far, "r": 20.0, "name": "Taşıyıcının Saklandığı Yer", "text": "Taşıyıcının saklandığı yere git."},
-					{"kind": "kill", "at": far, "enemy": "rogue", "n": 2, "boss": boss, "text": "Avcıları ve örgüt üyesini yen."}]}
+			t = {"title": Lang.f("akatsuki_host_hunt", {"who": Lang.who(o)}), "brief": Lang.f("akatsuki_after_jinchuriki_theyll_sell_beast", {"who": Lang.who(o)}),
+				"steps": [{"kind": "goto", "at": far, "r": 20.0, "name": "$akatsuki_hosts_hiding_place$", "text": "$akatsuki_go_where_host_hiding$"},
+					{"kind": "kill", "at": far, "enemy": "rogue", "n": 2, "boss": boss, "text": "$akatsuki_defeat_hunters_organization_member$"}]}
 	return base.merged(t)
 
 
@@ -1899,10 +1899,10 @@ func _ro_member_down(org_name: String, member: String) -> void:
 		if not member in o["dead"]:
 			o["dead"].append(member)
 		var rest = (o["members"] as Array).filter(func(x): return not String(x["name"]) in o["dead"] and not x["leader"])
-		Hud.msg("%s'ten biri düştü. Kalan üye: %d" % [o["name"], rest.size()], Color.html(o["accent"]))
+		Hud.msg(Lang.f("akatsuki_one_has_fallen_members_left", {"who": Lang.who(o), "rest": rest.size()}), Color.html(o["accent"]))
 		if rest.is_empty() and not o.get("base_open", false):
 			o["base_open"] = true
-			Hud.banner(String(o["name"]).to_upper(), "Üyeleri düştü. Liderin gizli merkezinin yeri ortaya çıktı!", Color.html(o["accent"]))
+			Hud.banner(String(o["name"]).to_upper(), "$akatsuki_its_members_have_fallen_location$", Color.html(o["accent"]))
 			if int(p().get("rank", 0)) >= 3:
 				get_tree().create_timer(2.0).timeout.connect(func(): _ro_base_offer(o))
 
@@ -1913,15 +1913,15 @@ func _ro_base_offer(o: Dictionary) -> void:
 		return
 	var at = Missions._spot(["ame", "kusa", "taki", "oto"].filter(func(x): return not Game.village(x).is_empty()).pick_random(), 900, 1800)
 	var lv = maxi(40, int(p().get("level", 1)) + 8)
-	var job = {"title": "%s: Lider" % o["name"], "rank": "S", "village": Progress.home(), "giver": "Köy Haberci Kuşu", "hook": "Orgs.ro_goal_done", "rorg": [o["name"], lead["name"]],
-		"brief": "«%s»\nÖrgütün lideri %s gizli merkezinde. Amaçları: %s. Bu iş burada bitecek." % [o["speech"], lead["name"], o["goal"]],
-		"steps": [{"kind": "goto", "at": at, "r": 25.0, "name": "%s Merkezi" % o["name"], "text": "Örgütün gizli merkezine git."},
+	var job = {"title": Lang.f("akatsuki_leader_3", {"who": Lang.who(o)}), "rank": "S", "village": Progress.home(), "giver": "$akatsuki_village_messenger_bird$", "hook": "Orgs.ro_goal_done", "rorg": [o["name"], lead["name"]],
+		"brief": Lang.f("akatsuki_organizations_leader_at_their_secret", {"speech": o["speech"], "who": Lang.who(lead), "goal": o["goal"]}),
+		"steps": [{"kind": "goto", "at": at, "r": 25.0, "name": Lang.f("akatsuki_base", {"who": Lang.who(o)}), "text": "$akatsuki_go_organizations_secret_base$"},
 			{"kind": "kill", "at": at, "enemy": "rogue", "n": 4, "camp": true, "boss": {"name": "%s «%s» — %s" % [lead["name"], lead["alias"], o["name"]], "hp": 6000.0 + lv * 80.0,
-				"level": lv, "power": 3.6, "look": _ro_look(o, lead), "style": lead["style"], "rank": "S"}, "text": "Örgütün liderini yen."}]}
-	var opts = [{"label": "Merkeze git", "cb": func(): Missions.accept(job)}, {"label": "Şimdi değil", "cb": func(): o["base_open"] = false}]
+				"level": lv, "power": 3.6, "look": _ro_look(o, lead), "style": lead["style"], "rank": "S"}, "text": "$akatsuki_defeat_organizations_leader$"}]}
+	var opts = [{"label": "$akatsuki_go_base$", "cb": func(): Missions.accept(job)}, {"label": "$progress_not_now$", "cb": func(): o["base_open"] = false}]
 	if not Missions.active().is_empty():
-		opts = [{"label": "(Önce elindeki görevi bitir — sonra tekrar haber gelir)", "cb": func(): o["base_open"] = false}]
-	Hud.dialog("Köy Haberci Kuşu", job["brief"], opts)
+		opts = [{"label": "$akatsuki_finish_current_mission_first_word$", "cb": func(): o["base_open"] = false}]
+	Hud.dialog("$akatsuki_village_messenger_bird$", job["brief"], opts)
 
 
 ## Ara sıra köyden örgüt haberi (Güç 18+, en az Chūnin — A-rank işi genine verilmez; lider baskını S-rank: Jōnin)
@@ -1943,5 +1943,5 @@ func _ro_job_tick(dt: float) -> void:
 	var job = ro_goal_job(o)
 	if job.is_empty():
 		return
-	Hud.dialog("Köy Haberci Kuşu", "Ayağında mühürlü bir not: %s\n\n%s" % [job["title"], job["brief"]], [
-		{"label": "Görevi al", "cb": func(): Missions.accept(job)}, {"label": "Şimdi olmaz", "cb": func(): pass}])
+	Hud.dialog("$akatsuki_village_messenger_bird$", Lang.f("akatsuki_sealed_note_its_leg", {"title": job["title"], "brief": job["brief"]}), [
+		{"label": "$akatsuki_take_mission$", "cb": func(): Missions.accept(job)}, {"label": "$akatsuki_not_now$", "cb": func(): pass}])

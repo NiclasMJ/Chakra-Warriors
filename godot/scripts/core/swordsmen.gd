@@ -6,20 +6,20 @@ extends RefCounted
 ## Kanon kişiler yok: sahipler kendi ninjalarımız; kılıçlar ve teknik tarzları kanondaki gibi.
 
 const INFO := {
-	"kubikiribocho": {"alias": ["Sisteki Kasap", "Sessiz Cellat", "Kafa Kesen"], "el": "suiton",
-		"tech": "Kirigakure no Jutsu: sise gömülüp arkadan iner; kesilenin kanıyla kılıç onarılır."},
-	"samehada": {"alias": ["Köpekbalığı Dişi", "Chakra Yiyen", "Derin Deniz Canavarı"], "el": "suiton",
-		"tech": "Değdiği chakrayı yer; zorlanınca kılıçla birleşip köpekbalığına döner."},
-	"kiba": {"alias": ["Çifte Yıldırım", "Gök Gürültüsü Dişi", "Şimşek Dansçısı"], "el": "raiton",
-		"tech": "İkiz yıldırım kılıçlarıyla şimşek hızında atılır, değdiğini sersemletir."},
-	"hiramekarei": {"alias": ["Yüzgeç Kılıç", "Mavi Dalga", "Chakra Deposu"], "el": "suiton",
-		"tech": "Biriktirdiği chakrayı salıp ağzını devasa bir bıçağa çevirir (Kaihō)."},
-	"shibuki": {"alias": ["Patlayan Parşömen", "Ateş Yağmuru", "Gök Gürleten"], "el": "katon",
-		"tech": "Her darbesi patlayıcı etiket zinciriyle patlar; sıçrayıp yeri havaya uçurur."},
-	"nuibari": {"alias": ["Dikiş İğnesi", "Tel Örücü", "Ölüm Dikişi"], "el": "fuuton",
-		"tech": "İğneyi fırlatıp telle diker: kurbanını çeker ve bağlar."},
-	"kabutowari": {"alias": ["Miğfer Kıran", "Demir Çekiç", "Kalkan Delen"], "el": "doton",
-		"tech": "Balta ve çekiçle her savunmayı, her zırhı parçalar."},
+	"kubikiribocho": {"alias": ["$misc_butcher_mist$", "$misc_silent_executioner$", "$misc_head_cutter$"], "el": "suiton",
+		"tech": "$misc_kirigakure_no_jutsu_sink_into$"},
+	"samehada": {"alias": ["$misc_shark_fang$", "$misc_chakra_eater$", "$misc_deep_sea_monster$"], "el": "suiton",
+		"tech": "$misc_eats_chakra_touches_when_pushed$"},
+	"kiba": {"alias": ["$misc_twin_thunder$", "$misc_thunderclap_fang$", "$misc_lightning_dancer$"], "el": "raiton",
+		"tech": "$misc_lunges_at_lightning_speed_with$"},
+	"hiramekarei": {"alias": ["$misc_fin_blade$", "$misc_blue_wave$", "$misc_chakra_reservoir$"], "el": "suiton",
+		"tech": "$misc_releases_stored_chakra_turns_its$"},
+	"shibuki": {"alias": ["$misc_exploding_scroll$", "$misc_rain_fire$", "$misc_thunderer$"], "el": "katon",
+		"tech": "$misc_every_blow_explodes_with_chain$"},
+	"nuibari": {"alias": ["$misc_sewing_needle$", "$misc_wire_weaver$", "$misc_death_stitch$"], "el": "fuuton",
+		"tech": "$misc_throws_needle_stitches_with_wire$"},
+	"kabutowari": {"alias": ["$misc_helm_breaker$", "$misc_iron_hammer$", "$misc_shield_piercer$"], "el": "doton",
+		"tech": "$misc_shatters_every_defense_every_armor$"},
 }
 const GIVEN := ["Kaigen", "Sazanami", "Mizuchi", "Uzume", "Nagare", "Kaname", "Shiomi", "Tsurara", "Kirisaki", "Seiran", "Umihiko", "Aogiri", "Namito", "Kurose", "Hisui", "Tōgo"]
 const FAMILY := ["Kaizuka", "Mizushima", "Kirikawa", "Shiozawa", "Uragami", "Isonade", "Fukami", "Kurashio", "Ōnami", "Kiritani"]
@@ -35,7 +35,7 @@ static func _name() -> String:
 
 
 static func sword_name(id: String) -> String:
-	return String(Gear.item(id).get("name", id)).split(" (")[0]
+	return Lang.head(String(Gear.item(id).get("name", id)), " (")
 
 
 static func player_has(id: String) -> bool:
@@ -65,7 +65,7 @@ static func state() -> Dictionary:
 
 
 static func _news(title: String, text: String, col := Color(0.55, 0.8, 1.0)) -> void:
-	Hud.msg(Lang.t("Haber: ") + Lang.t(text), col.lerp(Color.WHITE, 0.3), 4.0)   # büyük başlık yok
+	Hud.msg(Lang.t("$misc_news$") + Lang.t(text), col.lerp(Color.WHITE, 0.3), 4.0)   # büyük başlık yok
 	var pr = _p()
 	if not pr.has("beast_news"):
 		pr["beast_news"] = []
@@ -97,13 +97,13 @@ static func world_tick(dt: float) -> void:
 		var id: String = kiri.pick_random()
 		s[id]["state"] = "rogue"
 		Missions.add_swordsman(id, s[id])
-		_news("SİS'İN KILIÇ USTASI KAÇTI", "%s, %s ile Kirigakure'den kaçtı. Bingo Kitabı'na girdi." % [s[id]["name"], sword_name(id)])
+		_news("$misc_mist_swordsman_escaped$", Lang.f("misc_fled_kirigakure_with_they_were", {"text": Lang.who(s[id]), "sword_name": sword_name(id)}))
 	elif not rogue.is_empty():
 		var id: String = rogue.pick_random()
 		Missions.remove_swordsman(id)
 		var old = String(s[id]["name"])
 		s[id] = {"state": "kiri", "name": _name(), "level": randi_range(34, 58)}
-		_news("SÖYLENTİ", "Kaçak kılıç ustası %s avcı ninjalarca yakalandı; %s Kirigakure'ye döndü, yeni sahibi %s." % [old, sword_name(id), s[id]["name"]])
+		_news("$beasts_rumour$", Lang.f("misc_fugitive_swordsman_was_captured_by", {"old": old, "sword_name": sword_name(id), "text": Lang.who(s[id])}))
 
 
 ## Bingo'daki kaçak kılıç ustası yenildi: kılıç oyuncuya geçer
@@ -114,7 +114,7 @@ static func claim(id: String) -> void:
 	s[id] = {"state": "player"}
 	if not player_has(id):
 		Gear.grant(_p(), id)
-	Hud.banner("KILIÇ SANA GEÇTİ", "%s artık senin. Sis'in Yedi Kılıcı'ndan biri! [Tab > Ekipman]" % sword_name(id), Color(0.55, 0.85, 1.0))
+	Hud.banner("$misc_sword_passed$", Lang.f("misc_yours_now_one_seven_swords", {"sword_name": sword_name(id)}), Color(0.55, 0.85, 1.0))
 	Sfx.play("levelup", null, 0.8)
 
 
@@ -211,11 +211,11 @@ static func _mist_strike(e: Enemy, t: Node3D) -> void:
 		e.model.visible = true
 		e.nameplate.visible = true
 		e.model.play("slash_c", 0.05, 1.2, true)
-		_say(e, "Sessiz Öldürüş!", Color(1, 0.4, 0.35))
+		_say(e, "$misc_silent_kill$", Color(1, 0.4, 0.35))
 		var hits = Combat.hit_sphere(e, t.global_position + Vector3.UP, 1.6, {"dmg": 34.0 * e.power, "knock": 14.0, "launch": 3.0, "kind": "heavy", "dir": _flat_dir(behind, t.global_position)})
 		if not hits.is_empty():
 			e.hp = minf(e.max_hp, e.hp + e.max_hp * 0.05)
-			Combat.popup_text(e.global_position + Vector3.UP * 2.2, "Kılıç onarıldı", Color(0.85, 0.3, 0.3))
+			Combat.popup_text(e.global_position + Vector3.UP * 2.2, "$misc_sword_repaired$", Color(0.85, 0.3, 0.3))
 		FX.hit_spark(t.global_position + Vector3.UP, Color(0.9, 0.9, 1.0), 1.4))
 
 
@@ -228,15 +228,15 @@ static func _bite(e: Enemy, t: Node3D) -> void:
 			var eat = minf(Game.player.chakra, 30.0)
 			Game.player.chakra -= eat
 			e.hp = minf(e.max_hp, e.hp + eat * 3.0)
-			_say(e, "Samehada chakranı yedi! (-%d)" % int(eat), Color(0.5, 0.6, 1.0))
+			_say(e, Lang.f("misc_samehada_ate_chakra", {"eat": int(eat)}), Color(0.5, 0.6, 1.0))
 	FX.ring(e.global_position + e.face_dir() * 1.8 + Vector3.UP, Color(0.35, 0.4, 0.75), 2.0, 0.3)
 
 
 ## Samehada ile birleşme: köpekbalığı derisi, mavi aura, can yenilenir, daha hızlı ve dayanıklı
 static func _samehada_fuse(e: Enemy) -> void:
 	e.set_meta("ms_fused", true)
-	_say(e, "Samehada ile Birleşme!", Color(0.45, 0.6, 1.0))
-	Hud.banner(e.display_name, "Samehada ile birleşti!", Color(0.45, 0.6, 1.0))
+	_say(e, "$misc_fusion_with_samehada$", Color(0.45, 0.6, 1.0))
+	Hud.banner(e.display_name, "$misc_fused_with_samehada$", Color(0.45, 0.6, 1.0))
 	FX.aura(e, Color(0.3, 0.45, 0.9), 1.4, Vector3(0, 0.9, 0), 0.0)
 	e.arch["speed"] = float(e.arch.get("speed", 8.5)) * 1.25
 	e.arch["guard"] = 0.65
@@ -256,7 +256,7 @@ static func _lightning_dash(e: Enemy, t: Node3D) -> void:
 	e.global_position = to
 	e.facing = atan2(-dir.x, -dir.z)
 	e.model.play("slash_a", 0.02, 1.5, true)
-	_say(e, "Kiba: Raiton Kesiği!", Color(0.7, 0.9, 1.0))
+	_say(e, "$misc_kiba_raiton_slash$", Color(0.7, 0.9, 1.0))
 	for h in Combat.hit_sphere(e, to + dir * 1.0 + Vector3.UP, 1.7, {"dmg": 26.0 * e.power, "knock": 6.0, "kind": "heavy", "element": "raiton", "dir": dir}):
 		h.apply_status("stun", 0.9)
 	FX.hit_spark(to + dir + Vector3.UP, Color(0.7, 0.9, 1.0), 1.5)
@@ -310,7 +310,7 @@ static func _stitch(e: Enemy, t: Node3D) -> void:
 	var from = e.global_position + Vector3.UP * 1.3
 	var to = t.global_position + Vector3.UP * 1.1
 	e.model.play("throw", 0.05, 1.3, true)
-	_say(e, "Nuibari: Dikiş!", Color(0.85, 0.88, 0.95))
+	_say(e, "$misc_nuibari_stitch$", Color(0.85, 0.88, 0.95))
 	VFX.bolt(from, to, Color(0.9, 0.92, 1.0), 0.05)
 	var hits = Combat.hit_sphere(e, to, 1.2, {"dmg": 18.0 * e.power, "knock": 0.0, "kind": "light", "dir": _flat_dir(from, to)})
 	for h in hits:
@@ -318,7 +318,7 @@ static func _stitch(e: Enemy, t: Node3D) -> void:
 		var pull = e.global_position + _flat_dir(e.global_position, h.global_position) * 2.2
 		pull.y = Game.ground_height(pull.x, pull.z)
 		h.create_tween().tween_property(h, "global_position", pull, 0.35).set_trans(Tween.TRANS_QUAD)
-		Combat.popup_text(h.global_position + Vector3.UP * 2.2, "Dikildin!", Color(0.85, 0.88, 0.95))
+		Combat.popup_text(h.global_position + Vector3.UP * 2.2, "$misc_impaled$", Color(0.85, 0.88, 0.95))
 
 
 ## Kabutowari — miğfer kıran: balta ve çekiç birlikte iner, savunma/zırh dağılır, yer çatlar
@@ -334,7 +334,7 @@ static func _smash(e: Enemy, t: Node3D) -> void:
 			h.apply_status("stun", 0.7)
 			if h == Game.player:
 				Buffs.add("kabutowari", 6.0, {"armor": 1.35})   # zırh kırıldı: 6 sn fazla hasar alır
-				Combat.popup_text(h.global_position + Vector3.UP * 2.2, "Zırh kırıldı!", Color(1, 0.6, 0.3))
+				Combat.popup_text(h.global_position + Vector3.UP * 2.2, "$misc_armor_broken_2$", Color(1, 0.6, 0.3))
 		var q = o + dir * 2.5
 		q.y = Game.ground_height(q.x, q.z)
 		VFX.cracks(q, 4.0)

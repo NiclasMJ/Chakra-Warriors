@@ -658,8 +658,8 @@ static func raikiri(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	if not has_sh:
 		m *= 0.75
 		if c is Player:
-			Hud.msg("Sharingan olmadan Raikiri: tünel görüşü — karşı saldırıya açıksın!", Color(1, 0.7, 0.4), 2.0)
-			Buffs.add("tunel_gorus", 2.5, {"armor": 1.4, "_name": "Tünel Görüşü"})
+			Hud.msg("$combat_raikiri_without_sharingan_tunnel_vision$", Color(1, 0.7, 0.4), 2.0)
+			Buffs.add("tunel_gorus", 2.5, {"armor": 1.4, "_name": "$combat_tunnel_vision$"})
 	var hand = _raikiri_hand(c)
 	hand.scale = Vector3.ONE * 1.25
 	Jutsu._pose_chidori_charge(c)
@@ -704,7 +704,7 @@ static func raikiri_soraishin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 14.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Raikiri: Sōraishin: hedef yok", Color(0.8, 0.9, 1.0))
+			Hud.msg("$combat_raikiri_soraishin_no_target$", Color(0.8, 0.9, 1.0))
 		return
 	pj.busy(c, 2.5)
 	var id = "raikiri_soraishin"
@@ -942,7 +942,7 @@ static func _fan(pj: PathJutsu, c: Node3D) -> Node3D:
 			root_n.queue_free())
 	if c is Player:
 		c.chakra = maxf(0.0, c.chakra - c.max_chakra * 0.15)
-		Combat.popup_text(c.global_position + Vector3.UP * 2.4, "Bashōsen chakranı emiyor!", Color(0.95, 0.85, 0.5))
+		Combat.popup_text(c.global_position + Vector3.UP * 2.4, "$combat_bashosen_draining_chakra$", Color(0.95, 0.85, 0.5))
 	pj.busy(c, 1.1)
 	pj.anim(c, "slash_a", 1.0)
 	return root_n

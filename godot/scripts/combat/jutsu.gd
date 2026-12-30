@@ -183,7 +183,7 @@ func _execute_impl(caster: Node3D, id: String, target: Node3D) -> void:
 	id = String(Data.jutsu.get(id, {}).get("impl", id))  # klan jutsuları ortak uygulamayı kullanabilir
 	var jd: Dictionary = Data.jutsu.get(id, {})
 	if not has_method("j_" + id) and jd.is_empty() and not LazyFx.g("ClanJutsu").handles(own_id) and not LazyFx.g("PathJutsu").handles_path(own_id) and not LazyFx.g("MsArts").handles(own_id):
-		Hud.msg("%s henüz uygulanmadı" % id, Color(1, 0.6, 0.4))
+		Hud.msg(Lang.f("combat_has_not_been_applied_yet", {"text": id}), Color(1, 0.6, 0.4))
 		return
 	# destan ölçeği: rütbe × ustalık; bırakış anı (flaş, şok halkası, toz, B+ yavaş çekim + kamera)
 	var g = LazyFx.g("JutsuEngine").grand(caster, jd.merged({"id": id}))
@@ -728,7 +728,7 @@ func j_raiton_armor(c: Node3D, _t: Node3D) -> void:
 	var MD = LazyFx.g("Modes")
 	var D: float = MD.mode_s("raiton_armor")
 	if c is Player:
-		Buffs.add("raiton_armor", D, {"speed": 1.18, "melee": 1.2, "armor": 0.8, "_desc": "refleks şimşek kaçışı, sana vuranı çarpar"})
+		Buffs.add("raiton_armor", D, {"speed": 1.18, "melee": 1.2, "armor": 0.8, "_desc": "$combat_reflex_lightning_dodge_shocks_whoever$"})
 	elif c.has_method("add_buff"):
 		c.add_buff("raiton_armor", D, {"speed": 1.18, "melee": 1.2, "armor": 0.8})
 	c.set_meta("rai_reflex", 0.35)   # kanon: sinir hızlanması -> refleks kaçış + dokunanı çarpar (RaitonFXC.reflex)
@@ -789,7 +789,7 @@ func j_henge(c: Node3D, _t: Node3D) -> void:
 	sync.owner_body = c
 	sync.disguise = disguise
 	c.add_child(sync)
-	Hud.msg("Henge: köylü kılığındasın. Saldırırsan bozulur.", Color(0.9, 0.9, 0.7))
+	Hud.msg("$combat_henge_disguised_as_villager_breaks$", Color(0.9, 0.9, 0.7))
 
 
 func end_henge(c: Node3D) -> void:
@@ -926,7 +926,7 @@ func _ground(p: Vector3) -> Vector3:
 func j_juuken_64(c: Node3D, t: Node3D) -> void:
 	var m = _mult(c)
 	if t == null or c.global_position.distance_to(t.global_position) > 9.0:
-		Hud.msg("Hakke 64: hedef çok uzak (en fazla 9 metre)", Color(0.8, 0.9, 1))
+		Hud.msg("$combat_hakke_64_target_too_far$", Color(0.8, 0.9, 1))
 		return
 	var to = t.global_position - (t.global_position - c.global_position).normalized() * (t.radius + 1.0)
 	c.global_position = _ground(to)
@@ -1159,13 +1159,13 @@ func _kurama_genjutsu_delayed(caster_id: int) -> void:
 	for f in get_tree().get_nodes_in_group("fighters"):
 		if Combat.hostile(caster, f) and not f.is_dead() and f.global_position.distance_to(caster.global_position) < 24.0 and f.has_method("has_status") and (f.has_status("stun") or f.has_status("fear") or f.has_status("bind") or f.has_status("sleep")):
 			f.take_hit({"dmg": 22.0 * _mult(caster), "knock": 0.0, "launch": 0.0, "kind": "light", "pierce_guard": true, "attacker": caster})
-			Combat.popup_text(f.global_position + Vector3.UP * 2.4, "Genjutsu gerçeğe döndü", Color(0.85, 0.4, 0.7))
+			Combat.popup_text(f.global_position + Vector3.UP * 2.4, "$combat_genjutsu_became_real$", Color(0.85, 0.4, 0.7))
 
 
 func kurama_painting(c: Node3D, t: Node3D) -> void:
 	if t == null or not is_instance_valid(t) or t.is_dead() or c.global_position.distance_to(t.global_position) > 26.0:
 		if c is Player:
-			Hud.msg("Resim genjutsusu: görebildiğin bir hedef seç (26 m).", Color(0.85, 0.6, 0.8))
+			Hud.msg("$combat_picture_genjutsu_pick_target_can$", Color(0.85, 0.6, 0.8))
 		return
 	var fd = c.face_dir() if c.has_method("face_dir") else Vector3.FORWARD
 	var INKS = [Color(0.08, 0.06, 0.07), Color(0.62, 0.08, 0.14), Color(0.14, 0.24, 0.52), Color(0.1, 0.36, 0.22)]
@@ -1254,7 +1254,7 @@ func kurama_painting(c: Node3D, t: Node3D) -> void:
 			var cc = wc.get_ref()
 			if cc != null and is_instance_valid(cc) and float(cc.get("hp")) < hp0 - 0.5:   # çizerken vuruldu: çizim bozulur (animedeki karşı oyun)
 				broke[0] = true
-				Combat.popup_text(cc.global_position + Vector3.UP * 2.4, "Çizim bozuldu!", Color(1, 0.6, 0.5))
+				Combat.popup_text(cc.global_position + Vector3.UP * 2.4, "$combat_drawing_broke$", Color(1, 0.6, 0.5))
 				if cc is Player:
 					cc.input_locked = 0.0
 				VFX.puffs(cv.global_position, {"amount": 10, "life": 0.5, "size": 0.12, "radius": 0.2, "vmin": 1, "vmax": 3, "dir": Vector3.DOWN, "spread": 120.0, "add": false,
@@ -1312,7 +1312,7 @@ func kurama_painting(c: Node3D, t: Node3D) -> void:
 				Game.world.env.flash_tint(Color(0.85, 0.78, 0.6, 0.35), hold)   # kurban resmin dünyasında: kâğıt tonu
 			t2.apply_status("bind", hold)
 			t2.take_hit({"dmg": (18.0 if boss else 32.0) * _mult(c2) * gm, "knock": 0.0, "launch": 0.0, "kind": "light", "pierce_guard": true, "attacker": c2})
-			Combat.popup_text(t2.global_position + Vector3.UP * 2.6, "Resmin içine çekildi", Color(0.9, 0.5, 0.8))
+			Combat.popup_text(t2.global_position + Vector3.UP * 2.6, "$combat_pulled_into_picture$", Color(0.9, 0.5, 0.8))
 			Sfx.play("genjutsu", t2.global_position, 0.8)))
 
 
@@ -1327,8 +1327,8 @@ func kurama_ido_check(c: Node3D) -> void:
 	if c.has_meta("ido_t") and now - int(c.get_meta("ido_t")) < 60000:
 		return
 	c.set_meta("ido_t", now)
-	Buffs.add("ido", 6.0, {"jutsu": 1.5, "speed": 0.75, "_name": "Ido", "_desc": "bastırılmış kişilik uyandı: güç artar, kontrol azalır"})
-	Combat.popup_text(c.global_position + Vector3.UP * 2.6, "Ido uyandı...", Color(0.75, 0.2, 0.4))
+	Buffs.add("ido", 6.0, {"jutsu": 1.5, "speed": 0.75, "_name": "Ido", "_desc": "$combat_suppressed_personality_awakened_power_rises$"})
+	Combat.popup_text(c.global_position + Vector3.UP * 2.6, "$combat_ido_awakened$", Color(0.75, 0.2, 0.4))
 	if Game.world and Game.world.env:
 		Game.world.env.flash_tint(Color(0.45, 0.05, 0.2, 0.3), 6.0)
 
@@ -1357,19 +1357,19 @@ func shadow_reach() -> float:
 func j_kagemane(c: Node3D, t: Node3D) -> void:
 	var reach = shadow_reach()
 	if t == null or c.global_position.distance_to(t.global_position) > reach:
-		Hud.msg("Kagemane: gölgen şu ışıkta en fazla %d metreye uzanır" % int(reach), Color(0.8, 0.8, 0.9))
+		Hud.msg(Lang.f("clans_kagemane_this_light_shadow_reaches", {"shadow_reach": int(reach)}), Color(0.8, 0.8, 0.9))
 		return
 	Sfx.play("genjutsu", c.global_position, 0.6)
 	_shadow_line(c, t, 4.0 * shadow_k())
 	if t.has_method("apply_status"):
 		t.apply_status("bind", 4.0 * shadow_k())
-	Combat.popup_text(t.global_position + Vector3.UP * 2.4, "Kagemane: başarılı!", Color(0.7, 0.7, 0.9))
+	Combat.popup_text(t.global_position + Vector3.UP * 2.4, "$combat_kagemane_success$", Color(0.7, 0.7, 0.9))
 
 
 func j_kage_kubi(c: Node3D, t: Node3D) -> void:
 	var m = _mult(c)
 	if t == null or c.global_position.distance_to(t.global_position) > shadow_reach():
-		Hud.msg("Kage Kubi Shibari: gölgen şu ışıkta oraya uzanmıyor", Color(0.8, 0.8, 0.9))
+		Hud.msg("$combat_kage_kubi_shibari_this_light$", Color(0.8, 0.8, 0.9))
 		return
 	_shadow_line(c, t, 4.0 * shadow_k())
 	if t.has_method("apply_status"):
@@ -1393,7 +1393,7 @@ func j_baika(c: Node3D, _t: Node3D) -> void:
 	c.combat.modes.set_size(3.0, 20.0)
 	FX.smoke_puff(c.global_position + Vector3.UP * 2.0, 2.2, 24)
 	Buffs.add("baika", 20.0, {"melee": 1.45, "speed": 0.85, "armor": 0.85, "reach": 2.2})
-	Hud.msg("Baika no Jutsu! (20 sn dev)", Color(1, 0.8, 0.5))
+	Hud.msg("$combat_baika_no_jutsu_20_giant$", Color(1, 0.8, 0.5))
 
 
 func j_nikudan(c: Node3D, t: Node3D) -> void:
@@ -1460,7 +1460,7 @@ func j_ninken(c: Node3D, _t: Node3D) -> void:
 			continue   # başkasının (NPC'nin) köpeğine dokunma
 		if n.has_meta("jujin"):   # köpeğin şu an senin klonun: çağrı yeni köpek doğurmaz (sınırsız klon açığı)
 			if c is Player:
-				Hud.msg("Ninkenin şu an Jūjin Bunshin klonu; klon bitince yanına döner.", Color(0.95, 0.75, 0.6))
+				Hud.msg("$combat_ninken_currently_jujin_bunshin_clone$", Color(0.95, 0.75, 0.6))
 			return
 		n.queue_free()
 	var d = LazyFx.g("Ninken").new()
@@ -1468,7 +1468,7 @@ func j_ninken(c: Node3D, _t: Node3D) -> void:
 	get_tree().current_scene.add_child(d)
 	d.global_position = _ground(c.global_position + c.global_transform.basis.x * 2.0)
 	FX.smoke_puff(d.global_position + Vector3.UP * 0.5, 0.8, 10)
-	Hud.msg("Ninken yanında! Düşmanlara birlikte saldırırsınız.", Color(0.9, 0.8, 0.6))
+	Hud.msg("$combat_ninken_by_side_attack_enemies$", Color(0.9, 0.8, 0.6))
 
 
 ## Gatsūga (kanon, referans karesi): Inuzuka ve ninkeni bedenlerini döndürerek İLERİ DOĞRU dönen iki gri matkaba dönüşür
@@ -1644,7 +1644,7 @@ func gatsuga_drill(size: float) -> Node3D:
 # ---------------------------------------------------------------- Yamanaka
 func j_shintenshin(c: Node3D, t: Node3D) -> void:
 	if t == null or not t is Enemy or t is Boss:
-		Hud.msg("Shintenshin: sıradan bir düşmanı hedefle (boss'lar dirençli)", Color(0.8, 0.7, 1))
+		Hud.msg("$combat_shintenshin_target_ordinary_enemy_bosses$", Color(0.8, 0.7, 1))
 		return
 	Sfx.play("genjutsu", t.global_position, 1.2)
 	pass   # referans: görünür halka/ışın/aura yok
@@ -1664,7 +1664,7 @@ func j_shintenshin(c: Node3D, t: Node3D) -> void:
 	t.state = "chase"
 	var a = null   # referans: ele geçirilen bedende görünür aura yok (yalnız isim etiketi mora döner)
 	t.nameplate.modulate = Color(0.75, 0.6, 1.0)
-	Combat.popup_text(t.global_position + Vector3.UP * 2.6, "Zihin ele geçirildi!", Color(0.8, 0.65, 1))
+	Combat.popup_text(t.global_position + Vector3.UP * 2.6, "$combat_mind_taken_over$", Color(0.8, 0.65, 1))
 	get_tree().create_timer(dur).timeout.connect(func(): shintenshin_release(c, t, a))
 
 
@@ -1684,7 +1684,7 @@ func shintenshin_release(c: Node3D, t: Node3D, a = null) -> void:
 			t.team = "enemy"
 			t.target = null
 			t.nameplate.modulate = Color(1, 0.6, 0.55)
-			Combat.popup_text(t.global_position + Vector3.UP * 2.6, "Kendine geldi", Color(1, 0.7, 0.6))
+			Combat.popup_text(t.global_position + Vector3.UP * 2.6, "$combat_came$", Color(1, 0.7, 0.6))
 		if is_instance_valid(a):
 			a.emitting = false
 			get_tree().create_timer(1.0).timeout.connect(a.queue_free)
@@ -1994,7 +1994,7 @@ func tendo_gate(c: Node) -> bool:
 	var w = tendo_wait(c)
 	if w > 0.0:
 		if c is Player:
-			Hud.msg("Tendō dolmadı — itme ve çekme peş peşe yapılamaz (%.1f sn)" % w, Color(0.75, 0.9, 0.8))
+			Hud.msg(Lang.f("eyes_tendo_hasnt_recharged_push_pull", {"tendo_wait": w}), Color(0.75, 0.9, 0.8))
 		return false
 	return true
 
@@ -2057,7 +2057,7 @@ func shinra_core(c: Node3D, center: Vector3, r: float, power: float) -> void:
 		for sp in Amaterasu.spots.duplicate():
 			if sp["target"] == c:
 				Amaterasu._drop(sp, 2.0)
-				Combat.popup_text(c.global_position + Vector3.UP * 2.6, "Kara alevler savruldu", Color(0.8, 0.9, 0.85))
+				Combat.popup_text(c.global_position + Vector3.UP * 2.6, "$combat_black_flames_were_flung_off$", Color(0.8, 0.9, 0.85))
 	for f in get_tree().get_nodes_in_group("fighters"):
 		if Combat.hostile(c, f) and not f.is_dead() and f.global_position.distance_to(center) < r + f.radius:
 			var dd = f.global_position - center
@@ -2094,14 +2094,14 @@ func preta_absorbs(def: Node3D, info: Dictionary) -> bool:
 		def.apply_status("stun", 3.0)
 		info["dmg"] = amt * 1.5 + 20.0
 		info["pierce_guard"] = true
-		Combat.popup_text(def.global_position + Vector3.UP * 2.6, "Doğa enerjisi! Taşlaşıyor...", Color(0.75, 0.7, 0.6))
+		Combat.popup_text(def.global_position + Vector3.UP * 2.6, "$combat_natural_energy_turning_stone$", Color(0.75, 0.7, 0.6))
 		VFX.debris(def.global_position + Vector3.UP, Color(0.6, 0.58, 0.55), 10, 3.0, 0.3)
 		if def is Player:
 			Buffs.remove("fujutsu_kyuin")
 		else:
 			def.remove_meta("kyuin_until")
 		return false
-	Combat.popup_text(def.global_position + Vector3.UP * 2.4, "Emildi", Color(0.75, 0.9, 1.0))
+	Combat.popup_text(def.global_position + Vector3.UP * 2.4, "$combat_drained$", Color(0.75, 0.9, 1.0))
 	var fl = shinra_orb(def.global_position + Vector3.UP * 1.0, 1.0, 1.25, 0.35)
 	fl.material_override.set_shader_parameter("tint", Vector3(0.75, 0.85, 1.0))
 	fl.material_override.set_shader_parameter("rim", Vector3(0.65, 0.8, 1.0))
@@ -2175,7 +2175,7 @@ func bansho_core(c: Node3D, t: Node3D, rng := 26.0) -> void:
 	var tt = _tg(c, t, rng)
 	if tt == null:
 		if c is Player:
-			Hud.msg("Banshō Ten'in: menzilde hedef yok.", Color(0.75, 0.9, 0.8))
+			Hud.msg("$combat_bansho_tenin_no_target_range$", Color(0.75, 0.9, 0.8))
 		return
 	if not tendo_gate(c):
 		return
@@ -2287,7 +2287,7 @@ func j_enton_kagutsuchi(c: Node3D, t: Node3D) -> void:
 				var aim: Vector3 = (tgt.global_position + Vector3.UP * float(tgt.height) * 0.5) if tgt and is_instance_valid(tgt) else from + c.face_dir() * 10.0
 				_kagutsuchi_spear(c, from + Vector3(randf_range(-0.6, 0.6), randf_range(0.0, 0.8), randf_range(-0.6, 0.6)), aim, 0.25 + k * 0.12, inf, tick_inf, tgt)
 		if c is Player:
-			Hud.msg("Kagutsuchi: kara alevler şekil aldı", Color(0.75, 0.5, 0.9), 1.2)
+			Hud.msg("$combat_kagutsuchi_black_flames_took_shape$", Color(0.75, 0.5, 0.9), 1.2)
 		return
 	# sahada alev yok: önde dikenli kara alev bariyeri (kanon: değeni deler ve yakar)
 	var d = _aim_flat(c, t)
@@ -2451,7 +2451,7 @@ func j_amaterasu_entenka(c: Node3D, t: Node3D) -> void:
 		var p = c.global_position + Vector3(cos(a), 0, sin(a)) * sn.h() * 0.18 + Vector3.UP * sn.h() * randf_range(0.2, 0.6)
 		LazyFx.g("KatonLib").tongue(get_tree().current_scene, p, randf_range(1.5, 2.6) + sn.h() * 0.05, 0.4, 0.6, Vector3.UP, Vector3.UP * 3.0, LazyFx.g("KatonLib").PAL_BLACK, 2, 1.15)
 	if c is Player:
-		Buffs.add("entenka", DUR, {"_name": "Amaterasu: Entenka", "_desc": "Susanoo kara alevle kaplı: ek kalkan, yaklaşan tutuşur"})
+		Buffs.add("entenka", DUR, {"_name": "Amaterasu: Entenka", "_desc": "$combat_susanoo_wrapped_black_flame_extra$"})
 	elif c.has_method("add_buff"):
 		c.add_buff("entenka", DUR, {})
 	# kara alev örtüsü = Susanoo'ya ek kalkan (yüzde indirim kaldırıldı, kullanıcı 2026-11-16); oyuncu ve düşman aynı
@@ -2494,7 +2494,7 @@ func j_kamui(c: Node3D, t: Node3D) -> void:
 	LazyFx.g("MsArts").kamui_vortex(pos, maxf(3.2, float(tg.height) * 1.9) if tg else 3.2, FOCUS + 0.6, {"twist": 1.5, "pull": 0.6})   # anime: odakta hedefi tümüyle saran büyük sarmal   # anime: odakta güçlü sarmal burkulma
 	Sfx.play("genjutsu", pos, 0.7)
 	if c is Player:
-		Hud.msg("Kamui: odaklanıyor...", Color(0.75, 0.6, 0.95), 0.9)
+		Hud.msg("$combat_kamui_focusing$", Color(0.75, 0.6, 0.95), 0.9)
 	if tg:
 		tg.apply_status("slow", FOCUS)
 	var wr = weakref(tg) if tg else null
@@ -2506,7 +2506,7 @@ func j_kamui(c: Node3D, t: Node3D) -> void:
 		for h in LazyFx.g("MsArts")._foes(c, pos, 2.2):
 			caught.append(h)
 		if n != null and is_instance_valid(n) and not n in caught:
-			Combat.popup_text(n.global_position + Vector3.UP * 2.4, "Kamui'den kaçtı!", Color(0.8, 0.8, 0.8))
+			Combat.popup_text(n.global_position + Vector3.UP * 2.4, "$combat_escaped_kamui$", Color(0.8, 0.8, 0.8))
 		var inf = _inf(c, "kamui", 2.2, {"knock": 0.0, "kind": "heavy", "attacker": c, "dir": Vector3.ZERO})
 		for h in caught:
 			LazyFx.g("MsArts").kamui_warp(c, h, inf, pos)
@@ -2547,7 +2547,7 @@ func _teleport_fallback(c: Node3D, t: Node3D) -> void:
 func j_sabaku_kyu(c: Node3D, t: Node3D) -> void:
 	var tg = _tg(c, t, 22.0)
 	if tg == null:
-		if c is Player: Hud.msg("Hedef yok.", Color(0.8, 0.8, 0.8))
+		if c is Player: Hud.msg("$combat_no_target$", Color(0.8, 0.8, 0.8))
 		return
 	var sand = Color(0.82, 0.68, 0.45)
 	Sfx.play("earth", tg.global_position, 1.3)

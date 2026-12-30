@@ -30,7 +30,7 @@ static func _end(who: Node3D, d: Dictionary) -> void:
 		Buffs.remove("bijugan")
 	elif who.get("buffs") != null:
 		who.buffs.erase("bijugan")
-	Combat.popup_text(who.global_position + Vector3.UP * 2.2, "Pelerin söndü", COL)
+	Combat.popup_text(who.global_position + Vector3.UP * 2.2, "$combat_cloak_faded$", COL)
 
 
 static func use(who: Node3D) -> void:
@@ -52,7 +52,7 @@ static func use(who: Node3D) -> void:
 		elif who.has_method("add_buff"):
 			who.add_buff("bijugan", DUR, mods)
 		Combat.set_shield(who, "bijugan", TAIL_HP * n)
-		Combat.popup_text(who.global_position + Vector3.UP * 2.3, "%d kuyruk" % n, COL)
+		Combat.popup_text(who.global_position + Vector3.UP * 2.3, Lang.f("combat_tails", {"n": n}), COL)
 		Sfx.play("roar", who.global_position, 1.3, 0.5)
 		var s = {"t": 0.0}
 		var fn = func(dt: float) -> bool:
@@ -79,7 +79,7 @@ static func launch(who: Node3D, _start: Vector3, _dir: Vector3, _target: Node3D)
 
 static func player_use(p: Node3D) -> void:
 	if Buffs.has("beast") or Buffs.has("bijugan"):
-		Hud.msg("Zaten chakra pelerinindesin.", Color(1, 0.75, 0.5))
+		Hud.msg("$combat_youre_already_chakra_cloak$", Color(1, 0.75, 0.5))
 		return
 	if T.gate(p, "bijugan", 0.0, true, 0.55):
 		use(p)

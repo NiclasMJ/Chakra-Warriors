@@ -49,12 +49,12 @@ static func friend_options(id: String, f: Dictionary) -> Array:
 	if jar().is_empty() or String(f.get("status", "")) != "" or holds(f, id) or not beasts_of_friend(id).is_empty():
 		return []
 	if not knows_seal():
-		return [{"label": L.t("Kuyruklu canavar mühürle (mühür bilgisi gerekir)"), "cb": func():
-			Hud.msg(L.t("Canavarı bir insana aktarmak için fūinjutsu bilmen gerekir (ya da Uzumaki olmalısın)."), Color(1, 0.7, 0.4))}]
+		return [{"label": L.t("$beasts_seal_tailed_beast_requires_sealing$"), "cb": func():
+			Hud.msg(L.t("$beasts_transfer_beast_into_person_must$"), Color(1, 0.7, 0.4))}]
 	var out := []
 	for bid in jar():
 		var b2: String = bid
-		out.append({"label": L.t("İçine %s mühürle (Jinchūriki yap)") % _bn(b2), "cb": func(): _ask_friend(id, f, b2)})
+		out.append({"label": Lang.tf("beasts_seal_inside_them_make_jinchuriki", {"bn": _bn(b2)}), "cb": func(): _ask_friend(id, f, b2)})
 	return out
 
 
@@ -62,11 +62,11 @@ static func _ask_friend(id: String, f: Dictionary, bid: String) -> void:
 	var L = LazyFx.g("Lang")
 	var nm := String(f["name"])
 	if int(f.get("bond", 0)) < 40:
-		Hud.dialog(nm, L.t("Bir canavarı içimde taşımak mı? Sana o kadar güvenmiyorum... Hayır."), [])
+		Hud.dialog(nm, L.t("$beasts_carry_beast_inside_me_i$"), [])
 		return
-	Hud.dialog(nm, L.t("Bir jinchūriki olmak... Köy beni farklı görecek, Akatsuki peşime düşecek. Ama sen istiyorsan, yanındayım."), [
-		{"label": L.t("Mühürü başlat"), "cb": func(): seal_into_friend(id, bid)},
-		{"label": L.t("Vazgeç"), "cb": func(): pass}])
+	Hud.dialog(nm, L.t("$beasts_becoming_jinchuriki_village_will_see$"), [
+		{"label": L.t("$beasts_begin_sealing$"), "cb": func(): seal_into_friend(id, bid)},
+		{"label": L.t("$beasts_cancel$"), "cb": func(): pass}])
 
 
 static func seal_into_friend(id: String, bid: String) -> void:
@@ -79,7 +79,7 @@ static func seal_into_friend(id: String, bid: String) -> void:
 	b["host"] = new_host_rec(bid, {"name": String(f["name"]), "village": String(f.get("village", Progress.home())), "rogue": LazyFx.g("Friends").is_rogue(f), "level": maxi(100, int(Game.profile.get("level", 1))), "gender": String(f["look"].get("gender", "m")), "friend": id})
 	f["beast"] = bid
 	f.erase("jin_name")   # taşıyıcı adı = dostun adı
-	LazyFx.g("Friends").log_event(f, "İçine %s mühürlendi; artık bir jinchūriki" % _bn(bid))
+	LazyFx.g("Friends").log_event(f, Lang.f("beasts_had_sealed_inside_now_jinchuriki", {"bid": _bn(bid)}))
 	_done(String(f["name"]), bid)
 
 
@@ -88,7 +88,7 @@ static func kage_options(vid: String) -> Array:
 	var L = LazyFx.g("Lang")
 	if jar().is_empty() or not Kage.is_kage() or Progress.home() != vid:
 		return []
-	return [{"label": L.t("Köyün jinchūriki'sini seç (mühür kabındaki canavar)"), "cb": func(): _kage_pick_beast(vid)}]
+	return [{"label": L.t("$beasts_choose_villages_jinchuriki_beast_sealing$"), "cb": func(): _kage_pick_beast(vid)}]
 
 
 static func _kage_pick_beast(vid: String) -> void:
@@ -97,7 +97,7 @@ static func _kage_pick_beast(vid: String) -> void:
 	for bid in jar():
 		var b2: String = bid
 		opts.append({"label": _bn(b2), "cb": func(): _kage_pick_host(vid, b2)})
-	Hud.dialog(L.t("Kıdemli Danışman"), L.t("Hangi canavar, Kage-sama? Mühürü köyün mühür ustaları yapar (−20.000 Ryō)."), opts)
+	Hud.dialog(L.t("$beasts_senior_advisor$"), L.t("$beasts_which_beast_kage_sama_villages$"), opts)
 
 
 static func candidates(vid: String) -> Array:
@@ -120,16 +120,16 @@ static func _kage_pick_host(vid: String, bid: String) -> void:
 	for x in candidates(vid):
 		var c: String = x[0]
 		var p: Dictionary = x[1]
-		opts.append({"label": "%s (%s, Güç %d)" % [CF.pname(p, c), L.t({1: "Genin", 2: "Chūnin", 3: "Jōnin"}.get(int(p["r"]), "Genin")), CF.level_of(p)], "cb": func():
+		opts.append({"label": Lang.f("beasts_power", {"pname": CF.pname(p, c), "text": L.t({1: "Genin", 2: "Chūnin", 3: "Jōnin"}.get(int(p["r"]), "Genin")), "level_of": CF.level_of(p)}), "cb": func():
 			var k = Kage.st()
 			if not bid in jar() or p.get("d", false) or p.has("beast"):
 				return   # pencere açıkken aday öldü / canavar başka yere gitti: para kesilmez
 			if int(k["funds"]) < 20000:
-				Hud.dialog(L.t("Kıdemli Danışman"), L.t("Hazinede yeterli para yok, Kage-sama."), [])
+				Hud.dialog(L.t("$beasts_senior_advisor$"), L.t("$beasts_there_not_enough_treasury_kage$"), [])
 				return
 			k["funds"] = int(k["funds"]) - 20000
 			seal_into_folk(vid, c, p, bid)})
-	Hud.dialog(L.t("Kıdemli Danışman"), L.t("Adaylar (Uzumaki'nin yaşam gücü canavarı en iyi taşır):"), opts)
+	Hud.dialog(L.t("$beasts_senior_advisor$"), L.t("$beasts_candidates_uzumaki_life_force_bears$"), opts)
 
 
 static func seal_into_folk(vid: String, c: String, p: Dictionary, bid: String) -> void:
@@ -140,15 +140,15 @@ static func seal_into_folk(vid: String, c: String, p: Dictionary, bid: String) -
 	b["state"] = "host"
 	b["host"] = new_host_rec(bid, {"name": CF.pname(p, c), "village": vid, "rogue": false, "level": maxi(100, CF.level_of(p) + 60), "gender": "f" if p.get("f", false) else "m", "folk": [c, String(p["id"])]})
 	p["beast"] = bid
-	Kage.add_log(LazyFx.g("Lang").t("%s köyün jinchūriki'si oldu: içine %s mühürlendi.") % [CF.pname(p, c), _bn(bid)])
+	Kage.add_log(Lang.tf("beasts_became_village_jinchuriki_was_sealed", {"pname": CF.pname(p, c), "bid": _bn(bid)}))
 	_done(CF.pname(p, c), bid)
 
 
 static func _done(nm: String, bid: String) -> void:
 	var L = LazyFx.g("Lang")
 	Sfx.play("seal", Game.player.global_position if Game.player else null, 0.6)
-	Hud.banner(L.t("JİNCHŪRİKİ"), L.t("%s artık %s taşıyor.") % [nm, _bn(bid)], LazyFx.g("BeastModels").INFO[bid]["chakra"])
-	TB()._news(L.t("HABER"), L.t("%s, %s'nin yeni jinchūriki'si oldu.") % [nm, _bn(bid)], Color(1.0, 0.75, 0.4))
+	Hud.banner(L.t("$beasts_jinchuriki_2$"), Lang.tf("beasts_now_carries", {"who": nm, "bid": _bn(bid)}), LazyFx.g("BeastModels").INFO[bid]["chakra"])
+	TB()._news(L.t("$MENUS_NEWS$"), Lang.f("beasts_became_new_jinchuriki", {"who": nm, "bid": _bn(bid)}), Color(1.0, 0.75, 0.4))
 	Game.save_game()
 
 
@@ -258,7 +258,7 @@ static func folk_died(vid: String, c: String, p: Dictionary, why: String) -> voi
 	_mark_dead_name(h)
 	if h.has("friend"):
 		LazyFx.g("KinDrama").died_far(String(h["friend"]), "%s (%s)" % [why, _bn(bid)])
-	TB()._news("SÖYLENTİ", "%s köyünün jinchūriki'si %s öldü; %s serbest kalıp inine döndü." % [TB()._vname(vid), String(h.get("name", "")), _bn(bid)])
+	TB()._news("$beasts_rumour$", Lang.f("beasts_jinchuriki_has_died_broke_free", {"village": TB()._vname(vid), "who": Lang.who(h), "bid": _bn(bid)}))
 
 
 ## Taşıyıcı öldü (Akatsuki sökümü, yenilgi, kontrol kaybı, avcılar): dost ya da kayıtlı köylü gerçekten ölür.
@@ -266,7 +266,7 @@ static func folk_died(vid: String, c: String, p: Dictionary, why: String) -> voi
 ## uydurma Bingo katili / izlenen av değişmez (#71).
 static func on_extracted(h: Dictionary, bn: String, why := "", revenge := true) -> void:
 	if why == "":
-		why = "İçindeki %s Akatsuki tarafından söküldü" % bn
+		why = Lang.f("beasts_inside_them_was_extracted_by", {"text": bn})
 	# 2026-12-10 Discord: "aynı adamı 5 kez öldürdüm, her seferinde jinchūriki olarak döndü" — ölen taşıyıcının adı bir daha verilmez
 	_mark_dead_name(h)
 	# dünya kişisi taşıyıcı (hırslı rakip, aranan jin): kayıtta da ölür. Eskiden yaşamaya devam edip intikam peşine düşüyor,
@@ -306,7 +306,7 @@ static func on_extracted(h: Dictionary, bn: String, why := "", revenge := true) 
 				if cr is Dictionary and is_same((cr.get("m", {}) as Dictionary).get(String(fk[1])), p):
 					vid = String(v)
 					break
-			LazyFx.g("ClanFolk").kill_one(vid, String(fk[0]), p, why.to_lower())
+			LazyFx.g("ClanFolk").kill_one(vid, String(fk[0]), p, Lang.low(why))
 
 
 ## Dost gerçekten bu canavarın kayıtlı taşıyıcısı mı (tek doğru kaynak: TailedBeasts kaydı). fid verilmezse sözlüğün Friends.all()
@@ -441,7 +441,7 @@ static func sweep() -> void:
 			var cf: Array = f.get("beast_conflict", [])
 			if not x in cf:
 				cf.append(x)
-				FR.log_event(f, "Kayıtta %s da ona bağlı görünüyordu; çakışma ayrıldı" % _bn(x))
+				FR.log_event(f, Lang.f("beasts_records_also_tied_them_conflict", {"bn": _bn(x)}))
 			f["beast_conflict"] = cf
 		f["beast"] = keep
 	# 3) kişi -> kayıt
@@ -470,5 +470,5 @@ static func sweep() -> void:
 				TB().spawned.erase(bid)
 		else:
 			f.erase("beast")
-			FR.log_event(f, "İçindeki %s artık onda değil" % _bn(bid))
+			FR.log_event(f, Lang.f("beasts_inside_them_gone", {"bid": _bn(bid)}))
 	pr["beast_sweep_v"] = SWEEP_V

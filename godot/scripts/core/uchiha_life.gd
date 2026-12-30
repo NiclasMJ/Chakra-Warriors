@@ -30,17 +30,17 @@ static func interact(kind: String) -> void:
 	match kind:
 		"naka_tatami":
 			if not can_open_seal(pr):
-				Hud.dialog("Naka Tapınağı", "Tatamiyi kaldırdın: altında taş bir kapak var, ortasına Sharingan oyulmuş bir mühür. Mühür kıpırdamıyor — bu kapıyı yalnız Uchiha kanı ya da Sharingan açar.", [])
+				Hud.dialog("$misc_naka_shrine$", "$misc_lifted_tatami_underneath_stone_lid$", [])
 				return
-			Hud.dialog("Naka Tapınağı", "Sağdan yedinci tatamiyi kaldırdın. Altında ortasında Sharingan oyulu mühür taşı var. Mühürleri yaptın; taş gürleyerek kaydı, aşağı inen merdiven göründü.", [
-				{"label": "Gizli toplantı yerine in", "cb": func():
+			Hud.dialog("$misc_naka_shrine$", "$misc_lifted_seventh_tatami_from_right$", [
+				{"label": "$misc_descend_secret_meeting_place$", "cb": func():
 					Sfx.play("earth", Game.player.global_position, 0.7, 0.6)
 					if inst:
-						inst.goto_local(Interiors.NAKA_X, 4.0, 0.0, "Naka Tapınağı — Gizli Toplantı Yeri")},
-				{"label": "Vazgeç", "cb": func(): pass}])
+						inst.goto_local(Interiors.NAKA_X, 4.0, 0.0, "$misc_naka_shrine_secret_meeting_place$")},
+				{"label": "$beasts_cancel$", "cb": func(): pass}])
 		"naka_up":
 			if inst:
-				inst.goto_local(-2.85, 7.2, 180.0, "Naka Tapınağı")
+				inst.goto_local(-2.85, 7.2, 180.0, "$misc_naka_shrine$")
 		"naka_tablet":
 			read_tablet(pr)
 
@@ -49,32 +49,32 @@ static func read_tablet(pr: Dictionary) -> void:
 	var tier = tablet_tier(pr)
 	var flags: Dictionary = pr.get_or_add("flags", {})
 	if tier == 0:
-		Hud.dialog("Taş Tablet", "Taşın yüzü baştan aşağı oyulmuş yazıyla dolu, ama çizgiler gözünün önünde kayıyor; tek bir harfini bile seçemiyorsun. Bu yazı yalnız belirli gözlerle okunur.", [])
+		Hud.dialog("$misc_stone_tablet$", "$misc_stones_face_covered_top_bottom$", [])
 		return
 	var pages: Array = [
-		"[Sharingan ile] Satırların bir kısmı netleşiyor:\n\n\"Uchiha, Altı Yol'un Bilgesi'nin büyük oğlu Indra'nın soyudur.\"\n\n\"Mangekyō, insanın en yakınını kaybetmesinin acısıyla uyanır.\"\n\n\"Sharingan, sahibine ve çevresindekilere felaket getirebilir.\"\n\nGerisi gözünün önünde bulanık kalıyor.",
+		"$misc_with_sharingan_some_lines_come$",
 	]
 	if tier >= 2:
-		pages.append("[Mangekyō ile] Daha önce bulanık olan satırlar açılıyor:\n\n\"Mangekyō kullanıldıkça ışığını yitirir; sonunda karanlık gelir. Soydaşının Mangekyō'sunu alan için ışık bir daha sönmez.\"\n\n\"Mangekyō'nun gözü, kuyruklu canavarları bile boyun eğdirir.\"\n\nMadara'nın bedenine dair satırlar da var... ama tabletin en derin kısmı hâlâ kapalı.")
+		pages.append("$misc_with_mangekyo_previously_blurred_lines$")
 	if tier >= 3:
-		pages.append("[Rinnegan ile] Taşın tamamı okunuyor:\n\n\"Tek bir tanrı denge arayışıyla yin ve yang'a bölündü; karşıt iki güç birlikte her şeyi var eder.\"\n\nKaguya'nın Tanrı Ağacı'nın meyvesini yiyişi, Altı Yol'un Bilgesi'nin On Kuyruk'u kendi bedenine mühürleyişi, Ay'ın doğuşu...\n\n\"Ay'a yansıyan göz — Mugen Tsukuyomi — Uchiha'yı kurtaracaktır.\"\n\nTuhaf: bu son satırın oyması ötekilerden daha yeni görünüyor.")
+		pages.append("$misc_with_rinnegan_whole_stone_can$")
 	if tier < 3:
-		pages.append("Tabletin kalanı gözüne kapalı. %s" % ("Mangekyō uyandığında daha fazlasını okuyabilirsin." if tier == 1 else "Bütününü yalnız Rinnegan okuyabilir."))
+		pages.append(Lang.f("misc_rest_tablet_closed_eyes", {"tier": ("$misc_when_mangekyo_awakens_youll_be$" if tier == 1 else "$misc_only_rinnegan_can_read_full$")}))
 	_page(pages, 0)
 	var prev = int(flags.get("naka_read", 0))
 	if tier > prev:
 		flags["naka_read"] = tier
-		var notes = {1: "Naka Tapınağı'nın altındaki taş tableti Sharingan ile okudum: Mangekyō en yakınını kaybetmenin acısıyla uyanırmış.",
-			2: "Tabletin Mangekyō'yla açılan kısmı: ışığı sönmeyen göz için soydaşın Mangekyō'su gerekir; Mangekyō kuyruklu canavarlara boyun eğdirir.",
-			3: "Tableti Rinnegan ile baştan sona okudum. Mugen Tsukuyomi'den söz eden satır ötekilerden yeni oyulmuş gibi..."}
+		var notes = {1: "$misc_i_read_stone_tablet_beneath$",
+			2: "$misc_part_tablet_opened_by_mangekyo$",
+			3: "$misc_i_read_tablet_from_start$"}
 		for k in range(prev + 1, tier + 1):
 			Journal.add(String(notes[k]), "milestone")
-		Hud.banner("UCHİHA TABLETİ", ["", "Sharingan ile okunan satırlar", "Mangekyō'nun sırları", "Tabletin tamamı"][tier], Color(0.85, 0.15, 0.15))
+		Hud.banner("$misc_uchiha_tablet$", ["", "$misc_lines_read_with_sharingan$", "$misc_secrets_mangekyo$", "$misc_whole_tablet$"][tier], Color(0.85, 0.15, 0.15))
 		Game.save_game()
 
 
 static func _page(pages: Array, i: int) -> void:
 	var opts: Array = []
 	if i + 1 < pages.size():
-		opts.append({"label": "Okumaya devam et", "cb": func(): _page(pages, i + 1)})
-	Hud.dialog("Taş Tablet", String(pages[i]), opts)
+		opts.append({"label": "$misc_keep_reading$", "cb": func(): _page(pages, i + 1)})
+	Hud.dialog("$misc_stone_tablet$", String(pages[i]), opts)

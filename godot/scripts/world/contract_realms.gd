@@ -64,7 +64,7 @@ static func build_all(parent: Node3D) -> void:
 			"sümüklü":
 				_slug_forest(root, c)
 		Interact.add({"pos": c + Vector3(0, 1.0, -6.0), "radius": 5.0, "kind": "contract_realm", "contract": id,
-			"label": "Konuş: %s" % Contracts.DEFS[id]["elder"]})
+			"label": Lang.f("menus_talk", {"display": Contracts.DEFS[id]["elder"]})})
 	_keepers(parent)
 
 
@@ -276,7 +276,7 @@ static func _keepers(parent: Node3D) -> void:
 		hall.global_position = wp
 		# fizik hazır olunca (oyuncu köye gelince) açık zemine taşınır
 		Interact.add({"pos": wp + Vector3(0, 0.2, -5.2), "radius": 3.0, "kind": "enter", "room": "contract_hall", "vid": vid, "village": vid,
-			"label": "[F] Gir: Sözleşme Ustası (kuchiyose sözleşmeleri)", "relocate": true, "node": hall, "node_off": Vector3(0, -0.2, 5.2)})
+			"label": "$places_f_enter_contract_master_kuchiyose$", "relocate": true, "node": hall, "node_off": Vector3(0, -0.2, 5.2)})
 
 
 ## Sözleşme salonu dış görünüşü: koyu ahşap, kırmızı çatı, "契" noren, iki yanda hayvan sancakları + çarpışma

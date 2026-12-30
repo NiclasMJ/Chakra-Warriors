@@ -35,7 +35,7 @@ func _ready() -> void:
 	# düğmeye bas: Hud diyalog seçeneklerini bul
 	var btns = Hud.dialog_layer.find_children("*", "Button", true, false)
 	for b in btns:
-		if String(b.text).begins_with("Yardım"):
+		if Lang.src(String(b.text)).begins_with("Yardım"):
 			b.pressed.emit()
 	Menus.clear()
 	for k in 30:

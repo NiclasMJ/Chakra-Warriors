@@ -30,7 +30,7 @@ static func game_of(vid: String) -> String:
 
 
 static func label(vid: String) -> String:
-	return "[F] Gir: Kumarhane — %s" % NAME.get(game_of(vid), "")
+	return Lang.f("places_f_enter_gambling_house", {"village": NAME.get(game_of(vid), "")})
 
 
 # ------------------------------------------------------------------ yerleştirme (büyük beş dışındaki köyler + Konoha dışı)
@@ -461,21 +461,21 @@ static func interior(I, vid: String) -> void:
 	# oyuncunun yeri (kapı tarafı) + dağıtıcı karşıda; köşede ev sahibi (oyabun), kapıda iki fedai (yōjinbō)
 	I.cushion(0, T - 1.15, Color(0.45, 0.12, 0.12))
 	I.cushion(0, T + 1.15, Color(0.2, 0.2, 0.3))
-	I.act(0, T - 1.6, 1.6, "gamble", "[F] Masaya otur — %s" % NAME[g], {"vid": vid, "game": g})
+	I.act(0, T - 1.6, 1.6, "gamble", Lang.f("places_f_sit_at_table", {"name": NAME[g]}), {"vid": vid, "game": g})
 	# masadaki öbür kumarbazlar (yerde oturan köylüler / rōnin): masanın iki yanında
 	var seats := [[-1.9, T - 1.0, 180.0], [1.9, T - 1.0, 180.0], [-1.9, T + 1.0, 0.0], [1.9, T + 1.0, 0.0], [-2.9, T, 90.0], [2.9, T, -90.0]]   # yüz masaya (0 = kapıya doğru)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(vid + str(int(Aging.clock() / 3600.0)))
-	var gl := ["Bu sefer çift gelecek, hissediyorum.", "Kesem boşaldı ama gece daha uzun.", "Zar yalan söylemez, insan söyler.", "Bir kez daha... son kez.", "Dağıtıcının eli bugün sıcak.", "Kazandığını cebine koy, çık git; burada para durmaz."]
+	var gl := ["$places_even_this_time_i_can$", "$places_my_purse_empty_but_night$", "$places_dice_dont_lie_people_do$", "$places_one_more_time_last_time$", "$places_dealers_hand_hot_today$", "$places_pocket_what_win_walk_out$"]
 	for s in seats:
 		if rng.randf() < 0.75:
 			I.cushion(s[0], s[1], Color(0.35, 0.3, 0.25))
-			I.person("sitter", s[0], s[1], s[2], "Bakuto (Kumarbaz)", [gl[rng.randi() % gl.size()]], {"floor_sit": true, "gamble_seat": true, "look_extra": _gambler_look(rng)})
-	I.person("sitter", 0, T + 1.15, 0.0, {"chohan": "Tsubofuri (Zarcı)", "chobo": "Tsubofuri (Zarcı)", "chinchiro": "Oya (Kâseci)", "oicho": "Oya (Kartçı)", "tehonbiki": "Oya (Kartçı)"}[g], ["Bahisler, bahisler... Ortaya koyun."], {"floor_sit": true, "gamble_dealer": true, "look_extra": {"age": "adult", "top_style": "uzun", "top": Color(0.12, 0.12, 0.16), "top2": Color(0.9, 0.9, 0.88), "pants": Color(0.12, 0.12, 0.16), "hair": Color(0.1, 0.08, 0.06), "hair_style": "kısa", "beard": false}})
-	I.person("keeper", -Wr * 0.5 + 1.4, D - 1.4, 135.0, "Oyabun (Ev Sahibi)", ["Benim evimde kural tek: kaybeden susar, kazanan payını bırakır.", "Masaya otur, ya da kapıdan çık."], {"gamble_boss": true, "look_extra": {"age": "adult", "top_style": "uzun", "top": Color(0.35, 0.1, 0.12), "top2": Color(0.15, 0.1, 0.1), "pants": Color(0.15, 0.1, 0.1), "hair": Color(0.55, 0.55, 0.57), "beard": true, "face_mark": "burun yarası"}})
+			I.person("sitter", s[0], s[1], s[2], "$misc_bakuto_gambler$", [gl[rng.randi() % gl.size()]], {"floor_sit": true, "gamble_seat": true, "look_extra": _gambler_look(rng)})
+	I.person("sitter", 0, T + 1.15, 0.0, {"chohan": "$misc_tsubofuri_dice_dealer$", "chobo": "$misc_tsubofuri_dice_dealer$", "chinchiro": "$places_oya_bowl_dealer$", "oicho": "$places_oya_card_dealer$", "tehonbiki": "$places_oya_card_dealer$"}[g], ["$places_bets_bets_put_them_down$"], {"floor_sit": true, "gamble_dealer": true, "look_extra": {"age": "adult", "top_style": "uzun", "top": Color(0.12, 0.12, 0.16), "top2": Color(0.9, 0.9, 0.88), "pants": Color(0.12, 0.12, 0.16), "hair": Color(0.1, 0.08, 0.06), "hair_style": "kısa", "beard": false}})
+	I.person("keeper", -Wr * 0.5 + 1.4, D - 1.4, 135.0, "$misc_oyabun_house_boss$", ["$places_one_rule_my_house_losers$", "$places_sit_at_table_or_walk$"], {"gamble_boss": true, "look_extra": {"age": "adult", "top_style": "uzun", "top": Color(0.35, 0.1, 0.12), "top2": Color(0.15, 0.1, 0.1), "pants": Color(0.15, 0.1, 0.1), "hair": Color(0.55, 0.55, 0.57), "beard": true, "face_mark": "burun yarası"}})
 	var gk := {"age": "adult", "top_style": "uzun", "top": Color(0.1, 0.1, 0.1), "top2": Color(0.1, 0.1, 0.1), "pants": Color(0.12, 0.12, 0.12), "hair_style": "kel", "beard": true, "face_mark": "yanak çizgisi"}
-	I.person("keeper", -2.2, 1.0, 180.0, "Yōjinbō (Fedai)", ["Sorun çıkarma.", "Oyabun'un evinde kavga olmaz."], {"gamble_guard": true, "look_extra": gk})
-	I.person("keeper", 2.2, 1.0, 180.0, "Yōjinbō (Fedai)", ["Kapıyı ben tutarım.", "..."], {"gamble_guard": true, "look_extra": gk})
+	I.person("keeper", -2.2, 1.0, 180.0, "$places_yojinbo_bouncer$", ["$places_dont_make_trouble$", "$places_no_fights_oyabuns_house$"], {"gamble_guard": true, "look_extra": gk})
+	I.person("keeper", 2.2, 1.0, 180.0, "$places_yojinbo_bouncer$", ["$places_i_hold_door$", "..."], {"gamble_guard": true, "look_extra": gk})
 
 
 static func _gambler_look(rng: RandomNumberGenerator) -> Dictionary:

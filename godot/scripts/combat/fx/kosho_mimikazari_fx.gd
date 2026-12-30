@@ -91,7 +91,7 @@ static func launch(who: Node3D, _start: Vector3, _dir: Vector3, target: Node3D) 
 
 
 static func _blind(t: Node3D) -> void:
-	Combat.popup_text(t.global_position + Vector3.UP * 2.3, "Gözler yanıyor!", Color(1.0, 0.45, 0.35))
+	Combat.popup_text(t.global_position + Vector3.UP * 2.3, "$combat_eyes_burning$", Color(1.0, 0.45, 0.35))
 	if t is Player:
 		t.apply_status("stun", 0.5)
 		if t.combat != null:

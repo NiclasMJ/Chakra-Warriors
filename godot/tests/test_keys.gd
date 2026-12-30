@@ -17,7 +17,7 @@ func frames(n: int) -> void:
 
 
 func find_btn(n: Node, text: String) -> Button:
-	if n is Button and (n as Button).text == text and not n.is_queued_for_deletion():
+	if n is Button and Lang.src((n as Button).text) == text and not n.is_queued_for_deletion():
 		return n
 	for c in n.get_children():
 		if c.is_queued_for_deletion():
@@ -127,7 +127,7 @@ func _ready() -> void:
 	await frames(60)
 	var mm = null
 	for b2 in Hud.dialog_layer.find_children("*", "Button", true, false):
-		if "Kontroller" in (b2 as Button).text and not b2.is_queued_for_deletion():
+		if "Kontroller" in Lang.src((b2 as Button).text) and not b2.is_queued_for_deletion():
 			mm = b2
 	ok(mm != null, "ana menüde Kontroller var")
 	if mm:

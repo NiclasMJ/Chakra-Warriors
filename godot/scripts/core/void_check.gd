@@ -60,9 +60,9 @@ static func _mat_name(gi: GeometryInstance3D) -> String:
 	if m == null and gi is GPUParticles3D and gi.draw_pass_1 != null and gi.draw_pass_1.get_surface_count() > 0:
 		m = gi.draw_pass_1.surface_get_material(0)
 	if m == null:
-		return "malzeme yok"
+		return "$misc_no_material$"
 	if m is ShaderMaterial:
-		return "shader " + (m.shader.resource_path.get_file() if m.shader != null and m.shader.resource_path != "" else "(gömülü)")
+		return "shader " + (m.shader.resource_path.get_file() if m.shader != null and m.shader.resource_path != "" else "$misc_embedded$")
 	return m.get_class()
 
 
@@ -144,30 +144,30 @@ static func run(main: Node) -> void:
 	var nothing = func():
 		pass
 	var tests = [
-		["0 olduğu gibi", nothing],
-		["1 kenar yumuşatma kapalı", off_msaa],
-		["2 ortam gölgesi kapalı", off_ssao],
-		["3 parlama kapalı", off_glow],
-		["4 uzak bulanıklık kapalı", off_dof],
-		["5 anime çizgileri kapalı", off_post],
-		["6 gölgeler kapalı", off_shadow],
-		["7 bütün efektler kapalı", off_all],
-		["8 karakterler gizli", hide_chars],
-		["9 parçacıklar gizli", hide_parts],
-		["10 yazılar ve işaretler gizli", hide_labels],
-		["11 çoğaltılmış nesneler gizli (çimen, ağaç, ev parçaları)", hide_multi],
-		["12 tek nesneler gizli (yapı, eşya, zemin)", hide_single],
+		["$misc_0_as$", nothing],
+		["$misc_1_anti_aliasing_off$", off_msaa],
+		["$misc_2_ambient_shadow_off$", off_ssao],
+		["$misc_3_glow_off$", off_glow],
+		["$misc_4_distance_blur_off$", off_dof],
+		["$misc_5_anime_outlines_off$", off_post],
+		["$misc_6_shadows_off$", off_shadow],
+		["$misc_7_all_effects_off$", off_all],
+		["$misc_8_characters_hidden$", hide_chars],
+		["$misc_9_particles_hidden$", hide_parts],
+		["$misc_10_texts_markers_hidden$", hide_labels],
+		["$misc_11_duplicated_objects_hidden_grass$", hide_multi],
+		["$misc_12_single_objects_hidden_structures$", hide_single],
 	]
 	var lines = []
-	lines.append("Chakra Warriors siyah leke teşhisi  %s" % Time.get_datetime_string_from_system())
-	lines.append("Sürüm %s (%s)" % [Game.version, Game.build_tag])
-	lines.append("Ekran kartı: %s | sürücü: %s | Vulkan %s" % [RenderingServer.get_video_adapter_name(), str(OS.get_video_adapter_driver_info()), RenderingServer.get_video_adapter_api_version()])
-	lines.append("Pencere %s | tuval %s | ölçek %.2f" % [str(DisplayServer.window_get_size()), str(vp.get_visible_rect().size), vp.scaling_3d_scale])
-	lines.append("Ayarlar: %s" % str(Game.settings))
-	lines.append("Açık efektler: kenar yumuşatma %d, ortam gölgesi %s, parlama %s, uzak bulanıklık %s, çizgiler %s, gölge %s" % [st["msaa"], st["ssao"], st["glow"], st["dof"], st["post"], st["shadow"]])
-	lines.append("Kamera %s | bakış %s | saat %.2f" % [str(cam.global_position.snapped(Vector3(0.1, 0.1, 0.1))), str((-cam.global_transform.basis.z).snapped(Vector3(0.01, 0.01, 0.01))), float(wenv.get("time_of_day"))])
+	lines.append(Lang.f("misc_chakra_warriors_black_blotch_diagnostics", {"get_datetime_string_from_system": Time.get_datetime_string_from_system()}))
+	lines.append(Lang.f("misc_version", {"version": Game.version, "build_tag": Game.build_tag}))
+	lines.append(Lang.f("misc_graphics_card_driver_vulkan", {"get_video_adapter_name": RenderingServer.get_video_adapter_name(), "get_video_adapter_driver_info": str(OS.get_video_adapter_driver_info()), "get_video_adapter_api_version": RenderingServer.get_video_adapter_api_version()}))
+	lines.append(Lang.f("misc_window_canvas_scale", {"window_get_size": str(DisplayServer.window_get_size()), "get_visible_rect": str(vp.get_visible_rect().size), "scaling_3d_scale": vp.scaling_3d_scale}))
+	lines.append(Lang.f("misc_settings", {"settings": str(Game.settings)}))
+	lines.append(Lang.f("misc_active_effects_anti_aliasing_ambient", {"msaa": st["msaa"], "ssao": st["ssao"], "glow": st["glow"], "dof": st["dof"], "post": st["post"], "shadow": st["shadow"]}))
+	lines.append(Lang.f("misc_camera_view_time", {"vector3": str(cam.global_position.snapped(Vector3(0.1, 0.1, 0.1))), "vector32": str((-cam.global_transform.basis.z).snapped(Vector3(0.01, 0.01, 0.01))), "time_of_day": float(wenv.get("time_of_day"))}))
 	lines.append("")
-	lines.append("DENEME -> som siyah blok sayısı (toplam hücre)")
+	lines.append("$misc_test_number_solid_black_blocks$")
 	var base = []
 	var isz = Vector2.ONE   # yakalanan görüntünün gerçek piksel boyutu (doku boyutu pencere ölçeğinde farklı dönebiliyor)
 	for i in tests.size():
@@ -182,7 +182,7 @@ static func run(main: Node) -> void:
 		var tot = 0
 		for b in bl:
 			tot += int(b["n"])
-		lines.append("  %-58s %3d blok (%d)" % [tests[i][0], bl.size(), tot])
+		lines.append(Lang.f("misc_blocks", {"tests": tests[i][0], "n": bl.size(), "tot": tot}))
 		if i == 0:
 			base = bl
 			isz = Vector2(img.get_width(), img.get_height())
@@ -195,7 +195,7 @@ static func run(main: Node) -> void:
 	# lekelerin altındaki nesneler: ekrana izdüşümü lekeye düşen görünür nesneler (kameraya yakından uzağa)
 	lines.append("")
 	if base.is_empty():
-		lines.append("Bu karede som siyah blok bulunmadı (leke görünürken bas).")
+		lines.append("$misc_no_solid_black_blocks_found$")
 	else:
 		var k = isz / vp.get_visible_rect().size
 		var gis = tree.root.find_children("*", "GeometryInstance3D", true, false)
@@ -203,12 +203,12 @@ static func run(main: Node) -> void:
 			var b = base[bi]
 			var c: Vector2 = b["c"]
 			var rad = maxf(float(b["s"].x), float(b["s"].y)) * 0.5 + 14.0
-			lines.append("LEKE %d: merkez %s piksel, boyut %s" % [bi + 1, str(c.round()), str(b["s"])])
+			lines.append(Lang.f("misc_blotch_center_px_size", {"n": bi + 1, "text": str(c.round()), "text2": str(b["s"])}))
 			var ro = cam.project_ray_origin(c / k)
 			var rd = cam.project_ray_normal(c / k)
 			var hit = cam.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(ro, ro + rd * 3000.0, 0xFFFFFFFF))
 			if hit:
-				lines.append("  ışın çarptı: %.0f m, %s, konum %s" % [ro.distance_to(hit["position"]), _short(hit["collider"]), str(Vector3(hit["position"]).snapped(Vector3(0.1, 0.1, 0.1)))])
+				lines.append(Lang.f("misc_ray_hit_m_position", {"position": ro.distance_to(hit["position"]), "collider": _short(hit["collider"]), "position2": str(Vector3(hit["position"]).snapped(Vector3(0.1, 0.1, 0.1)))}))
 			var found = []
 			for gi in gis:
 				if not gi.is_visible_in_tree():
@@ -226,13 +226,13 @@ static func run(main: Node) -> void:
 			found.sort_custom(func(a, b2): return a[0] < b2[0])
 			for fi in mini(found.size(), 18):
 				var gi: GeometryInstance3D = found[fi][1]
-				lines.append("  %5.0f m  %-20s %-28s boy %.1f m  ekranda %.0f px  %s" % [found[fi][0], gi.get_class(), _mat_name(gi), (gi.global_transform * gi.get_aabb()).size.length(), found[fi][2] * 2.0, _short(gi)])
+				lines.append(Lang.f("misc_m_height_m_screen_px", {"found": found[fi][0], "get_class": gi.get_class(), "mat_name": _mat_name(gi), "length": (gi.global_transform * gi.get_aabb()).size.length(), "found2": found[fi][2] * 2.0, "short": _short(gi)}))
 			if found.size() > 18:
-				lines.append("  ... %d nesne daha" % (found.size() - 18))
+				lines.append(Lang.f("misc_more_objects", {"found": (found.size() - 18)}))
 	var f = FileAccess.open(dir.path_join("rapor.txt"), FileAccess.WRITE)
 	if f:
 		f.store_string("\r\n".join(lines) + "\r\n")
 		f.close()
 	Hud.visible = hud_vis
 	tree.paused = was_paused
-	Hud.msg("Leke teşhisi bitti: %d leke. Masaüstündeki ShinobiYolu_teshis klasörünü gönder." % base.size(), Color(1, 0.8, 0.4) if base.size() > 0 else Color(0.6, 1, 0.6), 8.0)
+	Hud.msg(Lang.f("misc_blotch_diagnostics_finished_blotches_send", {"base": base.size()}), Color(1, 0.8, 0.4) if base.size() > 0 else Color(0.6, 1, 0.6), 8.0)

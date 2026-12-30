@@ -28,10 +28,10 @@ func _ready() -> void:
 	main.add_child(cam)
 	cam.current = true
 	cam.fov = 60
-	var gs = get_tree().get_nodes_in_group("talkers").filter(func(n): return n is Villager and String(n.display).contains("Muhaf"))
+	var gs = get_tree().get_nodes_in_group("talkers").filter(func(n): return n is Villager and Lang.src(String(n.display)).contains("Muhaf"))
 	for g in gs:
 		print("KD %s %s set=%s mask=%s" % [g.display, g.global_position, String(g.model.look.get("set_id", "")), String(g.model.look.get("face_style", ""))])
-	var sis = gs.filter(func(n): return String(n.display).contains("Sis") or String(n.display).contains("Kum") or String(n.display).contains("Kaya") or String(n.display).contains("Şimşek"))
+	var sis = gs.filter(func(n): return Lang.src(String(n.display)).contains("Sis") or Lang.src(String(n.display)).contains("Kum") or Lang.src(String(n.display)).contains("Kaya") or Lang.src(String(n.display)).contains("Şimşek"))
 	if sis.size() >= 2:
 		var a: Vector3 = (sis[0].global_position + sis[1].global_position) * 0.5
 		var k := 0

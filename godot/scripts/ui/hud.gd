@@ -160,7 +160,7 @@ func _build_vitals() -> void:
 	party_box.position = Vector2(30, 330)
 	party_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	game_hud.add_child(party_box)
-	party_box.add_child(LazyFx.g("UI").label("TAKIM", 12, LazyFx.g("UI").GOLD, HORIZONTAL_ALIGNMENT_LEFT, true))
+	party_box.add_child(LazyFx.g("UI").label("$menus_team$", 12, LazyFx.g("UI").GOLD, HORIZONTAL_ALIGNMENT_LEFT, true))
 	for i in 6:
 		var prow = LazyFx.g("UI").vbox(1)
 		prow.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -200,7 +200,7 @@ func _update_party(dt: float) -> void:
 			continue
 		var m = mates[i]
 		r[0].visible = true
-		var nm = String(m.get("display_name") if m.get("display_name") != null else "Takım")
+		var nm = String(m.get("display_name") if m.get("display_name") != null else "$menus_team_2$")
 		r[1].text = nm
 		var bar: ProgressBar = r[2]
 		bar.max_value = maxf(1.0, float(m.max_hp))
@@ -510,16 +510,16 @@ func _update_side(pl: Node, pr: Dictionary) -> void:
 	var tcd = float(pl.combat.tool_cd.get(tool, 0.0)) if pl.combat else 0.0
 	var tn = int(inv.get(tool, 0))
 	_set_side(0, LazyFx.g("Lang").t(String(Data.items.get(tool, {"name": tool})["name"])), TOOL_ICONS.get(tool, "kunai"), Color(0.85, 0.88, 0.95), tcd, tn > 0, ("∞" if LazyFx.g("Stats").unlimited(tool) else str(tn)) if tn > 0 else "0")
-	_set_side(1, LazyFx.g("Lang").t("Alet değiştir"), "swap", Color(0.62, 0.65, 0.72), 0.0, true, "")
+	_set_side(1, LazyFx.g("Lang").t("$menus_switch_tool$"), "swap", Color(0.62, 0.65, 0.72), 0.0, true, "")
 	var scd = float(scene.salve_cooldown()) if scene.has_method("salve_cooldown") else 0.0
 	var sn_ = int(inv.get("salve", 0))
-	_set_side(2, LazyFx.g("Lang").t("Merhem"), "potion", Color(0.5, 0.9, 0.55), scd, sn_ > 0, str(sn_))
+	_set_side(2, LazyFx.g("Lang").t("$misc_salve$"), "potion", Color(0.5, 0.9, 0.55), scd, sn_ > 0, str(sn_))
 	var psel = LazyFx.g("ClanMech").pill_sel()
 	var pcd = float(scene.pill_cooldown()) if scene.has_method("pill_cooldown") else 0.0
 	if psel != "pill":
 		pcd = LazyFx.g("ClanMech").aki_pill_left(psel)
 	var many = LazyFx.g("ClanMech").pill_list().size() > 1
-	_set_side(3, LazyFx.g("Lang").t(String(LazyFx.g("ClanMech").AKI_PILL_NAMES.get(psel, "Asker Hapı"))).split("(")[0].strip_edges(), "potion" if psel == "mizu_tsutsu" else "pill", PILL_COLS.get(psel, PILL_COLS["pill"]), pcd, true, "∞" if psel == "pill" else "", Keys.name("pill_next") if many else "")
+	_set_side(3, Lang.head(LazyFx.g("Lang").t(String(LazyFx.g("ClanMech").AKI_PILL_NAMES.get(psel, "$items_pill_name$"))), "(").strip_edges(), "potion" if psel == "mizu_tsutsu" else "pill", PILL_COLS.get(psel, PILL_COLS["pill"]), pcd, true, "∞" if psel == "pill" else "", Keys.name("pill_next") if many else "")
 
 
 ## Yan yuvayı güncelle; görünüm değiştiyse yeniden çizdirir
@@ -586,7 +586,7 @@ func _build_texts() -> void:
 	obj.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var ov = LazyFx.g("UI").vbox(4)
 	obj.add_child(ov)
-	ov.add_child(LazyFx.g("UI").icon_label("mission", "GÖREV", 13, LazyFx.g("UI").ACCENT))
+	ov.add_child(LazyFx.g("UI").icon_label("mission", "$menus_mission$", 13, LazyFx.g("UI").ACCENT))
 	objective_lbl = LazyFx.g("UI").label("", 14, Color(LazyFx.g("UI").TEXT, 0.92))
 	objective_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	objective_lbl.custom_minimum_size = Vector2(346, 0)
@@ -720,8 +720,8 @@ func _update_objective_pointer(pl: Node3D) -> void:
 		var wp: Vector3 = Missions.target_marker
 		compass_dir = _target_screen_dir(pl, wp)
 		var dist = Vector2(wp.x - pl.global_position.x, wp.z - pl.global_position.z).length()
-		var nm: String = Missions.target_name if Missions.target_name != "" else "Hedef"
-		compass_lbl.text = "%s — %d m" % [LazyFx.g("Lang").t(nm), int(dist)] if dist > 6.0 else LazyFx.g("Lang").t("%s — buradasın") % LazyFx.g("Lang").t(nm)
+		var nm: String = Missions.target_name if Missions.target_name != "" else "$menus_objective$"
+		compass_lbl.text = "%s — %d m" % [LazyFx.g("Lang").t(nm), int(dist)] if dist > 6.0 else Lang.tf("menus_here", {"who": LazyFx.g("Lang").t(nm)})
 		compass.position.y = 84.0 if boss_box.visible else 14.0
 		if Engine.get_process_frames() % 3 == 0:   # pusula / harita üstü kare başına değil üç karede bir yeniden çizilir
 			compass.queue_redraw()
@@ -775,8 +775,8 @@ func doom(text: String) -> void:
 
 
 func msg(text: String, col := Color(1, 1, 1), dur := 3.5) -> void:
-	msg_lbl.text = Keys.fix(text)
-	LazyFx.g("NotifyLog").add(Keys.fix(text), col)   # kalıcı bildirim kutusu (sol alt, [X] büyütür)
+	msg_lbl.text = Keys.fix(Lang.t(text))
+	LazyFx.g("NotifyLog").add(text, col)   # kalıcı bildirim kutusu (sol alt, [X] büyütür)
 	msg_lbl.modulate = col
 	msg_t = dur
 
@@ -798,7 +798,7 @@ func float_text(text: String, col: Color) -> void:
 
 ## Sinematik afiş: ince altın çizgiler arasında büyük başlık, yumuşak kararma
 func banner(title: String, sub: String, col: Color) -> void:
-	LazyFx.g("NotifyLog").add(("%s — %s" % [LazyFx.g("Lang").t(title), LazyFx.g("Lang").t(sub)]) if sub != "" else LazyFx.g("Lang").t(title), col, "important")
+	LazyFx.g("NotifyLog").add(("%s — %s" % [title, sub]) if sub != "" else title, col, "important")
 	for c in banner_box.get_children():
 		c.queue_free()
 	var root = Control.new()
@@ -907,10 +907,10 @@ func dialog(title: String, text: String, options: Array) -> void:
 	last_dialog = text
 	last_options = options
 	# görev masası ve bingo kitabı kendi ekranlarında
-	if title.begins_with("Görev Masası — ") and Missions.board_village != "":
+	if Lang.src(title).begins_with("Görev Masası — ") and Missions.board_village != "":
 		show_mission_board(Missions.board_village)
 		return
-	if title.begins_with("BINGO KİTABI"):
+	if Lang.src(title).begins_with("BINGO KİTABI"):
 		Menus.bingo_book(get_tree().current_scene)
 		return
 	close_dialog()
@@ -1015,7 +1015,7 @@ func dialog(title: String, text: String, options: Array) -> void:
 		if o.has("tip"):
 			b.tooltip_text = o["tip"]
 		opt_parent.add_child(b)
-	var cl = _pill("Kapat [Esc]", close_dialog, 860 if many else 380, true)
+	var cl = _pill("$menus_close_esc$", close_dialog, 860 if many else 380, true)
 	opt_parent.add_child(cl)
 	box.modulate.a = 0.0
 	var t2 = box.create_tween().set_parallel(true)
@@ -1111,13 +1111,13 @@ func shop(title: String, items: Array) -> void:
 			var j: Dictionary = Data.jutsu.get(it.get("jutsu", ""), {})
 			if String(j.get("element", "")) != "" and not j["element"] in Game.profile["elements"]:
 				locked = true
-				lock_text = "Bu parşömen %s doğası olanlar için." % Menus._el_name(String(j["element"]))
+				lock_text = Lang.f("menus_this_scroll_for_those_with", {"element": Menus._el_name(String(j["element"]))})
 			elif int(Game.profile["level"]) < int(j.get("level", 1)):
 				locked = true
-				lock_text = "Güç %d gerekli." % int(j.get("level", 1))
+				lock_text = Lang.f("menus_power_required", {"level": int(j.get("level", 1))})
 			elif it.get("jutsu", "") in Game.profile["learned"]:
 				locked = true
-				lock_text = "Bunu zaten biliyorsun."
+				lock_text = "$menus_already_know_this$"
 		var iid = id
 		entries.append({"id": id, "name": it["name"], "price": LazyFx.g("Stats").price(int(it["price"])), "desc": it.get("desc", ""), "stats": "",
 			"locked": locked, "lock_text": lock_text, "owned": int(Game.profile["inventory"].get(id, 0)), "unlimited": LazyFx.g("Stats").unlimited(id), "rarity": 1 if it.get("kind", "") == "scroll" else 0,
@@ -1158,7 +1158,7 @@ func gear_shop(title: String, ids: Array) -> void:
 	Menus.shop_screen(title, entries, func(id):
 		var it = LazyFx.g("Gear").item(id)
 		if int(pr["ryo"]) < LazyFx.g("Stats").price(int(it["price"])):
-			msg("Yeterli Ryō yok!", Color(1, 0.5, 0.4))
+			msg("$menus_not_enough_ryo$", Color(1, 0.5, 0.4))
 		else:
 			Progress.add_ryo(-LazyFx.g("Stats").price(int(it["price"])))
 			LazyFx.g("Gear").grant(pr, id)
@@ -1168,28 +1168,28 @@ func gear_shop(title: String, ids: Array) -> void:
 				pr["unique_bought"].append(id)
 				ids = ids.filter(func(x): return x != id)
 			Sfx.play("coin")
-			msg("%s alındı! Giymek için: Tab > Ekipman" % it["name"], Color(0.6, 1, 0.6))
+			msg(Lang.f("menus_bought_wear_tab_equipment", {"who": Lang.who(it)}), Color(0.6, 1, 0.6))
 		gear_shop(title, ids), _sell_cb(title, func(): gear_shop(title, ids)))
 
 
 func _buy(id: String, title: String, items: Array) -> void:
 	var it: Dictionary = Data.items[id]
 	if int(Game.profile["ryo"]) < LazyFx.g("Stats").price(int(it["price"])):
-		msg("Yeterli Ryō yok!", Color(1, 0.5, 0.4))
+		msg("$menus_not_enough_ryo$", Color(1, 0.5, 0.4))
 	else:
 		if it["kind"] == "scroll":
 			var jid: String = it["jutsu"]
 			var j: Dictionary = Data.jutsu[jid]
 			if j["element"] != "" and not j["element"] in Game.profile["elements"]:
-				msg("Bu parşömen %s elementine sahip olanlar için." % j["element"], Color(1, 0.6, 0.4))
+				msg(Lang.f("menus_this_scroll_for_those_with_2", {"element": j["element"]}), Color(1, 0.6, 0.4))
 				shop(title, items)
 				return
 			if int(Game.profile["level"]) < int(j["level"]):
-				msg("Bu parşömen için Güç %d gerekli." % j["level"], Color(1, 0.6, 0.4))
+				msg(Lang.f("menus_this_scroll_requires_power", {"level": j["level"]}), Color(1, 0.6, 0.4))
 				shop(title, items)
 				return
 			if jid in Game.profile["learned"]:
-				msg("Bunu zaten biliyorsun.", Color(1, 0.8, 0.5))
+				msg("$menus_already_know_this$", Color(1, 0.8, 0.5))
 				shop(title, items)
 				return
 			Progress.add_ryo(-LazyFx.g("Stats").price(int(it["price"])))
@@ -1197,12 +1197,12 @@ func _buy(id: String, title: String, items: Array) -> void:
 		elif LazyFx.g("Stats").unlimited(id):
 			# aletler bir kez alınır, sonra sınırsız (her birinin 30 sn bekleme süresi var); Asker Hapı zaten bitmez
 			if id == "pill":
-				msg("Asker Hapı bitmez: bekleme süresiyle kullanılır.", Color(1, 0.85, 0.5))
+				msg("$menus_soldier_pills_never_run_out$", Color(1, 0.85, 0.5))
 				shop(title, items)
 				return
 			var is_throw = String(it.get("kind", "")) == "throw"   # merhem de sınırsız ama fırlatma aleti değil: alet yuvasına girmez
 			if int(Game.profile["inventory"].get(id, 0)) > 0:
-				msg(("%s zaten sende (sınırsız, 30 sn bekleme)." if is_throw else "%s zaten sende (bitmez, bekleme süresiyle kullanılır).") % it["name"], Color(1, 0.85, 0.5))
+				msg(Lang.f("menus_already_have_unlimited_30_cooldown" if is_throw else "menus_already_have_never_runs_out", {"who": Lang.who(it)}), Color(1, 0.85, 0.5))
 				shop(title, items)
 				return
 			Progress.add_ryo(-LazyFx.g("Stats").price(int(it["price"])))
@@ -1211,16 +1211,16 @@ func _buy(id: String, title: String, items: Array) -> void:
 			if is_throw:
 				Game.profile["throw_sel"] = id
 				Game.profile["tool_off"] = Array(Game.profile.get("tool_off", [])).filter(func(t): return t != id)
-				msg("%s alındı — artık sınırsız! [R] fırlat, [T] değiştir." % it["name"], Color(0.6, 1, 0.6))
+				msg(Lang.f("menus_bought_now_unlimited_r_throw", {"who": Lang.who(it)}), Color(0.6, 1, 0.6))
 			else:
-				msg("%s alındı — artık bitmez! [%s] ile kullan (bekleme süreli)." % [it["name"], Keys.name(id)], Color(0.6, 1, 0.6))
+				msg(Lang.f("menus_bought_never_runs_out_use", {"who": Lang.who(it), "keys": Keys.name(id)}), Color(0.6, 1, 0.6))
 		else:
 			Progress.add_ryo(-LazyFx.g("Stats").price(int(it["price"])))
 			var n = 5 if id in ["kunai", "shuriken"] else 1
 			var cap = LazyFx.g("Stats").carry_cap(Game.profile, id)
 			if int(Game.profile["inventory"].get(id, 0)) >= cap:
 				Progress.add_ryo(LazyFx.g("Stats").price(int(it["price"])))  # iade
-				msg("Çantan dolu (en fazla %d). Fūin Depolama yeteneği kapasiteyi artırır." % cap, Color(1, 0.7, 0.4))
+				msg(Lang.f("menus_bag_full_max_fuin_storage", {"cap": cap}), Color(1, 0.7, 0.4))
 				shop(title, items)
 				return
 			Game.profile["inventory"][id] = mini(cap, int(Game.profile["inventory"].get(id, 0)) + n)
@@ -1323,7 +1323,7 @@ func _process(dt: float) -> void:
 	var pr = Game.profile
 	fps_lbl.text = "FPS %d" % Engine.get_frames_per_second() if Game.settings["show_fps"] else ""
 	var cheat_on = Cheats.any_on()
-	cheat_lbl.text = "Hile açık" if cheat_on else ""
+	cheat_lbl.text = "$menus_cheats$" if cheat_on else ""
 	cheat_lbl.position.y = 208.0 if Game.settings["show_fps"] else 190.0
 	if buff_lbl:
 		buff_lbl.position.y = cheat_lbl.position.y + 18.0 if cheat_on else 190.0   # güçlendirme listesi yazının altına
@@ -1355,7 +1355,7 @@ func _process(dt: float) -> void:
 	if not cm.is_empty():
 		clan = {"label": LazyFx.g("Lang").t(String(cm["label"])), "v": cm["v"], "max": cm["max"], "col": cm["col"]}
 	var combat = pl.combat
-	vit.set_state({"name": String(pr.get("name", "")), "rank_txt": LazyFx.g("Lang").t("%s  •  Güç %d") % [LazyFx.g("Lang").upper(LazyFx.g("Lang").t(rname)), int(pr.get("level", 1))],
+	vit.set_state({"name": String(pr.get("name", "")), "rank_txt": Lang.tf("menus_power_3", {"who": LazyFx.g("Lang").upper(LazyFx.g("Lang").t(rname)), "foe_lv": int(pr.get("level", 1))}),
 		"hp": pl.hp, "hp_max": pl.max_hp, "hp_col": hcol, "trail": hp_trail_v, "ck": pl.chakra, "ck_max": pl.max_chakra,
 		"sta": pl.stamina, "sta_max": pl.max_stamina, "xp": LazyFx.g("Mastery").power_progress(pr), "ryo": int(pr.get("ryo", 0)),
 		"subs": combat.sub_bars if combat else 0, "rk": int(pr.get("rank", 0)), "clan": clan})
@@ -1378,7 +1378,7 @@ func _process(dt: float) -> void:
 			_ss_t = Time.get_ticks_msec() + 2000
 			LazyFx.g("SpecialSlots").refresh(pr)
 		var j: Dictionary = Data.jutsu.get(jid, {})
-		sn[1].text = LazyFx.g("Lang").t(String(j.get("name", jid))).split(":")[-1].split("(")[0].strip_edges()
+		sn[1].text = Lang.t(String(j.get("name", jid))).split(":")[-1].split("(")[0].strip_edges()
 		var cd: float = LazyFx.g("SpecialSlots").cooldown(pl, jid) if j.has("virtual") else (comb.cooldowns.get(jid, 0.0) if comb else 0.0)
 		var cost = PlayerCombat.cast_cost(j)
 		var tai = LazyFx.g("Stats").is_taijutsu(j)
@@ -1406,7 +1406,7 @@ func _process(dt: float) -> void:
 		it = {}   # sığınak kurma yazısı yanındaki kişiyi örtmesin (main.gd F sırası ile aynı)
 	if qn != null:
 		tk = qn
-	var ptxt = (String(catch.get("catch_label")) if catch.get("catch_label") != null else "Yakala!") if catch else (it.get("label", "") if not it.is_empty() else (LazyFx.g("Lang").t("Konuş: %s") % LazyFx.g("Lang").t(String(tk.display)) if tk else ""))
+	var ptxt = (String(catch.get("catch_label")) if catch.get("catch_label") != null else "$misc_catch$") if catch else (it.get("label", "") if not it.is_empty() else (Lang.tf("menus_talk", {"display": LazyFx.g("Lang").t(String(tk.display))}) if tk else ""))
 	# önce tam metin çevrilir (sözlükte "[F] ..." ile kayıtlı), sonra [F] atılır — eskiden önce atılıyor, çeviri bulunmuyordu
 	var ptr = LazyFx.g("Lang").t(String(ptxt))
 	if ptr == String(ptxt):

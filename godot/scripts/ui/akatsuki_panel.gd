@@ -8,9 +8,9 @@ const TARGET := 1000000
 ## Kasa kademeleri (2026-11-30 Discord önerisi: "1 milyondan sonra konan para işe yaramıyor, en az 3 milyon olmalı"):
 ## 1 milyon av ağı (canavar avı x1.5), 2 milyon kiralık ninjalar (ödül avı geliri +%50, av x1.75), 3 milyon kara pazar ağı
 ## (av x2, örgüte daha güçlü kaçaklar katılır). 3 milyondan sonra kasaya para konmaz.
-const TIERS := [[1000000, "Av ağı", "Casus ve izci ağı: kuyruklu canavar avları hızlanır."],
-	[2000000, "Kiralık ninjalar", "Kiralık ninjalar ödül avına katılır: ödül avı geliri artar, avlar daha da hızlanır."],
-	[3000000, "Kara pazar ağı", "Kara pazar ve muhbir ağı: canavarlar en hızlı bulunur, boş yüzükler daha çabuk dolar."]]
+const TIERS := [[1000000, "$akatsuki_hunting_network$", "$akatsuki_spy_scout_network_tailed_beast$"],
+	[2000000, "$akatsuki_hired_ninja$", "$akatsuki_hired_ninja_join_bounty_hunts$"],
+	[3000000, "$akatsuki_black_market_network$", "$akatsuki_black_market_informant_network_beasts$"]]
 const CAP := 3000000
 const AMOUNTS := [10000, 50000, 100000, 250000, -1]
 
@@ -48,9 +48,9 @@ static func open(t := "") -> void:
 	var rail = UI.vbox(10)
 	rail.custom_minimum_size = Vector2(100, 0)
 	root.add_child(rail)
-	var tabs := [["genel", "info", "Genel Bakış"], ["kasa", "coin", "Kasa"], ["bingo", "book", "Bingo Kitabı"], ["uye", "person", "Üyeler"], ["hedef", "flame", "Hedefler"]]
+	var tabs := [["genel", "info", "$akatsuki_overview$"], ["kasa", "coin", "$akatsuki_coffers$"], ["bingo", "book", "$akatsuki_bingo_book$"], ["uye", "person", "$akatsuki_members$"], ["hedef", "flame", "$akatsuki_objectives$"]]
 	if WorldAkatsuki.player_leads():
-		tabs.push_front(["lider", "star", "Liderlik"])   # lider: örgüt yönetimi (eski diyalog seçenekleri)
+		tabs.push_front(["lider", "star", "$skills_liderlik_name$"])   # lider: örgüt yönetimi (eski diyalog seçenekleri)
 	elif tab == "lider":
 		tab = "genel"
 	for tt in tabs:
@@ -91,24 +91,24 @@ static func _box(v: Control) -> VBoxContainer:
 static func _tab_genel(v: VBoxContainer) -> void:
 	var UI = LazyFx.g("UI")
 	var d: Dictionary = WorldAkatsuki.D()
-	_title(v, "GENEL BAKIŞ")
+	_title(v, "$akatsuki_overview_2$")
 	var g = _box(v)
 	var ld: Dictionary = WorldAkatsuki.leader()
-	g.add_child(UI.label(L().t("Lider: %s") % (L().t("sen") if WorldAkatsuki.player_leads() else String(ld.get("name", "?"))), 18, UI.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
-	g.add_child(UI.label(L().t("Dönem: %s") % (L().t("canavar avı") if String(d["phase"]) == "biju" else L().t("para (ödül avı)")), 16, UI.TEXT))
-	g.add_child(UI.label(L().t("Heykeldeki canavar: %d / 9    Üye: %d    Kasa: %s Ryō") % [WorldAkatsuki.sealed_n(), WorldAkatsuki.members().size() + 1, _num(int(d["funds"]))], 16, UI.TEXT))
-	g.add_child(UI.label(L().t("Senin yüzüğün: %s") % WorldAkatsuki.ring(WorldAkatsuki.slot_of("player")), 16, UI.ACCENT))
+	g.add_child(UI.label(Lang.tf("akatsuki_leader_4", {"who": (L().t("sen") if WorldAkatsuki.player_leads() else String(ld.get("name", "?")))}), 18, UI.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
+	g.add_child(UI.label(Lang.tf("akatsuki_era", {"biju": (L().t("$akatsuki_beast_hunt$") if String(d["phase"]) == "biju" else L().t("$akatsuki_money_bounty_hunting$"))}), 16, UI.TEXT))
+	g.add_child(UI.label(Lang.tf("akatsuki_beasts_statue_9_members_coffers", {"sealed_n": WorldAkatsuki.sealed_n(), "members": WorldAkatsuki.members().size() + 1, "funds": _num(int(d["funds"]))}), 16, UI.TEXT))
+	g.add_child(UI.label(Lang.tf("akatsuki_ring", {"player": WorldAkatsuki.ring(WorldAkatsuki.slot_of("player"))}), 16, UI.ACCENT))
 	if not WorldAkatsuki.player_leads():   # liderin gölgesiyle konuşma: canavar teslimi, mühür töreni, meydan okuma
-		v.add_child(UI.primary(L().t("Liderle konuş (teslim, tören, meydan okuma)"), func():
+		v.add_child(UI.primary(L().t("$akatsuki_speak_with_leader_hand_over$"), func():
 			Menus.clear()
 			ExamUI._resume()
 			WorldAkatsuki.leader_dialog(), 420, "person"))
-	v.add_child(UI.header(L().t("ORTAĞIN"), 20))
+	v.add_child(UI.header(L().t("$akatsuki_partner_4$"), 20))
 	var pv = _box(v)
 	var pid: String = WorldAkatsuki.partner_of("player")
 	var p: Dictionary = WorldPeople.get_p(pid) if pid != "" else {}
 	if p.is_empty():
-		pv.add_child(UI.label(L().t("Yüzüğünün eşi henüz boş; örgüt sana bir ortak arıyor."), 16, UI.MUTED))
+		pv.add_child(UI.label(L().t("$akatsuki_rings_partner_slot_still_empty$"), 16, UI.MUTED))
 		return
 	var h = UI.hbox(16)
 	pv.add_child(h)
@@ -117,19 +117,19 @@ static func _tab_genel(v: VBoxContainer) -> void:
 	iv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(iv)
 	iv.add_child(UI.label(String(p["name"]), 26, UI.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
-	iv.add_child(UI.label(L().t("%s yüzüğü  •  Güç %d") % [WorldAkatsuki.ring(WorldAkatsuki.slot_of(pid)), int(p["level"])], 16, Color(0.95, 0.85, 0.65)))
+	iv.add_child(UI.label(Lang.tf("akatsuki_ring_power", {"pid": WorldAkatsuki.ring(WorldAkatsuki.slot_of(pid)), "level": int(p["level"])}), 16, Color(0.95, 0.85, 0.65)))
 	var tr := int(me().get("trust", 10))
-	iv.add_child(UI.label(L().t("Güven: %s (%d/100)") % [L().t(_trust_name(tr)), tr], 17, UI.ACCENT))
+	iv.add_child(UI.label(Lang.tf("akatsuki_trust_100", {"trust_name": L().t(_trust_name(tr)), "n": tr}), 17, UI.ACCENT))
 	var tb = UI.bar(Color(0.85, 0.2, 0.22), 420, 12)
 	tb.value = tr
 	iv.add_child(tb)
-	iv.add_child(UI.label(L().t("Birlikte geçen zaman ve kasaya katkın güveni artırır."), 14, UI.MUTED))
+	iv.add_child(UI.label(L().t("$akatsuki_time_spent_together_contributions_coffers$"), 14, UI.MUTED))
 	var on := bool(me().get("follow", false))
-	iv.add_child(UI.button(L().t("Konuş"), func():
+	iv.add_child(UI.button(L().t("$beasts_talk$"), func():
 		Menus.clear()
 		ExamUI._resume()
 		talk_member(pid), 240, "person"))
-	iv.add_child(UI.primary(L().t("Takımdan çıkar") if on else L().t("Takıma al"), func():
+	iv.add_child(UI.primary(L().t("$akatsuki_remove_from_team$") if on else L().t("$akatsuki_add_team$"), func():
 		me()["follow"] = not on
 		if on:
 			despawn()
@@ -141,12 +141,12 @@ static func _tab_kasa(v: VBoxContainer) -> void:
 	var UI = LazyFx.g("UI")
 	var d: Dictionary = WorldAkatsuki.D()
 	var funds := int(d["funds"])
-	_title(v, "KASA")
+	_title(v, "$akatsuki_coffers_2$")
 	var a = _box(v)
-	a.add_child(UI.icon_label("coin", L().t("MEVCUT RYŌ"), 17, Color(0.95, 0.85, 0.65)))
+	a.add_child(UI.icon_label("coin", L().t("$akatsuki_current_ryo$"), 17, Color(0.95, 0.85, 0.65)))
 	a.add_child(UI.label("%s Ryō" % _num(funds), 44, UI.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
 	var b = _box(v)
-	b.add_child(UI.icon_label("star", L().t("HEDEFLER"), 17, Color(0.95, 0.85, 0.65)))
+	b.add_child(UI.icon_label("star", L().t("$akatsuki_targets$"), 17, Color(0.95, 0.85, 0.65)))
 	for tt in TIERS:
 		var got: bool = funds >= int(tt[0])
 		var tr0 = UI.hbox(12)
@@ -164,10 +164,10 @@ static func _tab_kasa(v: VBoxContainer) -> void:
 	bar.max_value = CAP
 	bar.value = mini(funds, CAP)
 	b.add_child(bar)
-	b.add_child(UI.label(L().t("Sonraki hedefe kalan: %s Ryō") % _num(nxt - funds) if nxt > 0 else L().t("Bütün hedeflere ulaşıldı: kasa dolu."), 16, Color(0.95, 0.85, 0.65)))
+	b.add_child(UI.label(Lang.tf("akatsuki_left_next_goal_ryo", {"funds": _num(nxt - funds)}) if nxt > 0 else L().t("$akatsuki_every_goal_reached_coffers_full$"), 16, Color(0.95, 0.85, 0.65)))
 	if nxt == 0:   # son kademe: kasaya para konmaz (eskiden konan para hiçbir işe yaramıyordu)
 		if WorldAkatsuki.player_leads() and funds > 0:
-			v.add_child(UI.button(L().t("Lider olarak kasadan al (%s Ryō)") % _num(funds), func():
+			v.add_child(UI.button(Lang.tf("akatsuki_take_from_coffers_as_leader", {"funds": _num(funds)}), func():
 				Progress.add_ryo(funds)
 				WorldAkatsuki.D()["funds"] = 0
 				Menus.clear()
@@ -179,7 +179,7 @@ static func _tab_kasa(v: VBoxContainer) -> void:
 	amt_lbl.custom_minimum_size = Vector2(220, 0)
 	var show_amt = func():
 		var x: int = AMOUNTS[_amt]
-		amt_lbl.text = L().t("Cebin hepsi (%s)") % _num(int(Game.profile.get("ryo", 0))) if x < 0 else "%s Ryō" % _num(x)
+		amt_lbl.text = Lang.tf("akatsuki_everything_have", {"ryo": _num(int(Game.profile.get("ryo", 0)))}) if x < 0 else "%s Ryō" % _num(x)
 	row.add_child(UI.button("◀", func():
 		_amt = (_amt - 1 + AMOUNTS.size()) % AMOUNTS.size()
 		show_amt.call(), 48))
@@ -187,10 +187,10 @@ static func _tab_kasa(v: VBoxContainer) -> void:
 	row.add_child(UI.button("▶", func():
 		_amt = (_amt + 1) % AMOUNTS.size()
 		show_amt.call(), 48))
-	row.add_child(UI.primary(L().t("Cebinden kasaya koy"), func(): _donate(), 280, "coin"))
+	row.add_child(UI.primary(L().t("$akatsuki_add_ryo_from_pocket$"), func(): _donate(), 280, "coin"))
 	show_amt.call()
 	if WorldAkatsuki.player_leads() and funds > 0:
-		v.add_child(UI.button(L().t("Lider olarak kasadan al (%s Ryō)") % _num(funds), func():
+		v.add_child(UI.button(Lang.tf("akatsuki_take_from_coffers_as_leader", {"funds": _num(funds)}), func():
 			Progress.add_ryo(funds)
 			WorldAkatsuki.D()["funds"] = 0
 			Menus.clear()
@@ -199,8 +199,8 @@ static func _tab_kasa(v: VBoxContainer) -> void:
 
 static func _tab_bingo(v: VBoxContainer) -> void:
 	var UI = LazyFx.g("UI")
-	_title(v, "BİNGO KİTABI", "Akatsuki'nin ödül için izlediği kaçaklar")
-	v.add_child(UI.label(L().t("KAÇAK HEDEFLER"), 18, Color(0.95, 0.75, 0.45), HORIZONTAL_ALIGNMENT_LEFT, true))
+	_title(v, "$akatsuki_bingo_book_2$", "$akatsuki_rogues_tracked_by_akatsuki_for$")
+	v.add_child(UI.label(L().t("$akatsuki_rogue_targets$"), 18, Color(0.95, 0.75, 0.45), HORIZONTAL_ALIGNMENT_LEFT, true))
 	var sc = ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -215,11 +215,11 @@ static func _tab_bingo(v: VBoxContainer) -> void:
 	for e in bl.slice(0, 9):
 		grid.add_child(_target_card(e))
 	if bl.is_empty():
-		v.add_child(UI.label(L().t("Şu an izlenen kaçak yok."), 16, UI.MUTED))
+		v.add_child(UI.label(L().t("$akatsuki_no_rogues_being_tracked_right$"), 16, UI.MUTED))
 
 
 static func _tab_uye(v: VBoxContainer) -> void:
-	_title(v, "ÜYELER")
+	_title(v, "$akatsuki_current_members$")
 	var sc = ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -238,18 +238,18 @@ static func _tab_uye(v: VBoxContainer) -> void:
 static func _tab_hedef(v: VBoxContainer) -> void:
 	var UI = LazyFx.g("UI")
 	var d: Dictionary = WorldAkatsuki.D()
-	_title(v, "HEDEFLER")
+	_title(v, "$akatsuki_targets$")
 	var g = _box(v)
 	if String(d["phase"]) == "biju":
-		g.add_child(UI.label(L().t("Dönemin amacı: dokuz kuyruklu canavarı heykele mühürlemek."), 17, UI.CREAM))
+		g.add_child(UI.label(L().t("$akatsuki_current_goal_seal_all_nine$"), 17, UI.CREAM))
 		if String(d.get("biju_why", "")) == "time":
-			g.add_child(UI.label(L().t("Kasa 1.000.000 Ryō'ya dolmadan bir yıl geçtiği için lider avı başlattı."), 14, UI.MUTED))
+			g.add_child(UI.label(L().t("$akatsuki_year_passed_before_coffers_reached$"), 14, UI.MUTED))
 		if WorldAkatsuki.sealed_n() > 0:
-			g.add_child(UI.label(L().t("Örgüt sen katılmadan önce de çalışıyordu: heykeldeki canavarları önceki üyeler yakaladı."), 14, UI.MUTED))
+			g.add_child(UI.label(L().t("$akatsuki_organization_was_active_before_joined$"), 14, UI.MUTED))
 	else:
-		g.add_child(UI.label(L().t("Dönemin amacı: ödül avıyla kasayı doldurmak. Kasa 1.000.000 Ryō'ya dolunca (en geç bir yıl içinde) Rinnegan sahibi lider kuyruklu canavar avını başlatır."), 17, UI.CREAM))
-	g.add_child(UI.label(L().t("Heykeldeki canavar: %d / 9") % WorldAkatsuki.sealed_n(), 16, UI.ACCENT))
-	v.add_child(UI.header(L().t("TAKIMLARIN AVI"), 20))
+		g.add_child(UI.label(L().t("$akatsuki_current_goal_fill_coffers_through$"), 17, UI.CREAM))
+	g.add_child(UI.label(Lang.tf("akatsuki_beasts_statue_9", {"sealed_n": WorldAkatsuki.sealed_n()}), 16, UI.ACCENT))
+	v.add_child(UI.header(L().t("$akatsuki_team_assignments$"), 20))
 	var t = _box(v)
 	var sl: Array = d["slots"]
 	var asg: Dictionary = d["assign"]
@@ -259,14 +259,14 @@ static func _tab_hedef(v: VBoxContainer) -> void:
 		if names.is_empty():
 			continue
 		var tg := String(asg.get(str(pair), ""))
-		t.add_child(UI.label("%s  —  %s" % [" & ".join(PackedStringArray(names)), (L().t("hedef: %s") % TailedBeasts._bname(tg)) if tg != "" else L().t("hedef yok")], 16, UI.TEXT))
+		t.add_child(UI.label("%s  —  %s" % [" & ".join(PackedStringArray(names)), (Lang.tf("akatsuki_target", {"bname": TailedBeasts._bname(tg)})) if tg != "" else L().t("$akatsuki_no_target$")], 16, UI.TEXT))
 
 
 ## Liderlik (oyuncu Akatsuki'nin lideri): dönem, takımların avı (◀ ▶ hedef), yüzük adayları (portreli), mühür
 static func _tab_lider(v: VBoxContainer) -> void:
 	var UI = LazyFx.g("UI")
 	var d: Dictionary = WorldAkatsuki.D()
-	_title(v, "LİDERLİK", "Örgüt senin emrinde")
+	_title(v, "$akatsuki_leadership$", "$akatsuki_organization_yours_command$")
 	var sc = ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -277,20 +277,20 @@ static func _tab_lider(v: VBoxContainer) -> void:
 	# dönem
 	var e = _box(col)
 	var biju := String(d["phase"]) == "biju"
-	e.add_child(UI.label(L().t("Dönem: %s") % (L().t("canavar avı") if biju else L().t("para (ödül avı)")), 20, UI.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
-	e.add_child(UI.label(L().t("Para döneminde takımlar ödül avıyla kasayı doldurur; canavar avında her takım bir kuyruklu canavarın peşine düşer (bütün yüzükler, %d üye, dolu olmalı).") % WorldAkatsuki.HUNT_MIN, 14, UI.MUTED))
-	e.add_child(UI.primary(L().t("Para dönemine dön (ödül avı)") if biju else L().t("Canavar avını başlat"), func():
+	e.add_child(UI.label(Lang.tf("akatsuki_era", {"biju": (L().t("$akatsuki_beast_hunt$") if biju else L().t("$akatsuki_money_bounty_hunting$"))}), 20, UI.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
+	e.add_child(UI.label(Lang.tf("akatsuki_money_phase_teams_fill_treasury", {"hunt_min": WorldAkatsuki.HUNT_MIN}), 14, UI.MUTED))
+	e.add_child(UI.primary(L().t("$akatsuki_return_money_phase_bounty_hunting$") if biju else L().t("$akatsuki_begin_beast_hunt$"), func():
 		if not biju and not WorldAkatsuki.full():
-			Hud.msg(L().t("Yüzükler eksik: bütün %d yüzük sahibini bulmadan canavar avı başlamaz.") % WorldAkatsuki.HUNT_MIN, Color(0.9, 0.4, 0.4))
+			Hud.msg(Lang.tf("akatsuki_rings_missing_beast_hunt_cant", {"hunt_min": WorldAkatsuki.HUNT_MIN}), Color(0.9, 0.4, 0.4))
 			return
 		d["phase"] = "kane" if biju else "biju"
 		if not biju:
-			WorldAkatsuki._news("Akatsuki artık kuyruklu canavarların peşinde.", true)
+			WorldAkatsuki._news("$akatsuki_akatsuki_now_hunting_tailed_beasts$", true)
 		Menus.clear()
 		open("lider"), 320, "flame"))
 	# takımların avı
 	if biju:
-		col.add_child(UI.header(L().t("TAKIMLARIN AVI"), 20))
+		col.add_child(UI.header(L().t("$akatsuki_team_assignments$"), 20))
 		var t = _box(col)
 		var sl: Array = d["slots"]
 		var free: Array = [""] + WorldAkatsuki._free_beasts()
@@ -307,7 +307,7 @@ static func _tab_lider(v: VBoxContainer) -> void:
 			row.add_child(nl)
 			var key := str(pair)
 			var cur := String((d["assign"] as Dictionary).get(key, ""))
-			var lbl = UI.label(TailedBeasts._bname(cur) if cur != "" else L().t("hedef yok"), 16, UI.ACCENT, HORIZONTAL_ALIGNMENT_CENTER, true)
+			var lbl = UI.label(TailedBeasts._bname(cur) if cur != "" else L().t("$akatsuki_no_target$"), 16, UI.ACCENT, HORIZONTAL_ALIGNMENT_CENTER, true)
 			lbl.custom_minimum_size = Vector2(260, 0)
 			var step = func(dd: int):
 				var c0 := String((d["assign"] as Dictionary).get(key, ""))
@@ -317,57 +317,57 @@ static func _tab_lider(v: VBoxContainer) -> void:
 					(d["assign"] as Dictionary).erase(key)
 				else:
 					d["assign"][key] = nx
-				lbl.text = TailedBeasts._bname(nx) if nx != "" else L().t("hedef yok")
+				lbl.text = TailedBeasts._bname(nx) if nx != "" else L().t("$akatsuki_no_target$")
 			row.add_child(UI.button("◀", func(): step.call(-1), 48))
 			row.add_child(lbl)
 			row.add_child(UI.button("▶", func(): step.call(1), 48))
 	# takımlar ve ortaklar: her yüzüğün kişisini değiştir (kendi ortağın dahil)
-	col.add_child(UI.header(L().t("TAKIMLAR VE ORTAKLAR"), 20))
+	col.add_child(UI.header(L().t("$akatsuki_teams_partners$"), 20))
 	var tm = _box(col)
-	tm.add_child(UI.label(L().t("Yüzük yerinde kalır; kişiler yer değiştirir. Sana gönlü kırık üye eşleşmeyi reddedebilir."), 14, UI.MUTED))
+	tm.add_child(UI.label(L().t("$akatsuki_rings_stay_where_they_people$"), 14, UI.MUTED))
 	var slt: Array = d["slots"]
 	for pair in 5:
 		var rowt = UI.hbox(10)
 		tm.add_child(rowt)
-		rowt.add_child(UI.label(L().t("Senin takımın") if pair == 0 else L().t("Takım %d") % pair, 16, Color(0.95, 0.85, 0.65), HORIZONTAL_ALIGNMENT_LEFT, true))
+		rowt.add_child(UI.label(L().t("$akatsuki_team_2$") if pair == 0 else Lang.tf("akatsuki_team", {"pair": pair}), 16, Color(0.95, 0.85, 0.65), HORIZONTAL_ALIGNMENT_LEFT, true))
 		for k in 2:
 			var si: int = pair * 2 + k
 			if si >= slt.size():
 				continue
 			var sid := String(slt[si])
-			var nmt: String = L().t("sen") if sid == "player" else (String(WorldPeople.get_p(sid).get("name", "")) if WorldAkatsuki._ok(sid) else L().t("(boş yüzük)"))
+			var nmt: String = L().t("sen") if sid == "player" else (String(WorldPeople.get_p(sid).get("name", "")) if WorldAkatsuki._ok(sid) else L().t("$akatsuki_empty_ring$"))
 			var nlt = UI.label("%s: %s" % [WorldAkatsuki.ring(si), nmt], 15, UI.CREAM)
 			nlt.custom_minimum_size = Vector2(300, 0)
 			rowt.add_child(nlt)
 			if sid != "player":
 				var sidx: int = si
-				rowt.add_child(UI.button(L().t("Değiştir"), func(): _swap_pick(sidx), 120))
+				rowt.add_child(UI.button(L().t("$akatsuki_change$"), func(): _swap_pick(sidx), 120))
 	# mühür
 	var jar: Array = TailedBeasts.jarred()
 	if not jar.is_empty() or not WorldAkatsuki.sealing().is_empty():
-		col.add_child(UI.header(L().t("MÜHÜR"), 20))
+		col.add_child(UI.header(L().t("$akatsuki_sealing$"), 20))
 		var m = _box(col)
 		if not WorldAkatsuki.sealing().is_empty():
-			m.add_child(UI.primary(L().t("Mühür törenini yönet"), func():
+			m.add_child(UI.primary(L().t("$akatsuki_lead_sealing_ritual$"), func():
 				Menus.clear()
 				ExamUI._resume()
 				WorldAkatsuki.ritual(), 300, "flame"))
 		for bid in jar:
 			var b2 := String(bid)
-			m.add_child(UI.button(L().t("Heykele mühürle: %s") % TailedBeasts._bname(b2), func():
+			m.add_child(UI.button(Lang.tf("akatsuki_seal_into_statue", {"bid": TailedBeasts._bname(b2)}), func():
 				WorldAkatsuki.capture(b2, String(Game.profile.get("name", "")), ["player"])
 				Menus.clear()
 				open("lider"), 340, "flame"))
 	# yeni üye: Gedō Mazō'nun bulduğu aday (otomatik alım yok; 2026-11-30 Discord önerisi, kullanıcı: "adamın dediği gibi yap")
-	col.add_child(UI.header(L().t("GEDŌ MAZŌ'NUN BULDUĞU ADAY"), 20))
+	col.add_child(UI.header(L().t("$akatsuki_candidate_found_by_gedo_statue_2$"), 20))
 	var sl2: Array = d["slots"]
 	if sl2.find("", 1) < 0:
-		col.add_child(UI.label(L().t("Sahipsiz yüzük kalmadı. Yer açmak için Üyeler sekmesinden bir yüzük al."), 15, UI.MUTED))
+		col.add_child(UI.label(L().t("$akatsuki_no_rings_free_take_ring$"), 15, UI.MUTED))
 		return
 	var AR = LazyFx.g("AkaRecruit")
 	var cp: Dictionary = AR.cand()
 	if cp.is_empty():
-		col.add_child(UI.label(L().t("Heykel henüz bir aday bulmadı. Boş yüzük varken Gedō Mazō dünyayı tarar; bulunca haber gelir."), 15, UI.MUTED))
+		col.add_child(UI.label(L().t("$akatsuki_statue_has_not_found_candidate$"), 15, UI.MUTED))
 		return
 	var cc = UI.card(UI.LINE)
 	col.add_child(cc)
@@ -378,16 +378,16 @@ static func _tab_lider(v: VBoxContainer) -> void:
 	cv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ch.add_child(cv)
 	cv.add_child(UI.label(String(cp["name"]), 24, UI.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
-	cv.add_child(UI.label(L().t("Güç %d") % int(cp["level"]), 17, Color(0.95, 0.35, 0.3), HORIZONTAL_ALIGNMENT_LEFT, true))
-	cv.add_child(UI.label(L().t("Kaçak") if WorldPeople.is_rogue(cp) else L().t("%s ninjası (köyüne bağı zayıf)") % WorldPeople.vname(String(cp["village"])), 14, UI.MUTED))
+	cv.add_child(UI.label(Lang.tf("menus_power_4", {"level": int(cp["level"])}), 17, Color(0.95, 0.35, 0.3), HORIZONTAL_ALIGNMENT_LEFT, true))
+	cv.add_child(UI.label(L().t("Kaçak") if WorldPeople.is_rogue(cp) else Lang.tf("akatsuki_ninja_weak_loyalty_their_village", {"village": WorldPeople.vname(String(cp["village"]))}), 14, UI.MUTED))
 	var sc0: Dictionary = AR.D()
 	var mode := String(sc0.get("mode", ""))
 	if mode == "team" and float(sc0.get("team_until", 0.0)) > 0.0:
-		cv.add_child(UI.label(L().t("Takım %d onu getirmeye gitti; dönünce haber verecekler.") % int(sc0.get("team", 1)), 16, UI.ACCENT))
+		cv.add_child(UI.label(Lang.tf("akatsuki_team_went_bring_them_they", {"team": int(sc0.get("team", 1))}), 16, UI.ACCENT))
 		return
 	if mode == "self":
-		cv.add_child(UI.label(L().t("Yeri haritada işaretli: git, konuş, gücünü göster."), 16, UI.ACCENT))
-	cv.add_child(UI.primary(L().t("Kendim gideceğim (izci yerini gösterir)"), func():
+		cv.add_child(UI.label(L().t("$akatsuki_their_location_marked_map_go$"), 16, UI.ACCENT))
+	cv.add_child(UI.primary(L().t("$akatsuki_ill_go_myself_tracker_shows$"), func():
 		AR.go_self()
 		Menus.clear()
 		ExamUI._resume(), 420, "map"))
@@ -396,7 +396,7 @@ static func _tab_lider(v: VBoxContainer) -> void:
 		if tp <= 0.0:
 			continue
 		var pr2: int = pair
-		cv.add_child(UI.button(L().t("Takım %d'yi gönder (güç %d, başarı ~%%%d)") % [pair, int(tp), int(AR.team_chance(pair) * 100.0)], func():
+		cv.add_child(UI.button(Lang.tf("akatsuki_send_team_power_success", {"pair": pair, "n": int(tp), "pair2": int(AR.team_chance(pair) * 100.0)}), func():
 			var res: String = AR.send_team(pr2)
 			Menus.clear()
 			open("lider")
@@ -414,12 +414,12 @@ static func _num(n: int) -> String:
 
 static func _trust_name(t: int) -> String:
 	if t >= 80:
-		return "Kardeş gibi"
+		return "$akatsuki_like_family$"
 	if t >= 55:
-		return "Yoldaş"
+		return "$akatsuki_comrade$"
 	if t >= 30:
-		return "Ortak"
-	return "Yabancı"
+		return "$akatsuki_partner_5$"
+	return "$akatsuki_stranger$"
 
 
 static func _look(p: Dictionary) -> Dictionary:
@@ -464,10 +464,10 @@ static func _target_card(e: Dictionary) -> Control:
 	v.add_child(UI.label("%s Ryō" % _num(int(e.get("bounty", 0))), 16, Color(0.95, 0.35, 0.3), HORIZONTAL_ALIGNMENT_LEFT, true))
 	var vid := String(e.get("village", ""))
 	if vid != "":
-		v.add_child(UI.label(L().t("%s kaçağı") % LazyFx.g("WorldRelations").vn(vid), 13, UI.MUTED))
+		v.add_child(UI.label(Lang.tf("akatsuki_rogue_from", {"village": LazyFx.g("WorldRelations").vn(vid)}), 13, UI.MUTED))
 	var id = e.get("id")
 	var tracked := bool(e.get("tracked", false))
-	v.add_child(UI.button(L().t("Takipte") if tracked else L().t("Takip et"), func():
+	v.add_child(UI.button(L().t("$akatsuki_tracking$") if tracked else L().t("$akatsuki_track$"), func():
 		Missions.track_bounty(id)
 		Menus.clear()
 		open(), 150))
@@ -480,7 +480,7 @@ static func _member_card(i: int, id: String) -> Control:
 	c.custom_minimum_size = Vector2(560, 0)
 	var outer = UI.vbox(8)
 	c.add_child(outer)
-	var rank0: String = L().t("LİDER") if String(WorldAkatsuki.D()["leader"]) == id else L().t("ÜYE")
+	var rank0: String = L().t("$akatsuki_leader_5$") if String(WorldAkatsuki.D()["leader"]) == id else L().t("$akatsuki_member_3$")
 	outer.add_child(UI.label(rank0, 18, Color(0.95, 0.75, 0.45), HORIZONTAL_ALIGNMENT_LEFT, true))
 	var h = UI.hbox(16)
 	outer.add_child(h)
@@ -506,19 +506,19 @@ static func _member_card(i: int, id: String) -> Control:
 	v.add_child(UI.label(name, 24, UI.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
 	var pid: String = WorldAkatsuki.partner_of(id)
 	var pn: String = L().t("sen") if pid == "player" else (String(WorldPeople.get_p(pid).get("name", "—")) if pid != "" else "—")
-	v.add_child(UI.label(L().t("Ortak: %s") % pn, 18, Color(0.95, 0.85, 0.65)))
-	var rank: String = L().t("Lider") if String(WorldAkatsuki.D()["leader"]) == id else L().t("Üye")
-	v.add_child(UI.label(L().t("Akatsuki rütbesi: %s") % rank, 18, Color(0.95, 0.85, 0.65)))
-	v.add_child(UI.label(L().t("%s yüzüğü  •  Güç %d") % [WorldAkatsuki.ring(i), lv], 15, UI.MUTED))
+	v.add_child(UI.label(Lang.tf("akatsuki_partner_3", {"who": pn}), 18, Color(0.95, 0.85, 0.65)))
+	var rank: String = L().t("$akatsuki_leader_6$") if String(WorldAkatsuki.D()["leader"]) == id else L().t("$akatsuki_member_4$")
+	v.add_child(UI.label(Lang.tf("akatsuki_akatsuki_rank", {"rank": rank}), 18, Color(0.95, 0.85, 0.65)))
+	v.add_child(UI.label(Lang.tf("akatsuki_ring_power", {"pid": WorldAkatsuki.ring(i), "level": lv}), 15, UI.MUTED))
 	if id != "player":
 		var bd := bond(id)
-		v.add_child(UI.label(L().t("Sana gönlü: %s (%d/100)") % [L().t(_trust_name(bd)), bd], 15, UI.ACCENT))
-		v.add_child(UI.button(L().t("Konuş"), func():
+		v.add_child(UI.label(Lang.tf("akatsuki_feelings_toward_100", {"trust_name": L().t(_trust_name(bd)), "n": bd}), 15, UI.ACCENT))
+		v.add_child(UI.button(L().t("$beasts_talk$"), func():
 			Menus.clear()
 			ExamUI._resume()
 			talk_member(id), 160))
 	if WorldAkatsuki.player_leads() and id != "player" and i > 0:
-		v.add_child(UI.button(L().t("Yüzüğünü al (kov)"), func():
+		v.add_child(UI.button(L().t("$akatsuki_take_their_ring_expel$"), func():
 			WorldAkatsuki.expel(id)
 			Menus.clear()
 			open("uye"), 220))
@@ -544,9 +544,9 @@ static func add_bond(id: String, n: int) -> void:
 
 
 const CHAT := {
-	"cold": ["Konuşacak bir şeyimiz yok.", "Yüzük bizi birleştiriyor, o kadar.", "Bana güvenmeni beklemiyorum. Ben de sana güvenmiyorum."],
-	"warm": ["Son avda arkamı kolladın. Unutmam.", "Köyümü bıraktığım geceyi hâlâ düşünüyorum...", "Bu örgütte çoğu kişi kendi peşinde. Sen farklısın."],
-	"close": ["Lider ne derse desin, senin yanında dururum.", "Bir gün bu pelerini çıkarırsak... ne yaparsın?", "Sırtımı yalnız sana dönerim."],
+	"cold": ["$akatsuki_we_have_nothing_talk_about$", "$akatsuki_ring_binds_us_thats_all$", "$akatsuki_i_dont_expect_trust_me$"],
+	"warm": ["$akatsuki_covered_my_back_last_hunt$", "$akatsuki_i_still_think_about_night$", "$akatsuki_most_people_this_organization_only$"],
+	"close": ["$akatsuki_whatever_leader_says_ill_stand$", "$akatsuki_if_we_ever_take_off$", "$akatsuki_youre_only_one_id_turn$"],
 }
 
 
@@ -563,34 +563,34 @@ static func talk_member(id: String) -> void:
 		me()["talk_t"] = {}
 	var last := float((me()["talk_t"] as Dictionary).get(id, 0.0))
 	var opts := []
-	opts.append({"label": L().t("Sohbet et"), "cb": func():
+	opts.append({"label": L().t("$akatsuki_chat$"), "cb": func():
 		if now - last < 120.0:
-			Hud.dialog(who, L().t("Az önce konuştuk. Sonra."), [])
+			Hud.dialog(who, L().t("$akatsuki_we_just_talked_later$"), [])
 			return
 		me()["talk_t"][id] = now
 		add_bond(id, 3)
-		Hud.dialog(who, L().t(String((CHAT[tier] as Array).pick_random())) + "\n\n" + L().t("(Gönlü +3: %d/100)") % bond(id), [])})
-	opts.append({"label": L().t("Hediye ver (−5.000 Ryō)"), "cb": func():
+		Hud.dialog(who, L().t(String((CHAT[tier] as Array).pick_random())) + "\n\n" + Lang.tf("akatsuki_feelings_3_100", {"bond": bond(id)}), [])})
+	opts.append({"label": L().t("$akatsuki_give_gift_5_000_ryo$"), "cb": func():
 		if int(Game.profile.get("ryo", 0)) < 5000:
-			Hud.dialog(who, L().t("Cebinde 5.000 Ryō yok."), [])
+			Hud.dialog(who, L().t("$akatsuki_dont_have_5_000_ryo$"), [])
 			return
 		Progress.add_ryo(-5000)
 		add_bond(id, 6)
-		Hud.dialog(who, L().t("Parayı alıp pelerininin içine sokuyor. \"...İşime yarar.\"") + "\n\n" + L().t("(Gönlü +6: %d/100)") % bond(id), [])})
+		Hud.dialog(who, L().t("$akatsuki_they_take_money_tuck_into$") + "\n\n" + Lang.tf("akatsuki_feelings_6_100", {"bond": bond(id)}), [])})
 	var asked: Array = me().get("asked", [])
 	if bd >= 30 and not id in asked:
-		opts.append({"label": L().t("Geçmişini sor"), "cb": func():
+		opts.append({"label": L().t("$akatsuki_ask_about_their_past$"), "cb": func():
 			if not me().has("asked"):
 				me()["asked"] = []
 			(me()["asked"] as Array).append(id)
 			add_bond(id, 4)
 			var cr: Array = p.get("crimes", [])
-			var why: String = L().t(String(cr[0])) if not cr.is_empty() else L().t("köyünden kaçtı")
-			Hud.dialog(who, L().t("Uzun bir sessizlik. \"%s. Kimseye anlatmadım bunu.\"") % why + "\n\n" + L().t("(Gönlü +4: %d/100)") % bond(id), [])})
+			var why: String = L().t(String(cr[0])) if not cr.is_empty() else L().t("$akatsuki_fled_their_village$")
+			Hud.dialog(who, Lang.tf("akatsuki_long_silence_ive_never_told", {"why": why}) + "\n\n" + Lang.tf("akatsuki_feelings_4_100", {"bond": bond(id)}), [])})
 	if WorldAkatsuki.player_leads() and id != WorldAkatsuki.partner_of("player"):
-		opts.append({"label": L().t("Ortağım ol"), "cb": func(): _swap(WorldAkatsuki.slot_of(id), 1)})
-	var line: String = L().t({"cold": "Soğuk bir bakış atıyor. \"Ne istiyorsun?\"", "warm": "Başını kaldırıyor. \"Söyle.\"", "close": "Hafifçe gülümsüyor. \"Seni bekliyordum.\""}[tier])
-	Hud.dialog(who, line + "\n" + L().t("Sana gönlü: %s (%d/100)") % [L().t(_trust_name(bd)), bd], opts)
+		opts.append({"label": L().t("$akatsuki_be_my_partner$"), "cb": func(): _swap(WorldAkatsuki.slot_of(id), 1)})
+	var line: String = L().t({"cold": "$akatsuki_they_give_cold_look_what$", "warm": "$akatsuki_they_look_up_speak$", "close": "$akatsuki_faint_smile_i_was_waiting$"}[tier])
+	Hud.dialog(who, line + "\n" + Lang.tf("akatsuki_feelings_toward_100", {"trust_name": L().t(_trust_name(bd)), "n": bd}), opts)
 
 
 ## Lider: bir yüzüğe kimi koyacağını seç
@@ -604,12 +604,12 @@ static func _swap_pick(si: int) -> void:
 		if id == "player":
 			continue
 		var jj: int = j
-		var lab: String = (String(WorldPeople.get_p(id)["name"]) if WorldAkatsuki._ok(id) else L().t("(boş yüzük)")) + "  —  " + WorldAkatsuki.ring(j)
+		var lab: String = (String(WorldPeople.get_p(id)["name"]) if WorldAkatsuki._ok(id) else L().t("$akatsuki_empty_ring$")) + "  —  " + WorldAkatsuki.ring(j)
 		opts.append({"label": lab, "cb": func(): _swap(si, jj)})
-	opts.append({"label": L().t("Vazgeç"), "cb": func(): open("lider")})
+	opts.append({"label": L().t("$beasts_cancel$"), "cb": func(): open("lider")})
 	Menus.clear()
 	ExamUI._resume()
-	Hud.dialog(L().t("Takımlar"), L().t("%s yüzüğüne kim geçsin?") % WorldAkatsuki.ring(si), opts)
+	Hud.dialog(L().t("$akatsuki_teams$"), Lang.tf("akatsuki_who_should_take_ring", {"ring": WorldAkatsuki.ring(si)}), opts)
 
 
 ## İki yüzüğün kişisini değiştirir; ortağın değişirse güven yeni ortağın gönlüne geçer
@@ -620,7 +620,7 @@ static func _swap(a: int, b: int) -> void:
 		return
 	for id in [String(sl[a]), String(sl[b])]:
 		if WorldAkatsuki._ok(id) and bond(id) < 15:
-			Hud.dialog("%s — Akatsuki" % String(WorldPeople.get_p(id)["name"]), L().t("\"Senin emrinle yer değiştirmem. Önce bana güvenini göster.\" (gönlü kırık: konuş, hediye ver)"), [])
+			Hud.dialog("%s — Akatsuki" % String(WorldPeople.get_p(id)["name"]), L().t("$akatsuki_i_wont_move_orders_show$"), [])
 			return
 	var old_p: String = WorldAkatsuki.partner_of("player")
 	var old_tr := int(me().get("trust", 10))
@@ -635,7 +635,7 @@ static func _swap(a: int, b: int) -> void:
 			me()["bond"][old_p] = old_tr
 		me()["trust"] = int((me()["bond"] as Dictionary).get(new_p, 10))
 		despawn()
-	Hud.msg(L().t("Yüzükler yer değiştirdi: %s ↔ %s") % [WorldAkatsuki.ring(a), WorldAkatsuki.ring(b)], Color(0.9, 0.4, 0.4), 5.0)
+	Hud.msg(Lang.tf("akatsuki_rings_swapped", {"ring": WorldAkatsuki.ring(a), "ring2": WorldAkatsuki.ring(b)}), Color(0.9, 0.4, 0.4), 5.0)
 	open("lider")
 
 
@@ -645,7 +645,7 @@ static func _donate() -> void:
 	var give: int = have if a < 0 else mini(a, have)
 	give = mini(give, maxi(0, CAP - int(WorldAkatsuki.D()["funds"])))   # son hedefin üstü konmaz
 	if give <= 0:
-		Hud.msg(L().t("Cebinde koyacak para yok."), Color(1, 0.6, 0.5))
+		Hud.msg(L().t("$akatsuki_have_no_money_put$"), Color(1, 0.6, 0.5))
 		return
 	Progress.add_ryo(-give)
 	var d: Dictionary = WorldAkatsuki.D()
@@ -654,7 +654,7 @@ static func _donate() -> void:
 	me()["trust"] = mini(100, int(me().get("trust", 10)) + maxi(1, give / 50000))
 	for tt in TIERS:
 		if before < int(tt[0]) and int(d["funds"]) >= int(tt[0]):
-			Hud.banner(L().t("AKATSUKI"), L().t("Kasa hedefi: %s. %s") % [L().t(String(tt[1])), L().t(String(tt[2]))], Color(0.85, 0.15, 0.18))
+			Hud.banner(L().t("AKATSUKI"), Lang.tf("akatsuki_coffers_goal", {"text": L().t(String(tt[1])), "text2": L().t(String(tt[2]))}), Color(0.85, 0.15, 0.18))
 	Menus.clear()
 	open("kasa")
 

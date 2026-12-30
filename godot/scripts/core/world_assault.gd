@@ -80,7 +80,7 @@ static func reasons(p: Dictionary) -> Array:
 	var home = String(p["village"])
 	var k = int((p.get("eye", [0, 0]) as Array)[0])
 	if WorldPeople.is_rogue(p) and _great(home):
-		out.append([home, "Sırt çevirdiği köyünden hesap sormaya geliyor.", "revenge", ""])
+		out.append([home, "$world_coming_settle_accounts_with_village$", "revenge", ""])
 	var bs = TailedBeasts.beasts()
 	if WorldAmbition.beast_of(p) == "" or (k >= 4 and WorldAmbition.ctrl_of(p).size() < int(WorldAmbition.CTRL_MAX.get(k, 0))):
 		for id in bs:
@@ -91,15 +91,15 @@ static func reasons(p: Dictionary) -> Array:
 			var hv = String(h.get("village", ""))
 			if h.get("rogue", false) or not _great(hv) or String(h.get("wp", "")) == String(p["id"]):
 				continue
-			out.append([hv, "%s'nin taşıyıcısının peşinde." % TailedBeasts._bname(id), "beast", String(id)])
+			out.append([hv, Lang.f("world_after_host", {"bname": TailedBeasts._bname(id)}), "beast", String(id)])
 	if k == 4 or k == 5:
 		for q in WorldPeople.all().values():
 			if q == p or not WorldPeople.alive(q) or WorldPeople.is_rogue(q) or not _great(String(q["village"])):
 				continue
 			if k == 4 and int((q.get("eye", [0, 0]) as Array)[0]) in [4, 5]:
-				out.append([String(q["village"]), "%s'nin gözlerini istiyor." % String(q["name"]), "eyes", String(q["id"])])
+				out.append([String(q["village"]), Lang.f("world_wants_eyes", {"who": Lang.who(q)}), "eyes", String(q["id"])])
 			elif k == 5 and String(q.get("clan", "")) == "senju":
-				out.append([String(q["village"]), "Senju %s'nin hücrelerini istiyor." % String(q["name"]), "cells", String(q["id"])])
+				out.append([String(q["village"]), Lang.f("world_wants_cells_senju", {"who": Lang.who(q)}), "cells", String(q["id"])])
 	return out
 
 
@@ -128,12 +128,12 @@ static func plan(p: Dictionary, lead: float, vid := "") -> bool:
 	var r: Array = rs.pick_random()
 	D()["plan"] = {"who": String(p["id"]), "vid": String(r[0]), "why": String(r[1]), "kind": String(r[2]), "ref": String(r[3]), "at": Aging.clock() + lead}
 	var vn = WorldPeople.vname(String(r[0]))
-	WorldPeople.log_event(p, "%s'e doğru yürüyüşe geçti" % vn)
-	var text = "%s, %s'e doğru yürüyor. %s Köy alarmda." % [String(p["name"]), vn, String(r[1])]
+	WorldPeople.log_event(p, Lang.f("world_set_out_march_toward", {"village": vn}))
+	var text = Lang.f("world_marching_toward_village_alert", {"who": Lang.who(p), "village": vn, "text": String(r[1])})
 	WorldNews.headline(text, Color(1.0, 0.4, 0.35))
 	if String(r[0]) == Progress.home():
-		Hud.banner("KÖYÜN TEHLİKEDE", "%s %s'e yürüyor. %s" % [String(p["name"]), vn, String(r[1])], Color(1.0, 0.35, 0.3))
-		Journal.add("%s köyüme doğru yürüyor. %s" % [String(p["name"]), String(r[1])], "milestone")
+		Hud.banner("$world_village_danger$", Lang.f("world_marching", {"who": Lang.who(p), "village": vn, "text": String(r[1])}), Color(1.0, 0.35, 0.3))
+		Journal.add(Lang.f("world_marching_my_village", {"who": Lang.who(p), "text": String(r[1])}), "milestone")
 	return true
 
 
@@ -248,7 +248,7 @@ static func _abstract(p: Dictionary, pl: Dictionary, bonus: float, zone: Diction
 	defs.shuffle()
 	var fallen = []
 	for q in defs.slice(0, dead_n):
-		WorldPeople._die(q, "%s saldırısında köyünü savunurken öldü" % WorldNews.sfx(nm, "in"))
+		WorldPeople._die(q, Lang.f("world_died_defending_their_village_attack", {"who": nm}))
 		fallen.append(String(q["name"]))
 	var kage_dead = false
 	if randf() < kage_p and not (Kage.is_kage() and vid == Progress.home()):
@@ -259,31 +259,31 @@ static func _abstract(p: Dictionary, pl: Dictionary, bonus: float, zone: Diction
 		wipe = true
 	var txt: String
 	if randf() < die_p and not wipe:
-		WorldPeople._die(p, "%s saldırısında öldürüldü" % vn)
+		WorldPeople._die(p, Lang.f("world_was_killed_attack_by", {"village": vn}))
 		var be = WorldPeople.bingo_of(p)
 		if not be.is_empty():
 			be["status"] = "dead"
-		txt = "%s, %s'e saldırdı ve köyün ninjaları tarafından öldürüldü. Köyün bir mahallesi yıkıldı, %d ninja öldü." % [nm, vn, fallen.size()]
+		txt = Lang.f("world_attacked_was_killed_by_villages", {"who": nm, "village": vn, "fallen": fallen.size()})
 	else:
 		p["level"] = mini(320, int(p["level"]) + randi_range(4, 10))
-		WorldAmbition._crime(p, "%s'e saldırdı; %d ninja öldü%s" % [vn, fallen.size(), ", Kage'yi öldürdü" if kage_dead else ""])
+		WorldAmbition._crime(p, Lang.f("world_attacked_ninja_died", {"village": vn, "fallen": fallen.size(), "kage_dead": "$world_and_killed_kage$" if kage_dead else ""}))
 		if ratio >= 0.8:
 			_spoils(p, pl)
 		if ratio < 0.8:
-			txt = "%s, %s'e saldırdı; püskürtüldü ama kaçmayı başardı. %d ninja öldü." % [nm, vn, fallen.size()]
+			txt = Lang.f("world_attacked_was_repelled_but_managed", {"who": nm, "village": vn, "fallen": fallen.size()})
 		elif ratio < 1.2:
-			txt = "%s, %s'e saldırdı. Köyün büyük bir bölümü yıkıldı, %d ninja öldü; saldıran çekildi." % [nm, vn, fallen.size()]
+			txt = Lang.f("world_attacked_large_part_village_was", {"who": nm, "village": vn, "fallen": fallen.size()})
 		else:
-			txt = "%s, %s'i yerle bir etti. Köyün yarısı yıkıntı, %d ninja öldü. Kimse onu durduramadı." % [nm, vn, fallen.size()]
+			txt = Lang.f("world_razed_ground_half_village_rubble", {"who": nm, "village": vn, "fallen": fallen.size()})
 	if wipe:
 		D()["ruins"].erase(zone)   # kısmi yıkıntı bölgesi kalkar: tüm köyü tek "tam yıkım" bölgesi kaplar (ikisi üst üste binince binalar ayakta kalıyordu)
 		LazyFx.g("VillageFall").destroy(vid, nm)
-		WorldAmbition._crime(p, "%s'i haritadan sildi" % vn)
-		txt = "%s, %s'i haritadan sildi. Kage ve köyü savunan %d ninja öldü; sağ kalanlar başka köylere sığındı." % [nm, vn, fallen.size()]
-		_announce(vid, "%s YOK OLDU" % vn.to_upper(), txt)
+		WorldAmbition._crime(p, Lang.f("world_wiped_off_map", {"village": vn}))
+		txt = Lang.f("world_wiped_off_map_kage_ninja", {"who": nm, "village": vn, "fallen": fallen.size()})
+		_announce(vid, Lang.f("world_has_fallen_2", {"village": vn.to_upper()}), txt)
 		D()["next"] = Aging.clock() + GAP * randf_range(0.8, 1.4)
 		return
-	_announce(vid, "%s SALDIRIYA UĞRADI" % vn.to_upper(), txt)
+	_announce(vid, Lang.f("world_was_attacked", {"village": vn.to_upper()}), txt)
 	D()["next"] = Aging.clock() + GAP * randf_range(0.8, 1.4)
 
 
@@ -299,15 +299,15 @@ static func _spoils(p: Dictionary, pl: Dictionary) -> void:
 			var q = WorldPeople.get_p(ref)
 			if not q.is_empty() and WorldPeople.alive(q) and int(p["eye"][0]) == 4:
 				p["eye"] = [5, 3]
-				WorldPeople._die(q, "Gözleri için %s tarafından öldürüldü" % String(p["name"]))
-				WorldAmbition._crime(p, "%s'yi öldürüp gözlerini nakletti: Ebedi Mangekyō Sharingan" % String(q["name"]))
+				WorldPeople._die(q, Lang.f("world_killed_by_for_their_eyes", {"who": Lang.who(p)}))
+				WorldAmbition._crime(p, Lang.f("world_killed_transplanted_their_eyes_eternal", {"village": Lang.who(q)}))
 				WorldPeople._learn(p)
 		"cells":
 			var q2 = WorldPeople.get_p(ref)
 			if not q2.is_empty() and WorldPeople.alive(q2) and int(p["eye"][0]) == 5:
 				p["eye"] = [6, 3]
-				WorldPeople._die(q2, "Hücreleri için %s tarafından öldürüldü" % String(p["name"]))
-				WorldAmbition._crime(p, "Senju %s'yi öldürüp hücrelerini kendine nakletti: Rinnegan uyandı" % String(q2["name"]))
+				WorldPeople._die(q2, Lang.f("world_killed_by_for_their_cells", {"who": Lang.who(p)}))
+				WorldAmbition._crime(p, Lang.f("world_killed_senju_transplanted_their_cells", {"village": Lang.who(q2)}))
 				WorldPeople._learn(p)
 
 
@@ -336,7 +336,7 @@ static func _live(p: Dictionary, pl: Dictionary) -> void:
 	if Game.world and Game.world.env:
 		Game.world.env.add_shake(1.4)
 	Sfx.play("boom", null, 1.0, 0.5)
-	Hud.banner("%s SALDIRIYOR" % String(p["name"]).to_upper(), "%s'in kapısını yıktı. %s" % [WorldPeople.vname(vid), String(pl["why"])], Color(1.0, 0.3, 0.25))
+	Hud.banner(Lang.f("world_attacking", {"who": String(p["name"]).to_upper()}), Lang.f("world_broke_down_gate", {"village": WorldPeople.vname(vid), "why": String(pl["why"])}), Color(1.0, 0.3, 0.25))
 
 
 ## Dövüşçüler oyuncu savaş alanına yaklaşınca sahneye çıkar (uzaktaki dövüşçü işlemez: 1 km ötede kimse vuruşmuyordu).
@@ -365,7 +365,7 @@ static func _enter() -> void:
 		d.global_position = q
 		d.home = q
 		d.wander_to = q0
-		WorldPeople.log_event(wp, "Köyü %s saldırısına karşı savundu" % WorldNews.sfx(String(p["name"]), "in"))
+		WorldPeople.log_event(wp, Lang.f("world_defended_village_against_attack_by", {"who": Lang.who(p)}))
 		(live["allies"] as Array).append(d)
 	if not (Kage.is_kage() and vid == Progress.home()):
 		var kg: Enemy = Orgs.kage_fighter(vid)
@@ -470,7 +470,7 @@ static func _bomb_hideout(e: Node3D, at: Vector3) -> void:
 	var tr: Array = live.get("trail", [live["zone"]])
 	tr.append(z)
 	live["trail"] = tr
-	Hud.banner(Lang.t("BİNA YIKILIYOR"), (Lang.t("%s saklandığın binaya Kuyruklu Canavar Topu attı!") if bijuu else Lang.t("%s saklandığın binayı yıktı!")) % nm, Color(1.0, 0.3, 0.25))
+	Hud.banner(Lang.t("$world_building_collapsing$"), Lang.tf("world_hurled_tailed_beast_ball_at" if bijuu else "world_brought_down_building_were_hiding", {"who": nm}), Color(1.0, 0.3, 0.25))
 	Interiors.inst.exit()
 	var pl = Game.player
 	pl.get_tree().create_timer(1.15).timeout.connect(func():
@@ -523,7 +523,7 @@ static func _march(dt: float, e: Node3D) -> void:
 	if not bool(live.get("kage_dead", false)) and live.has("kage") and (not is_instance_valid(kg) or kg.is_dead()):   # silinmiş nesne null'a eşit görünür
 		live["kage_dead"] = true
 		Kage.kage_killed(vid, false)
-		Hud.banner(Lang.t("KAGE DÜŞTÜ"), Lang.t("Köyün Kage'si savunurken öldü. Saldıran meydana ulaşırsa köy düşecek!"), Color(1.0, 0.35, 0.3))
+		Hud.banner(Lang.t("$world_kage_has_fallen$"), Lang.t("$world_villages_kage_died_its_defense$"), Color(1.0, 0.35, 0.3))
 	if to.length() < vr * 0.18:
 		live["center_t"] = float(live.get("center_t", 0.0)) + dt
 		if bool(live.get("kage_dead", false)) and float(live["center_t"]) > CENTER_HOLD and not (Kage.is_kage() and vid == Progress.home()) and not VF.down(vid):
@@ -542,11 +542,11 @@ static func _march(dt: float, e: Node3D) -> void:
 				Game.profile.erase("waypoint")
 				Game.profile["track"] = ""
 			if not p.is_empty():
-				WorldAmbition._crime(p, "%s'i yerle bir etti" % WorldPeople.vname(vid))
+				WorldAmbition._crime(p, Lang.f("world_razed", {"village": WorldPeople.vname(vid)}))
 				_spoils(p, lv["plan"])
 			VF.destroy(vid, nm)
 			if vid != Progress.home():
-				_announce(vid, "%s YOK OLDU" % WorldPeople.vname(vid).to_upper(), "%s, %s'in meydanına ulaştı ve köyü yerle bir etti." % [nm, WorldPeople.vname(vid)])
+				_announce(vid, Lang.f("world_has_fallen_2", {"village": WorldPeople.vname(vid).to_upper()}), Lang.f("world_reached_square_razed_village", {"who": nm, "village": WorldPeople.vname(vid)}))
 			D()["next"] = Aging.clock() + GAP * randf_range(0.8, 1.4)
 
 
@@ -575,12 +575,12 @@ static func _live_end(kind: String) -> void:
 	var e = lv["e"]
 	if kind == "dead":
 		if not p.is_empty() and WorldPeople.alive(p):
-			WorldPeople._die(p, "%s saldırısında öldürüldü" % WorldPeople.vname(vid))
+			WorldPeople._die(p, Lang.f("world_was_killed_attack_by", {"village": WorldPeople.vname(vid)}))
 		var be = WorldPeople.bingo_of(p) if not p.is_empty() else {}
 		if not be.is_empty():
 			be["status"] = "dead"
 		Missions._rep(vid, 40)
-		_announce(vid, "KÖY KURTULDU", "%s, %s'e saldırırken öldürüldü. Yıkılan mahalle yeniden inşa edilecek." % [String(p.get("name", "Saldıran")), WorldPeople.vname(vid)])
+		_announce(vid, "$world_village_saved$", Lang.f("world_was_killed_while_attacking_destroyed", {"who": String(p.get("name", "$world_attacker$")), "village": WorldPeople.vname(vid)}))
 		D()["next"] = Aging.clock() + GAP * randf_range(0.8, 1.4)
 		return
 	if e != null and is_instance_valid(e):

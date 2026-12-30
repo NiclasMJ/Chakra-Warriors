@@ -30,7 +30,7 @@ func _ready() -> void:
 	await get_tree().create_timer(0.8).timeout
 	var found := false
 	for n in get_tree().root.find_children("*", "Button", true, false):
-		if String(n.text).contains("Örgütün sığınağı") or String(n.text).contains("organization's hideout"):
+		if Lang.src(String(n.text)).contains("Örgütün sığınağı") or Lang.src(String(n.text)).contains("organization's hideout"):
 			found = true
 			print("ORG harita dugme: ", n.text)
 	print("ORG haritada_siginak=", found)

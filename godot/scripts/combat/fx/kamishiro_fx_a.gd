@@ -2092,7 +2092,7 @@ static func hachimitsu_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 22.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Hachimitsu no Jutsu: sürünün saracağı hedef yok", HONEY_C)
+			Hud.msg("$combat_hachimitsu_no_jutsu_no_target$", HONEY_C)
 		return
 	pj.busy(c, 0.8)
 	var id = "hachimitsu_no_jutsu"
@@ -2153,7 +2153,7 @@ static func hachimitsu_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				pj.st(x, "slow", 6.0)
 			elif s["honey"] == 5:
 				pj.st(x, "bind", 3.0)
-				Combat.popup_text(x.global_position + Vector3.UP * 2.8, "Bala saplandı!", HONEY_C)
+				Combat.popup_text(x.global_position + Vector3.UP * 2.8, "$combat_stuck_honey$", HONEY_C)
 				Sfx.play("water", x.global_position, 0.6)
 				for g in globs:
 					if is_instance_valid(g):
@@ -2191,7 +2191,7 @@ static func obachi_rakka(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 22.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Ōbachi Rakka: arının kapacağı hedef yok", HONEY_C)
+			Hud.msg("$combat_obachi_rakka_no_target_for$", HONEY_C)
 		return
 	pj.busy(c, 0.9)
 	var id = "obachi_rakka"
@@ -2238,7 +2238,7 @@ static func obachi_rakka(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				s["grab"] = true
 				pj.st(x, "bind", 1.6)
 				x.take_hit(pj.inf(cc, id, 0.5, {"knock": 0.0, "kind": "light", "poison": 3.0, "hitstop": 0.04}))
-				Combat.popup_text(x.global_position + Vector3.UP * 3.0, "Dev arı kaptı!", HONEY_C)
+				Combat.popup_text(x.global_position + Vector3.UP * 3.0, "$combat_snatched_by_giant_bee$", HONEY_C)
 				if is_instance_valid(abd):
 					var at = abd.create_tween()
 					at.tween_property(abd, "rotation:x", 0.95, 0.1).set_trans(Tween.TRANS_BACK)
@@ -2539,7 +2539,7 @@ static func kurohigi_kiki_nihatsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 20.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Kurohigi Kiki Nihatsu: Kuroari'nin yutacağı hedef yok", Color(0.75, 0.8, 0.95))
+			Hud.msg("$combat_kurohigi_kiki_nihatsu_no_target$", Color(0.75, 0.8, 0.95))
 		return
 	pj.busy(c, 1.3)
 	var id = "kurohigi_kiki_nihatsu"
@@ -2572,7 +2572,7 @@ static func kurohigi_kiki_nihatsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			return
 		var xt = x.create_tween()
 		xt.tween_property(x, "global_position", p.global_position + Vector3.UP * 0.05, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		Combat.popup_text(p.global_position + Vector3.UP * 3.2, "Kuroari yuttu!", Color(0.75, 0.8, 0.95))
+		Combat.popup_text(p.global_position + Vector3.UP * 3.2, "$combat_swallowed_by_kuroari$", Color(0.75, 0.8, 0.95))
 		_doors(p, 0.0, 0.1, 0.2))
 	for k in 6:
 		pj.after(0.62 + k * 0.17, func():

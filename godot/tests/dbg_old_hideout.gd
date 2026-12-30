@@ -42,7 +42,7 @@ func _ready() -> void:
 	await _w(1.0)
 	var found := false
 	for l in get_tree().root.find_children("*", "Label", true, false):
-		if "Akatsuki" in String(l.text) and l.is_visible_in_tree():
+		if "Akatsuki" in Lang.src(String(l.text)) and l.is_visible_in_tree():
 			found = true
 			print("OH haritada: ", l.text)
 	print("OH haritada mağara=", found)

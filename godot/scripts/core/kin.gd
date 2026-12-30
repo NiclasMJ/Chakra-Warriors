@@ -29,15 +29,22 @@ static func rel_of(id: String) -> String:
 	return String(Friends.all().get(id, {}).get("kin", ""))
 
 
+## Kardeşin sana göre adı (unvan, aile ağacı, haber cümlesi)
+static func sib_word(fem: bool, elder := false) -> String:
+	if elder:
+		return "$misc_older_sister$" if fem else "$misc_older_brother$"
+	return "$friends_your_sister$" if fem else "$friends_your_brother$"
+
+
 ## Hitap: kardeş için ağabey / abla
 static func call_name(id: String) -> String:
 	var f: Dictionary = Friends.all().get(id, {})
 	match String(f.get("kin", "")):
-		"baba": return "Baba"
-		"anne": return "Anne"
+		"baba": return "$family_dad$"
+		"anne": return "$family_mom$"
 		"kardeş":
 			if f.get("elder", false):
-				return "Abla" if String(f.get("look", {}).get("gender", "m")) == "f" else "Ağabey"
+				return "$family_older_sister$" if String(f.get("look", {}).get("gender", "m")) == "f" else "$family_older_brother$"
 			return String(f.get("name", "")).split(" ")[-1]
 	return String(f.get("name", ""))
 
@@ -65,8 +72,8 @@ static func ensure() -> void:
 	var ids = {}
 	var elder = randf() < 0.5
 	var sib_f = randf() < 0.5
-	var defs = [["baba", false, "jonin", 2, 85, "Baban"], ["anne", true, "chunin", 1, 90, "Annen"],
-		["kardeş", sib_f, "genin", 0, 60, ("Ablan" if sib_f else "Ağabeyin") if elder else "Kardeşin"]]
+	var defs = [["baba", false, "jonin", 2, 85, "$misc_father$"], ["anne", true, "chunin", 1, 90, "$family_mother$"],
+		["kardeş", sib_f, "genin", 0, 60, sib_word(sib_f, elder)]]
 	for df in defs:
 		var fem: bool = df[1]
 		var lk = ClanWorld.clan_look(clan, String(df[2]), vid, fem, "adult")
@@ -105,7 +112,7 @@ static func ensure() -> void:
 			f.erase("born_t")   # yaş "elder" bilinmeden kurulmuş olabilir: yeniden, ağabey/abla senden büyük olacak şekilde
 			f["pupil_lv"] = 12.0 if elder else 6.0
 			f["taught"] = []
-		f["family"] = [{"rel": "Çocuğu" if String(df[0]) != "kardeş" else "Kardeşi", "name": "%s (sen)" % pr().get("name", ""), "alive": true}]
+		f["family"] = [{"rel": "$misc_their_child$" if String(df[0]) != "kardeş" else "Kardeşi", "name": Lang.f("friends_you", {"who": pr().get("name", "")}), "alive": true}]
 		ids[String(df[0])] = id
 	pr()["kin_ids"] = ids
 	pr()["sib_score"] = [0, 0]
@@ -129,9 +136,9 @@ static func on_spar(id: String, player_won: bool) -> void:
 	var f: Dictionary = Friends.all()[id]
 	if player_won:
 		f["pupil_lv"] = float(f.get("pupil_lv", 6.0)) + 0.6   # yenilen kardeş hırslanır, daha çok çalışır
-		f["news"] = "Geçen sefer şanslıydın. Gece gündüz çalışıyorum, rövanşı alacağım!"
+		f["news"] = "$misc_were_lucky_last_time_ive$"
 	else:
-		f["news"] = "Skor %d–%d. Babam bile gördü nasıl yendiğimi, hehe." % [int(sc[1]), int(sc[0])]
+		f["news"] = Lang.f("misc_score_even_my_dad_saw", {"n": int(sc[1]), "n2": int(sc[0])})
 
 
 ## Aile üyesiyle konuşurken çıkan seçenekler
@@ -146,17 +153,17 @@ static func opts(id: String, v: Node) -> Array:
 	match rel:
 		"baba":
 			if not inside and now - float(f.get("kin_lesson", 0.0)) >= LESSON_CD:
-				o.append({"label": "Baba, bana bir şey öğret", "cb": func(): KinScene.start("lesson", id, v)})
+				o.append({"label": "$misc_dad_teach_me_something$", "cb": func(): KinScene.start("lesson", id, v)})
 		"anne":
 			o.append_array(HomeLife.spouse_opts(id))   # evdeyse: sofra, sarılma, iyi geceler
 			if not inside:
 				if now - float(f.get("kin_bento", 0.0)) >= BENTO_CD:
-					o.append({"label": "Anne, acıktım...", "cb": func(): KinScene.start("bento", id, v)})
-				o.append({"label": "Sarıl", "cb": func(): KinScene.start("hug", id, v)})
+					o.append({"label": "$misc_mom_im_hungry$", "cb": func(): KinScene.start("bento", id, v)})
+				o.append({"label": "$family_hug$", "cb": func(): KinScene.start("hug", id, v)})
 		"kardeş":
 			var sc: Array = pr().get("sib_score", [0, 0])
 			if not inside:
-				o.append({"label": "Kapışalım! (skor: sen %d – %d %s)" % [int(sc[0]), int(sc[1]), call_name(id)], "cb": func(): Friends.begin_activity(id, "train")})
+				o.append({"label": Lang.f("misc_lets_clash_score", {"n": int(sc[0]), "n2": int(sc[1]), "call_name": call_name(id)}), "cb": func(): Friends.begin_activity(id, "train")})
 	return o
 
 

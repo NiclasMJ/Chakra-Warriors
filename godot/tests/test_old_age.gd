@@ -48,7 +48,7 @@ func _ready() -> void:
 	var dead = ""
 	for fid in Friends.all():
 		var f: Dictionary = Friends.all()[fid]
-		if String(f.get("name", "")) == "Test Baba":
+		if Lang.src(String(f.get("name", ""))) == "Test Baba":
 			dead = "%s / %s / yas %d" % [String(f.get("title", "")), String(f.get("status", "")), int(Aging.person_years(f))]
 	print("OA sonra: ad=%s yas=%d rutbe=%d kilit=%.1f eski=%s cocuk_kaydi=%s atalar=%s" % [p["name"], int(Aging.player_years()), int(p["rank"]), float(pl.input_locked), dead, str(Friends.all().has(kid)), str(p.get("ancestors", []))])
 	get_tree().quit()

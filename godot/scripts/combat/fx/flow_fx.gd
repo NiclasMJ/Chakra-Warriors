@@ -2105,7 +2105,7 @@ static func senpo_sumisan_rasenshuriken(pj: PathJutsu, c: Node3D, t: Node3D) -> 
 			for e in pj.enemies_near(c, p, 6.5):
 				pj.st(e, "slow", 4.0)
 				pj.st(e, "fear", 1.5)   # mürekkep gözü kapatır: kısa panik
-				Combat.popup_text(e.global_position + Vector3.UP * 2.3, "Mürekkep!", Color(0.6, 0.6, 0.7)))
+				Combat.popup_text(e.global_position + Vector3.UP * 2.3, "$combat_ink$", Color(0.6, 0.6, 0.7)))
 		Sfx.play("whoosh", from, 0.8))
 
 
@@ -2236,7 +2236,7 @@ static func ranjishigami_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 					"gravity": Vector3(0, -4, 0), "mat": hm})
 				tt.take_hit(pj.inf(c, "ranjishigami_no_jutsu", 0.25, {"knock": 0.0, "kind": "light"}))
 		pj.every(2.0, 0.5, squeeze, Callable())
-		Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "Yeleye sarıldı!", Color(0.95, 0.9, 0.8)))
+		Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "$combat_wrapped_mane$", Color(0.95, 0.9, 0.8)))
 
 
 # ================================================================== 13) Iburi: Kemuri Senzan — duman bedenle geçip kesmek

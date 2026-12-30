@@ -592,11 +592,11 @@ func _blame(rec: Dictionary) -> void:
 			be["razed"] = {}
 		be["razed"][vid] = n
 		var cr: Array = be.get("crimes", [])
-		var head := "%s köyünde binaları yıktı" % vn
+		var head := Lang.f("world_destroyed_buildings", {"village": vn})
 		for i in range(cr.size() - 1, -1, -1):
 			if String(cr[i]).begins_with(head):
 				cr.remove_at(i)
-		cr.insert(0, head if n == 1 else "%s köyünde binaları yıktı (%d kez)" % [vn, n])
+		cr.insert(0, head if n == 1 else Lang.f("world_destroyed_buildings_times", {"village": vn, "n": n}))
 		be["crimes"] = cr
 		be["bounty"] = int(be.get("bounty", 0)) + 5000
 		return

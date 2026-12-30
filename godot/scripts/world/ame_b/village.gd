@@ -27,7 +27,7 @@ static func build(parent: Node3D, v: Dictionary) -> void:
 	var r = float(v["r"])
 	LazyFx.g("VillageStyles").water(b, Vector3(0, 0.45, 0), Vector2(r * 1.85, r * 1.85), 0.0, Color(0.12, 0.15, 0.17, 0.9))   # koyu ıslak sokak / göl suyu
 	_pain_tower(b)
-	LazyFx.g("KageHall").door(b, 0.0, -36.0, 0.0, "ame", "[F] Gir: Ame Kulesi (görevler, köy yönetimi)", 7.0)
+	LazyFx.g("KageHall").door(b, 0.0, -36.0, 0.0, "ame", "$places_f_enter_ame_tower_missions$", 7.0)
 	await BuildSites._yield()
 	if not is_instance_valid(b.root):
 		return

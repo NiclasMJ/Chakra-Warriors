@@ -60,10 +60,10 @@ func _process(dt: float) -> void:
 
 class TravelGroup extends Node3D:
 	const LINES := {
-		"yolcu": ["Bir sonraki köye daha çok var mı? Ayaklarım şişti.", "Yolda haydut görürsen hemen kaç, kahramanlık yapma.", "Bu yolda eski bir han vardı, yemekleri efsaneydi."],
-		"kervan": ["İpek ve baharat taşıyoruz. Sınır karakolları yine vergi istedi...", "Ninja koruması tutmak pahalı ama haydutlar daha pahalı.", "Kum Ülkesi'ne kadar gideceğiz, su matarası unutma!"],
-		"hacı": ["Tepe tapınağına adak götürüyorum. Yol uzun ama kalp hafif.", "Atalar yolu gösterir evlat."],
-		"ninja": ["Görevdeyim, oyalanamam.", "Sınırda tuhaf hareketler var, dikkatli ol."],
+		"yolcu": ["$places_still_far_next_village_my$", "$places_if_see_bandits_road_run$", "$places_there_used_be_old_inn$"],
+		"kervan": ["$places_were_carrying_silk_spices_border$", "$places_hiring_ninja_protection_expensive_but$", "$places_were_going_all_way_land$"],
+		"hacı": ["$places_im_taking_offering_hilltop_shrine$", "$places_ancestors_show_way_child$"],
+		"ninja": ["$places_im_mission_i_cant_linger$", "$places_theres_strange_movement_border_be$"],
 	}
 	var road := 0
 	var seg := 0
@@ -73,7 +73,7 @@ class TravelGroup extends Node3D:
 	var speed := 1.5
 	var members: Array = []   # [node, geri mesafe, yanal ofset, insan mı]
 	var done := false
-	var display := "Yolcu"
+	var display := "$interiors_traveller$"
 	var vid := "konoha"       # ninja kafilesinin köyü (üniforması ve sadakati)
 	var looks: Array = []     # üyelerin görünüşü: saldırıya geçince aynı kişi olarak dövüşür
 	var _see_t := 0.0
@@ -85,19 +85,19 @@ class TravelGroup extends Node3D:
 		match kind:
 			"yolcu":
 				n = randi_range(1, 2)
-				display = "Yolcu"
+				display = "$interiors_traveller$"
 			"kervan":
 				n = 2
-				display = "Tüccar"
+				display = "$missions_merchant$"
 				speed = 1.2
 				_add_ox_cart()
 			"hacı":
 				n = randi_range(2, 4)
-				display = "Hacı"
+				display = "$places_pilgrim$"
 				speed = 1.1
 			"ninja":
 				n = randi_range(2, 3)
-				display = "Gezgin Ninja"
+				display = "$misc_wandering_ninja$"
 				speed = 4.2
 		for i in n:
 			var lki = _look(i)
@@ -217,7 +217,7 @@ class TravelGroup extends Node3D:
 			e.global_position = at
 			e.home = at
 			if i == 0:
-				Combat.popup_text(at + Vector3.UP * 2.3, "Kaçak! Durdurun onu!", Color(1, 0.4, 0.35))
+				Combat.popup_text(at + Vector3.UP * 2.3, "$akatsuki_rogue_stop_them$", Color(1, 0.4, 0.35))
 			mem[0].visible = false
 			i += 1
 

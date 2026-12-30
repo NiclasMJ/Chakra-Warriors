@@ -735,7 +735,7 @@ static func genjutsu_rinka(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	KatonLib.light(pj, pj.gp(at) + Vector3.UP * 3.0, FIRE_L, 6.0, 14.0, 3.0)
 	# --- oynanış
 	pj.st(tt, "stun", 3.0)
-	Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "Korku!", Color(1, 0.6, 0.2))
+	Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "$combat_fear$", Color(1, 0.6, 0.2))
 	Sfx.play("fire", at, 0.6)
 	Sfx.play("roar", at, 1.2)
 
@@ -1346,7 +1346,7 @@ static func katon_suyaki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_suyaki_oven(pj, c, cg["at"], float(cg["r"]))
 			return
 	if c is Player:   # kanon: fırını Raiton'un on altı sütunlu kafesi kurar; kafes yoksa yalnız yer kavrulur
-		Hud.msg("Suyaki fırını için hedef önce Raiton: Jūroku Chūshibari kafesine alınmalı.", Color(1.0, 0.7, 0.4))
+		Hud.msg("$combat_for_suyaki_kiln_target_must$", Color(1.0, 0.7, 0.4))
 	# ısınma: kızgın damarlı zemin hızla yayılır, birkaç dil önden fırlar
 	KatonLib.scorch(pj, at, 3.2, 6.0, 0.0, KatonLib.PAL_FIRE, 0.35)
 	for k in 5:

@@ -87,7 +87,7 @@ static func launch(who: Node3D, start: Vector3, dir: Vector3, _target: Node3D) -
 
 static func _numb(f: Node3D) -> void:
 	if f is Player:
-		Buffs.add("mushu_dokugiri", 0.8, {"speed": 0.72, "_desc": "duyular bulanık, tepkiler yavaş"})
+		Buffs.add("mushu_dokugiri", 0.8, {"speed": 0.72, "_desc": "$combat_senses_blurred_reactions_slow$"})
 	elif f.has_method("add_buff"):
 		f.add_buff("mushu_dokugiri", 0.8, {"speed": 0.72})
 		if f.get("skill") != null and not f.has_meta("mushu_sk"):

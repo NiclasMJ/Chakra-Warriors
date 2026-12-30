@@ -47,7 +47,7 @@ static func build(parent: Node3D, v: Dictionary) -> void:
 	await BuildSites._crag_ring(b, r * 0.97, 70, 130, 90, Color(0.5, 0.56, 0.58), v.get("gates", []), rng, 4.0, 5.0)
 	# --- Mizukage binası + gameplay noktaları (eski yerinde)
 	MZ.build(b, 0.0, 0.0, -1.0)
-	LazyFx.g("KageHall").door(b, 0, -50.0, 0.6, "kiri", "[F] Gir: Mizukage Ofisi (Mizukage ile görüş, görevler)", 6.0)
+	LazyFx.g("KageHall").door(b, 0, -50.0, 0.6, "kiri", "$places_f_enter_mizukage_office_meet$", 6.0)
 	LazyFx.g("KageHall").plaza(b, {"vid": "kiri", "front": -52.0, "hw": 36.0, "depth": 34.0, "climate": "mist", "stone": Color(0.68, 0.72, 0.74),
 		"trim": Color(0.46, 0.5, 0.54), "acc": Color(0.18, 0.38, 0.72), "gate": Color(0.3, 0.36, 0.42), "kanji": "水", "terrace_h": 0.6, "terrace_w": 20.0, "terrace_d": 3.0})
 	# --- köyü saran sisli sivri dağ sırası (eski)
@@ -250,7 +250,7 @@ static func _shops(b, v: Dictionary) -> void:
 	b.box(Vector3(hp.x, float(e["base"]) + 2.7, hp.y), Vector3(1.6, 0.5, 0.1), Color(0.9, 0.85, 0.7), float(e["yaw"]), false)   # isim levhası
 	var hd: Vector2 = e["door"]
 	var hat := Vector3(hd.x, float(e["g"]), hd.y)
-	b.interact(hat, 2.6, "enter", "[F] Evine gir (uyu, kaydet)", {"room": "home_player", "home_of": v["id"], "vid": v["id"], "out": b.w(hat)})
+	b.interact(hat, 2.6, "enter", "$places_f_enter_home_sleep_save$", {"room": "home_player", "home_of": v["id"], "vid": v["id"], "out": b.w(hat)})
 	stats["home"] = [int(hd.x), int(hd.y)]
 
 

@@ -304,7 +304,7 @@ static func soshinki(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	var mods = {"speed": 1.1}
 	if c is Player:
 		Buffs.add("soshinki", dur, mods)
-		Hud.msg("%s: %d sn" % [String(d.get("name", "")).split(" (")[0], int(dur)], ML.SAP)
+		Hud.msg(Lang.f("combat_s", {"who": Lang.head(String(d.get("name", "")), " ("), "dur": int(dur)}), ML.SAP)
 	elif c.has_method("add_buff"):
 		c.add_buff("soshinki", dur, mods)   # AI eşitliği
 	var org = ML.floor_at(c.global_position)
@@ -530,7 +530,7 @@ static func wood_release_stocks(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		ML.dust(pj, q, 0.9, 0.8, {"col": ML.dust_col(at), "vel": Vector3.UP * 0.6, "nf": 2.5})
 	_crack_zone(at, 2.2 * 1.2)
 	pj.st(tt, "bind", 4.2)
-	Combat.popup_text(at + Vector3.UP * 2.6, "Prangalandı!", ML.FRESH)
+	Combat.popup_text(at + Vector3.UP * 2.6, "$combat_shackled$", ML.FRESH)
 	Sfx.play("earth", at, 1.0)
 
 
@@ -740,7 +740,7 @@ static func mokuton_hobi_no_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	ML.scar(pj, at, R + 0.8, 4.8, {"lines": 30.0, "pit": 0.0, "rings": 1.0})
 	ML.chips(pj, at + Vector3.UP * 0.3, 18, 6.0, {"size": 0.3, "rad": R, "spread": 40.0})
 	_crack_zone(at, 2.2 * 2.0)
-	var mods = {"armor": 0.08, "_name": "Hōbi", "_desc": "yüz oymalı ahşap kubbe gelen saldırıları söndürüyor"}
+	var mods = {"armor": 0.08, "_name": "$combat_mazo_no_kusari_no_target_2$", "_desc": "$combat_wooden_dome_carved_with_faces$"}
 	if c is Player:
 		Buffs.add("mokuton_hobi", 4.3, mods)
 	elif c.has_method("add_buff"):

@@ -25,7 +25,7 @@ func _ready() -> void:
 	get_viewport().get_texture().get_image().save_png("D:/Naruto 3D Game/_tmp/dye_0.png")
 	var btn: Button = null
 	for b in get_tree().root.find_children("*", "Button", true, false):
-		if b.is_visible_in_tree() and (b.text == "Orijinal Renge Dön" or b.text == "Restore Original Color"):
+		if b.is_visible_in_tree() and (Lang.src(b.text) == "Orijinal Renge Dön" or Lang.src(b.text) == "Restore Original Color"):
 			btn = b
 	print("DYE düğme bulundu=", btn != null)
 	if btn:

@@ -84,7 +84,7 @@ func take_hit(info: Dictionary) -> void:
 	Sfx.play("punch", global_position + Vector3.UP * 1.6, randf_range(0.6, 0.75), 0.7)
 	if not _told and atk == Game.player:
 		_told = true
-		Hud.msg("Tsuri Maruta: kütük geri gelecek — karşıla (ya da blokla) dayanıklılığın artsın, kaçarsan bir şey kazanmazsın.", Color(1.0, 0.9, 0.6))
+		Hud.msg("$misc_tsuri_maruta_log_will_swing$", Color(1.0, 0.9, 0.6))
 
 
 func _physics_process(dt: float) -> void:

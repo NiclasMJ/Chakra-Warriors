@@ -306,10 +306,10 @@ static func player_use(p: Node3D) -> void:
 		return
 	var nm = str(Data.items.get("kibaku_fuda", {"name": "Kibaku Fuda"})["name"])
 	if not c.tool_owned("kibaku_fuda"):
-		Hud.msg("%s sende yok — pazardan bir kez al, sonra sınırsız." % nm, Color(1, 0.6, 0.5))
+		Hud.msg(Lang.f("combat_dont_have_buy_once_from", {"who": nm}), Color(1, 0.6, 0.5))
 		return
 	if float(c.tool_cd.get("kibaku_fuda", 0.0)) > 0.0:
-		Hud.msg("%s hazır değil: %d sn" % [nm, ceili(float(c.tool_cd["kibaku_fuda"]))], Color(1, 0.75, 0.5))
+		Hud.msg(Lang.f("combat_not_ready", {"who": nm, "doku": ceili(float(c.tool_cd["kibaku_fuda"]))}), Color(1, 0.75, 0.5))
 		return
 	c.action = "throw"
 	c.t = 0.0
@@ -328,7 +328,7 @@ static func player_use(p: Node3D) -> void:
 	p.set_meta("kf_atis", now)
 	launch(p, start, aim, tgt)
 	if mine.is_empty():
-		Hud.msg("Patlatmak için aleti iki kez at (Sıçan mührü)", Color(0.95, 0.85, 0.65), 2.5)
+		Hud.msg("$combat_throw_tool_twice_detonate_rat$", Color(0.95, 0.85, 0.65), 2.5)
 
 
 # ------------------------------------------------------------------ patlama

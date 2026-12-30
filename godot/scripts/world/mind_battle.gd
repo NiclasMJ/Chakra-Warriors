@@ -56,7 +56,7 @@ func start(id: String, m: Node3D) -> void:
 
 
 func _bname() -> String:
-	return String(BeastModels.INFO.get(bid, {}).get("name", bid)).split(" — ")[0]
+	return Lang.head(String(BeastModels.INFO.get(bid, {}).get("name", bid)), " — ")
 
 
 func _col() -> Color:
@@ -70,7 +70,7 @@ func _stage1() -> void:
 	var lv := maxi(10, LazyFx.g("Mastery").power(Game.profile))
 	var a := Enemy.archetype("rogue", 0)
 	LazyFx.g("Stats").npc_ninja(a, lv)
-	a["name"] = "Nefretin"
+	a["name"] = "$beasts_hatred_2$"
 	a["no_world"] = true
 	a["respawn"] = false
 	a["xp"] = 0
@@ -95,7 +95,7 @@ func _stage1() -> void:
 	e.global_position = at
 	e.home = at
 	e.facing = 0.0
-	e.display_name = "Nefretin — %s" % _bname()
+	e.display_name = Lang.f("beasts_hatred", {"bname": _bname()})
 	dark = e
 	# canavar chakrası seni kaplamış: koyu pelerin (oyuncunun Sürüm 2 rengi)
 	LazyFx.g("CloakLook").apply(e.model, {}, bid, 5)   # canavarın Sürüm 2 pelerini
@@ -105,7 +105,7 @@ func _stage1() -> void:
 	pl.facing = 0.0
 	pl.yaw = 0.0   # kamera kafese (-Z) baksın
 	Hud.boss_bar(e)
-	Hud.banner("NEFRETİN", "%s nefretini senin kılığına soktu. Kendini yen." % _bname(), _col())
+	Hud.banner("$beasts_hatred_3$", Lang.f("beasts_gave_hatred_own_shape_defeat", {"bname": _bname()}), _col())
 	Sfx.play("roar", mind.global_position + Vector3(0, 10, -60), 0.7, 0.8)
 
 
@@ -118,7 +118,7 @@ func _stage_beast() -> void:
 	b.setup_beast(bid, mind, lv)
 	b.on_pull = func(n: int):
 		LazyFx.g("BeastFX").cloak_pulse(pl.global_position, _col(), 3.0)
-		Hud.msg(["", "%s'in chakrasından bir parça koparıp çektin! Öfkesi büyüyor...", "Chakrasının yarısı sende! Daha sık saldırıyor...", "Son çeyrek! Direnci kırılmak üzere."][n].replace("%s", _bname()), _col(), 3.0)
+		Hud.msg(Lang.fmt(["", "$beasts_tore_piece_chakra_away_its$", "$beasts_half_its_chakra_yours_attacks$", "$beasts_last_quarter_its_resistance_about$"][n], _bname()), _col(), 3.0)
 		if Game.world:
 			Game.world.env.add_shake(0.5)
 	var c: Vector3 = mind.build_arena()
@@ -133,7 +133,7 @@ func _stage_beast() -> void:
 	if pl.cam and pl.cam.environment:
 		pl.cam.environment.fog_density = 0.0025   # dev beden ufukta görünsün
 	Hud.boss_bar(b)
-	Hud.banner(_bname().to_upper(), "Canavar karşında, arada kafes yok. Kaç, yaklaş, vur. Kuyruğun ineceği yer önceden parlar.", _col())
+	Hud.banner(_bname().to_upper(), "$beasts_beast_stands_before_no_cage$", _col())
 	Sfx.play("roar", mind.global_position + Vector3(0, 10, -60), 1.0, 0.85)
 
 
@@ -165,7 +165,7 @@ func _stage2() -> void:
 		pl.facing = atan2(-to.x, -to.z)
 		pl.yaw = rad_to_deg(pl.facing)
 	bar = Bar.new()
-	bar.display_name = "%s'in direnci" % _bname()
+	bar.display_name = Lang.f("beasts_resistance", {"bname": _bname()})
 	add_child(bar)
 	Hud.boss_bar(bar)
 	if is_instance_valid(mind.get("rig")):
@@ -188,7 +188,7 @@ func _stage2() -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mind.add_child(mi)
 		rope.append(mi)
-	Hud.banner("CHAKRASINI ÇEK", "[Sol tık] art arda: çek  •  nefret dalgası gelince [Sağ tık]: karşıla", _col())
+	Hud.banner("$beasts_pull_its_chakra$", "$beasts_left_click_repeatedly_pull_when$", _col())
 	Sfx.play("roar", mind.global_position + Vector3(0, 10, -60), 0.6, 1.0)
 
 
@@ -209,14 +209,14 @@ func _process(dt: float) -> void:
 				LazyFx.g("BeastFX").cloak_pulse(dark.global_position, _col(), 6.0)
 				dark.queue_free()
 			dark = null
-			Hud.msg("Nefretin dağıldı... kafesin ardında %s uyandı." % _bname(), _col(), 4.0)
+			Hud.msg(Lang.f("beasts_hatred_scattered_behind_cage_awakens", {"bname": _bname()}), _col(), 4.0)
 			_stage_beast()
 		elif is_instance_valid(dark):
 			dark.target = pl
 		return
 	if stage == 3:
 		if beast == null or not is_instance_valid(beast) or beast.dead:
-			Hud.msg("%s yere çöktü... şimdi chakrasını çek!" % _bname(), _col(), 4.0)
+			Hud.msg(Lang.f("beasts_collapses_now_pull_its_chakra", {"bname": _bname()}), _col(), 4.0)
 			_stage2()
 		return
 	if stage != 2:
@@ -234,7 +234,7 @@ func _process(dt: float) -> void:
 	wave_t -= dt
 	if wave_t <= 0.0 and wave_win < 0.0:
 		wave_win = 0.9
-		Hud.msg("NEFRET DALGASI — [Sağ tık]!", Color(1, 0.25, 0.15), 1.0)
+		Hud.msg("$beasts_wave_hatred_right_click$", Color(1, 0.25, 0.15), 1.0)
 		Sfx.play("roar", mind.global_position + Vector3(0, 10, -60), 0.85, 0.9)
 		if Game.world:
 			Game.world.env.add_shake(0.4)
@@ -244,12 +244,12 @@ func _process(dt: float) -> void:
 			wave_win = -1.0
 			wave_t = randf_range(3.5, 6.0)
 			resist -= 6.0
-			Hud.msg("Karşıladın!", Color(0.9, 1, 0.9), 1.0)
+			Hud.msg("$beasts_braced$", Color(0.9, 1, 0.9), 1.0)
 		elif wave_win < 0.0:
 			wave_t = randf_range(3.5, 6.0)
 			resist += 14.0
 			pl.hp -= pl.max_hp * 0.07
-			Hud.msg("Nefret seni sarstı!", Color(1, 0.4, 0.3), 1.2)
+			Hud.msg("$beasts_hatred_shook$", Color(1, 0.4, 0.3), 1.2)
 	_grd_was = grd
 	resist = clampf(resist, 0.0, 100.0)
 	bar.hp = resist
@@ -305,9 +305,9 @@ func _win() -> void:
 	_clear_rope()
 	if is_instance_valid(beast):
 		beast.rig.play_action("roar", 2.0)
-	Hud.banner("TAM KONTROL", "%s'in chakrasını kafesten çekip aldın: pelerin artık bedenini yakmaz, öfke krizi yok." % _bname(), Color(1, 0.8, 0.35))
+	Hud.banner("$beasts_full_control_2$", Lang.f("beasts_pulled_chakra_out_cage_cloak", {"bname": _bname()}), Color(1, 0.8, 0.35))
 	if bid == "kurama":
-		Hud.msg("Kyūbi Chakra Modu açıldı. Kurama ile tam güvene (100) ulaşınca Kurama Bağ Modu.", Color(1, 0.82, 0.3), 8.0)
+		Hud.msg("$beasts_nine_tails_chakra_mode_unlocked$", Color(1, 0.82, 0.3), 8.0)
 		TailedBeasts.teach_beast_arts()
 	Sfx.play("roar", mind.global_position + Vector3(0, 10, -60), 1.0, 1.0)
 	get_tree().create_timer(4.0).timeout.connect(func():
@@ -329,7 +329,7 @@ func _lose() -> void:
 		dark.queue_free()
 	if is_instance_valid(beast):
 		beast.queue_free()
-	Hud.banner("NEFRET SENİ YUTTU", "%s zihninden seni dışarı itti. Bir süre sonra yeniden dene." % _bname(), Color(1, 0.2, 0.15))
+	Hud.banner("$beasts_hatred_swallowed$", Lang.f("beasts_pushed_out_mind_try_again", {"bname": _bname()}), Color(1, 0.2, 0.15))
 	get_tree().create_timer(2.5).timeout.connect(func():
 		TailedBeasts.exit_mindscape()
 		queue_free())

@@ -154,7 +154,7 @@ static func _throw(who: Node3D, dmg: float, T: float, hold: float, armor: bool) 
 					h.apply_status("armor_broken", 5.0)
 					if not (st["seen"] as Dictionary).has(h):
 						st["seen"][h] = true
-						Combat.popup_text(h.global_position + Vector3.UP * 2.2, "Zırh kesildi!", GOLD)
+						Combat.popup_text(h.global_position + Vector3.UP * 2.2, "$combat_armour_cut$", GOLD)
 	var done = func() -> void:
 		if is_instance_valid(n):
 			(n as MeshInstance3D).mesh = body_mesh

@@ -19,7 +19,7 @@ static func build_story(main: Node, sv: VBoxContainer) -> void:
 			if c is Label:
 				c.visible = false
 				break
-		sv.add_child(UI.label("HEDEFLERİN", 14, UI.GOLD, HORIZONTAL_ALIGNMENT_LEFT, true))
+		sv.add_child(UI.label("$menus_goals$", 14, UI.GOLD, HORIZONTAL_ALIGNMENT_LEFT, true))
 		for g in gs:
 			var gid: String = g
 			var row = UI.hbox(10)
@@ -31,10 +31,10 @@ static func build_story(main: Node, sv: VBoxContainer) -> void:
 			var pg = Journal.goal_progress(gid)
 			info.add_child(UI.label(pg if pg != "" else String(Journal.GOALS[gid]["desc"]), 13, UI.MUTED))
 			var tracked = String(pr.get("track", "")) == "goal:" + gid
-			row.add_child(UI.chip("Takipte" if tracked else "Takip et", tracked, func():
+			row.add_child(UI.chip("$akatsuki_tracking$" if tracked else "$akatsuki_track$", tracked, func():
 				pr["track"] = "" if tracked else "goal:" + gid
 				redraw.call()))
-			row.add_child(UI.chip("Bırak", false, func():
+			row.add_child(UI.chip("$menus_drop$", false, func():
 				Journal.drop(gid)
 				redraw.call()))
 	# yeni hedef seç
@@ -45,11 +45,11 @@ static func build_story(main: Node, sv: VBoxContainer) -> void:
 				continue
 			avail.append(id)
 	if not avail.is_empty() and not picker_open:
-		sv.add_child(UI.chip("+ Kendine bir hedef koy…", false, func():
+		sv.add_child(UI.chip("$menus_set_yourself_goal$", false, func():
 			picker_open = true
 			redraw.call()))
 	elif not avail.is_empty():
-		sv.add_child(UI.label("Kendine bir hedef koy (isteğe bağlı, istediğin kadar):", 13, UI.MUTED))
+		sv.add_child(UI.label("$menus_set_yourself_goal_optional_as$", 13, UI.MUTED))
 		var flow = HFlowContainer.new()
 		flow.add_theme_constant_override("h_separation", 6)
 		flow.add_theme_constant_override("v_separation", 6)
@@ -67,16 +67,16 @@ static func build_story(main: Node, sv: VBoxContainer) -> void:
 	var life = UI.hbox(12)
 	sv.add_child(life)
 	if Orgs.is_rogue():
-		life.add_child(UI.label("Yaşam yolun: KAÇAK NİNJA • Başının ödülü %d Ryō" % int(Orgs.state().get("bounty", 0)), 15, Color(1, 0.5, 0.45)))
-		life.add_child(UI.chip("Af dile", false, func(): Orgs.pardon_prompt()))
+		life.add_child(UI.label(Lang.f("menus_path_rogue_ninja_bounty_head", {"bounty": int(Orgs.state().get("bounty", 0))}), 15, Color(1, 0.5, 0.45)))
+		life.add_child(UI.chip("$menus_ask_for_pardon$", false, func(): Orgs.pardon_prompt()))
 	else:
-		var vn = String(Game.village(Progress.home()).get("name", "Köy"))
-		life.add_child(UI.label("Yaşam yolun: %s'ye bağlı shinobi • %s" % [vn, Data.RANKS[clampi(int(pr.get("rank", 0)), 0, Data.RANKS.size() - 1)]], 15, UI.MUTED))
+		var vn = String(Game.village(Progress.home()).get("name", "$misc_village$"))
+		life.add_child(UI.label(Lang.f("menus_path_shinobi", {"village": vn, "rank": Data.RANKS[clampi(int(pr.get("rank", 0)), 0, Data.RANKS.size() - 1)]}), 15, UI.MUTED))
 		if int(pr.get("rank", 0)) >= 1 and int(pr.get("rank", 0)) < 6:
-			life.add_child(UI.chip("Köyünü terk et…", false, func(): Orgs.defect_prompt()))
+			life.add_child(UI.chip("$menus_leave_village$", false, func(): Orgs.defect_prompt()))
 	var r = pr.get("rival", {})
 	if r is Dictionary and not r.is_empty():
-		sv.add_child(UI.label("Rakibin: %s — seni %d kez yendi. Bir gün yine karşına çıkacak." % [String(r.get("name", "?")), int(r.get("wins", 1))], 14, Color(1, 0.6, 0.45)))
+		sv.add_child(UI.label(Lang.f("menus_rival_has_beaten_times_one", {"who": String(r.get("name", "?")), "wins": int(r.get("wins", 1))}), 14, Color(1, 0.6, 0.45)))
 
 
 ## Sağ sütuna: kronik (son olaylar, en yenisi üstte)
@@ -85,7 +85,7 @@ static func build_chronicle(rv: VBoxContainer) -> void:
 	if es.is_empty():
 		return
 	rv.add_child(UI.spacer(0, 8, false))
-	rv.add_child(UI.icon_label("book", "KRONİK", 15, UI.GOLD))
+	rv.add_child(UI.icon_label("book", "$menus_chronicle$", 15, UI.GOLD))
 	var sc = ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.custom_minimum_size = Vector2(350, 360)
@@ -96,7 +96,7 @@ static func build_chronicle(rv: VBoxContainer) -> void:
 	for i in range(es.size() - 1, maxi(-1, es.size() - 41), -1):
 		var e: Dictionary = es[i]
 		var col = {"milestone": UI.GOLD, "goal_done": UI.GOOD, "rival": Color(1, 0.6, 0.45), "exam": Color(0.7, 0.85, 1)}.get(String(e.get("kind", "")), UI.TEXT)
-		box.add_child(UI.label("Güç %d • %s" % [int(e.get("lv", 1)), String(e.get("rank", ""))], 11, UI.MUTED))
+		box.add_child(UI.label(Lang.f("menus_power_6", {"lv": int(e.get("lv", 1)), "rank": String(e.get("rank", ""))}), 11, UI.MUTED))
 		var l = UI.label(String(e.get("text", "")), 14, col)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(330, 0)

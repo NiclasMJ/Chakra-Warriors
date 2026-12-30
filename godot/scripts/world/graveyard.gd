@@ -225,7 +225,7 @@ func build(v_id: String, force := false) -> void:
 			for sx in [-0.45, 0.45]:   # çiçekler
 				b.add("sphere", p + Vector3(sx, g + 0.35, 0.25), Vector3(0.25, 0.22, 0.25), [Color(0.95, 0.85, 0.3), Color(0.95, 0.95, 0.95), Color(0.85, 0.3, 0.4)][i % 3], Vector3.ZERO, 6)
 			var l = Label3D.new()
-			l.text = "%s\n%s" % [f["name"], String(f.get("epitaph", "Ateşin İradesi onda yaşadı"))]
+			l.text = "%s\n%s" % [f["name"], String(f.get("epitaph", "$friends_will_fire_lived_them$"))]
 			l.font_size = 30
 			l.pixel_size = 0.004
 			l.outline_size = 6
@@ -237,7 +237,7 @@ func build(v_id: String, force := false) -> void:
 	var mi = MeshInstance3D.new()
 	mi.mesh = b.build(Props.toon())
 	add_child(mi)
-	item = {"pos": center + Vector3(0, 0.4, 7.0), "radius": 7.0, "kind": "graveyard", "label": "[F] Mezarlık", "vid": v_id}
+	item = {"pos": center + Vector3(0, 0.4, 7.0), "radius": 7.0, "kind": "graveyard", "label": "$places_f_cemetery$", "vid": v_id}
 	Interact.add(item)
 	tree_exiting.connect(func(): Interact.items.erase(item))
 	WorldKin.mourn_at(v_id, self)
@@ -251,13 +251,13 @@ static func talk(it: Dictionary) -> void:
 	for id in dead:
 		var f: Dictionary = Friends.all()[id]
 		var lg: Array = f.get("log", [])
-		lines.append("• %s — %s" % [f["name"], String(lg[-1]) if not lg.is_empty() else "kahramanca öldü"])
-	var txt = "Burada %s köyünün düşmüş ninjaları yatıyor." % Game.village(v_id).get("name", v_id)
+		lines.append("• %s — %s" % [f["name"], String(lg[-1]) if not lg.is_empty() else "$places_died_hero$"])
+	var txt = Lang.f("places_fallen_ninja_village_lie_here", {"who": Game.village(v_id).get("name", v_id)})
 	if not lines.is_empty():
 		txt += "\n" + "\n".join(lines.slice(-6))
 	var gopts = KinDrama.grave_opts(v_id)
-	gopts.append({"label": "Tütsü yak ve dua et", "cb": func():
-		Hud.msg("Tütsünün dumanı göğe yükseliyor... İçin biraz hafifledi.", Color(0.85, 0.85, 0.95), 4.0)
+	gopts.append({"label": "$places_light_incense_pray$", "cb": func():
+		Hud.msg("$places_smoke_incense_rises_sky_heart$", Color(0.85, 0.85, 0.95), 4.0)
 		if Game.player:
 			FX.smoke_puff(Game.player.global_position + Game.player.face_dir() * 1.2 + Vector3.UP * 0.6, 0.4, 6)})
-	Hud.dialog("Mezarlık", txt, gopts)
+	Hud.dialog("$places_cemetery$", txt, gopts)

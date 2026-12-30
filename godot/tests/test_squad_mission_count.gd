@@ -18,7 +18,7 @@ func _ready() -> void:
 		GeninSquad.request_mission()
 		await get_tree().process_frame
 		for o in Hud.last_options:
-			if String(o["label"]).begins_with("Geliyorum"):
+			if Lang.src(String(o["label"])).begins_with("Geliyorum"):
 				o["cb"].call()
 		Hud.close_dialog()
 		var sq = GeninSquad.data()

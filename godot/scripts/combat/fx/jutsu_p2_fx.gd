@@ -231,9 +231,9 @@ static func _bez(a: Vector3, m: Vector3, b: Vector3, u: float) -> Vector3:
 # ------------------------------------------------------------------ şartlar (CanonRules.block: oyuncu ve yapay zekâ)
 static func block(c: Node3D, jid: String) -> String:
 	if jid == "kagero_utakata" and Game.now() < float(c.get_meta("utakata_lock", 0.0)):
-		return "Bedenin Utakata'yı ikinci kez taşıyamaz."
+		return "$combat_body_cant_carry_utakata_second$"
 	if jid == "saibo_kasseijutsu" and _patient(c) == null:
-		return "Yanında ağır yaralı bir hasta yok: bu teknik yalnız ölümle pençeleşen birine uygulanır."
+		return "$combat_no_gravely_wounded_patient_beside$"
 	return ""
 
 
@@ -405,7 +405,7 @@ static func kagero_utakata(p, c: Node3D, t: Node3D) -> void:
 		if c.get("chakra") != null:
 			c.chakra = 0.0
 		p.st(c, "stun", 1.8)
-		Combat.popup_text(c.global_position + Vector3.UP * 2.3, "Ölümün eşiğinde!", Color(0.7, 0.92, 1.0))
+		Combat.popup_text(c.global_position + Vector3.UP * 2.3, "$combat_brink_death$", Color(0.7, 0.92, 1.0))
 	p.every(2.2, STEP, tick, done)
 
 
@@ -730,7 +730,7 @@ static func saibo_kasseijutsu(p, c: Node3D, _t: Node3D) -> void:
 		if not p.live(c) or not p.live(pat) or float(c.hp) < float(s["hp"]) - 0.01 or c.global_position.distance_to(pat.global_position) > 5.5:
 			s["ok"] = false
 			if p.live(c):
-				Combat.popup_text(c.global_position + Vector3.UP * 2.2, "Tedavi bölündü!", Color(1.0, 0.6, 0.5))
+				Combat.popup_text(c.global_position + Vector3.UP * 2.2, "$combat_treatment_interrupted$", Color(1.0, 0.6, 0.5))
 			cleanup.call()
 			return
 		var now = k * T
@@ -844,10 +844,10 @@ static func _needles(p, c: Node3D, tt, ally, d: Vector3, id: String) -> void:
 					return
 				if float(h.hp) <= float(h.max_hp) * 0.2:   # öldürücü nitelik
 					h.take_hit(p.inf(c, id, 0.8, {"knock": 0.5, "kind": "heavy", "hitstop": 0.08, "dir": d}))
-					Combat.popup_text(h.global_position + Vector3.UP * 2.3, "Öldürücü iğne!", Color(1.0, 0.75, 0.3))
+					Combat.popup_text(h.global_position + Vector3.UP * 2.3, "$combat_lethal_needle$", Color(1.0, 0.75, 0.3))
 				else:   # felç niteliği
 					p.st(h, "paralyze", 1.5)
-					Combat.popup_text(h.global_position + Vector3.UP * 2.3, "Felç!", Color(1.0, 0.86, 0.45))
+					Combat.popup_text(h.global_position + Vector3.UP * 2.3, "$combat_paralysis$", Color(1.0, 0.86, 0.45))
 			var info: Dictionary = p.inf(c, id, 0.2, {"knock": 0.2, "kind": "light", "hitstop": 0.01, "sure": true})
 			var pr = p.shot(c, from, dir, 30.0, _needle(p), info, tt, false, 2.0, on_h)
 			pr.homing_turn = 15.0

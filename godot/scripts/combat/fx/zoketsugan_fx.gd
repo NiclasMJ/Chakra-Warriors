@@ -102,7 +102,7 @@ static func _refill(who: Node3D) -> void:
 static func use(who: Node3D) -> bool:
 	if float(who.hp) >= float(who.max_hp) * NEED_HP:
 		if who is Player:
-			Hud.msg("Kan kaybın az: Zōketsugan'a gerek yok.", Color(1, 0.75, 0.6))
+			Hud.msg("$combat_youve_lost_little_blood_no$", Color(1, 0.75, 0.6))
 		return false
 	eat(who, _bead(), func():
 		Combat.popup_text(who.global_position + Vector3.UP * (Yk.height_of(who) + 0.4), "Zōketsugan", Color(0.9, 0.3, 0.3))

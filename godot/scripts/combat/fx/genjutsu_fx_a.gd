@@ -710,7 +710,7 @@ static func mateki_mugen_onsa(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		for e in pj.enemies_near(c, c.global_position, 16.0):
 			pj.st(e, "stun", 3.0)
 			_sound_stakes(pj, e, 3.0)
-			Combat.popup_text(e.global_position + Vector3.UP * 2.4, "Ses zinciri!", red))
+			Combat.popup_text(e.global_position + Vector3.UP * 2.4, "$combat_sound_chain$", red))
 	Sfx.play("genjutsu", c.global_position, 1.6)
 
 
@@ -960,7 +960,7 @@ static func genjutsu_tsushin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	_data_link(pj, c, dur)
 	Buffs.add(String(d.get("id", "buff")), dur, {"speed": 1.1})
 	if c is Player:
-		Hud.msg("%s: %d sn" % [String(d.get("name", "")).split(" (")[0], int(dur)], Color(0.55, 0.75, 1.0))
+		Hud.msg(Lang.f("combat_s", {"who": Lang.head(String(d.get("name", "")), " ("), "dur": int(dur)}), Color(0.55, 0.75, 1.0))
 	Sfx.play("seal", c.global_position, 0.8)
 
 
@@ -1025,7 +1025,7 @@ static func uchi_naru_sakura(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		for k in ["stun", "bind", "slow"]:
 			c.status.erase(k)
 	if c is Player:
-		Buffs.add("uchi_naru", 6.0, {"_name": "İç Ses", "_desc": "genjutsu kırıldı; kısa süre etkilenmezsin"})
+		Buffs.add("uchi_naru", 6.0, {"_name": "$combat_inner_voice$", "_desc": "$combat_genjutsu_broken_unaffected_for_short$"})
 	_inner_self(pj, c)
 	if c is Player:
 		_vignette(pj, Color(1.0, 0.5, 0.72, 0.45), 0.6, 0.6)
@@ -1252,7 +1252,7 @@ static func magen_jigoku_koka_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> v
 		return
 	_hell_sun(pj, tt)
 	pj.st(tt, "stun", 3.5)
-	Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "Kâbus!", Color(1, 0.5, 0.2))
+	Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "$combat_nightmare$", Color(1, 0.5, 0.2))
 	Sfx.play("genjutsu", tt.global_position, 0.6)
 
 
@@ -1411,7 +1411,7 @@ static func genjutsu_suzune_bunshin(pj: PathJutsu, c: Node3D, t: Node3D) -> void
 		_chime_mark(pj, pj.gp(at), k)
 	_bell_hold(pj, tt, 2.2)
 	pj.st(tt, "stun", 2.2)
-	Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "Çın çın...", gold)
+	Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "$combat_clang_clang$", gold)
 
 
 static func _bell_mesh() -> ArrayMesh:
@@ -1536,7 +1536,7 @@ static func jigyaku_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var col = Color(0.5, 1.0, 0.6)
 	_rewind(pj, tt, 4.0)
 	pj.st(tt, "stun", 4.0)
-	Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Anılarda kayboldu...", col)
+	Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_lost_memories$", col)
 	Sfx.play("genjutsu", tt.global_position, 0.9)
 
 
@@ -1608,7 +1608,7 @@ static func sly_mind_affect_technique(pj: PathJutsu, c: Node3D, t: Node3D) -> vo
 	pj.st(tt, "slow", 6.0)
 	if tt.has_method("lose_target"):
 		tt.lose_target(6.0)
-	Combat.popup_text(tt.global_position + Vector3.UP * 2.3, "Kayboldu...", col)
+	Combat.popup_text(tt.global_position + Vector3.UP * 2.3, "$combat_vanished$", col)
 	Sfx.play("genjutsu", tt.global_position, 1.3)
 
 
@@ -1822,7 +1822,7 @@ static func makyo_no_ran(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 					if pj.live(c):
 						for h in pj.hit(c, p, 1.6, pj.inf(c, "makyo_no_ran", 0.2, {"knock": 2.0, "kind": "light", "pierce_guard": true})):
 							pj.st(h, "slow", 2.0)   # fiziksel enerjisi ısırılan beden ağırlaşır
-							Combat.popup_text(h.global_position + Vector3.UP * 2.3, "Ruh ısırığı!", Color(0.85, 0.55, 0.85)))))
+							Combat.popup_text(h.global_position + Vector3.UP * 2.3, "$combat_spirit_bite$", Color(0.85, 0.55, 0.85)))))
 	pj.after(3.0, func():
 		for dk in dokis:
 			if is_instance_valid(dk):

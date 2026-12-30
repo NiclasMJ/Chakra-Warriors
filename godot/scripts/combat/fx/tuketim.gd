@@ -11,10 +11,10 @@ static func gate(p: Node3D, id: String, cd: float, single := false, hold := 0.0,
 		return false
 	var nm = str(Data.items.get(id, {"name": id})["name"])
 	if not c.tool_owned(id):
-		Hud.msg("%s sende yok." % nm, Color(1, 0.6, 0.5))
+		Hud.msg(Lang.f("combat_dont_have", {"who": nm}), Color(1, 0.6, 0.5))
 		return false
 	if float(c.tool_cd.get(id, 0.0)) > 0.0:
-		Hud.msg("%s hazır değil: %d sn" % [nm, ceili(float(c.tool_cd[id]))], Color(1, 0.75, 0.5))
+		Hud.msg(Lang.f("combat_not_ready", {"who": nm, "doku": ceili(float(c.tool_cd[id]))}), Color(1, 0.75, 0.5))
 		return false
 	if cd > 0.0:
 		c.tool_cd[id] = cd

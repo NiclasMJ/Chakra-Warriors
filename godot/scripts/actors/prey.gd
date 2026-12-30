@@ -7,12 +7,12 @@ extends Fighter
 
 const WL = preload("res://scripts/world/wildlife.gd")
 const DEF := {
-	"geyik": {"hp": 70.0, "r": 0.42, "h": 1.7, "see": 30.0, "hear": 16.0, "run": 11.5, "name": "Geyik"},
-	"domuz": {"hp": 130.0, "r": 0.48, "h": 1.0, "see": 20.0, "hear": 12.0, "run": 9.5, "name": "Yaban Domuzu"},
-	"tavşan": {"hp": 18.0, "r": 0.22, "h": 0.5, "see": 18.0, "hear": 12.0, "run": 9.0, "name": "Tavşan"}}
+	"geyik": {"hp": 70.0, "r": 0.42, "h": 1.7, "see": 30.0, "hear": 16.0, "run": 11.5, "name": "$misc_deer$"},
+	"domuz": {"hp": 130.0, "r": 0.48, "h": 1.0, "see": 20.0, "hear": 12.0, "run": 9.5, "name": "$misc_wild_boar$"},
+	"tavşan": {"hp": 18.0, "r": 0.22, "h": 0.5, "see": 18.0, "hear": 12.0, "run": 9.0, "name": "$misc_rabbit$"}}
 
 var kind := "domuz"
-var display := "Yaban Domuzu"
+var display := "$misc_wild_boar$"
 var home := Vector3.ZERO
 var an: Node3D            # Wildlife.Animal (yalnız görsel; kendi işlemesi kapalı)
 var goal := Vector3.ZERO

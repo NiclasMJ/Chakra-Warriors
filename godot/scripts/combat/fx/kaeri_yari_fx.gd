@@ -172,9 +172,9 @@ static func strike(who: Node3D, i: int, dmg: float) -> void:
 			if pious:
 				K._jashin_draw(who)
 			else:
-				Combat.popup_text(who.global_position + Vector3.UP * 2.4, "İnanç yok...", Color(0.7, 0.6, 0.6))
+				Combat.popup_text(who.global_position + Vector3.UP * 2.4, "$combat_no_faith$", Color(0.7, 0.6, 0.6))
 		4:
-			if not (pious and K._jashin_self(who, dmg, 1.4, 0.03, "Bacağa!")):
+			if not (pious and K._jashin_self(who, dmg, 1.4, 0.03, "$combat_leg$")):
 				_front(who, dmg, 0.8, 2.6)
 		5:
 			if not (pious and K._jashin_self(who, dmg, 3.2, 0.06, "Jashin-sama!")):

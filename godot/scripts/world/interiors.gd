@@ -8,11 +8,11 @@ static var inst: Interiors
 const ALT := 1500.0
 
 const TITLES := {
-	"academy": "Ninja Akademisi", "hokage": "Hokage Kulesi — Görev Ofisi", "weapon_shop": "Silah Dükkânı",
-	"pharmacy": "Eczane", "scrolls": "Parşömenci", "contract_hall": "Sözleşme Ustası — Kuchiyose Salonu", "chunin_hall": "Merkez Kule — Ön Eleme Salonu", "secret_hq": "Gizli Birlik Karargâhı", "tailor": "Terzi", "bbq": "Yakiniku Restoranı", "hospital": "Konoha Hastanesi",
-	"hozuki_keep": "Hōzuki-jō — Efendinin Dairesi",
-	"gamble": "Kumarhane (Bakuchi-ba)", "home_player": "Senin Evin", "home": "Bir Ev", "teahouse": "Dango ve Çay Evi", "inn": "Han (Ryokan)",
-	"summit": "Demir Kalesi — Beş Kage Zirve Salonu", "naka_shrine": "Naka Tapınağı", "rogue_hideout": "Kaçak Sığınağı", "prison_cell": "Hapishane Hücresi", "akatsuki_cave": "Akatsuki Mağarası", "snake_lab": "Yer Altı Laboratuvarı", "lair_cave": "Kaçakların Sığınağı", "lair_lab": "Gizli Deney İni",
+	"academy": "$missions_ninja_academy$", "hokage": "$interiors_hokage_tower_mission_office$", "weapon_shop": "Silah Dükkânı",
+	"pharmacy": "Eczane", "scrolls": "$progress_scroll_seller$", "contract_hall": "$interiors_contract_master_kuchiyose_hall$", "chunin_hall": "$interiors_central_tower_preliminaries_hall$", "secret_hq": "$interiors_secret_unit_headquarters$", "tailor": "Terzi", "bbq": "$interiors_yakiniku_restaurant$", "hospital": "$interiors_konoha_hospital$",
+	"hozuki_keep": "$interiors_hozuki_castle_masters_quarters$",
+	"gamble": "$interiors_gambling_house_bakuchi_ba$", "home_player": "$interiors_home$", "home": "$interiors_house$", "teahouse": "$interiors_dango_teahouse$", "inn": "$interiors_inn_ryokan$",
+	"summit": "$interiors_iron_fortress_five_kage_summit$", "naka_shrine": "$misc_naka_shrine$", "rogue_hideout": "$akatsuki_rogue_hideout$", "prison_cell": "$interiors_prison_cell$", "akatsuki_cave": "Akatsuki Mağarası", "snake_lab": "$interiors_underground_laboratory$", "lair_cave": "$interiors_rogues_hideout$", "lair_lab": "$interiors_secret_experiment_lair$",
 }
 
 var inside := ""
@@ -132,7 +132,7 @@ func enter(it: Dictionary) -> void:
 	var opx: Vector3 = it.get("out", it["pos"])
 	for z in WorldAssault.ruins():   # yıkılmış bina (saklanılan bina bombalandı / köy düştü): içine girilmez
 		if bool(z.get("total", false)) and not String(it.get("room", "")) in ["prison_cell", "akatsuki_cave", "rogue_hideout", "lair_cave", "lair_lab", "snake_lab"] and Vector2(opx.x - float(z["x"]), opx.z - float(z["z"])).length() < WorldAssault.ruin_r(z):
-			Hud.msg(Lang.t("Bina yıkık: içine girilemez."), Color(1, 0.6, 0.45))
+			Hud.msg(Lang.t("$interiors_building_ruins_cant_go_inside$"), Color(1, 0.6, 0.45))
 			return
 	busy = true
 	door = it
@@ -158,16 +158,16 @@ func enter(it: Dictionary) -> void:
 	if kind.begins_with("lair_"):
 		Missions.lair_room(origin)
 	_rain(false)
-	title_lbl.text = Lang.t(TITLES.get(kind, "İç Mekân"))   # İngilizce oyunda oda başlığı Türkçe kalıyordu
+	title_lbl.text = Lang.t(TITLES.get(kind, "$interiors_interior$"))   # İngilizce oyunda oda başlığı Türkçe kalıyordu
 	if kind in ["hokage", "kage"]:
-		title_lbl.text = (Lang.t("%s Köy Meclisi — Liderin Ofisi") % String(Game.village(String(it.get("vid", ""))).get("name", ""))) if Progress.minor_leader(String(it.get("vid", "konoha"))) else Lang.t("%s Kulesi — Kage Ofisi") % Progress.kage_title(String(it.get("vid", "konoha")))
+		title_lbl.text = (Lang.tf("interiors_village_council_leaders_office", {"who": String(Game.village(String(it.get("vid", ""))).get("name", ""))})) if Progress.minor_leader(String(it.get("vid", "konoha"))) else Lang.tf("interiors_tower_kages_office", {"title": Progress.kage_title(String(it.get("vid", "konoha")))})
 	elif kind == "hospital" and it.has("vid"):
-		title_lbl.text = Lang.t("%s Hastanesi") % String(Game.village(String(it["vid"])).get("name", "Konoha"))
+		title_lbl.text = Lang.tf("interiors_hospital", {"who": String(Game.village(String(it["vid"])).get("name", "Konoha"))})
 	elif kind == "academy":
-		title_lbl.text = Lang.t("%s Ninja Akademisi") % String(Game.village(String(it.get("vid", "konoha"))).get("name", "Konoha"))
+		title_lbl.text = Lang.tf("interiors_ninja_academy", {"who": String(Game.village(String(it.get("vid", "konoha"))).get("name", "Konoha"))})
 	if kind == "naka_shrine" and LazyFx.g("UchihaLife").can_open_seal(Game.profile):
 		# 2026-12-14 Discord: kaçak Uchiha gizli salonu bulamadı (kaçakken bekçi yok, hangi tatami olduğu hiçbir yerde yazmıyordu)
-		Hud.msg(Lang.t("Babanın sözü aklına geliyor: «Ana salonda, sağdan yedinci tataminin altında...»"), Color(0.95, 0.45, 0.4), 7.0)
+		Hud.msg(Lang.t("$interiors_recall_fathers_words_main_hall$"), Color(0.95, 0.45, 0.4), 7.0)
 	await _view_build()   # pencere manzarası (varsa): ekran kararıkken çekilir
 	await _drain_spawns()   # kişiler ekran kararıkken kurulsun (girişten sonra kare kare takılma: 2026-12-02 kule)
 	await _fade(0.0)
@@ -182,7 +182,7 @@ func exit() -> void:
 	if busy or inside == "":
 		return
 	if inside in ["zirve", "summit"] and LazyFx.g("KageSummit").meeting_live():
-		Hud.msg(Lang.t("Zirve sürüyor: toplantı bitmeden salondan çıkamazsın."), Color(1, 0.8, 0.5), 3.0)
+		Hud.msg(Lang.t("$interiors_summit_session_cant_leave_hall$"), Color(1, 0.8, 0.5), 3.0)
 		return   # 2026-12-01 Discord: toplantı bitmeden çıkınca oyun çöküyordu
 	busy = true
 	await _fade(1.0)
@@ -222,12 +222,12 @@ func switch_room(kind: String, vid: String) -> void:
 		for it in Interact.items:
 			if it.get("interior", false) and String(it.get("kind", "")) == "exit":
 				it["kind"] = "office_back"
-				it["label"] = Lang.t("[F] Kage makamına dön")
+				it["label"] = Lang.t("$interiors_f_return_kage_office$")
 				it["vid"] = vid
 	inside = kind
 	_teleport(origin + Vector3(0, 0.05, -2.4), 0.0)
 	_room_for_cam.call_deferred()
-	title_lbl.text = Lang.t(TITLES[kind]) if kind == "home_player" else {"konsey": Lang.t("Konsey Salonu"), "zirve": Lang.t("Kage Zirvesi Salonu")}.get(kind, ((Lang.t("%s Köy Meclisi — Liderin Ofisi") % String(Game.village(vid).get("name", ""))) if Progress.minor_leader(vid) else Lang.t("%s Kulesi — Kage Ofisi") % Progress.kage_title(vid)))
+	title_lbl.text = Lang.t(TITLES[kind]) if kind == "home_player" else {"konsey": Lang.t("$interiors_council_hall$"), "zirve": Lang.t("$interiors_kage_summit_hall$")}.get(kind, ((Lang.tf("interiors_village_council_leaders_office", {"who": String(Game.village(vid).get("name", ""))})) if Progress.minor_leader(vid) else Lang.tf("interiors_tower_kages_office", {"title": Progress.kage_title(vid)})))
 	await _view_build()   # pencere manzarası (varsa): ekran kararıkken çekilir
 	await _drain_spawns()   # kişiler ekran kararıkken kurulsun (girişten sonra kare kare takılma: 2026-12-02 kule)
 	await _fade(0.0)
@@ -876,7 +876,7 @@ func shell(W: float, D: float, H: float, wall := Color(0.93, 0.88, 0.76), floor_
 	if plain_shell:   # beton / modern oda (Kusa hastanesi): ahşap kiriş, dikme, pervaz, noren yok (çıkış kapısı yine var)
 		plain_shell = false
 		if not upper_shell:
-			act(0, 0.9, 1.6, "exit", "[F] Dışarı çık")
+			act(0, 0.9, 1.6, "exit", "$akatsuki_f_go_outside$")
 		return
 	# noren perdesi
 	for k in 3:
@@ -904,7 +904,7 @@ func shell(W: float, D: float, H: float, wall := Color(0.93, 0.88, 0.76), floor_
 				for q in 3:
 					bx(side * (W * 0.5 - 0.05), 1.1 + q * 0.5, k, 0.04, 0.04, 1.44, wood)
 				k += 3.2
-	act(0, 0.9, 1.6, "exit", "[F] Dışarı çık")
+	act(0, 0.9, 1.6, "exit", "$akatsuki_f_go_outside$")
 
 
 ## Mağara / deney ini: kaya duvarlar, meşaleler; sığınakta yatak, sandık, çalıntı mal; inde ameliyat masaları,
@@ -937,7 +937,7 @@ func _lair(lab: bool) -> void:
 		sp(rng.randf_range(-W * 0.45, W * 0.45), 0.1, rng.randf_range(3.0, D - 2.0), Vector3(rng.randf_range(0.5, 1.4), 0.4, rng.randf_range(0.5, 1.4)), rock.darkened(0.1), 6)
 	# girişte gün ışığı
 	gl("box", 0, 1.6, -0.05, Vector3(3.6, 3.2, 0.05), Color(0.95, 0.9, 0.75))
-	act(0, 0.9, 1.8, "exit", "[F] Dışarı çık")
+	act(0, 0.9, 1.8, "exit", "$akatsuki_f_go_outside$")
 	var fire = Color(1.0, 0.55, 0.15) if not lab else Color(0.45, 1.0, 0.55)
 	for k in 8:
 		var d = 4.0 + k * 7.0
@@ -983,7 +983,7 @@ func _lair(lab: bool) -> void:
 			cc.shape = csh
 			cc.position = L(cx, 1.2, d)
 			body.add_child(cc)
-			person("patient", cx, d, 90.0, "Kaçırılan köylü", ["Lütfen... bizi buradan çıkar!", "Her gece birimizi götürüyorlar...", "Sesini kes, duyacaklar!"])
+			person("patient", cx, d, 90.0, "$interiors_kidnapped_villager$", ["$interiors_please_get_us_out_here$", "$interiors_every_night_they_take_one$", "$interiors_be_quiet_theyll_hear$"])
 		for k in 4:
 			scroll(W * 0.5 - 0.2, 1.8, 20.0 + k * 1.2, -1.0, Color(0.85, 0.8, 0.65))
 
@@ -1408,29 +1408,29 @@ func _build(kind: String, seed: int) -> void:
 ## Kumo: beyaz duvar, yıldırım levhaları, ağırlıklar; Iwa: taş sütunlar, kaya duvar, kristal) ve kendi hocaları.
 const ACADEMY := {
 	"konoha": {"wall": Color(0.92, 0.86, 0.7), "floor": Color(0.62, 0.44, 0.28), "acc": Color(0.72, 0.16, 0.13), "kanji": "火", "board": Color(0.16, 0.26, 0.2),
-		"lines": ["Mühürleri ezberlemeden jutsu olmaz!", "Bugün Kawarimi'yi tekrar edeceğiz.", "Ateşin İradesi'ni unutma."]},
+		"lines": ["$interiors_no_jutsu_without_memorizing_seals$", "$interiors_today_well_review_kawarimi$", "$interiors_dont_forget_will_fire$"]},
 	"suna": {"wall": Color(0.9, 0.78, 0.58), "floor": Color(0.7, 0.55, 0.36), "acc": Color(0.16, 0.45, 0.38), "kanji": "風", "board": Color(0.3, 0.24, 0.18),
-		"lines": ["Çölde su ve chakra aynı şeydir: israf etme!", "Kum fırtınasında bile mühürlerin şaşmamalı.", "Rüzgâr gibi hızlı ol, kaya gibi sabırlı."]},
+		"lines": ["$interiors_desert_water_chakra_same_thing$", "$interiors_seals_must_not_falter_even$", "$interiors_be_fast_as_wind_patient$"]},
 	"kiri": {"wall": Color(0.8, 0.85, 0.88), "floor": Color(0.36, 0.42, 0.46), "acc": Color(0.18, 0.38, 0.72), "kanji": "水", "board": Color(0.14, 0.2, 0.26),
-		"lines": ["Sis gözünü kör eder; duyuların keskin olsun.", "Kanlı Sis günleri geride kaldı. Burada birbirimizi koruruz.", "Su, en sert taşı bile deler."]},
+		"lines": ["$interiors_mist_blinds_eyes_keep_senses$", "$interiors_bloody_mist_days_behind_us$", "$interiors_water_pierces_even_hardest_stone$"]},
 	"kumo": {"wall": Color(0.95, 0.95, 0.93), "floor": Color(0.5, 0.5, 0.54), "acc": Color(0.92, 0.74, 0.14), "kanji": "雷", "board": Color(0.12, 0.14, 0.18),
-		"lines": ["Önce beden! Yüz şınav, sonra mühürler!", "Yıldırım tereddüt etmez — sen de etme.", "Disiplin, gücün yarısıdır."]},
+		"lines": ["$interiors_body_first_hundred_push_ups$", "$interiors_lightning_doesnt_hesitate_neither_should$", "$interiors_discipline_half_strength$"]},
 	"ame": {"wall": Color(0.62, 0.64, 0.66), "floor": Color(0.32, 0.33, 0.35), "acc": Color(0.3, 0.36, 0.5), "kanji": "雨", "board": Color(0.14, 0.16, 0.18),
-		"lines": ["Bu köy savaşların ortasında kaldı; ayakta kalan hayatta kalır.", "Yağmur dinmez; siz de durmayacaksınız.", "Dışarıdan gelene güvenme. Önce gözle, sonra konuş."]},
+		"lines": ["$interiors_this_village_was_caught_middle$", "$interiors_rain_never_stops_neither_will$", "$interiors_dont_trust_outsiders_watch_first$"]},
 	"tani": {"wall": Color(0.74, 0.6, 0.44), "floor": Color(0.46, 0.36, 0.26), "acc": Color(0.6, 0.36, 0.16), "kanji": "谷", "board": Color(0.18, 0.15, 0.12),
-		"lines": ["Vadi seni saklar ama sesini taşır. Sessiz yürü.", "Nehir hep aşağı akar; düşmanı da aşağıda bekle.", "Bu köy ateşkese güvenmez. Siz de güvenmeyin."]},
+		"lines": ["$interiors_valley_hides_but_carries_voice$", "$interiors_river_always_flows_downhill_wait$", "$interiors_this_village_doesnt_trust_ceasefires$"]},
 	"shimo": {"wall": Color(0.56, 0.58, 0.6), "floor": Color(0.3, 0.26, 0.22), "acc": Color(0.3, 0.42, 0.56), "kanji": "霜", "board": Color(0.12, 0.14, 0.18),
-		"lines": ["Kırağı sessiz gelir; iyi bir ninja da öyle.", "Soğukta en önce parmaklar ölür. Mühürlerini sıcak tut.", "Söz verirken düşün: Shimo verdiği sözü unutmaz, bozulan sözü de."]},
+		"lines": ["$interiors_frost_arrives_silence_so_does$", "$interiors_cold_fingers_die_first_keep$", "$interiors_think_before_give_word_shimo$"]},
 	"yu": {"wall": Color(0.9, 0.86, 0.76), "floor": Color(0.55, 0.42, 0.28), "acc": Color(0.16, 0.22, 0.4), "kanji": "湯", "board": Color(0.14, 0.18, 0.16),
-		"lines": ["Bu köy savaşı unuttu; ama ninja olmayı unutmadı. Yolları biz koruyoruz.", "Gücü kavga etmek için değil, kavgayı önlemek için öğreneceksiniz.", "Zor konudan kaçmak barış değildir. Bunu unutmayın."]},
+		"lines": ["$interiors_this_village_has_forgotten_war$", "$interiors_will_learn_strength_not_start$", "$interiors_running_from_hard_subject_not$"]},
 	"oto": {"wall": Color(0.56, 0.55, 0.54), "floor": Color(0.3, 0.29, 0.3), "acc": Color(0.4, 0.28, 0.52), "kanji": "音", "board": Color(0.12, 0.12, 0.14),
-		"lines": ["Burada kimse sana neye inanacağını söylemez; ne olabileceğini sen bulursun.", "Ses görünmez ama kemiği titretir. Tekniğin de öyle olmalı.", "Her yeteneğin bir bedeli var; bedeli ödemeyi bilen güçlenir."]},
+		"lines": ["$interiors_nobody_here_tells_what_believe$", "$interiors_sound_invisible_yet_shakes_bone$", "$interiors_every_talent_has_price_those$"]},
 	"taki": {"wall": Color(0.62, 0.46, 0.32), "floor": Color(0.4, 0.29, 0.19), "acc": Color(0.2, 0.5, 0.5), "kanji": "滝", "board": Color(0.14, 0.2, 0.18),
-		"lines": ["Taki hiç işgal edilmedi; çünkü bizi bulamadılar. Gizlenmek de bir güçtür.", "Şelale sabrı öğretir: damla damla, taşı deler.", "Kahraman Suyu'nu kimse içmeyecek. Güç, bedelini her zaman alır."]},
+		"lines": ["$interiors_taki_has_never_been_invaded$", "$interiors_waterfall_teaches_patience_drop_by$", "$interiors_no_one_will_drink_hero$"]},
 	"kusa": {"wall": Color(0.82, 0.8, 0.72), "floor": Color(0.5, 0.42, 0.32), "acc": Color(0.3, 0.48, 0.26), "kanji": "草", "board": Color(0.16, 0.22, 0.17),
-		"lines": ["Kusa küçük bir köy; o yüzden her birinizin ağırlığı büyük.", "Çimen eğilir ama kırılmaz. Sen de öyle ol.", "Büyük köyleri izleriz, onları okuruz; kimse bizi okuyamaz."]},
+		"lines": ["$interiors_kusa_small_village_so_each$", "$interiors_grass_bends_but_never_breaks$", "$interiors_we_watch_great_villages_read$"]},
 	"iwa": {"wall": Color(0.7, 0.6, 0.48), "floor": Color(0.42, 0.33, 0.26), "acc": Color(0.58, 0.22, 0.15), "kanji": "土", "board": Color(0.2, 0.17, 0.15),
-		"lines": ["Taş sabırlıdır; sen de sabırlı ol.", "Sağlam temel, sağlam ninja.", "Dağ eğilmez — Iwa da eğilmez."]},
+		"lines": ["$interiors_stone_patient_be_patient_too$", "$interiors_solid_foundation_solid_ninja$", "$interiors_mountain_doesnt_bend_neither_does$"]},
 }
 
 
@@ -1519,9 +1519,9 @@ func _academy(vid := "konoha") -> void:
 	# hocalar sabit (2026-12-01 Discord: ikisi birbirinin ve duvarın içinden geçerek dolaşıyordu): ana hoca masanın arkasında oturur,
 	# yardımcı hoca masanın yanında ayakta durur
 	person("sitter", 0, D - 1.2, 0.0, String(hi["s1"]), th["lines"])
-	act(0, D - 2.9, 2.2, "academy", "[F] Akademi hocasıyla konuş")
-	act(2.3, D - 2.8, 1.8, "trainer", "[F] Yardımcı hoca: temel teknikler", {"kinds": ["academy", "taijutsu", "genjutsu"], "title": "Akademi Yardımcı Hocası"})
-	person("teacher", 2.3, D - 1.7, 0.0, "Yardımcı Hoca", ["Temel teknikleri öğrenmeden ileri gidemezsin.", "Kawarimi, Henge, Bunshin: üç temel!"], {"stay": true})
+	act(0, D - 2.9, 2.2, "academy", "$interiors_f_talk_academy_teacher$")
+	act(2.3, D - 2.8, 1.8, "trainer", "$interiors_f_assistant_teacher_basic_techniques$", {"kinds": ["academy", "taijutsu", "genjutsu"], "title": "$interiors_academy_assistant_teacher$"})
+	person("teacher", 2.3, D - 1.7, 0.0, "$progress_assistant_teacher$", ["$interiors_cant_go_further_without_learning$", "$interiors_kawarimi_henge_bunshin_three_basics$"], {"stay": true})
 
 
 ## Köy temaları: [duvar, zemin, vurgu, kanji, gök (pencere), çatı silueti]
@@ -1540,18 +1540,18 @@ const OFFICE := {
 	"tani": [Color(0.74, 0.6, 0.44), Color(0.46, 0.36, 0.26), Color(0.6, 0.36, 0.16), "谷", Color(1.0, 0.86, 0.62), Color(0.5, 0.38, 0.26)],
 }
 const KAGE_LINES := {
-	"konoha": ["Ateşin İradesi bu köyün her taşında yaşar.", "Bir ninjanın değeri, koruduğu insanlarla ölçülür.", "Kayadaki yüzlere bak... onlar da senin gibi başladı."],
-	"suna": ["Çöl acımasızdır; köyümüz onun içinde bir vaha.", "Rüzgâr yön değiştirir ama Suna eğilmez.", "Kum fırtınası çıkmadan görevini bitir."],
-	"kiri": ["Sis, gerçeği saklar ama yok etmez.", "Kanlı Sis günleri geride kaldı. Artık köyü birlikte kuruyoruz.", "Suyun sabrını öğren; taşı bile deler."],
-	"kumo": ["Bulutların üstünde güç, disiplinle kazanılır!", "Yıldırım tek seferde düşer — sen de öyle hareket et.", "Bu köyde zayıflığa yer yok, ama yoldaşa hep yer var."],
-	"iwa": ["Taş sabırlıdır; sen de sabırlı ol.", "Dağ rüzgârla eğilmez, Iwa da baskıyla.", "Sağlam temel, sağlam ninja."],
-	"ame": ["Bu köy üç büyük ülkenin savaş alanıydı. Artık kimseye kapımızı açmıyoruz.", "Yağmur dinmez. Biz de dinmeyiz.", "Burada herkes bir savaşın yetimi."],
-	"tani": ["Kanyonun duvarları bizim surumuz; nehir yolumuz.", "Kagerō'yu yendik; büyük köyler bize hâlâ bu yüzden güvenmez. Bırak güvenmesinler.", "Vadide yankı yalan söylemez: kim gelirse duyarız."],
-	"shimo": ["Ayaz Ülkesi büyük köylerin arasında kırağı gibidir: ince, ama her şeyin üstünde.", "Bir zamanlar Konoha ile masaya oturduk; masa kanla kalktı. O taşı bu yüzden onarmadık.", "Sisimiz sıradan sis değil; içinde nefesin bile donar."],
-	"yu": ["Yugakure savaşı unuttu. Biz yolcuları korur, köyleri dolaşır, kimseye kılıç çekmeyiz — mecbur kalmadıkça.", "Bir zamanlar bir çocuğumuz bu barışa öfkelenip köyü kana buladı. O günden beri barışın da bir bedeli olduğunu biliyoruz.", "Sıcak su her yarayı iyileştirmez; ama çoğunu iyileştirir."],
-	"oto": ["Büyük köyler bize köy demez; laboratuvar derler. Haklılar da, ama buradan çıkan ninjalar onları korkutuyor.", "Bilgi, savaştan daha uzun yaşar.", "Ses Ülkesi'nde her mağaranın bir sahibi, her sahibin bir sırrı vardır."],
-	"taki": ["Dört ülkenin ortasındayız ve kimse bu köye giremedi. Bunu şelaleye ve sabrımıza borçluyuz.", "Bir lider köyünü korumak için önce kendi korkusunu yenmeli.", "Kahraman Suyu yüz yılda bir birikir; onu isteyen her el, köyün düşmanıdır."],
-	"kusa": ["Küçük köy büyük köylerin arasında ancak gözünü açık tutarak yaşar.", "Hōzuki Kalesi'nin anahtarı bizde; bu bir yük, ayrıcalık değil.", "Çimen eğilir ama kökü yerinde kalır."],
+	"konoha": ["$interiors_will_fire_lives_every_stone$", "$interiors_ninjas_worth_measured_by_people$", "$interiors_look_at_faces_rock_they$"],
+	"suna": ["$interiors_desert_merciless_our_village_oasis$", "$interiors_wind_changes_direction_but_suna$", "$interiors_finish_mission_before_sandstorm_comes$"],
+	"kiri": ["$interiors_mist_hides_truth_but_doesnt$", "$interiors_bloody_mist_days_behind_us_2$", "$interiors_learn_patience_water_pierces_even$"],
+	"kumo": ["$interiors_above_clouds_strength_earned_through$", "$interiors_lightning_strikes_single_blow_act$", "$interiors_theres_no_room_for_weakness$"],
+	"iwa": ["$interiors_stone_patient_be_patient_too$", "$interiors_mountain_doesnt_bend_wind_iwa$", "$interiors_solid_foundation_solid_ninja$"],
+	"ame": ["$interiors_this_village_was_battlefield_three$", "$interiors_rain_never_stops_neither_do$", "$interiors_everyone_here_orphan_some_war$"],
+	"tani": ["$interiors_canyon_walls_our_ramparts_river$", "$interiors_we_defeated_kagero_that_why$", "$interiors_echoes_valley_never_lie_we$"],
+	"shimo": ["$interiors_land_frost_like_frost_among$", "$interiors_once_we_sat_at_table$", "$interiors_our_mist_no_ordinary_mist$"],
+	"yu": ["$interiors_yugakure_has_forgotten_war_we$", "$interiors_once_one_our_own_grew$", "$interiors_hot_water_doesnt_heal_every$"],
+	"oto": ["$interiors_great_villages_dont_call_us$", "$interiors_knowledge_outlives_war$", "$interiors_land_sound_every_cave_has$"],
+	"taki": ["$interiors_we_sit_between_four_countries$", "$interiors_leader_must_first_defeat_their$", "$interiors_hero_water_gathers_once_every$"],
+	"kusa": ["$interiors_small_village_survives_among_great$", "$interiors_we_hold_key_hozuki_castle$", "$interiors_grass_bends_but_its_roots$"],
 }
 
 
@@ -2119,19 +2119,19 @@ func _konoha_tower(vid: String) -> void:
 	wall_sign(cos(a6) * 8.6, 1.32, C + sin(a6) * 8.6, 50.0, "受付", Color(0.92, 0.86, 0.7), red.darkened(0.2), 0.2)
 	F.chair(mb, fxf(-6.9, 0.0, 8.1, 60.0), wood, red.darkened(0.2))
 	seat(-6.9, 0.0 + 0.22, 8.1, 0.46, 0.44, 0.46)   # oturak katı: oturan ışınla buna oturur
-	person("keeper", -6.9, 8.1, 60.0, "Kule Sekreteri", ["Hokage-sama ile görüşmek mi? Önce adını yazdır.", "Görev mi istiyorsun? Arkadaki görev salonuna geç.", "Yukarı yalnız izinle çıkılır."], {"look_extra": _whole(LazyFx.g("KageOffice")._civ_look("medic", vid, true))})
+	person("keeper", -6.9, 8.1, 60.0, "$interiors_tower_secretary$", ["$interiors_want_see_hokage_sama_sign$", "$interiors_looking_for_mission_head_mission$", "$interiors_upstairs_by_permission_only$"], {"look_extra": _whole(LazyFx.g("KageOffice")._civ_look("medic", vid, true))})
 	F.board(mb, fxf(-11.6, 2.0, 7.0, 55.0), 1.6, 1.1, dark, 11)
 	# bekleme köşesi (sağ ön): iki bank salonun ortasına bakar, andon, saksılar
 	F.bench(mb, fxf(6.4, 0.0, 5.2, -50.0), 2.0, wood)
 	solid(6.4, 0.25, 5.2, 1.6, 0.5, 1.6)
 	F.bench(mb, fxf(7.4, 0.0, 8.8, -80.0), 2.0, wood)
 	solid(7.4, 0.25, 8.8, 0.8, 0.5, 2.0)
-	person("sitter", 6.3, 5.1, -50.0, "Bekleyen Ninja", ["Raporumu teslim edeceğim, sıra bekliyorum.", "Yukarıda toplantı var, herkes bekliyor."])
+	person("sitter", 6.3, 5.1, -50.0, "$interiors_waiting_ninja$", ["$interiors_im_handing_my_report_waiting$", "$interiors_theres_meeting_upstairs_everyones_waiting$"])
 	F.andon(mb, glow_mb, fxf(8.6, 0.0, 6.6), 1.1)
 	for q in [[4.6, 2.6, "leafy"], [-4.6, 2.6, "leafy"], [11.0, 11.2, "fern"], [-11.0, 11.2, "fern"]]:
 		F.potted(mb, fxf(q[0], 0.0, q[1]), 1.5, Color(0.6, 0.34, 0.22), q[2], absi(int(q[0] * 10)))
 	# kule muhafızı (merdiven ağzında, sol)
-	person("keeper", -10.6, 3.6, 30.0, "Kule Muhafızı", ["Yukarı yalnız izinle çıkılır.", "Makama giden yol buradan."], {"look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, 0))})
+	person("keeper", -10.6, 3.6, 30.0, "$interiors_tower_guard$", ["$interiors_upstairs_by_permission_only$", "$interiors_way_office_through_here$"], {"look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, 0))})
 	# arka bölme duvarı (salon | görev salonu) + geniş geçit
 	wall_d(C, -R, R, 0.0, FH, plaster, [0.0], 4.0)
 	door_frame(0.0, C, true, 4.0, 2.9, 0.0, dark, plaster)
@@ -2149,14 +2149,14 @@ func _konoha_tower(vid: String) -> void:
 		var cxp := -2.2 + k * 2.2
 		F.chair(mb, fxf(cxp, 0.0, md2 + 0.95, 0.0), wood, red.darkened(0.2))
 		seat(cxp, 0.0 + 0.22, md2 + 0.95, 0.46, 0.44, 0.46)   # oturak katı: oturan ışınla buna oturur
-		person("sitter", cxp, md2 + 0.95, 0.0, "Görev Memuru", ["D rütbe: kayıp kedi. C rütbe: kervan korumak.", "Rapor yazmadan görev bitmez.", "Bugün çok iş var."])
-	act(0, md2 - 1.4, 2.4, "mission_board", "[F] Görev masası (görev al)")
+		person("sitter", cxp, md2 + 0.95, 0.0, "$interiors_mission_clerk$", ["$interiors_d_rank_lost_cat_c$", "$interiors_mission_isnt_over_until_report$", "$interiors_lots_work_today$"])
+	act(0, md2 - 1.4, 2.4, "mission_board", "$interiors_f_mission_desk_take_mission$")
 	F.rug(mb, fxf(0.0, 0.0, md2 - 0.4), 8.0, 4.0, Color(0.5, 0.14, 0.12), Color(0.86, 0.74, 0.5))
 	for q in [[-5.5, 18.6], [5.5, 18.6], [-5.5, 25.4], [5.5, 25.4]]:   # salonu taşıyan sütunlar
 		F.column(mb, fxf(q[0], 0.0, q[1]), FH - 0.24, 0.24, red.darkened(0.25))
 		solid(q[0], FH * 0.5, q[1], 0.5, FH, 0.5)
 	for q in [[-2.7, 19.8, 160.0], [-2.0, 19.3, 185.0], [-3.3, 19.2, 200.0]]:   # sıra bekleyen genin ekibi
-		person("customer", q[0], q[1], q[2], "Genin", ["Sensei raporu veriyor, biz bekliyoruz.", "Bu sefer C rütbe istiyoruz!", "Yine mi kedi..."])
+		person("customer", q[0], q[1], q[2], "Genin", ["$interiors_sensei_handing_report_were_waiting$", "$interiors_this_time_we_want_c$", "$interiors_not_cat_again$"])
 	for sx4 in [-1.0, 1.0]:
 		F.kakejiku(mb, fxf(sx4 * 6.5, 2.4, C + 0.1, 180.0), 1.7, 0.6, Color(0.3, 0.34, 0.3), ("意志" if sx4 < 0 else "忍耐"), room)
 	for k in 2:   # ekipler için banklar (masaya bakar)
@@ -2191,7 +2191,7 @@ func _konoha_tower(vid: String) -> void:
 	solid(13.0, Y1 + 0.25, 15.6, 0.6, 0.5, 1.6)
 	for q in [[-3.3, 16.3], [3.3, 16.3]]:
 		F.potted(mb, fxf(q[0], Y1, q[1]), 1.5, Color(0.6, 0.34, 0.22), "fern", absi(int(q[0] * 3)))
-	person("keeper", 2.6, 18.6, -60.0, "ANBU Muhafız", ["Makama yalnız çağrılanlar çıkar.", "Silahını kınında tut."], {"y": Y1, "look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, 1))})
+	person("keeper", 2.6, 18.6, -60.0, "$clans_anbu_guard$", ["$interiors_only_those_summoned_may_go$", "$interiors_keep_weapon_sheathed$"], {"y": Y1, "look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, 1))})
 	# toplantı odası (x -15..-4, d 17..): uzun masa d boyunca, iki yanda sandalyeler, başta komutan, harita panosu
 	F.table(mb, fxf(-9.5, Y1, 22.6, 90.0), 4.4, 1.4, 0.76, wood)
 	F.rug(mb, fxf(-9.5, Y1, 22.6), 3.0, 6.0, Color(0.45, 0.15, 0.12), Color(0.82, 0.7, 0.46))
@@ -2204,9 +2204,9 @@ func _konoha_tower(vid: String) -> void:
 			seat(-9.5 + sx2 * 1.05, Y1 + 0.22, cd2, 0.46, 0.44, 0.46)   # oturak katı: oturan ışınla buna oturur
 	F.chair(mb, fxf(-9.5, Y1, 25.4, 0.0), wood, red.darkened(0.2), true)
 	seat(-9.5, Y1 + 0.22, 25.4, 0.46, 0.44, 0.46)   # oturak katı: oturan ışınla buna oturur
-	person("sitter", -9.5, 25.4, 0.0, "Komutan", ["Sınır raporları kötü.", "Hokage-sama'ya bunu iletmeliyiz."], {"y": Y1})
-	person("sitter", -10.55, 22.6, 90.0, "Jōnin", ["Takımlar yorgun, ama hazır."], {"y": Y1})
-	person("sitter", -8.45, 21.2, -90.0, "Jōnin", ["Kuzey sınırında iz bulduk."], {"y": Y1})
+	person("sitter", -9.5, 25.4, 0.0, "$world_commander$", ["$interiors_border_reports_bad$", "$interiors_we_must_take_this_hokage$"], {"y": Y1})
+	person("sitter", -10.55, 22.6, 90.0, "Jōnin", ["$interiors_teams_tired_but_ready$"], {"y": Y1})
+	person("sitter", -8.45, 21.2, -90.0, "Jōnin", ["$interiors_we_found_tracks_at_northern$"], {"y": Y1})
 	F.board(mb, fxf(-4.18, Y1 + 1.9, 22.6, -90.0), 3.0, 1.5, dark, 13)
 	for q in [[-12.6, 18.3], [-5.0, 27.6]]:
 		F.potted(mb, fxf(q[0], Y1, q[1]), 1.4, Color(0.42, 0.46, 0.52), "leafy", absi(int(q[1] * 7)))
@@ -2222,7 +2222,7 @@ func _konoha_tower(vid: String) -> void:
 	F.kakejiku(mb, fxf(11.6, Y1 + 2.0, 22.9, 0.0), 1.5, 0.55, Color(0.36, 0.3, 0.24), "火", room)
 	for q in 3:
 		cy(8.8 + q * 0.4, Y1 + 0.48, 20.25, 0.09, 0.09, Color(0.85, 0.82, 0.74), 10)
-	person("sitter", 8.6, 21.85, 0.0, "Jōnin", ["Görev listesi gelmedi daha.", "Bir sonraki görev uzun sürecek."], {"y": Y1})
+	person("sitter", 8.6, 21.85, 0.0, "Jōnin", ["$interiors_mission_list_hasnt_come_yet$", "$interiors_next_mission_will_take_long$"], {"y": Y1})
 	F.bookcase(mb, fxf(5.0, Y1, 21.6, 90.0), 1.6, 2.0, 0.4, wood, 21)
 	F.potted(mb, fxf(12.9, Y1, 20.2), 1.4, Color(0.6, 0.34, 0.22), "aloe", 22)
 	lamp(9.3, Y1 + FH - 0.5, 20.2, Color(1.0, 0.92, 0.75), 1.0, 8.0, false)
@@ -2239,7 +2239,7 @@ func _konoha_tower(vid: String) -> void:
 	solid(9.8, Y1 + 0.38, 27.6, 1.8, 0.76, 0.85)
 	F.chair(mb, fxf(9.8, Y1, 28.5, 0.0), wood, Color(0.3, 0.32, 0.42))
 	seat(9.8, Y1 + 0.22, 28.5, 0.46, 0.44, 0.46)   # oturak katı: oturan ışınla buna oturur
-	person("sitter", 9.8, 28.5, 0.0, "Şifre Uzmanı", ["Bu mesajın anahtarı bende değil...", "Düşman şifresi çözüldü sayılır."], {"y": Y1})
+	person("sitter", 9.8, 28.5, 0.0, "$interiors_cipher_specialist$", ["$interiors_i_dont_have_key_this$", "$interiors_consider_enemy_cipher_cracked$"], {"y": Y1})
 	F.andon(mb, glow_mb, fxf(4.7, Y1, 28.2), 1.0)
 	lamp(8.0, Y1 + FH - 0.5, 26.0, Color(1.0, 0.92, 0.75), 1.0, 8.0, false)
 	lamp(0, Y1 + FH - 0.5, 15.0, Color(1.0, 0.9, 0.72), 1.0, 12.0, false)
@@ -2261,7 +2261,7 @@ func _konoha_tower(vid: String) -> void:
 		solid(sx5 * 7.4, Y2 + 0.25, 16.8, 2.0, 0.5, 0.6)
 		F.kakejiku(mb, fxf(sx5 * 13.0, Y2 + 2.1, 17.38, 0.0), 1.6, 0.6, Color(0.32, 0.3, 0.36), "", room)
 		F.potted(mb, fxf(sx5 * 4.4, Y2, 16.9), 1.5, Color(0.6, 0.34, 0.22), "fern", 60 + int(sx5))
-	person("sitter", 7.0, 16.8, 0.0, "Bekleyen Jōnin", ["Hokage-sama çağırdı, sıramı bekliyorum.", "Buradan bütün salon görünüyor."], {"y": Y2})
+	person("sitter", 7.0, 16.8, 0.0, "$interiors_waiting_jonin$", ["$interiors_hokage_sama_called_for_me$", "$interiors_can_see_whole_hall_from$"], {"y": Y2})
 	# makam holü: duvarlarda önceki Hokage portreleri (kalın yaldız çerçeve, tuval, yüz, kırmızı isim kuşağı)
 	for k in 6:
 		var sxp: float = -1.0 if k < 3 else 1.0
@@ -2277,9 +2277,9 @@ func _konoha_tower(vid: String) -> void:
 	solid(-3.4, Y2 + 0.38, 27.8, 1.5, 0.76, 0.8)
 	F.chair(mb, fxf(-3.4, Y2, 28.6, 0.0), wood, red.darkened(0.2))
 	seat(-3.4, Y2 + 0.22, 28.6, 0.46, 0.44, 0.46)   # oturak katı: oturan ışınla buna oturur
-	person("sitter", -3.4, 28.6, 0.0, "Makam Sekreteri", ["Hokage-sama şu an meşgul... Yine de seni bekliyor.", "Kâğıt işi hiç bitmiyor."], {"y": Y2, "look_extra": _whole(LazyFx.g("KageOffice")._civ_look("medic", vid, false))})
+	person("sitter", -3.4, 28.6, 0.0, "$interiors_office_secretary$", ["$interiors_hokage_sama_busy_right_now$", "$interiors_paperwork_never_ends$"], {"y": Y2, "look_extra": _whole(LazyFx.g("KageOffice")._civ_look("medic", vid, false))})
 	for sx3 in [-1.0, 1.0]:
-		person("keeper", sx3 * 2.0, 29.0, 0.0, "ANBU Muhafız", ["Hokage-sama içeride. Saygılı ol.", "...", "Masaya fazla yaklaşma."], {"y": Y2, "look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, int(sx3 + 1.0)))})
+		person("keeper", sx3 * 2.0, 29.0, 0.0, "$clans_anbu_guard$", ["$interiors_hokage_sama_inside_show_respect$", "...", "$interiors_dont_get_too_close_desk$"], {"y": Y2, "look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, int(sx3 + 1.0)))})
 	F.potted(mb, fxf(4.2, Y2, 28.0), 1.6, Color(0.42, 0.46, 0.52), "leafy", 51)
 	F.andon(mb, glow_mb, fxf(3.4, Y2, 27.6), 1.1)
 	door_frame(0.0, R * 2.0 - 0.1, true, 1.8, 2.4, Y2, dark, red.darkened(0.2))   # makamın kapı boşluğuyla aynı ölçü
@@ -2296,8 +2296,8 @@ func _konoha_tower(vid: String) -> void:
 			seat(-10.0 + sx7 * 1.05, Y2 + 0.22, cdz, 0.46, 0.44, 0.46)   # oturak katı
 	cy(-10.2, Y2 + 0.81, 22.9, 0.09, 0.1, Color(0.82, 0.8, 0.72), 10)
 	cy(-9.8, Y2 + 0.81, 24.1, 0.09, 0.1, Color(0.82, 0.8, 0.72), 10)
-	person("sitter", -11.05, 22.9, 90.0, "Danışman", ["Köyün geleceği sabırla korunur.", "Genç Kage'ler hep aceleci olur."], {"y": Y2})
-	person("sitter", -8.95, 24.1, -90.0, "Danışman", ["Diğer köylerle anlaşma zor ama gerekli.", "Kök birliğinden haber yok."], {"y": Y2})
+	person("sitter", -11.05, 22.9, 90.0, "$interiors_advisor$", ["$interiors_villages_future_protected_with_patience$", "$interiors_young_kage_always_hurry$"], {"y": Y2})
+	person("sitter", -8.95, 24.1, -90.0, "$interiors_advisor$", ["$interiors_agreements_with_other_villages_hard$", "$interiors_no_word_from_root$"], {"y": Y2})
 	F.kakejiku(mb, fxf(-5.12, Y2 + 2.1, 23.5, -90.0), 1.8, 0.65, Color(0.28, 0.3, 0.26), "和", room)
 	F.cabinet(mb, fxf(-13.0, Y2, 18.1, 180.0), 1.4, 1.2, 0.5, wood, 3)
 	solid(-13.0, Y2 + 0.6, 18.1, 1.4, 1.2, 0.5)
@@ -2315,7 +2315,7 @@ func _konoha_tower(vid: String) -> void:
 		for sx6 in [-1.0, 1.0]:
 			F.chair(mb, fxf(10.5 + sx6 * 0.95, Y2, 22.8 + k * 1.4, -90.0 * sx6), wood, Color(0.22, 0.28, 0.4))
 			seat(10.5 + sx6 * 0.95, Y2 + 0.22, 22.8 + k * 1.4, 0.46, 0.44, 0.46)   # oturak katı: oturan ışınla buna oturur
-	person("sitter", 11.45, 22.8, -90.0, "Kütüphaneci", ["Bu raflar köyün tüm kayıtlarını tutar.", "Yasaklı parşömenler burada değil, merak etme."], {"y": Y2})
+	person("sitter", 11.45, 22.8, -90.0, "$interiors_librarian$", ["$interiors_these_shelves_hold_every_record$", "$interiors_forbidden_scrolls_arent_kept_here$"], {"y": Y2})
 	for q in 3:
 		_lf().blob(mb, L(10.4 + q * 0.12, Y2 + 0.8, 23.2 + q * 0.3), Vector3(0, 0, 1).rotated(Vector3.UP, q * 0.7), 0.4, [0.03, 0.035, 0.035, 0.03], Color(0.9, 0.84, 0.66), 10)
 	F.andon(mb, glow_mb, fxf(13.6, Y2, 27.0), 1.1)
@@ -2501,7 +2501,7 @@ func _suna_tower(vid: String) -> void:
 	var sd0: float = C + sin(sa) * 12.1
 	F.chair(mb, fxf(sx0, 0.0, sd0, 46.0), wood, red)
 	seat(sx0, 0.22, sd0, 0.46, 0.44, 0.46)
-	person("sitter", sx0, sd0, 46.0, "Kule Sekreteri", ["Kazekage-sama ile görüşmek mi? Önce adını yazdır.", "Görev mi istiyorsun? Arkadaki görev masasına geç.", "Kum fırtınası çıkarsa kapılar kapanır."], {"look_extra": _whole(LazyFx.g("KageOffice")._civ_look("medic", vid, true))})
+	person("sitter", sx0, sd0, 46.0, "$interiors_tower_secretary$", ["$interiors_want_see_kazekage_sama_sign$", "$interiors_looking_for_mission_go_mission$", "$interiors_if_sandstorm_rises_gates_close$"], {"look_extra": _whole(LazyFx.g("KageOffice")._civ_look("medic", vid, true))})
 	for q in [[-7.6, 8.9], [-8.6, 9.6]]:
 		F.jar(mb, fxf(q[0], 1.1, q[1]), 0.5, Color(0.6, 0.38, 0.26), false)
 	# bekleme (sağ ön): minderli taş banklar kuyuya bakar, alçak masa, çay
@@ -2511,9 +2511,9 @@ func _suna_tower(vid: String) -> void:
 	solid(9.2, 0.17, 9.6, 1.2, 0.34, 0.7)
 	for q in 2:
 		cy(9.0 + q * 0.4, 0.38, 9.6, 0.08, 0.08, Color(0.85, 0.8, 0.7), 10)
-	person("sitter", 9.6, 7.0, -55.0, "Bekleyen Ninja", ["Kum fırtınası dinince sınıra dönüyorum.", "Burası serin, dışarısı fırın gibi."])
+	person("sitter", 9.6, 7.0, -55.0, "$interiors_waiting_ninja$", ["$interiors_once_sandstorm_dies_down_im$", "$interiors_its_cool_here_outside_oven$"])
 	# kule muhafızı (merdiven ağzında)
-	person("keeper", 3.4, 9.6, 20.0, "Kule Muhafızı", ["Yukarı yalnız izinle çıkılır.", "Merdiven kuyudan döner."], {"look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, 0))})
+	person("keeper", 3.4, 9.6, 20.0, "$interiors_tower_guard$", ["$interiors_upstairs_by_permission_only$", "$interiors_stairs_wind_up_through_light$"], {"look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, 0))})
 	# görev masası (arka): uzun taş-ahşap masa, memurlar, sıra bekleyen genin, pano
 	var md := 25.0
 	F.table(mb, fxf(0.0, 0.0, md), 6.0, 1.2, 0.76, wood)
@@ -2523,14 +2523,14 @@ func _suna_tower(vid: String) -> void:
 		var cxp := -2.2 + k * 2.2
 		F.chair(mb, fxf(cxp, 0.0, md + 0.95, 0.0), wood, teal)
 		seat(cxp, 0.22, md + 0.95, 0.46, 0.44, 0.46)
-		person("sitter", cxp, md + 0.95, 0.0, "Görev Memuru", ["D rütbe: kervan korumak. C rütbe: vaha haritası.", "Rapor yazmadan görev bitmez.", "Çölde görev uzun sürer."])
+		person("sitter", cxp, md + 0.95, 0.0, "$interiors_mission_clerk$", ["$interiors_d_rank_guarding_caravan_c$", "$interiors_mission_isnt_over_until_report$", "$interiors_missions_desert_take_long_time$"])
 	for k in 7:
 		var px := -2.6 + k * 0.85
 		for q in randi_range(2, 5):
 			mb.add_bevel(L(px + randf_range(-0.05, 0.05), 0.77 + q * 0.012, md - 0.2), Vector3(0.28, 0.01, 0.38), 0.002, Color(0.95, 0.93, 0.86).darkened(0.04 * (q % 3)), Basis(Vector3.UP, randf_range(-0.12, 0.12)))
-	act(0, md - 1.4, 2.4, "mission_board", "[F] Görev masası (görev al)")
+	act(0, md - 1.4, 2.4, "mission_board", "$interiors_f_mission_desk_take_mission$")
 	for q in [[-2.6, md - 1.8, 170.0], [-1.9, md - 2.2, 190.0], [-3.3, md - 2.3, 200.0]]:
-		person("customer", q[0], q[1], q[2], "Genin", ["Sensei raporu veriyor, biz bekliyoruz.", "Yine mi kervan...", "Bu sefer C rütbe istiyoruz!"])
+		person("customer", q[0], q[1], q[2], "Genin", ["$interiors_sensei_handing_report_were_waiting$", "$interiors_caravan_again$", "$interiors_this_time_we_want_c$"])
 	F.board(mb, fxf(0.0, 2.1, 31.0, 0.0), 3.0, 1.5, wood, 21)
 	wall_sign(0.0, 3.3, 30.95, 0.0, "任務", teal, Color(0.98, 0.95, 0.88), 0.3)
 	# duvar halıları + küpler + kaktüsler (pencereler arasında, salona bakar)
@@ -2556,7 +2556,7 @@ func _suna_tower(vid: String) -> void:
 	wall_sign(cos(deg_to_rad(90.0)) * 7.75, Y1 + 3.6, C + sin(deg_to_rad(90.0)) * 7.75, 180.0, "傀儡部隊", sand.lightened(0.1), red.darkened(0.3))
 	wall_sign(cos(deg_to_rad(210.0)) * 7.8, Y1 + 3.6, C + sin(deg_to_rad(210.0)) * 7.8, 30.0, "相談役", sand.lightened(0.1), red.darkened(0.3))
 	wall_sign(cos(deg_to_rad(330.0)) * 7.8, Y1 + 3.6, C + sin(deg_to_rad(330.0)) * 7.8, -30.0, "書庫", sand.lightened(0.1), red.darkened(0.3))
-	person("keeper", -3.2, 11.6, 30.0, "Kum Muhafızı", ["Merdivenden yukarısı makam katı.", "Kuyudan düşen kum her gün süpürülür."], {"y": Y1, "look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, 1))})
+	person("keeper", -3.2, 11.6, 30.0, "$interiors_sand_guard$", ["$interiors_up_stairs_office_floor$", "$interiors_sand_that_falls_down_well$"], {"y": Y1, "look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, 1))})
 	# kukla atölyesi (arka dilim 30°-150°): tezgâhlar, asılı kuklalar, parça rafları, kukla ustası
 	for k in 5:
 		var ap := deg_to_rad(55.0 + k * 17.5)
@@ -2571,7 +2571,7 @@ func _suna_tower(vid: String) -> void:
 		_lf().tube(mb, [L(0.6 + q * 0.18, Y1 + 0.83, wd - 0.3), L(0.75 + q * 0.18, Y1 + 0.83, wd + 0.15)], [0.025, 0.02], Color(0.6, 0.46, 0.3), 6, 1)
 	F.chair(mb, fxf(0.4, Y1, wd + 0.9, 0.0), wood, teal)
 	seat(0.4, Y1 + 0.22, wd + 0.9, 0.46, 0.44, 0.46)
-	person("sitter", 0.4, wd + 0.9, 0.0, "Kukla Ustası", ["Her kukla bir parça ruh ister.", "Zehirli iğne bölmesi: dikkat et, dokunma.", "Chakra ipleri incelir, ustalık kalınlaşır."], {"y": Y1})
+	person("sitter", 0.4, wd + 0.9, 0.0, "$paths_puppet_master$", ["$interiors_every_puppet_asks_for_piece$", "$interiors_poison_needle_compartment_careful_dont$", "$interiors_chakra_threads_grow_thinner_skill$"], {"y": Y1})
 	F.cabinet(mb, fxf(-4.8, Y1, 23.6, 150.0), 1.4, 1.6, 0.5, wood, 3)
 	F.cabinet(mb, fxf(4.8, Y1, 23.6, -150.0), 1.4, 1.6, 0.5, wood, 3)
 	lamp(0.0, Y1 + FH - 0.6, 24.0, Color(1.0, 0.86, 0.62), 1.0, 10.0, false)
@@ -2586,7 +2586,7 @@ func _suna_tower(vid: String) -> void:
 		var face: float = _face_to(cx2, cd2, -10.0, 11.0)
 		F.chair(mb, fxf(cx2, Y1, cd2, face), wood, red, true)
 		seat(cx2, Y1 + 0.22, cd2, 0.46, 0.44, 0.46)
-		person("sitter", cx2, cd2, face, "Danışman", ["Köy rüzgâr gibidir: yönünü bilen ayakta kalır.", "Daimyō ödeneği yine kısıldı."], {"y": Y1})
+		person("sitter", cx2, cd2, face, "$interiors_advisor$", ["$interiors_village_like_wind_whoever_knows$", "$interiors_daimyo_cut_our_funding_again$"], {"y": Y1})
 	F.wall_rug(mb, Transform3D(Basis(Vector3.UP, deg_to_rad(205.0) - PI * 0.5), L(cos(deg_to_rad(205.0)) * (R - 0.38), Y1 + 2.3, C + sin(deg_to_rad(205.0)) * (R - 0.38))), 1.5, 2.1, teal, Color(0.92, 0.8, 0.52))
 	F.jar(mb, fxf(-12.6, Y1, 7.4), 1.4, Color(0.6, 0.4, 0.26))
 	lamp(-10.0, Y1 + FH - 0.6, 11.0, Color(1.0, 0.86, 0.62), 0.9, 9.0, false)
@@ -2618,7 +2618,7 @@ func _suna_tower(vid: String) -> void:
 	solid(9.8, Y1 + 0.38, 9.6, 1.6, 0.76, 1.6)
 	F.chair(mb, fxf(9.3, Y1, 10.5, -30.0), wood, teal)
 	seat(9.3, Y1 + 0.22, 10.5, 0.46, 0.44, 0.46)
-	person("sitter", 9.3, 10.5, -30.0, "Arşivci", ["Bu nişlerde Dördüncü Kazekage'den beri her kayıt durur.", "Kum her şeyi örter; kâğıt hatırlar."], {"y": Y1})
+	person("sitter", 9.3, 10.5, -30.0, "$interiors_archivist$", ["$interiors_every_record_since_fourth_kazekage$", "$interiors_sand_covers_everything_paper_remembers$"], {"y": Y1})
 	for q in 3:
 		_lf().blob(mb, L(9.9 + q * 0.15, Y1 + 0.8, 9.4 + q * 0.2), Vector3(1, 0, 0), 0.4, [0.03, 0.035, 0.035, 0.03], Color(0.92, 0.86, 0.7), 8)
 	lamp(9.0, Y1 + FH - 0.6, 9.0, Color(1.0, 0.86, 0.62), 0.9, 9.0, false)
@@ -2634,7 +2634,7 @@ func _suna_tower(vid: String) -> void:
 	# muhafız odası (ön): taş banklar, silah rafı (boş askı), kum saati
 	stone_bench(-9.0, 5.2, 40.0, 2.4, stone, red, Y2)
 	stone_bench(9.0, 5.2, -40.0, 2.4, stone, teal, Y2)
-	person("sitter", -9.0, 5.2, 40.0, "Kum Muhafızı", ["Nöbet değişimi gece yarısı.", "Kazekage-sama'nın kumu bizden önce uyanır."], {"y": Y2})
+	person("sitter", -9.0, 5.2, 40.0, "$interiors_sand_guard$", ["$interiors_watch_changes_at_midnight$", "$interiors_kazekage_samas_sand_wakes_up$"], {"y": Y2})
 	F.cabinet(mb, fxf(-11.5, Y2, 6.4, 62.0), 2.0, 1.2, 0.5, wood, 4)   # kapının önü boş kalsın (2026-12-03 kullanıcı)
 	# silah askısı (kınlı kılıçlar + kunai kutusu), Suna su kabakları, çay masası, duvar halısı
 	var rk_xf := fxf(-4.6, Y2, 2.2, 20.0)
@@ -2655,7 +2655,7 @@ func _suna_tower(vid: String) -> void:
 		cy(-7.5 + q * 0.3, Y2 + 0.38, 3.4 + q * 0.2, 0.08, 0.08, Color(0.85, 0.8, 0.7), 10)
 	F.rug(mb, fxf(-7.6, Y2, 4.0, 40.0), 3.4, 2.6, red.darkened(0.1), Color(0.92, 0.78, 0.5))
 	F.wall_rug(mb, Transform3D(Basis(Vector3.UP, deg_to_rad(250.0) - PI * 0.5), L(cos(deg_to_rad(250.0)) * (R - 0.38), Y2 + 2.3, C + sin(deg_to_rad(250.0)) * (R - 0.38))), 1.5, 2.1, teal, Color(0.92, 0.8, 0.52))
-	person("keeper", 2.6, 4.0, 200.0, "Kum Muhafızı", ["Kabakta kum taşırız: su için değil.", "Burada nöbet tutulur, sohbet edilmez."], {"y": Y2, "look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, 0))})
+	person("keeper", 2.6, 4.0, 200.0, "$interiors_sand_guard$", ["$interiors_we_carry_sand_our_gourds$", "$interiors_this_guard_post_not_place$"], {"y": Y2, "look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, 0))})
 	F.cactus(mb, fxf(-5.0, Y2, 3.0), 1.3, 31)
 	F.cactus(mb, fxf(5.0, Y2, 3.0), 1.3, 32)
 	lamp(0, Y2 + FH - 0.6, 5.0, Color(1.0, 0.86, 0.62), 0.9, 10.0, false)
@@ -2676,9 +2676,9 @@ func _suna_tower(vid: String) -> void:
 	solid(-4.0, Y2 + 0.38, 27.4, 1.6, 0.76, 0.8)
 	F.chair(mb, fxf(-4.0, Y2, 28.2, 0.0), wood, teal)
 	seat(-4.0, Y2 + 0.22, 28.2, 0.46, 0.44, 0.46)
-	person("sitter", -4.0, 28.2, 0.0, "Makam Sekreteri", ["Kazekage-sama içeride. Kumuna dikkat et.", "Rüzgâr ülkesinden mektuplar bitmiyor."], {"y": Y2, "look_extra": _whole(LazyFx.g("KageOffice")._civ_look("medic", vid, false))})
+	person("sitter", -4.0, 28.2, 0.0, "$interiors_office_secretary$", ["$interiors_kazekage_sama_inside_mind_his$", "$interiors_letters_from_land_wind_never$"], {"y": Y2, "look_extra": _whole(LazyFx.g("KageOffice")._civ_look("medic", vid, false))})
 	for sx3 in [-1.0, 1.0]:
-		person("keeper", sx3 * 2.0, 30.4, 0.0, "Kum Muhafızı", ["Kazekage-sama içeride. Saygılı ol.", "..."], {"y": Y2, "look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, int(sx3 + 1.0)))})
+		person("keeper", sx3 * 2.0, 30.4, 0.0, "$interiors_sand_guard$", ["$interiors_kazekage_sama_inside_show_respect$", "..."], {"y": Y2, "look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, int(sx3 + 1.0)))})
 		F.jar(mb, fxf(sx3 * 3.4, Y2, 29.6), 1.5, Color(0.62, 0.4, 0.26))
 	door_frame(0.0, R * 2.0 - 0.1, true, 1.8, 2.4, Y2, wood.darkened(0.2), teal)
 	wall_sign(0.0, Y2 + 3.5, R * 2.0 - 0.32, 0.0, "風影", Color(0.95, 0.92, 0.85), teal, 0.32)
@@ -2772,7 +2772,7 @@ func _kiri_tower(vid: String) -> void:
 	solid(-10.0, 0.55, 8.0, 0.8, 1.1, 4.6)
 	F.chair(mb, fxf(-11.1, 0.0, 8.0, 90.0), wood, blue)
 	seat(-11.1, 0.22, 8.0, 0.46, 0.44, 0.46)
-	person("sitter", -11.1, 8.0, 90.0, "Kule Sekreteri", ["Mizukage-sama ile görüşmek mi? Önce adını yazdır.", "Görev mi istiyorsun? Arkadaki görev masasına geç.", "Sis kalkınca görüş saatleri başlar."], {"look_extra": _whole(LazyFx.g("KageOffice")._civ_look("medic", vid, true))})
+	person("sitter", -11.1, 8.0, 90.0, "$interiors_tower_secretary$", ["$interiors_want_see_mizukage_sama_sign$", "$interiors_looking_for_mission_go_mission$", "$interiors_visiting_hours_start_when_mist$"], {"look_extra": _whole(LazyFx.g("KageOffice")._civ_look("medic", vid, true))})
 	for q in 3:
 		mb.add_bevel(L(-10.0, 1.17 + q * 0.012, 7.2), Vector3(0.3, 0.01, 0.4), 0.002, Color(0.95, 0.94, 0.9), Basis(Vector3.UP, randf_range(-0.15, 0.15)))
 	# Yedi Kılıç Ustası duvarı (sağ): koyu ahşap pano, yedi levha + kılıç, üstte tabela, önde bank
@@ -2785,9 +2785,9 @@ func _kiri_tower(vid: String) -> void:
 	wall_sign(16.1, 4.25, C, -90.0, "忍刀七人衆", Color(0.9, 0.92, 0.94), Color(0.12, 0.14, 0.2), 0.24)
 	F.bench(mb, fxf(13.4, 0.0, C, 90.0), 2.4, wood.lightened(0.1), true)
 	seat(13.4, 0.25, C, 0.6, 0.5, 2.4)
-	person("sitter", 13.4, C - 0.5, 90.0, "Genç Kılıççı", ["Bir gün o kılıçlardan birini taşıyacağım.", "Kubikiribōchō kırılsa bile kan emip onarılır."])
+	person("sitter", 13.4, C - 0.5, 90.0, "$interiors_young_swordsman$", ["$interiors_one_day_ill_carry_one$", "$interiors_even_if_kubikiribocho_breaks_drinks$"])
 	# kule muhafızı + görev masası (arka) + sıra bekleyen genin
-	person("keeper", -6.6, 13.4, 30.0, "Kule Muhafızı", ["Yukarı yalnız izinle çıkılır.", "Havuza basma: Mizukage-sama'nın nilüferleri."], {"look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, 0))})
+	person("keeper", -6.6, 13.4, 30.0, "$interiors_tower_guard$", ["$interiors_upstairs_by_permission_only$", "$interiors_dont_step_pool_those_mizukage$"], {"look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, 0))})
 	var md := 27.0
 	F.table(mb, fxf(0.0, 0.0, md), 6.0, 1.2, 0.76, wood)
 	solid(0.0, 0.38, md, 6.0, 0.76, 1.2)
@@ -2796,14 +2796,14 @@ func _kiri_tower(vid: String) -> void:
 		var cxp := -2.2 + k * 2.2
 		F.chair(mb, fxf(cxp, 0.0, md + 0.95, 0.0), wood, blue)
 		seat(cxp, 0.22, md + 0.95, 0.46, 0.44, 0.46)
-		person("sitter", cxp, md + 0.95, 0.0, "Görev Memuru", ["D rütbe: ağ onarmak. C rütbe: tüccar gemisine refakat.", "Rapor yazmadan görev bitmez.", "Sis gününde görev ertelenmez."])
+		person("sitter", cxp, md + 0.95, 0.0, "$interiors_mission_clerk$", ["$interiors_d_rank_mending_nets_c$", "$interiors_mission_isnt_over_until_report$", "$interiors_missions_arent_postponed_for_mist$"])
 	for k in 7:
 		var px := -2.6 + k * 0.85
 		for q in randi_range(2, 5):
 			mb.add_bevel(L(px + randf_range(-0.05, 0.05), 0.77 + q * 0.012, md - 0.2), Vector3(0.28, 0.01, 0.38), 0.002, Color(0.95, 0.94, 0.9).darkened(0.04 * (q % 3)), Basis(Vector3.UP, randf_range(-0.12, 0.12)))
-	act(0, md - 1.4, 2.4, "mission_board", "[F] Görev masası (görev al)")
+	act(0, md - 1.4, 2.4, "mission_board", "$interiors_f_mission_desk_take_mission$")
 	for q in [[-2.6, md - 1.8, 170.0], [-1.9, md - 2.2, 190.0], [-3.3, md - 2.3, 200.0]]:
-		person("customer", q[0], q[1], q[2], "Genin", ["Sensei raporu veriyor, biz bekliyoruz.", "Yine mi balık ağı...", "Bu sefer C rütbe istiyoruz!"])
+		person("customer", q[0], q[1], q[2], "Genin", ["$interiors_sensei_handing_report_were_waiting$", "$interiors_fishing_nets_again$", "$interiors_this_time_we_want_c$"])
 	F.board(mb, fxf(0.0, 2.1, 33.6, 0.0), 3.0, 1.5, wood, 31)
 	wall_sign(0.0, 3.3, 33.55, 0.0, "任務", blue, Color(0.95, 0.96, 0.98), 0.3)
 	for sx in [-1.0, 1.0]:   # düz taş merdivenler (iki yan), ahşap korkuluk
@@ -2825,7 +2825,7 @@ func _kiri_tower(vid: String) -> void:
 		F.bench(mb, fxf(sx2 * 13.5, Y1, 9.0, -90.0 * sx2), 2.0, wood.lightened(0.1), true)
 		seat(sx2 * 13.5, Y1 + 0.25, 9.0, 0.6, 0.5, 2.0)
 		F.potted(mb, fxf(sx2 * 6.2, Y1, 3.2), 1.4, Color(0.4, 0.44, 0.5), "fern", 80 + int(sx2))
-	person("sitter", 13.5, 9.0, -90.0, "Bekleyen Jōnin", ["Avludan su sesi gelir, sinirleri yatıştırır.", "Mizukage-sama toplantıda."], {"y": Y1})
+	person("sitter", 13.5, 9.0, -90.0, "$interiors_waiting_jonin$", ["$interiors_sound_water_from_courtyard_calms$", "$interiors_mizukage_sama_meeting$"], {"y": Y1})
 	# oda kapıları koridor şeridinde (x ±4.5): ±9.5'te merdiven boşluğuna açılıyordu
 	wall_d(24.0, -R, -2.0, Y1, FH, plaster, [-4.5], 2.2)
 	wall_d(24.0, 2.0, R, Y1, FH, plaster, [4.5], 2.2)
@@ -2843,8 +2843,8 @@ func _kiri_tower(vid: String) -> void:
 	solid(-9.5, Y1 + 0.38, 29.0, 2.0, 0.76, 0.9)
 	F.chair(mb, fxf(-9.5, Y1, 29.9, 0.0), wood, blue)
 	seat(-9.5, Y1 + 0.22, 29.9, 0.46, 0.44, 0.46)
-	person("sitter", -9.5, 29.9, 0.0, "Av Ninjası", ["Köyün sırrını taşıyan kaçak dönmez: cesedi bile.", "Kaçakların bedenleri burada mühürlenir."], {"y": Y1, "look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, 2))})
-	person("keeper", -12.6, 27.0, 60.0, "Av Ninjası", ["İz soğumadan çıkarız.", "..."], {"y": Y1, "look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, 1))})
+	person("sitter", -9.5, 29.9, 0.0, "$talk_hunter_nin$", ["$interiors_deserter_who_carries_villages_secrets$", "$interiors_bodies_deserters_sealed_here$"], {"y": Y1, "look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, 2))})
+	person("keeper", -12.6, 27.0, 60.0, "$talk_hunter_nin$", ["$interiors_we_set_out_before_trail$", "..."], {"y": Y1, "look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, 1))})
 	F.cabinet(mb, fxf(-14.0, Y1, 26.0, 60.0), 1.2, 1.4, 0.5, wood, 2)
 	lamp(-9.5, Y1 + FH - 0.6, 28.0, Color(0.85, 0.9, 1.0), 0.9, 9.0, false)
 	# danışmanlar odası (sağ arka): halı, masa, koltuklar, parşömen, saksı
@@ -2856,8 +2856,8 @@ func _kiri_tower(vid: String) -> void:
 			var cdz: float = 27.9 + k * 1.2
 			F.chair(mb, fxf(9.5 + sx3 * 1.05, Y1, cdz, -90.0 * sx3), wood, crown, true)
 			seat(9.5 + sx3 * 1.05, Y1 + 0.22, cdz, 0.46, 0.44, 0.46)
-	person("sitter", 8.45, 27.9, 90.0, "Danışman", ["Kanlı Sis günleri geride kaldı... umarım.", "Diğer köyler bize hâlâ güvenmiyor."], {"y": Y1})
-	person("sitter", 10.55, 29.1, -90.0, "Danışman", ["Kaçak sayısı azalırsa ittifak mümkün.", "Kılıç ustalarının yarısı kayıp."], {"y": Y1})
+	person("sitter", 8.45, 27.9, 90.0, "$interiors_advisor$", ["$interiors_days_bloody_mist_behind_us$", "$interiors_other_villages_still_dont_trust$"], {"y": Y1})
+	person("sitter", 10.55, 29.1, -90.0, "$interiors_advisor$", ["$interiors_if_there_fewer_deserters_alliance$", "$interiors_half_swordsmen_missing$"], {"y": Y1})
 	F.kakejiku(mb, fxf(14.2, Y1 + 2.1, 26.0, -60.0), 1.6, 0.6, Color(0.25, 0.3, 0.36), "霧", room)
 	F.potted(mb, fxf(13.0, Y1, 31.0), 1.4, Color(0.4, 0.44, 0.5), "leafy", 90)
 	lamp(9.5, Y1 + FH - 0.6, 28.5, Color(0.9, 0.92, 1.0), 0.9, 9.0, false)
@@ -2887,7 +2887,7 @@ func _kiri_tower(vid: String) -> void:
 	bx(0, FH * 3.0 + 0.05, C, 6.0, 0.12, 6.0, Color(0.85, 0.92, 1.0))
 	lamp(0, FH * 3.0 - 0.5, C, Color(0.9, 0.95, 1.0), 1.4, 12.0, true)
 	stone_bench(-5.6, C - 4.6, 35.0, 2.0, stone, blue, Y2)
-	person("sitter", -5.6, C - 4.6, 35.0, "Su Rahibi", ["Sessizlik sisin dilidir.", "Kum taneleri gibi sabırlı ol."], {"y": Y2})
+	person("sitter", -5.6, C - 4.6, 35.0, "$interiors_water_monk$", ["$interiors_silence_language_mist$", "$interiors_be_as_patient_as_grains$"], {"y": Y2})
 	# halka koridor: banklar pencerelere bakar, saksılar
 	for th2 in [210.0, 330.0, 150.0, 30.0]:
 		var a2 := deg_to_rad(th2)
@@ -2898,9 +2898,9 @@ func _kiri_tower(vid: String) -> void:
 	solid(-4.6, Y2 + 0.38, 31.2, 1.5, 0.76, 0.8)
 	F.chair(mb, fxf(-4.9, Y2, 32.0, -20.0), wood, blue)
 	seat(-4.9, Y2 + 0.22, 32.0, 0.46, 0.44, 0.46)
-	person("sitter", -4.9, 32.0, -20.0, "Makam Sekreteri", ["Mizukage-sama içeride. Sakin ol.", "Sisli günlerde ziyaretçi az olur."], {"y": Y2, "look_extra": _whole(LazyFx.g("KageOffice")._civ_look("medic", vid, false))})
+	person("sitter", -4.9, 32.0, -20.0, "$interiors_office_secretary$", ["$interiors_mizukage_sama_inside_stay_calm$", "$interiors_there_few_visitors_misty_days$"], {"y": Y2, "look_extra": _whole(LazyFx.g("KageOffice")._civ_look("medic", vid, false))})
 	for sx4 in [-1.0, 1.0]:
-		person("keeper", sx4 * 2.0, 33.2, 0.0, "Sis Muhafızı", ["Mizukage-sama içeride. Saygılı ol.", "..."], {"y": Y2, "look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, int(sx4 + 1.0)))})
+		person("keeper", sx4 * 2.0, 33.2, 0.0, "$interiors_mist_guard$", ["$interiors_mizukage_sama_inside_show_respect$", "..."], {"y": Y2, "look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, int(sx4 + 1.0)))})
 	door_frame(0.0, R * 2.0 - 0.1, true, 1.8, 2.4, Y2, wood, crown)
 	wall_sign(0.0, Y2 + 3.5, R * 2.0 - 0.32, 0.0, "水影", Color(0.95, 0.96, 0.98), blue, 0.32)
 	lamp(0, Y2 + FH - 0.6, 30.0, Color(0.9, 0.94, 1.0), 1.0, 10.0, false)
@@ -3012,7 +3012,7 @@ func _kumo_tower(vid: String) -> void:
 	var sb := fwd2(60.0)
 	F.chair(mb, fxf(-8.0 - sb.x * 1.0, 0.0, 6.0 - sb.y * 1.0, 60.0), wood, blue)
 	seat(-8.0 - sb.x * 1.0, 0.22, 6.0 - sb.y * 1.0, 0.46, 0.44, 0.46)
-	person("sitter", -8.0 - sb.x * 1.0, 6.0 - sb.y * 1.0, 60.0, "Kule Sekreteri", ["Raikage-sama ile görüşmek mi? Önce adını yazdır.", "Görev mi istiyorsun? Arkadaki görev masasına geç.", "Yukarı sarmaldan çıkılır: nefesin yeterse."], {"look_extra": _whole(LazyFx.g("KageOffice")._civ_look("medic", vid, true))})
+	person("sitter", -8.0 - sb.x * 1.0, 6.0 - sb.y * 1.0, 60.0, "$interiors_tower_secretary$", ["$interiors_want_see_raikage_sama_sign$", "$interiors_looking_for_mission_go_mission$", "$interiors_go_up_spiral_if_have$"], {"look_extra": _whole(LazyFx.g("KageOffice")._civ_look("medic", vid, true))})
 	# antrenman köşesi (sağ ön): halter + dambıl rafı, ağırlık sehpası, üç yumruk direği, ter havlusu askısı
 	F.weights(mb, fxf(6.0, 0.0, 4.0, -30.0))
 	F.gym_bench(mb, fxf(8.6, 0.0, 6.6, -30.0), blue)
@@ -3020,9 +3020,9 @@ func _kumo_tower(vid: String) -> void:
 	for q in 3:
 		F.makiwara(mb, fxf(10.6 + q * 1.1, 0.0, 9.0 + q * 0.9, -60.0), 1.5)
 		solid(10.6 + q * 1.1, 0.75, 9.0 + q * 0.9, 0.2, 1.5, 0.2)
-	person("keeper", 9.4, 8.2, -60.0, "Antrenör", ["Kumo'da kas da teknik kadar önemlidir.", "Yüz şınav, sonra konuşuruz.", "Raikage-sama her sabah burada."])
+	person("keeper", 9.4, 8.2, -60.0, "$interiors_trainer$", ["$interiors_kumo_muscle_matters_as_much$", "$interiors_hundred_push_ups_then_we$", "$interiors_raikage_sama_here_every_morning$"])
 	# kule muhafızı + görev masası (arka) + genin sırası + pano
-	person("keeper", -4.0, 12.0, 20.0, "Kule Muhafızı", ["Yukarı yalnız izinle çıkılır.", "Sarmal yol makama kadar döner."], {"look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, 0))})
+	person("keeper", -4.0, 12.0, 20.0, "$interiors_tower_guard$", ["$interiors_upstairs_by_permission_only$", "$interiors_spiral_path_winds_all_way$"], {"look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, 0))})
 	var md := 23.0
 	F.table(mb, fxf(0.0, 0.0, md), 6.0, 1.2, 0.76, wood)
 	solid(0.0, 0.38, md, 6.0, 0.76, 1.2)
@@ -3031,10 +3031,10 @@ func _kumo_tower(vid: String) -> void:
 		var cxp := -2.2 + k * 2.2
 		F.chair(mb, fxf(cxp, 0.0, md + 0.95, 0.0), wood, blue)
 		seat(cxp, 0.22, md + 0.95, 0.46, 0.44, 0.46)
-		person("sitter", cxp, md + 0.95, 0.0, "Görev Memuru", ["D rütbe: dağ yolunu temizlemek. C rütbe: kervan refakati.", "Rapor yazmadan görev bitmez.", "Fırtına uyarısı var, dikkat."])
-	act(0, md - 1.4, 2.4, "mission_board", "[F] Görev masası (görev al)")
+		person("sitter", cxp, md + 0.95, 0.0, "$interiors_mission_clerk$", ["$interiors_d_rank_clearing_mountain_road$", "$interiors_mission_isnt_over_until_report$", "$interiors_theres_storm_warning_be_careful$"])
+	act(0, md - 1.4, 2.4, "mission_board", "$interiors_f_mission_desk_take_mission$")
 	for q in [[-2.6, md - 1.8, 170.0], [-1.9, md - 2.2, 190.0], [-3.3, md - 2.3, 200.0]]:
-		person("customer", q[0], q[1], q[2], "Genin", ["Sensei raporu veriyor, biz bekliyoruz.", "Yine mi dağ yolu...", "Bu sefer C rütbe istiyoruz!"])
+		person("customer", q[0], q[1], q[2], "Genin", ["$interiors_sensei_handing_report_were_waiting$", "$interiors_mountain_road_again$", "$interiors_this_time_we_want_c$"])
 	F.board(mb, fxf(0.0, 2.1, 29.6, 0.0), 3.0, 1.5, wood, 61)
 	wall_sign(0.0, 3.3, 29.5, 0.0, "任務", blue, white, 0.3)
 	for q in [[-5.0, 14.0], [5.0, 14.0], [-10.0, 20.0], [10.0, 20.0]]:   # mangal (kaya kâse + kor)
@@ -3050,9 +3050,9 @@ func _kumo_tower(vid: String) -> void:
 	for sx in [-1.0, 1.0]:
 		F.bench(mb, fxf(sx * 5.2, Y1, 16.0, -90.0 * sx), 2.6, wood.lightened(0.1), true)
 		seat(sx * 5.2, Y1 + 0.25, 16.0, 0.6, 0.5, 2.6)
-	person("keeper", -1.2, 16.2, 90.0, "Jōnin", ["Raiton zırhı: önce siniri, sonra kası hızlandır.", "Bir daha! Yavaş kaldın."], {"y": Y1 + 0.12})
-	person("keeper", 1.2, 16.0, -90.0, "Genin", ["Hah... hah... bir tur daha...", "Bu yüzden Kumo ninjaları güçlü demek."], {"y": Y1 + 0.12})
-	person("sitter", 5.2, 15.4, -90.0, "Bekleyen Ninja", ["Sıra bende. Isınıyorum.", "Darbe değil ritim, diyor sensei."], {"y": Y1})
+	person("keeper", -1.2, 16.2, 90.0, "Jōnin", ["$interiors_lightning_armor_speed_up_nerves$", "$interiors_again_were_too_slow$"], {"y": Y1 + 0.12})
+	person("keeper", 1.2, 16.0, -90.0, "Genin", ["$interiors_hah_hah_one_more_round$", "$interiors_so_this_why_kumo_ninja$"], {"y": Y1 + 0.12})
+	person("sitter", 5.2, 15.4, -90.0, "$interiors_waiting_ninja$", ["$interiors_im_up_next_warming_up$", "$interiors_not_force_but_rhythm_says$"], {"y": Y1})
 	# silah odası (sol): duvar rafı kılıçlar + kunai kutuları + zırh mankeni
 	for k in 5:
 		var aw := deg_to_rad(150.0 + k * 13.0)
@@ -3063,7 +3063,7 @@ func _kumo_tower(vid: String) -> void:
 		for q in 3:
 			mb.add_bevel(L(wx, Y1 + 1.3, wd) + wb * Vector3(-0.4 + q * 0.4, 0.0, 0.1), Vector3(0.07, 1.9, 0.04), 0.01, Color(0.18, 0.18, 0.2), wb * Basis(Vector3(0, 0, 1), 0.06 * (q - 1)))
 	F.cabinet(mb, fxf(-11.0, Y1, 22.0, 120.0), 1.4, 1.2, 0.5, wood, 3)
-	person("keeper", -9.6, 18.6, 120.0, "Silahçı", ["Kumo kılıçları şimşeği taşır: çelik iyi olmalı.", "Kınından çıkarma, burası dojo."], {"y": Y1})
+	person("keeper", -9.6, 18.6, 120.0, "Silahçı", ["$interiors_kumo_swords_carry_lightning_steel$", "$interiors_dont_draw_this_dojo$"], {"y": Y1})
 	# savaş odası (sağ): harita masası (kilim üstünde dağ/vadi lekeleri), sandalyeler, pano
 	F.table(mb, fxf(9.6, Y1, 16.0, 90.0), 3.0, 1.6, 0.8, wood)
 	solid(9.6, Y1 + 0.4, 16.0, 1.6, 0.8, 3.0)
@@ -3075,8 +3075,8 @@ func _kumo_tower(vid: String) -> void:
 			var cz: float = 15.4 + k * 1.2
 			F.chair(mb, fxf(9.6 + sx2 * 1.25, Y1, cz, -90.0 * sx2), wood, blue)
 			seat(9.6 + sx2 * 1.25, Y1 + 0.22, cz, 0.46, 0.44, 0.46)
-	person("sitter", 8.35, 15.4, 90.0, "Komutan", ["Kuzey geçidi kar altında: Iwa oradan gelemez.", "Fırtınalı günde saldırı yok."], {"y": Y1})
-	person("sitter", 10.85, 16.6, -90.0, "Algı Ninjası", ["Chakra izleri vadiden geçiyor.", "Üç kişi... hayır, dört."], {"y": Y1})
+	person("sitter", 8.35, 15.4, 90.0, "$world_commander$", ["$interiors_northern_pass_under_snow_iwa$", "$interiors_no_attacks_stormy_day$"], {"y": Y1})
+	person("sitter", 10.85, 16.6, -90.0, "$interiors_sensor_ninja$", ["$interiors_chakra_traces_passing_through_valley$", "$interiors_three_people_no_four$"], {"y": Y1})
 	F.board(mb, fxf(12.4, Y1 + 1.9, 12.6, -45.0), 2.8, 1.4, wood, 62)
 	lamp(0, Y1 + FH - 0.6, 16.0, Color(1.0, 0.92, 0.75), 1.2, 12.0, false)
 	lamp(-9.0, Y1 + FH - 0.6, 18.0, Color(1.0, 0.9, 0.7), 0.8, 8.0, false)
@@ -3090,16 +3090,16 @@ func _kumo_tower(vid: String) -> void:
 	F.table(mb, fxf(0.0, Y2, 12.2), 1.6, 0.8, 0.42, wood)
 	for q in 3:
 		cy(-0.4 + q * 0.4, Y2 + 0.48, 12.2, 0.09, 0.09, Color(0.88, 0.86, 0.8), 10)
-	person("sitter", -2.6, 10.0, 0.0, "Bekleyen Jōnin", ["Raikage-sama ağırlık kaldırırken konuşulmaz.", "Bu pencereden bütün vadi görünüyor."], {"y": Y2})
+	person("sitter", -2.6, 10.0, 0.0, "$interiors_waiting_jonin$", ["$interiors_dont_talk_while_raikage_sama$", "$interiors_can_see_whole_valley_from$"], {"y": Y2})
 	F.weights(mb, fxf(-8.0, Y2, 20.0, 60.0))
 	F.gym_bench(mb, fxf(-6.4, Y2, 22.4, 60.0), yel.darkened(0.2))
 	F.desk(mb, fxf(4.0, Y2, 27.6, 0.0), 1.6, 0.8, wood, true, 71)
 	solid(4.0, Y2 + 0.38, 27.6, 1.6, 0.76, 0.8)
 	F.chair(mb, fxf(4.0, Y2, 28.4, 0.0), wood, blue)
 	seat(4.0, Y2 + 0.22, 28.4, 0.46, 0.44, 0.46)
-	person("sitter", 4.0, 28.4, 0.0, "Makam Sekreteri", ["Raikage-sama içeride. Kapıyı çalma, masayı yine kırdı.", "Yeni masa siparişi... üçüncüsü bu ay."], {"y": Y2, "look_extra": _whole(LazyFx.g("KageOffice")._civ_look("medic", vid, false))})
+	person("sitter", 4.0, 28.4, 0.0, "$interiors_office_secretary$", ["$interiors_raikage_sama_inside_dont_knock$", "$interiors_another_new_desk_order_third$"], {"y": Y2, "look_extra": _whole(LazyFx.g("KageOffice")._civ_look("medic", vid, false))})
 	for sx4 in [-1.0, 1.0]:
-		person("keeper", sx4 * 2.0, 29.4, 0.0, "Şimşek Muhafızı", ["Raikage-sama içeride. Saygılı ol.", "..."], {"y": Y2, "look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, int(sx4 + 1.0)))})
+		person("keeper", sx4 * 2.0, 29.4, 0.0, "$interiors_lightning_guard$", ["$interiors_raikage_sama_inside_show_respect$", "..."], {"y": Y2, "look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, int(sx4 + 1.0)))})
 		F.potted(mb, fxf(sx4 * 6.0, Y2, 6.0), 1.6, Color(0.42, 0.46, 0.52), "leafy", 120 + int(sx4))
 	door_frame(0.0, R * 2.0 - 0.1, true, 1.8, 2.4, Y2, blue.darkened(0.3), yel)
 	wall_sign(0.0, Y2 + 3.5, R * 2.0 - 0.32, 0.0, "雷影", white, blue, 0.32)
@@ -3191,11 +3191,11 @@ func _iwa_tower(vid: String) -> void:
 	var sb := fwd2(-55.0)
 	F.chair(mb, fxf(8.5 - sb.x * 1.05, 0.0, 6.5 - sb.y * 1.05, -55.0), wood, red)
 	seat(8.5 - sb.x * 1.05, 0.22, 6.5 - sb.y * 1.05, 0.46, 0.44, 0.46)
-	person("sitter", 8.5 - sb.x * 1.05, 6.5 - sb.y * 1.05, -55.0, "Kule Sekreteri", ["Tsuchikage-sama ile görüşmek mi? Önce adını yazdır.", "Görev mi istiyorsun? Arkadaki görev masasına geç.", "Taş merdiven solda: dizlerine dikkat."], {"look_extra": _whole(LazyFx.g("KageOffice")._civ_look("medic", vid, true))})
+	person("sitter", 8.5 - sb.x * 1.05, 6.5 - sb.y * 1.05, -55.0, "$interiors_tower_secretary$", ["$interiors_want_see_tsuchikage_sama_sign$", "$interiors_looking_for_mission_go_mission$", "$interiors_stone_stairs_left_mind_knees$"], {"look_extra": _whole(LazyFx.g("KageOffice")._civ_look("medic", vid, true))})
 	# bekleme (sol ön): taş banklar, kil saksılar
 	stone_bench(-8.6, 5.6, 55.0, 2.4, stone_d, red)
-	person("sitter", -8.6, 5.6, 55.0, "Bekleyen Ninja", ["Dağdan dönen devriye rapor bekliyor.", "Kayalar soğuk ama sağlam."])
-	person("keeper", -11.0, 7.4, 60.0, "Kule Muhafızı", ["Yukarı yalnız izinle çıkılır.", "Merdiven sol duvardan çıkar."], {"look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, 0))})
+	person("sitter", -8.6, 5.6, 55.0, "$interiors_waiting_ninja$", ["$interiors_patrol_back_from_mountain_waiting$", "$interiors_rocks_cold_but_solid$"])
+	person("keeper", -11.0, 7.4, 60.0, "$interiors_tower_guard$", ["$interiors_upstairs_by_permission_only$", "$interiors_stairs_go_up_along_left$"], {"look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, 0))})
 	# görev masası (arka) + genin sırası + pano
 	var md := 27.0
 	F.table(mb, fxf(0.0, 0.0, md), 6.0, 1.2, 0.76, wood)
@@ -3205,10 +3205,10 @@ func _iwa_tower(vid: String) -> void:
 		var cxp := -2.2 + k * 2.2
 		F.chair(mb, fxf(cxp, 0.0, md + 0.95, 0.0), wood, red)
 		seat(cxp, 0.22, md + 0.95, 0.46, 0.44, 0.46)
-		person("sitter", cxp, md + 0.95, 0.0, "Görev Memuru", ["D rütbe: taş ocağında yardım. C rütbe: maden kervanı.", "Rapor yazmadan görev bitmez.", "Toprak sabırlı olanı ödüllendirir."])
-	act(0, md - 1.4, 2.4, "mission_board", "[F] Görev masası (görev al)")
+		person("sitter", cxp, md + 0.95, 0.0, "$interiors_mission_clerk$", ["$interiors_d_rank_helping_at_quarry$", "$interiors_mission_isnt_over_until_report$", "$interiors_earth_rewards_patient$"])
+	act(0, md - 1.4, 2.4, "mission_board", "$interiors_f_mission_desk_take_mission$")
 	for q in [[-2.6, md - 1.8, 170.0], [-1.9, md - 2.2, 190.0], [-3.3, md - 2.3, 200.0]]:
-		person("customer", q[0], q[1], q[2], "Genin", ["Sensei raporu veriyor, biz bekliyoruz.", "Yine mi taş taşımak...", "Bu sefer C rütbe istiyoruz!"])
+		person("customer", q[0], q[1], q[2], "Genin", ["$interiors_sensei_handing_report_were_waiting$", "$interiors_hauling_stones_again$", "$interiors_this_time_we_want_c$"])
 	lamp(0, FH - 0.6, md, Color(1.0, 0.85, 0.6), 1.2, 12.0, false)
 	lamp(0, FH * 2.0 - 1.0, C, Color(1.0, 0.85, 0.6), 1.5, 16.0, true)
 	# merdiven 1: sol duvar boyu taş merdiven (d 9 -> 19), dış tarafta korkuluk yok (duvar), iç tarafta taş parapet
@@ -3241,8 +3241,8 @@ func _iwa_tower(vid: String) -> void:
 	var cpos: Vector3 = Vector3(cos(ab) * 11.4, 0, C + sin(ab) * 11.4)
 	F.chair(mb, fxf(cpos.x, Y1, cpos.z, -53.0), wood, red)
 	seat(cpos.x, Y1 + 0.22, cpos.z, 0.46, 0.44, 0.46)
-	person("sitter", cpos.x, cpos.z, -53.0, "Patlatma Ustası", ["Sanat patlamadır derler; ben buna mühendislik derim.", "Kil karışımı nemli kalmalı: kurursa çatlar."], {"y": Y1})
-	person("keeper", cos(deg_to_rad(110.0)) * 12.0, C + sin(deg_to_rad(110.0)) * 12.0, -70.0, "Patlatma Birliği", ["Fıçılara dokunma.", "Mühür kâğıtları ayrı rafta."], {"y": Y1})
+	person("sitter", cpos.x, cpos.z, -53.0, "$interiors_demolition_master$", ["$interiors_they_say_art_explosion_i$", "$interiors_clay_mix_has_stay_damp$"], {"y": Y1})
+	person("keeper", cos(deg_to_rad(110.0)) * 12.0, C + sin(deg_to_rad(110.0)) * 12.0, -70.0, "$interiors_explosion_corps$", ["$interiors_dont_touch_barrels$", "$interiors_seal_tags_separate_shelf$"], {"y": Y1})
 	# danışmanlar odası (sağ arka 15°-90°)
 	var ac := deg_to_rad(38.0)   # merdiven 2'nin alt ucundan uzak
 	F.rug(mb, fxf(cos(ac) * 13.0, Y1, C + sin(ac) * 13.0, 38.0), 3.4, 4.0, red.darkened(0.15), stone_l)
@@ -3253,7 +3253,7 @@ func _iwa_tower(vid: String) -> void:
 		var yaw_c: float = rad_to_deg(-ac) + (0.0 if sx > 0 else 180.0)
 		F.chair(mb, fxf(tp.x, Y1, tp.z, yaw_c), wood, red, true)
 		seat(tp.x, Y1 + 0.22, tp.z, 0.46, 0.44, 0.46)
-		person("sitter", tp.x, tp.z, yaw_c, "Danışman", ["Dağ gibi ol: rüzgâr eğer, kaya kalır.", "Diğer köyler hep bir şey ister."], {"y": Y1})
+		person("sitter", tp.x, tp.z, yaw_c, "$interiors_advisor$", ["$interiors_be_like_mountain_wind_bends$", "$interiors_other_villages_always_want_something$"], {"y": Y1})
 	F.kakejiku(mb, Transform3D(Basis(Vector3.UP, deg_to_rad(35.0) - PI * 0.5), L(cos(deg_to_rad(35.0)) * (R - 0.4), Y1 + 2.2, C + sin(deg_to_rad(35.0)) * (R - 0.4))), 1.6, 0.6, Color(0.36, 0.3, 0.24), "岩", room)
 	# ön teras (bakış balkonu): fenerler, banklar
 	for th in [230.0, 270.0, 310.0, 350.0]:
@@ -3266,7 +3266,7 @@ func _iwa_tower(vid: String) -> void:
 	var byaw: float = rad_to_deg(atan2(-bpx, -(C - bpd)))   # kişi yönü: (x, d) = (sin, -cos) -> merkeze
 	F.bench(mb, fxf(bpx, Y1, bpd, byaw), 2.0, wood, true)
 	seat(bpx, Y1 + 0.25, bpd, 1.4, 0.5, 1.4)
-	person("sitter", bpx, bpd, byaw, "Taş Ustası", ["Bu sütunları büyükbabam oydu.", "Aşağıdaki bahçe her sabah tırmıklanır."], {"y": Y1})
+	person("sitter", bpx, bpd, byaw, "$interiors_stonemason$", ["$interiors_my_grandfather_carved_these_pillars$", "$interiors_garden_below_raked_every_morning$"], {"y": Y1})
 	lamp(-10.0, Y1 + FH - 0.6, 26.0, Color(1.0, 0.85, 0.6), 0.9, 9.0, false)
 	lamp(10.0, Y1 + FH - 0.6, 26.0, Color(1.0, 0.85, 0.6), 0.9, 9.0, false)
 	# merdiven 2: arka kirişe paralel düz merdiven (x -4.5 -> 4.5, d C+11), 2. kat davuluna
@@ -3280,16 +3280,16 @@ func _iwa_tower(vid: String) -> void:
 	F.rug(mb, fxf(0.0, Y2, C - 1.0), 6.0, 5.0, red.darkened(0.1), stone_l)
 	for q in [[-2.8, C - 2.4, 30.0], [2.8, C - 2.4, -30.0]]:
 		stone_bench(q[0], q[1], q[2], 2.2, stone_d, red, Y2)
-	person("sitter", -2.8, C - 2.4, 30.0, "Bekleyen Jōnin", ["Tsuchikage-sama yine uçarak gitti, geri dönmesini bekliyoruz.", "Bel ağrısı mı? Sorma."], {"y": Y2})
+	person("sitter", -2.8, C - 2.4, 30.0, "$interiors_waiting_jonin$", ["$interiors_tsuchikage_sama_flew_off_again$", "$interiors_his_back_pain_dont_ask$"], {"y": Y2})
 	F.toro(mb, glow_mb, fxf(-6.0, Y2, C - 4.0), 1.0, stone_l)
 	F.toro(mb, glow_mb, fxf(6.0, Y2, C - 4.0), 1.0, stone_l)
 	F.desk(mb, fxf(-7.6, Y2, C + 5.0, 30.0), 1.5, 0.8, wood, true, 91)   # merdiven sahanlığının yanından çekildi
 	solid(-7.6, Y2 + 0.38, C + 5.0, 1.5, 0.76, 0.8)
 	F.chair(mb, fxf(-7.2, Y2, C + 5.7, 30.0), wood, red)
 	seat(-7.2, Y2 + 0.22, C + 5.7, 0.46, 0.44, 0.46)
-	person("sitter", -7.2, C + 5.7, 30.0, "Makam Sekreteri", ["Tsuchikage-sama içeride. Sesini yükseltme, belini tutuyor.", "Toprak ülkesinin daimyōsu yine mektup yollamış."], {"y": Y2, "look_extra": _whole(LazyFx.g("KageOffice")._civ_look("medic", vid, false))})
+	person("sitter", -7.2, C + 5.7, 30.0, "$interiors_office_secretary$", ["$interiors_tsuchikage_sama_inside_keep_voice$", "$interiors_daimyo_land_earth_sent_another$"], {"y": Y2, "look_extra": _whole(LazyFx.g("KageOffice")._civ_look("medic", vid, false))})
 	for sx4 in [-1.0, 1.0]:
-		person("keeper", sx4 * 2.0, C + 11.0, 0.0, "Kaya Muhafızı", ["Tsuchikage-sama içeride. Saygılı ol.", "..."], {"y": Y2, "look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, int(sx4 + 1.0)))})
+		person("keeper", sx4 * 2.0, C + 11.0, 0.0, "$interiors_rock_guard$", ["$interiors_tsuchikage_sama_inside_show_respect$", "..."], {"y": Y2, "look_extra": _no_weapon(LazyFx.g("SecretUnits").look(vid, int(sx4 + 1.0)))})
 	door_frame(0.0, C + R2 - 0.1, true, 1.8, 2.4, Y2, wood, red)
 	wall_sign(0.0, Y2 + 3.5, C + R2 - 0.32, 0.0, "土影", stone_l, red, 0.32)
 	lamp(0, Y2 + FH - 0.6, C, Color(1.0, 0.88, 0.65), 1.2, 12.0, false)
@@ -3367,14 +3367,14 @@ func _kage_tower(vid: String, office: Callable, OW: float, OD: float) -> void:
 	for q in 4:
 		bx(-W * 0.5 + 2.0 + q * 0.6, 1.08, 4.0 + randf_range(-0.1, 0.1), 0.4, 0.04 + q * 0.03, 0.3, Color(0.92, 0.9, 0.84))
 	var tl := Kage.kage_name(vid) if not Kage.is_kage() or Progress.home() != vid else "Kage-sama"
-	person("keeper", -W * 0.5 + 3.0, 4.8, 0.0, "Kule Sekreteri", ["%s ile görüşmek mi? Önce adını yazdır." % Progress.kage_title(vid), "Makam en üst katta. Merdivenden çık, muhafız seni durdurur.", "Görev mi istiyorsun? Arka salondaki görev masasına git."], {"look_extra": _whole(LazyFx.g("KageOffice")._civ_look("medic", vid, true))})
+	person("keeper", -W * 0.5 + 3.0, 4.8, 0.0, "$interiors_tower_secretary$", [Lang.f("interiors_want_see_sign_name_first", {"village": Progress.kage_title(vid)}), "$interiors_office_top_floor_take_stairs$", "$interiors_looking_for_mission_go_mission_2$"], {"look_extra": _whole(LazyFx.g("KageOffice")._civ_look("medic", vid, true))})
 	# bekleme bankları (ön orta)
 	for k in 2:
 		bx(-1.5 + k * 3.2, 0.45, 2.2, 2.6, 0.08, 0.5, wood)
 		bx(-1.5 + k * 3.2, 0.75, 1.98, 2.6, 0.5, 0.06, wood)
-	person("sitter", 1.7, 2.1, 180.0, "Bekleyen Ninja", ["Raporumu teslim edeceğim, sıra bekliyorum.", "Yukarıda toplantı var, herkes bekliyor."])
+	person("sitter", 1.7, 2.1, 180.0, "$interiors_waiting_ninja$", ["$interiors_im_handing_my_report_waiting$", "$interiors_theres_meeting_upstairs_everyones_waiting$"])
 	# merdiven başı muhafızı
-	person("keeper", sx1 - 3.0, 1.0, 0.0, "Kule Muhafızı", ["Yukarı yalnız izinle çıkılır.", "Makama giden yol buradan."], {"look_extra": LazyFx.g("SecretUnits").look(vid, 0)})
+	person("keeper", sx1 - 3.0, 1.0, 0.0, "$interiors_tower_guard$", ["$interiors_upstairs_by_permission_only$", "$interiors_way_office_through_here$"], {"look_extra": LazyFx.g("SecretUnits").look(vid, 0)})
 	# görev dağıtım salonu (arka, d FZ..D): uzun masa (görev memurları), duvarda görev panosu
 	var md := FZ + 5.0
 	bx(0, 0.45, md, 8.0, 0.9, 1.2, wood, true)
@@ -3382,8 +3382,8 @@ func _kage_tower(vid: String, office: Callable, OW: float, OD: float) -> void:
 	for k in 6:
 		bx(-3.0 + k * 1.2, 0.98, md + randf_range(-0.2, 0.2), 0.5, 0.03, 0.35, Color(0.95, 0.94, 0.88))
 	for k in 3:
-		person("sitter", -2.6 + k * 2.6, md + 1.0, 0.0, "Görev Memuru", ["D rütbe: kayıp kedi. C rütbe: kervan korumak.", "Rapor yazmadan görev bitmez.", "Bugün çok iş var."])
-	act(0, md - 1.3, 2.4, "mission_board", "[F] Görev masası (görev al)")
+		person("sitter", -2.6 + k * 2.6, md + 1.0, 0.0, "$interiors_mission_clerk$", ["$interiors_d_rank_lost_cat_c$", "$interiors_mission_isnt_over_until_report$", "$interiors_lots_work_today$"])
+	act(0, md - 1.3, 2.4, "mission_board", "$interiors_f_mission_desk_take_mission$")
 	bx(0, 2.2, D - 0.08, 6.0, 1.8, 0.05, Color(0.5, 0.36, 0.22))
 	for k in 10:
 		bx(-2.6 + (k % 5) * 1.3, 1.8 + (k / 5) * 0.8, D - 0.12, 0.8, 0.6, 0.02, [Color(0.95, 0.92, 0.82), Color(0.9, 0.86, 0.7)][k % 2])
@@ -3412,8 +3412,8 @@ func _kage_tower(vid: String, office: Callable, OW: float, OD: float) -> void:
 		for sd in [-1.0, 1.0]:
 			bx(-W * 0.25 - 0.8 + sd * 1.4, Y1 + 0.25, r1 - 1.7 + k * 1.15, 0.5, 0.5, 0.5, wood.darkened(0.2))
 	bx(-W * 0.5 + 0.08, Y1 + 2.2, r1, 0.04, 1.4, 2.6, Color(0.86, 0.8, 0.62))
-	person("sitter", -W * 0.25 - 2.2, r1 - 0.55, 90.0, "Komutan", ["Sınır raporları kötü.", "Kage-sama'ya bunu iletmeliyiz."], {"y": Y1})
-	person("sitter", -W * 0.25 + 0.6, r1 + 0.6, -90.0, "Jōnin", ["Takımlar yorgun, ama hazır."], {"y": Y1})
+	person("sitter", -W * 0.25 - 2.2, r1 - 0.55, 90.0, "$world_commander$", ["$interiors_border_reports_bad$", "$interiors_we_must_bring_this_kage$"], {"y": Y1})
+	person("sitter", -W * 0.25 + 0.6, r1 + 0.6, -90.0, "Jōnin", ["$interiors_teams_tired_but_ready$"], {"y": Y1})
 	# jōnin bekleme odası (sağ ön): koltuklar + çay
 	var r2 := FZ + OD * 0.26
 	for k in 2:
@@ -3422,7 +3422,7 @@ func _kage_tower(vid: String, office: Callable, OW: float, OD: float) -> void:
 	origin.y += Y1   # yüksekliği olmayan yardımcılar (masa, raf, saksı) 1. kata
 	low_table(W * 0.25 + 0.8, r2 + 0.1)
 	origin.y -= Y1
-	person("sitter", W * 0.25 + 0.3, r2 - 1.0, 0.0, "Jōnin", ["Görev listesi gelmedi daha.", "Bir sonraki görev uzun sürecek."], {"y": Y1, "floor_sit": false})
+	person("sitter", W * 0.25 + 0.3, r2 - 1.0, 0.0, "Jōnin", ["$interiors_mission_list_hasnt_come_yet$", "$interiors_next_mission_will_take_long$"], {"y": Y1, "floor_sit": false})
 	# arşiv (sol arka): raflar
 	origin.y += Y1
 	for k in 3:
@@ -3432,11 +3432,11 @@ func _kage_tower(vid: String, office: Callable, OW: float, OD: float) -> void:
 	for k in 2:
 		bx(W * 0.25 + 0.8, Y1 + 0.4, FZ + OD * 0.72 + k * 2.0, 3.0, 0.8, 1.0, wood, true)
 		bx(W * 0.25 + 0.8, Y1 + 0.82, FZ + OD * 0.72 + k * 2.0, 3.1, 0.04, 1.1, Color(0.9, 0.86, 0.74))
-	person("sitter", W * 0.25 + 0.8, FZ + OD * 0.72 - 0.9, 180.0, "Şifre Uzmanı", ["Bu mesajın anahtarı bende değil...", "Düşman şifresi çözüldü sayılır."], {"y": Y1})
+	person("sitter", W * 0.25 + 0.8, FZ + OD * 0.72 - 0.9, 180.0, "$interiors_cipher_specialist$", ["$interiors_i_dont_have_key_this$", "$interiors_consider_enemy_cipher_cracked$"], {"y": Y1})
 	lamp(0, Y1 + FH - 0.5, FZ + 4.0, Color(1.0, 0.92, 0.75), 1.1, 10.0, false)
 	lamp(0, Y1 + FH - 0.5, D - 4.0, Color(1.0, 0.92, 0.75), 1.1, 10.0, false)
 	# 2. kat sahanlık muhafızı (makam kapısı önü)
-	person("keeper", 3.6, 7.2, 0.0, "ANBU Muhafız", ["Kage-sama içeride. Saygılı ol.", "Silahını kınında tut."], {"y": FH * 2.0, "look_extra": LazyFx.g("SecretUnits").look(vid, 1)})
+	person("keeper", 3.6, 7.2, 0.0, "$clans_anbu_guard$", ["$interiors_kage_sama_inside_be_respectful$", "$interiors_keep_weapon_sheathed$"], {"y": FH * 2.0, "look_extra": LazyFx.g("SecretUnits").look(vid, 1)})
 	lamp(0, FH * 2.0 + LH - 0.4, 4.0, Color(1.0, 0.9, 0.72), 1.0, 9.0, false)
 	_tower_decor(vid, W, D, FZ, FH, wall, acc, wood)
 	# =============== 2. KAT: makam (kendi kurucusu; origin yukarı + arkaya)
@@ -4725,15 +4725,15 @@ func _office_people(vid: String, lay: Dictionary) -> void:
 	var kn = kage_name(vid)
 	if player_is_kage:
 		var adv: Vector2 = P.call("adv", Vector2(2.4, D - 2.2))
-		person("keeper", adv.x, adv.y, -30.0, "Kıdemli Danışman", ["Masan seni bekliyor, %s-sama." % title, "Konsey raporları masanın sağında.", "Bugün üç diplomatik mektup geldi."], {"look_extra": advisor_look(vid), "y": y})
-		act(adv.x, adv.y, 2.2, "clan_report", "[F] Danışmandan klanların durumunu dinle", {"vid": vid, "y": y})
+		person("keeper", adv.x, adv.y, -30.0, "$beasts_senior_advisor$", [Lang.f("interiors_desk_awaits_sama", {"title": title}), "$interiors_council_reports_right_side_desk$", "$interiors_three_diplomatic_letters_arrived_today$"], {"look_extra": advisor_look(vid), "y": y})
+		act(adv.x, adv.y, 2.2, "clan_report", "$interiors_f_hear_advisors_report_clans$", {"vid": vid, "y": y})
 		var env: Vector2 = P.call("envoy", Vector2(4.2, D - 3.4))
-		person("guard", env.x, env.y, -60.0, "Diplomasi Elçisi", ["Mektuplar mühürlü, yol azığı hazır."], {"look_extra": envoy_look(vid), "y": y})
-		act(env.x, env.y, 1.6, "envoy", "[F] Elçi gönder", {"vid": vid, "y": y})
+		person("guard", env.x, env.y, -60.0, "$kage_diplomatic_envoy$", ["$interiors_letters_sealed_provisions_packed$"], {"look_extra": envoy_look(vid), "y": y})
+		act(env.x, env.y, 1.6, "envoy", "$interiors_f_send_envoy$", {"vid": vid, "y": y})
 		# konsey salonunun kapısı: giriş duvarında, ana kapının solunda (2026-11-30 kullanıcı: yan duvarda rafın / portrelerin
 		# arkasında kalıyordu, önünde sorumlular duruyordu)
 		var cd_: Vector2 = P.call("council_door", Vector2(-4.5, 1.1))
-		act(cd_.x, cd_.y, 1.5, "council_door", "[F] Konsey salonuna geç", {"vid": vid})
+		act(cd_.x, cd_.y, 1.5, "council_door", "$interiors_f_go_council_hall$", {"vid": vid})
 		bx(cd_.x, 1.25, 0.06, 1.6, 2.5, 0.08, Color(0.34, 0.22, 0.13))
 		bx(cd_.x, 1.25, 0.1, 1.4, 2.3, 0.04, OFFICE.get(vid, OFFICE["konoha"])[2])
 		# klan sözcüleri: derdi olan klanların temsilcileri masanın önünde sıra bekler (kayıttaki gerçek kişiler)
@@ -4743,7 +4743,7 @@ func _office_people(vid: String, lay: Dictionary) -> void:
 			var wv: Dictionary = ws[wi]
 			var wx: float = (float(wi) - (ws.size() - 1) * 0.5) * 1.7
 			person("guard", wx, float(lay.get("pet_d", D - 8.2)), 180.0, "%s" % String(wv["who"]), [String(wv["title"])], {"look_extra": _whole(wv["look"]), "y": y})   # ayakta bekler (eğilen hareketle yere gömülmüş gibi görünüyordu)
-			act(wx, float(lay.get("pet_d", D - 8.2)), 1.4, "petition", "[F] %s ile görüş" % String(wv["who"]), {"vid": vid, "clan": wv["clan"], "iid": wv["iid"], "who": wv["who"], "y": y})
+			act(wx, float(lay.get("pet_d", D - 8.2)), 1.4, "petition", Lang.f("interiors_f_meet", {"who": String(wv["who"])}), {"vid": vid, "clan": wv["clan"], "iid": wv["iid"], "who": wv["who"], "y": y})
 		# olayı getirenler (ikinci sıra), takım liderleri (sol duvar), sorumlular (sağ duvar): masa işleri insanlarla yürür
 		var KO = LazyFx.g("KageOffice")
 		var evs: Array = (Kage.st()["events"] as Array).slice(0, maxi(0, 3 - ws.size()))
@@ -4752,46 +4752,46 @@ func _office_people(vid: String, lay: Dictionary) -> void:
 			var rp: Dictionary = KO.reporter(ev)
 			var ex: float = (float(ei) - (evs.size() - 1) * 0.5) * 1.7
 			person("guard", ex, float(lay.get("ev_d", D - 9.8)), 180.0, String(rp["who"]), [String(ev["title"])], {"look_extra": rp["look"], "y": y})
-			act(ex, float(lay.get("ev_d", D - 9.8)), 1.3, "event_talk", "[F] %s ile görüş" % String(rp["who"]), {"eid": int(ev["id"]), "y": y})
+			act(ex, float(lay.get("ev_d", D - 9.8)), 1.3, "event_talk", Lang.f("interiors_f_meet", {"who": String(rp["who"])}), {"eid": int(ev["id"]), "y": y})
 		var rs: Array = KO.ready_squads().slice(0, 4)
 		for si in rs.size():
 			var sq: Dictionary = Kage.st()["squads"][rs[si]]
 			var sd: float = float(lay.get("sq_d", 8.4)) + si * 1.3
 			person("guard", -W * 0.5 + 1.0, sd, 90.0, "%s — %s" % [String(sq["members"][0]["name"]), String(sq["name"])], [], {"look_extra": KO.leader_look(sq), "squad_i": rs[si]})
-			act(-W * 0.5 + 1.0, sd, 0.9, "squad_talk", "[F] %s ile görüş (takım lideri)" % String(sq["members"][0]["name"]), {"i": rs[si]})
+			act(-W * 0.5 + 1.0, sd, 0.9, "squad_talk", Lang.f("interiors_f_talk_team_leader", {"members": String(sq["members"][0]["name"])}), {"i": rs[si]})
 		var di := 0
 		for dk in KO.DEPTS:
 			var dpz: float = float(lay.get("dept_d", 8.0)) + di * 1.25
 			var dlk: Dictionary = KO._civ_look({"akademi": "jonin", "hastane": "medic", "savunma": "jonin", "pazar": "merchant", "istihbarat": "jonin"}[dk], vid, di % 2 == 1)
 			person("guard", W * 0.5 - 1.0, dpz, -90.0, String(KO.DEPTS[dk][0]), [], {"look_extra": dlk})
-			act(W * 0.5 - 1.0, dpz, 0.8, "dept_talk", "[F] %s ile görüş" % String(KO.DEPTS[dk][0]), {"id": dk})
+			act(W * 0.5 - 1.0, dpz, 0.8, "dept_talk", Lang.f("interiors_f_meet", {"who": String(KO.DEPTS[dk][0])}), {"id": dk})
 			di += 1
 		# İmar Sorumlusu (Fushin Bugyō): köy yatırımları (KageInvest) — giriş sol köşede, planlar elinde
-		person("guard", -W * 0.5 + 1.2, float(lay.get("fushin_d", 2.2)), 90.0, "İmar Sorumlusu", [], {"look_extra": KO._civ_look("worker", vid, false)})
-		act(-W * 0.5 + 1.2, float(lay.get("fushin_d", 2.2)), 1.0, "fushin", "[F] İmar Sorumlusu ile görüş (köy yatırımları)", {"vid": vid})
+		person("guard", -W * 0.5 + 1.2, float(lay.get("fushin_d", 2.2)), 90.0, "$kage_head_public_works$", [], {"look_extra": KO._civ_look("worker", vid, false)})
+		act(-W * 0.5 + 1.2, float(lay.get("fushin_d", 2.2)), 1.0, "fushin", "$interiors_f_talk_head_public_works$", {"vid": vid})
 	else:
 		person("sitter", 0, float(lay.get("seat_d", D - 1.6)), 0.0, kn, KAGE_LINES.get(vid, KAGE_LINES["konoha"]), {"look_extra": LazyFx.g("KageAttire").look(vid), "kage_vid": vid, "y": y})   # koltuğunda oturur
 		if Kage.is_kage() and Progress.home() != vid and vid in LazyFx.g("WorldRelations").GREAT:   # başka köyün Kage'si olarak ziyaret
-			act(1.9, dk_ - 1.3, 1.3, "kage_audience", "[F] %s ile diplomatik görüşme" % kn, {"vid": vid, "y": y})
+			act(1.9, dk_ - 1.3, 1.3, "kage_audience", Lang.f("interiors_f_diplomatic_talk_with", {"text": kn}), {"vid": vid, "y": y})
 	var masks = ["anbu_kedi", "anbu_kurt", "anbu_kus", "anbu_ayi"]
 	for sx in [-1.0, 1.0]:
 		var mk = masks[(absi(hash(vid)) + int(sx + 1.0)) % masks.size()]
 		if player_is_kage:
-			act(sx * float(lay.get("anbu_x", 4.6)), float(lay.get("seat_d", D - 1.6)) + 0.4, 2.0, "anbu_report", "[F] ANBU komutanıyla konuş", {"vid": vid, "y": y})
-		person("guard", sx * float(lay.get("anbu_x", 4.6)), float(lay.get("seat_d", D - 1.6)) + 0.4, sx * 25.0, "ANBU Muhafız", ["...", "%s-sama'nın güvenliği bizden sorulur." % title, "Masaya fazla yaklaşma."],
+			act(sx * float(lay.get("anbu_x", 4.6)), float(lay.get("seat_d", D - 1.6)) + 0.4, 2.0, "anbu_report", "$interiors_f_talk_anbu_commander$", {"vid": vid, "y": y})
+		person("guard", sx * float(lay.get("anbu_x", 4.6)), float(lay.get("seat_d", D - 1.6)) + 0.4, sx * 25.0, "$clans_anbu_guard$", ["...", Lang.f("interiors_samas_safety_our_responsibility", {"title": title}), "$interiors_dont_get_too_close_desk$"],
 			{"look_extra": anbu_look(mk, absi(hash(vid)) + int(sx + 1.0), vid), "y": y})
-	var clerk = "Raporlar sıraya kondu, efendim." if player_is_kage else "%s seni bekliyor; görevleri bizzat dağıtır." % kn
+	var clerk = "$interiors_reports_have_been_put_order$" if player_is_kage else Lang.f("interiors_waiting_for_they_hand_out", {"text": kn})
 	# görev masasında köyün üniformalı chūnin'i oturur (kanon: Iruka / Izumo / Kotetsu); 2026-11-30 kullanıcı: "neden köylü?"
 	var clk: Vector2 = P.call("clerk", Vector2(5.6, 4.3))
-	person("keeper", clk.x, clk.y, 0.0, "Görev Kayıt Memuru", [clerk, "Raporunu teslim etmeyi unutma.", "Bugün D-rank çok, kediler yine kaçmış..."],
+	person("keeper", clk.x, clk.y, 0.0, "$interiors_mission_registrar$", [clerk, "$interiors_dont_forget_hand_report$", "$interiors_lots_d_ranks_today_cats$"],
 		{"look_extra": _whole(LazyFx.g("Outfits").uniform("chunin", vid))})
 	if LazyFx.g("KageSummit").here(vid):   # zirve bu köyde: kulenin zirve salonu açık
 		# zirve salonunun kapısı: giriş duvarında, ana kapının sağında
 		var sdr: Vector2 = P.call("summit_door", Vector2(4.5, 1.1))
-		act(sdr.x, sdr.y, 1.5, "summit_door", "[F] Zirve salonuna geç", {"vid": vid})
+		act(sdr.x, sdr.y, 1.5, "summit_door", "$interiors_f_go_summit_hall$", {"vid": vid})
 		bx(sdr.x, 1.25, 0.06, 1.6, 2.5, 0.08, Color(0.34, 0.22, 0.13))
 		bx(sdr.x, 1.25, 0.1, 1.4, 2.3, 0.04, Color(0.95, 0.94, 0.9))
-	var lbl = "[F] Kage masana geç" if player_is_kage else "[F] %s ile konuş (görevler)" % kn
+	var lbl = "$interiors_f_take_seat_at_kages$" if player_is_kage else Lang.f("interiors_f_talk_missions", {"text": kn})
 	act(0, dk_ - 2.2, 2.8, "mission_board", lbl, {"giver": kn, "vid": vid, "kage_office": true, "fixed": player_is_kage, "y": y})   # masa yerinde kalır: önündeki sözcü sırasına yapışıp masa açılmaz oluyordu
 
 
@@ -4849,11 +4849,11 @@ func _council(vid: String) -> void:
 		var face: float = 90.0 if float(st2[2]) < 0.0 else -90.0   # masaya dönük (facing = 180 + yüz; solda +x'e bakar)
 		person("sitter", float(st2[0]), float(st2[1]), face, String(ms[i]["who"]), [], {"look_extra": _whole(ms[i]["look"]), "council_clan": ms[i]["clan"]})
 	for sx3 in [-1.0, 1.0]:
-		person("sitter", sx3 * 1.75, kd - 1.6, sx3 * 90.0 * -1.0, "Köy Büyüğü", ["Konsey köyün hafızasıdır.", "Acele karar, uzun pişmanlık."], {"council_elder": true})
+		person("sitter", sx3 * 1.75, kd - 1.6, sx3 * 90.0 * -1.0, "$clans_village_elder$", ["$interiors_council_villages_memory$", "$interiors_hasty_decision_long_regret$"], {"council_elder": true})
 		bx(sx3 * 1.75, 0.45, kd - 1.6, 0.55, 0.06, 0.55, wood, true)
 	if Kage.is_kage() and Progress.home() == vid:
-		act(0, kd - 0.6, 1.6, "council_seat", "[F] Kage koltuğuna otur", {"vid": vid})
-	act(2.2, 0.9, 1.4, "office_back", "[F] Kage makamına dön", {"vid": vid})
+		act(0, kd - 0.6, 1.6, "council_seat", "$interiors_f_take_kages_seat$", {"vid": vid})
+	act(2.2, 0.9, 1.4, "office_back", "$interiors_f_return_kage_office$", {"vid": vid})
 
 
 ## Zirve salonu (ev sahibi köyün Kage kulesi): köy renklerinde yuvarlak masa, beş Kage koltuğu, her koltuğun arkasında o köyün
@@ -4892,11 +4892,11 @@ func _summit_hall(host: String) -> void:
 	_kj(th[3], Vector3(0, 4.4, D - 0.13), 1.6, acc)
 	for k in 3:
 		lamp(-5.0 + k * 5.0, H - 0.6, c, Color(1.0, 0.94, 0.85), 1.4, 12.0)
-	person("guard", -W * 0.5 + 1.6, 2.0, -40.0, "ANBU Muhafız", ["Zirve süresince salon mühürlüdür."], {"look_extra": anbu_look("anbu_kedi", absi(hash(host)), host)})
-	person("guard", W * 0.5 - 1.6, 2.0, 40.0, "ANBU Muhafız", ["Kage'lerin güvenliği ev sahibi köyden sorulur."], {"look_extra": anbu_look("anbu_kurt", absi(hash(host)) + 1, host)})
+	person("guard", -W * 0.5 + 1.6, 2.0, -40.0, "$clans_anbu_guard$", ["$interiors_hall_sealed_for_duration_summit$"], {"look_extra": anbu_look("anbu_kedi", absi(hash(host)), host)})
+	person("guard", W * 0.5 - 1.6, 2.0, 40.0, "$clans_anbu_guard$", ["$interiors_host_village_answers_for_kages$"], {"look_extra": anbu_look("anbu_kurt", absi(hash(host)) + 1, host)})
 	if LazyFx.g("KageSummit").here(host):
 		_summit_people(c, 4.9, 0.56, [], true)
-	act(2.2, 0.9, 1.4, "office_back", "[F] Kage makamına dön", {"vid": host})
+	act(2.2, 0.9, 1.4, "office_back", "$interiors_f_return_kage_office$", {"vid": host})
 
 
 ## Zirve masasındaki Kage'ler (SEAT_ORDER sırasıyla); oyuncunun koltuğunda [F] Otur
@@ -4908,7 +4908,7 @@ func _summit_people(c: float, r: float, _seat_top: float, angs := [], guards := 
 		var i: int = order.find(String(s["vid"]))
 		var a = deg_to_rad(float(angs[i])) if not angs.is_empty() else TAU * i / 5.0 + PI
 		if s.get("player", false):
-			act(sin(a) * r, c + cos(a) * r, 1.5, "summit_seat", "[F] Koltuğuna otur ve zirveyi aç", {"vid": s["vid"]})
+			act(sin(a) * r, c + cos(a) * r, 1.5, "summit_seat", "$interiors_f_take_seat_open_summit$", {"vid": s["vid"]})
 			continue
 		_summit_one(s, c, r, a, guards)
 
@@ -4920,7 +4920,7 @@ func _summit_one(s: Dictionary, c: float, r: float, a: float, guards: bool) -> v
 		for gs in [-1.0, 1.0]:
 			var gx = sin(a) * (r + 1.3) + cos(a) * gs * 0.75
 			var gd = c + cos(a) * (r + 1.3) - sin(a) * gs * 0.75
-			person("guard", gx, gd, -rad_to_deg(a), Lang.t("%s Muhafız") % LazyFx.g("WorldRelations").vn(vid), ["..."], {"look_extra": _whole(_summit_guard_look(vid, gs > 0.0))})
+			person("guard", gx, gd, -rad_to_deg(a), Lang.tf("kage_bodyguard", {"village": LazyFx.g("WorldRelations").vn(vid)}), ["..."], {"look_extra": _whole(_summit_guard_look(vid, gs > 0.0))})
 	person("sitter", sin(a) * r, c + cos(a) * r, -rad_to_deg(a), String(s["who"]), [], {"look_extra": _whole(s["look"]), "summit_kage": vid, "kage_vid": vid})
 
 
@@ -4964,7 +4964,7 @@ func summit_arrive(vid: String, host: String) -> void:
 		var v := Villager.new()
 		v.role = "walker"
 		v.interior = true
-		v.display_override = String(s["who"]) if k == 0 else Lang.t("%s Muhafız") % LazyFx.g("WorldRelations").vn(vid)
+		v.display_override = String(s["who"]) if k == 0 else Lang.tf("kage_bodyguard", {"village": LazyFx.g("WorldRelations").vn(vid)})
 		v.look_extra = _whole(s["look"]) if k == 0 else _whole(_summit_guard_look(vid, k == 2))
 		v.lines_override = ["..."]
 		room.add_child(v)
@@ -5125,14 +5125,14 @@ func _summit() -> void:
 	# loş ışık: yukarıdan masaya düşen soğuk ışık, köşeler karanlık
 	lamp(0, H - 1.0, c, Color(0.92, 0.95, 1.0), 2.2, 14.0)
 	lamp(0, 3.0, c + 4.0, Color(1.0, 0.92, 0.8), 0.6, 6.0)
-	person("guard", -W * 0.5 + 2.4, D - 2.6, 120.0, "Samuray Muhafız", ["Bu salonda kılıçlar kınında kalır.", "Demir Ülkesi tarafsızdır."])
-	person("guard", W * 0.5 - 2.4, D - 2.6, -120.0, "Samuray Muhafız", ["Kage'ler buraya barış için gelir.", "Generalimiz zirveyi yönetir."])
+	person("guard", -W * 0.5 + 2.4, D - 2.6, 120.0, "$kage_samurai_guard$", ["$interiors_this_hall_swords_stay_sheathed$", "$interiors_land_iron_neutral$"])
+	person("guard", W * 0.5 - 2.4, D - 2.6, -120.0, "$kage_samurai_guard$", ["$interiors_kage_come_here_for_peace$", "$interiors_our_general_presides_over_summit$"])
 	if LazyFx.g("KageSummit").here("tetsu"):   # savaş zamanı zirvesi tarafsız Demir'de
-		person("sitter", 0, c + 3.5, 180.0, "Samuray Generali Mifune", ["Zirveyi tarafsız Demir Ülkesi yönetir."])
+		person("sitter", 0, c + 3.5, 180.0, "$interiors_samurai_general_mifune$", ["$interiors_neutral_land_iron_presides_over$"])
 		_summit_people(c, R + 1.1, 0.57, SUMMIT_IRON_ANG, true)
 	else:
-		person("keeper", 0, c + 3.4, 180.0, "Samuray Generali Takenouchi", ["Demir Ülkesi'ne hoş geldin ninja.", "Zirve zamanı gelince Kage'ler bu masada buluşur.", "Görev mi arıyorsun? Samuraylar da iş verir."])
-		act(0, c + 1.6, 2.2, "mission_board", "[F] Samuray Generali (görevler)")
+		person("keeper", 0, c + 3.4, 180.0, "$kage_samurai_general_takenouchi$", ["$interiors_welcome_land_iron_ninja$", "$interiors_when_time_for_summit_comes$", "$interiors_looking_for_mission_samurai_give$"])
+		act(0, c + 1.6, 2.2, "mission_board", "$places_f_samurai_general_missions$")
 
 
 func _kj(text: String, p: Vector3, size: float, col: Color, yaw := 0.0) -> void:
@@ -5183,9 +5183,9 @@ func _weapon_shop() -> void:
 	scroll(0, 2.3, D - 0.05, 0.0, Color(0.9, 0.85, 0.75))
 	lamp(0, H - 0.5, 3.0, Color(1.0, 0.85, 0.6), 1.3, 9.0)
 	lamp(0, H - 0.5, 7.0, Color(1.0, 0.85, 0.6), 1.2, 9.0)
-	person("keeper", 0, D - 1.7, 0.0, "Silahçı Tetsuo", ["Bu kunailer Demir Ülkesi çeliği!", "Katana mı? Önce Chunin ol evlat.", "Patlayıcı etiketleri yeni geldi."])
+	person("keeper", 0, D - 1.7, 0.0, "$interiors_tetsuo_weaponsmith$", ["$interiors_these_kunai_land_iron_steel$", "$interiors_katana_become_chunin_first_kid$", "$interiors_explosive_tags_just_came$"])
 	person("customer", -2.4, 3.5, -60.0)
-	act(0, D - 3.4, 2.2, "shop_weapons", "[F] Silahçıyla konuş (alet, silah, zırh)")
+	act(0, D - 3.4, 2.2, "shop_weapons", "$interiors_f_talk_weaponsmith_tools_weapons$")
 
 
 func _pharmacy() -> void:
@@ -5205,8 +5205,8 @@ func _pharmacy() -> void:
 	cy(0.78, 1.1, D - 2.4, 0.18, 0.03, Color(0.75, 0.62, 0.3))
 	cy(1.22, 1.1, D - 2.4, 0.18, 0.03, Color(0.75, 0.62, 0.3))
 	lamp(0, H - 0.5, 3.5, Color(1.0, 0.95, 0.85), 1.3, 9.0)
-	person("keeper", 0, D - 1.6, 0.0, "Eczacı Yumi", ["Asker hapları çok güçlü, dikkatli kullan.", "Merhem yaralara iyi gelir.", "Taze şifalı otlar geldi!"])
-	act(0, D - 3.2, 2.2, "shop_items", "[F] Eczacıyla konuş (merhem, haplar)")
+	person("keeper", 0, D - 1.6, 0.0, "$interiors_yumi_apothecary$", ["$interiors_soldier_pills_very_strong_use$", "$interiors_salve_good_for_wounds$", "$interiors_fresh_medicinal_herbs_have_arrived$"])
+	act(0, D - 3.2, 2.2, "shop_items", "$interiors_f_talk_apothecary_salves_pills$")
 
 
 ## Kusa'nın gizli birliği Tenrō-shū: Hōzuki-jō'nun bekçileri (Narutopedia: kaleyi Kusagakure yönetir, mahkûmlar Tenrō mührüyle
@@ -5272,11 +5272,11 @@ func _secret_hq(vid: String) -> void:
 	lamp(0, H - 0.4, D * 0.5, Color(0.85, 0.85, 1.0), 0.9, 10.0)
 	var masks: Array = u["mask"]
 	for sx in [-1.0, 1.0]:
-		person("guard", sx * 3.2, 2.0, 0.0, "%s Muhafızı" % u["name"], ["...", "Kimliğimizi sorma.", "Burada konuşulan burada kalır."],
+		person("guard", sx * 3.2, 2.0, 0.0, Lang.f("kage_guard", {"host": Lang.who(u)}), ["...", "$interiors_dont_ask_who_we$", "$interiors_whats_said_here_stays_here$"],
 			{"look_extra": LazyFx.g("SecretUnits").look(vid, 0 if sx < 0 else 1)})
-	person("keeper", 0, D * 0.5 + 2.0, 180.0, "%s Komutanı" % u["name"], ["%s'nın görevleri kayıtlara geçmez." % u["name"], "Maskeni takmadan konuşma.", "Gölgede kal, köyü koru."],
+	person("keeper", 0, D * 0.5 + 2.0, 180.0, Lang.f("interiors_commander", {"who": Lang.who(u)}), [Lang.f("interiors_missions_dont_go_record", {"who": Lang.who(u)}), "$interiors_dont_speak_without_mask$", "$interiors_stay_shadows_protect_village$"],
 		{"look_extra": LazyFx.g("SecretUnits").look(vid, 2)})
-	act(0, D * 0.5 + 0.8, 2.2, "anbu", "[F] %s Komutanıyla konuş (görevler / seçmeler)" % u["name"])
+	act(0, D * 0.5 + 0.8, 2.2, "anbu", Lang.f("interiors_f_talk_commander_missions_selection", {"who": Lang.who(u)}))
 	# --- BRİFİNG (sol ön): pano + sıralar (görev öncesi toplanma)
 	bx(-W * 0.5 + 0.06, 2.0, 3.0, 0.05, 1.6, 3.2, Color(0.2, 0.2, 0.22))
 	for q in 6:
@@ -5294,7 +5294,7 @@ func _secret_hq(vid: String) -> void:
 	bx(ix, H - 0.6, idd, 0.04, 1.2, 0.04, Color(0.15, 0.15, 0.16))
 	cy(ix, H - 1.25, idd, 0.5, 0.2, Color(0.2, 0.2, 0.22), 10)
 	lamp(ix, H - 1.4, idd, Color(1.0, 0.96, 0.85), 1.0, 5.0, false)
-	person("guard", ix - 1.2, idd - 1.2, 45.0, "Sorgu Uzmanı", ["Burada herkes eninde sonunda konuşur.", "Korku, en iyi sorgu aracıdır."], {"look_extra": LazyFx.g("SecretUnits").look(vid, 1)})
+	person("guard", ix - 1.2, idd - 1.2, 45.0, "$interiors_interrogation_specialist$", ["$interiors_everyone_talks_here_sooner_or$", "$interiors_fear_best_interrogation_tool$"], {"look_extra": LazyFx.g("SecretUnits").look(vid, 1)})
 	# --- ARŞİV KORİDORU (sol arka): sıra sıra kayıt rafları
 	for k in 3:
 		shelf(-W * 0.5 + 2.4 + k * 1.6, D - 2.5, 3.0, 2.4, 0.0, [Color(0.75, 0.68, 0.5), Color(0.6, 0.55, 0.42), Color(0.85, 0.8, 0.66)])
@@ -5369,11 +5369,11 @@ func _chunin_hall() -> void:
 	lamp(0, H - 1.0, D * 0.75, Color(0.95, 0.97, 1.0), 2.2, 26.0)
 	lamp(0, 6.0, D - 10.0, Color(1.0, 0.92, 0.8), 1.4, 14.0)
 	# gözetmen kürsüde, katılımcılar balkonlarda
-	person("teacher", 0, D - 2.0, 0.0, "Ön Eleme Gözetmeni", ["Bire bir. Kaybeden elenir.", "Ölüm yok — gerekirse maçı ben durdururum."])
+	person("teacher", 0, D - 2.0, 0.0, "$world_preliminaries_proctor$", ["$interiors_one_one_loser_eliminated$", "$interiors_no_killing_ill_stop_match$"])
 	var names = ["Kenta", "Mio", "Daichi", "Aoi", "Ren", "Hana", "Sora", "Yui", "Ryō", "Emi"]
 	for k in 10:
 		var side = -1.0 if k % 2 == 0 else 1.0
-		person("teacher", side * (W * 0.5 - 2.6), 5.0 + (k / 2) * 6.5, -90.0 * side, "%s (aday)" % names[k], ["Sıradaki maç kimin?", "Rakibini iyi incele."], {"y": 6.2, "wander_r": 0.0, "stay": true})
+		person("teacher", side * (W * 0.5 - 2.6), 5.0 + (k / 2) * 6.5, -90.0 * side, Lang.f("interiors_candidate", {"names": names[k]}), ["$interiors_whose_match_next$", "$interiors_study_opponent_well$"], {"y": 6.2, "wander_r": 0.0, "stay": true})
 
 
 ## Sözleşme salonu: yerde mürekkeple çizilmiş dev çağırma çemberi, sözleşme parşömeni rafları, mühür kâğıtları, usta
@@ -5412,9 +5412,9 @@ func _contract_hall(vid: String) -> void:
 	paper_lantern(-3.0, H - 0.6, D - 3.0)
 	paper_lantern(3.0, H - 0.6, D - 3.0)
 	lamp(0, H - 0.5, 4.0, Color(1.0, 0.85, 0.65), 1.3, 10.0)
-	person("keeper", 0, D - 1.8, 0.0, "Sözleşme Ustası", ["Bir hayvanla kan bağı kurmak ömürlük bir yemindir.", "Parmağını kanat, adını yaz, mührünü bas.",
-		"Çağırdığın hayvan seni efendisi değil, ortağı sayar."])
-	act(0, D - 3.4, 2.4, "contract_keeper", "[F] Sözleşme Ustasıyla konuş", {"village": vid})
+	person("keeper", 0, D - 1.8, 0.0, "$beasts_contract_master$", ["$interiors_forming_blood_bond_with_animal$", "$interiors_prick_finger_write_name_press$",
+		"$interiors_animal_summon_sees_as_partner$"])
+	act(0, D - 3.4, 2.4, "contract_keeper", "$interiors_f_talk_contract_master$", {"village": vid})
 
 
 func _scrolls() -> void:
@@ -5445,8 +5445,8 @@ func _scrolls() -> void:
 	paper_lantern(-2.0, H - 0.6, D - 3.0)
 	paper_lantern(2.0, H - 0.6, D - 3.0)
 	lamp(0, H - 0.5, 3.5, Color(1.0, 0.9, 0.7), 1.2, 9.0)
-	person("keeper", 0, D - 1.6, 0.0, "Parşömenci Hōzan", ["Her parşömen bir elementin sırrını taşır.", "Doğana uymayan parşömeni okumak boşa emektir.", "Mürekkep kurumadan dokunma!"])
-	act(0, D - 3.2, 2.2, "shop_scrolls", "[F] Parşömenciyle konuş (element jutsu parşömenleri)")
+	person("keeper", 0, D - 1.6, 0.0, "$interiors_hozan_scroll_seller$", ["$interiors_every_scroll_carries_secret_element$", "$interiors_reading_scroll_that_doesnt_match$", "$interiors_dont_touch_until_ink_dries$"])
+	act(0, D - 3.2, 2.2, "shop_scrolls", "$interiors_f_talk_scroll_seller_element$")
 
 
 func _tailor() -> void:
@@ -5475,9 +5475,9 @@ func _tailor() -> void:
 	scroll(-1.5, 2.3, D - 0.05, 0.0, Color(0.95, 0.88, 0.8))
 	lamp(0, H - 0.5, 3.0, Color(1.0, 0.9, 0.75), 1.3, 9.0)
 	lamp(0, H - 0.5, 7.0, Color(1.0, 0.9, 0.75), 1.1, 9.0)
-	person("keeper", 1.5, D - 1.6, 0.0, "Terzi Kaede", ["Her ninjanın kendine özgü bir stili olmalı!", "Bu yelek kumaşı kunai'ye dayanır.", "Renk mi? Dilediğin rengi boyarım."])
+	person("keeper", 1.5, D - 1.6, 0.0, "$interiors_kaede_tailor$", ["$interiors_every_ninja_should_have_style$", "$interiors_this_vest_fabric_can_withstand$", "$interiors_colour_ill_dye_any_colour$"])
 	person("customer", -1.2, 4.0, 90.0)
-	act(1.5, D - 3.3, 2.2, "tailor", "[F] Terziyle konuş (kıyafet ve zırh)")
+	act(1.5, D - 3.3, 2.2, "tailor", "$interiors_f_talk_tailor_outfits_armor$")
 
 
 func _bbq() -> void:
@@ -5514,8 +5514,8 @@ func _bbq() -> void:
 		paper_lantern(-4.5 + k * 3.0, H - 0.7, 1.6, Color(1.0, 0.55, 0.35))
 	lamp(0, H - 0.6, 4.0, Color(1.0, 0.7, 0.45), 1.4, 11.0)
 	lamp(0, H - 0.6, 9.0, Color(1.0, 0.7, 0.45), 1.2, 11.0)
-	person("keeper", 0, D - 0.4, 0.0, "Garson", ["Yakiniku seti hazır! Taze sığır eti!", "Bir porsiyon daha mı?", "Akimichi'ler gelince et yetmiyor!"])
-	act(0, D - 1.9, 2.4, "bbq", "[F] Barbekü (Yakiniku) ye — 80 Ryō")
+	person("keeper", 0, D - 0.4, 0.0, "$progress_waiter$", ["$interiors_yakiniku_set_ready_fresh_beef$", "$interiors_another_portion$", "$interiors_when_akimichi_come_theres_never$"])
+	act(0, D - 1.9, 2.4, "bbq", "$interiors_f_eat_barbecue_yakiniku_80$")
 
 
 func _smoke(x: float, y: float, d: float) -> void:
@@ -5661,8 +5661,8 @@ func _kusa_teahouse() -> void:
 	paper_lantern(-3.6, H - 0.7, 4.5, Color(1.0, 0.82, 0.55))
 	paper_lantern(3.6, H - 0.7, 4.5, Color(1.0, 0.82, 0.55))
 	lamp(0, H - 0.5, 4.5, Color(1.0, 0.84, 0.62), 1.4, 11.0)
-	person("keeper", 0, D - 1.0, 0.0, "Çay Evi Sahibi", ["Çimen Ülkesi'nin otlarıyla demlenmiş yeşil çay; başka yerde bulamazsın.", "Yolcular buradan geçer, haberler buradan yayılır.", "Otur biraz, kulağın açık olsun."])
-	act(0, D - 2.7, 2.2, "teahouse", "[F] Ot çayı ve tatlı (20 Ryō)")
+	person("keeper", 0, D - 1.0, 0.0, "$progress_teahouse_owner$", ["$interiors_green_tea_brewed_with_herbs$", "$interiors_travellers_pass_through_here_so$", "$interiors_sit_for_while_keep_ears$"])
+	act(0, D - 2.7, 2.2, "teahouse", "$interiors_f_herbal_tea_sweets_20$")
 
 
 ## BÜYÜK KÖYLERİN ÇAY EVİ / LOKANTASI VE HANI (2026-12-02): kanonda bu köylerin dükkân içi yok (Narutopedia yalnız dış görünüş) →
@@ -5726,8 +5726,8 @@ func _suna_teahouse() -> void:
 		for a in 4:
 			var ang := TAU * a / 4.0 + PI * 0.25
 			cushion(t[0] + cos(ang) * 0.95, t[1] + sin(ang) * 0.95, [Color(0.7, 0.3, 0.18), Color(0.82, 0.62, 0.3)][a % 2])
-	person("sitter", -3.3, 3.0, 90.0, "Kervan Tüccarı", ["Rüzgâr Ülkesi'nin baharatını getirdim; çölü üç günde geçtik.", "Burada çay acı içilir, tatlıyı hurma verir."], {"floor_sit": true})
-	person("sitter", 1.5, 6.6, -90.0, "Suna Ninjası", ["Kum fırtınası dinince göreve çıkacağız.", "Gölgede bir bardak çay, en iyi dinlenme."], {"floor_sit": true})
+	person("sitter", -3.3, 3.0, 90.0, "$interiors_caravan_merchant$", ["$interiors_i_brought_spices_from_land$", "$interiors_tea_drunk_bitter_here_dates$"], {"floor_sit": true})
+	person("sitter", 1.5, 6.6, -90.0, "$interiors_suna_ninja$", ["$interiors_we_head_out_once_sandstorm$", "$interiors_glass_tea_shade_best_rest$"], {"floor_sit": true})
 	pair_seats.append({"a": L(2.4, 0.05, 2.1), "fa": 0.0, "b": L(2.4, 0.05, 3.9), "fb": PI})
 	# tezgâh: kerpiç bank + kömür mangalı + bakır çaydanlık + bardaklar
 	bx(0, 0.5, D - 1.4, 5.0, 1.0, 0.8, dark, true)
@@ -5747,8 +5747,8 @@ func _suna_teahouse() -> void:
 	_kj("砂茶", Vector3(2.6, 2.4, D - 0.12), 0.4, Color(0.96, 0.86, 0.6))
 	lamp(0, H - 0.7, 3.5, Color(1.0, 0.82, 0.55), 1.3, 11.0)
 	lamp(0, H - 0.7, 7.5, Color(1.0, 0.78, 0.5), 1.1, 10.0, false)
-	person("keeper", 0, D - 0.9, 0.0, "Çay Ustası", ["Kumda demlenen çay: acı, sıcak, susuzluğu keser.", "Dışarısı fırın gibi; içeride gölge bedava, çay 20 Ryō.", "Kervanlar ne zaman gelir, kim gelir: hepsini bu salonda duyarsın."])
-	act(0, D - 2.5, 2.2, "teahouse", "[F] Çöl çayı ve hurma (20 Ryō)")
+	person("keeper", 0, D - 0.9, 0.0, "$missions_tea_master$", ["$interiors_tea_brewed_sand_bitter_hot$", "$interiors_its_oven_outside_shade_free$", "$interiors_when_caravans_come_who_comes$"])
+	act(0, D - 2.5, 2.2, "teahouse", "$interiors_f_desert_tea_dates_20$")
 
 
 ## KIRİ LİMAN LOKANTASI: ıslak koyu tahta, uzun L tezgâh + tabureler (usta tezgâh arkasında), buz üstünde balık dizisi, canlı balık
@@ -5808,8 +5808,8 @@ func _kiri_teahouse() -> void:
 		paper_lantern(-3.0 + k * 3.0, H - 0.7, 3.5, Color(0.6, 0.78, 1.0))
 	lamp(0, H - 0.5, 4.0, Color(0.85, 0.92, 1.0), 1.2, 11.0)
 	lamp(-1.0, H - 0.6, cd, Color(1.0, 0.85, 0.65), 1.0, 7.0, false)
-	person("keeper", -0.6, D - 1.4, 0.0, "Balık Ustası", ["Sabah ağdan çıktı, akşam tabağında.", "Sis kalkmadan tekneler dönmez; bugün taze.", "Kılıç ustaları da buraya gelir, tezgâhın ucuna otururlar."])
-	act(-0.6, cd - 1.6, 2.2, "teahouse", "[F] Taze balık ve çay (20 Ryō)")
+	person("keeper", -0.6, D - 1.4, 0.0, "$interiors_fish_master$", ["$interiors_out_net_this_morning_plate$", "$interiors_boats_dont_return_until_mist$", "$interiors_swordsmen_come_here_too_they$"])
+	act(-0.6, cd - 1.6, 2.2, "teahouse", "$interiors_f_fresh_fish_tea_20$")
 
 
 ## KUMO BULUT SALONU: beyaz sıva, iki kademeli zemin (arka kademe yükseltilmiş, basamaklı, demir korkuluk), arka duvar boydan boya
@@ -5851,7 +5851,7 @@ func _kumo_teahouse() -> void:
 			var ang := TAU * a / 3.0
 			cy(t[0] + cos(ang) * 0.9, ty + 0.22, t[1] + sin(ang) * 0.9, 0.42, 0.44, stone, 8)
 	person("customer", -2.6, 2.6, 0.0, "", [], {"eat_mode": true})
-	person("sitter", 3.05, 10.28, 180.0, "Kumo Ninjası", ["Buradan bulutların üstü görünür; ilk kez gelen hep cama yapışır.", "Sabah antrenmanından sonra burada sıcak süt içilir."], {"y": 0.5})
+	person("sitter", 3.05, 10.28, 180.0, "$interiors_kumo_ninja$", ["$interiors_can_see_above_clouds_from$", "$interiors_after_morning_training_we_drink$"], {"y": 0.5})
 	pair_seats.append({"a": L(0.9, 0.05, 3.8), "fa": -PI * 0.5, "b": L(-0.9, 0.05, 3.8), "fb": PI * 0.5})
 	# sağ duvar tezgâh + sol köşede sıcak taş ısıtıcı
 	bx(W * 0.5 - 0.7, 0.5, 3.8, 1.0, 1.0, 4.0, stone.darkened(0.15), true)
@@ -5867,8 +5867,8 @@ func _kumo_teahouse() -> void:
 	_kj("雷", Vector3(-2.0, 3.0, 1.15), 0.6, Color(0.95, 0.85, 0.3))
 	lamp(0, H - 0.5, 4.0, Color(0.95, 0.97, 1.0), 1.3, 12.0)
 	lamp(0, H - 0.5, 9.5, Color(1.0, 0.92, 0.8), 1.1, 10.0, false)
-	person("keeper", W * 0.5 - 0.3, 3.8, -90.0, "Salon Sahibi", ["Dağ havası acıktırır! Sıcak süt, et çorbası, çay: ne istersen.", "Üst kademede cam kenarı boşsa kap, manzara bedava.", "Bulutların üstündeki tek çay salonu burası."])
-	act(W * 0.5 - 1.9, 3.8, 2.2, "teahouse", "[F] Sıcak süt ve çorba (20 Ryō)")
+	person("keeper", W * 0.5 - 0.3, 3.8, -90.0, "$interiors_hall_owner$", ["$interiors_mountain_air_makes_hungry_hot$", "$interiors_if_window_seat_upstairs_free$", "$interiors_this_only_tea_hall_above$"])
+	act(W * 0.5 - 1.9, 3.8, 2.2, "teahouse", "$interiors_f_hot_milk_soup_20$")
 
 
 ## IWA KAYA MEYHANESİ: düzensiz kaya duvarlar, tavandan sarkıtlar, ortada taş ocak üstünde üç ayaklı demirde asılı kazan, taş levha
@@ -5919,7 +5919,7 @@ func _iwa_teahouse() -> void:
 			for sz in [-0.8, 0.8]:
 				cy(t[0] + sx, 0.22, t[1] + sz, 0.45, 0.44, beam.lightened(0.1), 10)
 	person("customer", -3.0, 1.8, 0.0, "", [], {"eat_mode": true})
-	person("sitter", 4.2, 8.2, 180.0, "Madenci", ["Kayayı delmekten kollarım koptu; bir kâse çorba, bir kupa sıcak çay.", "Iwa'da laf az, iş çok."])
+	person("sitter", 4.2, 8.2, 180.0, "$interiors_miner$", ["$interiors_my_arms_dead_from_drilling$", "$interiors_iwa_few_words_lots_work$"])
 	pair_seats.append({"a": L(-4.2, 0.05, 6.6), "fa": 0.0, "b": L(-3.0, 0.05, 6.6), "fb": 0.0})
 	# arka: kaya tezgâh + raflarda kupalar
 	bx(0, 0.5, D - 1.3, 5.0, 1.0, 0.8, rock.darkened(0.15), true)
@@ -5929,8 +5929,8 @@ func _iwa_teahouse() -> void:
 	_kj("岩", Vector3(3.6, 2.6, D - 0.14), 0.4, Color(0.95, 0.88, 0.75))
 	lamp(0, 1.4, 5.0, Color(1.0, 0.6, 0.3), 1.6, 9.0)
 	lamp(0, H - 0.6, D - 2.0, Color(1.0, 0.78, 0.5), 1.0, 8.0, false)
-	person("keeper", 0, D - 0.9, 0.0, "Meyhaneci", ["Kazanda dağ keçisi çorbası kaynıyor; taşlı yolu tırmanan herkes buraya düşer.", "Kaya gibi sağlam olacaksın, kaya gibi doyacaksın.", "Kuleden kemik suyu siparişi geldiği olur; Tsuchikage'lerin sırtı hep ağrır."])
-	act(0, D - 2.4, 2.2, "teahouse", "[F] Kazan çorbası ve çay (20 Ryō)")
+	person("keeper", 0, D - 0.9, 0.0, "$interiors_tavern_keeper$", ["$interiors_mountain_goat_soup_boiling_cauldron$", "$interiors_be_solid_as_rock_eat$", "$interiors_tower_orders_bone_broth_now$"])
+	act(0, D - 2.4, 2.2, "teahouse", "$interiors_f_cauldron_soup_tea_20$")
 
 
 ## SUNA HANI (kervansaray): ortada üstü açık avlu (kum, kuyu, hurma ağacı, gökyüzü ışığı), revak sütunları, iki yanda kemerli perdeli
@@ -5980,11 +5980,11 @@ func _suna_inn() -> void:
 		bx(W * 0.5 - 1.4, 0.2 + q * 0.28, 2.0, 1.2, 0.26, 0.8, [Color(0.5, 0.3, 0.18), Color(0.62, 0.22, 0.16), Color(0.4, 0.26, 0.16)][q])
 	bx(0, 2.6, D - 0.08, 2.2, 0.7, 0.05, Color(0.5, 0.3, 0.2))
 	_kj("砂ノ宿", Vector3(0, 2.6, D - 0.12), 0.4, Color(0.96, 0.86, 0.6))
-	person("keeper", -W * 0.5 + 2.4, 3.0, 180.0, "Kervansaray Sahibi", ["Kervanlar avluda konaklar; kum bol, gölge az.", "Bir gece 30 Ryō, kuyunun suyu bedava.", "Kum fırtınası çıkarsa kapıları kapatırız, kimse dışarı çıkamaz."])
-	person("sitter", 1.0, 8.0, -90.0, "Kervancı", ["Rüzgâr Ülkesi'nin sınırından geldik.", "Avlunun serinliği gibisi yok."], {"floor_sit": true})
+	person("keeper", -W * 0.5 + 2.4, 3.0, 180.0, "$interiors_caravanserai_owner$", ["$interiors_caravans_stay_courtyard_plenty_sand$", "$interiors_30_ryo_night_well_water$", "$interiors_if_sandstorm_hits_we_close$"])
+	person("sitter", 1.0, 8.0, -90.0, "$interiors_caravaneer$", ["$interiors_we_came_from_border_land$", "$interiors_nothing_beats_cool_courtyard$"], {"floor_sit": true})
 	lamp(0, H - 0.6, 2.5, Color(1.0, 0.82, 0.55), 1.2, 10.0)
 	lamp(0, H - 0.4, 8.5, Color(1.0, 0.96, 0.86), 1.3, 11.0, false)
-	act(-W * 0.5 + 2.4, 1.4, 2.2, "inn_sleep", "[F] Kervansaray sahibiyle konuş (yemek, oda)")
+	act(-W * 0.5 + 2.4, 1.4, 2.2, "inn_sleep", "$interiors_f_talk_caravanserai_owner_food$")
 
 
 ## KIRİ HANI: gemi kamarası gibi liman hanı — ortada dar koridor (halat korkuluk), iki yanda ahşap bölmeli kamaralar (ranza + lombar +
@@ -6037,9 +6037,9 @@ func _kiri_inn() -> void:
 		paper_lantern(0, H - 0.6, 6.6 + k * 3.3, Color(0.6, 0.78, 1.0))
 	lamp(1.0, H - 0.5, 2.5, Color(0.88, 0.94, 1.0), 1.2, 10.0)
 	lamp(0, H - 0.5, 10.0, Color(0.8, 0.88, 1.0), 1.0, 10.0, false)
-	person("keeper", 3.2, 3.4, 180.0, "Han Sahibi", ["Tayfa da ninja da aynı ranzada uyur; sis kimin kim olduğunu sormaz.", "Bir gece 30 Ryō. Gürültü yapma, aşağıda tekneler var.", "Liman sisi kalkınca gemiler gider; o zamana kadar burada kal."])
-	person("sitter", -1.6, 3.8, 90.0, "Tayfa", ["Üç gündür sis var, tekne kalkmıyor.", "Kiri'de çok konuşanın dili uzun yaşamaz."], {"floor_sit": true})
-	act(3.2, 1.8, 2.2, "inn_sleep", "[F] Han sahibiyle konuş (yemek, oda)")
+	person("keeper", 3.2, 3.4, 180.0, "$missions_innkeeper$", ["$interiors_sailors_ninja_sleep_same_bunks$", "$interiors_30_ryo_night_keep_down$", "$interiors_ships_leave_when_harbor_mist$"])
+	person("sitter", -1.6, 3.8, 90.0, "$interiors_sailor$", ["$interiors_three_days_mist_no_boat$", "$interiors_kiri_loose_tongue_doesnt_live$"], {"floor_sit": true})
+	act(3.2, 1.8, 2.2, "inn_sleep", "$interiors_f_talk_innkeeper_food_room$")
 
 
 ## KUMO HANI: kule hanı — duvara gömülü üst üste yatak oyukları (3 sütun x 2 kat, taş çerçeve, perde, demir merdiven), ortada büyük
@@ -6095,9 +6095,9 @@ func _kumo_inn() -> void:
 	_kj("雲", Vector3(0, 3.6, D - 0.14), 0.55, Color(0.9, 0.94, 1.0))
 	lamp(0, H - 0.6, 3.0, Color(0.95, 0.97, 1.0), 1.3, 12.0)
 	lamp(0, H - 0.6, 8.5, Color(1.0, 0.92, 0.8), 1.2, 12.0, false)
-	person("keeper", -3.0, 3.0, 180.0, "Han Sahibi", ["Yataklar duvarda, ayağını basacağın yer ortada: dağda yer dar.", "Bir gece 30 Ryō. Üst oyuğa demir merdivenle çık.", "Sabah erkenden herkes kalkar; Kumo'da tembel uyumaz."])
-	person("sitter", 1.75, 7.5, -90.0, "Dağcı", ["Kuleler arası köprüden düşen olmadı mı hiç? Oldu.", "Bulutların üstünde uyumak tuhaf ama güzel."])
-	act(-3.0, 1.4, 2.2, "inn_sleep", "[F] Han sahibiyle konuş (yemek, oda)")
+	person("keeper", -3.0, 3.0, 180.0, "$missions_innkeeper$", ["$interiors_beds_wall_floor_for_walking$", "$interiors_30_ryo_night_use_iron$", "$interiors_everyones_up_early_kumo_lazy$"])
+	person("sitter", 1.75, 7.5, -90.0, "$interiors_mountaineer$", ["$interiors_has_anyone_ever_fallen_off$", "$interiors_sleeping_above_clouds_strange_but$"])
+	act(-3.0, 1.4, 2.2, "inn_sleep", "$interiors_f_talk_innkeeper_food_room$")
 
 
 ## IWA HANI: taş han — kesme taş duvar + kızıl bant, ağır tavan kirişleri, arka boyunca ısıtılan taş seki (ön yüzünde ocak ağızları,
@@ -6137,7 +6137,7 @@ func _iwa_inn() -> void:
 		bx(x, 0.82, 12.0, 0.5, 0.12, 0.3, Color(0.86, 0.82, 0.72))
 	for k in 3:   # sekiye basamak
 		bx(-2.25 + k * 2.25, 0.15, 8.85, 1.0, 0.3, 0.3, rock.darkened(0.2), true)
-	person("sitter", 2.6, 10.6, 180.0, "Yolcu", ["Taş sıcak, dışarısı buz; Iwa'nın en iyi icadı bu seki.", "Yarın dağ geçidinden aşağı ineceğim."], {"y": 0.62, "floor_sit": true})
+	person("sitter", 2.6, 10.6, 180.0, "$interiors_traveller$", ["$interiors_stone_warm_outside_ice_this$", "$interiors_tomorrow_ill_head_down_through$"], {"y": 0.62, "floor_sit": true})
 	# ortada demir soba + oturma köşesi
 	cy(0, 0.5, 6.0, 0.8, 1.0, Color(0.2, 0.2, 0.22), 12)
 	solid(0, 0.5, 6.0, 0.8, 1.0, 0.8)
@@ -6160,8 +6160,8 @@ func _iwa_inn() -> void:
 	lamp(0, 1.4, 6.0, Color(1.0, 0.62, 0.32), 1.4, 9.0)
 	lamp(2.5, H - 0.6, 2.5, Color(1.0, 0.8, 0.52), 1.1, 9.0, false)
 	lamp(0, H - 0.6, 11.0, Color(1.0, 0.76, 0.48), 1.0, 10.0, false)
-	person("keeper", 3.5, 3.2, 180.0, "Han Sahibi", ["Kazmanı askıya as, kaskını çıkar; içerisi sıcak.", "Bir gece 30 Ryō. Sekide yer bulursan sırtın sabaha kadar ısınır.", "Dağ yolu karla kapandıysa üç gün burada kalırsın, alışkınız."])
-	act(3.5, 1.6, 2.2, "inn_sleep", "[F] Han sahibiyle konuş (yemek, oda)")
+	person("keeper", 3.5, 3.2, 180.0, "$missions_innkeeper$", ["$interiors_hang_up_pickaxe_take_off$", "$interiors_30_ryo_night_find_spot$", "$interiors_if_snow_closes_mountain_road$"])
+	act(3.5, 1.6, 2.2, "inn_sleep", "$interiors_f_talk_innkeeper_food_room$")
 
 
 ## Duvarda / sehpada gerçek silah modeli (CharacterModel.weapon_mesh): [id, x, y, d, rot derece]
@@ -6239,9 +6239,9 @@ func _suna_weapon_shop() -> void:
 		bx(tx - 0.5 + q * 0.2, H - 0.8, 4.0, 0.01, 1.6, 0.01, Color(0.8, 0.85, 0.9))
 	lamp(0, H - 0.5, 3.0, Color(1.0, 0.85, 0.6), 1.3, 9.0)
 	lamp(tx, H - 0.6, 4.0, Color(1.0, 0.9, 0.7), 1.0, 6.0, false)
-	person("keeper", 0, D - 1.6, 0.0, "Kuklacı Silahçı", ["Kunai mı, zehir mi, kukla mı? Suna'da üçü aynı dükkânda.", "Zehirli senbonun panzehirini de al; kendi elini çizen az değil.", "Kukla gövdesi siparişle olur; eklemler bir ayda biter."])
+	person("keeper", 0, D - 1.6, 0.0, "$interiors_puppeteer_weaponsmith$", ["$interiors_kunai_poison_or_puppets_suna$", "$interiors_buy_antidote_with_poisoned_senbon$", "$interiors_puppet_bodies_made_order_joints$"])
 	person("customer", -1.8, 3.4, -60.0)
-	act(0, D - 3.2, 2.2, "shop_weapons", "[F] Silahçıyla konuş (alet, silah, zırh)")
+	act(0, D - 3.2, 2.2, "shop_weapons", "$interiors_f_talk_weaponsmith_tools_weapons$")
 
 
 ## KIRİ KILIÇ DÜKKÂNI: Yedi Kılıç Ustası'nın köyü — arka duvar boydan boya kılıç rafı (katana, nodachi, wakizashi, kama), yan
@@ -6285,9 +6285,9 @@ func _kiri_weapon_shop() -> void:
 	_kj("刀", Vector3(0, 3.05, D - 0.16), 0.32, Color(0.8, 0.9, 1.0))
 	lamp(0, H - 0.5, 3.0, Color(0.85, 0.92, 1.0), 1.3, 9.0)
 	lamp(0, H - 0.5, D - 1.5, Color(1.0, 0.9, 0.75), 1.0, 7.0, false)
-	person("keeper", 0, D - 1.6, 0.0, "Kılıç Ustası", ["Bu köyde kılıç bir ninjanın adıdır; kötü çelik satmam.", "Yedi kılıcın her biri tek; ben yalnız onların gölgesini döverim.", "Kılıcını tuzlu suda bırakma, pas tutar."])
+	person("keeper", 0, D - 1.6, 0.0, "$misc_swordsman$", ["$interiors_this_village_sword_ninjas_name$", "$interiors_each_seven_swords_one_kind$", "$interiors_dont_leave_sword_salt_water$"])
 	person("customer", 2.2, 3.4, 40.0)
-	act(0, D - 3.2, 2.2, "shop_weapons", "[F] Silahçıyla konuş (alet, silah, zırh)")
+	act(0, D - 3.2, 2.2, "shop_weapons", "$interiors_f_talk_weaponsmith_tools_weapons$")
 
 
 ## KUMO DEMİRCİSİ: chakra akıtılan bıçakların köyü (Narutopedia: Kumo chakra bıçakları) — ortada canlı demirci ocağı + örs + körük,
@@ -6333,9 +6333,9 @@ func _kumo_weapon_shop() -> void:
 	bx(0, 3.0, D - 0.08, 1.0, 1.0, 0.05, Color(0.12, 0.12, 0.14))
 	_kj("雷刃", Vector3(0, 3.0, D - 0.12), 0.36, Color(0.95, 0.85, 0.3))
 	lamp(1.0, H - 0.5, 3.5, Color(0.95, 0.97, 1.0), 1.3, 10.0)
-	person("keeper", fx + 1.8, fd - 1.0, 0.0, "Demirci", ["Chakra akıtılan çelik başka dövülür; şimşek doğası bıçağı yarar.", "Ocağa yaklaşma, kor sıçrar!", "Tekko'yu yumruğuna göre ayarlarım; ağırlık kaldırmadan gelme."])
+	person("keeper", fx + 1.8, fd - 1.0, 0.0, "$missions_blacksmith$", ["$interiors_steel_meant_for_chakra_forged$", "$interiors_stay_back_from_forge_embers$", "$interiors_i_fit_tekko_fist_dont$"])
 	person("customer", 2.4, 3.0, 30.0)
-	act(1.0, 3.2, 2.2, "shop_weapons", "[F] Demirciyle konuş (alet, silah, zırh)")
+	act(1.0, 3.2, 2.2, "shop_weapons", "$interiors_f_talk_blacksmith_tools_weapons$")
 
 
 ## IWA SİLAHÇISI: kaya köyünün ağır silahları ve patlayıcıları (Narutopedia: Iwa patlayıcı birlikleri) — kaya duvar, taş raflarda
@@ -6379,9 +6379,9 @@ func _iwa_weapon_shop() -> void:
 	_kj("岩", Vector3(0, 2.7, D - 0.14), 0.4, Color(0.95, 0.88, 0.75))
 	lamp(0, H - 0.6, 3.0, Color(1.0, 0.78, 0.5), 1.3, 9.0)
 	lamp(W * 0.5 - 0.8, 2.0, 5.6, Color(1.0, 0.72, 0.38), 0.8, 5.0, false)
-	person("keeper", 0, D - 1.6, 0.0, "Silahçı", ["Iwa'da silah ağır olur; kolun kaldıramıyorsa önce kaya taşı.", "Patlayıcı etiketleri ateşten uzak tut, dükkânı uçurursun.", "Bu çekiçle kale kapısı kırılır."])
+	person("keeper", 0, D - 1.6, 0.0, "Silahçı", ["$interiors_weapons_heavy_iwa_if_arm$", "$interiors_keep_explosive_tags_away_from$", "$interiors_this_hammer_breaks_castle_gates$"])
 	person("customer", 2.0, 3.6, 40.0)
-	act(0, D - 3.2, 2.2, "shop_weapons", "[F] Silahçıyla konuş (alet, silah, zırh)")
+	act(0, D - 3.2, 2.2, "shop_weapons", "$interiors_f_talk_weaponsmith_tools_weapons$")
 
 
 ## SUNA ECZANESİ: çöl şifacısı + zehir / panzehir (kanon: Suna zehir uzmanları) — duvar boyu küçük çekmeceli ilaç dolabı, kurutulmuş
@@ -6420,8 +6420,8 @@ func _suna_pharmacy() -> void:
 	cy(W * 0.5 - 0.02, 2.3, 4.0, 0.8, 0.16, Color(0.6, 0.46, 0.32), 16, Vector3(0, 0, 90))
 	gl("cyl", W * 0.5 - 0.09, 2.3, 4.0, Vector3(0.6, 0.03, 0.6), Color(1.0, 0.9, 0.66), Vector3(0, 0, 90))
 	lamp(0, H - 0.5, 3.0, Color(1.0, 0.88, 0.66), 1.3, 9.0)
-	person("keeper", 0, D - 1.5, 0.0, "Çöl Şifacısı", ["Kum akrebinin zehrinin panzehiri burada; Suna'nın zehrini Suna çözer.", "Kaktüs özü yarayı kapatır, susuzluğu da alır.", "Damıtma bitmeden şişeye dokunma."])
-	act(0, D - 3.0, 2.2, "shop_items", "[F] Şifacıyla konuş (merhem, haplar)")
+	person("keeper", 0, D - 1.5, 0.0, "$interiors_desert_healer$", ["$interiors_antidote_sand_scorpion_venom_here$", "$interiors_cactus_extract_closes_wounds_eases$", "$interiors_dont_touch_flask_until_distilling$"])
+	act(0, D - 3.0, 2.2, "shop_items", "$interiors_f_talk_healer_salves_pills$")
 
 
 ## KIRİ ECZANESİ: deniz şifacısı — yosun ve deniz otu kurutma ipleri, cam kavanozlarda deniz canlıları / yosun, tuz çanakları,
@@ -6460,8 +6460,8 @@ func _kiri_pharmacy() -> void:
 	for k in 4:
 		gl("cyl", -W * 0.5 + 0.7, 0.3, 1.6 + k * 0.5, Vector3(0.22, 0.6, 0.22), Color(0.3, 0.5, 0.8))
 	lamp(0, H - 0.5, 3.0, Color(0.85, 0.92, 1.0), 1.3, 9.0)
-	person("keeper", 0, D - 1.5, 0.0, "Deniz Şifacısı", ["Deniz otu kanı durdurur; tuz yarayı temizler.", "Sisli günlerde öksürük şurubu bitiyor, erken gel.", "Bu kavanozdakiler zehirli; elleme."])
-	act(0, D - 3.0, 2.2, "shop_items", "[F] Şifacıyla konuş (merhem, haplar)")
+	person("keeper", 0, D - 1.5, 0.0, "$interiors_sea_healer$", ["$interiors_seaweed_stops_bleeding_salt_cleans$", "$interiors_cough_syrup_runs_out_misty$", "$interiors_whats_these_jars_poisonous_dont$"])
+	act(0, D - 3.0, 2.2, "shop_items", "$interiors_f_talk_healer_salves_pills$")
 
 
 ## KUMO ECZANESİ: dağ şifacısı — ısıtma taşı ve masaj sehpası (dövüş köyü: kas / kemik), duvarda kemik şeması, dağ otu demetleri,
@@ -6500,9 +6500,9 @@ func _kumo_pharmacy() -> void:
 		bx(-2.5 + k * 1.0, H - 0.4, 2.2, 0.02, 0.4, 0.02, Color(0.3, 0.25, 0.2))
 		sp(-2.5 + k * 1.0, H - 0.7, 2.2, Vector3(0.24, 0.34, 0.24), Color(0.45, 0.55, 0.3))
 	lamp(0, H - 0.5, 3.0, Color(0.95, 0.97, 1.0), 1.3, 9.0)
-	person("keeper", 0, D - 1.5, 0.0, "Dağ Şifacısı", ["Kırık kemik mi, yırtık kas mı? Kumo'da ikisi de her gün gelir.", "Isıtma taşını sırtına koy, sabaha kalkarsın.", "Sütünü iç; kemik süt ister."])
-	person("patient", W * 0.5 - 1.2, 3.4, 0.0, "Yaralı Ninja", ["Antrenmanda omzum çıktı... ama kazandım."])
-	act(0, D - 3.0, 2.2, "shop_items", "[F] Şifacıyla konuş (merhem, haplar)")
+	person("keeper", 0, D - 1.5, 0.0, "$interiors_mountain_healer$", ["$interiors_broken_bone_or_torn_muscle$", "$interiors_put_heating_stone_back_youll$", "$interiors_drink_milk_bones_need_milk$"])
+	person("patient", W * 0.5 - 1.2, 3.4, 0.0, "$world_wounded_ninja$", ["$interiors_i_dislocated_my_shoulder_training$"])
+	act(0, D - 3.0, 2.2, "shop_items", "$interiors_f_talk_healer_salves_pills$")
 
 
 ## IWA ECZANESİ: maden şifacısı — kaya oyuğu raflarında mineral ve kristal tozları, taş havan ve değirmen taşı, toz kavanozları,
@@ -6543,8 +6543,8 @@ func _iwa_pharmacy() -> void:
 		bx(side * (W * 0.5 - 0.3), 1.8, 5.0, 0.3, 0.4, 0.5, Color(0.2, 0.17, 0.14))
 		gl("sphere", side * (W * 0.5 - 0.3), 1.75, 5.0, Vector3(0.08, 0.12, 0.08), Color(1.0, 0.7, 0.3))
 	lamp(0, H - 0.6, 3.0, Color(1.0, 0.8, 0.52), 1.3, 9.0)
-	person("keeper", 0, D - 1.5, 0.0, "Maden Şifacısı", ["Taş tozu ciğere iner; madenciye bu şurup.", "Kristal tozu zehri bağlar, ama azı ilaç çoğu zehir.", "Değirmen taşı sabahtan beri dönüyor; havan senin."])
-	act(0, D - 3.0, 2.2, "shop_items", "[F] Şifacıyla konuş (merhem, haplar)")
+	person("keeper", 0, D - 1.5, 0.0, "$interiors_mine_healer$", ["$interiors_stone_dust_gets_lungs_this$", "$interiors_crystal_dust_binds_poison_but$", "$interiors_millstone_has_been_turning_since$"])
+	act(0, D - 3.0, 2.2, "shop_items", "$interiors_f_talk_healer_salves_pills$")
 
 
 ## BÜYÜK KÖYLERİN EVİ (oturma kısmı): tatami / tokonoma yerine köyün ev kültürü — Suna kilim + minder + testi, Kiri tatami + ağ +
@@ -6656,9 +6656,9 @@ func _kusa_inn() -> void:
 	paper_lantern(0, H - 0.6, 12.0, Color(1.0, 0.84, 0.6))
 	lamp(-2.0, H - 0.6, 2.5, Color(1.0, 0.82, 0.58), 1.3, 10.0)
 	lamp(0, H - 0.6, 10.0, Color(1.0, 0.82, 0.58), 1.1, 10.0, false)
-	person("keeper", -3.5, 3.4, 0.0, "Han Sahibi", ["Yolcular ve elçiler hep buradan geçer; kimin kim olduğunu bilirim ama söylemem.", "Bir gece 30 Ryō.", "Büyük köylerin elçileri dün akşam geldi... sessiz ol."])
-	person("sitter", 1.6, 3.5, 90.0, "Yolcu", ["Iwa'dan Ame'ye giderken uğradım.", "Kusalılar az konuşur ama her şeyi duyar."], {"floor_sit": true})
-	act(-3.5, 1.8, 2.2, "inn_sleep", "[F] Han sahibiyle konuş (yemek, oda)")
+	person("keeper", -3.5, 3.4, 0.0, "$missions_innkeeper$", ["$interiors_travellers_envoys_always_pass_through$", "$interiors_one_night_30_ryo$", "$interiors_envoys_from_great_villages_arrived$"])
+	person("sitter", 1.6, 3.5, 90.0, "$interiors_traveller$", ["$interiors_i_stopped_by_my_way$", "$interiors_people_kusa_say_little_but$"], {"floor_sit": true})
+	act(-3.5, 1.8, 2.2, "inn_sleep", "$interiors_f_talk_innkeeper_food_room$")
 
 
 ## KUSA SİLAH DÜKKÂNI: beton atölye (lekeli duvar, metal raflar), köşede küçük demirci ocağı + örs, duvarda gerçek silah modelleri,
@@ -6704,8 +6704,8 @@ func _kusa_weapon_shop() -> void:
 		cy(-2.0 + k * 0.7, 1.15, D - 2.6, 0.14, 0.24, [Color(0.36, 0.5, 0.3), Color(0.5, 0.3, 0.45), Color(0.4, 0.42, 0.25)][k % 3], 8)
 	lamp(0, H - 0.5, 4.0, Color(1.0, 0.88, 0.7), 1.3, 10.0)
 	lamp(W * 0.5 - 1.2, 1.6, 1.5, Color(1.0, 0.5, 0.2), 0.8, 5.0, false)
-	person("keeper", 0, D - 1.9, 0.0, "Silahçı", ["Kunai de satarım, zehir de. Çimen Ülkesi'nin otları iyi zehir olur.", "Zincirli orak mı? Kusa'nın en sevdiği silah.", "Bileyi taşı ocağın yanında, kendin bile."])
-	act(0, D - 3.6, 2.2, "shop_weapons", "[F] Silahçıyla konuş (alet, silah, zırh)")
+	person("keeper", 0, D - 1.9, 0.0, "Silahçı", ["$interiors_i_sell_kunai_poison_too$", "$interiors_chain_sickle_kusas_favourite_weapon$", "$interiors_whetstone_by_forge_sharpen_yourself$"])
+	act(0, D - 3.6, 2.2, "shop_weapons", "$interiors_f_talk_weaponsmith_tools_weapons$")
 
 
 ## KUSA ECZANESİ (Çimen Ülkesi şifalı otlarla dolu): duvar boyu yüzlerce küçük çekmeceli ilaç dolabı (hyakumi-dansu), tavandan
@@ -6740,8 +6740,8 @@ func _kusa_pharmacy() -> void:
 	cy(W * 0.5 - 1.0, 0.35, 1.5, 0.9, 0.5, Color(0.3, 0.3, 0.32), 12)
 	gl("box", W * 0.5 - 1.0, 0.62, 1.5, Vector3(0.6, 0.02, 0.6), Color(0.55, 0.7, 0.4))
 	lamp(0, H - 0.5, 4.0, Color(1.0, 0.94, 0.8), 1.3, 9.0)
-	person("keeper", 0, D - 1.5, 0.0, "Eczacı", ["Her çekmecede başka bir ot; Çimen Ülkesi'nin ormanı burada.", "Asker hapını burada kendimiz yaparız.", "Merhem taze, yaraya iyi gelir."])
-	act(0, D - 3.0, 2.2, "shop_items", "[F] Eczacıyla konuş (merhem, haplar)")
+	person("keeper", 0, D - 1.5, 0.0, "$interiors_apothecary$", ["$interiors_different_herb_every_drawer_whole$", "$interiors_we_make_our_own_soldier$", "$interiors_salve_fresh_its_good_for$"])
+	act(0, D - 3.0, 2.2, "shop_items", "$interiors_f_talk_apothecary_salves_pills$")
 
 
 ## İç duvar (x sabit, d0..d1) kapı boşluklarıyla: doors = kapı merkezlerinin d'leri (1.4 m geniş, 2.3 m yüksek, üstü lento)
@@ -6815,7 +6815,7 @@ func _hozuki_keep() -> void:
 	for r in 4:
 		for k in 7:
 			bx(4.1 + k * 0.36, 0.5 + r * 0.6, D - 0.55, 0.22, rng.randf_range(0.3, 0.45), 0.25, [Color(0.55, 0.2, 0.15), Color(0.3, 0.35, 0.25), Color(0.6, 0.52, 0.36)][(k + r) % 3])
-	act(5.2, D - 1.4, 1.5, "hozuki_bookcase", "[F] Kitaplığa bak", {"down": true})
+	act(5.2, D - 1.4, 1.5, "hozuki_bookcase", "$interiors_f_look_at_bookcase$", {"down": true})
 	for c in [[-5.0, 4.0], [5.0, 4.0], [-5.0, 9.5]]:
 		paper_lantern(c[0], H - 1.0, c[1], red)
 	lamp(0, H - 0.6, 6.0, Color(1.0, 0.7, 0.45), 1.6, 12.0)
@@ -6825,9 +6825,9 @@ func _hozuki_keep() -> void:
 	if not me_master:
 		var CF = LazyFx.g("ClanFolk")
 		var hd: Dictionary = CF.head("kusa", "tenro")
-		var nm: String = CF.pname(hd, "tenro") if not hd.is_empty() else "Hōzuki-jō Efendisi"
-		person("sitter", 0, D - 1.6, 0.0, nm, ["Bu kale Kusagakure'nindir. Mahkûmların chakrası Tenrō mührümle bağlı.", "Kaçmaya çalışanın bedeni küle döner. Kural kuraldır.", "Burada saklanan şey... seni ilgilendirmez."])
-	person("guard", -3.0, 2.0, 0.0, "Kale Muhafızı", ["Efendi seni bekliyordu.", "Mahkûmlar avluda; gün batımında hücrelerine dönerler."])
+		var nm: String = CF.pname(hd, "tenro") if not hd.is_empty() else "$interiors_master_hozuki_castle$"
+		person("sitter", 0, D - 1.6, 0.0, nm, ["$interiors_this_castle_belongs_kusagakure_prisoners$", "$interiors_whoever_tries_escape_turns_ash$", "$interiors_what_kept_here_none_concern$"])
+	person("guard", -3.0, 2.0, 0.0, "$interiors_castle_guard$", ["$interiors_master_was_expecting$", "$interiors_prisoners_yard_they_return_their$"])
 	# ---------------- YER ALTI LABORATUVARI (aynı kat, x +40): taş oda, mühür dairesi, kaidede kutu, zincirler
 	var LX := 40.0
 	var lab := Color(0.28, 0.27, 0.27)
@@ -6843,7 +6843,7 @@ func _hozuki_keep() -> void:
 	for k in 8:
 		bx(LX - 5.5, 0.15 + k * 0.3, 1.0 + k * 0.45, 2.4, 0.3 + k * 0.6, 0.45, lab.lightened(0.05))
 	bx(LX - 5.5, 4.8, 4.6, 2.6, 2.4, 1.2, Color(0.03, 0.03, 0.03))   # karanlık merdiven ağzı
-	act(LX - 5.5, 1.2, 1.6, "hozuki_bookcase", "[F] Merdivenden yukarı çık", {"down": false})
+	act(LX - 5.5, 1.2, 1.6, "hozuki_bookcase", "$interiors_f_climb_stairs$", {"down": false})
 	# mühür dairesi (yerde, kızıl ışıklı halkalar + 8 kol)
 	cy(LX, 0.02, 8.0, 7.0, 0.02, Color(0.18, 0.05, 0.04), 40)
 	gl("box", LX, 0.03, 8.0, Vector3(0.1, 0.01, 6.6), Color(0.9, 0.2, 0.12))
@@ -6872,7 +6872,7 @@ func _hozuki_keep() -> void:
 			else:
 				bx(pq.x, pq.y, pq.z, 0.06, 0.16, 0.06, Color(0.32, 0.3, 0.29))
 		bx(e3.x, 0.08, e3.z, 0.4, 0.16, 0.4, Color(0.3, 0.28, 0.27))   # yere çakılı halka
-	act(LX, 6.3, 2.2, "hozuki_box", "[F] Kutuya yaklaş")
+	act(LX, 6.3, 2.2, "hozuki_box", "$interiors_f_approach_box$")
 	lamp(LX, 4.5, 8.0, Color(1.0, 0.45, 0.28), 2.6, 14.0)
 	lamp(LX + 5.0, 4.0, 3.0, Color(1.0, 0.6, 0.4), 1.2, 10.0, false)
 	for c in [[LX - 6.5, 12.5], [LX + 6.5, 12.5], [LX + 6.5, 2.0]]:
@@ -6893,17 +6893,17 @@ func _kusa_hospital() -> void:
 ## slit (Iwa taş yarık), wide (Kumo geniş aydınlık cam)
 const HOSP_THEME := {
 	"kusa": {"wall": Color(0.8, 0.82, 0.76), "low": Color(0.55, 0.6, 0.52), "tile": Color(0.58, 0.6, 0.54), "acc": Color(0.32, 0.46, 0.3), "win": "frosted",
-		"title": "Kusagakure Hekimi", "herb": "Şifalı otlar Çimen Ülkesi'nden; başka yerde bulamazsın.", "doc_war": "Chakra'n yetmiyorsa ısırtmayı denerler, ama ben karşıyım."},
+		"title": "$interiors_kusagakure_doctor$", "herb": "$interiors_healing_herbs_from_land_grass$", "doc_war": "$interiors_if_chakra_isnt_enough_theyll$"},
 	"konoha": {"wall": Color(0.95, 0.95, 0.93), "low": Color(0.7, 0.8, 0.72), "tile": Color(0.78, 0.76, 0.7), "acc": Color(0.72, 0.16, 0.13), "win": "frosted",
-		"title": "Konoha Hastanesi Hekimi", "herb": "Nara ormanının geyik boynuzundan ilaç yapılır; en iyisi bizde.", "doc_war": "Tıbbi ninjanın ilk kuralı: takım ölmeden tıbbi ninja ölmez."},
+		"title": "$interiors_konoha_hospital_doctor$", "herb": "$interiors_medicine_from_nara_forests_deer$", "doc_war": "$interiors_medics_first_rule_medic_never$"},
 	"suna": {"wall": Color(0.86, 0.76, 0.62), "low": Color(0.66, 0.54, 0.4), "tile": Color(0.72, 0.6, 0.46), "acc": Color(0.25, 0.45, 0.38), "win": "porthole",
-		"title": "Suna Hastanesi Hekimi", "herb": "Çölde su değerli; serumu bile hesapla veririz.", "doc_war": "Zehir mi? Kum köyünde panzehir ustası çoktur."},
+		"title": "$interiors_suna_hospital_doctor$", "herb": "$interiors_water_precious_desert_we_even$", "doc_war": "$interiors_poison_sand_village_has_plenty$"},
 	"kiri": {"wall": Color(0.78, 0.82, 0.84), "low": Color(0.42, 0.5, 0.56), "tile": Color(0.5, 0.56, 0.6), "acc": Color(0.2, 0.4, 0.66), "win": "frosted",
-		"title": "Kiri Hastanesi Hekimi", "herb": "Deniz yosunu merhemi; yaraya iyi gelir.", "doc_war": "Kanlı Sis günlerinde bu koğuşlar hiç boşalmazdı."},
+		"title": "$interiors_kiri_hospital_doctor$", "herb": "$interiors_seaweed_salve_good_for_wounds$", "doc_war": "$interiors_bloody_mist_days_these_wards$"},
 	"kumo": {"wall": Color(0.95, 0.95, 0.94), "low": Color(0.36, 0.5, 0.72), "tile": Color(0.7, 0.72, 0.76), "acc": Color(0.88, 0.72, 0.15), "win": "wide",
-		"title": "Kumo Hastanesi Hekimi", "herb": "Dağ otları rüzgârda kurur; tozunu da yutarsın.", "doc_war": "Kırık kemik mi? Kumo'da bu yaralanma sayılmaz."},
+		"title": "$interiors_kumo_hospital_doctor$", "herb": "$interiors_mountain_herbs_dry_wind_swallow$", "doc_war": "$interiors_broken_bone_kumo_that_doesnt$"},
 	"iwa": {"wall": Color(0.72, 0.64, 0.54), "low": Color(0.5, 0.36, 0.28), "tile": Color(0.52, 0.46, 0.4), "acc": Color(0.6, 0.24, 0.16), "win": "slit",
-		"title": "Iwa Hastanesi Hekimi", "herb": "Kaya tuzu ve maden suyu: Iwa'nın ilacı.", "doc_war": "Patlamadan gelen yaralar en kötüsü."},
+		"title": "$interiors_iwa_hospital_doctor$", "herb": "$interiors_rock_salt_mineral_water_iwas$", "doc_war": "$interiors_wounds_from_explosions_worst$"},
 }
 
 
@@ -7022,8 +7022,8 @@ func _hospital_full(vid: String) -> void:
 	# kalabalık köyün GERÇEK durumuna bağlı (2026-12-02 kullanıcı: "savaş belirli değil"): Kusa savaştaysa koğuş taşar, yer yatakları dolar,
 	# konuşmalar cepheyi anlatır; barışta birkaç sıradan hasta
 	var war: bool = not (LazyFx.g("WorldRelations").wars_of(vid) as Array).is_empty()
-	var w_lines := ["Cepheden getirdiler... yarım bıraktık savaşı.", "Hekim yetişemiyor, herkes bekliyor.", "Yatak yok, koridorda yatanlar var."]
-	var p_lines := ["Görevde bileğimi burktum.", "Tıbbi ninjalar iyi bakıyor.", "Yarın taburcu olurum herhalde."]
+	var w_lines := ["$interiors_they_brought_us_back_from$", "$interiors_doctor_cant_keep_up_everyone$", "$interiors_no_beds_left_people_lying$"]
+	var p_lines := ["$interiors_i_sprained_my_wrist_mission$", "$interiors_medical_ninja_take_good_care$", "$interiors_ill_probably_be_discharged_tomorrow$"]
 	var pi := 0
 	for bi in beds.size():
 		var bp: Vector2 = beds[bi]
@@ -7033,20 +7033,20 @@ func _hospital_full(vid: String) -> void:
 				person("patient", bp.x - 0.15, bp.y, -90.0, String(sick["name"]), WorldDay.lines(sick, "hasta"), {"look_extra": WorldDay.dress(sick, "hasta")["look_extra"]})
 				continue
 		if (war and bi % 3 != 2) or (not war and bi % 4 == 1):
-			person("patient", bp.x - 0.15, bp.y, -90.0, "Yaralı Ninja" if war else "Hasta", w_lines if war else p_lines)
+			person("patient", bp.x - 0.15, bp.y, -90.0, "$world_wounded_ninja$" if war else "$talk_patient$", w_lines if war else p_lines)
 			pi += 1
 	for k in (3 if war else 0):   # yer yatakları: savaşta koğuş taşar
 		var mx := -11.2 + k * 2.6
 		bx(mx, 0.05, 20.3, 1.9, 0.1, 0.8, Color(0.75, 0.74, 0.7))
 		if k != 1:
-			person("patient", mx - 0.15, 20.3, -90.0, "Yaralı Ninja", ["Yatak yok... burası da olur."])
-	person("nurse", -7.6, 14.0, 90.0, "Hemşire", ["Yatak kalmadı, yere serin!", "Sargı bezi bitmek üzere."] if war else ["Ziyaret saati akşama kadar.", "Ateşi düştü, iyiye gidiyor."], {"wander_r": 3.0, "look_extra": _whole(LazyFx.g("KageOffice")._civ_look("medic", vid, true))})
+			person("patient", mx - 0.15, 20.3, -90.0, "$world_wounded_ninja$", ["$interiors_no_beds_left_this_will$"])
+	person("nurse", -7.6, 14.0, 90.0, "$interiors_nurse$", ["$interiors_no_beds_left_lay_them$", "$interiors_were_almost_out_bandages$"] if war else ["$interiors_visiting_hours_until_evening$", "$interiors_fever_has_dropped_theyre_getting$"], {"wander_r": 3.0, "look_extra": _whole(LazyFx.g("KageOffice")._civ_look("medic", vid, true))})
 	# --- İLAÇ DEPOSU (x -13..-2, d 21..34): raflar, şişeler
 	shelf(-W * 0.5 + 0.3, 24.5, 4.0, 2.2, 1.0, [Color(0.95, 0.95, 0.95), Color(0.5, 0.75, 0.55), Color(0.8, 0.4, 0.35), Color(0.55, 0.62, 0.8)])
 	shelf(-W * 0.5 + 0.3, 30.0, 4.0, 2.2, 1.0, [Color(0.92, 0.9, 0.85), Color(0.6, 0.45, 0.3), Color(0.5, 0.75, 0.55)])
 	shelf(-7.5, D - 0.35, 5.0, 2.2, 0.0, [Color(0.95, 0.95, 0.95), Color(0.75, 0.6, 0.4), Color(0.5, 0.6, 0.75)])
 	counter(-6.0, 26.0, 3.0, Color(0.82, 0.84, 0.8))
-	person("keeper", -6.0, 26.8, 180.0, "Eczacı", [String(th["herb"]), "Asker hapı tükendi, cepheye gitti hepsi." if war else "Asker hapı yeni geldi, rafta."])
+	person("keeper", -6.0, 26.8, 180.0, "$interiors_apothecary$", [String(th["herb"]), "$interiors_were_out_soldier_pills_they$" if war else "$interiors_soldier_pills_just_came_theyre$"])
 	# --- TEDAVİ ODASI (x 2..13, d 8..16): muayene masası, cam dolaplar, serum askıları, beyaz önlüklü hekim
 	bx(7.5, 0.45, 12.0, 2.0, 0.9, 0.8, Color(0.85, 0.87, 0.85), true)
 	bx(7.5, 0.93, 12.0, 2.0, 0.06, 0.8, sheet)
@@ -7059,9 +7059,9 @@ func _hospital_full(vid: String) -> void:
 		bx(c[0] + 0.15, 1.8, c[1], 0.12, 0.25, 0.06, Color(0.85, 0.92, 0.95))
 	var doc_lk: Dictionary = LazyFx.g("KageOffice")._civ_look("medic", vid, false)
 	doc_lk["top"] = Color(0.95, 0.95, 0.93)   # beyaz önlük (ref ep 431)
-	person("nurse", 6.2, 11.0, 90.0, "Hekim", (["Sıradaki!", "Cepheden yine yaralı geldi.", String(th["doc_war"])] if war else ["Sıradaki!", "Dikişler iyi kapanmış.", "Antrenmanda biraz yavaş ol."]), {"look_extra": _whole(doc_lk)})
-	person("sitter", 7.5, 12.0, 180.0, "Bandajlı Ninja", ["Kunai saplandı... hâlâ yanıyor."] if war else ["Antrenmanda kolumu kestim, aptalca."])
-	act(6.2, 10.2, 1.8, "trainer", "[F] Hekim: tıbbi jutsu öğren", {"kinds": ["hospital"], "title": String(th["title"])})
+	person("nurse", 6.2, 11.0, 90.0, "$interiors_doctor$", (["$interiors_next$", "$interiors_more_wounded_came_from_front$", String(th["doc_war"])] if war else ["$interiors_next$", "$interiors_stitches_have_closed_nicely$", "$interiors_take_little_easier_training$"]), {"look_extra": _whole(doc_lk)})
+	person("sitter", 7.5, 12.0, 180.0, "$interiors_bandaged_ninja$", ["$interiors_kunai_got_me_still_burns$"] if war else ["$interiors_i_cut_my_arm_training$"])
+	act(6.2, 10.2, 1.8, "trainer", "$interiors_f_doctor_learn_medical_jutsu$", {"kinds": ["hospital"], "title": String(th["title"])})
 	# --- AMELİYATHANE (x 2..13, d 16..23): masa, büyük yuvarlak lamba, yeşil karo duvar, alet arabası
 	bx(7.5, 0.5, 19.5, 2.2, 1.0, 0.9, metal, true)
 	bx(7.5, 1.02, 19.5, 2.1, 0.06, 0.85, Color(0.4, 0.6, 0.55))
@@ -7100,8 +7100,8 @@ func _hospital_full(vid: String) -> void:
 	shelf(-W * 0.5 + 0.3, 17.0, 5.0, 2.2, 1.0, [Color(0.95, 0.9, 0.75), Color(0.3, 0.46, 0.26), Color(0.85, 0.82, 0.7)])
 	bx(-7.5, FH + 2.0, 20.88, 2.0, 1.4, 0.04, Color(0.92, 0.9, 0.82))   # anatomi levhası
 	sp(-7.5, FH + 2.2, 20.84, Vector3(0.35, 0.5, 0.02), Color(0.75, 0.45, 0.4))
-	person("keeper", -7.0, 11.0, 0.0, "Tıbbi Birlik Başı", ["Chakra kontrolü kusursuz olmalı.", "Bu köyde tıbbi ninja hep eksik." if not war else "Savaş bitmeden ara yok bize."], {"y": FH})
-	act(-7.0, 11.8, 1.8, "trainer", "[F] Tıbbi Birlik: tıbbi jutsu öğren", {"kinds": ["hospital"], "title": "Tıbbi Ninja Birliği", "y": FH})
+	person("keeper", -7.0, 11.0, 0.0, "$interiors_head_medical_corps$", ["$interiors_chakra_control_must_be_flawless$", "$interiors_this_village_always_short_medical$" if not war else "$interiors_theres_no_rest_for_us$"], {"y": FH})
+	act(-7.0, 11.8, 1.8, "trainer", "$interiors_f_medical_corps_learn_medical$", {"kinds": ["hospital"], "title": "$interiors_medical_ninja_corps$", "y": FH})
 	# YOĞUN BAKIM (x -13..-2, d 21..34)
 	for k in 4:
 		var yd2 := 23.0 + k * 2.6
@@ -7110,7 +7110,7 @@ func _hospital_full(vid: String) -> void:
 		bx(-8.25, FH + 0.69, yd2, 0.4, 0.12, 0.6, Color(1, 1, 1))
 		cy(-9.2, FH + 1.0, yd2 + 0.5, 0.05, 2.0, metal, 6)
 		if k % 2 == 0 and (war or k == 0):
-			person("patient", -7.65, yd2, -90.0, "Ağır Yaralı" if war else "Hasta", ["..."], {"y": FH})
+			person("patient", -7.65, yd2, -90.0, "$interiors_gravely_wounded$" if war else "$talk_patient$", ["..."], {"y": FH})
 	# PERSONEL ODASI (x 2..9.6, d 8..23): uzun masa
 	bx(5.8, FH + 0.4, 15.0, 1.4, 0.8, 6.0, wood, true)
 	for k in 4:
@@ -7119,10 +7119,10 @@ func _hospital_full(vid: String) -> void:
 	# ışıklar (gölgesiz; tek gölgeli shell spotu)
 	for c in [[0.0, 5.0, 0.0], [-7.5, 14.0, 0.0], [7.5, 16.0, 0.0], [0.0, 26.0, 0.0], [-7.5, 16.0, FH], [3.0, 22.0, FH]]:
 		lamp(c[0], c[2] + FH - 0.4, c[1], Color(1.0, 0.99, 0.92), 1.1, 9.0, false)
-	person("keeper", -8.0, 3.9, 0.0, "Resepsiyon Hemşiresi", ["Yaralı mısın? Sıra var ama bakarız.", "Cepheden yine yaralı geldi..." if war else "Bugün sakin, şükür."], {"look_extra": _whole(LazyFx.g("KageOffice")._civ_look("medic", vid, true))})
-	act(-8.0, 2.1, 2.2, "hospital", "[F] Hastane: iyileş (ücretsiz)")
+	person("keeper", -8.0, 3.9, 0.0, "$interiors_reception_nurse$", ["$interiors_hurt_theres_queue_but_well$", "$interiors_more_wounded_came_from_front_2$" if war else "$interiors_its_quiet_today_thankfully$"], {"look_extra": _whole(LazyFx.g("KageOffice")._civ_look("medic", vid, true))})
+	act(-8.0, 2.1, 2.2, "hospital", "$interiors_f_hospital_heal_free$")
 	for c in ([[6.0, 2.2], [9.4, 4.1], [5.0, 4.1]] if war else [[6.0, 2.2]]):
-		person("sitter", c[0], c[1] - 0.1, 180.0, "Yaralı" if war else "Bekleyen", ["Sıra ne zaman bize gelecek...", "Kolum hissizleşti."] if war else ["Randevum vardı.", "Sırada bekliyorum."])
+		person("sitter", c[0], c[1] - 0.1, 180.0, "$interiors_wounded$" if war else "$interiors_waiting$", ["$interiors_when_will_be_our_turn$", "$interiors_my_arm_has_gone_numb$"] if war else ["$interiors_i_had_appointment$", "$interiors_im_waiting_my_turn$"])
 	LazyFx.g("KinDrama").ward(self)
 
 
@@ -7148,16 +7148,16 @@ func _hospital() -> void:
 		if not sick.is_empty():
 			person("patient", x - 1.15, d, -90.0, String(sick["name"]), WorldDay.lines(sick, "hasta"), {"look_extra": WorldDay.dress(sick, "hasta")["look_extra"]})
 		elif k % 2 == 0:
-			person("patient", x - 1.15, d, -90.0, "Hasta", ["Bir görevde kolumu kırdım...", "Tıbbi ninjalar mucize yaratıyor."])
+			person("patient", x - 1.15, d, -90.0, "$talk_patient$", ["$interiors_i_broke_my_arm_mission$", "$talk_medical_ninja_work_miracles$"])
 	shelf(-W * 0.5 + 0.3, 8.5, 4.0, 1.6, 1.0, [Color(0.95, 0.95, 0.95), Color(0.5, 0.75, 0.55), Color(0.8, 0.4, 0.35)])
 	for k in 3:
 		plant(-W * 0.5 + 0.6 + k * 0.0, 4.5 + k * 0.0)
 	lamp(0, H - 0.5, 3.5, Color(0.95, 0.98, 1.0), 1.4, 12.0)
 	lamp(0, H - 0.5, 9.5, Color(0.95, 0.98, 1.0), 1.4, 12.0)
-	person("keeper", -3.5, 3.6, 0.0, "Resepsiyon Hemşiresi", ["Yaralı mısın? Hemen bakalım.", "Lütfen koridorda koşmayın!"])
-	person("nurse", 0.5, 7.0, 90.0, "Tıbbi Ninja", ["Chakra dolaşımın düzgün.", "Dinlenmen lazım."], {"wander_r": 3.0})
-	act(-3.5, 1.9, 2.2, "hospital", "[F] Hastane: iyileş (ücretsiz)")
-	act(0.5, 6.0, 1.8, "trainer", "[F] Tıbbi ninja: tıbbi jutsu öğren", {"kinds": ["hospital"], "title": "Tıbbi Ninja Eğitmeni"})
+	person("keeper", -3.5, 3.6, 0.0, "$interiors_reception_nurse$", ["$interiors_hurt_lets_take_look_right$", "$interiors_please_dont_run_corridor$"])
+	person("nurse", 0.5, 7.0, 90.0, "$talk_medical_ninja$", ["$interiors_chakra_circulation_fine$", "$interiors_need_rest$"], {"wander_r": 3.0})
+	act(-3.5, 1.9, 2.2, "hospital", "$interiors_f_hospital_heal_free$")
+	act(0.5, 6.0, 1.8, "trainer", "$interiors_f_medical_ninja_learn_medical$", {"kinds": ["hospital"], "title": "$interiors_medical_ninja_instructor$"})
 	LazyFx.g("KinDrama").ward(self)   # yaralı yakının bu hastanede yatıyorsa yatağında
 
 
@@ -7210,9 +7210,9 @@ func _home_rest(player_home: bool, W: float, D: float, H: float) -> void:
 		low_table(-W * 0.5 + 1.2, D - 2.4, 1.0, 0.6)
 		bx(-W * 0.5 + 1.2, 0.42, D - 2.4, 0.4, 0.04, 0.3, Color(0.95, 0.93, 0.85))
 		plant(W * 0.5 - 0.5, D - 0.6)
-		act(W * 0.5 - 1.2, 3.0, 1.6, "bed", "[F] Uyu (sabaha kadar, kaydet)")
+		act(W * 0.5 - 1.2, 3.0, 1.6, "bed", "$interiors_f_sleep_until_morning_saves$")
 		HomeLife.furnish(self, W, D, H)   # eş + ev hayatı sahneleri (mutfak, çift yatak, çocuk futonları)
-		act(-W * 0.5 + 1.2, D - 2.4, 1.4, "home_note", "[F] Masadaki notlara bak")
+		act(-W * 0.5 + 1.2, D - 2.4, 1.4, "home_note", "$interiors_f_look_at_notes_desk$")
 		# örgüt masası: görünür yazı masası (harita, parşömen, mühür, duvarda örgüt sancağı) — kullanıcı: "evde neyde olduğu belli değil"
 		var ox = -W * 0.5 + 0.75
 		var oz = D - 4.2
@@ -7224,7 +7224,7 @@ func _home_rest(player_home: bool, W: float, D: float, H: float) -> void:
 		bx(ox + 0.1, 0.77, oz + 0.3, 0.05, 0.05, 0.3, Color(0.9, 0.86, 0.72), false, Vector3(90, 0, 0))   # dürülü parşömen
 		bx(-W * 0.5 + 0.06, 1.75, oz, 0.03, 1.0, 0.7, Color(0.18, 0.16, 0.2))   # duvarda örgüt sancağı
 		bx(-W * 0.5 + 0.08, 1.8, oz, 0.01, 0.3, 0.3, Color(0.8, 0.2, 0.15))
-		act(ox + 0.6, oz, 1.4, "org_table", "[F] Örgüt masası (kur / yönet)")
+		act(ox + 0.6, oz, 1.4, "org_table", "$interiors_f_organization_table_found_manage$")
 		# akademiye başlamamış çocukların evde yaşar (mezun olunca dost kaydına geçip köyde gezerler)
 		var ki = 0
 		for kid in Game.profile.get("children", []):
@@ -7232,12 +7232,12 @@ func _home_rest(player_home: bool, W: float, D: float, H: float) -> void:
 				continue   # bebek beşikte; akademi öğrencisi gündüz okulda
 			var fem = String(kid.get("gender", "m")) == "f"
 			person("kid", -1.4 + ki * 1.1, 3.2 + (ki % 2) * 0.8, 0.0, String(kid["name"]),
-				["%s! Bugün ne yaptın? Bana da shuriken atmayı öğret!" % ("Anne" if String(Game.profile.get("gender", "m")) == "f" else "Baba"),
-				"Büyüyünce senin gibi ninja olacağım!", "Akademiye ne zaman başlayacağım?" if not fem else "Saçımı senin gibi yapar mısın?"], {"wander_r": 1.2, "look_extra": LazyFx.g("KidLife").look(kid, "child")})
+				[Lang.f("interiors_what_did_do_today_teach", {"gender": ("$family_mom$" if String(Game.profile.get("gender", "m")) == "f" else "$family_dad$")}),
+				"$interiors_when_i_grow_up_im$", "$interiors_when_do_i_start_at$" if not fem else "$interiors_will_do_my_hair_like$"], {"wander_r": 1.2, "look_extra": LazyFx.g("KidLife").look(kid, "child")})
 			ki += 1
 	else:
 		var fam = rng.randi_range(1, 3)
-		person("sitter", 0.95, D * 0.5 + 0.5, 90.0, "Ev Sahibi", ["Hoş geldin! Çay ister misin?", "Ninjalar köyü koruduğu için huzurluyuz.", "Oğlum da akademiye gidiyor."], {"floor_sit": true})
+		person("sitter", 0.95, D * 0.5 + 0.5, 90.0, "$world_homeowner$", ["$interiors_welcome_would_like_some_tea$", "$interiors_we_live_peace_because_ninja$", "$interiors_my_son_goes_academy_too$"], {"floor_sit": true})
 		if fam > 1:
 			person("sitter", -0.95, D * 0.5 + 0.5, -90.0, "", [], {"floor_sit": true})
 		if fam > 2:
@@ -7302,7 +7302,7 @@ func _snake_lab() -> void:
 		for sx in [-1.0, 1.0]:
 			bx(sx * (W * 0.5 - 0.25), H * 0.5, d, 0.5, H, 0.6, stone.lightened(0.05))
 		bx(0, H - 0.25, d, W, 0.5, 0.6, stone.lightened(0.05))
-	act(0, 0.9, 1.8, "exit", "[F] Yukarı çık")
+	act(0, 0.9, 1.8, "exit", "$interiors_f_go_upstairs$")
 	# mumlu duvar rafları
 	for k in 8:
 		var d = 3.0 + k * 3.2
@@ -7354,8 +7354,8 @@ func _snake_lab() -> void:
 	bx(0, 0.87, D - 6.0, 2.2, 0.02, 0.9, Color(0.86, 0.8, 0.64))
 	var pid = String(door.get("path", "yilan"))
 	var M: Dictionary = LegendPaths.PATHS.get(pid, {}).get("mentor", {})
-	person("keeper", 0, D - 4.8, 180.0, "%s\n%s" % [M.get("name", "Usta"), M.get("title", "")], ["Merak... ne güzel bir koku.", "Yılanlar bedelini ödeyene sırrını açar."], {"look_extra": M.get("look", {})})
-	act(0, D - 7.6, 2.4, "path_mentor", "[F] %s ile konuş" % String(M.get("title", "Usta")), {"path": pid})
+	person("keeper", 0, D - 4.8, 180.0, "%s\n%s" % [M.get("name", "$kage_master$"), M.get("title", "")], ["$interiors_curiosity_what_lovely_scent$", "$interiors_snakes_reveal_their_secrets_those$"], {"look_extra": M.get("look", {})})
+	act(0, D - 7.6, 2.4, "path_mentor", Lang.f("interiors_f_talk", {"title": String(M.get("title", "$kage_master$"))}), {"path": pid})
 
 
 ## Kaçak sığınağı (mağara): ortada ateş çukuru ve yer yatakları; duvar oyuklarında kara pazar tezgâhları (fenerli),
@@ -7395,7 +7395,7 @@ func _rogue_hideout() -> void:
 	for k in 6:
 		sp(rng.randf_range(-3.5, 3.5), 5.4, rng.randf_range(0.5, 7.5), Vector3(rng.randf_range(1.2, 2.2), 0.8, rng.randf_range(1.2, 2.2)), rock_d, 6)
 	gl("box", 0, 1.8, -0.05, Vector3(4.2, 3.6, 0.05), Color(0.95, 0.9, 0.75))   # dışarıdan gün ışığı
-	act(0, 0.9, 1.8, "exit", "[F] Dışarı çık")
+	act(0, 0.9, 1.8, "exit", "$akatsuki_f_go_outside$")
 	# örgüt masası salonun ortasında, görünür masa + harita (eskiden giriş tünelinde görünmez bir noktaydı: kullanıcı "yönetim kısmı yok")
 	bx(0, 0.75, 13.5, 2.4, 0.1, 1.2, wood, true)
 	for tx in [-1.05, 1.05]:
@@ -7403,7 +7403,7 @@ func _rogue_hideout() -> void:
 			bx(tx, 0.35, 13.5 + tz, 0.1, 0.7, 0.1, wood_d)
 	bx(0, 0.81, 13.5, 1.6, 0.012, 0.9, Color(0.86, 0.8, 0.62))
 	bx(0.3, 0.83, 13.4, 0.08, 0.04, 0.08, Color(0.6, 0.15, 0.12))
-	act(0, 12.6, 1.8, "org_table", "[F] Örgüt masası (yönetim)")
+	act(0, 12.6, 1.8, "org_table", "$interiors_f_organization_table_manage$")
 	# kendi örgütün varsa üyeleri sığınakta (kayıttaki gerçek kişiler)
 	var PO = LazyFx.g("PlayerOrg")
 	if PO.exists():
@@ -7479,11 +7479,11 @@ func _rogue_hideout() -> void:
 	cy(0, 1.135, FZ, 0.3, 0.02, Color(0.52, 0.38, 0.22), 12)   # çorbanın yüzü
 	cy(0, 1.45, FZ, 0.025, 0.62, Color(0.2, 0.19, 0.18), 5)   # sehpanın tepesinden inen asma zinciri
 	var sa = TAU * 2 / 4.0 + 0.4   # boş bank (iki kaçak 0. ve 1. bankta)
-	act(cos(sa) * 2.2, FZ + sin(sa) * 2.2, 1.6, "rogue_stew", "[F] Kazandan bir kâse çorba (20 Ryō)",
+	act(cos(sa) * 2.2, FZ + sin(sa) * 2.2, 1.6, "rogue_stew", "$interiors_f_bowl_stew_from_pot$",
 		{"seats": [L(cos(sa) * 3.4, 0.0, FZ + sin(sa) * 3.4)], "seat_face": atan2(cos(sa), -sin(sa))})
 	for k in 2:   # iki kaçak banka oturmuş, ateşe bakıyor
 		var a3 = TAU * k / 4.0 + 0.4
-		person("sitter", cos(a3) * 3.1, FZ + sin(a3) * 3.1, rad_to_deg(a3) - 90.0, "Kaçak", ["Burada kimse geçmişini sormaz.", "Sığınakta ateş küçük yanar; duman ele verir.", "Av ninjaları bu mağarayı hâlâ bulamadı."])
+		person("sitter", cos(a3) * 3.1, FZ + sin(a3) * 3.1, rad_to_deg(a3) - 90.0, "Kaçak", ["$akatsuki_nobody_asks_about_past_here$", "$interiors_fire_burns_small_hideout_smoke$", "$interiors_hunter_nin_still_havent_found$"])
 	# ---- kara pazar: sol duvarda tenteli tezgâhlar (Orgs.ROGUE_STALLS)
 	var stalls: Array = Orgs.ROGUE_STALLS
 	for i in stalls.size():
@@ -7510,8 +7510,8 @@ func _rogue_hideout() -> void:
 		# satıcının arkasında mal sandıkları
 		for q in 3:
 			bx(kx - 1.3, 0.35 + (q % 2) * 0.7, sz - 1.0 + q * 0.9, 0.7, 0.7, 0.8, wood.darkened(0.1 * q), true)
-		person("keeper", kx, sz, 90.0, ["Kara Terzi", "Kara Silahçı", "Kara Parşömenci", "Sözleşme Ustası", "Kara Cerrah"][i % 5],
-			["Para peşin, soru yok.", "Ne arıyorsan bende var... fiyatı da var.", "Av-ninjası görürsen bilmiyorum de."])
+		person("keeper", kx, sz, 90.0, ["$akatsuki_black_market_tailor$", "$akatsuki_black_market_weaponsmith$", "$akatsuki_black_market_scroll_seller$", "$beasts_contract_master$", "$eyes_black_surgeon$"][i % 5],
+			["$interiors_cash_up_front_no_questions$", "$interiors_whatever_youre_looking_for_i$", "$interiors_if_see_hunter_nin_say$"])
 		act(cx + 1.4, sz, 2.6, String(st[0]), String(st[1]))
 	# ---- yatakhane (sağ duvar): palet üstünde şilte + yastık + battaniye, aralarında perde bölmeler
 	for k in 5:
@@ -7573,8 +7573,8 @@ func _rogue_hideout() -> void:
 		paper_lantern(sx * 3.6, 3.2, BZ + 2.5, Color(1.0, 0.55, 0.25))
 		bx(sx * 4.6, 2.2, BZ + 3.8, 1.0, 3.6, 0.04, Color(0.4, 0.12, 0.12))   # sancak
 	lamp(0, 2.6, BZ, Color(1.0, 0.6, 0.3), 1.4, 9.0)
-	person("keeper", 0, BZ + 1.3, 0.0, "Yeraltı Simsarı", ["Kaçaklar için iş hep vardır.", "Ödülü yüksek olanın riski de yüksek.", "Bandını çizdiysen, geri dönüş yok."], {"y": 0.5})
-	act(0, BZ - 1.2, 4.2, "rogue_broker", "[F] Yeraltı Simsarı (kaçak işleri, rütbe, dinlen)")
+	person("keeper", 0, BZ + 1.3, 0.0, "$akatsuki_underworld_broker$", ["$interiors_theres_always_work_for_rogues$", "$interiors_higher_reward_higher_risk$", "$interiors_once_youve_slashed_headband_theres$"], {"y": 0.5})
+	act(0, BZ - 1.2, 4.2, "rogue_broker", "$interiors_f_underworld_broker_rogue_jobs$")
 	# iş panosu: simsarın solunda, ayaklı tahta pano; üstünde iğneli iş kâğıtları
 	var JX = -7.5
 	var JZ = BZ - 1.0
@@ -7591,7 +7591,7 @@ func _rogue_hideout() -> void:
 		bx(jx, jy - 0.14, JZ - 0.056, 0.3, 0.03, 0.005, Color(0.3, 0.25, 0.2))
 		sp(jx, jy + 0.27, JZ - 0.07, Vector3(0.06, 0.06, 0.06), Color(0.7, 0.12, 0.1), 6)
 	lamp(JX, 3.1, JZ - 1.2, Color(1.0, 0.65, 0.35), 0.8, 6.0)
-	act(JX, JZ - 1.3, 2.6, "rogue_board", "[F] İş panosu")
+	act(JX, JZ - 1.3, 2.6, "rogue_board", "$interiors_f_job_board$")
 	lamp(0, 6.0, 12.0, Color(0.9, 0.6, 0.4), 0.7, 14.0)   # giriş tarafı genel ışık
 
 
@@ -7681,9 +7681,9 @@ func _naka_shrine() -> void:
 	paper_lantern(-3.0, H - 1.2, 3.0, Color(1.0, 0.75, 0.5))
 	paper_lantern(3.0, H - 1.2, 3.0, Color(1.0, 0.75, 0.5))
 	lamp(0, H - 0.6, D * 0.5, Color(1.0, 0.8, 0.55), 1.1, 12.0)
-	person("keeper", 3.6, D - 3.6, 180.0, "Tapınak Bekçisi", ["Burası klanımızın koruyucu tanrısının yeri.", "Uchiha'nın kökü bu tapınaktan gelir.", "Sessiz ol; ataların burada dinlenir."])
+	person("keeper", 3.6, D - 3.6, 180.0, "$world_shrine_keeper$", ["$interiors_this_place_our_clans_guardian$", "$interiors_uchihas_roots_come_from_this$", "$interiors_be_quiet_ancestors_rest_here$"])
 	# sağdan yedinci tatami (en sol sütun, üçüncü sıra): altında mühür taşı
-	act(-2.85, 8.4, 1.9, "naka_tatami", "[F] Sağdan yedinci tatami")
+	act(-2.85, 8.4, 1.9, "naka_tatami", "$interiors_f_seventh_tatami_from_right$")
 	# ---- gizli toplantı salonu (yer altı görünümlü taş oda)
 	var X = NAKA_X
 	var SW = 12.0; var SD = 15.0; var SH = 4.4
@@ -7707,7 +7707,7 @@ func _naka_shrine() -> void:
 	# merdiven sol köşede, duvara dayalı (girişte kameranın önünü kapatmasın)
 	for k in 6:
 		bx(X - SW * 0.5 + 1.2, 0.15 + k * 0.3, 2.4 - k * 0.35, 2.0, 0.3 + k * 0.6, 0.35, Color(0.38, 0.36, 0.36), false)
-	act(X - SW * 0.5 + 1.2, 3.0, 1.6, "naka_up", "[F] Merdivenden tapınağa çık")
+	act(X - SW * 0.5 + 1.2, 3.0, 1.6, "naka_up", "$interiors_f_take_stairs_up_shrine$")
 	# meşaleler
 	for sx in [-1.0, 1.0]:
 		for k in 3:
@@ -7741,7 +7741,7 @@ func _naka_shrine() -> void:
 	for e in [[-1.45, 4.5], [1.45, 4.4], [-1.48, 0.9], [1.46, 1.6], [0.0, 4.62]]:
 		bx(X + e[0], e[1], tz, 0.25, 0.3, 0.6, Color(0.42, 0.41, 0.4), false, Vector3(0, 0, rng.randf_range(-30.0, 30.0)))
 	_uchiwa(X, 3.4, SD - 0.05, 0.9)
-	act(X, tz - 1.6, 1.8, "naka_tablet", "[F] Taş tableti oku")
+	act(X, tz - 1.6, 1.8, "naka_tablet", "$interiors_f_read_stone_tablet$")
 
 
 func _teahouse() -> void:
@@ -7769,8 +7769,8 @@ func _teahouse() -> void:
 	scroll(-3.5, 1.8, D - 0.05, 0.0, Color(0.95, 0.9, 0.8))
 	plant(W * 0.5 - 0.5, D - 0.5)
 	lamp(0, H - 0.5, 4.0, Color(1.0, 0.82, 0.6), 1.3, 10.0)
-	person("keeper", 0, D - 0.9, 0.0, "Çay Evi Sahibi", ["Üç renkli dango, en sevilenimiz!", "Yeşil çay taze demlendi.", "Görevden döndün mü? Otur biraz."])
-	act(0, D - 2.5, 2.2, "teahouse", "[F] Dango ve çay (20 Ryō)")
+	person("keeper", 0, D - 0.9, 0.0, "$progress_teahouse_owner$", ["$interiors_tricolour_dango_our_most_popular$", "$interiors_green_tea_freshly_brewed$", "$interiors_back_from_mission_sit_down$"])
+	act(0, D - 2.5, 2.2, "teahouse", "$interiors_f_dango_tea_20_ryo$")
 
 
 func _inn() -> void:
@@ -7800,9 +7800,9 @@ func _inn() -> void:
 		paper_lantern(-4.5 + k * 4.5, H - 0.6, D * 0.5)
 	lamp(-2, H - 0.6, 4.0, Color(1.0, 0.82, 0.58), 1.3, 11.0)
 	lamp(3, H - 0.6, 7.0, Color(1.0, 0.82, 0.58), 1.1, 10.0)
-	person("keeper", -3.0, 3.8, 0.0, "Han Sahibi", ["Yorgun yolcuya sıcak oda!", "Kaplıcamız yok ama futonlarımız yumuşak.", "Bir gece 30 Ryō."])
-	person("sitter", -3.9, 7.5, 90.0, "Yolcu", ["Suna'dan geldim, yol çok uzundu.", "Bu köyde yemekler harika."], {"floor_sit": true})
-	act(-3.0, 2.1, 2.2, "inn_sleep", "[F] Han sahibiyle konuş (yemek, oda)")
+	person("keeper", -3.0, 3.8, 0.0, "$missions_innkeeper$", ["$interiors_warm_room_for_weary_traveller$", "$interiors_we_dont_have_hot_spring$", "$interiors_one_night_30_ryo$"])
+	person("sitter", -3.9, 7.5, 90.0, "$interiors_traveller$", ["$interiors_i_came_from_suna_was$", "$interiors_food_this_village_wonderful$"], {"floor_sit": true})
+	act(-3.0, 2.1, 2.2, "inn_sleep", "$interiors_f_talk_innkeeper_food_room$")
 
 
 # ------------------------------------------------------------------ karakter yaratma odası

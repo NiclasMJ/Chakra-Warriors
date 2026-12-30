@@ -99,7 +99,7 @@ static func futton_kairiki_muso(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	FuttonLib.ring(pj, FuttonLib.floor_at(c.global_position) + Vector3.UP * 0.15, 3.0, 0.6)
 	FuttonLib.droplets(pj, c.global_position + Vector3.UP * 1.6, 18, 0.6, {"vmin": 1.0, "vmax": 3.0, "spread": 70.0})
 	if c is Player:
-		Buffs.add("kairiki_muso", 15.0, {"melee": 1.4, "speed": 1.07, "_name": "Eşsiz Güç", "_desc": "buhar itişli vuruşlar: yakın dövüş +%40"})
+		Buffs.add("kairiki_muso", 15.0, {"melee": 1.4, "speed": 1.07, "_name": "$combat_unrivaled_power$", "_desc": "$combat_steam_propelled_strikes_close_combat$"})
 	pj.every(15.0, 0.3, func(_i, _k):
 		if pj.live(c):
 			var v2 = _vents(c)

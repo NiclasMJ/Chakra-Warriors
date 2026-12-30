@@ -668,8 +668,8 @@ var hozuki_water := 0.0
 ## refs/kusa/Kannabi_Bridge.PNG, Tenchi_Bridge.png): ana yolu dik kesen derin yarık (arazi yaması, dik duvar) + üstünde köprü
 ## (BuildSites -> KusaBridges). Yol noktaları köprü boyunca güverte yüksekliğinde ("ys"), yarık kısmı boyanmaz ("nopaint").
 const RAVINE_DEF := [
-	{"id": "kannabi_bridge", "name": "Kannabi Köprüsü", "road": ["kusa", "taki"], "f": 0.25, "hw": 26.0, "depth": 40.0, "len": 520.0, "arch": 0.0},
-	{"id": "tenchi_bridge", "name": "Tenchi Köprüsü", "road": ["ame", "kusa"], "f": 0.5, "hw": 58.0, "depth": 60.0, "len": 700.0, "arch": 0.0},   # ep 39-41: çok geniş, düz tabanlı yarık, uzun düz ahşap köprü
+	{"id": "kannabi_bridge", "name": "$menus_kannabi_bridge$", "road": ["kusa", "taki"], "f": 0.25, "hw": 26.0, "depth": 40.0, "len": 520.0, "arch": 0.0},
+	{"id": "tenchi_bridge", "name": "$menus_tenchi_bridge$", "road": ["ame", "kusa"], "f": 0.5, "hw": 58.0, "depth": 60.0, "len": 700.0, "arch": 0.0},   # ep 39-41: çok geniş, düz tabanlı yarık, uzun düz ahşap köprü
 ]
 var ravines: Array = []   # {id, name, c (harita), dir (yol yönü), hw, depth, len, y (güverte ucu), arch, seed}
 
@@ -744,7 +744,7 @@ func _hozuki_road() -> void:
 		var t := float(k) / 8.0
 		pts.append(a0.lerp(s, t) + side * sin(t * PI) * 90.0 * (0.0 if steps > 0 else 1.0))   # hafif kıvrım (dümdüz cetvel yol olmasın)
 	roads.append({"a": "kusa", "b": "hozuki", "kind": "road", "pts": pts})
-	world_info["landmarks"].append({"id": "hozuki", "name": "Hōzuki-jō", "x": H.MAP.x, "y": H.MAP.y, "r": float(H.LAKE_R) + 40.0, "base": terrain_height(H.MAP.x, -H.MAP.y)})
+	world_info["landmarks"].append({"id": "hozuki", "name": "$misc_hozuki_castle_2$", "x": H.MAP.x, "y": H.MAP.y, "r": float(H.LAKE_R) + 40.0, "base": terrain_height(H.MAP.x, -H.MAP.y)})
 
 
 func ravine_h(rv: Dictionary, m: Vector2, base: float) -> float:
@@ -1348,7 +1348,7 @@ func region_name(p: Vector3) -> String:
 	for l in world_info["landmarks"]:
 		if m.distance_to(Vector2(l["x"], l["y"])) < float(l["r"]):
 			return l["name"]
-	var best := "Açık Deniz"
+	var best := "$menus_open_sea$"
 	var bd := 1e9
 	if terrain_height(p.x, p.z) < -1.0:
 		return best
@@ -1864,7 +1864,7 @@ func _cursor_refresh() -> void:
 
 ## Dört kademeli seçim: 0 Patates (en zayıf telefon / bilgisayar: çimen, gölge, çizgi, parıltı yok, yarı çözünürlük, kısa görüş),
 ## 1 Düşük, 2 Orta, 3 Yüksek
-const QUALITY4_NAMES := ["Patates", "Düşük", "Orta", "Yüksek"]
+const QUALITY4_NAMES := ["$menus_potato$", "Düşük", "$beasts_medium$", "Yüksek"]
 func quality4() -> int:
 	return 0 if bool(settings.get("potato", false)) else clampi(int(settings.get("quality", 2)), 0, 2) + 1
 
@@ -2027,9 +2027,9 @@ const RESOLUTIONS := ["1280x720", "1366x768", "1600x900", "1920x1080", "2560x144
 
 static func win_mode_label(k: String) -> String:
 	match k:
-		"borderless": return "Çerçevesiz tam ekran"
-		"full": return "Tam ekran"
-	return "Pencere"
+		"borderless": return "$menus_borderless_fullscreen$"
+		"full": return "$menus_fullscreen$"
+	return "$menus_window$"
 
 
 ## Ayardaki ekran modu (eski "display" kaydından da çevrilir)
@@ -2066,16 +2066,16 @@ func resolution_options() -> Array:
 func resolution_label(r: String) -> String:
 	if r == "":
 		if win_mode() == "window":
-			return LazyFx.g("Lang").t("Ekranı kapla")
+			return LazyFx.g("Lang").t("$menus_fill_screen$")
 		var scr = DisplayServer.screen_get_size(DisplayServer.window_get_current_screen())
-		return LazyFx.g("Lang").t("%d × %d (ekran)") % [scr.x, scr.y]
+		return Lang.tf("menus_screen", {"scr": scr.x, "scr2": scr.y})
 	return r.replace("x", " × ")
 
 
 ## Tam ekranda seçilen çözünürlüğün 3B çizim payı (pencerede 1)
 ## FSR kipleri: Yerel, Ultra Kalite, Kalite, Dengeli, Performans, Ultra Performans (iç çözünürlük oranı)
 const UPSCALE_MODE_SCALE := [1.0, 0.77, 0.67, 0.59, 0.5, 0.33]
-const UPSCALE_MODE_NAMES := ["Yerel", "Ultra Kalite", "Kalite", "Dengeli", "Performans", "Ultra Performans"]
+const UPSCALE_MODE_NAMES := ["$menus_native$", "$menus_ultra_quality$", "$menus_quality$", "$menus_balanced$", "$menus_performance$", "$menus_ultra_performance$"]
 
 
 func display_render_scale() -> float:
@@ -2184,15 +2184,15 @@ func save_dir() -> String:
 
 ## Seçilebilir kayıt yerleri: [yol, görünen ad]; varsayılan, oyunun klasörü, C dışındaki sürücüler, ayardaki özel yol
 func save_dir_options() -> Array:
-	var out: Array = [["", Lang.t("Varsayılan (AppData)")]]
+	var out: Array = [["", Lang.t("$menus_default_appdata$")]]
 	if not OS.has_feature("editor"):
-		out.append([OS.get_executable_path().get_base_dir().path_join("ChakraWarriors_Kayitlar"), Lang.t("Oyunun klasörü")])
+		out.append([OS.get_executable_path().get_base_dir().path_join("ChakraWarriors_Kayitlar"), Lang.t("$menus_game_folder$")])
 	if OS.get_name() == "Windows":
 		for i in DirAccess.get_drive_count():
 			var dn := DirAccess.get_drive_name(i)
 			if dn.to_upper().begins_with("C"):
 				continue
-			out.append([dn + "/ChakraWarriors_Kayitlar", Lang.t("%s sürücüsü") % dn])
+			out.append([dn + "/ChakraWarriors_Kayitlar", Lang.tf("menus_drive", {"who": dn})])
 	var cur := str(settings.get("save_dir", ""))
 	var found := false
 	for o in out:
@@ -2275,7 +2275,7 @@ func save_game() -> bool:
 	profile["world_ver"] = WORLD_VERSION
 	var path := save_path(int(profile.get("slot", 1)))
 	if not _write_save(path, JSON.stringify(profile, " ")):
-		Hud.msg(Lang.t("Kayıt yazılamadı! Disk dolu olabilir ya da kayıt klasörüne yazma izni yok. Eski kaydın korunuyor."), Color(1, 0.4, 0.35), 6.0)
+		Hud.msg(Lang.t("$menus_could_not_save_disk_may$"), Color(1, 0.4, 0.35), 6.0)
 		return false
 	return true
 
@@ -2394,9 +2394,9 @@ func _save_done(ok: bool) -> void:
 		_save_task = -1
 	_save_ok = ok
 	if not ok:
-		Hud.msg(Lang.t("Kayıt yazılamadı! Disk dolu olabilir ya da kayıt klasörüne yazma izni yok. Eski kaydın korunuyor."), Color(1, 0.4, 0.35), 6.0)
+		Hud.msg(Lang.t("$menus_could_not_save_disk_may$"), Color(1, 0.4, 0.35), 6.0)
 	elif _save_notify:
-		Hud.msg(Lang.t("Otomatik kaydedildi."), Color(0.6, 1, 0.6))
+		Hud.msg(Lang.t("$menus_autosaved$"), Color(0.6, 1, 0.6))
 
 
 ## Yuvanın okunabilir kaydı: ana dosya, o yoksa / bozuksa yedeği (ana dosya taşınırken kesinti olursa yalnız yedek kalabilir)
@@ -2417,7 +2417,7 @@ func load_game(slot: int) -> bool:
 	var d = _slot_data(slot)
 	if d == null:
 		return false
-	profile = d
+	profile = Lang.migrate(d)   # eski kayıt: hazır Türkçe yazılar anahtara çevrilir
 	profile["slot"] = slot
 	Buffs.reset()   # önceki kaydın buff'ları bu kayda taşınmasın
 	LazyFx.g("Modes").reset_state()   # önceki karakterin mod beklemeleri / açık canavar modu bu karaktere geçmesin
@@ -2497,9 +2497,9 @@ func slot_summary(slot: int) -> String:
 	if d.is_empty():
 		var p := save_path(slot)
 		if FileAccess.file_exists(p) or FileAccess.file_exists(p + ".bak"):
-			return Lang.t("⚠ Kayıt okunamadı (dosya bozuk) — yükleme denenebilir, yedek aranır")
+			return Lang.t("$menus_save_could_not_be_read$")
 		return ""
-	return "%s — %s, Güç %d  (%s)" % [d.get("name", "?"), Lang.t("Kaçak Ninja") if bool((d.get("flags", {}) as Dictionary).get("rogue", false)) else Data.RANKS[int(d["rank"])], int(d.get("level", 1)), d.get("saved_at", "")]
+	return Lang.f("menus_power_5", {"who": d.get("name", "?"), "rank": Lang.t("$misc_rogue_ninja$") if bool((d.get("flags", {}) as Dictionary).get("rogue", false)) else Data.RANKS[int(d["rank"])], "level": int(d.get("level", 1)), "saved_at": d.get("saved_at", "")})
 
 
 ## Sonsuz tekrarlı Tween: yayın motorunda süre harcamayan tur (hedefi silinmiş, süresi 0) oyunu kilitler; her tur en az 1 ms sürsün.

@@ -150,7 +150,7 @@ func _process(dt: float) -> void:
 	_msg_t -= dt
 	if _msg_t <= 0.0:
 		_msg_t = 1.0
-		Hud.msg("%s yiyorsun... (%d sn)" % [String(SF.info(food)[0]), ceili(total - t)], Color(1.0, 0.8, 0.45), 1.1)
+		Hud.msg(Lang.f("misc_eating", {"food": String(SF.info(food)[0]), "total": ceili(total - t)}), Color(1.0, 0.8, 0.45), 1.1)
 
 
 func _bite(i: int) -> void:
@@ -168,13 +168,13 @@ func _bite(i: int) -> void:
 	for ci in cap_nodes:   # ısırık yüzü: yeni en üst parçada görünür
 		(cap_nodes[ci] as Node3D).visible = int(ci) == i + 1
 	Sfx.play("bite", f.global_position + Vector3.UP * 1.5, randf_range(0.9, 1.15), 0.5)
-	var said := ["Mmm!", "Nefis!", "Ham!", "Mmmh!"]
+	var said := ["Mmm!", "$misc_delicious$", "$misc_nom$", "Mmmh!"]
 	if food in ["senbei", "kushikatsu"]:
-		said = ["Kıtır!", "Kıtır kıtır!", "Mmm!"]
+		said = ["$misc_crunch$", "$misc_crunch_crunch$", "Mmm!"]
 	elif food in ["takoyaki", "nikuman", "yaki_imo", "oden", "onsen_manju"]:
-		said = ["Hah, sıcak!", "Mmm!", "Fuu fuu...", "Nefis!"]
+		said = ["$misc_hah_hot$", "Mmm!", "Fuu fuu...", "$misc_delicious$"]
 	elif food == "bo_ame":
-		said = ["Slurp!", "Mmm!", "Tatlı..."]
+		said = ["Slurp!", "Mmm!", "$misc_sweet$"]
 	Combat.popup_text(_mouth() + Vector3.UP * 0.25, said[i % said.size()], Color(1, 0.9, 0.6))
 
 

@@ -78,7 +78,7 @@ static func _tick(spot: Dictionary) -> void:
 			var p: Vector3 = tg.global_position
 			if p.distance_to(spot["last"]) > SHED_DIST:
 				# yeterli hızla sıyrıldı (yer değiştirme / shunshin): alev eski yerinde kalır
-				Combat.popup_text(p + Vector3.UP * 2.4, "Kara alevden sıyrıldı!", Color(0.8, 0.6, 0.95))
+				Combat.popup_text(p + Vector3.UP * 2.4, "$combat_slipped_free_black_flames$", Color(0.8, 0.6, 0.95))
 				if tg.has_method("apply_status"):
 					tg.apply_status("burn", 0.01)
 				tg.set_meta("black_flame", false)

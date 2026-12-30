@@ -83,7 +83,7 @@ static func _build(b: Builder, f: Dictionary, rng: RandomNumberGenerator) -> voi
 			var uo = Builder.rot(4.0, -6.5, yaw)
 			b.cyl(Vector3(x + uo.x, g + 1.4, n + uo.y), 0.08, 2.8, wood, false, 4)
 			b.cone(Vector3(x + uo.x, g + 2.9, n + uo.y), 3.4, 0.7, Color(0.85, 0.18, 0.15), 12)
-			b.interact(Vector3(x + fo.x, g, n + fo.y), 5, "teahouse", "[F] Çay evi: mola ver (20 Ryō, can + chakra dolar)")
+			b.interact(Vector3(x + fo.x, g, n + fo.y), 5, "teahouse", "$places_f_tea_house_take_break$")
 		"bridge":  # nehir üstü ahşap kemer köprü
 			var wood = Color(0.55, 0.38, 0.24)
 			var L = 46.0

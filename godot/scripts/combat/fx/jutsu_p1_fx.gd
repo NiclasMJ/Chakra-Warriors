@@ -114,18 +114,18 @@ static func gate(c: Node3D, jid: String) -> String:
 	match jid:
 		"chikatsu_saisei":
 			if _patient(c) == null:
-				return "Yakında ölmek üzere bir yoldaş yok."
+				return "$combat_no_dying_comrade_nearby$"
 			if not _foes(c, c.global_position, 14.0).is_empty():
-				return "Bu ameliyat çatışmanın ortasında yapılmaz."
+				return "$combat_this_surgery_cant_be_done$"
 		"saisei_kekkai":
 			if _friends(c, c.global_position, 12.0, []).size() < 2:
-				return "Bariyer birkaç kişinin chakrasıyla kurulur: yakında en az iki yoldaş gerekir."
+				return "$combat_barrier_built_from_several_peoples$"
 		"biju_soshingeki":
 			if _free_beasts().size() < 3:
-				return "Yanında duracak yeterince özgür kuyruklu canavar yok."
+				return "$combat_not_enough_free_tailed_beasts$"
 		"tenpenchii":
 			if not (c is Player and bool(Game.profile.get("jubi_jinchuriki", false))):
-				return "Bu felaket yalnız On Kuyruk'un chakrasıyla kopar."
+				return "$combat_this_catastrophe_can_only_be$"
 	return ""
 
 
@@ -244,7 +244,7 @@ static func chikatsu_saisei(pj, c: Node3D, _t: Node3D) -> void:
 			return
 		if not pj.live(c) or not pj.live(p) or float(c.hp) < hp0 - 0.5:
 			s["broke"] = true
-			Combat.popup_text(at + Vector3.UP * 2.2, "Ameliyat bölündü", Color(1.0, 0.6, 0.5))
+			Combat.popup_text(at + Vector3.UP * 2.2, "$combat_surgery_interrupted$", Color(1.0, 0.6, 0.5))
 			if is_instance_valid(c) and c is Player and c.combat.action == "cast":
 				c.combat.action = ""
 			if is_instance_valid(root):
@@ -264,7 +264,7 @@ static func chikatsu_saisei(pj, c: Node3D, _t: Node3D) -> void:
 			for b in ["burn", "poison", "bleed"]:
 				if p.statuses.has(b):
 					p.statuses.erase(b)
-			Combat.popup_text(p.global_position + Vector3.UP * 2.3, "Hayata tutundu", Color(0.5, 1.0, 0.6))
+			Combat.popup_text(p.global_position + Vector3.UP * 2.3, "$combat_clung_life$", Color(0.5, 1.0, 0.6))
 			Sfx.play("heal", at, 0.8, 0.7)
 			var motes = _node(_cards(46, func(_i):
 				var a = randf() * TAU
@@ -274,7 +274,7 @@ static func chikatsu_saisei(pj, c: Node3D, _t: Node3D) -> void:
 			_param(motes, "prog", 0.0, 1.0, 1.2)
 		else:
 			pj.heal(p, float(p.max_hp) * 0.1)
-			Combat.popup_text(p.global_position + Vector3.UP * 2.3, "Kurtarılamadı", Color(0.8, 0.8, 0.75)))
+			Combat.popup_text(p.global_position + Vector3.UP * 2.3, "$combat_couldnt_be_saved$", Color(0.8, 0.8, 0.75)))
 
 
 # ------------------------------------------------------------------ 2 Saisei Kekkai: kat kat cam levha; çatlar ve kendini onarır (ref Thirty-Six_Layer_Barrier*.png)
@@ -413,7 +413,7 @@ static func saisei_kekkai(pj, c: Node3D, t: Node3D) -> void:
 				s["pos"][n] = Vector2(l.x / (WALL.y * 0.5), -(l.y - WALL.y * 0.5) / (WALL.y * 0.5))
 				_shards(pj, pr.global_position, root.global_transform.basis, 8)
 				Sfx.play("clink", pr.global_position, 0.7, 0.7)
-				Combat.popup_text(pr.global_position + Vector3.UP * 0.6, "%d kat" % maxi(int(s["L"]), 0), Color(0.75, 0.88, 1.0))
+				Combat.popup_text(pr.global_position + Vector3.UP * 0.6, Lang.f("combat_layers", {"n": maxi(int(s["L"]), 0)}), Color(0.75, 0.88, 1.0))
 				pr.queue_free()
 		if float(s["L"]) <= 0.0:
 			crash.call()

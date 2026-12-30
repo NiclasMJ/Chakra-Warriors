@@ -11,19 +11,19 @@ const LEATHER := Color(0.36, 0.24, 0.15)
 const ROPE := Color(0.7, 0.6, 0.42)
 
 const NAMES := {"mugen_kogai": "Mugen Kōgai", 
-	"dev_yelpaze": "Dev Savaş Yelpazesi", "kunai_kilif_seti": "Sırt Kunai Kılıf Seti", "ikiz_katana": "Çapraz İkiz Katana", "nodachi": "Nodachi",
-	"genis_kesici": "Geniş Kesici Kılıç", "sargili_kilic": "Sargılı Dev Kılıç", "kusarigama_bel": "Belde Kusarigama", "bo_asa": "Bō Asası",
-	"naginata": "Naginata", "yay_sadak": "Yay ve Sadak", "kukla_bohca": "Kukla Bohçası", "uc_parsomen": "Üçlü Parşömen Rafı",
-	"yatay_parsomen": "Yatay Çağırma Parşömeni", "kurbaga_cuzdan": "Kurbağa Cüzdan", "ikiz_matara": "İkiz Su Matarası", "ilac_kutusu": "Tıbbi Ninja Kutusu",
-	"hasir_rulo": "Hasır Uyku Rulosu", "flut_kemer": "Belde Flüt", "kemik_kilic": "Kemik Kılıç", "savas_baltasi": "Savaş Baltası",
-	"ninjato": "Dik Ninjatō", "tetsubo": "Tetsubō", "shuriken_kesesi": "Shuriken Keseleri", "etiket_kemeri": "Patlayıcı Etiket Kemeri",
-	"fener": "Bel Feneri", "ahsap_kalkan": "Ahşap Kalkan", "ikiz_fuma": "İkiz Fūma Shuriken", "shakujo": "Keşiş Asası (Shakujō)",
-	"nobori": "Nobori Sancağı", "kristal_kure": "Kristal Küre Kutusu", "ikiz_tonfa": "İkiz Tonfa", "tessen_bel": "Belde Demir Yelpaze",
-	"manriki": "Manriki Zinciri", "chakura_yoroi": "Chakura no Yoroi", "shodai_kubikazari": "Shodai Kubikazari", "nuno_maki": "Nuno Maki", "ikiz_kabak": "İkiz Kabak Matara", "furoshiki": "Furoshiki Bohçası", "harita_tupu": "Harita Tüpü",
-	"kus_kafesi": "Haberci Kuş Kafesi", "puskullu_kilic": "Püsküllü Kılıç", "kunai_yelpaze": "Yelpaze Dizili Kunailer", "sirt_plakasi": "Zırhlı Sırt Plakası",
-	"dis_kolye": "Hayvan Dişi Kolyesi", "can_kemeri": "Çan Kemeri", "ikiz_kama": "İkiz Kama", "sadak": "Ok Sadağı",
-	"savas_cekici": "Savaş Çekici", "tilki_maske_bel": "Belde Tilki Maskesi", "murekkep_kutusu": "Mürekkep ve Fırça Kutusu", "chakra_bicaklari": "Belde Chakra Bıçakları",
-	"zincir_bel": "Bele Sarılı Zincir", "bambu_matara": "Bambu Matara",
+	"dev_yelpaze": "$misc_giant_war_fan$", "kunai_kilif_seti": "$misc_back_kunai_sheath_set$", "ikiz_katana": "$misc_crossed_twin_katana$", "nodachi": "Nodachi",
+	"genis_kesici": "$misc_wide_cutting_blade$", "sargili_kilic": "$misc_wrapped_giant_blade$", "kusarigama_bel": "$misc_waist_kusarigama$", "bo_asa": "$misc_bo_staff$",
+	"naginata": "Naginata", "yay_sadak": "$misc_bow_quiver$", "kukla_bohca": "$misc_puppet_bundle$", "uc_parsomen": "$misc_triple_scroll_rack$",
+	"yatay_parsomen": "$misc_horizontal_summoning_scroll$", "kurbaga_cuzdan": "$misc_toad_wallet$", "ikiz_matara": "$misc_twin_water_flasks$", "ilac_kutusu": "$misc_medic_ninja_case$",
+	"hasir_rulo": "$misc_straw_sleeping_roll$", "flut_kemer": "$misc_waist_flute$", "kemik_kilic": "$misc_bone_sword$", "savas_baltasi": "$misc_war_axe$",
+	"ninjato": "$misc_upright_ninjato$", "tetsubo": "Tetsubō", "shuriken_kesesi": "$misc_shuriken_pouches$", "etiket_kemeri": "$misc_explosive_tag_belt$",
+	"fener": "$misc_waist_lantern$", "ahsap_kalkan": "$misc_wooden_shield$", "ikiz_fuma": "$misc_twin_fuma_shuriken$", "shakujo": "$misc_monks_staff_shakujo$",
+	"nobori": "$misc_nobori_banner$", "kristal_kure": "$misc_crystal_ball_case$", "ikiz_tonfa": "$misc_twin_tonfa$", "tessen_bel": "$misc_waist_iron_fan$",
+	"manriki": "$misc_manriki_chain$", "chakura_yoroi": "Chakura no Yoroi", "shodai_kubikazari": "Shodai Kubikazari", "nuno_maki": "Nuno Maki", "ikiz_kabak": "$misc_twin_gourd_flasks$", "furoshiki": "$misc_furoshiki_bundle$", "harita_tupu": "$misc_map_tube$",
+	"kus_kafesi": "$misc_messenger_bird_cage$", "puskullu_kilic": "$misc_tasseled_sword$", "kunai_yelpaze": "$misc_fan_arrayed_kunai$", "sirt_plakasi": "$misc_armored_back_plate$",
+	"dis_kolye": "$misc_animal_tooth_necklace$", "can_kemeri": "$misc_bell_belt$", "ikiz_kama": "$misc_twin_kama$", "sadak": "$misc_arrow_quiver$",
+	"savas_cekici": "$misc_war_hammer$", "tilki_maske_bel": "$misc_waist_fox_mask$", "murekkep_kutusu": "$misc_ink_brush_case$", "chakra_bicaklari": "$misc_chakra_blades_at_waist$",
+	"zincir_bel": "$misc_chain_wrapped_around_waist$", "bambu_matara": "$misc_bamboo_flask$",
 }
 
 

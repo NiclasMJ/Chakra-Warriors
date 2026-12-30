@@ -46,11 +46,11 @@ func _ready() -> void:
 	add_child(world)
 	await world.build(func(v, label): _loading_progress(v, label))
 	# kıyafet kabuklarını yükleme ekranında hazırla (oyunda ilk NPC'de takılma olmasın)
-	_loading_progress(0.98, "Ninjalar giydiriliyor")
+	_loading_progress(0.98, "$misc_dressing_ninja$")
 	await get_tree().process_frame
 	await _warm_characters()
 	# jutsu efekt shader/parçacıklarını önceden derle (ilk yayında 50-140 ms takılma olmasın)
-	_loading_progress(0.99, "Jutsu efektleri hazırlanıyor")
+	_loading_progress(0.99, "$misc_preparing_jutsu_effects$")
 	await VFX.warmup()
 	await LazyFx.warm_core()   # her karede çalışan sistemler (oyunda ilk çağrı donması); dünya kurulurken DEĞİL: arka planda derleme açılışı kilitliyordu
 	Game.boot_log("sistemler hazır")
@@ -402,9 +402,9 @@ func _start_new_game(from_creator := false) -> void:
 					break
 	var vname = String(Game.village(Progress.home()).get("name", "Konoha"))
 	if Game.profile.get("orphan_start", false):
-		Hud.banner(vname.to_upper(), "Savaş yetimi %s'nin hikâyesi başlıyor" % s["name"], LazyFx.g("UI").ACCENT)
+		Hud.banner(vname.to_upper(), Lang.f("misc_story_war_orphan_begins", {"who": Lang.who(s)}), LazyFx.g("UI").ACCENT)
 	else:
-		Hud.banner(vname.to_upper(), "Akademi öğrencisi %s'nin hikâyesi başlıyor" % s["name"], LazyFx.g("UI").ACCENT)
+		Hud.banner(vname.to_upper(), Lang.f("misc_story_academy_student_begins", {"who": Lang.who(s)}), LazyFx.g("UI").ACCENT)
 	# %1 doğuştan jinchūriki (serbest bir canavar bebekken içine mühürlenmiş); afiş köy afişinden sonra
 	var jb = TailedBeasts.roll_birth_jinchuriki() if from_creator else ""
 	if jb != "":
@@ -516,11 +516,11 @@ func _begin_game(pos: Vector3) -> void:
 	if Game.profile.has("_legacy_sold"):   # eski kayıt: tek parça kıyafetler (pantolon, ayakkabı...) satıldı
 		var ls: Array = Game.profile["_legacy_sold"]
 		Game.profile.erase("_legacy_sold")
-		get_tree().create_timer(2.0).timeout.connect(func(): Hud.msg("Eski tek parça kıyafetlerin (%d adet) artık giyilmiyor: %d Ryō'ya satıldı. Kıyafetler yalnız set olarak giyilir." % [int(ls[0]), int(ls[1])], Color(1, 0.85, 0.4)))
+		get_tree().create_timer(2.0).timeout.connect(func(): Hud.msg(Lang.f("misc_old_single_clothing_pieces_can", {"n": int(ls[0]), "n2": int(ls[1])}), Color(1, 0.85, 0.4)))
 	if Game.profile.has("_removed_sold"):   # kaldırılan plaj / mayo setleri satıldı
 		var rs: Array = Game.profile["_removed_sold"]
 		Game.profile.erase("_removed_sold")
-		get_tree().create_timer(2.5).timeout.connect(func(): Hud.msg("Plaj kıyafetleri oyundan kaldırıldı: çantandaki %d set %d Ryō'ya satıldı." % [int(rs[0]), int(rs[1])], Color(1, 0.85, 0.4)))
+		get_tree().create_timer(2.5).timeout.connect(func(): Hud.msg(Lang.f("misc_beach_outfits_have_been_removed", {"n": int(rs[0]), "n2": int(rs[1])}), Color(1, 0.85, 0.4)))
 	Game.mouse(true)
 	Sfx.music("muz_koy")
 	if not Game.profile.get("active_mission", {}).is_empty():
@@ -550,9 +550,9 @@ func _settle_world() -> void:
 		if quiet > 45 and Time.get_ticks_msec() - t0 > 1500 and not ShaderWarm.busy():
 			break
 		if busy or not ShaderWarm.busy():
-			_loading_progress(clampf((Time.get_ticks_msec() - t0) / 20000.0, 0.05, 0.97), "Çevre hazırlanıyor")
+			_loading_progress(clampf((Time.get_ticks_msec() - t0) / 20000.0, 0.05, 0.97), "$misc_preparing_surroundings$")
 		else:
-			_loading_progress(clampf(ShaderWarm.progress(), 0.05, 0.97), "Jutsu efektleri hazırlanıyor")
+			_loading_progress(clampf(ShaderWarm.progress(), 0.05, 0.97), "$misc_preparing_jutsu_effects$")
 	BuildSites.boost = false
 	ShaderWarm.fast = false
 	player.set_physics_process(true)
@@ -609,7 +609,7 @@ func _route(e: InputEvent) -> void:
 		var PB = preload("res://scripts/actors/proto_body.gd")
 		PB.mode = 0 if PB.mode != 0 else -1   # yeni model varsayılan; F10 eski bedenle karşılaştırma
 		player.rebuild_model()
-		Hud.banner("Model", "Eski beden" if PB.mode == 0 else "Yeni model", Color(0.7, 0.85, 1.0))
+		Hud.banner("Model", "$misc_old_body$" if PB.mode == 0 else "$misc_new_model$", Color(0.7, 0.85, 1.0))
 		return
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F9 and player != null:   # görünmez yapı teşhisi (oyuncu raporu)
 		preload("res://scripts/core/inv_check.gd").run(get_tree(), player.global_position)
@@ -757,11 +757,11 @@ func use_item(id: String) -> void:
 	if id == "salve":
 		# sahiplik kuralı arayüzle aynı (Stats.unlimited: bir kez alınır = envanterde 1); sahip değilsen H çalışmaz
 		if int(Game.profile.get("inventory", {}).get("salve", 0)) <= 0:
-			Hud.msg("Hiç %s yok." % Data.items.get("salve", {"name": "Merhem"})["name"], Color(1, 0.6, 0.5))
+			Hud.msg(Lang.f("misc_have_no", {"salve": Data.items.get("salve", {"name": "$misc_salve$"})["name"]}), Color(1, 0.6, 0.5))
 			return
 		var sl = salve_cooldown()
 		if sl > 0.0:
-			Hud.msg("Merhem için %d sn bekle." % ceili(sl), Color(0.6, 1.0, 0.65))
+			Hud.msg(Lang.f("misc_wait_for_ointment", {"n": ceili(sl)}), Color(0.6, 1.0, 0.65))
 			return
 		cd_start("salve_ready_c", SALVE_CD)
 		player.hp = minf(player.max_hp, player.hp + maxf(50.0, player.max_hp * 0.35) * (1.0 + LazyFx.g("Stats").skill(Game.profile, "heal")))
@@ -778,7 +778,7 @@ func use_item(id: String) -> void:
 		# asker hapı bitmez: bekleme süresiyle kullanılır
 		var left = pill_cooldown()
 		if left > 0.0:
-			Hud.msg("Asker hapı için %d sn bekle." % ceili(left), Color(1, 0.75, 0.45))
+			Hud.msg(Lang.f("misc_wait_for_soldier_pill", {"left": ceili(left)}), Color(1, 0.75, 0.45))
 			return
 		cd_start("pill_ready_c", PILL_CD)
 		player.chakra = minf(player.max_chakra, player.chakra + maxf(60.0, player.max_chakra * 0.35))
@@ -786,12 +786,12 @@ func use_item(id: String) -> void:
 		if String(Game.profile.get("clan", "")) == "akimichi":
 			# asker hapı (Hyōrōgan) sıkıştırılmış besin: Akimichi kalorisinin yarısını doldurur
 			Game.profile["kalori"] = minf(LazyFx.g("ClanMech").KALORI_MAX, float(Game.profile.get("kalori", LazyFx.g("ClanMech").KALORI_MAX)) + LazyFx.g("ClanMech").KALORI_MAX * 0.5)
-			Hud.msg("Asker hapı: kalori doldu (+%%%d)." % 50, Color(1.0, 0.65, 0.25))
+			Hud.msg(Lang.f("misc_soldier_pill_calories_restored", {"n": 50}), Color(1.0, 0.65, 0.25))
 		FX.aura(player, Color(1, 0.7, 0.3), 0.8)
 		Sfx.play("heal", player.global_position, 0.8)
 		return
 	if int(inv.get(id, 0)) <= 0:
-		Hud.msg("Hiç %s yok." % Data.items.get(id, {"name": id})["name"], Color(1, 0.6, 0.5))
+		Hud.msg(Lang.f("misc_have_no", {"salve": Data.items.get(id, {"name": id})["name"]}), Color(1, 0.6, 0.5))
 		return
 	inv[id] = int(inv[id]) - 1
 	match id:
@@ -813,7 +813,7 @@ func travel_to_map(mx: float, my: float, name: String) -> void:
 	# üstüne kurulup onu gömüyordu: köy ışınlanması gibi yüklemeyi bekle, köyün kenarına in
 	for v in Game.world_info.get("villages", []):
 		if String(v["id"]) != "konoha" and Vector2(mx, my).distance_to(Vector2(float(v["x"]), float(v["y"]))) < float(v["r"]):
-			fast_travel(String(v["id"]), "Işınlanma", name)
+			fast_travel(String(v["id"]), "$misc_teleport$", name)
 			return
 	resume()
 	_leave_interior()
@@ -825,7 +825,7 @@ func travel_to_map(mx: float, my: float, name: String) -> void:
 	q = _dry_land(q)
 	q.y = Game.ground_height(q.x, q.z)
 	player.respawn(q + Vector3.UP * 0.5)
-	Hud.banner(name, "Işınlanma", Color(0.8, 0.95, 1.0))
+	Hud.banner(name, "$misc_teleport$", Color(0.8, 0.95, 1.0))
 
 
 ## Işınlanma noktası suyun içindeyse (göl yatağı, nehir, kıyı) en yakın kuru zemine: halkalarla dışa doğru ara
@@ -844,7 +844,7 @@ func _dry_land(q: Vector3) -> Vector3:
 	return q
 
 
-func fast_travel(vid: String, sub := "Hızlı seyahat", title := "") -> void:
+func fast_travel(vid: String, sub := "$misc_fast_travel$", title := "") -> void:
 	var v = Game.village(vid)
 	resume()
 	_leave_interior()
@@ -857,13 +857,13 @@ func fast_travel(vid: String, sub := "Hızlı seyahat", title := "") -> void:
 	var rec: Dictionary = vs.request(vid) if vs and vid != "konoha" else {"done": true}
 	if not rec.get("done", true):
 		_show_loading()
-		(loading.find_child("L", true, false) as Label).text = "%s yükleniyor..." % v["name"]
+		(loading.find_child("L", true, false) as Label).text = Lang.f("misc_loading", {"who": Lang.who(v)})
 		get_tree().paused = false
 		player.set_physics_process(false)
 		BuildSites.budget_ms = 120.0
 		var t0 = Time.get_ticks_msec()
 		while not rec.get("done", false) and Time.get_ticks_msec() - t0 < 90000:
-			_loading_progress(clampf((Time.get_ticks_msec() - t0) / 15000.0, 0.05, 0.95), LazyFx.g("Lang").t("%s kuruluyor") % v["name"])
+			_loading_progress(clampf((Time.get_ticks_msec() - t0) / 15000.0, 0.05, 0.95), Lang.tf("misc_being_built", {"who": Lang.who(v)}))
 			await get_tree().process_frame
 		BuildSites.budget_ms = 8.0
 		player.set_physics_process(true)
@@ -953,9 +953,9 @@ func _vram_log(dt: float) -> void:
 		# kare hızı + nerede (köy / biyom) + ayar: "nerede kasıyor" loglardan okunsun
 		var pp = player.global_position
 		var vid = WorldDay.village_of(pp)
-		var where = vid if vid != "" else ("biyom %d" % int(Game.biome_at(pp.x, pp.z)))
+		var where = vid if vid != "" else (Lang.f("misc_biome", {"biome_at": int(Game.biome_at(pp.x, pp.z))}))
 		if Interiors.inst and Interiors.inst.inside != "":
-			where = "iç mekân " + String(Interiors.inst.inside)
+			where = "$misc_interior$" + String(Interiors.inst.inside)
 		var ws = get_window().size
 		print("FPS %d dk: ort %.0f, en uzun kare %.0f ms | %s | kalite %d, görüş %.2f | %dx%d" % [int(Time.get_ticks_msec() / 60000.0), _fps_n / _fps_t, _fps_worst * 1000.0, where,
 			int(Game.settings.get("quality", 2)), float(Game.settings.get("view", 1.0)), ws.x, ws.y])
@@ -986,7 +986,7 @@ func _vram_log(dt: float) -> void:
 func _process(dt: float) -> void:
 	_vram_log(dt)
 	if Game.auto_q_note >= 0 and mode == "game" and player and loading == null:   # ilk açılışta ekran kartına göre kademe düşürüldüyse haber ver
-		Hud.banner(Lang.t("Grafik ayarı ekran kartına göre: %s") % Lang.t(Game.QUALITY4_NAMES[Game.auto_q_note]), "Ayarlar > Görüntü'den değiştirebilirsin", Color(1.0, 0.75, 0.3))
+		Hud.banner(Lang.tf("misc_graphics_set_for_graphics_card", {"auto_q_note": Lang.t(Game.QUALITY4_NAMES[Game.auto_q_note])}), "$misc_can_change_settings_display$", Color(1.0, 0.75, 0.3))
 		Game.auto_q_note = -1
 	if mode == "menu" and menu_cam:
 		menu_t += dt * 0.05

@@ -75,11 +75,11 @@ static func _open(vid: String, c: String, t: String, data := {}) -> void:
 	issues(vid, c).append(e)
 	_cd(CP().rec(vid, c), t, 1.0)
 	if CP().player_kage_of(vid):
-		Kage.add_log("%s klanı: %s" % [CP().cn(c), title(vid, c, e)])
+		Kage.add_log(Lang.f("clans_clan", {"clan": CP().cn(c), "village": title(vid, c, e)}))
 		if Time.get_ticks_msec() - _msg_ms < 45000:
 			return   # aynı anda birden çok ulak yürümez (her biri model kurar: takılma); sözcü yine makamda bekler
 		_msg_ms = Time.get_ticks_msec()
-		messenger(vid, c, LazyFx.g("Lang").t("Kage-sama, %s klanı adına geldim: %s. Temsilcimiz makamınızda sizi bekliyor.") % [CP().cn(c), title(vid, c, e)])
+		messenger(vid, c, Lang.tf("clans_kage_sama_i_come_behalf", {"clan": CP().cn(c), "village": title(vid, c, e)}))
 
 
 ## Klanın sözcüsü: klan başı, yoksa en yaşlı büyük, yoksa en yaşlı yetişkin (kayıttaki gerçek kişi)
@@ -104,7 +104,7 @@ static func messenger(vid: String, c: String, msg: String, anbu := false, wp_vid
 		v.display_override = who
 		v.look_extra = look
 	elif anbu:
-		v.display_override = LazyFx.g("Lang").t("ANBU Ulak")
+		v.display_override = LazyFx.g("Lang").t("$clans_anbu_messenger$")
 		v.look_extra = Interiors.anbu_look("anbu_kurt", randi(), vid)
 	elif not p.is_empty():
 		v.display_override = CF().pname(p, c)
@@ -133,7 +133,7 @@ static func messenger(vid: String, c: String, msg: String, anbu := false, wp_vid
 			Hud.dialog(String(v.display), msg, opts)
 			var tp = office_pos(vid) if wp_vid == "" else null   # zirve daveti: işaret zaten ev sahibi köyde
 			if tp != null:
-				Game.profile["waypoint"] = [tp.x, tp.y, tp.z, LazyFx.g("Lang").t("Kage makamı")]
+				Game.profile["waypoint"] = [tp.x, tp.y, tp.z, LazyFx.g("Lang").t("$clans_kages_office$")]
 				Game.profile["track"] = "waypoint"
 			break
 	await Game.get_tree().create_timer(6.0).timeout
@@ -161,7 +161,7 @@ static func audience(it: Dictionary) -> void:
 			e = x
 			break
 	if e.is_empty():
-		Hud.dialog(String(it.get("who", "")), LazyFx.g("Lang").t("Derdimiz çözüldü, Kage-sama. Teşekkür ederiz."), [])
+		Hud.dialog(String(it.get("who", "")), LazyFx.g("Lang").t("$clans_our_matter_settled_kage_sama$"), [])
 		var n0 = it.get("npc")
 		if n0 != null and is_instance_valid(n0):
 			n0.vanish()
@@ -172,7 +172,7 @@ static func audience(it: Dictionary) -> void:
 		opts.append({"label": LazyFx.g("Lang").t(String(o[1])), "cb": func():
 			var r := resolve(vid, c, int(e["id"]), key)
 			var more: bool = issues(vid, c).any(func(x): return not x.get("mission", false))
-			var nxt := [] if not more else [{"label": LazyFx.g("Lang").t("Başka bir derdiniz var mı?"), "cb": func(): audience(it)}]
+			var nxt := [] if not more else [{"label": LazyFx.g("Lang").t("$clans_there_anything_else$"), "cb": func(): audience(it)}]
 			Hud.dialog(String(it.get("who", "")), r if r != "" else "...", nxt)
 			if r != "" and not more:
 				var n = it.get("npc")
@@ -251,14 +251,14 @@ static func title(vid: String, c: String, e: Dictionary) -> String:
 	if String(e["t"]) == "konu":
 		return LazyFx.g("ClanTopics").title(c, String(e.get("k", "")))
 	match String(e["t"]):
-		"sehit": return L.t("Şehitlerimiz (%d üye)") % int(e.get("n", 0))
-		"yer": return L.t("Mahallemiz dar geliyor (%d hane, %d ev)") % [int(e.get("hh", 0)), int(e.get("ev", 0))]
-		"polis": return L.t("Askerî polis yetkisi istiyoruz")
-		"muhur": return L.t("Yan kol kafes mühründen kurtulmak istiyor")
-		"kan_avi": return L.t("Kan soyumuz avlanıyor")
-		"cekisme": return L.t("Senju ile eski kan davası")
-		"bas": return L.t("Yeni klan başımızı tanıyın")
-		"goz": return L.t("Ölen üyemizin gözleri çalındı")
+		"sehit": return Lang.tf("clans_our_fallen_members", {"n": int(e.get("n", 0))})
+		"yer": return Lang.tf("clans_our_district_too_cramped_households", {"hh": int(e.get("hh", 0)), "ev": int(e.get("ev", 0))})
+		"polis": return L.t("$clans_we_want_military_police_authority$")
+		"muhur": return L.t("$clans_branch_house_wants_be_free$")
+		"kan_avi": return L.t("$clans_our_bloodline_being_hunted$")
+		"cekisme": return L.t("$clans_old_blood_feud_with_senju$")
+		"bas": return L.t("$clans_recognize_our_new_clan_head$")
+		"goz": return L.t("$clans_our_fallen_members_eyes_were$")
 	return String(e["t"])
 
 
@@ -268,14 +268,14 @@ static func text(vid: String, c: String, e: Dictionary) -> String:
 	if String(e["t"]) == "konu":
 		return LazyFx.g("ClanTopics").text(c, String(e.get("k", "")))
 	match String(e["t"]):
-		"sehit": return L.t("Son bir yılda %d üyemiz köy için öldü. Aileleri yasta; klan, fedakârlığının görülmesini istiyor.") % int(e.get("n", 0))
-		"yer": return L.t("%s ailelerinin %d hanesi %d eve sığmaya çalışıyor. Yeni aileler kuruldukça mahalle daralıyor.") % [cn, int(e.get("hh", 0)), int(e.get("ev", 0))]
-		"polis": return L.t("Uchiha, köyün güvenliğini kendi ellerine almak istiyor: askerî polis olarak suçluları yakalama ve yargılama yetkisi.")
-		"muhur": return L.t("Hyūga yan kolu, ana kolun kafes mührüyle kendilerini köle gibi tuttuğunu söylüyor. Mührün kaldırılmasını istiyorlar.")
-		"kan_avi": return L.t("Köyde kan soyu taşıyanlar 'lanetli' diye avlanıyor. %s ailesi saklanıyor; koruma istiyor.") % cn
-		"cekisme": return L.t("Uchiha ile Senju arasındaki eski düşmanlık yeniden alevlendi. İki klan da Kage'nin hangi tarafta olduğunu görmek istiyor.")
-		"bas": return L.t("%s klanının yeni başı %s, makamının Kage tarafından tanınmasını istiyor.") % [cn, _who(vid, c, e)]
-		"goz": return L.t("%s düşman elinde öldü; bedeni bulunduğunda gözleri yoktu. Klan, gözlerin peşine düşülmesini istiyor.") % _who(vid, c, e)
+		"sehit": return Lang.tf("clans_last_year_our_members_died", {"n": int(e.get("n", 0))})
+		"yer": return Lang.tf("clans_families_have_households_squeezed_into", {"clan": cn, "hh": int(e.get("hh", 0)), "ev": int(e.get("ev", 0))})
+		"polis": return L.t("$clans_uchiha_want_villages_security_their$")
+		"muhur": return L.t("$clans_hyuga_branch_house_says_main$")
+		"kan_avi": return Lang.tf("clans_those_who_carry_bloodline_hunted", {"clan": cn})
+		"cekisme": return L.t("$clans_old_enmity_between_uchiha_senju$")
+		"bas": return Lang.tf("clans_new_head_clan_asks_kage", {"clan": cn, "village": _who(vid, c, e)})
+		"goz": return Lang.tf("clans_died_at_enemy_hands_when", {"village": _who(vid, c, e)})
 	return ""
 
 
@@ -289,14 +289,14 @@ static func options(vid: String, c: String, e: Dictionary) -> Array:
 	if String(e["t"]) == "konu":
 		return LazyFx.g("ClanTopics").options(String(e.get("k", "")))
 	match String(e["t"]):
-		"sehit": return [["toren", "Anma töreni düzenle (−5.000)"], ["muaf", "Bir yıl köy savunmasından muaf tut"], ["ret", "Reddet"]]
-		"yer": return [["genislet", "Mahalleyi komşu evlere genişlet"], ["ret", "Yer yok, idare etsinler"]]
-		"polis": return [["ver", "Askerî polis yetkisi ver"], ["ret", "Reddet"]]
-		"muhur": return [["kaldir", "Yan kol mührünü kaldır"], ["koru", "Mühür kalsın"]]
-		"kan_avi": return [["koru", "Kan soyunu koru"], ["avla", "Ava göz yum"]]
-		"cekisme": return [["arabul", "Arabulucu ol"], ["uchiha", "Uchiha'nın yanında dur"], ["senju", "Senju'nun yanında dur"]]
-		"bas": return [["tani", "Törenle tanı"], ["yok", "Görmezden gel"]]
-		"goz": return [["iz", "Gözlerin peşine düş (görev)"], ["anbu", "ANBU'ya bırak"]]
+		"sehit": return [["toren", "$clans_hold_memorial_5_000$"], ["muaf", "$clans_exempt_them_from_village_defense$"], ["ret", "$clans_refuse$"]]
+		"yer": return [["genislet", "$clans_expand_district_into_neighboring_houses$"], ["ret", "$clans_there_no_room_they_will$"]]
+		"polis": return [["ver", "$clans_grant_military_police_authority$"], ["ret", "$clans_refuse$"]]
+		"muhur": return [["kaldir", "$clans_abolish_branch_house_seal$"], ["koru", "$clans_seal_stays$"]]
+		"kan_avi": return [["koru", "$clans_protect_bloodline$"], ["avla", "$clans_turn_blind_eye_hunt$"]]
+		"cekisme": return [["arabul", "$clans_mediate$"], ["uchiha", "$clans_side_with_uchiha$"], ["senju", "$clans_side_with_senju$"]]
+		"bas": return [["tani", "$clans_recognize_them_ceremony$"], ["yok", "$clans_ignore$"]]
+		"goz": return [["iz", "$clans_hunt_down_eyes_mission$"], ["anbu", "$clans_leave_anbu$"]]
 	return []
 
 
@@ -327,83 +327,83 @@ static func resolve(vid: String, c: String, id: int, key: String, by_npc := fals
 			if not by_npc:
 				var k = Kage.st()
 				if int(k["funds"]) < 5000:
-					return L.t("Hazinede yeterli para yok.")
+					return L.t("$clans_not_enough_money_treasury$")
 				k["funds"] = int(k["funds"]) - 5000
 			CP().change(vid, c, 10)
 			for o in others:
 				CP().change(vid, o, 2)
-			out = L.t("%s şehitleri için köy meydanında anma töreni yapıldı.") % cn
+			out = Lang.tf("clans_memorial_was_held_village_square", {"clan": cn})
 		["sehit", "muaf"]:
 			CP().rec(vid, c)["exempt_until"] = Aging.clock() + YEAR
 			CP().change(vid, c, 14)
 			for o in others:
 				CP().change(vid, o, -3)
-			out = L.t("%s klanı bir yıl köy savunmasına çağrılmayacak. Diğer klanlar yükün kendilerine kaldığını söylüyor.") % cn
+			out = Lang.tf("clans_clan_will_not_be_called", {"clan": cn})
 		["sehit", "ret"], ["yer", "ret"], ["polis", "ret"], ["bas", "yok"]:
 			CP().change(vid, c, -10 if String(e["t"]) != "bas" else -5)
-			out = L.t("%s klanının isteği reddedildi.") % cn
+			out = Lang.tf("clans_clans_request_was_refused", {"clan": cn})
 		["yer", "genislet"]:
 			var got: Array = CF().extend_district(vid, c, int(ceil((int(e.get("hh", 0)) - int(e.get("ev", 0))) * 0.6)))
 			CP().change(vid, c, 15)
 			if not got.is_empty():
 				CP().change(vid, String(got[0]), -12)
-				out = L.t("%s mahallesi %d ev genişledi; evler %s klanından alındı.") % [cn, int(got[1]), CP().cn(String(got[0]))]
+				out = Lang.tf("clans_district_grew_by_houses_houses", {"clan": cn, "got": int(got[1]), "clan2": CP().cn(String(got[0]))})
 			else:
-				out = L.t("%s mahallesi genişletildi.") % cn
+				out = Lang.tf("clans_district_was_expanded", {"clan": cn})
 		["polis", "ver"]:
 			CP().rec(vid, c)["police"] = true
 			CP().change(vid, c, 20)
 			for o in others:
 				CP().change(vid, o, -5)
-			out = L.t("Uchiha artık köyün askerî polisi. Diğer klanlar bu gücü tedirginlikle izliyor.")
+			out = L.t("$clans_uchiha_now_villages_military_police$")
 		["muhur", "kaldir"]:
 			CP().rec(vid, c)["seal_off"] = true
 			CP().change(vid, c, 15)
-			out = L.t("Hyūga yan kolunun kafes mührü kaldırıldı. Ana kol bu kararı güçlükle kabul etti; prangadan kurtulan yan kol ninjaları artık tüm güçleriyle dövüşüyor.")
+			out = L.t("$clans_branch_houses_caged_bird_seal$")
 		["muhur", "koru"]:
 			CP().change(vid, c, -8)
-			out = L.t("Mühür kaldı. Yan kolun öfkesi büyüyor.")
+			out = L.t("$clans_seal_stays_branch_houses_anger$")
 		["kan_avi", "koru"]:
 			CP().change(vid, c, 18)
 			for o in others:
 				CP().change(vid, o, -6)
 			CP().rec(vid, c)["kan_safe"] = true
-			out = L.t("%s kan soyu Kage'nin koruması altına alındı.") % cn
+			out = Lang.tf("clans_bloodline_now_under_kages_protection", {"clan": cn})
 		["kan_avi", "avla"]:
-			var k2: int = CF().kill(vid, c, int(ceil(CF().members(vid, c).size() * 0.3)), "kan soyu avında öldürüldü", false)
+			var k2: int = CF().kill(vid, c, int(ceil(CF().members(vid, c).size() * 0.3)), "$clans_was_killed_bloodline_hunt$", false)
 			CP().change(vid, c, -40)
 			for o in others:
 				CP().change(vid, o, 4)
-			out = L.t("Kan soyu avında %d %s öldürüldü. Sağ kalanlar intikam yemini etti.") % [k2, cn]
+			out = Lang.tf("clans_were_killed_bloodline_hunt_survivors", {"n": k2, "clan": cn})
 		["cekisme", "arabul"]:
 			CP().change(vid, "uchiha", 5)
 			CP().change(vid, "senju", 5)
 			CP().rec(vid, c)["cekisme_done"] = true
-			out = L.t("Kage iki klanın büyüklerini aynı masaya oturttu; gerginlik şimdilik yatıştı.")
+			out = L.t("$clans_kage_sat_elders_both_clans$")
 		["cekisme", "uchiha"], ["cekisme", "senju"]:
 			var win: String = key
 			var lose: String = "senju" if key == "uchiha" else "uchiha"
 			CP().change(vid, win, 12)
 			CP().change(vid, lose, -12)
-			out = L.t("Kage %s klanının yanında durdu; %s klanı öfkeli.") % [CP().cn(win), CP().cn(lose)]
+			out = Lang.tf("clans_kage_stood_with_clan_clan", {"clan": CP().cn(win), "clan2": CP().cn(lose)})
 		["bas", "tani"]:
 			var hd: Dictionary = CF().head(vid, c)
 			if not hd.is_empty():
 				hd["hd_ok"] = true
 			CP().change(vid, c, 8)
-			out = L.t("%s, %s klanının başı olarak törenle tanındı.") % [_who(vid, c, e), cn]
+			out = Lang.tf("clans_was_recognized_ceremony_as_head", {"village": _who(vid, c, e), "clan": cn})
 		["goz", "iz"]:
 			if by_npc:
 				CP().change(vid, c, 10)
-				out = L.t("Gözlerin peşine bir av takımı gönderildi.")
+				out = L.t("$clans_hunter_team_was_sent_after$")
 			else:
 				_eye_mission(vid, c, e)
 				close = false
 				e["mission"] = true
-				out = L.t("Gözlerin peşine düşüyorsun. İz, köyün dışında.")
+				out = L.t("$clans_go_after_eyes_trail_leads$")
 		["goz", "anbu"]:
 			CP().change(vid, c, 3)
-			out = L.t("Soruşturma ANBU'ya bırakıldı.")
+			out = L.t("$clans_investigation_was_left_anbu$")
 		_:
 			return ""
 	if close:
@@ -454,11 +454,11 @@ static func _eye_mission(vid: String, c: String, e: Dictionary) -> void:
 	var M = Missions
 	var start: Array = M._spot(vid, 260, 420)
 	var hide: Array = M._spot(vid, 600, 900)
-	M.accept({"title": LazyFx.g("Lang").t("Çalınan gözler"), "rank": "B", "village": vid, "giver": CP().cn(c),
+	M.accept({"title": LazyFx.g("Lang").t("$clans_stolen_eyes$"), "rank": "B", "village": vid, "giver": CP().cn(c),
 		"brief": text(vid, c, e), "clan_issue": [vid, c, int(e["id"])],
-		"steps": [{"kind": "track", "from": start, "to": hide, "text": LazyFx.g("Lang").t("Gözleri çalanların izini sür.")},
-			{"kind": "kill", "at": hide, "enemy": "rogue", "n": 3, "camp": true, "text": LazyFx.g("Lang").t("Göz hırsızlarını yen.")},
-			{"kind": "goto", "at": M._inside(vid, 0.0, 0.2), "r": 18.0, "name": "Köy", "text": LazyFx.g("Lang").t("Gözleri klana teslim et.")}]})
+		"steps": [{"kind": "track", "from": start, "to": hide, "text": LazyFx.g("Lang").t("$clans_track_down_whoever_stole_eyes$")},
+			{"kind": "kill", "at": hide, "enemy": "rogue", "n": 3, "camp": true, "text": LazyFx.g("Lang").t("$clans_defeat_eye_thieves$")},
+			{"kind": "goto", "at": M._inside(vid, 0.0, 0.2), "r": 18.0, "name": "$misc_village$", "text": LazyFx.g("Lang").t("$clans_return_eyes_clan$")}]})
 
 
 static func on_mission_done(ci: Array) -> void:
@@ -468,7 +468,7 @@ static func on_mission_done(ci: Array) -> void:
 		if int(e["id"]) == int(ci[2]):
 			issues(vid, c).erase(e)
 	CP().change(vid, c, 22)
-	Hud.banner(LazyFx.g("Lang").t("GÖZLER GERİ GELDİ"), LazyFx.g("Lang").t("%s klanı ölüsünü gözleriyle birlikte toprağa verdi. Klan sana borçlu.") % CP().cn(c), Color(1.0, 0.85, 0.45))
+	Hud.banner(LazyFx.g("Lang").t("$clans_eyes_back$"), Lang.tf("clans_clan_buried_its_dead_with", {"clan": CP().cn(c)}), Color(1.0, 0.85, 0.45))
 
 
 ## Bir kararın oy veren klana etkisi: +1 lehine, −1 aleyhine, 0 etkisiz (konsey oylaması)

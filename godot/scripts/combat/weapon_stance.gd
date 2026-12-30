@@ -9,7 +9,7 @@ extends RefCounted
 const WeaponBM = preload("res://scripts/combat/weapon_bm.gd")
 const KeyedCombos = preload("res://scripts/combat/keyed_combos.gd")
 const IDS := ["hafif", "orta", "agir"]
-const NAMES := {"hafif": "Hafif duruş", "orta": "Orta duruş", "agir": "Ağır duruş"}
+const NAMES := {"hafif": "$combat_light_stance$", "orta": "$combat_medium_stance$", "agir": "$combat_heavy_stance$"}
 ## uzun tek elli kılıçlar: ters tutuş + iki elle
 const KEN := ["katana", "kusanagi", "chokuto", "kokuto", "kurosawa", "hono_ken", "gariando", "naitosodo", "wakizashi"]
 ## kısa bıçaklar: ters tutuş (iki elle tutulmaz)

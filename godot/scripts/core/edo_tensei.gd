@@ -94,7 +94,7 @@ static func add_dna(e: Node) -> void:
 			d["slots"][str(i)] = int(d["seq"])
 			break
 	if "kuchiyose_edo_tensei" in Game.profile.get("learned", []):
-		Hud.msg(LazyFx.g("Lang").t("Edo Tensei: %s'in DNA'sı alındı (%d / %d).") % [nm, dna.size(), ARCHIVE_MAX], COL, 4.0)
+		Hud.msg(Lang.tf("misc_edo_tensei_dna_collected", {"who": nm, "dna": dna.size(), "archive_max": ARCHIVE_MAX}), COL, 4.0)
 
 
 ## Yuvaya DNA ata (0 = boş). Kap bedene bağlıdır: beden başka yuvaya geçse de kabı onunla gider.
@@ -253,8 +253,8 @@ static func on_down(e: Enemy, _info: Dictionary) -> bool:
 		e.model.visible = false
 		if e.nameplate:
 			e.nameplate.visible = false
-		Combat.popup_text(at + Vector3.UP * 2.4, LazyFx.g("Lang").t("%s: kap dağıldı, beden yok oldu") % nm, COL)
-		Hud.msg(LazyFx.g("Lang").t("Edo Tensei: %s'in kabı yok oldu. Yeniden diriltmek için yeni bir kurban gerek.") % nm, COL, 5.0)
+		Combat.popup_text(at + Vector3.UP * 2.4, Lang.tf("misc_vessel_crumbled_body_gone", {"who": nm}), COL)
+		Hud.msg(Lang.tf("misc_edo_tensei_vessel_destroyed_need", {"who": nm}), COL, 5.0)
 		e.get_tree().create_timer(1.0).timeout.connect(func(): if is_instance_valid(e): e.queue_free())
 		return true
 	data()["vessel"][str(id)] = left
@@ -266,7 +266,7 @@ static func on_down(e: Enemy, _info: Dictionary) -> bool:
 	if e.nameplate:
 		e.nameplate.visible = false
 	e.process_mode = Node.PROCESS_MODE_DISABLED
-	Combat.popup_text(at + Vector3.UP * 2.4, LazyFx.g("Lang").t("Kül oldu... yeniden birleşiyor (kap %d / %d)") % [left, VESSEL], COL)
+	Combat.popup_text(at + Vector3.UP * 2.4, Lang.tf("misc_turned_ash_reforming_vessel", {"left": left, "vessel": VESSEL}), COL)
 	e.get_tree().create_timer(ASH_T).timeout.connect(func():
 		if not is_instance_valid(e) or e.has_meta("edo_gone"):
 			return

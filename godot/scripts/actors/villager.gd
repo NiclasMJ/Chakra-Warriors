@@ -5,33 +5,33 @@ extends Fighter
 ## Konuşma balonları (Label3D), oyuncuyu rütbesine göre selamlama, çarpınca tepki.
 
 const LINES := {
-	"walker": ["Bugün hava çok güzel, değil mi?", "Ichiraku'nun yeni ramen tarifi efsaneymiş!", "Hokage Kulesi'nde yine görev kuyruğu var.",
-		"Pazardan taze balık aldım, akşam ızgara yapacağım.", "Son zamanlarda sınırda tuhaf ninjalar görülüyormuş... dikkatli ol.",
-		"Kayadaki yüzlere her bakışımda içim ısınıyor."],
-	"kid": ["Hey! Sen de akademidensin değil mi? Yarışalım mı?", "Ben büyüyünce Hokage olacağım!", "Kawarimi'yi daha yapamıyorum, hep kütük düşüyor...",
-		"Shuriken atmayı öğretir misin? Lütfeeen!", "Saklambaç oynuyoruz, sen ebesin!", "Annem akademiden sonra eve gel dedi ama..."],
-	"chat": ["...ve sonra Chunin sınavında rakibini tek hamlede yenmiş!", "Duydun mu? Kumo'dan elçiler gelmiş.", "Fiyatlar yine artmış, bu Ryō nereye gidiyor?",
-		"Oğlum Genin oldu, gururluyum!"],
-	"vendor": ["Taze sebzeler! Bugün toplandı!", "Kunai, shuriken! Akademi öğrencilerine indirim!", "Dango, sıcacık dango!", "Ninja çantası lazım mı? En sağlamı bende!"],
-	"sitter": ["Biraz dinleniyorum... Gençler hep koşturuyor.", "Benim gençliğimde savaş vardı, şimdi barış... kıymetini bilin.", "Bu bankta oturup köyü izlemeyi seviyorum."],
-	"patrol": ["Devriyedeyiz. Bir sorun görürsen haber ver.", "Akademi öğrencisi misin? Çok çalış, Ateşin İradesi seninle.", "Kapıdan çıkarken dikkatli ol, ormanlar tehlikeli."],
-	"roof": ["Çatılar en hızlı yol! Yakala beni!"],
-	"shopper": ["Bu fiyata mı? Biraz indirim yap!", "Şu elmalar ne kadar taze...", "Akşam yemeğine ne alsam?"],
-	"spar": ["Bir tur daha! Bu sefer Kawarimi yok!", "Taijutsu'nda açık veriyorsun!", "Antrenman bitmeden eve gitmek yok!"],
-	"worker": ["Yeni ev yapıyoruz, ahşap jutsu olsa ne kolay olurdu...", "Kalas dikkat! Kafana düşmesin!", "Bu çatı yarın bitecek."],
-	"guard": ["Kapı nöbeti sıkıcı ama önemli.", "Kimlik kontrolü! Şaka şaka, geç bakalım.", "Gece nöbeti uzun sürer."],
-	"drunk": ["Hık! Bir şişe sake daha...", "Ben... hık... bir zamanlar Jonin olacaktım!", "Ay iki tane mi? Hık!"],
-	"ball": ["Pas ver, pas!", "Gol! Gol!", "Top bende!"],
-	"customer": ["Burası köyün en iyisi.", "Hmm, karar veremedim...", "Görevden sonra buraya gelmek gibisi yok."],
-	"student": ["Mühürler çok karışık...", "Sensei bugün sınav yapacak mı?", "Teneffüs ne zaman?"],
-	"patient": ["Bir görevde yaralandım...", "Tıbbi ninjalar mucize yaratıyor."],
+	"walker": ["$talk_lovely_weather_today_isnt$", "$talk_they_say_ichirakus_new_ramen$", "$talk_theres_another_mission_queue_at$",
+		"$talk_i_got_fresh_fish_at$", "$talk_strange_ninja_have_been_seen$",
+		"$talk_every_time_i_look_at$"],
+	"kid": ["$talk_hey_youre_from_academy_too$", "$talk_when_i_grow_up_im$", "$talk_i_still_cant_do_kawarimi$",
+		"$talk_will_teach_me_throw_shuriken$", "$talk_were_playing_hide_seek_youre$", "$talk_mom_said_come_home_after$"],
+	"chat": ["$talk_then_chunin_exam_they_beat$", "$talk_did_hear_envoys_have_come$", "$talk_prices_have_gone_up_again$",
+		"$talk_my_son_became_genin_im$"],
+	"vendor": ["$talk_fresh_vegetables_picked_today$", "$talk_kunai_shuriken_discount_for_academy$", "$talk_dango_piping_hot_dango$", "$talk_need_ninja_pouch_ive_got$"],
+	"sitter": ["$talk_im_resting_bit_young_people$", "$talk_my_youth_there_was_war$", "$talk_i_love_sitting_this_bench$"],
+	"patrol": ["$talk_were_patrol_let_us_know$", "$talk_academy_student_study_hard_will$", "$talk_be_careful_when_go_out$"],
+	"roof": ["$talk_rooftops_fastest_way_catch_me$"],
+	"shopper": ["$talk_at_this_price_give_me$", "$talk_how_fresh_these_apples$", "$talk_what_should_i_get_for$"],
+	"spar": ["$talk_one_more_round_no_kawarimi$", "$talk_youre_leaving_openings_taijutsu$", "$talk_nobody_goes_home_until_trainings$"],
+	"worker": ["$talk_were_building_new_house_wood$", "$talk_watch_plank_dont_let_fall$", "$talk_this_roof_will_be_finished$"],
+	"guard": ["$talk_gate_duty_boring_but_important$", "$talk_id_check_just_kidding_go$", "$talk_night_watch_drags$"],
+	"drunk": ["$talk_hic_another_bottle_sake$", "$talk_i_hic_was_going_be$", "$talk_there_two_moons_hic$"],
+	"ball": ["$talk_pass_pass$", "$talk_goal_goal$", "$talk_ive_got_ball$"],
+	"customer": ["$talk_this_place_best_village$", "$talk_hmm_i_cant_decide$", "$talk_nothing_beats_coming_here_after$"],
+	"student": ["$talk_seals_so_complicated$", "$talk_sensei_giving_test_today$", "$talk_whens_recess$"],
+	"patient": ["$talk_i_got_hurt_mission$", "$talk_medical_ninja_work_miracles$"],
 }
 const CALLS := {
-	"vendor": ["Taze sebze!", "Buyrun, buyrun!", "Sıcak dango!", "Kunai indirimde!", "Taze balık!", "Bugüne özel!"],
-	"drunk": ["Hık!", "Sake...", "Lalala~"],
-	"ball": ["Pas!", "Benim!", "Gooool!"],
-	"spar": ["Hah!", "Hıyaa!", "Tekrar!"],
-	"worker": ["Kaldır!", "Dikkat!"],
+	"vendor": ["$talk_fresh_vegetables$", "$talk_come_come$", "$talk_hot_dango$", "$talk_kunai_sale$", "$talk_fresh_fish$", "$talk_today_only$"],
+	"drunk": ["$talk_hic$", "Sake...", "Lalala~"],
+	"ball": ["$talk_pass$", "$talk_mine$", "$talk_gooaal$"],
+	"spar": ["Hah!", "$talk_hiyaa$", "$talk_again$"],
+	"worker": ["$talk_lift$", "$talk_watch_out$"],
 }
 
 const VillagerJobs = preload("res://scripts/actors/villager_jobs.gd")
@@ -47,7 +47,7 @@ var roof_land := 0.0
 var roof_wait := 0.0   # çatıya konunca çevreyi kollama süresi (eskiden hiç beklemeden zıplıyordu: "NPC'ler neden zıplıyor?")
 var hop_from := Vector3.ZERO
 var hop_to := Vector3.ZERO
-var display := "Köylü"
+var display := "$misc_villager$"
 # yeni davranışlar
 var interior := false
 var _civ := -1          # -1 bilinmiyor, 0 ninja, 1 sivil (kan alarmında kaçar)
@@ -117,11 +117,11 @@ func plan_look() -> void:
 		"kid", "ball", "student":
 			lk["age"] = "child"
 			speed = 6.5
-			display = "Çocuk" if role != "student" else "Akademi Öğrencisi"
+			display = "$talk_child$" if role != "student" else "$talk_academy_student$"
 		"patrol", "roof", "guard":
 			lk.merge(ninja, true)
 			speed = 4.5 if role != "roof" else 14.0
-			display = "Konoha Chunin" if role != "guard" else "Kapı Nöbetçisi"
+			display = "Konoha Chūnin" if role != "guard" else "$talk_gate_guard$"
 		"spar":
 			lk.merge(ninja, true)
 			if randf() < 0.5:
@@ -129,39 +129,39 @@ func plan_look() -> void:
 				lk["top_style"] = ["ceket", "yakali", "tisort"].pick_random()
 				lk["top"] = [Color(0.15, 0.2, 0.33), Color(0.45, 0.15, 0.15), Color(0.2, 0.38, 0.22), Color(0.95, 0.5, 0.12)].pick_random()
 				lk["age"] = "teen"
-			display = "Antrenman Yapan Ninja"
+			display = "$talk_training_ninja$"
 		"teacher":
 			lk.merge(ninja, true)
-			display = "Akademi Hocası"
+			display = "$talk_academy_teacher$"
 		"sitter":
 			lk["hair"] = Color(0.8, 0.8, 0.82)
 			lk["age"] = "adult"
 			lk["face_mark"] = "kırışık"
 			lk["beard"] = randf() < 0.6
-			display = "Yaşlı Köylü"
+			display = "$talk_elderly_villager$"
 		"vendor", "keeper":
-			display = "Satıcı" if role == "vendor" else "Dükkâncı"
+			display = "$talk_vendor$" if role == "vendor" else "$talk_shopkeeper$"
 			lk["age"] = "adult"
 			lk["top_style"] = ["uzun", "tisort"].pick_random()
 			lk["beard"] = lk["gender"] == "m" and randf() < 0.3
 		"nurse":
 			lk.merge({"top": Color(0.96, 0.96, 0.97), "top2": Color(0.96, 0.96, 0.97), "pants": Color(0.9, 0.9, 0.92), "top_style": "uzun", "age": "young"}, true)
-			display = "Tıbbi Ninja"
+			display = "$talk_medical_ninja$"
 		"worker":
 			lk.merge({"top_style": "tisort", "top": Color(0.55, 0.42, 0.3), "pants": Color(0.3, 0.27, 0.24), "age": "adult", "band": Color(0.85, 0.85, 0.85), "band_style": "head"}, true)
-			display = "İnşaat İşçisi"
+			display = "$talk_construction_worker$"
 		"job":
 			VillagerJobs.base_look(self, lk)
 		"drunk":
 			lk.merge({"age": "adult", "top": Color(0.6, 0.35, 0.3), "beard": true}, true)
 			speed = 1.3
-			display = "Sarhoş Adam"
+			display = "$talk_drunk_man$"
 		"shopper":
 			lk["age"] = ["adult", "adult", "young"].pick_random()
-			display = "Alışverişçi"
+			display = "$talk_shopper$"
 		"customer", "patient":
 			lk["age"] = ["adult", "young", "teen"].pick_random()
-			display = "Müşteri" if role == "customer" else "Hasta"
+			display = "$talk_customer$" if role == "customer" else "$talk_patient$"
 		_:
 			lk["age"] = ["adult", "adult", "young", "teen"].pick_random()
 			lk["beard"] = lk["age"] == "adult" and randf() < 0.3
@@ -256,9 +256,9 @@ func talk() -> void:
 	# kaçaktan kaçmaz, seni tanıyıp karşına dikilir; saldırı seçeneği açık (köy NPC'si gibi sohbet etmez)
 	if has_meta("jinchuriki_of") and Orgs.is_rogue() and not interior:
 		var L = LazyFx.g("Lang")
-		Hud.dialog(display, L.t("Bingo Kitabındaki o kaçak... Köyüme adım atmaya cüretin var mı? İçimdekini almaya geldiysen, önce beni geçmen gerek."), [
-			{"label": L.t("Saldır! (içindeki canavarı al — köyde suç)"), "cb": func(): TailedBeasts.attack_host(self)},
-			{"label": L.t("Geri çekil"), "cb": func(): pass}])
+		Hud.dialog(display, L.t("$talk_that_missing_nin_from_bingo$"), [
+			{"label": L.t("$talk_attack_take_beast_inside_them$"), "cb": func(): TailedBeasts.attack_host(self)},
+			{"label": L.t("$talk_back_off$"), "cb": func(): pass}])
 		return
 	if Orgs.rogue_confront(self):
 		return   # kaçaksın: köy ninjası konuşmaz, saldırır
@@ -268,7 +268,7 @@ func talk() -> void:
 	if Orgs.blood_on() and not interior:
 		# köyde kan döktün: kimse seninle konuşmaz — ailen ve dostların bile yüz çevirir
 		var mine = Orgs._spared(self)
-		Combat.popup_text(global_position + Vector3.UP * 2.2, (["Sen... ne yaptın?!", "Yaklaşma bana. Seni tanıyamıyorum.", "Bunu yapan sen misin?! Git buradan!"] if mine else ["Uzak dur benden!", "Lütfen... bana dokunma!", "Katil!"]).pick_random(), Color(1, 0.8, 0.6))
+		Combat.popup_text(global_position + Vector3.UP * 2.2, (["$talk_what_have_done$", "$talk_stay_away_from_me_i$", "$talk_did_this_get_out_here$"] if mine else ["$talk_stay_away_from_me$", "$talk_please_dont_hurt_me$", "$talk_murderer$"]).pick_random(), Color(1, 0.8, 0.6))
 		return
 	if Game.player and not has_meta("bedside"):   # hastane yatağında yatan: dönmez, kalkmaz (Discord 2026-12-05)
 		var to = Game.player.global_position - global_position
@@ -300,7 +300,7 @@ func talk() -> void:
 		if rk2 in [3, 5, 6] and not Orgs.is_rogue() and LazyFx.g("VillageFall").vid_at(global_position, 1.1) == Progress.home():
 			var kt2: String = Lang.t(Progress.kage_title(Progress.home()))
 			if not kt2 in line:   # kişisel sözün başında rütbene saygı
-				line = (Lang.t("(eğilir) %s-sama... ") % kt2 if rk2 == 6 else Lang.t("Jōnin-sama... ")) + Lang.t(line)   # önce çevir: önek eklenince şablon tutmaz
+				line = (Lang.tf("talk_bows_sama", {"kt2": kt2}) if rk2 == 6 else Lang.t("Jōnin-sama... ")) + Lang.t(line)   # önce çevir: önek eklenince şablon tutmaz
 		LazyFx.g("WorldFolk").talked(fk, self)
 	elif has_meta("world_person"):
 		var rg: Dictionary = WorldDay.regard_node(self)
@@ -310,11 +310,11 @@ func talk() -> void:
 	if role == "vendor" and MissionWork.SNACKS.has(stall_kind):
 		# tezgâhında ne varsa onu satar: al, tezgâhın önünde ye (para tezgâha, ürün elden, lokma lokma)
 		var sn: Array = MissionWork.SNACKS[stall_kind]
-		extra.append({"label": LazyFx.g("Lang").t("%s al (%d Ryō)") % [String(sn[0]), int(sn[1])], "tip": "Tezgâhın önünde yersin: can ve chakra biraz dolar.", "cb": func(): MissionWork.I().buy_snack(self, stall_kind)})
+		extra.append({"label": Lang.tf("talk_buy_ryo", {"text": String(sn[0]), "n": int(sn[1])}), "tip": "$talk_eat_at_stall_restores_some$", "cb": func(): MissionWork.I().buy_snack(self, stall_kind)})
 	if has_meta("orphan_kid"):   # yuva bahçesindeki yetim: oyna, dango ısmarla, bağ yeterse evlat edin
 		extra += LazyFx.g("Adoption").opts(self)
 	if has_meta("jinchuriki_of"):   # köyün jinchūriki'si: saldırılabilir; yenilince canavar bedeninden fışkırır (mühürle / salıver)
-		extra.append({"label": "Saldır! (içindeki canavarı al — köyde suç)", "cb": func(): TailedBeasts.attack_host(self)})
+		extra.append({"label": "$talk_attack_take_beast_inside_them$", "cb": func(): TailedBeasts.attack_host(self)})
 	Hud.dialog(display, line, LazyFx.g("Friends").options_for(self) + (LazyFx.g("Friends").small_talk(self) if fid == "" else []) + extra + ([] if has_meta("jinchuriki_of") or not HomeLife.kid_of(self).is_empty() else LazyFx.g("Crime").attack_option(self)))
 
 
@@ -827,7 +827,7 @@ func _physics_process(dt: float) -> void:
 				_unseat()
 			if _scream_t <= 0.0:
 				_scream_t = randf_range(4.0, 8.0)
-				Combat.popup_text(global_position + Vector3.UP * 2.2, (["Kaçın!", "Yardım edin!", "Katil!", "Muhafızlar!"] if blood else (["O... o burada! Kaçın!", "Adını duydum... yaklaşma!", "Çocukları içeri alın!"] if feared else ["Kaçak ninja! Kaçın!", "Alın bandı çizik... uzak durun!", "Muhafızlar! Bir nukenin!"])).pick_random(), Color(1, 0.8, 0.6))
+				Combat.popup_text(global_position + Vector3.UP * 2.2, (["$talk_run$", "$talk_help$", "$talk_murderer$", "$talk_guards$"] if blood else (["$talk_th_theyre_here_run$", "$talk_i_know_name_stay_away$", "$talk_get_children_inside$"] if feared else ["$talk_rogue_ninja_run$", "$talk_that_headband_slashed_stay_back$", "$talk_guards_nukenin$"])).pick_random(), Color(1, 0.8, 0.6))
 			_scream_t -= dt
 			var away: Vector3 = global_position - pl.global_position
 			away.y = 0.0
@@ -1057,7 +1057,7 @@ func _social(dt: float, dist: float) -> void:
 		set_meta("bumped_t", Time.get_ticks_msec())   # çarpışma laf atması tanışıklık kurmaz (2026-12-06 Discord)
 		model.play("hit", 0.05, 1.2, true)
 		var bl: String = LazyFx.g("Talk").rank_line(self, "bump")   # Kage'ye "koşma" denmez: özür diler, yol açar
-		say(bl if bl != "" else ["Hey! Dikkat et!", "Ay! Önüne baksana!", "Koşma şurada!", "Ninjalar hep acelede..."].pick_random())
+		say(bl if bl != "" else ["$talk_hey_watch$", "$talk_ow_watch_where_youre_going$", "$talk_no_running_here$", "$talk_ninja_always_hurry$"].pick_random())
 		if bl != "" and int(Game.profile.get("rank", 0)) == 6 and model.overlay:
 			bow_t = 1.2
 			model.overlay.set_pose("bow", 1.0)
@@ -1114,57 +1114,57 @@ func react(rg: Dictionary) -> void:
 func _greeting() -> String:
 	var rank = int(Game.profile.get("rank", 0))
 	var t = Game.world.env.time_of_day if Game.world else 0.5
-	var hello = Lang.t("Günaydın" if t < 0.42 else ("İyi akşamlar" if t > 0.72 else "Merhaba"))
+	var hello = Lang.t("$talk_good_morning$" if t < 0.42 else ("$talk_good_evening$" if t > 0.72 else "$talk_hello$"))
 	if Orgs.blood_on():
-		return ["Kaçın!", "O... az önce birini öldürdü!", "Yardım edin!"][randi() % 3]
+		return ["$talk_run$", "$talk_they_they_just_killed_someone$", "$talk_help$"][randi() % 3]
 	if Orgs.is_rogue():   # kaçak: köy rütbesiyle selam yok — Bingo Kitabı sınıfına göre tedirginlik/korku
 		var rr = Orgs.rogue_rank()
 		if role in ["kid", "ball"]:
-			return ["Anne! Alın bandı çizik bir ninja!", "O... kaçak ninja mı?", "Babam senden uzak durmamı söyledi!"][randi() % 3]
+			return ["$talk_mom_ninja_with_slashed_headband$", "$talk_that_rogue_ninja$", "$talk_my_dad_told_me_stay$"][randi() % 3]
 		if rr >= 3:
-			return ["B-Bingo Kitabı'ndaki S-rank kaçak... (geri çekilir)", "Kimse bakmasın ona... S-rank bir katil...", "Lütfen... burada kimse sana dokunmadı."][randi() % 3]
+			return ["$talk_th_rank_rogue_from_bingo$", "$talk_nobody_look_at_them_rank$", "$talk_please_nobody_here_has_touched$"][randi() % 3]
 		if rr == 2:
-			return ["Aranan bir kaçak... başına büyük ödül konmuş.", "Muhafızları mı çağırsam... (fısıltı)"][randi() % 2]
-		return ["Çizik alın bandı... kaçak bir ninja.", "Sorun çıkarma da git, kaçak.", "Hm. Bir nukenin."][randi() % 3]
+			return ["$talk_wanted_rogue_theres_big_bounty$", "$talk_should_i_call_guards_whisper$"][randi() % 2]
+		return ["$talk_slashed_headband_rogue_ninja$", "$talk_dont_make_trouble_just_go$", "$talk_hm_nukenin$"][randi() % 3]
 	var kt: String = Progress.kage_title(Progress.home())
 	var elder: bool = role == "sitter" or float(look.get("years", 30.0)) >= 60.0
 	if role in ["kid", "ball"]:
-		var kp := {0: ["Sen de akademidesin, değil mi?", "Yarın sınav var, korkuyorum!", "Bana Bunshin öğretir misin?", "Benimle saklambaç oynar mısın?"],
-			1: ["Vay, gerçek bir ninja!", "Alın koruyucun çok havalı!", "Ben de büyüyünce genin olacağım!", "Görevden mi geliyorsun?"],
-			2: ["Chūnin yeleği! Ben de bir gün giyeceğim!", "Bana bir jutsu göster!", "Annem chūnin'ler çok güçlü diyor!"],
-			3: ["Jōnin! Kocaman bir ninja!", "Bir takımın var mı? Hocam olur musun?", "Gerçekten Susanoo gördün mü?"],
-			6: [Lang.t("%s-sama!! (koşarak gelir)") % kt, Lang.t("Büyüyünce ben de %s olacağım!") % kt, Lang.t("Annee! %s-sama burada!") % kt]}
+		var kp := {0: ["$talk_youre_at_academy_too_right$", "$talk_theres_exam_tomorrow_im_scared$", "$talk_will_teach_me_bunshin$", "$talk_will_play_hide_seek_with$"],
+			1: ["$talk_wow_real_ninja$", "$talk_forehead_protector_so_cool$", "$talk_ill_be_genin_when_i$", "$talk_back_from_mission$"],
+			2: ["$talk_chunin_vest_ill_wear_one$", "$talk_show_me_jutsu$", "$talk_my_mom_says_chunin_super$"],
+			3: ["$talk_jonin_real_big_ninja$", "$talk_do_have_squad_will_be$", "$talk_have_really_seen_susanoo$"],
+			6: [Lang.tf("talk_sama_comes_running", {"title": kt}), Lang.tf("talk_when_i_grow_up_ill", {"title": kt}), Lang.tf("talk_mooom_sama_here", {"title": kt})]}
 		var kl: Array = kp.get(mini(rank, 3) if rank != 6 else 6, kp[1]) if rank != 4 and rank != 5 else kp[3]
 		return kl.pick_random()
 	if role == "vendor":
-		var vp := ["Taze mallar, ninja-san! Bir bakın!", Lang.t("%s! Bugün indirim var.") % hello, "Görevden yorgun gelmişsiniz; bir çay ikram edeyim mi?", "Kaliteli kunai, ucuz fiyat!"]
+		var vp := ["$talk_fresh_goods_ninja_san_take$", Lang.tf("talk_discounts_today", {"greeting": hello}), "$talk_look_tired_from_mission_may$", "$talk_quality_kunai_low_prices$"]
 		if rank == 6:
-			vp = [Lang.t("%s-sama! Dükkânımı şereflendirdiniz.") % kt, Lang.t("%s-sama, sizin için en iyisi!") % kt, Lang.t("(eğilir) Hoş geldiniz, %s-sama.") % kt]
+			vp = [Lang.tf("talk_sama_honor_my_shop", {"title": kt}), Lang.tf("talk_sama_only_best_for", {"title": kt}), Lang.tf("talk_bows_welcome_sama", {"title": kt})]
 		return vp.pick_random()
 	if elder:
-		var ep := {0: ["Çalışkan ol evladım; akademi zor ama değerli.", Lang.t("%s yavrum.") % hello, "Benim zamanımda öğrenciler daha erken kalkardı..."],
-			1: [Lang.t("%s Genin-san. Dikkatli ol, görevler sandığın kadar kolay değil.") % hello, "Genin olmuşsun ha! Dedeni hatırladım.", "Hm. Gözlerinde ateş var, genç."],
-			2: [Lang.t("%s Chūnin-san. Köyümüzü iyi koru.") % hello, "Chūnin yeleği yakışmış sana.", "Bir zamanlar ben de chūnin'dim... dizlerim izin verirdi."],
-			3: [Lang.t("%s Jōnin-sama.") % hello, "Senin gibi jōnin'ler varken bu köy yıkılmaz.", "Savaşı gördüm evlat; barışın kıymetini bil."],
-			6: [Lang.t("%s-sama... bu yaşta bir %s görmek nasip oldu.") % [kt, kt], Lang.t("(ayağa kalkmaya çalışır) %s-sama!") % kt, Lang.t("Köyün iradesi sizde yaşıyor, %s-sama.") % kt]}
-		var el: Array = ep.get(rank, ep[3]) if rank in [0, 1, 2, 3, 6] else [Lang.t("%s.") % hello, Lang.t("Hm, %s.") % hello, "(başını hafifçe eğer)"]
+		var ep := {0: ["$talk_work_hard_child_academy_tough$", Lang.tf("talk_my_child", {"greeting": hello}), "$talk_my_day_students_got_up$"],
+			1: [Lang.tf("talk_genin_san_be_careful_missions", {"greeting": hello}), "$talk_genin_now_eh_remind_me$", "$talk_hm_there_fire_eyes_youngster$"],
+			2: [Lang.tf("talk_chunin_san_protect_our_village", {"greeting": hello}), "$talk_chunin_vest_suits$", "$talk_i_was_chunin_once_back$"],
+			3: [Lang.tf("talk_jonin_sama", {"greeting": hello}), "$talk_with_jonin_like_this_village$", "$talk_i_have_seen_war_child$"],
+			6: [Lang.tf("talk_sama_live_long_enough_see", {"title": kt, "title2": kt}), Lang.tf("talk_tries_stand_up_sama", {"title": kt}), Lang.tf("talk_will_village_lives_sama", {"title": kt})]}
+		var el: Array = ep.get(rank, ep[3]) if rank in [0, 1, 2, 3, 6] else [Lang.t("%s.") % hello, Lang.t("Hm, %s.") % hello, "$talk_nods_slightly$"]
 		return el.pick_random()
 	match rank:
 		0:
-			return [Lang.t("%s küçük öğrenci, derslerine çalış!") % hello, "Akademi öğrencisi misin? Kolay gelsin.", Lang.t("%s! Mezuniyet yakında mı?") % hello, "Bunshin'i çalışıyor musun bakalım?"].pick_random()
+			return [Lang.tf("talk_little_student_study_hard", {"greeting": hello}), "$talk_academy_student_good_luck$", Lang.tf("talk_graduation_soon", {"greeting": hello}), "$talk_practicing_bunshin$"].pick_random()
 		1:
-			return [Lang.t("%s Genin-san!") % hello, "Görev dönüşü mü, Genin-san?", Lang.t("%s! D-rank'ler bitmiyor, değil mi?") % hello, "Kolay gelsin, genç ninja.", "Kedimiz yine kaçtı... sen bulur musun?"].pick_random()
+			return [Lang.t("%s Genin-san!") % hello, "$talk_back_from_mission_genin_san$", Lang.tf("talk_d_ranks_never_end_do", {"greeting": hello}), "$talk_take_care_young_ninja$", "$talk_our_cat_ran_away_again$"].pick_random()
 		2:
-			return [Lang.t("%s Chunin-san, kolay gelsin.") % hello, "Chūnin-san! Sınavı geçtiğini duydum, tebrikler.", Lang.t("%s! Takım liderliği nasıl gidiyor?") % hello, "Chūnin'ler olmasa bu köy ne yapardı."].pick_random()
+			return [Lang.tf("talk_chunin_san_good_luck_with", {"greeting": hello}), "$talk_chunin_san_i_heard_passed$", Lang.tf("talk_how_leading_squad_going", {"greeting": hello}), "$talk_what_would_this_village_do$"].pick_random()
 		3:
-			return [Lang.t("Jonin-sama! %s.") % hello, Lang.t("%s Jōnin-sama, yine uzun bir göreve mi?") % hello, "Jōnin-sama, öğrencileriniz sizi çok övüyor.", "(başıyla selam verir) Jōnin-sama."].pick_random()
+			return [Lang.t("Jōnin-sama! %s.") % hello, Lang.tf("talk_jonin_sama_another_long_mission", {"greeting": hello}), "$talk_jonin_sama_students_speak_very$", "$talk_nods_jonin_sama$"].pick_random()
 		4:   # ANBU gizlidir: köylü tanımaz — sıradan, değişken selam
-			return [Lang.t("%s.") % hello, Lang.t("%s, kolay gelsin.") % hello, Lang.t("%s! Bugün hava güzel.") % hello, "Hm? (başıyla selam verir)"].pick_random()
+			return [Lang.t("%s.") % hello, Lang.tf("talk_take_care", {"greeting": hello}), Lang.tf("talk_lovely_weather_today", {"greeting": hello}), "$talk_hm_nods_greeting$"].pick_random()
 		5:
-			return [Lang.t("%s, Jōnin-sama.") % hello, "Kage adayı olduğunuz konuşuluyor, Jōnin-sama.", Lang.t("%s! Köy sizi konuşuyor.") % hello].pick_random()
+			return [Lang.t("%s, Jōnin-sama.") % hello, "$talk_they_say_candidate_for_kage$", Lang.tf("talk_whole_village_talking_about", {"greeting": hello})].pick_random()
 	# köyün Kage'si: unvanıyla, saygıyla
-	return [Lang.t("%s-sama! %s.") % [kt, hello], Lang.t("%s-sama, köyümüz sizinle güvende.") % kt, Lang.t("(saygıyla eğilir) %s-sama.") % kt, Lang.t("%s, %s-sama.") % [hello, kt],
-		Lang.t("%s-sama, dün konseyde ne karar verildi?") % kt, Lang.t("Teşekkürler %s-sama; mahallemiz artık daha huzurlu.") % kt].pick_random()
+	return [Lang.t("%s-sama! %s.") % [kt, hello], Lang.tf("talk_sama_our_village_safe_with", {"title": kt}), Lang.tf("talk_bows_respectfully_sama", {"title": kt}), Lang.t("%s, %s-sama.") % [hello, kt],
+		Lang.tf("talk_sama_what_did_council_decide", {"title": kt}), Lang.tf("talk_thank_sama_our_neighborhood_calmer", {"title": kt})].pick_random()
 
 
 ## Kan davası (Orgs.feud_on): sağlıklı yetişkin sivillerin yarısından biraz fazlası eline geçenle (yumruk, sopa) saldırır; çocuk, yaşlı,
@@ -1187,7 +1187,7 @@ func _feud_fight(dt: float, dist: float, pl: Node3D) -> bool:
 	_scream_t -= dt
 	if _scream_t <= 0.0:
 		_scream_t = randf_range(4.0, 8.0)
-		Combat.popup_text(global_position + Vector3.UP * 2.2, ["Kage-sama'nın intikamı!", "Katil! Hesabını vereceksin!", "Köyümüzden defol!", "Hepimizi öldüremezsin!"].pick_random(), Color(1, 0.55, 0.45))
+		Combat.popup_text(global_position + Vector3.UP * 2.2, ["$talk_for_kage_sama$", "$talk_murderer_youll_pay_for_this$", "$talk_get_out_our_village$", "$talk_cant_kill_all_us$"].pick_random(), Color(1, 0.55, 0.45))
 	if dist > 1.7:
 		step_move(LazyFx.g("NpcNav").steer(self, dn, dt) * 5.4 + _sep() * 1.2, dt)
 		model.play("run", 0.15)

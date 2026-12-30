@@ -9,13 +9,13 @@ const WHITE := Color(0.96, 0.95, 0.92)
 const STEEL := Color(0.62, 0.65, 0.7)
 
 const NAMES := {
-	"anbu_kurt": "ANBU Maskesi: Kurt", "anbu_baykus": "ANBU Maskesi: Baykuş", "anbu_ayi": "ANBU Maskesi: Ayı", "anbu_kartal": "ANBU Maskesi: Kartal",
-	"anbu_tavsan": "ANBU Maskesi: Tavşan", "anbu_geyik": "ANBU Maskesi: Geyik", "anbu_kaplumbaga": "ANBU Maskesi: Kaplumbağa", "anbu_yarasa": "ANBU Maskesi: Yarasa",
-	"anbu_kurbaga": "ANBU Maskesi: Kurbağa", "anbu_ejder": "ANBU Maskesi: Ejder", "oni": "Oni Maskesi", "hannya": "Hannya Maskesi", "tengu": "Tengu Maskesi",
-	"kitsune_festival": "Festival Tilki Maskesi", "okame": "Okame Maskesi", "kok_maskesi": "Kök Birliği Maskesi", "spiral_maske": "Sarmal Maske",
-	"avci_maske": "Sis Avcı Ninja Maskesi", "gaz_maskesi": "Yağmur Gaz Maskesi", "solunum_maskesi": "Samuray Solunum Maskesi", "bandaj_alt": "Alt Yüz Bandajı",
-	"tam_bandaj": "Tam Yüz Sargısı", "yuvarlak_gozluk": "Yuvarlak Koyu Gözlük", "koruyucu_gozluk": "Turuncu Koruyucu Gözlük", "vizor": "Vizör Gözlük",
-	"demir_yarim_maske": "Demir Yarım Maske", "savas_boyasi": "Savaş Boyası", "yuksek_pece": "Yüksek Yakalı Peçe", "tek_mercek": "Tek Mercek", "kemik_maske": "Kemik Kafatası Maske",
+	"anbu_kurt": "$misc_anbu_mask_wolf$", "anbu_baykus": "$misc_anbu_mask_owl$", "anbu_ayi": "$misc_anbu_mask_bear$", "anbu_kartal": "$misc_anbu_mask_eagle$",
+	"anbu_tavsan": "$misc_anbu_mask_rabbit$", "anbu_geyik": "$misc_anbu_mask_deer$", "anbu_kaplumbaga": "$misc_anbu_mask_turtle$", "anbu_yarasa": "$misc_anbu_mask_bat$",
+	"anbu_kurbaga": "$misc_anbu_mask_frog$", "anbu_ejder": "$misc_anbu_mask_dragon$", "oni": "$misc_oni_mask$", "hannya": "$misc_hannya_mask$", "tengu": "$misc_tengu_mask$",
+	"kitsune_festival": "$misc_festival_fox_mask$", "okame": "$misc_okame_mask$", "kok_maskesi": "$misc_root_unit_mask$", "spiral_maske": "$misc_spiral_mask$",
+	"avci_maske": "$misc_mist_hunter_nin_mask$", "gaz_maskesi": "$misc_rain_gas_mask$", "solunum_maskesi": "$misc_samurai_breathing_mask$", "bandaj_alt": "$misc_lower_face_bandage$",
+	"tam_bandaj": "$misc_full_face_wrap$", "yuvarlak_gozluk": "$misc_round_dark_glasses$", "koruyucu_gozluk": "$misc_orange_protective_goggles$", "vizor": "$misc_visor_glasses$",
+	"demir_yarim_maske": "$misc_iron_half_mask$", "savas_boyasi": "$misc_war_paint$", "yuksek_pece": "$misc_high_collared_veil$", "tek_mercek": "$misc_monocle$", "kemik_maske": "$misc_bone_skull_mask$",
 }
 
 

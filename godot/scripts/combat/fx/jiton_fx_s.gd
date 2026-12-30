@@ -148,7 +148,7 @@ static func sakin_shibari(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 22.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Bağlanacak hedef yok", Color(1, 0.7, 0.5))
+			Hud.msg("$combat_no_target_bind$", Color(1, 0.7, 0.5))
 		return
 	var s = ClanJutsu.body_scale(tt)
 	var root = Node3D.new()
@@ -454,7 +454,7 @@ static func sakin_omori(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 24.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Ağırlaştırılacak hedef yok", Color(1, 0.7, 0.5))
+			Hud.msg("$combat_no_target_weigh_down$", Color(1, 0.7, 0.5))
 		return
 	var top = tt.global_position + Vector3.UP * 4.5
 	JitonLib.gather(pj, top, 2.2, 90, 0.4, true)
@@ -482,7 +482,7 @@ static func sakin_omori(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		cw.tween_method(_melt(crust), 0.0, 1.0, 0.45)
 		pj.hit(c, x.global_position + Vector3.UP, 1.2, pj.inf(c, "sakin_omori", 0.5, {"knock": 0.0, "kind": "light", "element": "jiton"}))
 		pj.st(x, "slow", 7.0)
-		Combat.popup_text(x.global_position + Vector3.UP * 2.4, "Ağırlaştı!", Color(1.0, 0.85, 0.35)))
+		Combat.popup_text(x.global_position + Vector3.UP * 2.4, "$combat_weighed_down$", Color(1.0, 0.85, 0.35)))
 	Sfx.play("earth", top, 1.3)
 
 
@@ -993,7 +993,7 @@ static func jitetsu_fuin_to(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			func(_p, e):
 				if pj.live(e):
 					pj.st(e, "sealed", 5.0)
-					Combat.popup_text(e.global_position + Vector3.UP * 2.4, "Mühürlendi!", Color(0.7, 0.75, 0.9))
+					Combat.popup_text(e.global_position + Vector3.UP * 2.4, "$combat_sealed$", Color(0.7, 0.75, 0.9))
 					var rg = Node3D.new()
 					for k in 2:
 						var pts = []

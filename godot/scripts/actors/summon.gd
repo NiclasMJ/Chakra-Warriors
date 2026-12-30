@@ -34,7 +34,7 @@ var cmd_label: Label3D
 ## yaklaşanlara saldırır), bekle (bulunduğu yerde nöbet, yalnız yakına gelenle dövüşür), takip (dövüşmez, peşinden gelir).
 ## Oyuncu: [J] komutu değiştirir, [U] bütün çağrılar imza tekniğini hemen kilitli hedefe kullanır. Düşman çağrıları saldırır.
 const CMDS := ["saldir", "koru", "bekle", "takip"]
-const CMD_NAMES := {"saldir": "Saldır", "koru": "Koru", "bekle": "Bekle", "takip": "Takip"}
+const CMD_NAMES := {"saldir": "$beasts_attack$", "koru": "$beasts_guard$", "bekle": "$beasts_wait$", "takip": "$beasts_follow$"}
 
 
 static func command_of(owner: Node) -> String:
@@ -65,7 +65,7 @@ static func issue_next(owner: Node3D) -> void:
 		if b.has_meta("edo_id") and not b.has_meta("edo_ash") and not b.dead:
 			n += 1
 			b.remove_meta("edo_hold")
-	Hud.msg("Çağrı komutu: %s%s" % [CMD_NAMES[nxt], "" if n > 0 else " (çağrın yok)"], Color(1.0, 0.85, 0.5))
+	Hud.msg(Lang.f("beasts_summon_command", {"nxt": CMD_NAMES[nxt], "text": "" if n > 0 else "$beasts_no_summon$"}), Color(1.0, 0.85, 0.5))
 
 
 static func order_special(owner: Node3D) -> void:
@@ -81,7 +81,7 @@ static func order_special(owner: Node3D) -> void:
 				s.tgt = Combat.nearest_enemy(s, 40.0 + s.height * 2.0)
 			if s.tgt:
 				s.special_cd = 0.0
-				s.say("Anlaşıldı!", 1.2)
+				s.say("$beasts_understood$", 1.2)
 
 
 func show_cmd() -> void:
@@ -181,7 +181,7 @@ func say(text: String, dur := 3.0) -> void:
 		bubble.no_depth_test = true
 		add_child(bubble)
 	bubble.position = Vector3(0, height * 1.15 + 0.6, 0)
-	bubble.text = "%s: %s" % [Lang.t(String(def.get("name", ""))).split(" (")[0], Lang.t(text)]   # Label3D kendisi çevirmez: çağrılar İngilizcede Türkçe konuşuyordu
+	bubble.text = "%s: %s" % [Lang.head(Lang.t(String(def.get("name", ""))), " ("), Lang.t(text)]   # Label3D kendisi çevirmez: çağrılar İngilizcede Türkçe konuşuyordu
 	bubble.visible = true
 	bubble_t = dur
 
@@ -230,7 +230,7 @@ func take_hit(info: Dictionary) -> void:
 			cl.global_position = global_position + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized() * (radius * 2.0 + 1.0)
 			cl.life = life
 			cl.hp = maxf(hp, cl.max_hp * 0.5)
-			Combat.popup_text(global_position + Vector3.UP * (height + 1.0), "Bölündü!", Color(0.8, 0.7, 1.0))
+			Combat.popup_text(global_position + Vector3.UP * (height + 1.0), "$beasts_split$", Color(0.8, 0.7, 1.0))
 			FX.smoke_puff(cl.global_position + Vector3.UP * height * 0.5, maxf(1.0, height * 0.3), 14)
 	if bl != null:
 		if dmg > max_hp * 0.02:
@@ -286,7 +286,7 @@ func _physics_process(dt: float) -> void:
 		var cs: Dictionary = Game.profile.get("contracts", {}).get(contract, {})
 		cs["mastery"] = float(cs.get("mastery", 0.0)) + dt
 		if owner_f.chakra <= 0.0 and up > 0.0:
-			say("Chakran bitti, gidiyorum!", 2.0)
+			say("$beasts_out_chakra_im_leaving$", 2.0)
 			life = minf(life, 0.5)
 	# çağıran ölünce sözleşme hayvanı da duman olup gider
 	if life <= 0.0 or (owner_f != null and (not is_instance_valid(owner_f) or (owner_f.has_method("is_dead") and owner_f.is_dead()))):
@@ -576,10 +576,10 @@ func _support(role: String, dt: float) -> void:
 					_mark(far, Color(1.0, 0.6, 0.3))
 					if special_cd <= 0.0:
 						special_cd = 6.0
-						say("Kokusu buradan geliyor!", 2.0)
+						say("$beasts_scent_coming_from_here$", 2.0)
 				elif Missions.has_marker and special_cd <= 0.0:
 					special_cd = 10.0
-					say("Hedefin izi pusulanın gösterdiği yönde!", 2.5)
+					say("$beasts_targets_trail_lies_direction_compass$", 2.5)
 		"healer":
 			if bl != null:
 				bl.seek_host()
@@ -699,12 +699,12 @@ func _attack() -> void:
 
 ## İmza teknikleri: her çağrı kendi tekniğini çağrıldıktan hemen sonra (ilk özel bekleme ~1 sn) ve aralıklarla kullanır.
 ## Tekniğin adı ekrana yazılır (oyuncu ne olduğunu görsün)
-const SIG_NAME := {"hozuki_hound": "Sōtō Kaen", "toad_small": "Suiton: Kurbağa Tükürüğü", "toad_mid": "Dil Kamçısı", "toad_boss": "Suiton: Teppōdama", "snake_swarm": "Sen'ei Jashu",
-	"snake_giant": "Yılan Sarması", "snake_boss": "Hükümdarın Sarması", "slug_acid": "Zesshi Nensan (Asit Püskürtme)", "slug_queen": "Bölünme: Şifa Dalgası",
-	"hawk_small": "Keskin Göz", "hawk_mount": "Kanat Fırtınası", "hawk_giant": "Gök Kasırgası", "dog_small": "Ninken Takibi", "dog_pack": "Doton: Ninken Tuzağı",
-	"wolf_giant": "Çift Çene Saldırısı", "dog_giant": "Ninken Isırığı", "baku": "Baku: Her Şeyi Emen Nefes", "monkey_small": "Maymun Atlayışı", "crow_flock": "Karga Yanılsaması", "salamander": "Zehir Sisi",
-	"turtle_small": "Kabuk Kalkanı", "turtle_giant": "Ada Kabuğu: Dönen Kale", "weasel_trio": "Kamaitachi no Jutsu", "cat_small": "Kedi Pençesi",
-	"cat_giant": "Kedi Ruhu Alevi", "spider": "Kumo Shibari (Örümcek Ağı)"}
+const SIG_NAME := {"hozuki_hound": "Sōtō Kaen", "toad_small": "$beasts_suiton_toad_spit$", "toad_mid": "$beasts_tongue_whip$", "toad_boss": "Suiton: Teppōdama", "snake_swarm": "Sen'ei Jashu",
+	"snake_giant": "$beasts_snake_wrap$", "snake_boss": "$beasts_sovereigns_wrap$", "slug_acid": "$beasts_zesshi_nensan_acid_spray$", "slug_queen": "$beasts_division_healing_wave$",
+	"hawk_small": "$beasts_keen_eye$", "hawk_mount": "$beasts_wing_storm$", "hawk_giant": "$beasts_sky_cyclone$", "dog_small": "$beasts_ninken_tracking$", "dog_pack": "$beasts_doton_ninken_trap$",
+	"wolf_giant": "$beasts_double_jaw_attack$", "dog_giant": "$beasts_ninken_bite$", "baku": "$beasts_baku_all_devouring_breath$", "monkey_small": "$beasts_monkey_leap$", "crow_flock": "$beasts_crow_illusion$", "salamander": "$beasts_poison_mist$",
+	"turtle_small": "$beasts_shell_shield$", "turtle_giant": "$beasts_island_shell_spinning_fortress$", "weasel_trio": "Kamaitachi no Jutsu", "cat_small": "$beasts_cat_claw$",
+	"cat_giant": "$beasts_cat_spirit_flame$", "spider": "$beasts_kumo_shibari_spider_web$"}
 
 
 func _special() -> void:
@@ -934,7 +934,7 @@ func _toad_oil(t: Node3D) -> void:
 
 ## Dev kurbağa: belindeki dev kılıçla geniş yatay savuruş
 func _toad_blade(t: Node3D) -> void:
-	Combat.popup_text(global_position + Vector3.UP * (height + 0.6), "Kurbağa Kılıcı!", Color(0.85, 0.9, 1.0))
+	Combat.popup_text(global_position + Vector3.UP * (height + 0.6), "$beasts_toad_sword$", Color(0.85, 0.9, 1.0))
 	var dir = face_dir() if t == null else (t.global_position - global_position).normalized()
 	attack_anim_t = 0.7
 	get_tree().create_timer(0.3).timeout.connect(func():
@@ -978,7 +978,7 @@ func _split_heal() -> void:
 	# kraliçe: küçük parçalara bölünüp herkesi iyileştirir
 	if owner_f == null:
 		return
-	say("Bölünüyorum! Herkes iyileşsin!", 2.5)
+	say("$beasts_im_splitting_everyone_heal_up$", 2.5)
 	# parçalar peş peşe kopar (her biri ayrı karede kurulur: altısı birden tek karede ~21 ms takılma yapıyordu)
 	for i in 6:
 		get_tree().create_timer(0.05 * i).timeout.connect(func():
@@ -1061,26 +1061,26 @@ func combo(el: String) -> void:
 		var a: String = "zesshi" if el == "suiton" else ("dokugiri" if model == "salamander" else ("kaza_firtina" if model == "hawk_mount" else "kanat"))
 		if model == "slug_frag" or not bl.special(float(def.get("dmg", 20.0)) * 1.1, a):
 			return
-		name = {"zesshi": "Zesshi Nensan Dalgası (Asit + Su)", "dokugiri": "Zehirli Sis Fırtınası (Rüzgar + Sis)", "kanat": "Şahin Kasırgası (Rüzgar)", "kaza_firtina": "Şahin Kasırgası (Rüzgar)"}[a]
+		name = {"zesshi": "$beasts_zesshi_nensan_wave_acid_water$", "dokugiri": "$beasts_poison_mist_storm_wind_mist$", "kanat": "$beasts_hawk_cyclone_wind$", "kaza_firtina": "$beasts_hawk_cyclone_wind$"}[a]
 	elif model.begins_with("toad") and tier >= 1 and el == "katon":
-		name = "Gamayu Endan (Kurbağa Yağı Ateş Mermisi)"
+		name = "$beasts_gamayu_endan_toad_oil_fire$"
 		for k in 14:
 			Combat.hit_sphere(self, from + dir * (2.0 + k * 3.0), 2.0 + height * 0.12, {"dmg": 30.0 + height * 4.0, "knock": 10.0, "kind": "heavy", "element": "katon", "dir": dir})
 		FX.burst(from + dir * 2.0, {"amount": 80, "life": 1.0, "size": 2.0 + height * 0.1, "vmin": 20, "vmax": 34, "dir": dir, "spread": 8.0,
 			"colors": [Color(1.0, 0.85, 0.3, 1), Color(1.0, 0.35, 0.05, 0.9), Color(0.3, 0.1, 0.05, 0)]})
 		Sfx.play("fire", from, 0.6)
 	elif model.begins_with("slug") and el == "suiton":
-		name = "Zesshi Nensan Dalgası (Asit + Su)"
+		name = "$beasts_zesshi_nensan_wave_acid_water$"
 		for k in 10:
 			_acid(from + dir * (3.0 + k * 3.0), 25.0 + height * 2.0)
 	elif model.begins_with("hawk") and el == "fuuton":
-		name = "Şahin Kasırgası (Rüzgar)"
+		name = "$beasts_hawk_cyclone_wind$"
 		_gust()
 		for k in 10:
 			Combat.hit_sphere(self, from + dir * (3.0 + k * 3.0), 3.0, {"dmg": 25.0, "knock": 16.0, "launch": 8.0, "kind": "heavy", "element": "fuuton", "dir": dir})
 		FX.speed_lines(from, dir)
 	elif (model.begins_with("dog") or model == "wolf_giant") and el == "doton":
-		name = "Doton: Tsuiga (Toprak İz Dişleri)"
+		name = "$beasts_doton_tsuiga_earth_tracking_fangs$"
 		var at = t.global_position if t else from + dir * 10.0
 		for f in get_tree().get_nodes_in_group("fighters"):
 			if Combat.hostile(self, f) and not f.is_dead() and f.global_position.distance_to(at) < 6.0:
@@ -1088,22 +1088,22 @@ func combo(el: String) -> void:
 				f.take_hit({"dmg": 30.0, "knock": 2.0, "kind": "heavy", "element": "doton"})
 		FX.ring(at, Color(0.6, 0.45, 0.3), 6.0, 0.6)
 	elif model == "salamander" and el == "fuuton":
-		name = "Zehirli Sis Fırtınası (Rüzgar + Sis)"
+		name = "$beasts_poison_mist_storm_wind_mist$"
 		_poison_mist(from + dir * 12.0, 22.0)
 	elif model.begins_with("snake") and el in ["katon", "raiton"]:
-		name = "Yılan Ateş Saldırısı" if el == "katon" else "Yılan Şimşek Isırığı"
+		name = "$beasts_snake_fire_attack$" if el == "katon" else "$beasts_snake_lightning_bite$"
 		if t:
 			t.take_hit({"dmg": 45.0 + height * 3.0, "knock": 12.0, "kind": "heavy", "element": el, "stun": 1.0})
 	if name != "":
 		combo_cd = 8.0
-		Combat.popup_text(global_position + Vector3.UP * (height + 1.5), "ORTAK JUTSU: " + name, Color(1.0, 0.85, 0.4))
-		Hud.msg("Ortak jutsu: %s" % name, Color(1.0, 0.85, 0.4))
+		Combat.popup_text(global_position + Vector3.UP * (height + 1.5), "$beasts_team_jutsu_2$" + name, Color(1.0, 0.85, 0.4))
+		Hud.msg(Lang.f("beasts_team_jutsu", {"text": name}), Color(1.0, 0.85, 0.4))
 
 
 # ------------------------------------------------------------------ maymun kral: elmas asa
 func _become_staff() -> void:
 	# önce Maymun Kral görünür, sahibine döner ve konuşur; sonra dumanla elmas asaya dönüşüp ele geçer
-	say(String(def.get("lines", ["Elmas asaya dönüşüyorum!"]).pick_random()), 2.2)
+	say(String(def.get("lines", ["$beasts_im_turning_into_diamond_staff$"]).pick_random()), 2.2)
 	await get_tree().create_timer(1.8).timeout
 	if dead or not is_instance_valid(owner_f):
 		return
@@ -1133,7 +1133,7 @@ func _become_staff() -> void:
 		await get_tree().process_frame
 		if Game.player and Game.player.model:
 			Game.player.model.set_drawn(true, false)   # asa elde (kınında/sırtta değil)
-	Hud.msg("Maymun Kral elmas asaya dönüştü: asa vuruşta uzar.", Color(0.95, 0.8, 0.35))
+	Hud.msg("$beasts_monkey_king_turned_into_diamond$", Color(0.95, 0.8, 0.35))
 	visible = false
 	collision_layer = 0
 	get_tree().create_timer(minf(life, 45.0)).timeout.connect(func():
@@ -1158,7 +1158,7 @@ func _mount_check() -> void:
 	var near = pl.global_position.distance_to(global_position) < radius + 3.0 + height * 0.2
 	if near and not mounted and not mount_prompt:
 		mount_prompt = true
-		Combat.popup_text(global_position + Vector3.UP * (height + 1.0), "[F] Bin", Color(1, 0.9, 0.6))
+		Combat.popup_text(global_position + Vector3.UP * (height + 1.0), "$beasts_f_ride$", Color(1, 0.9, 0.6))
 	if not near:
 		mount_prompt = false
 
@@ -1187,7 +1187,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif mounted and e.is_action_pressed("guard"):
 		get_viewport().set_input_as_handled()
 		if special_cd > 0.0:   # imza tekniği beklemesiz atılıyordu (spam)
-			Hud.msg("%s: imza tekniği %.0f sn sonra hazır." % [def.get("name", "Çağrı"), special_cd], Color(0.85, 0.85, 0.8))
+			Hud.msg(Lang.f("beasts_signature_technique_ready", {"who": def.get("name", "$beasts_summon$"), "special_cd": special_cd}), Color(0.85, 0.85, 0.8))
 			return
 		special_cd = _special_cd()
 		tgt = Combat.nearest_enemy(self, 40.0 + height * 2.0, owner_f.cam_forward(), 0.3)

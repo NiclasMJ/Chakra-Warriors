@@ -1255,7 +1255,7 @@ static func _fan(pj: PathJutsu, c: Node3D) -> Node3D:
 			root.queue_free())
 	if c is Player:
 		c.chakra = maxf(0.0, c.chakra - c.max_chakra * 0.15)
-		Combat.popup_text(c.global_position + Vector3.UP * 2.4, "Bashōsen chakranı emiyor!", Color(0.95, 0.85, 0.5))
+		Combat.popup_text(c.global_position + Vector3.UP * 2.4, "$combat_bashosen_draining_chakra$", Color(0.95, 0.85, 0.5))
 	pj.busy(c, 1.1)
 	pj.anim(c, "slash_a", 1.0)
 	return root
@@ -1461,7 +1461,7 @@ static func gudokasa(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 				Combat.hit_zone(c, c.global_position, c.face_dir(), 7.0, 80.0, 3.0, pj.inf(c, "gudokasa", 1.0, {"knock": 14.0, "kind": "heavy"}))
 			um.queue_free())
 	if c is Player:
-		Buffs.add("gudokasa", 5.0, {"armor": 0.7, "_name": "Arayış Şemsiyesi", "_desc": "önden gelen her şey engellenir"})
+		Buffs.add("gudokasa", 5.0, {"armor": 0.7, "_name": "$combat_seeker_umbrella$", "_desc": "$combat_everything_from_front_blocked$"})
 
 
 # ================================================================== 12) Senpō: Gokashin Ensen

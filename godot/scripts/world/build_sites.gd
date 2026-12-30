@@ -304,12 +304,12 @@ static func _yield() -> void:
 ## Evlerle doldur: merkezde sık, dışa doğru seyrek (anime köyü: yoğun merkez + dağınık dış mahalleler).
 ## keep_clear: [[x, n, yarıçap]]. En fazla max_houses ev; her 12 evde bir karede bekler.
 ## Köy dükkânları: [oda, etiket, renk, alias, kanji]
-const SHOPS := [["pharmacy", "[F] Gir: Eczane", Color(0.3, 0.6, 0.4), "shop_items", "薬"],
-	["weapon_shop", "[F] Gir: Silah Dükkânı", Color(0.2, 0.2, 0.24), "shop_weapons", "武器"],
-	["scrolls", "[F] Gir: Parşömenci", Color(0.72, 0.56, 0.22), "shop_scrolls", "巻物"],
-	["tailor", "[F] Gir: Terzi (kıyafet, zırh)", Color(0.35, 0.25, 0.45), "tailor", "呉服"],
-	["teahouse", "[F] Gir: Dango ve Çay Evi", Color(0.85, 0.45, 0.55), "teahouse", "茶屋"],
-	["inn", "[F] Gir: Han (konaklama)", Color(0.25, 0.4, 0.6), "inn", "宿"]]
+const SHOPS := [["pharmacy", "$places_f_enter_pharmacy$", Color(0.3, 0.6, 0.4), "shop_items", "薬"],
+	["weapon_shop", "$places_f_enter_weapon_shop$", Color(0.2, 0.2, 0.24), "shop_weapons", "武器"],
+	["scrolls", "$places_f_enter_scroll_shop$", Color(0.72, 0.56, 0.22), "shop_scrolls", "巻物"],
+	["tailor", "$places_f_enter_tailor_clothes_armor$", Color(0.35, 0.25, 0.45), "tailor", "呉服"],
+	["teahouse", "$places_f_enter_dango_tea_house$", Color(0.85, 0.45, 0.55), "teahouse", "茶屋"],
+	["inn", "$places_f_enter_inn_lodging$", Color(0.25, 0.4, 0.6), "inn", "宿"]]
 
 
 ## Ana caddenin (merkezden ilk kapıya) iki yanına köy mimarisinde dükkânlar: kapısı caddeye bakar, içine girilir.
@@ -422,7 +422,7 @@ static func _shop_row(b: Builder, style: String, rng: RandomNumberGenerator, inn
 		var hso = Builder.rot(0, -hhd * 0.5 - 0.12, hyaw)
 		b.box(Vector3(hq.x + hso.x, hg + 2.6, hq.y + hso.y), Vector3(1.6, 0.5, 0.1), Color(0.9, 0.85, 0.7), hyaw, false)   # kapı üstü isim levhası
 		var hdoor = hq + hfd * (hhd * 0.5 + 1.2)
-		b.interact(Vector3(hdoor.x, hg, hdoor.y), 2.6, "enter", "[F] Evine gir (uyu, kaydet)", {"room": "home_player", "home_of": v["id"], "vid": v["id"], "out": b.w(Vector3(hdoor.x, hg, hdoor.y))})
+		b.interact(Vector3(hdoor.x, hg, hdoor.y), 2.6, "enter", "$places_f_enter_home_sleep_save$", {"room": "home_player", "home_of": v["id"], "vid": v["id"], "out": b.w(Vector3(hdoor.x, hg, hdoor.y))})
 
 
 static func _fill(b: Builder, r: float, inner: float, spacing: float, style: String, rng: RandomNumberGenerator, keep_clear: Array = [], max_houses := 420, big := 1.0) -> void:
@@ -606,7 +606,7 @@ static func suna(parent: Node3D, v: Dictionary) -> void:
 	b.dome(Vector3(0, 18.6, -60.0), 12.0, 4.0, sand.lightened(0.1), 20)
 	b.box(Vector3(0, 9.0, -58.6), Vector3(9.0, 9.0, 0.3), Color(0.16, 0.45, 0.38), 0, false)
 	b.kanji(Vector3(0, 10.5, -58.9), "風影", 2.4, Color(0.98, 0.95, 0.88), 0)
-	LazyFx.g("KageHall").door(b, 0, -62.0, 4.0, "suna", "[F] Gir: Kazekage Ofisi (Kazekage ile görüş, görevler)", 6.0)
+	LazyFx.g("KageHall").door(b, 0, -62.0, 4.0, "suna", "$places_f_enter_kazekage_office_meet$", 6.0)
 	LazyFx.g("KageHall").plaza(b, {"vid": "suna", "front": -70.0, "hw": 34.0, "depth": 48.0, "climate": "desert", "stone": Color(0.86, 0.74, 0.56),
 		"trim": Color(0.66, 0.52, 0.36), "acc": Color(0.16, 0.45, 0.38), "gate": Color(0.62, 0.48, 0.32), "kanji": "風",
 		"terrace_h": 4.0, "terrace_w": 24.0, "terrace_d": 0.6})
@@ -650,7 +650,7 @@ static func suna(parent: Node3D, v: Dictionary) -> void:
 		for sx in [-1.0, 1.0]:
 			var po = Builder.rot(2.6 * sx, 0, a)
 			b.box(Vector3(o.x + po.x, 1.7, o.y + po.y), Vector3(0.15, 3.4, 0.15), LazyFx.g("VillageStyles").WOOD, a, false)
-	b.interact(Vector3(0, 0, 95), 6, "shop_items", "[F] Suna Pazarı")
+	b.interact(Vector3(0, 0, 95), 6, "shop_items", "$places_f_suna_market$")
 	# kum yığıntıları (duvar diplerinde, sokaklarda)
 	for k in 70:
 		var a = rng.randf() * TAU
@@ -821,7 +821,7 @@ static func kiri(parent: Node3D, v: Dictionary) -> void:
 	b.disc(Vector3(0, 8.2, -48.5), 16.6, 4.2, Color(0.12, 0.1, 0.11), 0, 24)
 	b.box(Vector3(0, -1.0, -47.2), Vector3(18.4, 2.0, 6.6), Color(0.62, 0.6, 0.58), 0, false)   # kemer altı yolu (yarım diskin alt yarısını gizler)
 	b.kanji(Vector3(0, 19.2, -50.3), "水影", 1.6, Color(0.95, 0.97, 1.0), 0)
-	LazyFx.g("KageHall").door(b, 0, -50.0, 0.6, "kiri", "[F] Gir: Mizukage Ofisi (Mizukage ile görüş, görevler)", 6.0)
+	LazyFx.g("KageHall").door(b, 0, -50.0, 0.6, "kiri", "$places_f_enter_mizukage_office_meet$", 6.0)
 	LazyFx.g("KageHall").plaza(b, {"vid": "kiri", "front": -52.0, "hw": 36.0, "depth": 34.0, "climate": "mist", "stone": Color(0.68, 0.72, 0.74),
 		"trim": Color(0.46, 0.5, 0.54), "acc": Color(0.18, 0.38, 0.72), "gate": Color(0.3, 0.36, 0.42), "kanji": "水", "terrace_h": 0.6, "terrace_w": 20.0, "terrace_d": 3.0})
 	# köyü saran sisli sivri dağ sırası (ref: arka planda sıra sıra sivri zirveler)
@@ -1013,14 +1013,14 @@ static func kumo(parent: Node3D, v: Dictionary) -> void:
 	# ampulün dibinde platforma açılan kapı (yukarı tırmanan da Raikage ofisine girebilsin)
 	b.box(Vector3(0, 265.0, -17.6), Vector3(5.0, 6.0, 1.2), Color(0.12, 0.16, 0.22), 0, false)
 	b.box(Vector3(0, 268.4, -17.9), Vector3(6.2, 0.8, 1.4), yel, 0, false)
-	LazyFx.g("KageHall").door(b, 0, -22.0, 261.5, "kumo", "[F] Gir: Raikage Ofisi (Raikage ile görüş, görevler)", 6.0)
+	LazyFx.g("KageHall").door(b, 0, -22.0, 261.5, "kumo", "$places_f_enter_raikage_office_meet$", 6.0)
 	# kaya dibinde oyma giriş: beyaz revak, mavi saçak, sarı perde
 	b.box(Vector3(0, 6.0, -58.0), Vector3(16.0, 12.0, 8.0), Color(0.9, 0.9, 0.88))
 	b.box(Vector3(0, 12.4, -58.5), Vector3(18.0, 0.8, 9.0), Color(0.22, 0.45, 0.72), 0, false)
 	b.box(Vector3(0, 4.0, -62.1), Vector3(7.0, 8.0, 0.3), Color(0.15, 0.15, 0.18), 0, false)
 	b.box(Vector3(0, 7.2, -62.3), Vector3(7.4, 1.4, 0.1), Color(0.92, 0.74, 0.14), 0, false)
 	b.kanji(Vector3(0, 9.9, -62.4), "雷影", 1.7, Color(0.2, 0.4, 0.66), 0)
-	LazyFx.g("KageHall").door(b, 0, -64.0, 0.0, "kumo", "[F] Gir: Raikage Ofisi (Raikage ile görüş, görevler)", 6.0)
+	LazyFx.g("KageHall").door(b, 0, -64.0, 0.0, "kumo", "$places_f_enter_raikage_office_meet$", 6.0)
 	LazyFx.g("KageHall").plaza(b, {"vid": "kumo", "front": -62.4, "hw": 34.0, "depth": 30.0, "climate": "cloud", "stone": Color(0.82, 0.82, 0.8),
 		"trim": Color(0.55, 0.56, 0.6), "acc": Color(0.2, 0.42, 0.7), "gate": Color(0.92, 0.92, 0.9), "kanji": "雷", "terrace_h": 0.0})
 	# bulutlar sütunlar arasında
@@ -1151,7 +1151,7 @@ static func iwa(parent: Node3D, v: Dictionary) -> void:
 	LazyFx.g("VillageStyles").mist_points(b, wall_mist, 80.0, rng, 0.5)
 	b.box(Vector3(0, 54.5, -30.4), Vector3(8, 9, 1.0), LazyFx.g("VillageStyles").DARK, 0, false)   # kule kapısı
 	b.box(Vector3(0, 49.5, -36.0), Vector3(16.0, 1.0, 10.0), stone.darkened(0.12))   # kule kapısı önünde taş sahanlık (yamaçtan kayılmasın)
-	LazyFx.g("KageHall").door(b, 0, -34.0, 50.0, "iwa", "[F] Gir: Tsuchikage Ofisi (Tsuchikage ile görüş, görevler)", 6.0)
+	LazyFx.g("KageHall").door(b, 0, -34.0, 50.0, "iwa", "$places_f_enter_tsuchikage_office_meet$", 6.0)
 	# taş kapı: kalın sütunlar, kırmızı katlı saçak, kanji
 	for sx in [-1.0, 1.0]:
 		b.box(Vector3(sx * 9.0, 6.0, -68.0), Vector3(3.6, 12.0, 3.6), stone.darkened(0.12))
@@ -1171,7 +1171,7 @@ static func iwa(parent: Node3D, v: Dictionary) -> void:
 		b.box(Vector3(sx * 0.55, 4.2, -67.3), Vector3(0.32, 0.32, 0.08), Color(0.55, 0.45, 0.3), 0, false, Vector3(0, 0, 45))   # tokmak
 	b.box(Vector3(0, 8.35, -67.1), Vector3(8.6, 0.5, 0.4), dkw.darkened(0.2), 0, false)            # üst kiriş
 	b.box(Vector3(0, 0.12, -67.9), Vector3(9.0, 0.24, 1.4), stone.darkened(0.2), 0, true)          # eşik
-	LazyFx.g("KageHall").door(b, 0, -68.0, 0.0, "iwa", "[F] Gir: Tsuchikage Ofisi (Tsuchikage ile görüş, görevler)", 6.0)
+	LazyFx.g("KageHall").door(b, 0, -68.0, 0.0, "iwa", "$places_f_enter_tsuchikage_office_meet$", 6.0)
 	LazyFx.g("KageHall").plaza(b, {"vid": "iwa", "front": -71.0, "hw": 36.0, "depth": 32.0, "climate": "rock", "stone": Color(0.62, 0.52, 0.42),
 		"trim": Color(0.44, 0.34, 0.26), "acc": Color(0.58, 0.24, 0.17), "gate": Color(0.5, 0.4, 0.32), "kanji": "土", "terrace_h": 0.0})
 	await _fill(b, r * 0.85, 110, 30, "iwa", rng, [[0, -96, 34]] + _site_clear(v), 1400)
@@ -1234,7 +1234,7 @@ static func ame(parent: Node3D, v: Dictionary) -> void:
 	for st in 3:
 		b.box(Vector3(0, 0.15 + st * 0.0, -31.6 - st * 0.9), Vector3(10.0 - st * 0.8, 0.3 - st * 0.08, 0.9), metal.darkened(0.2 + st * 0.05), 0, true)
 	# köyün meclisi = Ame Kulesi (liderin makamı kulenin içinde; görevler + oyuncu lider olunca köy yönetimi)
-	LazyFx.g("KageHall").door(b, 0.0, -36.0, 0.0, "ame", "[F] Gir: Ame Kulesi (görevler, köy yönetimi)", 7.0)
+	LazyFx.g("KageHall").door(b, 0.0, -36.0, 0.0, "ame", "$places_f_enter_ame_tower_missions$", 7.0)
 	var st_ame: Dictionary = LazyFx.g("BuildVillageStory")._sites(v)
 	var ame_clear := _site_clear(v)
 	await _yield()
@@ -1378,7 +1378,7 @@ static func oto(parent: Node3D, v: Dictionary) -> void:
 			b.box(Vector3(sx * 3.4 + sin(t * TAU) * 0.45, hy + 6.9 + t * 1.6, -6.12), Vector3(0.3, 0.3, 0.06), Color(0.28, 0.2, 0.34), 0, false)
 	for st in 4:
 		b.box(Vector3(0, hy + 0.5 - st * 0.12, -7.4 - st * 0.7), Vector3(6.0, 0.24, 0.7), stn.darkened(0.05 * st))
-	LazyFx.g("KageHall").door(b, 0.0, -8.5, hy, "oto", "[F] Gir: Ses Sığınağı (lider, görevler)", 7.0)
+	LazyFx.g("KageHall").door(b, 0.0, -8.5, hy, "oto", "$places_f_enter_sound_hideout_leader$", 7.0)
 	keep.append([0.0, 2.0, 40.0])
 	await _yield()
 	# --- SİVRİ KAYA TEPELERİ (ref: yosunlu, dikine katmanlı turuncu-kahve / gri kayalar)
@@ -1527,7 +1527,7 @@ static func kusa_hospital(b: Builder) -> void:
 	b.disc(Vector3(2, 17, -6.1), 4.4, 0.3, Color(0.92, 0.9, 0.84), 0, 20)
 	b.kanji(Vector3(2, 17, -6.4), "医", 3.4, Color(0.2, 0.18, 0.16), 0)
 	b.box(Vector3(2, 4, -5.7), Vector3(2.6, 8, 0.3), Color(0.4, 0.26, 0.2), 0, false)   # uzun dar kapı
-	b.interact(Vector3(2, 0, -7.5), 4, "enter", "[F] Gir: Kusagakure Hastanesi", {"room": "hospital", "vid": "kusa", "out": b.w(Vector3(2, 0, -10.0))})
+	b.interact(Vector3(2, 0, -7.5), 4, "enter", "$places_f_enter_kusagakure_hospital$", {"room": "hospital", "vid": "kusa", "out": b.w(Vector3(2, 0, -10.0))})
 	b.box(Vector3(-6, 2.6, -14), Vector3(2.6, 5.2, 1.0), Color(0.6, 0.6, 0.58), 0)      # taş levha
 	b.kanji(Vector3(-6, 3.4, -14.6), "草隠れ", 0.9, Color(0.2, 0.2, 0.2), 0)
 
@@ -1592,7 +1592,7 @@ static func _kusa_council_hall(b: Builder, con: Color, rf: Color) -> void:
 		b.lantern(sx * 6.0, -15.0)
 	# meydan zemini çimensiz + kapıya kadar
 	LazyFx.g("KageHall").grass_mask(b, 0.0, -26.0, -6.0, 16.0)
-	LazyFx.g("KageHall").door(b, 0.0, -12.0, 0.0, "kusa", "[F] Gir: Kusa Köy Meclisi (görevler, köy yönetimi)", 6.0)
+	LazyFx.g("KageHall").door(b, 0.0, -12.0, 0.0, "kusa", "$places_f_enter_kusa_village_council$", 6.0)
 
 
 static func kusa(parent: Node3D, v: Dictionary) -> void:
@@ -1820,7 +1820,7 @@ static func taki(parent: Node3D, v: Dictionary) -> void:
 	b.cyl(Vector3(sp.x, sy + 1.72, sp.y), 1.3, 0.06, Color(0.5, 0.85, 0.9), false, 12)
 	b.box(Vector3(sp.x, sy + 3.25, sp.y - 3.6), Vector3(2.6, 0.7, 0.12), Color(0.92, 0.88, 0.76), 0, false)
 	b.kanji(Vector3(sp.x, sy + 3.25, sp.y - 3.68), "英雄の水", 0.5, Color(0.15, 0.12, 0.1), 0)
-	b.interact(Vector3(sp.x, sy, sp.y - 4.5), 4, "plaque", "[F] Eiyū no Mizu köşkü", {"title": "Eiyū no Mizu", "text": "Eiyū no Mizu (Kahraman Suyu): yüz yılda bir bu ağacın köklerinde birikir. İçen kişinin chakrası on katına çıkar; ama bedeni bunu kaldıramazsa ölür. Köyün en büyük sırrı."})
+	b.interact(Vector3(sp.x, sy, sp.y - 4.5), 4, "plaque", "$places_f_eiyu_no_mizu_pavilion$", {"title": "Eiyū no Mizu", "text": "$places_eiyu_no_mizu_hero_water$"})
 	# yollar gölü alçak set üstündeki ahşap güverteyle geçer (set Game._taki_patch'te)
 	var cmap := Vector2(float(v["x"]), float(v["y"]))
 	for rd in Game.roads:
@@ -1911,7 +1911,7 @@ static func taki(parent: Node3D, v: Dictionary) -> void:
 	b.kanji(Vector3(hx, hy + 2.0 + 6.79, hn - 6.06), "滝", 1.3, Color(0.12, 0.12, 0.16), 0)
 	for st in 4:   # ön merdiven
 		b.box(Vector3(hx, hy + 1.6 - st * 0.5, hn - 11.0 - st * 0.8), Vector3(5.0, 0.3, 0.8), Color(0.62, 0.6, 0.56))
-	LazyFx.g("KageHall").door(b, hx, hn - 12.0, hy, "taki", "[F] Gir: Lider Evi (görevler, köy yönetimi)", 7.0)
+	LazyFx.g("KageHall").door(b, hx, hn - 12.0, hy, "taki", "$places_f_enter_leaders_residence_missions$", 7.0)
 	var keep := _site_clear(v)
 	keep.append([hx, hn, 30.0])
 	await _fill(b, r * 0.8, LR + 42.0, 26, "taki", rng, keep, 160)
@@ -1942,7 +1942,7 @@ static func yu(parent: Node3D, v: Dictionary) -> void:
 	if not _fx_done.has("yu_baca"):
 		_fx_done["yu_baca"] = true
 		Steam.add(b.w(Vector3(9.0, hy + 27.5, 4.0)))
-	LazyFx.g("KageHall").door(b, 0.0, -9.5, hy, "yu", "[F] Gir: Yu Meclisi (lider, görevler)", 7.0)
+	LazyFx.g("KageHall").door(b, 0.0, -9.5, hy, "yu", "$places_f_enter_yu_council_leader$", 7.0)
 	keep.append([0.0, 0.0, 34.0])
 	# --- KAPLICA HAVUZLARI: taş kenarlı yükseltilmiş havuzlar (taban taşı çimeni örter), süt turkuaz su, bambu paravan, fener, buhar
 	var pools := 0
@@ -1993,7 +1993,7 @@ static func yu(parent: Node3D, v: Dictionary) -> void:
 			mp.append(Vector3(q.x + mo.x, gy + 1.4 + rng.randf() * 2.0, q.y + mo.y))
 		LazyFx.g("VillageStyles").mist_points(b, mp, 5.0, rng, 0.3, Color(1.0, 1.0, 1.0))
 		if pools == 0:
-			b.interact(Vector3(q.x, gy, q.y - pr - 1.5), 6, "onsen", "[F] Kaplıcaya gir (tam iyileşme)")
+			b.interact(Vector3(q.x, gy, q.y - pr - 1.5), 6, "onsen", "$places_f_enter_hot_spring_full$")
 		keep.append([q.x, q.y, pr + 5.0])
 		pools += 1
 		if pools % 4 == 0:
@@ -2073,7 +2073,7 @@ static func yu(parent: Node3D, v: Dictionary) -> void:
 		var dv: Vector2 = e[1] - e[0]
 		b.box(JP.call(m.x, m.y, -0.28), Vector3(dv.length(), 0.16, 0.04), red, jyaw, false, Vector3(0, 0, rad_to_deg(atan2(dv.y, dv.x))))
 	b.box(JP.call(0.3, 0.03, -1.6), Vector3(2.2, 0.02, 1.6), Color(0.32, 0.05, 0.05), jyaw + 20.0, false)
-	b.interact(JP.call(0, 0, -2.0), 3.5, "plaque", "[F] Kayaların arasındaki sunak", {"title": "Jashin Sunağı", "text": "Taşa kanla çizilmiş bir daire ve ters üçgen. Yugakure savaşı unuttuğunu söyler; ama bazı köylüler geceleri buraya gelir. Köyün bunu görmezden geldiği söylenir: zor konulardan kaçmak, bu köyün eski huyu."})
+	b.interact(JP.call(0, 0, -2.0), 3.5, "plaque", "$places_f_altar_among_rocks$", {"title": "$places_jashin_altar$", "text": "$places_circle_inverted_triangle_drawn_stone$"})
 	keep.append([jq.x, jq.y, 14.0])
 	# --- köyün havası: alçak, kalın buhar (köyün her yanında)
 	LazyFx.g("VillageStyles").mist(b, 70, 20, r * 0.85, 1, 6, 30, rng, 0.26, Color(1.0, 0.98, 0.95))
@@ -2117,7 +2117,7 @@ static func shimo(parent: Node3D, v: Dictionary) -> void:
 	for k2 in 8:   # sundurma saçağı buz sarkıtları
 		var wi = b.w(Vector3(-5.2 + k2 * 1.5, hy + 3.0, -12.6))
 		b._mb(wi).add("cone", wi, Vector3(0.2, 0.9, 0.2), Color(0.8, 0.9, 1.0), Vector3(180, 0, 0), 5)
-	LazyFx.g("KageHall").door(b, 0.0, -13.5, hy, "shimo", "[F] Gir: Shimo Meclisi (lider, görevler)", 7.0)
+	LazyFx.g("KageHall").door(b, 0.0, -13.5, hy, "shimo", "$places_f_enter_shimo_council_leader$", 7.0)
 	# kırık antlaşma taşı (Itachi Shinden): ikiye çatlamış dikili taş, üstünde silinmiş iki köy işareti
 	var tq := Vector2(-12.0, -22.0)
 	var ty: float = b._ground_off(tq.x, tq.y, 3.0).x
@@ -2125,7 +2125,7 @@ static func shimo(parent: Node3D, v: Dictionary) -> void:
 	b.box(Vector3(tq.x + 0.55, ty + 0.9, tq.y), Vector3(1.0, 1.8, 0.6), stone.darkened(0.2), 0, true, Vector3(0, 0, -9))
 	b.box(Vector3(tq.x + 1.6, ty + 0.25, tq.y - 0.4), Vector3(0.9, 0.5, 0.7), stone.darkened(0.2), 30)
 	b.kanji(Vector3(tq.x - 0.5, ty + 1.7, tq.y - 0.32), "盟", 0.55, Color(0.25, 0.25, 0.28), 0)
-	b.interact(Vector3(tq.x, ty, tq.y - 1.6), 3.0, "plaque", "[F] Çatlak taş", {"title": "Kırık Antlaşma Taşı", "text": "Bir zamanlar Ateş Ülkesi ile ittifak için dikilmiş taş. Görüşme yapılamadı; elçiler birbirine kılıç çekti, kar kanla kırmızıya döndü. Taşı kimse onarmadı. Shimo halkı der ki: kırağı her şeyi örter, ama hiçbir şeyi unutturmaz."})
+	b.interact(Vector3(tq.x, ty, tq.y - 1.6), 3.0, "plaque", "$places_f_cracked_stone$", {"title": "$places_broken_treaty_stone$", "text": "$places_stone_raised_once_for_alliance$"})
 	keep.append([0.0, 0.0, 36.0])
 	keep.append([tq.x, tq.y, 6.0])
 	await _yield()
@@ -2266,14 +2266,14 @@ static func tani(parent: Node3D, v: Dictionary) -> void:
 	b.kanji(Vector3(hx + 1.0, hy + 18.0, 0), "谷", 2.2, Color(0.3, 0.16, 0.1), 270.0)
 	for st in 4:
 		b.box(Vector3(hx + 2.0 + st * 0.8, hy + 0.15 - st * 0.0, 0), Vector3(0.8, 0.3 + (3 - st) * 0.3, 10.0), sand.darkened(0.1))
-	LazyFx.g("KageHall").door(b, hx + 4.5, 0.0, hy, "tani", "[F] Gir: Tani Meclisi (lider, görevler)", 7.0)
+	LazyFx.g("KageHall").door(b, hx + 4.5, 0.0, hy, "tani", "$places_f_enter_tani_council_leader$", 7.0)
 	# --- KAGERŌ TAŞI (Narutopedia): girişte dikili taş; Tani'nin gözünde zafer, okuyanın gözünde ihanet
 	var gq := Vector2(-22.0, -L * 0.4)
 	var gy: float = b._ground_off(gq.x, gq.y, 3.0).x
 	b.box(Vector3(gq.x, gy + 1.8, gq.y), Vector3(1.4, 3.6, 0.7), Color(0.45, 0.42, 0.38))
 	b.box(Vector3(gq.x, gy + 0.2, gq.y), Vector3(2.4, 0.4, 1.6), Color(0.4, 0.38, 0.35))
 	b.kanji(Vector3(gq.x, gy + 2.2, gq.y - 0.37), "陽\n炎", 0.6, Color(0.2, 0.16, 0.14), 0)
-	b.interact(Vector3(gq.x, gy, gq.y - 1.8), 3.0, "plaque", "[F] Dikili taş", {"title": "Kagerō Taşı", "text": "\"Kagerō köyü burada sona erdi.\" Tani'nin yaşlıları bu taşı zafer diye diker. Ama herkes bilir: Kagerō, Konoha ile ateşkes imzalayalı iki hafta olmuştu; baskın gece yapıldı. Kurtulan tek kişi o gün Konoha'daydı."})
+	b.interact(Vector3(gq.x, gy, gq.y - 1.8), 3.0, "plaque", "$places_f_standing_stone$", {"title": "$places_kagero_stone$", "text": "$places_here_kagero_village_came_its$"})
 	await _yield()
 	_shop_row(b, "tani", rng, 40.0)   # dükkânlar + oyuncu evi (vadi ekseni boyunca)
 	# --- vadi tabanında evler: caddenin iki yanında (nehir, meclis ve köy yapılarının avlusu dışında)
@@ -2352,7 +2352,7 @@ static func nami(parent: Node3D, v: Dictionary) -> void:
 		b.disc(Vector3(0, py + 28.0 + q * 0.9, -40.0), 1.4 - q * 0.15, 0.12, Color(0.6, 0.5, 0.2), 0.0, 10)
 	keep.append([0.0, -40.0, 14.0])
 	# --- yoksul pazar sokağı: kasaba meydanında boş tezgâhlar, eğreti gölgelikler, boş kasalar
-	b.interact(Vector3(0, 0, 0), 7, "mission_board", "[F] Kasaba Halkı (görevler)")
+	b.interact(Vector3(0, 0, 0), 7, "mission_board", "$places_f_townsfolk_missions$")
 	for k in 10:
 		var sa2 := TAU * k / 10.0
 		var sp := Vector2(sin(sa2), cos(sa2)) * 22.0
@@ -2439,7 +2439,7 @@ static func nami(parent: Node3D, v: Dictionary) -> void:
 	b.box(Vector3(gq.x + dq.x, gg + 8.6, gq.y + dq.y), Vector3(8.0, 1.2, 0.1), Color(0.8, 0.78, 0.7), sea_a, false)
 	b.kanji(Vector3(gq.x + dq.x * 1.01, gg + 8.6, gq.y + dq.y * 1.01), "ガトーカンパニー", 0.7, Color(0.3, 0.1, 0.1), sea_a)
 	var pq := Builder.rot(4.0, -12.0, sea_a)
-	b.interact(Vector3(gq.x + pq.x, gg, gq.y + pq.y), 4.0, "plaque", "[F] Terk edilmiş depo", {"title": "Gatō Şirketi Deposu", "text": "Bir zamanlar bu kasabanın bütün deniz yolunu elinde tutan şirketin deposu. Gemiler yalnız onun izniyle çıkar, balıkçılar borca batardı; kasaba açlıktan kırılırken depo dolu dururdu. Köprü bitince ada nefes aldı. Şimdi kapısı kırık, içi fare dolu."})
+	b.interact(Vector3(gq.x + pq.x, gg, gq.y + pq.y), 4.0, "plaque", "$places_f_abandoned_warehouse$", {"title": "$places_gato_company_warehouse$", "text": "$places_warehouse_company_that_once_held$"})
 	# --- Büyük Köprü: kıyıdan denize uzanan geniş köprü, ayaklar, kemer kirişleri; başında levhalı kapı (ref)
 	var bl = 900.0
 	var bs = shore - 40.0
@@ -2464,7 +2464,7 @@ static func nami(parent: Node3D, v: Dictionary) -> void:
 	b.roof(Vector3(gate.x, 21.1, gate.y), Vector3(23.0, 1.8, 3.0), red, sea_a)
 	b.box(Vector3(gate.x, 18.6, gate.y), Vector3(9.0, 1.8, 0.3), Color(0.9, 0.86, 0.74), sea_a, false)
 	b.kanji(Vector3(gate.x, 18.6, gate.y), "ナルト大橋", 1.1, Color(0.2, 0.12, 0.1), sea_a + 180.0)
-	b.interact(Vector3(gate.x, 8.8, gate.y), 5.0, "plaque", "[F] Köprünün levhası", {"title": "Naruto Ōhashi", "text": "Adayı karaya bağlayan büyük köprü. Kasaba onu yapan yaşlı ustanın inadı ve onu koruyan ninjaların cesaretiyle bitirdi; adını da kasabaya umut getiren bir çocuktan aldı. Köprü bitince deniz yolunun zinciri koptu."})
+	b.interact(Vector3(gate.x, 8.8, gate.y), 5.0, "plaque", "$places_f_bridges_plaque$", {"title": "Naruto Ōhashi", "text": "$places_great_bridge_linking_island_mainland$"})
 	# iskele ucunda deniz feneri (ref)
 	var lq := Builder.rot(60.0, shore + 120.0, sea_a)
 	b.box(Vector3(lq.x, 1.6, lq.y), Vector3(8.0, 1.0, 8.0), Color(0.5, 0.48, 0.45), sea_a)
@@ -2541,7 +2541,7 @@ static func uzushio(parent: Node3D, v: Dictionary) -> void:
 		var a = t * 720.0
 		var o = Builder.rot(0, 4 + t * 14, a)
 		b.box(Vector3(o.x, 1.3, o.y), Vector3(2.4, 0.3, 1.2), Color(0.85, 0.82, 0.75), a, false)
-	b.interact(Vector3(0, 0, 0), 10, "ruins", "[F] Harabeleri incele")
+	b.interact(Vector3(0, 0, 0), 10, "ruins", "$places_f_examine_ruins$")
 	# Uzumaki maske tapınağı (kanon: Uzumaki klanının maske iblisi odası — Shinigami maskesi burada saklanır)
 	var sx = 60.0
 	var wood = Color(0.42, 0.18, 0.14)
@@ -2554,7 +2554,7 @@ static func uzushio(parent: Node3D, v: Dictionary) -> void:
 	b.box(Vector3(sx, 7.2, -7.5), Vector3(9, 0.6, 0.8), wood)
 	b.box(Vector3(sx, 6.2, -7.5), Vector3(7.5, 0.4, 0.5), wood)
 	b.cyl(Vector3(sx, 4.2, -2.55), 1.4, 0.15, Color(0.6, 0.25, 0.22), false, 20)   # kapının üstünde Uzumaki sarmalı arması
-	b.interact(Vector3(sx, 0, -4), 4, "uzumaki_shrine", "[F] Uzumaki maske tapınağı")
+	b.interact(Vector3(sx, 0, -4), 4, "uzumaki_shrine", "$places_f_uzumaki_mask_shrine$")
 	b.finish()
 
 
@@ -2698,11 +2698,11 @@ static func tetsu(parent: Node3D, v: Dictionary) -> void:
 		var n = hn + cos(a) * 7.8
 		b.box(Vector3(x, 1.25, n), Vector3(1.6, 0.25, 1.6), Color(0.35, 0.24, 0.15))
 		b.box(Vector3(x, 4.0, n + cos(a) * 1.6), Vector3(1.8, 3.0, 0.08), kcol[i], rad_to_deg(a), false)   # köy sancağı
-	b.interact(Vector3(0, 0, -112), 6, "mission_board", "[F] Samuray Generali (görevler)")
+	b.interact(Vector3(0, 0, -112), 6, "mission_board", "$places_f_samurai_general_missions$")
 	# kalenin kendi kapısı: içeride Beş Kage Zirve Salonu (iç mekân)
 	b.box(Vector3(0, 3.5, -85.6), Vector3(6, 7, 0.6), Color(0.3, 0.2, 0.12), 0, false)
 	b.box(Vector3(0, 7.4, -85.8), Vector3(7.6, 0.8, 0.8), roofc, 0, false)
-	b.interact(Vector3(0, 0, -88.5), 4, "enter", "[F] Gir: Demir Kalesi — Zirve Salonu", {"room": "summit", "out": b.w(Vector3(0, 0, -90.5))})
+	b.interact(Vector3(0, 0, -88.5), 4, "enter", "$places_f_enter_iron_fortress_summit$", {"room": "summit", "out": b.w(Vector3(0, 0, -90.5))})
 	for k in 60:
 		var a = rng.randf() * TAU
 		var rr = rng.randf_range(130, float(v["r"]) * 0.85)
@@ -2728,7 +2728,7 @@ static func valley_end(parent: Node3D, l: Dictionary) -> void:
 	# kanyon: organik katmanlı kaya yarları (ValleyCliffs: sütunlar + levhalar + yosun, kendi şeklinden çarpışma); iki dev heykel şelalenin iki yanında, birbirine bakıyor (ref: refs/valley_end)
 	preload("res://scripts/world/valley_cliffs.gd").build(b, spec)
 	_valley_statues(b, float(spec["half"]), fall_n - 75.0, float(spec["river"]))
-	b.interact(Vector3(0, spec["river"] + 0.5, fall_n - 160.0), 20, "valley", "[F] Sonun Vadisi'nde meditasyon yap")
+	b.interact(Vector3(0, spec["river"] + 0.5, fall_n - 160.0), 20, "valley", "$places_f_meditate_valley_end$")
 	b.finish()
 
 
@@ -2913,7 +2913,7 @@ static func forest_death(parent: Node3D, l: Dictionary) -> void:
 	b.wall_ring_at(0, 0, r, 12.0, Color(0.35, 0.3, 0.25), [[270.0, 2.0]], 1.5)
 	b.box(Vector3(-r, 14, 0), Vector3(3, 3, 20), Color(0.6, 0.15, 0.12), 0, false)
 	exam_tower(b, Color(0.62, 0.24, 0.18), Color(0.9, 0.84, 0.66), "天")
-	b.interact(Vector3(-r + 6, 0, 0), 8, "fod_gate", "[F] 44. Alan Kapısı")
+	b.interact(Vector3(-r + 6, 0, 0), 8, "fod_gate", "$places_f_gate_training_ground_44$")
 	b.finish()
 
 
@@ -2949,7 +2949,7 @@ static func exam_tower(b: Builder, red: Color, cream: Color, sign: String) -> vo
 	b.kanji(Vector3(0, 7.0, dn - 0.62), sign, 1.4, Color(0.95, 0.9, 0.8), 0.0)
 	for k in 6:   # kapıya giden taş yol
 		b.box(Vector3(0, 0.1, dn - 4.0 - k * 5.0), Vector3(5.0, 0.2, 4.4), Color(0.6, 0.58, 0.52), 0, false)
-	b.interact(Vector3(0, 0, dn - 2.0), 6, "fod_tower", "[F] Merkez Kule")
+	b.interact(Vector3(0, 0, dn - 2.0), 6, "fod_tower", "$places_f_central_tower$")
 
 
 static func sage_falls(parent: Node3D, l: Dictionary) -> void:
@@ -2959,7 +2959,7 @@ static func sage_falls(parent: Node3D, l: Dictionary) -> void:
 		Waterfalls.add(b.w(Vector3(0, -2, 138)), 108.0, 40.0, 0.0)
 	for k in 9:
 		b.box(Vector3(-45 + k * 11, 0.5, 0 + (k % 2) * 8), Vector3(6, 1.5 + (k % 3), 6), Color(0.5, 0.5, 0.48))
-	b.interact(Vector3(0, 0.5, 40), 14, "sage", "[F] Doğa enerjisini hisset (Sennin eğitimi)")
+	b.interact(Vector3(0, 0.5, 40), 14, "sage", "$places_f_feel_natural_energy_sage$")
 	b.finish()
 
 
@@ -2987,7 +2987,7 @@ static func naruto_bridge(parent: Node3D, l: Dictionary) -> void:
 			b.box(Vector3(7.8 * sx, 10.4, k + seg * 0.5), Vector3(0.5, 1.6, seg + 0.2), Color(0.6, 0.55, 0.48), 0, false)
 		b.box(Vector3(0, -12, k), Vector3(5, 42, 5), Color(0.6, 0.57, 0.5), 0, false)
 		k += 60.0
-	b.interact(Vector3(0, 9.6, n0 + 30), 10, "bridge", "[F] Büyük Naruto Köprüsü (%.1f km)" % (L / 1000.0))
+	b.interact(Vector3(0, 9.6, n0 + 30), 10, "bridge", Lang.f("places_f_great_naruto_bridge_km", {"n": (L / 1000.0)}))
 	b.finish()
 
 
@@ -2996,7 +2996,7 @@ static func hideout(parent: Node3D, l: Dictionary) -> void:
 	b.box(Vector3(0, 60, 50), Vector3(180, 120, 100), Color(0.42, 0.4, 0.38))
 	b.box(Vector3(0, 14, -1), Vector3(26, 28, 2), Color(0.3, 0.29, 0.28))
 	b.box(Vector3(0, 22, -2.2), Vector3(7, 2, 0.3), Color(0.7, 0.1, 0.12), 0, false)
-	b.interact(Vector3(0, 0, -8), 8, "hideout", "[F] Mühürlü taş kapı")
+	b.interact(Vector3(0, 0, -8), 8, "hideout", "$places_f_sealed_stone_gate$")
 	b.finish()
 
 
@@ -3006,12 +3006,12 @@ static func camp(parent: Node3D, l: Dictionary, kind: String) -> void:
 
 
 static func outpost(parent: Node3D, l: Dictionary) -> void:
-	var b = Builder.new(parent, l["x"], l["y"], l["base"], "Karakol")
+	var b = Builder.new(parent, l["x"], l["y"], l["base"], "$places_outpost$")
 	b.wall_rect(0, 0, 90, 90, 8.0, Color(0.55, 0.45, 0.32))
 	for sx in [-1.0, 1.0]:
 		for sn in [-1.0, 1.0]:
 			b.box(Vector3(45 * sx, 11, 45 * sn), Vector3(8, 22, 8), Color(0.5, 0.4, 0.28))
-	b.interact(Vector3(0, 0, -36), 7, "mission_board", "[F] Sınır Komutanı (görevler)")
+	b.interact(Vector3(0, 0, -36), 7, "mission_board", "$places_f_border_commander_missions$")
 	b.finish()
 
 
@@ -3025,5 +3025,5 @@ static func storm_canyon(parent: Node3D, l: Dictionary) -> void:
 		var o = Builder.rot(0, r, a)
 		var h = rng.randf_range(120, 220)
 		b.box(Vector3(o.x, h * 0.5, o.y), Vector3(TAU * r / 24 + 10, h, 60), Color(0.4, 0.42, 0.45), a)
-	b.interact(Vector3(0, 0, 0), 14, "raiju", "[F] Fırtınanın kalbi... (S-rank)")
+	b.interact(Vector3(0, 0, 0), 14, "raiju", "$places_f_heart_storm_rank$")
 	b.finish()

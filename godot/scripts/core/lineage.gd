@@ -25,10 +25,10 @@ static func fem(f: Dictionary) -> bool:
 
 static func title(g: int, female: bool) -> String:
 	if g <= 1:
-		return "Senin %s" % ("kızın" if female else "oğlun")
+		return Lang.f("friends_your", {"fem": ("$friends_daughter_2$" if female else "$friends_son_3$")})
 	if g == 2:
-		return "Torunun"
-	return "Torununun %s" % ("kızı" if female else "oğlu")
+		return "$family_grandchild$"
+	return Lang.f("family_grandchilds", {"female": ("kızı" if female else "oğlu")})
 
 
 static func spouse_entry(f: Dictionary) -> Dictionary:
@@ -44,8 +44,8 @@ static func kid_entries(f: Dictionary) -> Array:
 
 static func _word(f: Dictionary) -> String:
 	var g = gen_of(f)
-	var w = "kızın" if fem(f) else "oğlun"
-	return w if g <= 1 else "torunun" if g == 2 else "torununun %s" % ("kızı" if fem(f) else "oğlu")
+	var w = "$friends_daughter_2$" if fem(f) else "$friends_son_3$"
+	return w if g <= 1 else Lang.low("$family_grandchild$") if g == 2 else Lang.f("family_grandchilds_2", {"fem": ("kızı" if fem(f) else "oğlu")})
 
 
 ## Yaş onarımı (2026-12-14 kullanıcı: 17 yaşında torunların anne-babası 15-17 yaşındaydı): yukarıdan aşağı — çocuğun senden,
@@ -120,16 +120,16 @@ static func marry(id: String) -> bool:
 		e["name"] = String(q["name"])
 		e["clan"] = String(q.get("clan", ""))
 		e["wid"] = String(q["id"])
-		WorldPeople.log_event(q, "%s ile evlendi" % String(f["name"]))
+		WorldPeople.log_event(q, Lang.f("friends_married_2", {"text": Lang.who(f)}))
 	else:
 		var sc = ""
 		e["name"] = "%s %s" % [String(Missions.BB_FAMILY.pick_random()), (ClanWorld.GIVEN_M if fem(f) else ClanWorld.GIVEN_F).pick_random()]
 		e["clan"] = sc
 	(f["family"] as Array).append(e)
-	Friends.log_event(f, "%s ile evlendi" % String(e["name"]))
-	f["news"] = "%s ile evlendim. Yuvamızı kurduk; bir akşam yemeğe gel, tanış." % String(e["name"])
-	Hud.banner("AİLEDE DÜĞÜN", "%s %s, %s ile evlendi." % [_word(f).capitalize(), String(f["name"]).split(" ")[-1], String(e["name"])], Color(1, 0.85, 0.6))
-	Journal.add("%s %s, %s ile evlendi." % [_word(f).capitalize(), String(f["name"]), String(e["name"])], "milestone")
+	Friends.log_event(f, Lang.f("friends_married_2", {"text": Lang.who(e)}))
+	f["news"] = Lang.f("family_i_married_weve_made_our", {"who": Lang.who(e)})
+	Hud.banner("$family_wedding_family$", Lang.f("family_married", {"word": Lang.cap(_word(f)), "who": Lang.who(f, true), "who2": Lang.who(e)}), Color(1, 0.85, 0.6))
+	Journal.add(Lang.f("family_married", {"word": Lang.cap(_word(f)), "who": Lang.who(f), "who2": Lang.who(e)}), "milestone")
 	return true
 
 
@@ -180,16 +180,16 @@ static func birth(id: String) -> void:
 			kgs.append(String(e))
 	kid["kg_els"] = kgs
 	if sp_clan != "" and my_clan != "" and sp_clan != my_clan:
-		kid["mix"] = "%s × %s melezi" % [ClanWorld.clan_name(my_clan), ClanWorld.clan_name(sp_clan)]
+		kid["mix"] = Lang.f("friends_hybrid", {"clan": ClanWorld.clan_name(my_clan), "clan2": ClanWorld.clan_name(sp_clan)})
 	(f["family"] as Array).append(kid)
 	var g = gen_of(f)
-	Friends.log_event(f, "%s adında bir %s oldu" % [nm, "kızı" if kf else "oğlu"])
-	f["news"] = "Bir %s oldu! Adını %s koyduk. Gel, kucağına al." % ["kızımız" if kf else "oğlumuz", nm.split(" ")[-1]]
+	Friends.log_event(f, Lang.f("friends_had_named", {"text": nm, "text2": "kızı" if kf else "oğlu"}))
+	f["news"] = Lang.f("family_we_had_we_named_them", {"text": "$family_daughter_2$" if kf else "$family_son_2$", "who": nm.split(" ")[-1]})
 	if g == 1:
-		Hud.banner("TORUNUN OLDU", "%s'in bir %s oldu: %s." % [String(f["name"]).split(" ")[-1], "kızı" if kf else "oğlu", nm], Color(1, 0.85, 0.6))
-		Journal.add("Torunum oldu: %s." % nm, "milestone")
+		Hud.banner("$family_have_grandchild$", Lang.f("family_had", {"who": Lang.who(f, true), "text": "kızı" if kf else "oğlu", "who2": nm}), Color(1, 0.85, 0.6))
+		Journal.add(Lang.f("family_i_have_grandchild", {"who": nm}), "milestone")
 	else:
-		Hud.msg("Haber: %s %s'in bir %s oldu." % [_word(f), String(f["name"]).split(" ")[-1], "kızı" if kf else "oğlu"], Color(1, 0.85, 0.6), 6.0)
+		Hud.msg(Lang.f("family_news_had", {"word": _word(f), "who": Lang.who(f, true), "text": "kızı" if kf else "oğlu"}), Color(1, 0.85, 0.6), 6.0)
 
 
 ## Mezuniyet günü: soyundakilerin akademi çağına gelen çocukları gerçek tanıdık kaydı olur. Dönüş: duyuru adları
@@ -223,9 +223,9 @@ static func graduate_all(now: float, grow: float) -> Array:
 			n["family"] = [{"rel": "Annesi" if fem(f) else "Babası", "name": String(f["name"]), "alive": true, "fid": id}]
 			Aging.set_years(n, 12.0)
 			m["fid"] = nid
-			Friends.log_event(n, "Akademiden mezun oldu")
-			Friends.log_event(f, "%s akademiden mezun oldu" % String(m["name"]))
-			names.append("%s (%s)" % [String(m["name"]), "torunun" if g == 1 else "soyundan"])
+			Friends.log_event(n, "$family_graduated_from_academy_2$")
+			Friends.log_event(f, Lang.f("friends_graduated_from_academy", {"who": Lang.who(m)}))
+			names.append("%s (%s)" % [String(m["name"]), Lang.low("$family_grandchild$") if g == 1 else "$family_of_your_line$"])
 	return names
 
 
@@ -277,7 +277,7 @@ static func on_inherit(hid: String, cf: Dictionary) -> void:
 			f["bond"] = maxi(int(f.get("bond", 0)), 70)
 			# yalnız ebeveyn bağı güncellenir: eşi ve çocukları (kendi ailesi) kalır
 			var fam2: Array = (f.get("family", []) as Array).filter(func(m): return not String(m.get("rel", "")) in ["Annesi", "Babası", "Ebeveyni"])
-			fam2.push_front({"rel": "Ebeveyni", "name": "%s (sen)" % String(cf["name"]), "alive": true})
+			fam2.push_front({"rel": "Ebeveyni", "name": Lang.f("friends_you", {"who": Lang.who(cf)}), "alive": true})
 			f["family"] = fam2
 		elif hit:
 			f["gen"] = d

@@ -98,7 +98,7 @@ func _ready() -> void:
 		for f in get_tree().get_nodes_in_group("fighters"):
 			if f is Enemy and f.has_meta("kidnap"):
 				foe = f
-		print("KD ninja direniyor=", foe != null, " işaretli kişi=", foe.display_name if foe else "-", " aynı kişi=", foe != null and String(foe.display_name) == want)
+		print("KD ninja direniyor=", foe != null, " işaretli kişi=", foe.display_name if foe else "-", " aynı kişi=", foe != null and Lang.src(String(foe.display_name)) == want)
 		if foe:
 			foe.hp = 0.0
 			foe.die({"attacker": pl})

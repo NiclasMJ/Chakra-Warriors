@@ -752,7 +752,7 @@ static func _rock_burst(pj: PathJutsu, p: Vector3) -> void:
 static func bakuton_hanno_soko(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	pj.busy(c, 0.4)
 	if c is Player:
-		Buffs.add("hanno_soko", 7.0, {"_name": "Hannō Sōkō", "_desc": "darbe alınca çevrene patlar"})
+		Buffs.add("hanno_soko", 7.0, {"_name": "Hannō Sōkō", "_desc": "$combat_explodes_around_when_hit$"})
 	_armor_up(pj, c)
 	Sfx.play("th_steam", c.global_position, 1.3)
 	var state = {"hp": float(c.hp), "cd": 0.0}

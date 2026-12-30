@@ -403,15 +403,15 @@ func take_hit(info: Dictionary) -> void:
 	# kanon: böcekler (Kamizuru arıları, Aburame böcekleri) ateşte yanar
 	if kind in ["bee", "beetle"] and String(info.get("element", "")) in ["katon", "yoton", "enton"]:
 		d *= 3.0
-		Combat.popup_text(global_position + Vector3.UP * (height + 0.6), "Yanıyor!", Color(1, 0.55, 0.2))
+		Combat.popup_text(global_position + Vector3.UP * (height + 0.6), "$clans_its_burning$", Color(1, 0.55, 0.2))
 	# kanon (Shino–Kankurō): kikaichū kuklanın chakra iplerini yer — kukla 4 sn çöker
 	if kind == "puppet" and info.get("kikai", false):
 		limp_t = 4.0
-		Combat.popup_text(global_position + Vector3.UP * (height + 0.6), "Böcekler ipleri yedi!", Color(0.7, 0.85, 1.0))
+		Combat.popup_text(global_position + Vector3.UP * (height + 0.6), "$clans_insects_ate_strings$", Color(0.7, 0.85, 1.0))
 	# kanon: kesici darbe kuklanın chakra iplerini koparabilir — kukla 3 sn çöker
 	if kind == "puppet" and info.get("blade", false) and randf() < 0.5:
 		limp_t = 3.0
-		Combat.popup_text(global_position + Vector3.UP * (height + 0.6), "İpler koptu!", Color(0.7, 0.85, 1.0))
+		Combat.popup_text(global_position + Vector3.UP * (height + 0.6), "$clans_strings_snapped$", Color(0.7, 0.85, 1.0))
 	hp -= d
 	Combat.damage_number(global_position + Vector3.UP * (height + 0.3), d, Color(1, 0.6, 0.5))
 	if hp <= 0.0:
@@ -428,7 +428,7 @@ static func eat_strings(owner: Node3D) -> void:
 			cc.limp_t = 4.0
 			n += 1
 	if n > 0:
-		Combat.popup_text(owner.global_position + Vector3.UP * 2.3, "Böcekler chakra iplerini yedi!", Color(0.7, 0.85, 1.0))
+		Combat.popup_text(owner.global_position + Vector3.UP * 2.3, "$clans_insects_ate_chakra_strings$", Color(0.7, 0.85, 1.0))
 
 
 func vanish() -> void:

@@ -887,7 +887,7 @@ static func suiton_gosuiwan_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> voi
 	var m = c.get("model")
 	var ov = m.overlay if m and m.get("overlay") else null
 	if c is Player:
-		Buffs.add("gosuiwan", 10.0, {"melee": 1.3, "reach": 1.3, "_name": "Gōsuiwan", "_desc": "su pompalanmış kaslı kol"})
+		Buffs.add("gosuiwan", 10.0, {"melee": 1.3, "reach": 1.3, "_name": "Gōsuiwan", "_desc": "$clans_arm_muscular_from_pumped_water$"})
 	elif c.has_method("add_buff"):
 		c.add_buff("gosuiwan", 10.0, {"melee": 1.3})
 	if ov:
@@ -1070,7 +1070,7 @@ static func funato_suisairin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var cs = pj._crab_of(c)
 	if cs.is_empty():
 		if c is Player:
-			Hud.msg("Önce Kuchiyose: Shiomaneki ile kıskacı çağır.", Color(1, 0.75, 0.45))
+			Hud.msg("$combat_summon_claw_first_with_kuchiyose$", Color(1, 0.75, 0.45))
 		return
 	var tt = pj.tg(c, t, 26.0)
 	pj.busy(c, 0.8)
@@ -1163,7 +1163,7 @@ static func hoshigaki_bakusui_shoha(pj: PathJutsu, c: Node3D, t: Node3D) -> void
 				e.take_hit(pj.inf(c, "hoshigaki_bakusui_shoha", 0.3, {"knock": 0.0, "kind": "light", "element": "suiton"}))
 				L.spray(pj, e.global_position + Vector3.UP * 0.3, Vector3.UP, {"n": 5, "spread": 40.0, "vmin": 1.5, "vmax": 3.0, "life": 0.35, "smin": 0.1, "smax": 0.18}), Callable())
 		if c is Player:
-			Buffs.add("bakusui", 5.0, {"speed": 1.4, "_name": "Patlayan Su Dalgası", "_desc": "suda hızlanırsın"})
+			Buffs.add("bakusui", 5.0, {"speed": 1.4, "_name": "$combat_exploding_water_wave$", "_desc": "$combat_move_faster_water$"})
 		pj.shake(0.8))
 	Sfx.play("water", at, 0.5)
 
@@ -1478,7 +1478,7 @@ static func suiton_suika_bakuso_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) ->
 	L.spray(pj, from + Vector3.UP * 0.9, Vector3.DOWN, {"n": 16, "spread": 60.0, "vmin": 1.0, "vmax": 3.0, "life": 0.45, "smin": 0.16, "smax": 0.28, "r": 0.35, "g": Vector3(0, -14, 0)})
 	Sfx.play("water", from, 1.0)
 	if c is Player:
-		Buffs.add("suika_bakuso", 1.6, {"armor": 0.25, "_name": "Suika Bakusō", "_desc": "beden su: darbeler içinden geçer"})
+		Buffs.add("suika_bakuso", 1.6, {"armor": 0.25, "_name": "Suika Bakusō", "_desc": "$combat_body_water_blows_pass_through$"})
 	elif c.has_method("add_buff"):
 		c.add_buff("suika_bakuso", 1.6, {"armor": 0.25})
 	var sink = func():
@@ -1890,7 +1890,7 @@ static func hoshigaki_gyojin(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		tw.tween_property(tail, "rotation", base_rot + Vector3(0, 0.35, 0), 0.4).set_trans(Tween.TRANS_SINE)
 		tw.tween_property(tail, "rotation", base_rot - Vector3(0, 0.35, 0), 0.4).set_trans(Tween.TRANS_SINE)
 	if c is Player:
-		Buffs.add("gyojin", LazyFx.g("Modes").mode_s("gyojin"), {"melee": 1.4, "speed": 1.18, "armor": 0.7, "lifesteal": 0.15, "_name": "Samehada Yūgō", "_desc": "köpekbalığı-insan: ısırık can ve chakra çalar, suda çok hızlı"})
+		Buffs.add("gyojin", LazyFx.g("Modes").mode_s("gyojin"), {"melee": 1.4, "speed": 1.18, "armor": 0.7, "lifesteal": 0.15, "_name": "Samehada Yūgō", "_desc": "$combat_shark_human_bites_steal_health$"})
 	elif c.has_method("add_buff"):
 		c.add_buff("gyojin", LazyFx.g("Modes").mode_s("gyojin"), {"melee": 1.4, "speed": 1.18, "armor": 0.7})
 	c.set_meta("gyojin", true)   # Combat.hit_sphere: Samehada ısırığı chakra emer (oyuncu + NPC)
@@ -1898,7 +1898,7 @@ static func hoshigaki_gyojin(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		# kanon: suda köpekbalığı hızı (Kisame, Suirō Same Odori içinde)
 		if is_instance_valid(c) and (c.get("swimming") == true or Game.terrain_height(c.global_position.x, c.global_position.z) < -0.3):
 			if c is Player:
-				Buffs.add("gyojin_su", 0.7, {"speed": 1.6, "melee": 1.2, "_name": "Köpekbalığı hızı", "_desc": "suda çok hızlı"})
+				Buffs.add("gyojin_su", 0.7, {"speed": 1.6, "melee": 1.2, "_name": "$combat_shark_speed$", "_desc": "$combat_very_fast_water$"})
 			elif c.has_method("add_buff"):
 				c.add_buff("gyojin_su", 0.7, {"speed": 1.6, "melee": 1.2}), func():
 		if is_instance_valid(c):
@@ -2042,7 +2042,7 @@ static func ketsueki_henkan_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> voi
 	var tt = pj.tg(c, t, 4.5)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Ketsueki Henkan: kanını çekecek kadar yakın hedef yok", Color(0.75, 0.2, 0.25))
+			Hud.msg("$combat_ketsueki_henkan_no_target_close$", Color(0.75, 0.2, 0.25))
 		return
 	pj.busy(c, 2.3)
 	var id = "ketsueki_henkan_no_jutsu"
@@ -2051,7 +2051,7 @@ static func ketsueki_henkan_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> voi
 	var cw = weakref(c)
 	var tw = weakref(tt)
 	pj.st(tt, "bind", 2.1)
-	Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Kanı çekiliyor!", Color(0.85, 0.2, 0.25))
+	Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_blood_drawn_out$", Color(0.85, 0.2, 0.25))
 	Sfx.play("absorb", tt.global_position, 0.8)
 	var m = tt.get("model")
 	var shrink = {"k": 0.0}
@@ -2129,7 +2129,7 @@ static func ketsueki_henkan_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> voi
 			ex["execute"] = true
 			ex["dmg"] = hp + 1.0
 			x.take_hit(ex)
-			Combat.popup_text(x.global_position + Vector3.UP * 2.8, "Kurudu!", Color(0.85, 0.2, 0.25))
+			Combat.popup_text(x.global_position + Vector3.UP * 2.8, "$combat_shrivelled$", Color(0.85, 0.2, 0.25))
 		else:
 			x.take_hit(pj.inf(cc, id, 1.0, {"knock": 4.0, "kind": "heavy", "stun": 1.2, "pierce_guard": true}))
 	pj.every(2.0, 0.05, drain, fin)
@@ -2411,7 +2411,7 @@ static func _fan(pj: PathJutsu, c: Node3D) -> Node3D:
 			root.queue_free())
 	if c is Player:
 		c.chakra = maxf(0.0, c.chakra - c.max_chakra * 0.15)
-		Combat.popup_text(c.global_position + Vector3.UP * 2.4, "Bashōsen chakranı emiyor!", Color(0.95, 0.85, 0.5))
+		Combat.popup_text(c.global_position + Vector3.UP * 2.4, "$combat_bashosen_draining_chakra$", Color(0.95, 0.85, 0.5))
 	pj.busy(c, 1.1)
 	pj.anim(c, "slash_a", 1.0)
 	return root

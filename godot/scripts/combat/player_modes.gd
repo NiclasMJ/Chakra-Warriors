@@ -79,10 +79,10 @@ func handle_input(e: InputEvent) -> bool:
 func toggle_dojutsu() -> void:
 	var cl = clan()
 	if not cl in ["uchiha", "hyuga"]:
-		Hud.msg("Klanının bir göz tekniği (dōjutsu) yok.", Color(0.8, 0.8, 0.8))
+		Hud.msg("$combat_clan_has_no_eye_technique$", Color(0.8, 0.8, 0.8))
 		return
 	if int(Game.profile["level"]) < 2:
-		Hud.msg("Gözlerin henüz uyanmadı (Güç 2).", Color(0.8, 0.8, 0.8))
+		Hud.msg("$combat_eyes_havent_awakened_yet_power$", Color(0.8, 0.8, 0.8))
 		return
 	dojutsu = not dojutsu
 	var base_eye: Array = Data.clans.get(cl, {}).get("eye", [0.2, 0.2, 0.2])
@@ -94,12 +94,12 @@ func toggle_dojutsu() -> void:
 			p.model.set_eye_color(Color(0.9, 0.05, 0.08))
 			Combat.base_time_scale = 0.8
 			Combat.self_slow = true
-			Hud.msg("SHARINGAN: hareketleri yavaş görüyorsun, darbelerden kaçabilirsin", Color(1, 0.4, 0.4))
+			Hud.msg("$combat_sharingan_see_movements_slow_motion$", Color(1, 0.4, 0.4))
 			if Game.world:
 				Game.world.env.set_tint(Color(0.9, 0.1, 0.1, 0.08))
 		else:
 			p.model.set_eye_color(Color(0.97, 0.97, 1.0))
-			Hud.msg("BYAKUGAN: duvarların ardını görüyorsun", Color(0.85, 0.9, 1))
+			Hud.msg("$combat_byakugan_can_see_through_walls$", Color(0.85, 0.9, 1))
 			if Game.world:
 				Game.world.env.set_tint(Color(0.6, 0.7, 1.0, 0.1))
 	else:
@@ -145,20 +145,20 @@ func _update_byakugan() -> void:
 
 func next_gate() -> void:
 	if not LegendPaths.joined("kapi"):
-		Hud.msg("Sekiz Kapı'yı açmayı bir usta öğretmeli: Sekiz Kapı Yolu'nu bul (Tab > Yollar, Güç 8+ söylenti).", Color(0.8, 0.8, 0.8))
+		Hud.msg("$combat_master_must_teach_open_eight$", Color(0.8, 0.8, 0.8))
 		return
 	if gates == 8:
 		return   # Ölüm Kapısı açıldı: geri dönüş yok (kapanmaz)
 	if gates == 7:
 		# 8. kapı — Ölüm Kapısı (kanon, Guy): açan kırmızı buhar saçar, Kage'leri aşan güç kazanır; süresi dolunca bedeni kül olur
-		Hud.dialog("Ölüm Kapısı", "Sekizinci kapı, Ölüm Kapısı. Açarsan kanın buhar olup kaynar, gücün her şeyi aşar: Sekizō ve Yagai yalnız bu kapıda yapılır. Ama kapı bir kez açıldı mı kapanmaz; dövüşün sonunda bedenin kül olur ve ölürsün.", [
-			{"label": "Ölüm Kapısı'nı aç", "cb": func(): _open_death_gate()},
-			{"label": "Kapıları kapat", "cb": func():
+		Hud.dialog("$combat_gate_death_2$", "$combat_eighth_gate_gate_death_open$", [
+			{"label": "$combat_open_gate_death$", "cb": func(): _open_death_gate()},
+			{"label": "$combat_close_gates$", "cb": func():
 				gates = 0
 				Buffs.remove("gates")
 				_set_aura("gates", null)
 				_gate_look(0)
-				Hud.msg("Kapılar kapandı.", Color(0.8, 0.9, 0.8))}])
+				Hud.msg("$combat_gates_closed$", Color(0.8, 0.9, 0.8))}])
 		return
 	gates += 1
 	if gates > 7:
@@ -166,10 +166,10 @@ func next_gate() -> void:
 		Buffs.remove("gates")
 		_set_aura("gates", null)
 		_gate_look(0)
-		Hud.msg("Kapılar kapandı.", Color(0.8, 0.9, 0.8))
+		Hud.msg("$combat_gates_closed$", Color(0.8, 0.9, 0.8))
 		return
-	var names = ["", "1. Kapı: Açılış Kapısı!", "2. Kapı: Dinlenme Kapısı!", "3. Kapı: Yaşam Kapısı!", "4. Kapı: Acı Kapısı!",
-		"5. Kapı: Sınır Kapısı!", "6. Kapı: Görüş Kapısı!", "7. Kapı: Şaşkınlık Kapısı!"]
+	var names = ["", "$combat_gate_1_gate_opening$", "$combat_gate_2_gate_healing$", "$combat_gate_3_gate_life$", "$combat_gate_4_gate_pain$",
+		"$combat_gate_5_gate_limit$", "$combat_gate_6_gate_view$", "$combat_gate_7_gate_wonder$"]
 	var gm = LazyFx.g("Stats").skill(Game.profile, "gates")  # ustalık: daha güçlü kapılar, daha az beden yükü
 	if gates == 1:
 		exclusive("gates")
@@ -210,7 +210,7 @@ func _open_death_gate() -> void:
 	VFX.shockwave(p.global_position + Vector3.UP * 0.2, Color(1.0, 0.3, 0.2), 26.0, 0.6, true)
 	VFX.debris(p.global_position, Color(0.55, 0.45, 0.35), 40, 12.0)
 	VFX.cracks(p.global_position, 9.0)
-	Hud.banner("HACHIMON", "8. Kapı: Ölüm Kapısı!  — Sekizō ve Yagai açıldı (%d sn)" % int(DEATH_GATE_TIME), Color(1.0, 0.25, 0.2))
+	Hud.banner("HACHIMON", Lang.f("combat_gate_8_gate_death_sekizo", {"death_gate_time": int(DEATH_GATE_TIME)}), Color(1.0, 0.25, 0.2))
 	if Game.world:
 		Game.world.env.add_shake(2.5)
 		Game.world.env.screen_flash(0.4)
@@ -244,8 +244,8 @@ func _death_gate_end() -> void:
 	_red_steam = null
 	if not is_instance_valid(p) or p.hp <= 0.0 or Cheats.on("nomodecost") or Cheats.on("god"):
 		return
-	Hud.banner("ÖLÜM KAPISI", "Bedenin dayanamadı; kül olup dağıldın...", Color(0.7, 0.2, 0.2))
-	LazyFx.g("Journal").add("Ölüm Kapısı'nı açtım. Bedenim kül oldu.", "milestone")
+	Hud.banner("$combat_gate_death_3$", "$combat_body_couldnt_endure_turned_ash$", Color(0.7, 0.2, 0.2))
+	LazyFx.g("Journal").add("$combat_i_opened_gate_death_my$", "milestone")
 	p.hp = 0.0
 	if not LazyFx.g("ClanMech").try_extra_life():
 		Progress.on_player_died()
@@ -258,11 +258,11 @@ const GATE_NEED := {"asakujaku": 6, "hirudora": 7, "sekizo": 8, "yagai": 8}
 # ------------------------------------------------------------------ Sennin Modu (Z): sözleşmeye özel
 const SAGE_FX := {
 	"kurbağa": {"mods": {"melee": 1.3, "jutsu": 1.25, "speed": 1.1, "armor": 0.88, "reach": 1.4}, "col": Color(1.0, 0.6, 0.15), "visual": 1,
-		"desc": "Kurbağa Kata: görünmez menzil, güçlü vuruşlar, chakra algısı"},
+		"desc": "$combat_toad_kata_invisible_reach_powerful$"},
 	"yılan": {"mods": {"melee": 1.2, "jutsu": 1.18, "speed": 1.2, "armor": 0.85}, "col": Color(0.7, 0.4, 0.95), "visual": 2,
-		"desc": "Yılan hızı ve yenilenme, zehirli vuruşlar"},
+		"desc": "$combat_snake_speed_regeneration_venomous_strikes$"},
 	"sümüklü": {"mods": {"melee": 1.15, "jutsu": 1.2, "armor": 0.8}, "col": Color(0.5, 0.95, 0.6), "visual": 3,
-		"desc": "Hızlı iyileşme, chakra yenilenmesi, dayanıklılık"},
+		"desc": "$combat_fast_healing_chakra_regeneration_endurance$"},
 }
 
 
@@ -280,7 +280,7 @@ func sage_contracts() -> Array:
 func toggle_sage() -> void:
 	var list = sage_contracts()
 	if list.is_empty():
-		Hud.msg("Sennin Modu için bir sözleşme diyarında doğa enerjisi eğitimi gerekli (Kurbağa Dağı, Yılan Mağarası, Sümüklüböcek Ormanı).", Color(0.9, 0.8, 0.5))
+		Hud.msg("$combat_sage_mode_requires_natural_energy$", Color(0.9, 0.8, 0.5))
 		return
 	if sage:
 		_end_sage()
@@ -294,7 +294,7 @@ func toggle_sage() -> void:
 	c.action = "cast"
 	c.t = -10.0
 	p.model.play("crouch", 0.15)
-	Hud.msg("Doğa enerjisini topluyorsun... kıpırdama!", SAGE_FX[sage_kind]["col"], 1.5)
+	Hud.msg("$combat_youre_gathering_natural_energy_dont$", SAGE_FX[sage_kind]["col"], 1.5)
 
 
 ## Güç modları ÜST ÜSTE BİNER (kullanıcı 2026-11-05: "sannin ve sharinganı aynı anda açabilelim, ama chakra yesin"):
@@ -329,7 +329,7 @@ func _stack_tick(dt: float) -> void:
 	if p.chakra <= 0.0:
 		p.chakra = 0.0
 		close_all("")
-		Hud.msg("Chakra tükendi: üst üste açtığın modlar kapandı.", Color(0.8, 0.8, 1), 3.0)
+		Hud.msg("$combat_chakra_depleted_modes_stacked_have$", Color(0.8, 0.8, 1), 3.0)
 
 
 ## Bütün güç modlarını kapat (keep hariç)
@@ -376,7 +376,7 @@ func _enter_sage() -> void:
 				nm.set_sage(fx["visual"]))
 	else:
 		p.model.set_eye_color(fx["col"])
-	Hud.banner(LazyFx.g("Contracts").DEFS.get(sage_kind, {}).get("sage_name", "SENNIN MODU").to_upper(), "%s (süresiz — kapatmak için tekrar bas)" % fx["desc"], fx["col"])
+	Hud.banner(LazyFx.g("Contracts").DEFS.get(sage_kind, {}).get("sage_name", "$combat_sage_mode_2$").to_upper(), Lang.f("combat_no_time_limit_press_again", {"desc": fx["desc"]}), fx["col"])
 	Sfx.play("levelup", p.global_position, 0.7)
 	FX.ring(p.global_position + Vector3.UP * 0.2, fx["col"], 6.0, 0.6)
 
@@ -395,7 +395,7 @@ func _end_sage() -> void:
 		if is_instance_valid(sage_marks[k]):
 			sage_marks[k].queue_free()
 	sage_marks.clear()
-	Hud.msg("Sennin Modu sona erdi.", Color(0.9, 0.8, 0.6))
+	Hud.msg("$combat_sage_mode_has_ended$", Color(0.9, 0.8, 0.6))
 
 
 ## Sözleşme diyarında eğitim: C basılı + kıpırdama; enerji %85-100 iken C'yi bırak = denge.
@@ -405,7 +405,7 @@ func start_sage_training(contract := "kurbağa") -> void:
 	training_t = 0.0
 	train_contract = contract
 	train_energy = 0.0
-	Hud.banner("SENNİN EĞİTİMİ", "[C] basılı tut, kıpırdama. Enerji %85-100 arasındayken C'yi bırak! Aşarsan taşa dönersin.", LazyFx.g("Contracts").DEFS.get(contract, {}).get("color", Color(1, 0.75, 0.3)))
+	Hud.banner("$combat_sage_training$", "$combat_hold_c_dont_move_release$", LazyFx.g("Contracts").DEFS.get(contract, {}).get("color", Color(1, 0.75, 0.3)))
 
 
 func _train(dt: float) -> void:
@@ -414,7 +414,7 @@ func _train(dt: float) -> void:
 		if stone_t <= 0.0:
 			p.model.visible = true
 			_stone_visual(false)
-			Hud.msg("Taşlaşma çözüldü... Bilge seni kurtardı. Tekrar dene.", Color(0.85, 0.85, 0.8))
+			Hud.msg("$combat_petrification_was_undone_sage_saved$", Color(0.85, 0.85, 0.8))
 		return
 	var still = p.velocity.length() < 0.5
 	if Input.is_action_pressed("charge") and still:
@@ -423,14 +423,14 @@ func _train(dt: float) -> void:
 		var bar = ""
 		for i in 20:
 			bar += "▮" if i < int(train_energy * 20.0 / 1.2) else "▯"
-		Hud.objective_progress("Doğa enerjisi: %d%%  %s  (%%85-100 arası bırak)" % [int(train_energy * 100.0), bar])
+		Hud.objective_progress(Lang.f("combat_natural_energy_release_between_85", {"train_energy": int(train_energy * 100.0), "bar": bar}))
 		if train_energy > 1.0:
 			# fazla doğa enerjisi: hayvanlaşma ve taşa dönüşme
 			stone_t = 4.0
 			train_energy = 0.0
 			p.input_locked = maxf(p.input_locked, 4.0)
 			_stone_visual(true)
-			Hud.banner("TAŞA DÖNÜŞÜYORSUN!", "Fazla doğa enerjisi emdin", Color(0.6, 0.6, 0.58))
+			Hud.banner("$combat_youre_turning_stone$", "$combat_absorbed_too_much_natural_energy$", Color(0.6, 0.6, 0.58))
 			Sfx.play("earth", p.global_position, 0.6)
 	elif Input.is_action_just_released("charge") and train_energy > 0.05:
 		# sayaç kalıcı olmalı: şelaledeki bilge, sözleşmesi imzalanmamış oyuncuyu da eğitir — eskiden kaydı olmayan
@@ -447,7 +447,7 @@ func _train(dt: float) -> void:
 			cs = Game.profile["sage_free"][train_contract]
 		if train_energy >= 0.85:
 			cs["sage_trials"] = int(cs.get("sage_trials", 0)) + 1
-			Hud.msg("Denge sağlandı! (%d/3)" % cs["sage_trials"], Color(0.6, 1, 0.6))
+			Hud.msg(Lang.f("combat_balance_achieved_3", {"sage_trials": cs["sage_trials"]}), Color(0.6, 1, 0.6))
 			FX.ring(p.global_position + Vector3.UP * 0.2, Color(1, 0.8, 0.3), 4.0, 0.5)
 			Sfx.play("seal", p.global_position, 1.2)
 			if int(cs["sage_trials"]) >= 3:
@@ -457,11 +457,11 @@ func _train(dt: float) -> void:
 					Game.profile["skills"].append("sage")
 				if Data.jutsu.has("sennin_modo") and not "sennin_modo" in Game.profile["learned"]:
 					Progress.learn("sennin_modo", false)
-				Hud.banner(LazyFx.g("Contracts").DEFS[train_contract]["sage_name"].to_upper() + " AÇILDI", "Tab > Modlar'dan seç, [B] ile doğa enerjisini kullan. Bilgeden sennin sanatlarını öğren.", Color(1, 0.75, 0.3))
+				Hud.banner(LazyFx.g("Contracts").DEFS[train_contract]["sage_name"].to_upper() + "$combat_unlocked$", "$combat_select_tab_modes_use_natural$", Color(1, 0.75, 0.3))
 				Sfx.play("levelup")
 				Game.save_game()
 		else:
-			Hud.msg("Yetersiz doğa enerjisi (%d%%). Tekrar dene." % int(train_energy * 100.0), Color(0.9, 0.8, 0.6))
+			Hud.msg(Lang.f("combat_not_enough_natural_energy_try", {"train_energy": int(train_energy * 100.0)}), Color(0.9, 0.8, 0.6))
 		train_energy = 0.0
 	elif not still:
 		train_energy = maxf(0.0, train_energy - dt * 0.4)
@@ -490,7 +490,7 @@ func _sage_tick(dt: float) -> void:
 		if p.velocity.length() > 1.0:
 			gather_t = -1.0
 			c.action = ""
-			Hud.msg("Kıpırdadın, doğa enerjisi dağıldı!", Color(1, 0.6, 0.4))
+			Hud.msg("$combat_moved_natural_energy_dispersed$", Color(1, 0.6, 0.4))
 			return
 		gather_t += dt
 		var need = maxf(0.6, 1.6 - LazyFx.g("Contracts").mastery(sage_kind) / 400.0)
@@ -533,7 +533,7 @@ func _sage_tick(dt: float) -> void:
 # ------------------------------------------------------------------ Kuyruklu Canavar (X)
 func beast_key() -> void:
 	if not "jinchuriki" in Game.profile.get("skills", []):
-		Hud.msg("İçinde mühürlü bir canavar yok... (Raijū'yu yen)", Color(0.7, 0.8, 1))
+		Hud.msg("$combat_theres_no_beast_sealed_inside$", Color(0.7, 0.8, 1))
 		return
 	if not beast:
 		beast = true
@@ -542,17 +542,17 @@ func beast_key() -> void:
 		Buffs.add("beast", 25.0, {"melee": 1.45, "speed": 1.2, "armor": 0.75, "jutsu": 1.15})
 		_set_aura("beast", Color(0.45, 0.75, 1.0), 1.8)
 		p.model.set_eye_color(Color(0.6, 0.9, 1.0))
-		Hud.banner("KUYRUKLU CANAVAR MODU", "Raijū'nun chakra pelerini!", Color(0.5, 0.8, 1))
+		Hud.banner("$combat_tailed_beast_mode_2$", "$combat_raijus_chakra_cloak$", Color(0.5, 0.8, 1))
 		Sfx.play("roar", p.global_position)
 		FX.ring(p.global_position + Vector3.UP * 0.3, Color(0.5, 0.8, 1.0), 14.0, 0.5)
 		if Game.world:
 			Game.world.env.add_shake(1.0)
 		return
 	if beast_cd > 0.0:
-		Hud.msg("Canavar bombası hazırlanıyor (%.1f)" % beast_cd, Color(0.6, 0.8, 1))
+		Hud.msg(Lang.f("combat_beast_bomb_charging", {"beast_cd": beast_cd}), Color(0.6, 0.8, 1))
 		return
 	if p.chakra < 40.0:
-		Hud.msg("Yeterli chakra yok!", Color(0.5, 0.8, 1))
+		Hud.msg("$beasts_not_enough_chakra$", Color(0.5, 0.8, 1))
 		return
 	p.chakra -= 40.0
 	beast_cd = 6.0
@@ -566,7 +566,7 @@ func _end_beast() -> void:
 	var base_eye: Array = Data.clans.get(clan(), {}).get("eye", [0.25, 0.45, 0.8])
 	if not dojutsu:
 		p.model.set_eye_color(Color(base_eye[0], base_eye[1], base_eye[2]))
-	Hud.msg("Chakra pelerini söndü.", Color(0.7, 0.8, 1))
+	Hud.msg("$beasts_chakra_cloak_faded$", Color(0.7, 0.8, 1))
 
 
 # ------------------------------------------------------------------ boyut (Baika): model + kapsül hitbox birlikte
@@ -599,7 +599,7 @@ func on_player_hit(info: Dictionary) -> bool:
 	if String(info.get("element", "")) == "fuuton" and (Buffs.has("kemuri_tai") or p.has_meta("ibushimi")):
 		info["dmg"] = float(info.get("dmg", 0.0)) * 4.0 + 30.0
 		info["pierce_guard"] = true
-		Combat.popup_text(p.global_position + Vector3.UP * 2.4, "Rüzgâr dumanı dağıttı!", Color(0.85, 0.9, 1.0))
+		Combat.popup_text(p.global_position + Vector3.UP * 2.4, "$misc_wind_dispersed_smoke$", Color(0.85, 0.9, 1.0))
 	elif Buffs.has("kemuri_tai") and (info.get("melee", false) or info.get("blade", false) or info.get("weapon", false)):   # duman: fiziksel darbe içinden geçer
 		return true
 	if Jutsu.preta_absorbs(p, info):   # Gakidō: Fūjutsu Kyūin bariyeri ninjutsuyu emer
@@ -612,7 +612,7 @@ func on_player_hit(info: Dictionary) -> bool:
 		var hel = String(info.get("element", ""))
 		if hel in ["raiton", "ranton", "jinton"]:
 			info["dmg"] = float(info.get("dmg", 0.0)) * 1.5
-			Combat.popup_text(p.global_position + Vector3.UP * 2.2, "Su beden elektriği iletti!", Color(1, 1, 0.4))
+			Combat.popup_text(p.global_position + Vector3.UP * 2.2, "$combat_water_body_conducted_electricity$", Color(1, 1, 0.4))
 			return false
 		var pr = Game.profile
 		if hel == "" and float(pr.get("su", LazyFx.g("ClanMech").SU_MAX)) >= LazyFx.g("ClanMech").SUIKA_HIT_COST and not info.get("sealed", false):
@@ -628,14 +628,14 @@ func on_player_hit(info: Dictionary) -> bool:
 		if sel in ["raiton", "ranton", "jinton"]:
 			info["dmg"] = float(info.get("dmg", 0.0)) * 2.0
 			Buffs.remove("suika")
-			Combat.popup_text(p.global_position + Vector3.UP * 2.2, "Su beden elektriklendi!", Color(1, 1, 0.4))
+			Combat.popup_text(p.global_position + Vector3.UP * 2.2, "$misc_water_body_was_electrified$", Color(1, 1, 0.4))
 			if p.has_method("apply_status"):
 				p.apply_status("stun", 1.2)
 			return false
 		var cost = 5.0 + float(info.get("dmg", 0.0)) * 0.25
 		if p.chakra < cost:
 			Buffs.remove("suika")
-			Combat.popup_text(p.global_position + Vector3.UP * 2.2, "Chakra bitti — su beden çözüldü", Color(0.6, 0.75, 1))
+			Combat.popup_text(p.global_position + Vector3.UP * 2.2, "$combat_out_chakra_water_body_dissolved$", Color(0.6, 0.75, 1))
 			return false
 		if info.get("kind", "light") == "heavy":
 			info["dmg"] = float(info.get("dmg", 0.0)) * 0.5
@@ -644,7 +644,7 @@ func on_player_hit(info: Dictionary) -> bool:
 		p.chakra -= cost
 		FX.burst(p.global_position + Vector3.UP, {"amount": 20, "life": 0.6, "tex": FX.tex_smoke, "add": false, "size": 0.8, "vmin": 2, "vmax": 6, "gravity": Vector3(0, -10, 0),
 			"colors": [Color(0.85, 0.95, 1, 1), Color(0.3, 0.6, 1, 0)]})
-		Combat.popup_text(p.global_position + Vector3.UP * 2.2, "Su beden!", Color(0.5, 0.8, 1))
+		Combat.popup_text(p.global_position + Vector3.UP * 2.2, "$combat_water_body$", Color(0.5, 0.8, 1))
 		Sfx.play("water", p.global_position, 1.5, 0.6)
 		c.invuln = 0.25
 		return true
@@ -655,7 +655,7 @@ func on_player_hit(info: Dictionary) -> bool:
 	if eyes and randf() < (0.6 if predict else eyes.read_vs(info.get("attacker")) * (0.5 if heavy_hit and not eyes.heavy_read() else 1.0)):
 		var side = p.global_transform.basis.x * (1.0 if randf() < 0.5 else -1.0)
 		p.global_position += side * 1.6
-		Combat.popup_text(p.global_position + Vector3.UP * 2.2, "Okundu!", Color(1, 0.4, 0.4))
+		Combat.popup_text(p.global_position + Vector3.UP * 2.2, "$misc_read$", Color(1, 0.4, 0.4))
 		FX.burst(p.global_position + Vector3.UP, {"amount": 10, "life": 0.3, "tex": FX.tex_spark, "size": 0.8, "vmin": 4, "vmax": 8, "colors": [Color(1, 0.4, 0.4, 0.9), Color(1, 0.2, 0.2, 0)]})
 		c.invuln = 0.3
 		if predict or (info.get("melee", false) and randf() < 0.5):   # kanon: okunan yumruğun boşluğuna karşı vuruş (öngörüde her zaman)
@@ -741,7 +741,7 @@ func _process(dt: float) -> void:
 		p.chakra -= 0.0 if free_modes else (3.0 if clan() == "uchiha" else 2.0) * dt
 		if p.chakra <= 0.0:
 			p.chakra = 0.0
-			Hud.msg("Chakra bitti, gözlerin kapandı.", Color(0.8, 0.8, 1))
+			Hud.msg("$eyes_out_chakra_eyes_have_closed$", Color(0.8, 0.8, 1))
 			_end_dojutsu()
 		elif clan() == "hyuga":
 			marker_t -= dt
@@ -765,7 +765,7 @@ func _process(dt: float) -> void:
 			Buffs.remove("gates")
 			_set_aura("gates", null)
 			_gate_look(0)
-			Hud.msg("Bedenin dayanamıyor! Kapılar kapandı.", Color(1, 0.5, 0.4))
+			Hud.msg("$combat_body_cant_take_gates_have$", Color(1, 0.5, 0.4))
 	_sage_tick(dt)
 	_stack_tick(dt)
 	if mode_held >= 0.0:

@@ -63,7 +63,7 @@ static func cut(who: Node3D, h: Node3D) -> void:
 	if n >= 3:
 		n = 0
 		h.apply_status("bind", 0.8)
-		Combat.popup_text(h.global_position + Vector3.UP * 2.2, "Kiriş kesildi!", Color(0.85, 0.92, 1.0))
+		Combat.popup_text(h.global_position + Vector3.UP * 2.2, "$combat_tendon_cut$", Color(0.85, 0.92, 1.0))
 	h.set_meta(key, n)
 
 

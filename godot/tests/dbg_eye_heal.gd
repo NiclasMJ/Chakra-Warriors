@@ -31,7 +31,7 @@ func _ready() -> void:
 	_btns(get_tree().root, a)
 	var hit := false
 	for b in a:
-		if "iyileştir" in String(b.text) or "Heal the eye" in String(b.text):
+		if "iyileştir" in Lang.src(String(b.text)) or "Heal the eye" in Lang.src(String(b.text)):
 			print("EH dugme=", b.text)
 			b.pressed.emit()
 			hit = true

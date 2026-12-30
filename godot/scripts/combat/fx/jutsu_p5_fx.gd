@@ -252,7 +252,7 @@ static func _smell_hit(pj, c: Node3D, e: Node3D, id: String) -> void:
 		e.lose_target(7.0 if nose else 3.5)
 	elif e is Player and e.combat != null:
 		e.combat.lock_target = null
-	Combat.popup_text(e.global_position + Vector3.UP * 2.2, "Koku!", Color(0.8, 0.55, 0.95))
+	Combat.popup_text(e.global_position + Vector3.UP * 2.2, "$combat_scent$", Color(0.8, 0.55, 0.95))
 
 
 static func _gas(pj, c: Node3D, at: Vector3, id: String) -> void:
@@ -416,7 +416,7 @@ static func enryu(pj, c: Node3D, t: Node3D) -> void:
 			return
 		for pr in cc.get_tree().get_nodes_in_group("projectiles"):   # Suiton dağıtır; fiziksel darbe duman geçer
 			if pr is Projectile and is_instance_valid(pr) and pr.shooter != cc and str(pr.info.get("element", "")) == "suiton" and pr.global_position.distance_to(hp) < 3.0 + float(pr.radius):
-				Combat.popup_text(hp + Vector3.UP, "Duman dağıldı", Color(0.8, 0.88, 0.85))
+				Combat.popup_text(hp + Vector3.UP, "$combat_smoke_cleared$", Color(0.8, 0.88, 0.85))
 				wipe.call()
 				return
 		var goal: Vector3 = hp + (s["dir"] as Vector3) * 3.0
@@ -583,7 +583,7 @@ static func konshin_betsuri(pj, c: Node3D, t: Node3D) -> void:
 				s["v"] = e
 				e.take_hit(pj.inf(cc, id, 0.3, {"knock": 0.0, "kind": "light", "hitstop": 0.0}))
 				pj.st(e, "stun", 8.0)
-				Combat.popup_text(e.global_position + Vector3.UP * 2.3, "Ruh çekildi", Color(0.75, 0.86, 1.0))
+				Combat.popup_text(e.global_position + Vector3.UP * 2.3, "$combat_soul_drawn_out$", Color(0.75, 0.86, 1.0))
 				Sfx.play("genjutsu", e.global_position, 0.7, 0.8)
 				var qm = QuadMesh.new()
 				qm.size = Vector2(1.2, 2.2)
@@ -607,7 +607,7 @@ static func _touch_tag(cc: Node3D, v: Node3D, at: Vector3, finish: Callable) -> 
 			v.statuses.erase("stun")
 			if v is Player:
 				v.input_locked = 0.0
-			Combat.popup_text(at + Vector3.UP * 1.5, "Tılsım söküldü", Color(1.0, 0.75, 0.6))
+			Combat.popup_text(at + Vector3.UP * 1.5, "$combat_talisman_torn_off$", Color(1.0, 0.75, 0.6))
 			finish.call()
 			return
 

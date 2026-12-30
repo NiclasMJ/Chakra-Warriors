@@ -13,20 +13,20 @@ const MODE_JUTSU := ["kyubi_chakura_modo", "barion_modo", "cho_modo", "yoton_cha
 ## Sistem modları (jutsu değil): sıra sekmedeki sıra
 const SYSTEM := ["cloak", "kurama_link", "biju", "biju_chakra", "biju_link", "biju_baryon", "gates", "sage"]
 
-const NAMES := {"cloak": "Jinchūriki Pelerini", "kurama_link": "Kurama Bağ Modu", "biju": "Bijū Modu", "gates": "Hachimon Tonkō", "sage": "Sennin Mōdo (sözleşme diyarı)",
-	"jugo_ofke": "Senninka (Jūgo ichizoku)", "senninka": "Senninka (doğa bedeni)"}   # aynı adlı modlar sekmede ayrışsın
+const NAMES := {"cloak": "$combat_jinchuriki_cloak$", "kurama_link": "$combat_kurama_link_mode$", "biju": "$combat_tailed_beast_mode$", "gates": "Hachimon Tonkō", "sage": "$combat_sennin_modo_contract_realm$",
+	"jugo_ofke": "Senninka (Jūgo ichizoku)", "senninka": "$combat_senninka_nature_body$"}   # aynı adlı modlar sekmede ayrışsın
 const DESC := {
-	"cloak": "Canavarın chakrası bedenini sarar: Sürüm 1 (kuyruk kuyruk) → Sürüm 2. Kontrol etmiyorsan bedenini yakar ve öfke krizine sürükler; kontrol ediyorsan chakranı yer.",
-	"kurama_link": "Kurama ile tam güven: altın Kurama pelerini, chakra kolları. Kurama kendi chakrasını verir, bedelini az chakrayla ödersin.",
-	"biju": "Canavarın tam bedeni, senin iradenle. Kontrol etmeyen için öfke krizi demektir; kontrol eden için en büyük güç. Chakra hızla erir.",
-	"gates": "Sekiz Kapı: her kapı gücünü ve hızını katlar, ama kaslarını yırtar — açıkken canın erir. Sekizinci kapı ölümdür.",
-	"sage": "Kımıldamadan doğa enerjisi topla, sonra bilge gibi savaş. Enerji tükenince mod biter.",
-	"biju_chakra": "Canavarının chakrası bedenini ince bir örtü gibi sarar (Kyūbi Chakra Modu'nun karşılığı): her canavarın kendi dokusu ve vuruş gücü. Açık kaldıkça chakra yer.",
-	"biju_link": "Canavarınla tam güven: onun kuyrukları ve parçaları seninle (Kurama Bağ Modu'nun karşılığı). Canavar kendi chakrasını verir.",
-	"biju_baryon": "İkinizin yaşam gücü çekirdek gibi kaynaşır: kısa süre her şeyi aşan güç. Açıkken can erir; bitince canavarın bitkin düşer, Baryon uzun süre kapalı.",
+	"cloak": "$combat_beasts_chakra_wraps_body_version$",
+	"kurama_link": "$combat_full_trust_with_kurama_golden$",
+	"biju": "$combat_beasts_full_body_moved_by$",
+	"gates": "$combat_eight_gates_each_gate_multiplies$",
+	"sage": "$combat_gather_natural_energy_while_standing$",
+	"biju_chakra": "$combat_beasts_chakra_wraps_body_thin$",
+	"biju_link": "$combat_full_trust_with_beast_its$",
+	"biju_baryon": "$combat_life_forces_fuse_like_nucleus$",
 }
-const COST := {"cloak": "Kontrolsüz: can yanar, öfke krizi • Kontrollü: chakra", "kurama_link": "Az chakra", "biju": "Çok chakra", "gates": "Can (kapı başına artar)", "sage": "Doğa enerjisi",
-	"biju_chakra": "Chakra", "biju_link": "Az chakra", "biju_baryon": "Can erir; bitince canavar bitkin (15 dk Baryon yok)"}
+const COST := {"cloak": "$combat_uncontrolled_burns_health_rampage_controlled$", "kurama_link": "$combat_little_chakra$", "biju": "$combat_lots_chakra$", "gates": "$combat_health_more_per_gate$", "sage": "$combat_natural_energy$",
+	"biju_chakra": "Chakra", "biju_link": "$combat_little_chakra$", "biju_baryon": "$combat_burns_health_beast_exhausted_afterwards$"}
 
 
 static func _m():
@@ -110,12 +110,12 @@ static func lock_reason(id: String) -> String:
 	var why := _lock_core(id)
 	var rl := reopen_left(id)
 	if why == "" and rl > 0.0:
-		why = Lang.t("Beden toparlanıyor: %d sn sonra yeniden açılır.") % int(ceil(rl))
+		why = Lang.tf("combat_body_recovering_can_be_reopened", {"n": int(ceil(rl))})
 	var need := power_need(id)
 	if why == "" and need > 0 and not Game.profile.is_empty():
 		var pw: int = Mastery.power(Game.profile)
 		if pw < need:
-			return LazyFx.g("Lang").t("Güç %d gerekir (şu an %d).") % [need, pw]
+			return Lang.tf("combat_requires_power_have", {"need": need, "n": pw})
 	return why
 
 
@@ -124,48 +124,48 @@ static func _lock_core(id: String) -> String:
 	match id:
 		"cloak":
 			if jin != "" and rest_left() > 0.0:
-				return LazyFx.g("Lang").t("Canavarın Baryon'dan sonra bitkin (%d sn).") % int(ceil(rest_left()))
-			return "" if jin != "" else "İçinde mühürlü bir Kuyruklu Canavar olmalı."
+				return Lang.tf("combat_beast_exhausted_after_baryon", {"rest_left": int(ceil(rest_left()))})
+			return "" if jin != "" else "$combat_need_tailed_beast_sealed_inside$"
 		"kurama_link":
 			if jin != "kurama":
-				return "Kurama'nın jinchūriki'si olmalısın."
+				return "$combat_must_be_kuramas_jinchuriki$"
 			if not TailedBeasts.bound("kurama"):
-				return "Önce Kurama'nın chakrasını zihin dünyasında savaşarak al (mod kapalıyken [B] basılı: zihin dünyası)."
+				return "$combat_first_win_kuramas_chakra_by$"
 			return ""
 		"biju":
 			if jin == "" or jin == "raiju":
-				return "Bir Kuyruklu Canavarın jinchūriki'si olmalısın."
+				return "$combat_must_be_jinchuriki_tailed_beast$"
 			if not TailedBeasts.bound(jin):
-				return "Canavarının chakrasını zihin dünyasında savaşarak almalısın; yoksa tam dönüşüm öfke krizidir (pelerinin en üst kademesi)."
+				return "$combat_must_win_beasts_chakra_by$"
 			return ""
 		"gates":
-			return "" if LegendPaths.joined("kapi") else "Sekiz Kapı Yolu'nu bul ve bir ustadan öğren (Tab > Yollar)."
+			return "" if LegendPaths.joined("kapi") else "$combat_find_eight_gates_path_learn$"
 		"sage":
 			var m = _m()
-			return "" if m != null and not m.sage_contracts().is_empty() else "Bir sözleşme hayvanının diyarında Sennin antrenmanını bitir."
+			return "" if m != null and not m.sage_contracts().is_empty() else "$combat_finish_sage_training_contract_animals$"
 		"biju_chakra", "biju_link", "biju_baryon":
 			var why0: String = LazyFx.g("BijuModes").lock_reason(["biju_chakra", "biju_link", "biju_baryon"].find(id) + 1)
 			if why0 != "":
 				return why0
 			if id == "biju_baryon" and rest_left("baryon") > 0.0:
-				return LazyFx.g("Lang").t("Baryon'dan sonra canavarın dinleniyor (%d dk).") % int(ceil(rest_left("baryon") / 60.0))
+				return Lang.tf("combat_beast_resting_after_baryon_min", {"baryon": int(ceil(rest_left("baryon") / 60.0))})
 			if rest_left() > 0.0:
-				return LazyFx.g("Lang").t("Canavarın bitkin, chakrasını veremiyor (%d sn).") % int(ceil(rest_left()))
+				return Lang.tf("combat_beast_exhausted_cant_lend_its", {"rest_left": int(ceil(rest_left()))})
 			return ""
 	if not Data.jutsu.has(id):
 		return "?"
 	if not id in Game.profile.get("learned", []) and not (id in KURAMA_ONLY and jin == "kurama"):
-		return "Henüz öğrenmedin."
+		return "$combat_havent_learned_yet$"
 	if id == "barion_modo" and (jin != "kurama" or not TailedBeasts.bound("kurama") or TailedBeasts.trust("kurama") < 100.0):
-		return "Kurama'nın chakrasını almış ve onunla tam güvene ulaşmış olmalısın (Kurama Bağ Modu)."
+		return "$combat_must_have_won_kuramas_chakra$"
 	if id == "barion_modo" and rest_left("baryon", "kurama") > 0.0:
-		return LazyFx.g("Lang").t("Baryon'dan sonra Kurama dinleniyor (%d dk).") % int(ceil(rest_left("baryon", "kurama") / 60.0))
+		return Lang.tf("combat_kurama_resting_after_baryon_min", {"kurama": int(ceil(rest_left("baryon", "kurama") / 60.0))})
 	if id in ["kyubi_chakura_modo", "barion_modo"] and rest_left("rest", "kurama") > 0.0:
-		return LazyFx.g("Lang").t("Kurama bitkin, chakrasını veremiyor (%d sn).") % int(ceil(rest_left("rest", "kurama")))
+		return Lang.tf("combat_kurama_exhausted_cant_lend_its", {"kurama": int(ceil(rest_left("rest", "kurama")))})
 	if id in ["rikudo_sennin_modo", "rikudo_senjutsu"] and not rikudo_ok():
-		return "Altı Yol gücü gerekir: On Kuyruk'un jinchūriki'si ol ya da canavarının chakrasını alıp Sennin Modunu öğren."
+		return "$combat_requires_six_paths_power_become_2$"
 	if id == "kyubi_chakura_modo" and not TailedBeasts.bound("kurama"):
-		return "Kurama'nın chakrasını zihin dünyasında savaşarak almalısın."
+		return "$combat_must_win_kuramas_chakra_by$"
 	return ""
 
 
@@ -328,7 +328,7 @@ static func tap() -> void:
 		return
 	var id := selected()
 	if id == "":
-		Hud.msg("Açabileceğin bir mod yok. (Tab > Modlar)", Color(0.8, 0.8, 0.85))
+		Hud.msg("$combat_have_no_mode_can_open$", Color(0.8, 0.8, 0.85))
 		return
 	id = _kur(id)
 	var why := lock_reason(id)
@@ -344,12 +344,12 @@ static func tap() -> void:
 			m.cloak.set_meta("link", false)
 			var nx: int = BeastCloak.next_level(m.cloak.level, BeastCloak.beast_tails(m.cloak.beast_id()))
 			if m.cloak.level >= 5 or nx > m.cloak.max_level():
-				Hud.msg("Pelerin en üst kademede (Sürüm 2). Tam dönüşüm: Bijū Modu.", m.cloak.chakra_col(), 2.5)
+				Hud.msg("$combat_cloak_at_its_top_stage$", m.cloak.chakra_col(), 2.5)
 				return
 			# kanon: kontrol edemediğin canavarın chakrasını isteyerek ancak 3 kuyruğa dek çekersin; 4. kuyruk / Sürüm 2 yalnız
 			# öfkeyle sızar (can düştükçe kendiliğinden, BeastCloak._untamed_tick) — 2026-12-08 kullanıcı: "4'ten sonra göte giriyor"
 			if nx >= 4 and not TailedBeasts.bound(m.cloak.beast_id()) and nx > int(m.cloak.leak_lvl):
-				Hud.msg("Kontrol edemediğin canavarın chakrasını isteyerek daha fazla çekemezsin: ötesi yalnız öfkeyle sızar (canın azaldıkça).", m.cloak.chakra_col(), 3.0)
+				Hud.msg("$combat_cannot_willingly_draw_more_chakra$", m.cloak.chakra_col(), 3.0)
 				return
 			m.cloak.set_level(nx)
 		"kurama_link":
@@ -358,7 +358,7 @@ static func tap() -> void:
 				return
 			m.cloak.set_meta("link", true)
 			m.cloak.set_level(5)
-			Hud.banner("KURAMA BAĞ MODU", "Kurama ile tek beden: altın chakra pelerini", Color(1.0, 0.82, 0.28))
+			Hud.banner("$combat_kurama_link_mode_2$", "$combat_one_body_with_kurama_golden$", Color(1.0, 0.82, 0.28))
 		"biju":
 			if m.cloak.level != 6:
 				m.cloak.set_level(6)
@@ -385,7 +385,7 @@ static func tap() -> void:
 			BM.start(3)   # 2026-12-08 kullanıcı: "emin misiniz" sorma
 		_:
 			if is_on(id):
-				Hud.msg("%s zaten açık." % name_of(id), Color(0.85, 0.85, 0.9), 1.5)
+				Hud.msg(Lang.f("combat_already_active", {"name_of": name_of(id)}), Color(0.85, 0.85, 0.9), 1.5)
 				return
 			Game.player.combat.begin_cast(id)
 
@@ -394,7 +394,7 @@ static func tap() -> void:
 ## Tam bağda bir üst kademe: canavarın chakra avatarı (BeastCloak tam dönüşümü, avatar görünüşüyle)
 static func _avatar(m) -> void:
 	if m.cloak == null or m.cloak.beast_id() == "" or m.cloak.max_level() < 6:
-		Hud.msg("Canavarının tam bedenine geçemezsin.", Color(1, 0.7, 0.45), 2.5)
+		Hud.msg("$combat_cant_take_beasts_full_body$", Color(1, 0.7, 0.45), 2.5)
 		return
 	var BM = LazyFx.g("BijuModes")
 	if BM.tier > 0:
@@ -435,7 +435,7 @@ static func _close_others(id: String) -> bool:
 			continue
 		var stuck: bool = k in ["biju_baryon", "barion_modo"] or (k == "gates" and m != null and m.gates >= 8) 			or (k in ["cloak", "biju", "kurama_link"] and m != null and m.cloak != null and m.cloak.leak_lvl > 0)
 		if stuck:
-			Hud.msg("%s açıkken başka mod açılamaz." % name_of(o), Color(1, 0.7, 0.45), 2.5)
+			Hud.msg(Lang.f("combat_another_mode_cant_be_opened", {"name_of": name_of(o)}), Color(1, 0.7, 0.45), 2.5)
 			return false
 		_close(k)
 	return true
@@ -449,7 +449,7 @@ static func _close(id: String) -> void:
 		"cloak", "kurama_link", "biju":
 			if m.cloak and m.cloak.level > 0:
 				if m.cloak.leak_lvl > 0:
-					Hud.msg("Canavarın chakrası bırakmıyor — onu kontrol etmiyorsun.", m.cloak.chakra_col(), 2.5)
+					Hud.msg("$combat_beasts_chakra_wont_let_go$", m.cloak.chakra_col(), 2.5)
 				else:
 					m.cloak.set_level(0)
 		"gates":
@@ -458,7 +458,7 @@ static func _close(id: String) -> void:
 				Buffs.remove("gates")
 				m._set_aura("gates", null)
 				m._gate_look(0)
-				Hud.msg("Kapılar kapandı.", Color(0.8, 0.9, 0.8))
+				Hud.msg("$combat_gates_closed$", Color(0.8, 0.9, 0.8))
 		"sage":
 			if m.sage:
 				m._end_sage()
@@ -467,14 +467,14 @@ static func _close(id: String) -> void:
 				LazyFx.g("BijuModes").stop()
 		"biju_baryon":
 			if LazyFx.g("BijuModes").tier == 3:
-				Hud.msg("Baryon durdurulamaz: ateş sönene kadar yanar.", Color(1, 0.5, 0.5), 2.5)
+				Hud.msg("$combat_baryon_cant_be_stopped_burns$", Color(1, 0.5, 0.5), 2.5)
 		_:
 			var bn := buff_of(id)
 			if id == "barion_modo":
-				Hud.msg("Baryon Modu durdurulamaz: ateş sönene kadar yanar.", Color(1, 0.5, 0.5), 2.5)
+				Hud.msg("$combat_baryon_mode_cant_be_stopped$", Color(1, 0.5, 0.5), 2.5)
 			elif bn != "" and Buffs.has(bn):
 				Buffs.remove(bn)
-				Hud.msg("%s kapandı." % name_of(id), Color(0.8, 0.85, 0.9))
+				Hud.msg(Lang.f("combat_ended", {"name_of": name_of(id)}), Color(0.8, 0.85, 0.9))
 
 
 ## Her kare (PlayerModes._process): Baryon sonu. (Sekiz Kapı can bedeli PlayerModes._process'te, pelerin bedeli BeastCloak'ta)
@@ -498,7 +498,7 @@ static func baryon_rest(id := "") -> void:
 	var by: Dictionary = Game.profile.get("beast_rest_by", {})
 	by[id] = {"baryon": now + BARYON_CD, "rest": now + BEAST_REST}
 	Game.profile["beast_rest_by"] = by
-	Hud.banner("CANAVARIN BİTKİN", "Baryon'un ateşi söndü. Canavarın derin bir uykuya çekildi: bir süre chakrasını veremez.", Color(1, 0.55, 0.3))
+	Hud.banner("$combat_beast_exhausted$", "$combat_baryons_fire_has_gone_out$", Color(1, 0.55, 0.3))
 	Sfx.play("roar", Game.player.global_position, 0.55, 0.4)
 
 
@@ -629,7 +629,7 @@ static func _fatigue_watch(dt: float) -> void:
 			if id == "gates":
 				d = 90.0 + 30.0 * float(_was.get("_gate_max", 1))   # 8. kapı ~5,5 dk
 			Buffs.add("mode_tired", d, TIRED_MODS)
-			Hud.msg(Lang.t("%s kapandı: beden bitkin (%d sn).") % [name_of(id), int(d)], Color(1, 0.7, 0.45), 4.0)
+			Hud.msg(Lang.tf("combat_ended_body_exhausted", {"name_of": name_of(id), "n": int(d)}), Color(1, 0.7, 0.45), 4.0)
 			break
 	var m = _m()
 	now["_gate_max"] = maxi(int(_was.get("_gate_max", 0)), m.gates) if m != null and m.gates > 0 else 0

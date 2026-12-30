@@ -86,7 +86,7 @@ static func build_site(b, v: Dictionary, _a: float) -> void:
 	# taş fenerler (yol iki yanı)
 	for s in [-1.0, 1.0]:
 		b.lantern(s * 3.6, -11.8)
-	b.interact(Vector3(0, 0, DOOR_N), 4, "enter", "[F] Gir: %s Hastanesi" % v["name"], {"room": "hospital", "vid": v["id"], "out": b.w(Vector3(0, 0, DOOR_N - 2.4))})
+	b.interact(Vector3(0, 0, DOOR_N), 4, "enter", Lang.f("places_f_enter_hospital", {"village": Lang.who(v)}), {"room": "hospital", "vid": v["id"], "out": b.w(Vector3(0, 0, DOOR_N - 2.4))})
 
 
 ## Sıkıştırılmış toprak gövde (tani_b/houses._earth ile aynı dil): taş temel + gövde + 0.6 m'de bir koyu katman çizgisi

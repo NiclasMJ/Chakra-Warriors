@@ -1205,7 +1205,7 @@ static func sabaku_fuyu(pj: ClanJutsu, c: Node3D, _t: Node3D) -> void:
 	body.create_tween().tween_property(body, "scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	grains(pj, Vector3(0, -0.6, 0), {"parent": vis, "stream": true, "dur": 0.0, "box": Vector3(0.5, 0.05, 0.45), "n": 36, "life": 0.9,
 		"dir": Vector3.DOWN, "spread": 10.0, "v0": 0.3, "v1": 1.0, "g": Vector3(0, -6.0, 0), "s0": 0.025, "s1": 0.055})
-	c.start_flight("sand", {"speed": 15.0, "lift": 8.0, "drain": 2.0, "vis": vis, "name": "Kum bulutu", "stand": true})
+	c.start_flight("sand", {"speed": 15.0, "lift": 8.0, "drain": 2.0, "vis": vis, "name": "$clans_sand_cloud$", "stand": true})
 
 
 ## Sabakuha: önünde yerden yassı, dik bir kum levhası (yırtık, yayvan tabanlı duvar) yükselip ileri süpürür; tepesinden
@@ -1726,7 +1726,7 @@ static func sabaku_ro(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.7)
 	if tt == null:
 		if c is Player:
-			Hud.msg("Hedef yok.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_no_target$", Color(0.8, 0.8, 0.8))
 		return
 	pj.anim(c, "push", 1.2)
 	var fit = pj._tgt_fit(tt)
@@ -1913,7 +1913,7 @@ static func sabaku_sotaiso_fuin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 1.4)
 	if tt == null:
 		if c is Player:
-			Hud.msg("Hedef yok.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_no_target$", Color(0.8, 0.8, 0.8))
 		return
 	pj.anim(c, "seal", 1.0)
 	var fit = pj._tgt_fit(tt, 1.8, 8.0)
@@ -1967,7 +1967,7 @@ static func sabaku_sotaiso_fuin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			SandCoat.remove(coat, 0.4)
 			return
 		pj.st(tt, "bind", lock_t)
-		Combat.popup_text(g + Vector3.UP * hgt, "Mühürlendi!", Color(0.95, 0.85, 0.55))
+		Combat.popup_text(g + Vector3.UP * hgt, "$combat_sealed$", Color(0.95, 0.85, 0.55))
 		var tick = func(_i, _k):
 			if pj.live(tt):
 				tt.global_position = g

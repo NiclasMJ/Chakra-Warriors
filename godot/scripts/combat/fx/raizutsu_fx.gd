@@ -121,4 +121,4 @@ static func _signal(who: Node3D, g: Vector3, hits: Array) -> void:
 			f.target = near_foe
 			came += 1
 	if who is Player:
-		Combat.popup_text(g + Vector3.UP * 2.6, "İşaret verildi" if came == 0 else "%d yoldaş geliyor" % came, Color(0.7, 0.86, 1.0))
+		Combat.popup_text(g + Vector3.UP * 2.6, "$combat_signal_given$" if came == 0 else Lang.f("combat_comrades_coming", {"came": came}), Color(0.7, 0.86, 1.0))

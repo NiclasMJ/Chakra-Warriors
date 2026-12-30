@@ -102,7 +102,7 @@ static func _wake(who: Node3D) -> void:
 	who.set_meta("kj_n", 0)
 	_swap(who, true)
 	Sfx.play("roar", who.global_position, 1.6, 0.6)
-	Combat.popup_text(who.global_position + Vector3.UP * 2.5, "Marlin uyandı!", Color(0.8, 0.82, 1.0))
+	Combat.popup_text(who.global_position + Vector3.UP * 2.5, "$combat_marlin_woke_up$", Color(0.8, 0.82, 1.0))
 	Yk.after(who, AWAKE_T + 0.05, func():
 		if not awake(who):
 			_swap(who, false))
@@ -149,7 +149,7 @@ static func _swallow(who: Node3D, at: Vector3) -> void:
 			_gain(who, 6.0)
 			p.dead = true
 			p.queue_free()
-			Combat.popup_text(at + Vector3.UP, "Yuttu!", Color(0.7, 0.85, 1.0))
+			Combat.popup_text(at + Vector3.UP, "$combat_swallowed$", Color(0.7, 0.85, 1.0))
 
 
 # ------------------------------------------------------------------ fırlatma / yüzme

@@ -40,7 +40,7 @@ static func tick(e: Enemy) -> void:
 	if perf and r < 0.3 and not e.has_meta("jin_aid"):
 		e.set_meta("jin_aid", true)
 		e.hp = minf(e.max_hp, e.hp + e.max_hp * 0.2)
-		Combat.popup_text(e.global_position + Vector3.UP * (e.height + 1.2), "%s chakrasını veriyor" % String(BeastModels.INFO.get(bid, {}).get("name", "")).split(" — ")[0], BeastModels.INFO.get(bid, BeastModels.INFO["kurama"])["chakra"])
+		Combat.popup_text(e.global_position + Vector3.UP * (e.height + 1.2), Lang.f("misc_gives_its_chakra", {"who": Lang.head(String(BeastModels.INFO.get(bid, {}).get("name", "")), " — ")}), BeastModels.INFO.get(bid, BeastModels.INFO["kurama"])["chakra"])
 	# kuyruklu chakra modu (oyuncuyla aynı BijuModes): Kurama dışı kontrollü taşıyıcı savaşın başında bir kez açar
 	if perf and lvl == 0 and r < 0.9 and bid != "kurama" and pw >= int(LazyFx.g("Modes").POWER_NEED["biju_chakra"]) and LazyFx.g("BijuModes").ROMAJI.has(bid) and not e.has_meta("biju_mode_used"):
 		LazyFx.g("BijuModes").npc_start(e, bid)
@@ -164,7 +164,7 @@ static func _full_transform(e: Enemy, bid: String) -> void:
 	b.max_hp = maxf(e.max_hp * 3.0, b.max_hp * 0.5)   # vahşi canavarın en az yarısı (taşıyıcının canının 3 katı kolay kesiliyordu)
 	b.hp = b.max_hp
 	b.power = e.power * 1.6
-	b.display_name = "%s (%s)" % [String(info["name"]).split(" — ")[0], e.display_name]
+	b.display_name = "%s (%s)" % [Lang.head(String(info["name"]), " — "), e.display_name]
 	var p = e.global_position
 	e.get_tree().current_scene.add_child(b)
 	b.global_position = p
@@ -172,7 +172,7 @@ static func _full_transform(e: Enemy, bid: String) -> void:
 	FX.smoke_puff(p + Vector3.UP * b.height * 0.4, b.height * 0.3, 40)
 	if Game.world:
 		Game.world.env.add_shake(1.0)
-	Hud.banner("KUYRUKLU CANAVAR", "%s tam dönüşüme geçti!" % e.display_name, info["chakra"])
+	Hud.banner("$misc_tailed_beast$", Lang.f("misc_has_gone_into_full_transformation", {"display_name": e.display_name}), info["chakra"])
 	e.set_meta("jin_form", b)
 	e.visible = false
 	e.process_mode = Node.PROCESS_MODE_DISABLED
@@ -187,7 +187,7 @@ static func _full_transform(e: Enemy, bid: String) -> void:
 		b.team = e.team
 		b.set_meta("faction", e.get_meta("faction", ""))
 		b.aggro = true
-		Hud.banner("KUYRUKLU CANAVAR", "%s canavarıyla tek beden oldu: tam kontrol!" % e.display_name, info["chakra"])
+		Hud.banner("$misc_tailed_beast$", Lang.f("misc_has_become_one_with_their", {"display_name": e.display_name}), info["chakra"])
 		return
 	b._start_fight()
 	if e.has_meta("amb"):
@@ -213,14 +213,14 @@ static func form_broken(b: TailedBeast, tired := true) -> void:
 	e.add_to_group("fighters")
 	if not tired:   # tam kontrollü jinchūriki savaş bitince kendi isteğiyle insan hâline döner: bitkinlik yok
 		e.set_meta("jin_rest", Time.get_ticks_msec() + 20000)   # hemen yeniden pelerine geçip döngüye girmesin
-		Combat.popup_text(e.global_position + Vector3.UP * (e.height + 1.4), "Canavar formundan çıktı", Color(1, 0.85, 0.5))
+		Combat.popup_text(e.global_position + Vector3.UP * (e.height + 1.4), "$misc_left_beast_form$", Color(1, 0.85, 0.5))
 		return
 	e.set_meta("jin_spent", true)
 	e.hp = e.max_hp * 0.15
 	e.add_buff("jin_tukenme", 30.0, {"melee": 0.6, "speed": 0.7})
-	Combat.popup_text(e.global_position + Vector3.UP * (e.height + 1.4), "Canavar formu dağıldı — bitkin!", Color(1, 0.85, 0.5))
+	Combat.popup_text(e.global_position + Vector3.UP * (e.height + 1.4), "$misc_beast_form_dispersed_exhausted$", Color(1, 0.85, 0.5))
 	# 2026-12-16 Discord: "canavar 1 canda ışınlanıp kayboldu" — dev form dağılıp küçük jinchūriki dumanın içinde yere düşünce
 	# oyuncu onu görmüyordu: ne olduğu açıkça yazsın
-	var bn := String(LazyFx.g("BeastModels").INFO.get(String(b.id), {}).get("name", "Canavar")).get_slice(" — ", 0)
-	Hud.banner("CANAVAR FORMU DAĞILDI", LazyFx.g("Lang").t("%s formu çöktü: jinchūriki %s bitkin hâlde önünde. Yen, sonra canavarı mühürleyebilirsin.") % [bn, String(e.get("display_name"))], Color(1, 0.75, 0.4))
+	var bn := String(LazyFx.g("BeastModels").INFO.get(String(b.id), {}).get("name", "$misc_beast$")).get_slice(" — ", 0)
+	Hud.banner("$misc_beast_form_broken$", Lang.tf("misc_form_collapsed_jinchuriki_front_exhausted", {"text": bn, "display_name": String(e.get("display_name"))}), Color(1, 0.75, 0.4))
 	Hud.boss_bar(e)

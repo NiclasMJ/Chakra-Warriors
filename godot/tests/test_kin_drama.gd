@@ -52,7 +52,7 @@ func _autopay() -> void:
 	for i in 200:
 		await get_tree().create_timer(0.25).timeout
 		for o in Hud.last_options:
-			if String(o.get("label", "")).begins_with("Fidyeyi"):
+			if Lang.src(String(o.get("label", ""))).begins_with("Fidyeyi"):
 				print("KD paying: ", o["label"], " ryo=", Game.profile.get("ryo"))
 				o["cb"].call()
 				return

@@ -18,7 +18,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	print("TEACH btns=", _btns())
 	for b in Hud.dialog_layer.find_children("*", "Button", true, false):
-		if String(b.text).begins_with("Akademide"):
+		if Lang.src(String(b.text)).begins_with("Akademide"):
 			b.pressed.emit()
 	await get_tree().process_frame
 	Menus.clear()

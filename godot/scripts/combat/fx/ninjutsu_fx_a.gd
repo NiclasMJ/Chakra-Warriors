@@ -1370,7 +1370,7 @@ static func barion_modo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	parts.append(cloak)
 	parts.append(_embers(cloak, BARYON_RED))
 	if c is Player:
-		Buffs.add("barion", LazyFx.g("Modes").mode_s("barion"), {"melee": 1.6, "speed": 1.2, "armor": 0.8, "_name": "Baryon Modu", "_desc": "yaşam gücü yanıyor: vuruşlar hedefin ömrünü yakar; can erir"})
+		Buffs.add("barion", LazyFx.g("Modes").mode_s("barion"), {"melee": 1.6, "speed": 1.2, "armor": 0.8, "_name": "$combat_baryon_mode$", "_desc": "$combat_life_force_burning_strikes_burn$"})
 	elif c.has_method("add_buff"):
 		c.add_buff("barion", LazyFx.g("Modes").mode_s("barion"), {"melee": 1.6, "speed": 1.2, "armor": 0.8})
 	var tick = func(_i):
@@ -1398,7 +1398,7 @@ static func barion_modo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		if not (c is Player) and is_instance_valid(c) and c is Enemy and String(c.arch.get("beast", "")) == "kurama":
 			LazyFx.g("EnemyJin").clear_cloak(c)
 			c.set_meta("jin_rest", Time.get_ticks_msec() + 180000)   # 3 dk pelerin / mod yok (oyuncudaki bitkinlikle aynı)
-			Combat.popup_text(c.global_position + Vector3.UP * 2.6, "Kurama bitkin", Color(1, 0.5, 0.3))
+			Combat.popup_text(c.global_position + Vector3.UP * 2.6, "$combat_kurama_exhausted$", Color(1, 0.5, 0.3))
 	LazyFx.g("Modes").watch(c, "barion", LazyFx.g("Modes").mode_s("barion"), 0.5, tick, done2)
 	pj.shake(0.8)
 	Sfx.play("roar", c.global_position, 1.0)

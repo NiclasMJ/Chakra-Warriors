@@ -25,7 +25,7 @@ func _ready() -> void:
 	var opts = Progress.trainer_options(["konoha", "taijutsu", "genjutsu", "academy", "jonin", "fuin", "kumo", "iwa", "suna", "kiri"], 200)
 	var tbad = 0
 	for o in opts:
-		if "Katon" in String(o["label"]) or "Ateş" in String(o["label"]):
+		if "Katon" in Lang.src(String(o["label"])) or "Ateş" in Lang.src(String(o["label"])):
 			tbad += 1
 	print("ELEM trainer opts=%d  ateş-adı-geçen=%d" % [opts.size(), tbad])
 	var shop_bad = 0

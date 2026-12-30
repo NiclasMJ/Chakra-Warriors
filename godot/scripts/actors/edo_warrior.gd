@@ -54,7 +54,7 @@ func _crumble() -> void:
 	collision_layer = 0
 	FX.burst(global_position + Vector3.UP, {"amount": 40, "life": 0.9, "size": 0.45, "vmin": 2, "vmax": 8,
 		"colors": [Color(0.95, 0.93, 0.85), Color(0.4, 0.38, 0.35, 0)]})
-	Combat.popup_text(global_position + Vector3.UP * 2.4, "Kül oldu... yeniden birleşiyor", Color(0.85, 0.82, 0.75))
+	Combat.popup_text(global_position + Vector3.UP * 2.4, "$misc_turned_ash_reforming$", Color(0.85, 0.82, 0.75))
 
 
 func _reform() -> void:

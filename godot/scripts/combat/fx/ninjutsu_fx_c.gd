@@ -1235,7 +1235,7 @@ static func hiruma(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				pj.st(tt, "slow", 5.0)
 				pj.st(tt, "bind", 1.0)
 				tt.take_hit(pj.inf(c, "hiruma", 0.3, {"knock": 0.0, "kind": "light"}))
-				Combat.popup_text(tt.global_position + Vector3.UP * 2.3, "Yapıştı!", Color(0.85, 0.8, 0.6))
+				Combat.popup_text(tt.global_position + Vector3.UP * 2.3, "$combat_stuck$", Color(0.85, 0.8, 0.6))
 				_slime_coat(pj, tt, 5.0))
 	else:
 		pj.after(0.25, func():
@@ -1517,7 +1517,7 @@ static func sofushasan_no_tachi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_shrink(coil, 0.6, 0.3)
 		if pj.live(tt):
 			pj.hit(c, tt.global_position + Vector3.UP, 1.3, pj.inf(c, "sofushasan_no_tachi", 1.6, {"knock": 2.0, "kind": "heavy", "burn": 2.0}))
-			Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "Teller sıkıldı!", Color(0.9, 0.9, 1)))
+			Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "$clans_strings_tightened$", Color(0.9, 0.9, 1)))
 	Sfx.play("throw_kunai", c.global_position, 0.8)
 	# p_ eki: elden hedefe üç gergin tel
 	if tt24:
@@ -1604,7 +1604,7 @@ static func senno_sosa_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.st(tt, "stun", 2.5)
 	if tt.has_method("lose_target"):
 		tt.lose_target(5.0)
-	Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Hafızası silindi!", SCRIPT)
+	Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_memory_erased$", SCRIPT)
 	Sfx.play("genjutsu", tt.global_position, 1.2)
 
 
@@ -1702,7 +1702,7 @@ static func kyomen_shuja_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.st(tt, "slow", 4.0)
 	if tt.has_method("lose_target"):
 		tt.lose_target(3.0)
-	Combat.popup_text(tt.global_position + Vector3.UP * 2.3, "Yanıldı!", MIRROR)
+	Combat.popup_text(tt.global_position + Vector3.UP * 2.3, "$combat_fooled$", MIRROR)
 	Sfx.play("genjutsu", tt.global_position, 1.3)
 
 
@@ -1849,8 +1849,8 @@ static func kyubi_chakura_modo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	var kdur: float = LazyFx.g("Modes").mode_s("kyubi_chakura")
 	var kmods := {"melee": 1.5, "speed": 1.45, "reach": 1.4, "armor": 0.75}
 	if c is Player:
-		kmods["_name"] = "Dokuz Kuyruk Çakra Modu"
-		kmods["_desc"] = "altın chakra örtüsü: büyük hız, chakra kolları (erim), düşmanlık algısı, yakındaki dostlara chakra paylaşır"
+		kmods["_name"] = "$combat_nine_tails_chakra_mode$"
+		kmods["_desc"] = "$combat_golden_chakra_shroud_great_speed$"
 		Buffs.add("kyubi_chakura", kdur, kmods)
 	elif c.has_method("add_buff"):
 		c.add_buff("kyubi_chakura", kdur, kmods)
@@ -1866,7 +1866,7 @@ static func kyubi_chakura_modo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 				if f.get("chakra") != null and f.get("max_chakra") != null:
 					f.set("chakra", minf(float(f.get("max_chakra")), float(f.get("chakra")) + float(f.get("max_chakra")) * 0.15))
 				if f is Player:
-					Buffs.add("kyubi_pay", 6.0, {"melee": 1.15, "speed": 1.1, "_name": "Kyūbi chakrası", "_desc": "dostun Kyūbi chakrasını paylaştı"})
+					Buffs.add("kyubi_pay", 6.0, {"melee": 1.15, "speed": 1.1, "_name": "$combat_kyubi_chakra$", "_desc": "$combat_ally_shared_kyubi_chakra_with$"})
 				elif f.has_method("add_buff"):
 					f.add_buff("kyubi_pay", 6.0, {"melee": 1.15, "speed": 1.1}))
 	var em = _spray(pj, c.global_position + Vector3.UP, {"one_shot": false, "n": 26, "life": 0.8, "box": Vector3(0.35, 0.8, 0.25), "dir": Vector3.UP,
@@ -2014,7 +2014,7 @@ static func kami_bunshin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		if is_instance_valid(dk):
 			dk.set_meta("no_smoke", true)   # kâğıda dağılır (duman değil)
 		if c is Player:
-			Buffs.add("stealth_kami", 2.5, {"_name": "Kâğıt Klon", "_desc": "düşmanlar klona yöneldi"}))
+			Buffs.add("stealth_kami", 2.5, {"_name": "$combat_paper_clone$", "_desc": "$combat_enemies_turned_toward_clone$"}))
 
 
 static func _sheet(m: Material, w := 0.22, h := 0.3) -> MeshInstance3D:
@@ -2410,7 +2410,7 @@ static func akahigi_hyakki_no_soen(pj: PathJutsu, c: Node3D, _t: Node3D) -> void
 			u.dmg *= 0.3   # denge: 6 kukla aynı rütbenin ~10 katı vuruyordu (ölçüldü) -> ~3 kat
 			_puppet_drop(pj, u, scroll_at)
 		_puppet_strings(pj, c, list, 20.0)
-	Hud.msg("Yüz Kukla Gösterisi!", Color(0.9, 0.45, 0.45))
+	Hud.msg("$clans_hundred_puppet_show$", Color(0.9, 0.45, 0.45))
 	Sfx.play("clink", c.global_position, 0.5)
 
 
@@ -2505,7 +2505,7 @@ static func kyomeisen(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		for e in pj.hit(c, at, 2.0, pj.inf(c, "kyomeisen", 0.6, {"knock": 4.0, "kind": "heavy"})):
 			pj.st(e, "stun", 1.2)
 			pj.st(e, "slow", 4.0)
-			Combat.popup_text(e.global_position + Vector3.UP * 2.3, "Denge bozuldu!", SOUND)
+			Combat.popup_text(e.global_position + Vector3.UP * 2.3, "$combat_off_balance$", SOUND)
 			_ear_wobble(pj, e, 1.2)
 		Sfx.play("genjutsu", at, 1.6))
 

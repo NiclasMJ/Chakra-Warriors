@@ -53,12 +53,12 @@ static func foreign_line(v: Node) -> String:
 		nm = "«%s»" % ep   # yabancı köyde lakabınla tanınırsın
 	var vid: String = LazyFx.g("VillageFall").vid_at(v.global_position, 1.1)
 	if inf > fm:
-		return L.t(["Sen... %s! Bingo Kitabı'ndaki yüz! (geri çekilir)", "%s burada mı?! Kimse bakmasın ona...", "Adını duydum, %s. Burada sorun çıkarma."].pick_random()) % nm
+		return Lang.t(Lang.fmt(["$talk_face_from_bingo_book_backs$", "$talk_here_nobody_look_at_them$", "$talk_ive_heard_name_dont_cause$"].pick_random(), nm))
 	if vid != "" and LazyFx.g("WorldRelations").at_war(vid, Progress.home()):
-		return L.t(["%s... Düşman köyün ünlü ninjası burada ne arıyor?", "Sen %s'sin, değil mi? Askerlerimizi sen öldürdün..."].pick_random()) % nm
+		return Lang.t(Lang.fmt(["$talk_what_enemy_villages_famous_ninja$", "$talk_youre_arent_killed_our_soldiers$"].pick_random(), nm))
 	if Kage.is_kage():
-		return L.t(["Bir %s burada! Köyümüze hoş geldiniz.", "(fısıltıyla) Bak, şu %s... Gerçekten o mu?"].pick_random()) % L.t(Progress.kage_title(Progress.home()))
-	return L.t(["Sen %s değil misin? Adını her yerde duyuyoruz!", "%s! Hikâyelerini çocuklara anlatıyorlar.", "Vay... %s. Seni böyle yakından görmek!"].pick_random()) % nm
+		return Lang.t(Lang.fmt(["$talk_here_welcome_our_village$", "$talk_whispering_look_that_really_them$"].pick_random(), Progress.kage_title(Progress.home())))
+	return Lang.t(Lang.fmt(["$talk_arent_we_hear_name_everywhere$", "$talk_they_tell_stories_children$", "$talk_wow_see_this_close$"].pick_random(), nm))
 
 
 ## Sivil seni görünce kaçar mı (Villager)
@@ -109,9 +109,9 @@ static func _hunter() -> void:
 	Game.get_tree().current_scene.add_child(e)
 	LazyFx.g("Awareness").seek([e])   # yerini bilmez: uzaktan gelir, arar
 	var L = LazyFx.g("Lang")
-	var why: String = L.t("başındaki ödül için") if infamy() >= fame() else L.t("adını duyurmak için")
-	Hud.banner(L.t("PEŞİNDE BİRİ VAR"), L.t("%s seni %s öldürmeye geldi!") % [String(q["name"]), why], Color(1, 0.45, 0.35))
-	WorldPeople.log_event(q, "%s'yi öldürmek için yola çıktı" % String(pr().get("name", "")))
+	var why: String = L.t("$talk_for_bounty_head$") if infamy() >= fame() else L.t("$talk_make_name_for_themselves$")
+	Hud.banner(L.t("$talk_someone_after$"), Lang.tf("talk_has_come_kill", {"who": Lang.who(q), "why": why}), Color(1, 0.45, 0.35))
+	WorldPeople.log_event(q, Lang.f("talk_set_out_kill", {"who": String(pr().get("name", ""))}))
 
 
 ## Yanına katılmak isteyen genç: konuşunca dostun olur, yer varsa takımına girer
@@ -129,7 +129,7 @@ static func _admirer() -> void:
 	v.display_override = given
 	v.look_extra = lk
 	var L = LazyFx.g("Lang")
-	v.lines_override = [L.t("Adını her yerde duydum! Senin yanında yetişmek istiyorum.")]
+	v.lines_override = [L.t("$talk_ive_heard_name_everywhere_i$")]
 	Game.get_tree().current_scene.add_child(v)
 	var dir := Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized()
 	var at: Vector3 = pl.global_position + dir * 18.0
@@ -148,11 +148,11 @@ static func _admirer() -> void:
 		v.wait = 0.0
 		if v.global_position.distance_to(Game.player.global_position) < 2.6 and not Hud.dialog_open():
 			v.model.play("talk", 0.2)
-			Hud.dialog(given, L.t("%s! Seni yıllardır duyuyorum. Lütfen beni yanına al; ne istersen öğrenirim.") % String(pr().get("name", "")), [
-				{"label": L.t("Gel, yanımda yürü"), "cb": func():
-					var id: String = LazyFx.g("Friends").add_person(given, lk, 1, "admirer", Progress.home(), v.global_position, L.t("Hayranın"))
+			Hud.dialog(given, Lang.tf("talk_ive_heard_for_years_please", {"who": String(pr().get("name", ""))}), [
+				{"label": L.t("$talk_come_walk_with_me$"), "cb": func():
+					var id: String = LazyFx.g("Friends").add_person(given, lk, 1, "admirer", Progress.home(), v.global_position, L.t("$talk_admirer$"))
 					LazyFx.g("Friends").all()[id]["bond"] = 55
 					LazyFx.g("Friends").set_party(id, true)
 					v.vanish()},
-				{"label": L.t("Henüz değil, önce kendini geliştir"), "cb": func(): v.vanish()}])
+				{"label": L.t("$talk_not_yet_improve_yourself_first$"), "cb": func(): v.vanish()}])
 			break

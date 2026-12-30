@@ -63,23 +63,23 @@ static func weapon_bonus(p: Dictionary, style: String) -> float:
 static func skill_block(p: Dictionary, sid: String) -> String:
 	var n = Data.skills.get("nodes", {}).get(sid)
 	if n == null:
-		return "Bilinmeyen yetenek"
+		return "$misc_unknown_ability$"
 	if sid in p.get("skills", []):
-		return "Zaten öğrenildi"
+		return "$misc_already_learned$"
 	if int(p.get("level", 1)) < int(n["level"]):
-		return "Ustalık gücü %d gerekli" % int(n["level"])
+		return Lang.f("misc_mastery_power_required", {"level": int(n["level"])})
 	if int(p.get("sp", 0)) < int(n["cost"]):
-		return "%d yetenek puanı gerekli" % int(n["cost"])
+		return Lang.f("misc_skill_points_required", {"cost": int(n["cost"])})
 	for r in n["req"]:
 		if not r in p.get("skills", []):
-			return "Önce: %s" % Data.skills["nodes"].get(r, {}).get("name", r)
+			return Lang.f("misc_first", {"who": Data.skills["nodes"].get(r, {}).get("name", r)})
 	var need: Dictionary = n.get("need", {})
 	if need.get("clanless", false) and String(p.get("clan", "none")) != "none":
-		return "Yalnızca klansız ninjalar"
+		return "$misc_clanless_ninja_only$"
 	if need.has("rank") and Gear.eff_rank(p) < int(need["rank"]):
-		return "%s rütbesi gerekli" % Data.RANKS[mini(int(need["rank"]), Data.RANKS.size() - 1)]
+		return Lang.f("gear_requires_rank", {"ranks": Data.RANKS[mini(int(need["rank"]), Data.RANKS.size() - 1)]})
 	if need.get("eye", false) and p.get("look", {}).get("eye_r") == null and p.get("look", {}).get("eye_l") == null:
-		return "Bir dōjutsu gözü gerekli"
+		return "$misc_dojutsu_eye_required$"
 	if need.has("clan_any") and not String(p.get("clan", "")) in need["clan_any"]:
 		var ek = int(need.get("or_eye", 0))
 		var has_eye = false
@@ -88,9 +88,9 @@ static func skill_block(p: Dictionary, sid: String) -> String:
 			if e != null and int(e.get("kind", 0)) == ek:
 				has_eye = true
 		if not has_eye:
-			return "Klan şartı: %s" % ", ".join(need["clan_any"])
+			return Lang.f("misc_clan_requirement", {"clan_any": ", ".join(need["clan_any"])})
 	if need.get("kg", false) and p.get("natures", []).is_empty() and not Data.clans.get(String(p.get("clan", "")), {}).has("kg_natures"):
-		return "Bir kekkei genkai gerekli"
+		return "$misc_kekkei_genkai_required$"
 	return ""
 
 

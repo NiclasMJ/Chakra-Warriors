@@ -18,37 +18,37 @@ const KIND := {"hoe": "farmer", "harvest": "farmer", "water": "farmer", "plant":
 	"dojo_strike": "hyuga", "sweep": "shopkeep", "fish": "fisher"}
 const ARCH := {"farmer": "farmer", "medic": "medic", "anbu": "anbu", "police": "chunin", "messenger": "chunin", "student": "student",
 	"teacher": "chunin", "hyuga": "chunin", "shopkeep": "merchant", "fisher": "farmer"}
-const DISPLAY := {"farmer": "Çiftçi", "medic": "Iryō-nin", "anbu": "ANBU", "police": "Keimu Butai", "messenger": "Haberci Chūnin",
-	"student": "Akademi Öğrencisi", "teacher": "Akademi Hocası", "hyuga": "Hyūga", "shopkeep": "Dükkâncı", "fisher": "Balıkçı"}
+const DISPLAY := {"farmer": "$misc_farmer$", "medic": "Iryō-nin", "anbu": "ANBU", "police": "Keimu Butai", "messenger": "$misc_messenger_chunin$",
+	"student": "$talk_academy_student$", "teacher": "$talk_academy_teacher$", "hyuga": "Hyūga", "shopkeep": "$talk_shopkeeper$", "fisher": "$misc_fisher$"}
 const LINES := {
-	"uchiha": ["Naka Tapınağı'na saygısız girilmez.", "Ateş Uchiha'nın kanındadır.", "Sharingan'ı olmayan bile klanın onurunu taşır.",
-		"Polis birliğindeki kuzenim bu gece devriyede."],
-	"farmer": ["Yağmur geç kaldı bu yıl, toprak susuz.", "Pirinç fideleri sıra sıra dikilir, acele edersen eğri olur.", "Ninjalar köyü korur, biz de karnını doyururuz.",
-		"Şu sırayı bitirince öğle yemeği!"],
-	"medic": ["Hastanede yatak kalmadı, görevler zorlaştı.", "Yaraların varsa içeri gel, hemen bakalım.", "Tıbbi ninjutsu chakra kontrolü ister.",
-		"Bugün üç ekip yaralı döndü..."],
-	"anbu": ["...", "Burada durma. Yoluna devam et.", "Karargâha yetkisiz giriş yok."],
-	"police": ["Konoha Askerî Polis Birliği. Köyde kavga çıkarma.", "Bir şey gördüysen bize bildir.", "Suçlular bu kapıdan geçemez."],
-	"messenger": ["Acele mesaj! Hokage'ye götürüyorum.", "Sınır karakolundan rapor geldi.", "Yolumdan çekil, geç kalıyorum!"],
-	"student": ["Bu sefer tam ortaya atacağım!", "Sensei bakıyor, dikkat!", "Bileğim ağrıdı ama devam!"],
-	"teacher": ["Bileğini kullan, kolunu değil!", "Nefesini tut, sonra bırak!", "Güzel! Bir daha!"],
-	"hyuga": ["Jūken: chakra noktalarına tam isabet.", "Duruşun bozuk. Ayaklarını yerleştir.", "Hyūga'nın gücü disiplinden gelir."],
-	"shopkeep": ["Dükkânın önü temiz olmalı, müşteri öyle gelir.", "Buyurun, içeri bakın!", "Sabah süpürmeden kapı açılmaz."],
-	"fisher": ["Bugün balıklar ısırmıyor...", "Sabır, sabır. Nehir her şeyi verir.", "Akşama ızgara balık!"],
+	"uchiha": ["$misc_no_one_enters_naka_shrine$", "$misc_fire_runs_uchiha_blood$", "$misc_even_those_without_sharingan_carry$",
+		"$misc_my_cousin_police_force_patrol$"],
+	"farmer": ["$misc_rain_late_this_year_soil$", "$misc_rice_seedlings_go_row_by$", "$misc_ninja_protect_village_we_keep$",
+		"$misc_lunch_once_i_finish_this$"],
+	"medic": ["$misc_there_no_beds_left_hospital$", "$misc_if_youre_hurt_come_inside$", "$misc_medical_ninjutsu_takes_precise_chakra$",
+		"$misc_three_teams_came_back_wounded$"],
+	"anbu": ["...", "$misc_dont_stand_here_move_along$", "$misc_no_unauthorized_entry_headquarters$"],
+	"police": ["$misc_konoha_military_police_force_no$", "$misc_if_saw_something_report_us$", "$misc_no_criminal_gets_past_this$"],
+	"messenger": ["$misc_urgent_message_im_taking_hokage$", "$misc_report_came_from_border_outpost$", "$misc_out_my_way_im_late$"],
+	"student": ["$misc_this_time_ill_hit_dead$", "$misc_senseis_watching_careful$", "$misc_my_wrist_hurts_but_im$"],
+	"teacher": ["$misc_use_wrist_not_arm$", "$misc_hold_breath_then_release$", "$misc_good_again$"],
+	"hyuga": ["$misc_juken_strike_chakra_points_precisely$", "$misc_stance_sloppy_plant_feet$", "$misc_hyugas_strength_comes_from_discipline$"],
+	"shopkeep": ["$misc_clean_shopfront_brings_customers$", "$misc_come_take_look$", "$misc_doors_dont_open_until_morning$"],
+	"fisher": ["$misc_fish_arent_biting_today$", "$misc_patience_patience_river_provides_everything$", "$misc_grilled_fish_tonight$"],
 }
 const CALLS := {
-	"farmer": ["Hah!", "Bir sıra daha...", "Ooof, belim..."],
-	"medic": ["Sedye geliyor, açılın!", "Yaralı var!", "Malzemeler geldi!"],
+	"farmer": ["Hah!", "$misc_one_more_row$", "$misc_oof_my_back$"],
+	"medic": ["$misc_stretcher_coming_through_make_way$", "$misc_we_have_wounded$", "$misc_supplies_here$"],
 	"anbu": [],
-	"police": ["Devriye!", "Her şey yolunda."],
-	"messenger": ["Acele mesaj!", "Yol verin!"],
-	"student": ["Hıyaa!", "Tuttu!", "Iska..."],
-	"teacher": ["Bileğini kullan!", "Odaklan!", "Güzel!"],
+	"police": ["$misc_patrol$", "$misc_all_clear$"],
+	"messenger": ["$misc_urgent_message$", "$misc_make_way$"],
+	"student": ["$talk_hiyaa$", "$misc_hit$", "$misc_missed$"],
+	"teacher": ["$misc_use_wrist$", "$misc_focus$", "$misc_good$"],
 	"hyuga": ["Hah!", "Jūken!"],
 	"shopkeep": [],
-	"fisher": ["Vurdu! Vurdu!", "Kaçtı..."],
+	"fisher": ["$misc_bite_bite$", "$misc_got_away$"],
 }
-const PATIENT_LINES := ["Görevde kolumu incittim...", "Tıbbi ninjalar mucize yaratıyor.", "Yarın yine göreve çıkabilecek miyim?"]
+const PATIENT_LINES := ["$misc_i_hurt_my_arm_mission$", "$talk_medical_ninja_work_miracles$", "$misc_will_i_be_able_go$"]
 
 
 static func kind_of(v) -> String:
@@ -62,7 +62,7 @@ static func arch(v) -> String:
 ## Rol kalıbı (Villager.plan_look içinde): ad, yaş, hız
 static func base_look(v, lk: Dictionary) -> void:
 	var k = kind_of(v)
-	v.display = String(DISPLAY.get(k, "Köylü"))
+	v.display = String(DISPLAY.get(k, "$misc_villager$"))
 	lk["age"] = "adult"
 	match k:
 		"student":

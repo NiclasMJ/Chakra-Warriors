@@ -106,8 +106,8 @@ static func _marry(p: Dictionary) -> void:
 	q["spouse"] = String(p["id"])
 	p.erase("widow")
 	q.erase("widow")
-	WorldPeople.log_event(p, "%s ile evlendi" % String(q["name"]))
-	WorldPeople.log_event(q, "%s ile evlendi" % String(p["name"]))
+	WorldPeople.log_event(p, Lang.f("friends_married_2", {"text": Lang.who(q)}))
+	WorldPeople.log_event(q, Lang.f("friends_married_2", {"text": Lang.who(p)}))
 
 
 static func _birth(fa: Dictionary, mo: Dictionary) -> void:
@@ -130,8 +130,8 @@ static func _birth(fa: Dictionary, mo: Dictionary) -> void:
 	var k = {"id": "k%d" % int(d["kid_seq"]), "name": nm, "female": fem, "fa": String(fa["id"]), "mo": String(mo["id"]), "village": String(mo["village"]),
 		"clan": clan, "age": 0.0, "el": String(((dom["els"] as Array) + (oth["els"] as Array)).pick_random()), "look": lk}
 	d["kids"][k["id"]] = k
-	WorldPeople.log_event(fa, "%s adında bir %s oldu" % [nm, "kızı" if fem else "oğlu"])
-	WorldPeople.log_event(mo, "%s adında bir %s oldu" % [nm, "kızı" if fem else "oğlu"])
+	WorldPeople.log_event(fa, Lang.f("friends_had_named", {"text": nm, "text2": "kızı" if fem else "oğlu"}))
+	WorldPeople.log_event(mo, Lang.f("friends_had_named", {"text": nm, "text2": "kızı" if fem else "oğlu"}))
 
 
 ## Dünya turu (90 sn'de bir): çocuklar büyür; mezun olan gerçek bir genin olur
@@ -168,7 +168,7 @@ static func _graduate(k: Dictionary) -> void:
 	p["jutsu"] = []
 	WorldPeople._learn(p)
 	p["log"] = []
-	WorldPeople.log_event(p, "Akademiden mezun oldu")
+	WorldPeople.log_event(p, "$family_graduated_from_academy_2$")
 	for par_id in p["parents"]:
 		var q = P(par_id)
 		if q.is_empty():
@@ -177,7 +177,7 @@ static func _graduate(k: Dictionary) -> void:
 			q["children"] = []
 		q["children"].append(String(p["id"]))
 		if WorldPeople.alive(q):
-			WorldPeople.log_event(q, "%s %s akademiden mezun oldu" % ["Kızı" if p["female"] else "Oğlu", String(p["name"])])
+			WorldPeople.log_event(q, Lang.f("family_graduated_from_academy", {"female": "Kızı" if p["female"] else "Oğlu", "who": Lang.who(p)}))
 
 
 ## Ölüm (WorldPeople._die çağırır): aile yas tutar; seni sorumlu tutarlarsa intikam yemini
@@ -196,13 +196,13 @@ static func on_death(p: Dictionary) -> void:
 			var qe: Array = q.get("eye", [0, 0])
 			if int(qe[0]) == 0 and randf() < gw:
 				q["eye"] = [1, 1]
-				WorldPeople.log_event(q, "%s'nin ölümünün acısıyla Sharingan'ı uyandı" % String(p["name"]))
+				WorldPeople.log_event(q, Lang.f("family_awakened_sharingan_pain_death", {"who": Lang.who(p)}))
 				WorldPeople._learn(q)
 			elif int(qe[0]) == 1 and int(qe[1]) < 3 and gw >= 0.9:
 				q["eye"] = [1, int(qe[1]) + 1]
-				WorldPeople.log_event(q, "%s'nin ölümünün acısıyla Sharingan'ı bir tomoe güçlendi" % String(p["name"]))
+				WorldPeople.log_event(q, Lang.f("family_grief_death_strengthened_their_sharingan", {"who": Lang.who(p)}))
 		# r[1] ölenin gözünden ("oğlu"): yakının kaydına tersinden yazılır
-		WorldPeople.log_event(q, "%s %s öldü" % [_inverse(r[1], p), String(p["name"])])
+		WorldPeople.log_event(q, Lang.f("family_died_2", {"inverse": _inverse(r[1], p), "who": Lang.who(p)}))
 		if by_player and not String(q["id"]) in D()["avengers"]:
 			q["vendetta"] = String(p["name"])
 			q["vendetta_rel"] = _inverse(r[1], p)
@@ -226,7 +226,7 @@ static func _inverse(rel: String, dead: Dictionary) -> String:
 
 ## Yakının ağzından, sana: "babamı", "eşimi"...
 static func _my(rel: String) -> String:
-	return {"Eşi": "eşimi", "Annesi": "annemi", "Babası": "babamı", "Kızı": "kızımı", "Oğlu": "oğlumu", "Kardeşi": "kardeşimi"}.get(rel, "yakınımı")
+	return {"Eşi": "$world_my_spouse$", "Annesi": "annemi", "Babası": "$family_my_father$", "Kızı": "$world_my_daughter$", "Oğlu": "$world_my_son$", "Kardeşi": "$world_my_sibling$"}.get(rel, "$world_my_loved_one$")
 
 
 # ====================================================================== her kare (WorldPeople._process çağırır)
@@ -282,9 +282,9 @@ static func spawn_avenger(q: Dictionary) -> Node:
 	e.team = "enemy"
 	var who = String(q.get("vendetta", "birini"))
 	var rel = String(q.get("vendetta_rel", ""))
-	Combat.popup_text(at + Vector3.UP * 2.3, "%s! %s sen aldın benden. Bugün hesabını vereceksin!" % [String(Game.profile.get("name", "")), _my(rel).capitalize()], Color(1.0, 0.5, 0.45))
-	Hud.msg("%s karşına çıktı — öldürdüğün %s onun %s." % [String(q["name"]), who, {"Eşi": "eşiydi", "Annesi": "annesiydi", "Babası": "babasıydı", "Kızı": "kızıydı", "Oğlu": "oğluydu", "Kardeşi": "kardeşiydi"}.get(rel, "yakınıydı")], Color(1.0, 0.6, 0.5), 8.0)
-	WorldPeople.log_event(q, "%s'in hesabını sormak için %s'in karşısına çıktı" % [who, String(Game.profile.get("name", ""))])
+	Combat.popup_text(at + Vector3.UP * 2.3, Lang.f("family_took_from_me_today_youll", {"who": String(Game.profile.get("name", "")), "rel": Lang.cap(_my(rel))}), Color(1.0, 0.5, 0.45))
+	Hud.msg(Lang.f("family_stood_before_killed_was_their", {"who": Lang.who(q), "who2": who, "annesiydi": {"Eşi": "$family_spouse_3$", "Annesi": "annesiydi", "Babası": "$family_father$", "Kızı": "$family_daughter_3$", "Oğlu": "$family_son_3$", "Kardeşi": "$family_sibling$"}.get(rel, "$family_relative$")}), Color(1.0, 0.6, 0.5), 8.0)
+	WorldPeople.log_event(q, Lang.f("family_settle_accounts_for_came_before", {"who": who, "who2": String(Game.profile.get("name", ""))}))
 	return e
 
 
@@ -383,23 +383,23 @@ static func lines_of(p: Dictionary) -> Array:
 	var o = []
 	var sp = spouse_of(p)
 	if not sp.is_empty():
-		o.append("%s ile evliyiz. Görev aralarında böyle yürümek iyi geliyor." % String(sp["name"]).split(" ")[-1])
+		o.append(Lang.f("family_i_married_walking_like_this", {"who": Lang.who(sp, true)}))
 	for k in kids_of(p):
 		var kn = String(k["name"]).split(" ")[-1]
 		if float(k["age"]) < KID_WALK:
-			o.append("%s daha çok küçük; bugün büyükannesinde." % kn)
+			o.append(Lang.f("family_still_very_small_today_theyre", {"text": Lang.who(k, true)}))
 		else:
-			o.append("%s seneye akademiye başlıyor. Şimdiden shuriken istiyor." % kn)
+			o.append(Lang.f("family_starts_academy_next_year_they", {"text": Lang.who(k, true)}))
 	for cid in p.get("children", []):
 		var c = P(cid)
 		if c.is_empty():
 			continue
 		if WorldPeople.alive(c):
-			o.append("%s artık %s. İnsan gurur duyuyor." % [String(c["name"]).split(" ")[-1], WorldPeople.RANK_NAMES[int(c["rank"])].to_lower()])
+			o.append(Lang.f("family_now_one_feels_proud", {"who": Lang.who(c, true), "rank": Lang.low(WorldPeople.RANK_NAMES[int(c["rank"])])}))
 		else:
-			o.append("%s... bir görevden dönmedi. Her gün aklımda." % String(c["name"]).split(" ")[-1])
+			o.append(Lang.f("family_didnt_return_from_mission_my", {"who": Lang.who(c, true)}))
 	if o.is_empty():
-		o.append("Köy bugün sakin. Böyle günlerin kıymetini bilmeli.")
+		o.append("$family_village_calm_today_one_must$")
 	return o
 
 
@@ -443,8 +443,8 @@ func _spawn_family(at) -> void:
 		lk["keep_hair"] = true
 		kid.look_extra = lk
 		kid.display_override = String(k["name"])
-		var par = "Babam" if randf() < 0.5 else "Annem"
-		kid.lines_override = ["%s bana kunai tutmayı gösterdi!" % par, "Ben de ninja olacağım. %s gibi!" % par, "Dango alacaklar bana, söz verdiler!"]
+		var par = "$talk_my_father$" if randf() < 0.5 else "$talk_my_mother$"
+		kid.lines_override = [Lang.f("family_showed_me_how_hold_kunai", {"par": par}), Lang.f("family_ill_be_ninja_too_like", {"par": par}), "$family_theyll_buy_me_dango_they$"]
 		await _staged(kid)
 		if not _alive_ok():
 			kid.free()
@@ -587,13 +587,13 @@ func _moment() -> void:
 			_look_at(a, b.global_position)
 			_look_at(b, a.global_position)
 			a.model.play("talk", 0.3)
-			_say(a, ["Akşama ne pişirsek?", "Yarın nöbetim var, erken yatalım.", "Hatırlıyor musun, burada tanışmıştık."].pick_random(), 3.0)
+			_say(a, ["$family_what_should_we_cook_this$", "$family_i_have_guard_duty_tomorrow$", "$family_do_remember_we_met_here$"].pick_random(), 3.0)
 			await _wait(3.0)
 			if not _ok_nodes():
 				return
 			a.model.play("idle", 0.3)
 			b.model.play("talk", 0.3)
-			_say(b, ["Sen bilirsin. Ben pazara uğrarım.", "Yine mi nöbet... peki.", "Unutur muyum hiç."].pick_random(), 3.0)
+			_say(b, ["$family_as_like_ill_stop_by$", "$family_guard_duty_again_fine$", "$family_as_if_id_ever_forget$"].pick_random(), 3.0)
 			await _wait(3.0)
 		1:   # yan yana durup köyü seyrederler
 			var fd = _fd(a)
@@ -603,7 +603,7 @@ func _moment() -> void:
 			if not _ok_nodes():
 				return
 			_clear_pose(b)
-			_say(b, ["Hava ne güzel bugün.", "Köy büyüyor, farkında mısın?"].pick_random(), 2.8)
+			_say(b, ["$family_what_lovely_weather_today$", "$family_village_growing_do_notice$"].pick_random(), 2.8)
 			await _wait(2.6)
 		2:   # baba çocuğun saçını okşar
 			var kp = a.global_position + _fd(a) * 0.55
@@ -614,12 +614,12 @@ func _moment() -> void:
 			_look_at(a, kid.global_position)
 			_pose(a, "pat", {"anim": "idle", "with": kid})
 			var a_f = a.get("look") is Dictionary and String(a.look.get("gender", "m")) == "f"   # anneyse "Anne!" (eskiden her ebeveyne "Baba!")
-			_say(kid, ["Anne! Beni omzuna alsana!" if a_f else "Baba! Beni omzuna alsana!", "Bugün ben de antrenman yaptım!"].pick_random(), 2.8)
+			_say(kid, ["$family_mom_put_me_shoulders$" if a_f else "$family_dad_put_me_shoulders$", "$family_i_trained_today_too$"].pick_random(), 2.8)
 			await _wait(3.0)
 			if not _ok_nodes():
 				return
 			_clear_pose(a)
-			_say(a, ["Aferin. Ama önce yemeğini bitireceksin.", "Yavaş ol bakalım, küçük ninja."].pick_random(), 2.8)
+			_say(a, ["$family_well_done_but_first_youll$", "$family_slow_down_little_ninja$"].pick_random(), 2.8)
 			await _wait(2.6)
 		3:   # çocuk etraflarında koşar, anne seslenir
 			var c0 = (a.global_position + b.global_position) * 0.5
@@ -640,7 +640,7 @@ func _moment() -> void:
 				_look_at(b, kid.global_position, 0.1)
 				if t0 > 1.2 and t0 - dt <= 1.2:
 					_pose(b, "wave", {"anim": "idle"})
-					_say(b, ["Yavaş! Düşeceksin!", "Uzaklaşma, buraya gel!"].pick_random(), 2.6)
+					_say(b, ["$family_slow_down_youll_fall$", "$family_dont_wander_off_come_here$"].pick_random(), 2.6)
 				await get_tree().process_frame
 			if not _ok_nodes():
 				return
@@ -685,11 +685,11 @@ static func mourn_at(vid2: String, gy: Node3D) -> void:
 	s.add_child(l)
 	l.global_position = Vector3(slot.x, Game.ground_height(slot.x, slot.z) + 2.0, slot.z)
 	# dead[1] p'nin gözünden ("oğlu" = p'nin oğlu)
-	var mine = {"eşi": "Eşim", "oğlu": "Oğlum", "kızı": "Kızım", "babası": "Babam", "annesi": "Annem", "kardeşi": "Kardeşim"}.get(String(dead[1]), "Yakınım")
-	var first = "%s %s burada yatıyor." % [mine, dn]
+	var mine = {"eşi": "$family_my_spouse$", "oğlu": "$talk_my_son$", "kızı": "$talk_my_daughter$", "babası": "$talk_my_father$", "annesi": "$talk_my_mother$", "kardeşi": "$family_my_sibling_2$"}.get(String(dead[1]), "$family_my_relative$")
+	var first = Lang.f("family_lies_here", {"mine": mine, "who": dn})
 	if String(p.get("vendetta", "")) == dn:
-		first += " ...Seni tanıyorum. Onu sen aldın benden."
-	s.a = await _villager(p, slot + Vector3(0, 0, 1.05), [first, "Her hafta gelirim. Anlatacak bir şeyler hep oluyor.", "Mezar taşları konuşmaz derler. Ben konuşuyorum yine de."])
+		first += "$family_i_know_took_them_from$"
+	s.a = await _villager(p, slot + Vector3(0, 0, 1.05), [first, "$family_i_come_every_week_theres$", "$family_they_say_gravestones_dont_talk$"])
 	if s.a == null or not is_instance_valid(s) or not s.is_inside_tree():
 		if is_instance_valid(s.a):
 			s.a.queue_free()

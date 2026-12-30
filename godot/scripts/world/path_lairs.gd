@@ -251,7 +251,7 @@ static func _snake(b: Builder, pid: String, p: Vector2, base: float) -> float:
 			mb.add("box", hc + hd * 2.6 - hu * 0.6 + hs * 0.12 * fx, Vector3(0.1, 0.06, 1.0), Color(0.75, 0.2, 0.25), Vector3(0, fx * 12.0, 0))
 		b._collide(b.w(Vector3(cx, gy + 4.5, cn)), Vector3(8.0, 9.0, 8.0), 0.0)
 	# dehlizin sonunda yer altı laboratuvarına inen kapı
-	b.interact(Vector3(0, my + 0.4, mouth_n + tunnel_len - 1.5), 3.5, "enter", "[F] Aşağı in: Yılan Ustasının Laboratuvarı", {"room": "snake_lab", "path": pid, "out": b.w(Vector3(0, my + 0.4, mouth_n + tunnel_len - 3.0))})
+	b.interact(Vector3(0, my + 0.4, mouth_n + tunnel_len - 1.5), 3.5, "enter", "$places_f_descend_snake_masters_laboratory$", {"room": "snake_lab", "path": pid, "out": b.w(Vector3(0, my + 0.4, mouth_n + tunnel_len - 3.0))})
 	# mor meşaleler: direk + demir sepet + alev + titreyen ışık
 	for q in [Vector2(-6.5, 12.5), Vector2(6.5, 12.5), Vector2(-7.5, 2.0), Vector2(7.5, 2.0), Vector2(-6.0, -9.0), Vector2(6.0, -9.0)]:
 		var gy = _g(p, base, q.x, q.y)
@@ -433,7 +433,7 @@ static func _forge(b: Builder, pid: String, p: Vector2, base: float) -> float:
 		posts.append(b.w(Vector3(tx2, _g(p, base, tx2, -11.0), -11.0)))
 	LegendPaths.drill_spots[pid] = {"posts": posts, "center": b.w(Vector3(0, _g(p, base, 0.0, -2.0), -2.0))}
 	LegendPaths._mentor(b, pid, Vector3(-1.5, fy + 0.8, 8.4), PI)
-	b.interact(Vector3(-1.5, fy, 6.0), 6.5, "path_mentor", "[F] Silah ustasıyla konuş", {"path": pid})
+	b.interact(Vector3(-1.5, fy, 6.0), 6.5, "path_mentor", "$places_f_talk_weapon_master$", {"path": pid})
 	return 5.0
 
 
@@ -527,7 +527,7 @@ static func _toad(b: Builder, pid: String, p: Vector2, base: float) -> float:
 	spots["center"] = b.w(Vector3(0, _g(p, base, 0, -3), -3))
 	LegendPaths.drill_spots[pid] = spots
 	LegendPaths._mentor(b, pid, Vector3(dx, dy + 0.05, dn + 0.9), PI)
-	b.interact(Vector3(dx, dy, dn - 1.2), 5.0, "path_mentor", "[F] Kurbağa Bilgesi ile konuş", {"path": pid})
+	b.interact(Vector3(dx, dy, dn - 1.2), 5.0, "path_mentor", "$places_f_talk_toad_sage$", {"path": pid})
 	return 5.0
 
 
@@ -693,7 +693,7 @@ static func _clay(b: Builder, pid: String, p: Vector2, base: float) -> float:
 	b.lantern(-8.5, 10.0)
 	LegendPaths.drill_spots[pid] = spots
 	LegendPaths._mentor(b, pid, Vector3(tx - 1.0, ty + 0.05, tn - 1.6), PI)
-	b.interact(Vector3(tx - 1.0, ty, tn - 3.2), 5.0, "path_mentor", "[F] Kil Sanatçısı ile konuş", {"path": pid})
+	b.interact(Vector3(tx - 1.0, ty, tn - 3.2), 5.0, "path_mentor", "$places_f_talk_clay_artist$", {"path": pid})
 	return 8.5
 
 
@@ -800,7 +800,7 @@ static func _thread(b: Builder, pid: String, p: Vector2, base: float) -> float:
 	b.lantern(-3.6, 9.4)
 	LegendPaths.drill_spots[pid] = spots
 	LegendPaths._mentor(b, pid, Vector3(dx, dy + 0.05, dn - 1.1), PI)
-	b.interact(Vector3(dx, dy, dn - 2.6), 5.0, "path_mentor", "[F] İplik Ustası ile konuş", {"path": pid})
+	b.interact(Vector3(dx, dy, dn - 2.6), 5.0, "path_mentor", "$places_f_talk_thread_master$", {"path": pid})
 	return 5.5
 
 
@@ -880,7 +880,7 @@ static func _thunder(b: Builder, pid: String, p: Vector2, base: float) -> float:
 	b.lantern(5.0, 8.4)
 	LegendPaths.drill_spots[pid] = spots
 	LegendPaths._mentor(b, pid, Vector3(0, ty + 0.95, 11.0), PI)
-	b.interact(Vector3(0, ty + 0.3, 8.6), 5.5, "path_mentor", "[F] Sarı Şimşek ile konuş", {"path": pid})
+	b.interact(Vector3(0, ty + 0.3, 8.6), 5.5, "path_mentor", "$places_f_talk_yellow_flash$", {"path": pid})
 	return 8.0
 
 
@@ -951,7 +951,7 @@ static func _chidori(b: Builder, pid: String, p: Vector2, base: float) -> float:
 	var my = maxf(hy, maxf(_g(p, base, hx + 0.2, hn - 3.6), _g(p, base, hx + 0.2, hn - 5.0))) + 0.25
 	b.box(Vector3(hx + 0.2, my - 1.6, hn - 4.0), Vector3(3.2, 3.2, 3.4), rock.darkened(0.08), 0.0, true)
 	LegendPaths._mentor(b, pid, Vector3(hx + 0.2, my + 0.02, hn - 3.6), PI)
-	b.interact(Vector3(hx + 0.2, my, hn - 5.0), 5.0, "path_mentor", "[F] Şimşek Kılıcı ile konuş", {"path": pid})
+	b.interact(Vector3(hx + 0.2, my, hn - 5.0), 5.0, "path_mentor", "$places_f_talk_lightning_blade$", {"path": pid})
 	return 8.0
 
 
@@ -1029,7 +1029,7 @@ static func _jashin(b: Builder, pid: String, p: Vector2, base: float) -> float:
 	fog(b, b.w(Vector3(0, cy + 0.3, 2)), 10.0, Color(0.5, 0.2, 0.2), 10)
 	LegendPaths.drill_spots[pid] = spots
 	LegendPaths._mentor(b, pid, Vector3(0, ay + 1.85, 14.4), PI)
-	b.interact(Vector3(0, ay + 0.7, 11.6), 5.5, "path_mentor", "[F] Ayin Rahibi ile konuş", {"path": pid})
+	b.interact(Vector3(0, ay + 0.7, 11.6), 5.5, "path_mentor", "$places_f_talk_ritual_priest$", {"path": pid})
 	return 10.0
 
 
@@ -1107,7 +1107,7 @@ static func _octo(b: Builder, pid: String, p: Vector2, base: float) -> float:
 	b.lantern(3.0, 3.6)
 	LegendPaths.drill_spots[pid] = spots
 	LegendPaths._mentor(b, pid, Vector3(5.0, _g(p, base, 5, -1.6) + 0.05, -1.6), PI)
-	b.interact(Vector3(5.0, _g(p, base, 5, -4.4), -4.4), 5.0, "path_mentor", "[F] Ritim Ustası ile konuş", {"path": pid})
+	b.interact(Vector3(5.0, _g(p, base, 5, -4.4), -4.4), 5.0, "path_mentor", "$places_f_talk_rhythm_master$", {"path": pid})
 	return -1.0
 
 
@@ -1177,7 +1177,7 @@ static func _ink(b: Builder, pid: String, p: Vector2, base: float) -> float:
 	b.lantern(-2.4, 9.6)
 	LegendPaths.drill_spots[pid] = spots
 	LegendPaths._mentor(b, pid, Vector3(0.6, by + 0.45, 12.4), PI)
-	b.interact(Vector3(0.6, by + 0.2, 10.4), 5.5, "path_mentor", "[F] Mürekkep Ustası ile konuş", {"path": pid})
+	b.interact(Vector3(0.6, by + 0.2, 10.4), 5.5, "path_mentor", "$places_f_talk_ink_master$", {"path": pid})
 	return 8.5
 
 
@@ -1261,7 +1261,7 @@ static func _puppet(b: Builder, pid: String, p: Vector2, base: float) -> float:
 	b.lantern(3.0, 8.6)
 	LegendPaths.drill_spots[pid] = spots
 	LegendPaths._mentor(b, pid, Vector3(0, _g(p, base, 0, 8.4) + 0.05, 8.4), PI)
-	b.interact(Vector3(0, _g(p, base, 0, 6.6), 6.6), 5.5, "path_mentor", "[F] Kukla Ustası ile konuş", {"path": pid})
+	b.interact(Vector3(0, _g(p, base, 0, 6.6), 6.6), 5.5, "path_mentor", "$places_f_talk_puppet_master$", {"path": pid})
 	return 6.0
 
 
@@ -1363,7 +1363,7 @@ static func _paper(b: Builder, pid: String, p: Vector2, base: float) -> float:
 	spots["center"] = b.w(Vector3(0, _g(p, base, 0, -6), -6))
 	LegendPaths.drill_spots[pid] = spots
 	LegendPaths._mentor(b, pid, Vector3(0, gy + 0.05, TN - 6.0), PI)
-	b.interact(Vector3(0, gy, TN - 7.5), 5.5, "path_mentor", "[F] Kâğıt Ustası ile konuş", {"path": pid})
+	b.interact(Vector3(0, gy, TN - 7.5), 5.5, "path_mentor", "$places_f_talk_paper_master$", {"path": pid})
 	return 5.0
 
 
@@ -1495,7 +1495,7 @@ static func _clinic(b: Builder, pid: String, p: Vector2, base: float) -> float:
 	b.lantern(-4.0, 6.0)
 	b.lantern(4.0, 6.0)
 	LegendPaths._mentor(b, pid, Vector3(0, fy + 0.9, 12.0), PI)
-	b.interact(Vector3(0, fy, 9.0), 6.0, "path_mentor", "[F] Şifacı Usta ile konuş", {"path": pid})
+	b.interact(Vector3(0, fy, 9.0), 6.0, "path_mentor", "$places_f_talk_master_healer$", {"path": pid})
 	return 5.0
 
 
@@ -1639,7 +1639,7 @@ static func _dojo(b: Builder, pid: String, p: Vector2, base: float) -> float:
 	LegendPaths.drill_spots[pid] = spots
 	# usta avluda, dojonun önünde (amut duruşu değil: konuşulur)
 	LegendPaths._mentor(b, pid, Vector3(0, _g(p, base, 0, 7.5) + 0.05, 7.5), PI)
-	b.interact(Vector3(0, _g(p, base, 0, 5.5), 5.5), 5.5, "path_mentor", "[F] Taijutsu Ustası ile konuş", {"path": pid})
+	b.interact(Vector3(0, _g(p, base, 0, 5.5), 5.5), 5.5, "path_mentor", "$places_f_talk_taijutsu_master$", {"path": pid})
 	return 5.5
 
 
@@ -1770,5 +1770,5 @@ static func _hall(b: Builder, pid: String, p: Vector2, base: float, kind: String
 			b.cyl(Vector3(x, _g(p, base, x, 3) + 1.0, 3), 0.6, 2.0, wood, true, 8)   # vuruş kütükleri
 		b.cyl(Vector3(8, _g(p, base, 8, 4) + 0.4, 4), 1.4, 0.8, Color(0.3, 0.3, 0.32), true, 10)   # taş ağırlık
 	LegendPaths._mentor(b, pid, Vector3(0, fy + 1.05, 8.6), PI)
-	b.interact(Vector3(0, fy + 1.0, 6.0), 6.5, "path_mentor", "[F] %s ile konuş" % {"clinic": "Şifacı Usta", "dojo": "Taijutsu Ustası", "paper": "Kâğıt Ustası", "toad": "Kurbağa Bilgesi", "clay": "Kil Sanatçısı", "thread": "İplik Ustası", "thunder": "Sarı Şimşek", "chidori": "Şimşek Kılıcı", "jashin": "Ayin Rahibi", "octo": "Ritim Ustası", "ink": "Mürekkep Ustası", "puppet": "Kukla Ustası"}[kind], {"path": pid})
+	b.interact(Vector3(0, fy + 1.0, 6.0), 6.5, "path_mentor", Lang.f("interiors_f_talk", {"title": {"clinic": "$paths_master_healer$", "dojo": "$paths_taijutsu_master$", "paper": "$paths_paper_master$", "toad": "$places_toad_sage$", "clay": "$paths_clay_artist$", "thread": "$paths_thread_master$", "thunder": "$appearance_yellow_flash$", "chidori": "$paths_lightning_blade$", "jashin": "$paths_ritual_priest$", "octo": "$paths_rhythm_master$", "ink": "$paths_ink_master$", "puppet": "$paths_puppet_master$"}[kind]}), {"path": pid})
 	return 6.0

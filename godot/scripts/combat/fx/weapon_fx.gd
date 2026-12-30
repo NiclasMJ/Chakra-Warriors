@@ -1667,7 +1667,7 @@ static func kugutsu_hiruko(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	_splinters(pj, c.global_position + Vector3.UP * 0.6, 1.0)
 	_dust_ring(pj, pj.gp(c.global_position), 0.5, 2.5, 8, 0.4, 0.7)
 	if c is Player:
-		Buffs.add("hiruko", 15.0, {"armor": 0.65, "speed": 0.7, "_name": "Hiruko", "_desc": "zırh kuklasının içindesin"})
+		Buffs.add("hiruko", 15.0, {"armor": 0.65, "speed": 0.7, "_name": "Hiruko", "_desc": "$combat_inside_armor_puppet$"})
 	pj.after(15.0, func():
 		if is_instance_valid(hm):
 			_splinters(pj, hm.global_position + Vector3.UP, 0.9)
@@ -2213,7 +2213,7 @@ static func soshuriken_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.after(0.6, func():
 		if pj.live(tt):
 			pj.st(tt, "bind", 2.5)
-			Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "Tellerle bağlandı!", Color(0.85, 0.85, 0.9))
+			Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "$combat_bound_with_wires$", Color(0.85, 0.85, 0.9))
 			tt.take_hit(pj.inf(c, "soshuriken_no_jutsu", 0.8, {"knock": 0.0, "kind": "heavy", "bleed": 2.0}))
 			_cinch(pj, tt, 2.5))
 	Sfx.play("throw_kunai", c.global_position, 1.1)
@@ -2493,7 +2493,7 @@ static func daburu_nikudan_sensha(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			partner = f
 	if partner == null:
 		if c is Player:
-			Hud.msg("Daburu Nikudan Sensha iki kişilik tekniktir: yakında bir ortak (takım arkadaşı, gölge klon, çağrı) olmalı.", Color(1.0, 0.7, 0.4))
+			Hud.msg("$combat_daburu_nikudan_sensha_two_person$", Color(1.0, 0.7, 0.4))
 		return
 	pj.busy(c, 1.6)
 	var tt = pj.tg(c, t, 24.0)

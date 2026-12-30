@@ -110,13 +110,13 @@ static func archetype(kind: String, i := 0) -> Dictionary:
 			L.merge({"top": Color(0.25, 0.25, 0.28), "top2": Color(0.18, 0.18, 0.2), "pants": Color(0.2, 0.2, 0.22), "band": Color(0.2, 0.2, 0.25),
 				"band_style": "slashed", "village": rogue_origin(), "origin_auto": true, "hair_style": ["uzun", "dağınık"][i % 2]}, true)   # doğduğu köy dünyadan (eskiden i % 4: çağrıların çoğu i=0 -> her kaçak Kiri kıyafetliydi)
 			base.merge({"hp": 120.0, "level": 8, "power": 1.4, "element": ["suiton", "doton", "raiton", "katon", "fuuton"].pick_random(), "aggr": 0.7,
-				"xp": 70, "ryo": 60, "name": "Kaçak Ninja", "guard": 0.3, "sub": 0.15}, true)
+				"xp": 70, "ryo": 60, "name": "$misc_rogue_ninja$", "guard": 0.3, "sub": 0.15}, true)
 			base["jutsu"] = {"suiton": ["suiton_suikoudan"], "doton": ["doton_doryuusou"], "raiton": ["raiton_nagashi"], "katon": ["katon_goukakyuu"], "fuuton": ["fuuton_daitoppa"]}[base["element"]]   # element rastgele (eskiden i % 4: çağrıların çoğu i=0 -> hep aynı)
 		"oto":
 			L.merge({"top": Color(0.45, 0.4, 0.5), "top2": Color(0.3, 0.25, 0.35), "pants": Color(0.3, 0.28, 0.32), "band": Color(0.3, 0.3, 0.35),
 				"village": "oto", "vest": null, "hair_style": "uzun"}, true)
 			var oel: String = ["katon", "suiton", "fuuton", "doton", "raiton"].pick_random()   # 5 doğa eşit
-			base.merge({"hp": 110.0, "level": 10, "power": 1.5, "element": oel, "jutsu": [], "name": "Ses Ninjası", "xp": 80, "ryo": 50, "guard": 0.25, "sub": 0.1}, true)
+			base.merge({"hp": 110.0, "level": 10, "power": 1.5, "element": oel, "jutsu": [], "name": "$misc_sound_ninja$", "xp": 80, "ryo": 50, "guard": 0.25, "sub": 0.1}, true)
 			base["jutsu"] = {"katon": ["katon_goukakyuu", "katon_housenka"], "fuuton": ["fuuton_shinkuu", "fuuton_daitoppa"], "suiton": ["suiton_suiryuudan", "suiton_suikoudan"], "doton": ["doton_doryuusou", "doton_doryuheki"], "raiton": ["raiton_chidori", "raiton_nagashi"]}[oel]
 		"kumo", "kiri", "iwa", "suna", "konoha":
 			var vc = {"konoha": [Color(0.32, 0.4, 0.26), Color(0.16, 0.2, 0.3)], "kumo": [Color(0.85, 0.85, 0.82), Color(0.3, 0.35, 0.4)], "kiri": [Color(0.4, 0.5, 0.45), Color(0.3, 0.38, 0.45)],
@@ -124,14 +124,14 @@ static func archetype(kind: String, i := 0) -> Dictionary:
 			L.merge({"vest": vc[0], "top": vc[1], "top2": vc[1], "pants": vc[1], "village": kind, "band": Color(0.25, 0.25, 0.3)}, true)
 			var el: String = ["katon", "suiton", "fuuton", "doton", "raiton"].pick_random()   # 5 doğa eşit (eskiden köye kilitli: Kumo hep raiton...)
 			base.merge({"hp": 150.0, "level": 15, "power": 1.8, "element": el, "aggr": 0.65, "xp": 120, "ryo": 90, "guard": 0.35, "sub": 0.2,
-				"name": {"kumo": "Kumo Chunin", "kiri": "Kiri Chunin", "iwa": "Iwa Chunin", "suna": "Suna Chunin", "konoha": "Konoha Chunin"}[kind]}, true)
+				"name": {"kumo": "Kumo Chūnin", "kiri": "Kiri Chūnin", "iwa": "Iwa Chūnin", "suna": "Suna Chūnin", "konoha": "Konoha Chūnin"}[kind]}, true)
 			base["jutsu"] = {"katon": ["katon_goukakyuu", "katon_housenka"], "fuuton": ["fuuton_shinkuu", "fuuton_daitoppa"], "suiton": ["suiton_suiryuudan", "suiton_suikoudan"], "doton": ["doton_doryuusou", "doton_doryuheki"], "raiton": ["raiton_chidori", "raiton_nagashi"]}[el]
 		"samurai":
 			L.merge({"top": Color(0.3, 0.32, 0.36), "top2": Color(0.5, 0.52, 0.55), "pants": Color(0.25, 0.26, 0.3), "band": null, "vest": Color(0.55, 0.57, 0.6)}, true)
 			base.merge({"hp": 180.0, "level": 18, "power": 2.0, "aggr": 0.8, "name": "Samuray", "xp": 140, "ryo": 100, "guard": 0.5, "tools": false}, true)
 		"genin_rival":
 			L.merge({"top": Color(0.3, 0.45, 0.35), "band": Color(0.15, 0.22, 0.55), "hair_style": ["diken", "atkuyruğu", "kase"][i % 3], "age": "teen"}, true)
-			base.merge({"hp": 140.0, "level": 10, "power": 1.3, "element": ["katon", "fuuton", "suiton", "doton", "raiton"].pick_random(), "aggr": 0.75, "name": "Rakip Genin",
+			base.merge({"hp": 140.0, "level": 10, "power": 1.3, "element": ["katon", "fuuton", "suiton", "doton", "raiton"].pick_random(), "aggr": 0.75, "name": "$misc_rival_genin$",
 				"xp": 100, "ryo": 0, "guard": 0.35, "sub": 0.25}, true)
 			base["jutsu"] = {"katon": ["katon_goukakyuu", "katon_housenka"], "fuuton": ["fuuton_daitoppa"], "suiton": ["suiton_suikoudan"], "doton": ["doton_doryuusou"], "raiton": ["raiton_nagashi"]}[base["element"]]
 		"jinchuriki":
@@ -140,7 +140,7 @@ static func archetype(kind: String, i := 0) -> Dictionary:
 			L.merge({"top": Color(0.22, 0.2, 0.24), "top2": Color(0.15, 0.14, 0.17), "pants": Color(0.18, 0.18, 0.2), "band": Color(0.2, 0.2, 0.25),
 				"band_style": "slashed", "village": rogue_origin(), "origin_auto": true, "hair_style": ["uzun", "dağınık", "diken"][i % 3]}, true)
 			base.merge({"hp": 900.0, "level": 40, "power": 3.0, "element": LazyFx.g("BeastModels").INFO[bid]["element"], "aggr": 0.8, "xp": 900, "ryo": 400,
-				"name": "Jinchūriki — %s" % String(LazyFx.g("BeastModels").INFO[bid]["name"]).split(" — ")[0], "guard": 0.4, "sub": 0.25, "beast": bid}, true)
+				"name": "Jinchūriki — %s" % Lang.head(String(LazyFx.g("BeastModels").INFO[bid]["name"]), " — "), "guard": 0.4, "sub": 0.25, "beast": bid}, true)
 	# kıyafet seti: her arketip kendi havuzundan (haydut, kaçak, köy chūnin/jōnin, samuray...) rastgele giyinir
 	var oarch: String = {"bandit": "bandit", "rogue": "rogue", "oto": "chunin", "kumo": "chunin", "kiri": "chunin", "iwa": "chunin", "suna": "chunin",
 		"samurai": "samurai", "genin_rival": "genin", "jinchuriki": "rogue"}.get(kind, "")
@@ -300,7 +300,7 @@ func _break_cast() -> void:
 		ca.finish()
 	if has_meta("cast_id"):
 		jcd[get_meta("cast_id")] = Game.now() + 2.0
-	Combat.popup_text(global_position + Vector3.UP * (height + 0.5), "Mühür bozuldu!", Color(1, 0.6, 0.4))
+	Combat.popup_text(global_position + Vector3.UP * (height + 0.5), "$misc_seal_broken$", Color(1, 0.6, 0.4))
 
 
 ## Oyuncunun PlayerCombat.jutsu_cost formülü, düşmanın kendi seviyesiyle
@@ -796,7 +796,7 @@ func _physics_process(dt: float) -> void:
 				var fail = clampf((need - float(level)) / maxf(1.0, need * 0.45), 0.0, 0.85) if need > 3.0 and String(jd.get("category", "")) != "taijutsu" else 0.0
 				if fail > 0.0 and randf() < fail:
 					FX.smoke_puff(global_position + Vector3.UP * 1.3 + face_dir() * 0.4, 0.35, 5)
-					Combat.popup_text(global_position + Vector3.UP * (height + 0.5), "Mühür bozuldu!", Color(1, 0.6, 0.4))
+					Combat.popup_text(global_position + Vector3.UP * (height + 0.5), "$misc_seal_broken$", Color(1, 0.6, 0.4))
 				elif is_instance_valid(target):   # hedef mühür sırasında yok olduysa (klon, çağrı) teknik boşa gider
 					Jutsu.execute(self, get_meta("cast_id"), target)
 				model.play("cast_out", 0.05, 1.3, true)
@@ -1655,7 +1655,7 @@ func _attack(dt: float) -> void:
 			for h in hits:   # Samehada: vurduğunun chakrasını emer
 				if h is Player:
 					h.chakra = maxf(0.0, h.chakra - 6.0)
-					Combat.popup_text(h.global_position + Vector3.UP * 2.0, "Chakra emildi -6", Color(0.5, 0.75, 1.0))
+					Combat.popup_text(h.global_position + Vector3.UP * 2.0, "$misc_chakra_drained_6$", Color(0.5, 0.75, 1.0))
 				elif "chakra" in h:
 					h.chakra = maxf(0.0, float(h.chakra) - 6.0)
 				if h.has_method("apply_status"):
@@ -1993,7 +1993,7 @@ func take_hit(info: Dictionary) -> void:
 			if ech > 0.0 and randf() < ech and not Combat.caught(self, eatk):
 				global_position += global_transform.basis.x * (1.0 if randf() < 0.5 else -1.0) * 1.6
 				global_position.y = maxf(global_position.y, _floor_y(global_position.x, global_position.z))
-				Combat.popup_text(global_position + Vector3.UP * 2.2, "Okundu!", Color(1, 0.4, 0.4))
+				Combat.popup_text(global_position + Vector3.UP * 2.2, "$misc_read$", Color(1, 0.4, 0.4))
 				sub_inv = 0.3
 				# kanon: okunan yakın dövüş hamlesinin boşluğuna karşı vuruş (oyuncunun Sharingan karşı vuruşuyla aynı oran)
 				if info.get("melee", false) and randf() < 0.5 and eatk is Node3D and is_instance_valid(eatk) and eatk.has_method("take_hit") 						and global_position.distance_to((eatk as Node3D).global_position) < 4.0:
@@ -2025,9 +2025,9 @@ func take_hit(info: Dictionary) -> void:
 			info["dmg"] = float(info.get("dmg", 5.0)) * 0.35
 			for s in ["stun", "launch", "knock", "bind"]:
 				info.erase(s)
-			Combat.popup_text(global_position + Vector3.UP * (height + 0.4), "Sıyırdı", Color(1.0, 0.75, 0.5))
+			Combat.popup_text(global_position + Vector3.UP * (height + 0.4), "$misc_grazed$", Color(1.0, 0.75, 0.5))
 		else:
-			Combat.popup_text(global_position + Vector3.UP * (height + 0.4), "Iska!", Color(0.75, 0.9, 1.0))
+			Combat.popup_text(global_position + Vector3.UP * (height + 0.4), "$misc_miss$", Color(0.75, 0.9, 1.0))
 			chakra = minf(max_chakra, chakra + 3.0)
 			return
 	if Combat.storm and state == "knockdown" and down_land >= 0.0 and float(info.get("knock", 2.0)) > 0.5:
@@ -2050,7 +2050,7 @@ func take_hit(info: Dictionary) -> void:
 	if String(info.get("element", "")) == "fuuton" and (has_meta("kemuri_tai_until") and float(get_meta("kemuri_tai_until")) > Time.get_ticks_msec() / 1000.0 or has_meta("ibushimi")):
 		info["dmg"] = float(info.get("dmg", 0.0)) * 4.0 + 30.0
 		info["pierce_guard"] = true
-		Combat.popup_text(self.global_position + Vector3.UP * 2.4, "Rüzgâr dumanı dağıttı!", Color(0.85, 0.9, 1.0))
+		Combat.popup_text(self.global_position + Vector3.UP * 2.4, "$misc_wind_dispersed_smoke$", Color(0.85, 0.9, 1.0))
 	if Jutsu.preta_absorbs(self, info):   # Gakidō bariyeri (oyuncuyla aynı kural)
 		return
 	if String(arch.get("clan", "")) == "kaguya" and String(info.get("element", "")) == "":
@@ -2062,7 +2062,7 @@ func take_hit(info: Dictionary) -> void:
 		if sel in ["raiton", "ranton", "jinton"]:
 			info["dmg"] = float(info.get("dmg", 0.0)) * 2.0
 			remove_meta("suika_until")
-			Combat.popup_text(global_position + Vector3.UP * (height + 0.5), "Su beden elektriklendi!", Color(1, 1, 0.4))
+			Combat.popup_text(global_position + Vector3.UP * (height + 0.5), "$misc_water_body_was_electrified$", Color(1, 1, 0.4))
 			if has_method("apply_status"):
 				apply_status("stun", 1.2)
 		elif info.get("kind", "light") == "heavy":
@@ -2165,7 +2165,7 @@ func take_hit(info: Dictionary) -> void:
 		guard_cd = 3.0
 		model.overlay.set_pose("guard", 0.0)
 		state = "chase"
-		Combat.popup_text(global_position + Vector3.UP * 2.2, "Savunma kırıldı!", Color(1.0, 0.75, 0.4))
+		Combat.popup_text(global_position + Vector3.UP * 2.2, "$misc_guard_broken$", Color(1.0, 0.75, 0.4))
 		apply_status("stun", 0.7)
 	if guarding:
 		guard_hits += 1
@@ -2298,7 +2298,7 @@ func take_hit(info: Dictionary) -> void:
 		state = "chase"
 		_dodge(info["attacker"], false)
 		if state == "dodge":
-			Combat.popup_text(global_position + Vector3.UP * 2.2, "Sıyrıldı!", Color(0.8, 0.9, 1.0))
+			Combat.popup_text(global_position + Vector3.UP * 2.2, "$misc_slipped_away$", Color(0.8, 0.9, 1.0))
 
 
 ## Ceset ganimeti: para (eskiden doğrudan cebe giriyordu) + şansa göre merhem, asker hapı, kunai, shuriken, parşömen.
@@ -2315,7 +2315,7 @@ func _make_loot() -> void:
 	add_to_group("catchables")
 
 
-var catch_label := "Üstünü ara"
+var catch_label := "$misc_search_body$"
 func catch() -> void:
 	if not has_meta("loot"):
 		return
@@ -2334,18 +2334,18 @@ func catch() -> void:
 				if int(inv.get(k, 0)) > 0:
 					continue
 				inv[k] = 1
-				got.append({"pill": "Asker Hapı", "kunai": "Kunai", "shuriken": "Shuriken"}[k])
+				got.append({"pill": "$items_pill_name$", "kunai": "Kunai", "shuriken": "Shuriken"}[k])
 				continue
 			inv[k] = int(inv.get(k, 0)) + int(l[k])
-			got.append("%s ×%d" % [{"salve": "Merhem", "pill": "Asker Hapı", "kunai": "Kunai", "shuriken": "Shuriken"}[k], int(l[k])])
+			got.append("%s ×%d" % [{"salve": "$misc_salve$", "pill": "$items_pill_name$", "kunai": "Kunai", "shuriken": "Shuriken"}[k], int(l[k])])
 	if l.has("scroll"):
 		var opts = Progress.scroll_shop_items(6, 2)
 		if not opts.is_empty():
 			var iid = String(opts.pick_random())
 			var jid = String(Data.items[iid]["jutsu"])
 			if Progress.learn(jid, false):
-				got.append("Parşömen: %s" % String(Data.jutsu[jid]["name"]))
-	Hud.msg("Ganimet: " + (", ".join(got) if not got.is_empty() else "boş çıktı"), Color(1, 0.85, 0.4))
+				got.append(Lang.f("misc_scroll", {"jid": String(Data.jutsu[jid]["name"])}))
+	Hud.msg("$misc_loot$" + (", ".join(got) if not got.is_empty() else "$misc_came_up_empty$"), Color(1, 0.85, 0.4))
 	Sfx.play("seal", global_position, 1.4, 0.4)
 	FX.burst(global_position + Vector3.UP * 0.4, {"amount": 10, "life": 0.5, "size": 0.12, "vmin": 1.0, "vmax": 2.5, "colors": [Color(1, 0.85, 0.3, 1), Color(1, 0.85, 0.3, 0)]})
 
@@ -2425,7 +2425,7 @@ func die(info: Dictionary) -> void:
 	nameplate.visible = false
 	if has_meta("stolen_ryo") and int(get_meta("stolen_ryo")) > 0:
 		Progress.add_ryo(int(get_meta("stolen_ryo")))
-		Hud.msg("Çalınan %d Ryō'nu geri aldın." % int(get_meta("stolen_ryo")), Color(0.7, 1.0, 0.7), 5.0)
+		Hud.msg(Lang.f("misc_got_back_ryo_that_was", {"stolen_ryo": int(get_meta("stolen_ryo"))}), Color(0.7, 1.0, 0.7), 5.0)
 		var tf: Dictionary = LazyFx.g("Friends").all().get(String(get_meta("thief_id", "")), {})
 		if not tf.is_empty():
 			tf["stolen"] = 0
@@ -2450,7 +2450,7 @@ func die(info: Dictionary) -> void:
 			# öldürdüğün tanıdık: kaydı "öldü" (ilişki listesinde Ezeli Düşman diye yaşamaya devam ediyordu)
 			LazyFx.g("Friends").all()[fid]["status"] = "öldü"
 			LazyFx.g("Friends").all()[fid]["party"] = false
-			LazyFx.g("Friends").log_event(LazyFx.g("Friends").all()[fid], "Onu sen öldürdün")
+			LazyFx.g("Friends").log_event(LazyFx.g("Friends").all()[fid], "$misc_killed_them_yourself$")
 		if fid != "" and LazyFx.g("Friends").closeness(fid) >= 60 and Game.player.combat and Game.player.combat.modes and Game.player.combat.modes.get("eyes"):
 			Game.player.combat.modes.eyes.on_close_kill(String(LazyFx.g("Friends").all().get(fid, {}).get("name", display_name)))
 	if has_meta("teammate"):
@@ -2468,7 +2468,7 @@ func die(info: Dictionary) -> void:
 				if bodies.size() > 6:
 					bodies.pop_front()
 				Game.profile["kugutsu_bodies"] = bodies
-				Hud.msg("%s: bedeni insan kuklası için mühürlendi (%d kukla)." % [display_name, bodies.size()], Color(0.85, 0.6, 0.5), 4.0)
+				Hud.msg(Lang.f("misc_body_sealed_for_human_puppet", {"display_name": display_name, "bodies": bodies.size()}), Color(0.85, 0.6, 0.5), 4.0)
 	if get_meta("respawn", true) and arch.get("respawn", true) and not kamui_gone:
 		var a = arch
 		var h = home

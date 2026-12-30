@@ -28,11 +28,11 @@ static func pr() -> Dictionary:
 
 static func block() -> String:
 	if Orgs.is_rogue():
-		return "Kaçak hayatında devredecek bir yol yok."
+		return "$family_theres_no_path_hand_over$"
 	if Kage.is_kage():
-		return "Kage görevini bırakmadan yolunu devredemezsin."
+		return "$family_cant_hand_over_path_without$"
 	if not Missions.active().is_empty() or int(ChuninExam.stage) != 0 or Exams.cur != "":
-		return "Önce elindeki işi bitir."
+		return "$family_finish_what_youre_doing_first$"
 	return ""
 
 
@@ -41,8 +41,8 @@ static func opts(fid: String, node: Node) -> Array:
 	var f: Dictionary = Friends.all().get(fid, {})
 	if not f.get("child", false) or String(f.get("status", "")) != "" or node == null or node.get("interior") == true or is_instance_valid(cur):
 		return []
-	return [{"label": "Yolumu sana bırakıyorum... (miras)", "cb": func(): ask(fid, node)},
-		{"label": "Yolumun sonu... (son düello / Sakumo'nun yolu)", "cb": func(): end_menu(fid, node, false)}]
+	return [{"label": "$family_im_leaving_my_path_inheritance$", "cb": func(): ask(fid, node)},
+		{"label": "$family_my_path_ends_final_duel$", "cb": func(): end_menu(fid, node, false)}]
 
 
 static func ask(fid: String, node: Node) -> void:
@@ -52,9 +52,9 @@ static func ask(fid: String, node: Node) -> void:
 		Hud.dialog(String(f["name"]), b, [])
 		return
 	var nm = String(f["name"])
-	Hud.dialog("Miras", "Alın koruyucunu %s'e (bu isimle anılacak: %s) bırakırsan bundan sonra ONUNLA oynarsın. Sen köyde yaşamaya devam edersin, ama artık sahne onundur.\n\nOna geçenler: evin, paran, eşyaların, doğası tutan tekniklerin, ustalıklarının bir kısmı.\nSende kalanlar: gözlerin, yol / sennin tekniklerin, rütben.\n\nBu kararın geri dönüşü yok." % [nm.split(" ")[-1], nm], [
-		{"label": "Evet — yolumu ona bırakıyorum", "cb": func(): start(fid, node)},
-		{"label": "Henüz değil", "cb": func(): pass}])
+	Hud.dialog("$family_inheritance$", Lang.f("family_if_leave_forehead_protector_known", {"who": nm.split(" ")[-1], "who2": nm}), [
+		{"label": "$family_yes_im_leaving_my_path$", "cb": func(): start(fid, node)},
+		{"label": "$kage_not_yet$", "cb": func(): pass}])
 
 
 static func start(fid: String, node: Node) -> void:
@@ -96,10 +96,10 @@ static func choose_heir(why_text: String, on_pick: Callable) -> bool:
 	for hid in hs:
 		var hf: Dictionary = Friends.all()[hid]
 		var g := Lineage.gen_of(hf)
-		var rel: String = L.t(("Kızın" if Lineage.fem(hf) else "Oğlun") if g <= 1 else ("Torunun" if g == 2 else "Torununun çocuğu"))
-		opts.append({"label": "%s — %s (%d %s, %s, %s %d)" % [String(hf["name"]), rel, int(Aging.person_years(hf)), L.t("yaş"), Friends.rank_label(hf), L.t("Güç"), int(hf.get("pupil_lv", hf.get("level", 1)))],
+		var rel: String = L.t(("$family_daughter$" if Lineage.fem(hf) else "$family_son$") if g <= 1 else ("$family_grandchild$" if g == 2 else "$family_great_grandchild$"))
+		opts.append({"label": "%s — %s (%d %s, %s, %s %d)" % [String(hf["name"]), rel, int(Aging.person_years(hf)), L.t("$family_years$"), Friends.rank_label(hf), L.t("$family_power_2$"), int(hf.get("pupil_lv", hf.get("level", 1)))],
 			"cb": func(): on_pick.call(String(hid))})
-	Hud.dialog(L.t("Yolun Mirasçısı"), "%s\n\n%s" % [why_text, L.t("Alın koruyucun kime geçecek? Yolu sürdürecek kişiyi seç.")], opts)
+	Hud.dialog(L.t("$family_heir_path$"), "%s\n\n%s" % [why_text, L.t("$family_who_will_receive_forehead_protector$")], opts)
 	return true
 
 
@@ -121,7 +121,7 @@ static func fallen(h: String) -> void:
 	me["status"] = "öldü"
 	me["party"] = false
 	me["title"] = _late_title(me)
-	Friends.log_event(me, "%d yaşında, savaşta öldü" % yrs)
+	Friends.log_event(me, Lang.f("family_died_battle_at_age", {"yrs": yrs}))
 	Aging.set_years(p, kid_years)
 	p.erase("life")
 	p["body"] = {"fat": 0.0, "mus": 0.0}
@@ -132,11 +132,11 @@ static func fallen(h: String) -> void:
 		Orgs.flags().erase("hideout")
 		Orgs.state()["bounty"] = 0
 	if was_kage:
-		Kage.succeed(home, "%s savaşta öldü" % old_name)
+		Kage.succeed(home, Lang.f("family_died_battle", {"old_name": old_name}))
 	pl.rebuild_model()
 	pl.apply_profile_stats()
 	Progress.on_power_changed()
-	Journal.add("%s savaşta düştü. Alın koruyucusu artık bende." % old_name, "milestone")
+	Journal.add(Lang.f("family_fell_battle_forehead_protector_mine", {"old_name": old_name}), "milestone")
 	Game.save_game()
 
 
@@ -164,13 +164,13 @@ static func old_age(y: float, life: float) -> void:
 	if y < life:
 		if not fl.get("old_warned", false):
 			fl["old_warned"] = true
-			Hud.banner("ÖMRÜN SONBAHARI", "Nefesin eskisi gibi değil. Yolunu bırakacağın kişiyi düşünme vakti." if h != "" else "Nefesin eskisi gibi değil. Yolunu bırakacak bir çocuğun yok.", Color(0.85, 0.8, 0.7))
-			Journal.add("Yaş %d. Vücudum artık eskisi gibi değil; ömrümün sonbaharındayım." % int(y), "milestone")
+			Hud.banner("$family_autumn_life$", "$family_breath_isnt_what_used_be$" if h != "" else "$family_breath_isnt_what_used_be_2$", Color(0.85, 0.8, 0.7))
+			Journal.add(Lang.f("family_age_my_body_isnt_what", {"n": int(y)}), "milestone")
 		return
 	if h == "":
 		if not fl.get("old_noheir", false):
 			fl["old_noheir"] = true
-			Hud.msg("Ömrün doldu sayılır, ama yolunu bırakacak mezun bir çocuğun yok. İnatla yaşamaya devam ediyorsun.", Color(0.85, 0.8, 0.7), 7.0)
+			Hud.msg("$family_life_nearly_spent_but_have$", Color(0.85, 0.8, 0.7), 7.0)
 		return
 	var pl = Game.player
 	if not Missions.active().is_empty() or int(ChuninExam.stage) != 0 or Exams.cur != "" or Interiors.inst.inside != "" or not pl.grounded 			or pl.combat.action != "" or pl.hp < pl.max_hp * 0.6 or pl.get("scene_hold") or float(pl.input_locked) > 0.0 or Hud.dialog_open():
@@ -196,10 +196,10 @@ static func old_age(y: float, life: float) -> void:
 		var hf: Dictionary = Friends.all()[hid]
 		var fam = ""
 		if not Lineage.spouse_entry(hf).is_empty():
-			fam = ", evli" + (", %d çocuk" % Lineage.kid_entries(hf).size() if not Lineage.kid_entries(hf).is_empty() else "")
-		opts.append({"label": "%s (%d yaş, %s, Güç %d%s)" % [String(hf["name"]), int(Aging.person_years(hf)), Friends.rank_label(hf), int(hf.get("pupil_lv", 1)), fam],
+			fam = "$family_comma_married$" if Lineage.kid_entries(hf).is_empty() else Lang.f("family_comma_married_with_children", {"n": Lineage.kid_entries(hf).size()})
+		opts.append({"label": Lang.f("family_years_old_power", {"who": Lang.who(hf), "person_years": int(Aging.person_years(hf)), "rank_label": Friends.rank_label(hf), "pupil_lv": int(hf.get("pupil_lv", 1)), "fam": fam}),
 			"cb": func(): _die_with(String(hid))})
-	Hud.dialog("Son Nefes", "Ömrün doldu; gözlerin kapanmadan önce çocukların başucunda. Alın koruyucunu hangisine uzatıyorsun?", opts)
+	Hud.dialog("$family_last_breath$", "$family_life_spent_before_eyes_close$", opts)
 
 
 # ====================================================================== yolun sonu: seçenekler (lazimlo.png)
@@ -208,22 +208,22 @@ static func old_age(y: float, life: float) -> void:
 static func end_menu(h: String, node, old: bool) -> void:
 	var b = block()
 	if b != "" and not old:
-		Hud.dialog("Yolun Sonu", b, [])
+		Hud.dialog("$family_end_path$", b, [])
 		return
 	if not Friends.all().has(h):
 		return
 	var nm := String(Friends.all()[h]["name"])
 	var opts: Array = []
 	if old:
-		opts.append({"label": "Ailemin başucunda, son nefesimi bekleyerek", "cb": func(): pr()["flags"]["end_natural"] = true})
+		opts.append({"label": "$family_at_my_familys_side_awaiting$", "cb": func(): pr()["flags"]["end_natural"] = true})
 	if is_instance_valid(node):
-		opts.append({"label": "Emekli ol: alın koruyucunu %s'e bırak, evde yaşa" % nm.split(" ")[-1], "cb": func(): ask(h, node)})
+		opts.append({"label": Lang.f("family_retire_leave_forehead_protector_live", {"who": nm.split(" ")[-1]}), "cb": func(): ask(h, node)})
 	elif old:
-		opts.append({"label": "Emekli ol: alın koruyucunu %s'e bırak, evde yaşa" % nm.split(" ")[-1], "cb": func(): _retire_call(h)})
-	opts.append({"label": "Son düello: beni yenebilecek birini seç", "cb": func(): _duel_pick(h)})
-	opts.append({"label": "Sakumo'nun yolu: kendi sonumu kendim seçerim", "cb": func(): _self_ask(h)})
-	var txt := ("Ömrün doldu. Nefesin kısalıyor, ellerin titriyor. Son sayfayı nasıl yazacaksın?" if old else "Yolunun sonunu sen seçersin. Hangisi olursa olsun, alın koruyucun %s'e geçer." % nm)
-	Hud.dialog("Yolun Sonu", txt, opts)
+		opts.append({"label": Lang.f("family_retire_leave_forehead_protector_live", {"who": nm.split(" ")[-1]}), "cb": func(): _retire_call(h)})
+	opts.append({"label": "$family_final_duel_choose_someone_who$", "cb": func(): _duel_pick(h)})
+	opts.append({"label": "$family_sakumos_way_i_choose_my$", "cb": func(): _self_ask(h)})
+	var txt := ("$family_life_has_run_its_course$" if old else Lang.f("family_choose_how_path_ends_whichever", {"who": nm}))
+	Hud.dialog("$family_end_path$", txt, opts)
 
 
 ## Emeklilik (ömür dolunca sorulduğunda): mirasçı yanına gelir, miras töreni başlar
@@ -253,14 +253,14 @@ static func _duel_pick(h: String) -> void:
 	if cands.is_empty():
 		cands = all_p.slice(0, 3)
 	if cands.is_empty():
-		Hud.dialog("Son Düello", "Seni yenebilecek kimse kalmamış. Belki de sonun kılıçla gelmeyecek.", [])
+		Hud.dialog("$family_final_duel_2$", "$family_no_one_left_who_could$", [])
 		return
 	var opts: Array = []
 	for q in cands:
-		var who: String = ("Nukenin" if WorldPeople.is_rogue(q) else "%s, %s" % [WorldPeople.vname(String(q["village"])), WorldPeople.RANK_NAMES[clampi(int(q["rank"]), 0, 3)]])
+		var who: String = ("$family_rogue_ninja$" if WorldPeople.is_rogue(q) else "%s, %s" % [WorldPeople.vname(String(q["village"])), WorldPeople.RANK_NAMES[clampi(int(q["rank"]), 0, 3)]])
 		var pid := String(q["id"])
-		opts.append({"label": "%s — %s (Güç %d)" % [String(q["name"]), who, int(q["level"])], "cb": func(): _duel_set(h, pid)})
-	Hud.dialog("Son Düello", "Kime meydan okuma mektubu yollarsın? Seni yenecek kadar güçlü olmalı; düello onun yurdunun kıyısında olur.", opts)
+		opts.append({"label": Lang.f("family_power", {"who": Lang.who(q), "who2": who, "level": int(q["level"])}), "cb": func(): _duel_set(h, pid)})
+	Hud.dialog("$family_final_duel_2$", "$family_who_do_send_letter_challenge$", opts)
 
 
 static func _duel_set(h: String, pid: String) -> void:
@@ -275,11 +275,11 @@ static func _duel_set(h: String, pid: String) -> void:
 	at = Missions.ceremony_site(at, 10.0, 250.0)
 	at.y = Game.ground_height(at.x, at.z)
 	pr()["last_duel"] = {"pid": pid, "heir": h, "at": [at.x, at.y, at.z]}
-	Game.profile["waypoint"] = [at.x, at.y, at.z, "Son düello: %s" % String(q["name"])]
+	Game.profile["waypoint"] = [at.x, at.y, at.z, Lang.f("family_final_duel", {"who": Lang.who(q)})]
 	Game.profile["track"] = "waypoint"
 	Hud.objective_changed()
-	Hud.dialog(String(q["name"]), "\"Mektubunu okudum. %s'in dışında, yol ağzında bekliyorum. Gel; sonunu bir savaşçı gibi karşıla.\"" % WorldPeople.vname(String(q["village"])), [])
-	Journal.add("%s'e son düello mektubu yolladım. Beni yol ağzında bekliyor." % String(q["name"]), "milestone")
+	Hud.dialog(String(q["name"]), Lang.f("family_i_read_letter_ill_be", {"village": WorldPeople.vname(String(q["village"]))}), [])
+	Journal.add(Lang.f("family_i_sent_letter_for_final", {"who": Lang.who(q)}), "milestone")
 
 
 ## Journal her 2 sn çağırır: düello yerine varınca sahne başlar
@@ -290,7 +290,7 @@ static func duel_tick() -> void:
 	var q: Dictionary = WorldPeople.get_p(String(d.get("pid", "")))
 	if q.is_empty() or not WorldPeople.alive(q) or not Friends.all().has(String(d.get("heir", ""))):
 		pr().erase("last_duel")
-		Hud.msg("Düello yapılamaz: rakibin ya da mirasçın artık yok.", Color(0.85, 0.8, 0.7), 5.0)
+		Hud.msg("$family_duel_cant_happen_opponent_or$", Color(0.85, 0.8, 0.7), 5.0)
 		return
 	var at := Vector3(float(d["at"][0]), float(d["at"][1]), float(d["at"][2]))
 	var pl = Game.player
@@ -305,9 +305,9 @@ static func duel_tick() -> void:
 
 
 static func _self_ask(h: String) -> void:
-	Hud.dialog("Sakumo'nun Yolu", "Hatake Sakumo, \"Konoha'nın Beyaz Dişi\", sonunu kendisi seçti; oğlu onu evde buldu ve o günü hiç unutmadı.\n\nEvindeysen çocuğun seni bulur; bu onda ömür boyu bir iz bırakır. Geri dönüşü yok.", [
-		{"label": "Evet. Sonumu kendim seçiyorum.", "cb": func(): _self_start(h)},
-		{"label": "Hayır", "cb": func(): pass}])
+	Hud.dialog("$family_sakumos_way$", "$family_hatake_sakumo_white_fang_konoha$", [
+		{"label": "$family_yes_i_choose_my_own$", "cb": func(): _self_start(h)},
+		{"label": "$family_no$", "cb": func(): pass}])
 
 
 static func _self_start(h: String) -> void:
@@ -334,7 +334,7 @@ func _pass_on(why: String) -> String:
 	me["status"] = "öldü"
 	me["party"] = false
 	me["title"] = _late_title(me)
-	Friends.log_event(me, "%d yaşında, %s" % [yrs, why])
+	Friends.log_event(me, Lang.f("family_aged", {"yrs": yrs, "why": why}))
 	Aging.set_years(p, kid_years)
 	p.erase("life")
 	p["body"] = {"fat": 0.0, "mus": 0.0}
@@ -387,11 +387,11 @@ func _duel_scene() -> void:
 	e.model.play("idle", 0.2)
 	pl.model.play("idle", 0.2)
 	_cam_shot(old_pos - fd * 3.5 + right * 2.0 + Vector3.UP * 1.8, (old_pos + kp) * 0.5 + Vector3.UP * 1.2)
-	Hud.banner("SON DÜELLO", "%s — %s" % [old_name, String(q["name"])], Color(0.95, 0.75, 0.55))
+	Hud.banner("$family_final_duel_3$", "%s — %s" % [old_name, String(q["name"])], Color(0.95, 0.75, 0.55))
 	await _wait(2.2)
-	_say(e, "Demek geldin, %s. Sonunu kendin seçtin." % old_name.split(" ")[-1], 3.0)
+	_say(e, Lang.f("family_so_came_chose_own_end", {"old_name": old_name.split(" ")[-1]}), 3.0)
 	await _wait(3.0)
-	await _tell("Yaşlı bir kurt kendi avcısını seçer. Gel.", 3.0)
+	await _tell("$family_old_wolf_chooses_its_own$", 3.0)
 	# çarpışma: iki kez karşılıklı, üçüncüde rakip açığı bulur
 	for k in 3:
 		var mid: Vector3 = old_pos.lerp(kp, 0.5)
@@ -433,9 +433,9 @@ func _duel_scene() -> void:
 	Sfx.play("heartbeat", old_pos, 0.65, 0.7)
 	await _wait(1.0)
 	pl.model.play("a/Fixing_Kneeling", 0.12, 0.1)
-	await _tell("%s... güçlü ol." % kid_short, 3.0)
+	await _tell(Lang.f("family_be_strong", {"kid_short": kid_short}), 3.0)
 	e.model.play("idle", 0.5)
-	_say(e, "İyi dövüştün. Adın unutulmayacak.", 3.0)
+	_say(e, "$family_fought_well_name_will_not$", 3.0)
 	await _wait(1.6)
 	pl.model.play("death", 0.35, 0.55, true)
 	_go_w(e, e.global_position + fd * 14.0, 1.3)   # katil sırtını dönüp yürür gider
@@ -444,13 +444,13 @@ func _duel_scene() -> void:
 	await Interiors.inst._fade(1.0, 1.6)
 	# geçiş: yol çocuğa; katil onun hedefi (rakip sistemi: yıllar sonra karşısına çıkar)
 	var heir_short := kid_short
-	var me_id := _pass_on("son düelloda %s'in elinde öldü" % String(q["name"]))
-	var me_word := "annemi" if String(Friends.all()[me_id].get("kin", "")) == "anne" else "babamı"
+	var me_id := _pass_on(Lang.f("family_died_at_hands_final_duel", {"who": Lang.who(q)}))
+	var me_word := "annemi" if String(Friends.all()[me_id].get("kin", "")) == "anne" else "$family_my_father$"
 	var killer_kind := "rogue" if WorldPeople.is_rogue(q) else String(q.get("village", "rogue"))
 	pr()["rival"] = {"name": String(q["name"]), "kind": killer_kind, "element": String(q.get("element", "")), "lv": int(q["level"]), "wins": 1, "t": 900.0,
 		"pid": killer_pid, "parent": old_name, "parent_word": me_word}
 	q["foe_of_player"] = old_name
-	WorldPeople.log_event(q, "%s'i son düelloda öldürdü" % old_name)
+	WorldPeople.log_event(q, Lang.f("family_killed_final_duel", {"old_name": old_name}))
 	var at_home := Game.to_map(old_pos).distance_to(Vector2(float(Game.village(Progress.home()).get("x", 0)), float(Game.village(Progress.home()).get("y", 0)))) < float(Game.village(Progress.home()).get("r", 300)) + 60.0
 	if is_instance_valid(e):
 		e.queue_free()
@@ -462,13 +462,13 @@ func _duel_scene() -> void:
 		body.name_tag.visible = false
 	body.model.play("death", 0.0, 1.0, true)
 	body.model.anim.seek(body.model.anim.current_animation_length - 0.02, true)
-	Journal.add("%s, %s'i son düelloda öldürdü. O yüzü bir gün yeniden göreceğim." % [String(q["name"]), old_name], "rival")
+	Journal.add(Lang.f("family_killed_final_duel_one_day", {"who": Lang.who(q), "old_name": old_name}), "rival")
 	Game.save_game()
 	_cam_shot(pl.global_position - fd * 2.6 + right * 1.4 + Vector3.UP * 1.7, old_pos + Vector3.UP * 0.4)
 	await _wait(1.0)
 	_cine_k = 0.35
 	await Interiors.inst._fade(0.0, 1.6)
-	Hud.banner("İNTİKAM YEMİNİ", "%s — %s'in yolu sende. %s'i unutma." % [String(pr()["name"]), old_name.split(" ")[-1], String(q["name"])], Color(1.0, 0.45, 0.35))
+	Hud.banner("$family_oath_revenge$", Lang.f("family_path_lives_do_not_forget", {"text": String(pr()["name"]), "old_name": old_name.split(" ")[-1], "who": Lang.who(q)}), Color(1.0, 0.45, 0.35))
 	_pose(pl, "bow", {"anim": "idle", "len": 2.6})
 	await _wait(2.8)
 	_clear_pose(pl)
@@ -494,18 +494,18 @@ func _self_scene() -> void:
 	pl.model.play("idle", 0.3)
 	_pose(pl, "rest", {"anim": "idle", "sit": "seiza"})
 	_cam_shot(old_pos + fd * 3.0 + right * 1.2 + Vector3.UP * 1.2, old_pos + Vector3.UP * 0.7)
-	Hud.banner("SESSİZLİK", "%s, son kez ellerine bakıyor." % old_name, Color(0.8, 0.8, 0.85))
+	Hud.banner("$family_silence$", Lang.f("family_looks_at_their_hands_one", {"old_name": old_name}), Color(0.8, 0.8, 0.85))
 	await _wait(3.0)
-	await _tell("Taşıyamadım... bu yükü artık taşıyamıyorum.", 3.2)
-	await _tell("%s... affet beni." % kid_short, 3.0)
+	await _tell("$family_i_couldnt_carry_i_cant$", 3.2)
+	await _tell(Lang.f("family_forgive_me", {"kid_short": kid_short}), 3.0)
 	_cam_shot(old_pos - fd * 4.0 + right * 2.6 + Vector3.UP * 2.4, old_pos + Vector3.UP * 0.6)
 	_cine_k = 0.85
 	Sfx.play("heartbeat", old_pos, 0.55, 0.5)
 	await _wait(2.4)
 	await Interiors.inst._fade(1.0, 2.2)
 	_clear_pose(pl)
-	var me_id := _pass_on("kendi canına kıydı")
-	var me_word := "Annemi" if String(Friends.all()[me_id].get("kin", "")) == "anne" else "Babamı"
+	var me_id := _pass_on("$family_took_their_own_life$")
+	var me_word := "Annemi" if String(Friends.all()[me_id].get("kin", "")) == "anne" else "$family_my_father_2$"
 	_new_body(old_pos - fd * 1.6, old_pos)
 	var body = Friends.inst()._spawn_npc(me_id, old_pos, false)
 	body.set_physics_process(false)
@@ -518,21 +518,21 @@ func _self_scene() -> void:
 	if witness:
 		# kanon (Kakashi): çocuk babasını bulur; bu onu değiştirir — kurallara sıkı sıkı bağlı, duygularını saklayan biri olur
 		pr()["scar"] = {"kind": "sakumo", "parent": old_name, "t": Time.get_unix_time_from_system()}
-		Journal.add("%s eve döndüğümde buldum. O günü hiç unutmayacağım. Bir daha kuralları çiğnemeyeceğim." % me_word, "milestone")
+		Journal.add(Lang.f("family_when_i_came_home_i", {"you": me_word}), "milestone")
 	else:
-		Journal.add("%s kendi sonunu seçti; haberini uzakta aldım." % old_name, "milestone")
+		Journal.add(Lang.f("family_chose_their_own_end_i", {"old_name": old_name}), "milestone")
 	Game.save_game()
 	_cam_shot(pl.global_position - fd * 2.0 + right * 1.2 + Vector3.UP * 1.6, old_pos + Vector3.UP * 0.5)
 	await _wait(1.0)
 	_cine_k = 0.4
 	await Interiors.inst._fade(0.0, 2.0)
 	if witness:
-		Hud.banner("YARA", "%s babasını / annesini buldu. Bu gün onu değiştirecek." % String(pr()["name"]).split(" ")[-1], Color(0.75, 0.78, 0.9))
-		await _tell("...%s?" % ("Anne" if me_word == "Annemi" else "Baba"), 2.6)
+		Hud.banner("$family_scar$", Lang.f("family_found_their_parent_this_day", {"text": String(pr()["name"]).split(" ")[-1]}), Color(0.75, 0.78, 0.9))
+		await _tell("...%s?" % ("$family_mom$" if me_word == "Annemi" else "$family_dad$"), 2.6)
 		pl.model.play("a/Fixing_Kneeling", 0.3, 1.0, true)
 		await _wait(3.0)
 	else:
-		Hud.banner("YENİ NESİL", "%s — %s'in yolu artık sende" % [String(pr()["name"]), old_name.split(" ")[-1]], Color(0.85, 0.8, 0.7))
+		Hud.banner("$misc_new_generation$", Lang.f("family_path_now_yours", {"text": String(pr()["name"]), "old_name": old_name.split(" ")[-1]}), Color(0.85, 0.8, 0.7))
 		await _wait(2.6)
 	pl.model.play("idle", 0.3)
 	_cine_off()
@@ -551,7 +551,7 @@ func _last_breath() -> void:
 	var kid_short = String(cf["name"]).split(" ")[-1]
 	var was_kage = Kage.is_kage()
 	var home = Progress.home()
-	var me_word = "Anne" if String(p.get("gender", "m")) == "f" else "Baba"
+	var me_word = "$family_mom$" if String(p.get("gender", "m")) == "f" else "$family_dad$"
 	var old_pos: Vector3 = pl.global_position
 	var fd: Vector3 = pl.face_dir()
 	var right: Vector3 = fd.cross(Vector3.UP).normalized()
@@ -559,7 +559,7 @@ func _last_breath() -> void:
 	pl.model.play("idle", 0.3)
 	_pose(pl, "tired", {"anim": "idle"})   # eller dizde, soluk soluğa
 	_cam_shot(old_pos + fd * 3.4 + right * 1.6 + Vector3.UP * 1.5, old_pos + Vector3.UP * 1.2)
-	Hud.banner("SON NEFES", "%s, %d yaşında. Dizlerin tutmuyor; gözünün önünde koca bir ömür." % [old_name, yrs], Color(0.85, 0.8, 0.7))
+	Hud.banner("$family_last_breath_2$", Lang.f("family_years_old_knees_give_way", {"old_name": old_name, "yrs": yrs}), Color(0.85, 0.8, 0.7))
 	Sfx.play("heartbeat", old_pos, 0.7, 0.8)
 	await _wait(3.4)
 	# --- aile başucuna gelir (yalnız köyündeysen: uzakta, yolda ölen yalnız ölür)
@@ -580,7 +580,7 @@ func _last_breath() -> void:
 		_cam_shot(old_pos - fd * 3.2 + right * 2.2 + Vector3.UP * 2.0, old_pos + fd * 0.6 + Vector3.UP * 1.0)
 		var walkers: Array = ([heir_n, spouse_n] + kids_n).filter(func(x): return x != null)
 		for w in walkers:
-			_say(w, "%s!" % me_word if w != spouse_n else "Buradayım... yanındayım.", 2.6)
+			_say(w, "%s!" % me_word if w != spouse_n else "$family_im_here_im_right_beside$", 2.6)
 		await _wait(0.4)
 		for w in walkers:
 			_look_at(w, old_pos)
@@ -590,13 +590,13 @@ func _last_breath() -> void:
 		if spouse_n:
 			_look_at(pl, spouse_n.global_position)
 			_cam_shot(old_pos + fd * 2.2 - right * 1.6 + Vector3.UP * 1.6, (old_pos + spouse_n.global_position) * 0.5 + Vector3.UP * 1.4)
-			await _tell("Benimle yürüdüğün her gün için... teşekkür ederim.", 3.2)
-			_say(spouse_n, "Sensiz bu ev nasıl ev olur...", 3.0)
+			await _tell("$family_for_every_day_walked_beside$", 3.2)
+			_say(spouse_n, "$family_how_can_this_house_be$", 3.0)
 			await _wait(3.0)
 		_look_at(pl, heir_n.global_position)
 		_look_at(heir_n, old_pos)
 		_cam_shot(old_pos + right * 2.6 + fd * 0.6 + Vector3.UP * 1.5, old_pos + fd * 0.6 + Vector3.UP * 1.35)
-		await _tell("%s. Gel buraya." % kid_short, 2.4)
+		await _tell(Lang.f("family_come_here", {"kid_short": kid_short}), 2.4)
 		# alın koruyucusunu çözer, mirasçısına uzatır; o eğilip alır ve alnına bağlar (miras töreniyle aynı el işi)
 		_pose(pl, "knot", {"anim": "idle"})
 		Sfx.play("pickup", old_pos, 0.5, 0.8)
@@ -605,7 +605,7 @@ func _last_breath() -> void:
 		band.global_position = _bone(pl, "Head")
 		band_at = pl
 		_pose(pl, "offer", {"anim": "idle", "reach": 0.38, "lean": 10.0})
-		await _tell("Bu bant artık senin. Benden ileriye git.", 3.0)
+		await _tell("$family_this_headband_yours_now_go$", 3.0)
 		_pose(heir_n, "bow", {"anim": "idle", "len": 1.8})
 		await _wait(1.8)
 		_pose(heir_n, "offer", {"anim": "idle", "reach": 0.4, "lean": 12.0})
@@ -619,12 +619,12 @@ func _last_breath() -> void:
 		band.queue_free()
 		await _wait(2.2)
 		_clear_pose(heir_n)
-		_say(heir_n, "Seni utandırmayacağım, %s. Söz." % me_word.to_lower(), 3.0)
+		_say(heir_n, Lang.f("family_i_wont_let_down_i", {"you": Lang.low(me_word)}), 3.0)
 		await _wait(2.6)
 	else:
 		_clear_pose(pl)
 		pl.model.play("idle", 0.3)
-		await _tell("%s... yol artık senin. Keşke yanımda olsaydın." % kid_short, 3.4)
+		await _tell(Lang.f("family_path_yours_now_i_wish", {"kid_short": kid_short}), 3.4)
 		_pose(pl, "offer", {"anim": "idle", "reach": 0.22, "lean": 4.0})   # bandını çözüp göğsüne bastırır
 		await _wait(2.2)
 		_clear_pose(pl)
@@ -640,9 +640,9 @@ func _last_breath() -> void:
 			var q: Vector3 = old_pos + (w.global_position - old_pos).normalized() * 0.75
 			_go_w(w, q, 1.6)
 	await _wait(1.6)
-	await _tell("Ateşin İradesi... sizde yaşasın.", 3.2)
+	await _tell("$family_may_will_fire_live$", 3.2)
 	if heir_n:
-		_say(heir_n, "%s, gitme..." % me_word, 2.6)
+		_say(heir_n, Lang.f("family_dont_go", {"you": me_word}), 2.6)
 	await _wait(1.2)
 	Sfx.play("heartbeat", old_pos, 0.6, 0.45)
 	pl.model.play("death", 0.35, 0.55, true)
@@ -662,7 +662,7 @@ func _last_breath() -> void:
 	me["status"] = "öldü"      # köy mezarlığı + cenaze: Friends'in kendi akışı
 	me["party"] = false
 	me["title"] = _late_title(me)
-	Friends.log_event(me, "%d yaşında, yaşlılıktan öldü" % yrs)
+	Friends.log_event(me, Lang.f("family_years_old_died_old_age", {"yrs": yrs}))
 	Aging.set_years(p, kid_years)
 	p.erase("life")
 	p["body"] = {"fat": 0.0, "mus": 0.0}
@@ -672,7 +672,7 @@ func _last_breath() -> void:
 		Orgs.flags().erase("hideout")
 		Orgs.state()["bounty"] = 0
 	if was_kage:
-		Kage.succeed(home, "%s yaşlılıktan öldü" % old_name)
+		Kage.succeed(home, Lang.f("family_died_old_age", {"old_name": old_name}))
 	for w in [heir_n, spouse_n] + kids_n:
 		if w:
 			_clear_pose(w)
@@ -699,13 +699,13 @@ func _last_breath() -> void:
 		spouse_n.model.play("a/Fixing_Kneeling", 0.0, 1.0, true)
 		spouse_n.model.anim.seek(1.2, true)
 		spouse_n.model.play("a/Fixing_Kneeling", 0.0, 0.08)   # diz çökmüş, kıpırtısız
-	Journal.add("%s %d yaşında son nefesini verdi. Başucundaydım; alın koruyucusu artık bende." % [old_name, yrs], "milestone")
+	Journal.add(Lang.f("family_breathed_their_last_at_years", {"old_name": old_name, "yrs": yrs}), "milestone")
 	Game.save_game()
 	_cam_shot(kid_pos - fd * 2.6 + right * 1.4 + Vector3.UP * 1.7, old_pos + Vector3.UP * 0.4)
 	await _wait(1.4)
 	_cine_k = 0.35
 	await Interiors.inst._fade(0.0, 1.6)
-	Hud.banner("YENİ NESİL", "%s — %s'in yolu sende yaşıyor" % [String(p["name"]), old_name.split(" ")[-1]], Color(1.0, 0.85, 0.45))
+	Hud.banner("$misc_new_generation$", Lang.f("family_path_lives", {"who": Lang.who(p), "old_name": old_name.split(" ")[-1]}), Color(1.0, 0.85, 0.45))
 	_pose(pl, "bow", {"anim": "idle", "len": 2.6})
 	await _wait(2.8)
 	_clear_pose(pl)
@@ -875,20 +875,20 @@ static func _up_chain(fs: Dictionary, id: String) -> Array:
 ## Mirasçıdan k kuşak yukarıdaki ata (k >= 2) için unvan
 static func _anc_title(k: int, female: bool) -> String:
 	if k == 2:
-		return "Büyükannen" if female else "Deden"
+		return "$family_grandmother$" if female else "$family_grandfather$"
 	if k == 3:
-		return "Büyük ninen" if female else "Büyük deden"
-	return "Akraban"
+		return "$family_great_grandmother$" if female else "$family_great_grandfather$"
+	return "$friends_relative$"
 
 
 ## Ölen eski senin aile kaydına yazılan unvan (mirasçı torunsa "rahmetli deden")
 static func _late_title(me: Dictionary) -> String:
 	var k := String(me.get("kin", ""))
 	if k == "anne":
-		return "Rahmetli annen"
+		return "$family_late_mother$"
 	if k == "baba":
-		return "Rahmetli baban"
-	return "Rahmetli büyükannen" if Lineage.fem(me) else "Rahmetli deden"
+		return "$family_late_father$"
+	return "$family_late_grandmother$" if Lineage.fem(me) else "$family_late_grandfather$"
 
 
 ## Her devir yolunda (tören, yaşlılık, düello, Sakumo, savaşta / hapiste ölüm) ömür sonu bayrakları temizlenir:
@@ -956,7 +956,7 @@ static func inherit(fid: String) -> String:
 	# --- eski sen: aile kaydı
 	var olk: Dictionary = (p.get("look", {}) as Dictionary).duplicate()
 	olk["gender"] = "f" if old_f else "m"
-	var me_id = Friends._make_friend(old_name, old_clan if old_clan != "none" else "", olk, 95, "Annen" if old_f else "Baban")
+	var me_id = Friends._make_friend(old_name, old_clan if old_clan != "none" else "", olk, 95, "$family_mother$" if old_f else "$misc_father$")
 	var me: Dictionary = fs[me_id]
 	me["rank"] = clampi(old_rank, 0, 3)
 	me["pupil_lv"] = float(old_power)
@@ -972,7 +972,7 @@ static func inherit(fid: String) -> String:
 			eye_lvl = maxi(eye_lvl, int(g.get("lvl", 1)))
 	if eye_lvl > 0:
 		me["eye"] = [int(ClanWorld.EYE_KIND.get(old_clan, 0)), mini(eye_lvl, 3)]
-	Friends.log_event(me, "Alın koruyucusunu %s'e bıraktı" % String(cf["name"]).split(" ")[-1])
+	Friends.log_event(me, Lang.f("family_left_forehead_protector", {"who": Lang.who(cf, true)}))
 	# --- eski ailen (anne-baban, kardeşlerin): mirasçıya göre yukarı kuşak. Akrabalık mirasçının ebeveyn zincirinden
 	# (mirasçı torunsa sen dedesin, çocuğun ebeveyni, öteki çocukların teyze / amcası).
 	for oid_k in fs:
@@ -984,7 +984,7 @@ static func inherit(fid: String) -> String:
 		kf.erase("kin")
 		kf["elder_kin"] = true
 		if krel == "kardeş":
-			kf["title"] = (("Teyzen" if kfem else "Dayın") if old_f else ("Halan" if kfem else "Amcan")) if dg == 1 else "Akraban"
+			kf["title"] = (("$friends_aunt$" if kfem else "$friends_uncle$") if old_f else ("$friends_aunt_2$" if kfem else "$friends_uncle_2$")) if dg == 1 else "$friends_relative$"
 		else:
 			kf["title"] = _anc_title(dg + 1, kfem)
 	var kin_ids := {}
@@ -1002,7 +1002,7 @@ static func inherit(fid: String) -> String:
 		sf["love"] = 0
 		if dg == 1:
 			sf["kin"] = "baba" if old_f else "anne"
-			sf["title"] = "Baban" if old_f else "Annen"
+			sf["title"] = "$misc_father$" if old_f else "$family_mother$"
 			kin_ids[sf["kin"]] = sid
 		else:
 			sf.erase("kin")
@@ -1024,22 +1024,22 @@ static func inherit(fid: String) -> String:
 		if jj == 0:   # mirasçının atası
 			if ii == 1:
 				of["kin"] = "anne" if Lineage.fem(of) else "baba"
-				of["title"] = "Annen" if Lineage.fem(of) else "Baban"
+				of["title"] = "$family_mother$" if Lineage.fem(of) else "$misc_father$"
 				kin_ids[String(of["kin"])] = oid
 			else:
 				of["elder_kin"] = true
 				of["title"] = _anc_title(ii, Lineage.fem(of))
 		elif ii == 1 and jj == 1:
 			of["kin"] = "kardeş"
-			of["title"] = "Kardeşin"
+			of["title"] = LazyFx.g("Kin").sib_word(Lineage.fem(of))
 			if not kin_ids.has("kardeş"):
 				kin_ids["kardeş"] = oid
 		elif ii == 2 and jj == 1:
 			var ofem := Lineage.fem(of)
 			of["elder_kin"] = true
-			of["title"] = ("Teyzen" if ofem else "Dayın") if par_fem else ("Halan" if ofem else "Amcan")
+			of["title"] = ("$friends_aunt$" if ofem else "$friends_uncle$") if par_fem else ("$friends_aunt_2$" if ofem else "$friends_uncle_2$")
 		else:
-			far[oid] = "Yeğenin" if ii == 1 else ("Kuzenin" if ii == 2 and jj == 2 else "Akraban")
+			far[oid] = "Yeğenin" if ii == 1 else ("$family_cousin$" if ii == 2 and jj == 2 else "$friends_relative$")
 	# --- evdeki küçükler (KidLife): senin çocuğunsa mirasçının kardeşi (dg 1) ya da teyze / amcası; önceki kuşaktan kalan
 	# kardeş / teyze kayıtları bir kuşak yukarı kayar. Mirasçının kendi kaydı doğum kimliğiyle düşer.
 	var young = []
@@ -1077,7 +1077,7 @@ static func inherit(fid: String) -> String:
 		var of2: Dictionary = fs[oid]
 		if oid == me_id or oid == fid or of2.has("kin") or of2.get("elder_kin", false):
 			continue
-		of2["title"] = "Annenin tanıdığı" if old_f else "Babanın tanıdığı"
+		of2["title"] = "$family_acquaintance_mother$" if old_f else "$family_acquaintance_father$"
 		of2["bond"] = int(int(of2.get("bond", 0)) * 0.5)
 		of2.erase("peak")   # yeni kuşak: ebeveynin yakınlığı Mangekyō için sayılmaz
 		of2["love"] = 0
@@ -1125,7 +1125,7 @@ static func inherit(fid: String) -> String:
 	var gadd: float = Mastery.gen_bonus_for(dead_years)
 	p["gen_bonus"] = Mastery.gen_bonus(p) + gadd
 	if gadd > 0.0:
-		p["gen_note"] = LazyFx.g("Lang").t("Nesil mirası: %d yaşında ölen ebeveyninden tüm ustalıklarına kalıcı +%.1f (toplam +%.1f).") % [int(dead_years), gadd, float(p["gen_bonus"])]
+		p["gen_note"] = Lang.tf("family_generational_legacy_from_parent_who", {"dead_years": int(dead_years), "gadd": gadd, "gen_bonus": float(p["gen_bonus"])})
 	p["skills"] = []
 	p["sp"] = int(Mastery.total(p) / Mastery.SP_PER)
 	Mastery.refresh_level(p)
@@ -1201,9 +1201,9 @@ static func inherit(fid: String) -> String:
 		var share := int(all_ryo / heirs)
 		for oid3 in co_heirs:
 			if fs.has(oid3):
-				Friends.log_event(fs[oid3], "Mirastan payını aldı (%d ryō)" % share)
+				Friends.log_event(fs[oid3], Lang.f("family_received_their_share_inheritance_ryo", {"share": share}))
 		p["ryo"] = all_ryo - share * (heirs - 1)
-		p["heir_note"] = LazyFx.g("Lang").t("Miras %d çocuk arasında bölündü: payın %d ryō. Eşyaların hepsi sana kaldı.") % [heirs, int(p["ryo"])]
+		p["heir_note"] = Lang.tf("family_inheritance_was_split_among_children", {"heirs": heirs, "ryo": int(p["ryo"])})
 	# --- çocuğun dost kaydı kapanır (artık sensin)
 	fs.erase(fid)
 	Gear.ensure(p)
@@ -1216,7 +1216,7 @@ static func inherit(fid: String) -> String:
 	ClanMech.ensure(p)
 	Progress.ensure_rank_outfit()
 	Gear.apply_look(p)
-	Journal.add("%s alın koruyucusunu bana bıraktı. Artık yol benim: %s." % [old_name, String(p["name"])], "milestone")
+	Journal.add(Lang.f("family_left_their_forehead_protector_me", {"old_name": old_name, "who": Lang.who(p)}), "milestone")
 	for nk in ["heir_note", "gen_note"]:
 		if p.has(nk):
 			Journal.add(String(p[nk]), "milestone")
@@ -1307,7 +1307,7 @@ func _band_mesh() -> MeshInstance3D:
 func _ceremony() -> void:
 	var pl = Game.player
 	var cf: Dictionary = Friends.all()[id]
-	var me_parent = "Anne" if String(pr().get("gender", "m")) == "f" else "Baba"
+	var me_parent = "$family_mom$" if String(pr().get("gender", "m")) == "f" else "$family_dad$"
 	var kid_short = String(cf["name"]).split(" ")[-1]
 	# karşısına geç
 	var to = pl.global_position - v.global_position
@@ -1320,8 +1320,8 @@ func _ceremony() -> void:
 	await _go_w(pl, spot, 1.5)
 	_look_at(pl, v.global_position)
 	_look_at(v, pl.global_position)
-	await _tell("%s. Sana verecek bir şeyim var." % kid_short, 2.8)
-	_say(v, "...%s? Ciddi görünüyorsun." % me_parent, 2.8)
+	await _tell(Lang.f("family_i_have_something_give", {"kid_short": kid_short}), 2.8)
+	_say(v, Lang.f("family_look_serious", {"me_parent": me_parent}), 2.8)
 	await _wait(2.4)
 	# bandını çözer
 	_pose(pl, "knot", {"anim": "idle"})
@@ -1332,12 +1332,12 @@ func _ceremony() -> void:
 	band_at = pl
 	_pose(pl, "offer", {"anim": "idle", "reach": 0.26})
 	await _wait(1.0)
-	await _tell("Bu bantla çok yol yürüdüm. Düştüm, kalktım.", 3.0)
+	await _tell("$family_ive_walked_long_way_with$", 3.0)
 	_pose(pl, "offer", {"anim": "idle", "reach": 0.4, "lean": 10.0})
-	await _tell("Artık sıra sende. Benden ileriye git.", 3.0)
-	_say(v, "%s... ben... hazır mıyım?" % me_parent, 2.8)
+	await _tell("$family_now_its_turn_go_further$", 3.0)
+	_say(v, Lang.f("family_am_am_i_ready", {"me_parent": me_parent}), 2.8)
 	await _wait(2.4)
-	await _tell("Benden daha hazırsın.", 2.2)
+	await _tell("$family_youre_more_ready_than_i$", 2.2)
 	# eğilir, iki eliyle alır
 	_pose(v, "bow", {"anim": "idle", "len": 2.0})
 	await _wait(2.0)
@@ -1355,7 +1355,7 @@ func _ceremony() -> void:
 	await _wait(2.4)
 	_clear_pose(v)
 	v.model.play("idle", 0.3)
-	_say(v, "Seni utandırmayacağım. Söz.", 3.0)
+	_say(v, "$family_i_wont_disgrace_i_promise$", 3.0)
 	await _wait(1.6)
 	# sarılırlar
 	var near = v.global_position + to.normalized() * 0.33
@@ -1395,14 +1395,14 @@ func _ceremony() -> void:
 	_look_at(pl, old.global_position)
 	Game.save_game()
 	await Interiors.inst._fade(0.0, 1.0)
-	Hud.banner("YENİ NESİL", "%s — yol artık senin" % String(pr()["name"]), Color(1.0, 0.85, 0.45))
+	Hud.banner("$misc_new_generation$", Lang.f("family_path_yours_now", {"text": String(pr()["name"])}), Color(1.0, 0.85, 0.45))
 	old.model.play("yes", 0.2, 1.0, true)
-	_say(old, "Bak sana... yakıştı. Artık senin yolun, %s." % kid_short, 3.6)
+	_say(old, Lang.f("family_look_at_suits_its_path", {"kid_short": kid_short}), 3.6)
 	await _wait(3.0)
 	_pose(pl, "bow", {"anim": "idle", "len": 2.2})
 	await _wait(2.4)
 	_clear_pose(pl)
-	_say(old, "Ben hep evdeyim. Takıldığın yerde gel, bildiğimi öğretirim.", 3.6)
+	_say(old, "$family_im_always_at_home_come$", 3.6)
 	await _wait(2.6)
 	_release_player()
 	var away = old.global_position + (old.global_position - pl.global_position).normalized() * 16.0

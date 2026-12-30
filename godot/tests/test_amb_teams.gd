@@ -52,7 +52,7 @@ func _ready() -> void:
 	await get_tree().create_timer(0.4).timeout
 	var duelist = null
 	for f in get_tree().get_nodes_in_group("fighters"):
-		if f is Enemy and String(f.display_name).ends_with("(düello)"):
+		if f is Enemy and Lang.src(String(f.display_name)).ends_with("(düello)"):
 			duelist = f
 	print("AMB düello başladı=%s" % (duelist != null))
 	if duelist:

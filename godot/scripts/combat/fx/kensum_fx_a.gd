@@ -1288,7 +1288,7 @@ static func _summon_contract(pj, c: Node3D, jd: Dictionary) -> void:
 		Contracts.ensure()
 		id = Contracts.active()
 		if id == "":
-			Hud.msg("Hiçbir hayvanla sözleşmen yok. Gizli bilgelerin yerlerini bul ya da köy sözleşme ustalarına danış.", Color(1, 0.7, 0.5))
+			Hud.msg("$combat_have_no_animal_contract_find$", Color(1, 0.7, 0.5))
 			return
 		tier = Contracts.best_tier(id, c.chakra + float(jd.get("cost", 0)), giant)
 		var pref = int(Contracts.p()["contracts"].get(id, {}).get("tier_pref", -1))
@@ -1546,7 +1546,7 @@ static func kuchiyose_gama_mise_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 				_pop(pj, at + Vector3.UP * 1.8, 2.6, Color(1, 1, 1, 0.95), Color(0.76, 0.74, 0.8, 1), 7, 0.8)
 				Sfx.play("poof", at, 0.9)
 				if not caught.is_empty():
-					Combat.popup_text(at + Vector3.UP * 4.0, "Kurbağanın midesinde!", Color(1, 0.7, 0.3))))
+					Combat.popup_text(at + Vector3.UP * 4.0, "$combat_toads_stomach$", Color(1, 0.7, 0.3))))
 	pj.every(4.5, 0.5, func(i, _k):
 		if i < 4:
 			return
@@ -1578,7 +1578,7 @@ static func reverse_summoning_technique(pj, c: Node3D, _t: Node3D) -> void:
 		return
 	var id = Contracts.active()
 	if id == "" or Contracts.DEFS[id]["realm"] == "":
-		Hud.msg("Ters çağırma için gizli diyarı olan bir sözleşme gerekli (kurbağa, yılan, sümüklüböcek).", Color(1, 0.7, 0.5))
+		Hud.msg("$combat_reverse_summoning_requires_contract_with$", Color(1, 0.7, 0.5))
 		return
 	var rp = ContractRealms.realm_pos(id)
 	if rp == Vector3.ZERO:
@@ -1600,7 +1600,7 @@ static func reverse_summoning_technique(pj, c: Node3D, _t: Node3D) -> void:
 		tw.chain().tween_callback(mi.queue_free)
 	Sfx.play("poof", c.global_position)
 	c.respawn(rp + Vector3(0, 0.5, 0))
-	Hud.banner(Contracts.DEFS[id]["realm"], "Ters çağırma", Contracts.DEFS[id]["color"])
+	Hud.banner(Contracts.DEFS[id]["realm"], "$combat_reverse_summoning$", Contracts.DEFS[id]["color"])
 
 
 ## Edo Tensei (ref): kurban bedeni kül-kâğıt pullarıyla sarılır; yerde kendini yazan Edo formülü (pürüzlü halkalar, mühür
@@ -1615,9 +1615,9 @@ static func kuchiyose_edo_tensei(pj, c: Node3D, t: Node3D) -> void:
 		var warn := Color(0.85, 0.6, 0.45)
 		if ET.assigned().is_empty():
 			if ET.data()["dna"].is_empty():
-				Hud.msg(LazyFx.g("Lang").t("Edo Tensei: diriltecek bir ölünün DNA'sı yok — güçlü, isimli bir rakibi yen."), warn)
+				Hud.msg(LazyFx.g("Lang").t("$combat_edo_tensei_there_no_dna$"), warn)
 			else:
-				Hud.msg(LazyFx.g("Lang").t("Edo Tensei: tabutlar boş — Kuchiyose sekmesinden tabutlara DNA ata."), warn)
+				Hud.msg(LazyFx.g("Lang").t("$combat_edo_tensei_coffins_empty_assign$"), warn)
 			return
 		var ub: int = ET.first_unbound()
 		if ub != 0:
@@ -1629,16 +1629,16 @@ static func kuchiyose_edo_tensei(pj, c: Node3D, t: Node3D) -> void:
 			if vic != null:
 				ET.bind(ub)
 				_flakes(pj, vic.global_position, float(vic.get("height")) if vic.get("height") != null else 1.8, 34)
-				Combat.popup_text(vic.global_position + Vector3.UP * 2.5, LazyFx.g("Lang").t("Kurban: %s için kap oldu") % String(ET.body(ub).get("name", "")), Color(0.85, 0.7, 0.5))
+				Combat.popup_text(vic.global_position + Vector3.UP * 2.5, Lang.tf("combat_sacrifice_became_vessel_for", {"who": String(ET.body(ub).get("name", ""))}), Color(0.85, 0.7, 0.5))
 				vic.hp = 0.0
 				vic.die({"kind": "heavy", "attacker": c})   # kurban mühürlenir: darbe değil (Kawarimi / blok kurtaramaz)
 		slots = ET.ready_slots()
 		if slots.is_empty():
 			if ET.count_out() > 0:
 				ET.recall_all()
-				Hud.msg(LazyFx.g("Lang").t("Edo Tensei: diriltilenler tabutlarına döndü."), Color(0.85, 0.75, 0.6))
+				Hud.msg(LazyFx.g("Lang").t("$combat_edo_tensei_reincarnated_returned_their$"), Color(0.85, 0.75, 0.6))
 			else:
-				Hud.msg(LazyFx.g("Lang").t("Edo Tensei: bedenin kabı yok — canlı bir kurban gerek: 12 m içindeki bir düşmanı %35 canın altına indir."), warn)
+				Hud.msg(LazyFx.g("Lang").t("$combat_edo_tensei_body_has_no$"), warn)
 			return
 	pj.busy(c, 1.2)
 	var fp = c.global_position + d * 4.0
@@ -1671,7 +1671,7 @@ static func kuchiyose_edo_tensei(pj, c: Node3D, t: Node3D) -> void:
 			if c is Player:
 				var eb = LazyFx.g("EdoTensei").spawn(int(slots[k]), c, pos + d * 1.2)
 				if eb != null:
-					Combat.popup_text(pos + Vector3.UP * 3.0, LazyFx.g("Lang").t("%s dirildi") % String(LazyFx.g("EdoTensei").body(LazyFx.g("EdoTensei").slot_id(int(slots[k]))).get("name", "")), Color(0.85, 0.75, 0.6))
+					Combat.popup_text(pos + Vector3.UP * 3.0, Lang.tf("combat_revived", {"who": String(LazyFx.g("EdoTensei").body(LazyFx.g("EdoTensei").slot_id(int(slots[k]))).get("name", ""))}), Color(0.85, 0.75, 0.6))
 				return
 			var w = EdoWarrior.new()
 			w.team = c.team

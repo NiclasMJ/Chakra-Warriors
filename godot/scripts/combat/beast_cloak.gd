@@ -7,7 +7,7 @@ extends Node
 ##   Canavarın kendi teknikleri (BijuuArts): [R] 1. teknik (Sürüm 1), [T] 2. teknik (3+ kuyruk), [C] 3. teknik (Sürüm 2 ve üstü)
 ## Güven (bağ) düşükken üst seviyeler canavarın kontrolü ele geçirmesine (öfke krizi) yol açabilir.
 
-const NAMES := ["", "Sürüm 1 — Tek Kuyruk", "Sürüm 1 — İki Kuyruk", "Sürüm 1 — Üç Kuyruk", "Sürüm 1 — Dört Kuyruk", "Sürüm 2", "Tam Dönüşüm"]
+const NAMES := ["", "$beasts_version_1_one_tail$", "$beasts_version_1_two_tails$", "$beasts_version_1_three_tails$", "$beasts_version_1_four_tails$", "$beasts_version_2$", "$beasts_full_transformation_2$"]
 const SAFE_TRUST := [0.0, 0.0, 0.0, 20.0, 35.0, 55.0, 70.0]
 
 var p: Player
@@ -32,16 +32,16 @@ var _whisper_i := -1
 
 ## Kontrol edilmeyen canavarın fısıltıları (kanon kişilikleri): ara sıra, savaşta ve can düşükken daha sık
 const WHISPERS := {
-	"kurama": ["Bırak beni dışarı, velet...", "Gücüme ihtiyacın var. Kafesi aç.", "Nefretini hissediyorum... hepsini parçala.", "Mührü kopar. Sadece biraz.", "Sen benim kafesimsin, o kadar."],
-	"shukaku": ["Kan! Kan istiyorum!", "Uyu... uyu da ben dışarı çıkayım, hehehe.", "Onları kuma göm! Ezilsinler!", "Kimse seni sevmiyor... ama ben buradayım."],
-	"matatabi": ["Mavi alevlerim dışarı çıkmak istiyor...", "Pençelerimi bırak, yeter ki...", "Yanmaktan korkma. Ben korkmam."],
-	"isobu": ["Beni... yalnız bırakın...", "Mercanlarım herkesi sarar...", "Derinlere dönmek istiyorum..."],
-	"son_goku": ["Bana adımla seslen, ahmak! Son Gokū!", "Bu kafes bana yakışmıyor!", "Lavım içini kaynatıyor, hissediyor musun?"],
-	"kokuo": ["Koşmak istiyorum... at gibi, özgür.", "Buharım damarlarında kaynıyor.", "Zincirler... yine zincirler."],
-	"saiken": ["Eritelim onları, olur mu?", "Biraz sümük kimseye zarar vermez... hehe.", "Dışarısı çok mu güzel?"],
-	"chomei": ["Kanatlarımı aç, uçalım!", "Yedi kuyruk, yedi şans... aç beni!", "Bu kabuk dar geliyor."],
-	"gyuki": ["Yo... ritmin bozuk, bırak ben çalayım!", "Sekiz kolum boş duruyor, kafiye yok!", "Bırak da gerçek bir canavar ne yapar görsünler."],
-	"raiju": ["Gökgürültüsü... içinde kükrüyor."],
+	"kurama": ["$beasts_let_me_out_brat$", "$beasts_need_my_power_open_cage$", "$beasts_i_can_feel_hatred_tear$", "$beasts_rip_seal_just_little$", "$beasts_youre_my_cage_nothing_more$"],
+	"shukaku": ["$beasts_blood_i_want_blood$", "$beasts_sleep_sleep_let_me_out$", "$beasts_bury_them_sand_crush_them$", "$beasts_nobody_loves_but_im_here$"],
+	"matatabi": ["$beasts_my_blue_flames_want_out$", "$beasts_just_let_my_claws_loose$", "$beasts_dont_fear_burn_i_dont$"],
+	"isobu": ["$beasts_leave_me_alone$", "$beasts_my_coral_will_cover_them$", "$beasts_i_want_return_depths$"],
+	"son_goku": ["$beasts_call_me_by_my_name$", "$beasts_this_cage_doesnt_suit_me$", "$beasts_my_lava_boiling_inside_can$"],
+	"kokuo": ["$beasts_i_want_run_free_like$", "$beasts_my_steam_boils_veins$", "$beasts_chains_chains_again$"],
+	"saiken": ["$beasts_lets_melt_them_okay$", "$beasts_little_slime_never_hurt_anyone$", "$beasts_nice_out_there$"],
+	"chomei": ["$beasts_spread_my_wings_lets_fly$", "$beasts_seven_tails_seven_chances_let$", "$beasts_this_shell_feels_tight$"],
+	"gyuki": ["$beasts_yo_rhythms_off_let_me$", "$beasts_my_eight_arms_sit_idle$", "$beasts_let_them_see_what_real$"],
+	"raiju": ["$beasts_thunder_roaring_inside$"],
 }
 const TECH_NEED := [1, 3, 5, 6, 6, 6, 2, 3, 4, 5]   # 6-10. teknikler: pelerin kademeleriyle açılır
 const ERUPT_R := [0.0, 5.0, 7.0, 9.0, 14.0, 18.0, 28.0]   # kademe açılış patlaması yarıçapı (1-3 kuyruk, 4. kuyruk, Sürüm 2, tam dönüşüm)   # 4-5: Bijū Ōgi epik teknikler yalnız Tam Dönüşümde; 6: canavara özgü ek (Byōen Hōka) yalnız Tam Dönüşümde
@@ -86,7 +86,7 @@ func ride_start(b) -> void:
 	p.global_position = Vector3(at.x, maxf(at.y, p.global_position.y), at.z)
 	p.velocity = Vector3.ZERO
 	set_level(6)
-	Hud.banner("BİJŪ'YA BİNDİN", "%s artık senin kontrolünde (%d sn)  •  Sol tık: pençe  •  Sağ tık: Kuyruklu Canavar Topu  •  %s: teknikler  •  F: in" % [String(LazyFx.g("BeastModels").INFO[ride_id]["name"]).split(" — ")[0], int(ride_life), _tech_keys()], chakra_col())
+	Hud.banner("$beasts_riding_tailed_beast$", Lang.f("beasts_now_under_control_left_click", {"ride_id": Lang.head(String(LazyFx.g("BeastModels").INFO[ride_id]["name"]), " — "), "ride_life": int(ride_life), "tech_keys": _tech_keys()}), chakra_col())
 
 
 ## Tam dönüşümde teknik tuşları (ayarlardan değişmiş olabilir): "R / T / C"
@@ -118,13 +118,13 @@ func ride_end(respawn := true) -> void:
 		b.make_ally(p, life)
 		if id == "jubi" and WorldJubi.is_mine():
 			WorldJubi.actor = b   # Gedō Mazō ile diriltilmiş kendi On Kuyruk'un: dünya kaydı yine bu canavar (ikincisi doğmaz)
-			b.display_name = "Jūbi (emrinde)"
+			b.display_name = "$beasts_jubi_under_command$"
 			if ride_phase > 1:
 				b.set_form(ride_phase)   # sırtından indiğin formda kalır
 		b.hp = b.max_hp * ride_hp_r   # bindiğin andaki can oranı (süre de kalan süre: inip binmek canavarı tazelemez)
-		Hud.msg("%s yanında savaşmaya devam ediyor (%d sn)." % [String(LazyFx.g("BeastModels").INFO[id]["name"]).split(" — ")[0], int(life)], chakra_col())
+		Hud.msg(Lang.f("beasts_keeps_fighting_at_side", {"info": Lang.head(String(LazyFx.g("BeastModels").INFO[id]["name"]), " — "), "life": int(life)}), chakra_col())
 	else:
-		Hud.msg("Sharingan bağı çözüldü: canavar geri döndü.", Color(0.85, 0.85, 0.9))
+		Hud.msg("$beasts_sharingan_bond_broke_beast_gone$", Color(0.85, 0.85, 0.9))
 
 
 ## Bindiğin canavarın kafasında ayakta durursun (kanon: çağıran, çağrısının başında durur): karakterin görünür, ayakları
@@ -273,7 +273,7 @@ func _aid_tick(dt: float) -> void:
 	aid_cd = AID_CD
 	p.hp = minf(p.max_hp, p.hp + p.max_hp * 0.2)
 	p.chakra = minf(p.max_chakra, p.chakra + p.max_chakra * 0.4)
-	Hud.msg("%s chakrasını sana veriyor: yaraların kapanıyor." % LazyFx.g("BeastModels").INFO.get(beast_id(), {}).get("name", "").split(" — ")[0], chakra_col(), 3.5)
+	Hud.msg(Lang.f("beasts_gives_its_chakra_wounds_closing", {"who": Lang.head(LazyFx.g("BeastModels").INFO.get(beast_id(), {}).get("name", ""), " — ")}), chakra_col(), 3.5)
 	LazyFx.g("BeastFX").cloak_pulse(p.global_position, chakra_col(), 4.0)
 
 
@@ -323,12 +323,12 @@ func hold_closed() -> void:
 	if Combat.nearest_enemy(p, 40.0) != null:
 		var why6: String = LazyFx.g("Modes").lock_reason("biju")
 		if perfect() and max_level() >= 6 and why6 != "":
-			Hud.msg("Tam Dönüşüm: %s" % why6, chakra_col(), 2.5)
+			Hud.msg(Lang.f("beasts_full_transformation", {"why6": why6}), chakra_col(), 2.5)
 		elif perfect() and max_level() >= 6:
-			Hud.msg("Kusursuz Jinchūriki: kademe atlamadan Tam Dönüşüm!", chakra_col(), 2.5)
+			Hud.msg("$beasts_perfect_jinchuriki_straight_full_transformation$", chakra_col(), 2.5)
 			set_level(6)
 		else:
-			Hud.msg("Savaşın ortasında zihin dünyasına giremezsin.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$beasts_cant_enter_mindscape_middle_battle$", Color(0.8, 0.8, 0.8))
 		return
 	TailedBeasts.enter_mindscape()
 
@@ -373,7 +373,7 @@ static func v2_dark(id: String) -> Color:
 ## Seviye adı (kuyruk sayısıyla)
 static func level_name(l: int) -> String:
 	if l >= 1 and l <= 4:
-		return "Sürüm 1 — %s Kuyruk" % ["Tek", "İki", "Üç", "Dört"][l - 1]
+		return Lang.fmt("$beasts_version_1_tails$", ["$beasts_single$", "$beasts_two$", "$beasts_three$", "$beasts_four$"][l - 1])
 	return NAMES[clampi(l, 0, NAMES.size() - 1)]
 
 
@@ -395,7 +395,7 @@ func set_level(l: int) -> void:
 	var tr = TailedBeasts.trust()
 	var col = chakra_col()
 	Buffs.add("beast", 9999.0, {"melee": 1.1 + level * 0.08, "speed": 1.05 + level * 0.04, "armor": maxf(0.6, 1.0 - level * 0.06), "jutsu": 1.05 + level * 0.06})
-	Hud.banner("JİNCHŪRİKİ: %s" % level_name(level).to_upper(), "Tam kontrol" if tr >= 100.0 else "Kontrol yok — DİKKAT: canavar kontrolü ele geçirebilir! (zihin dünyasında yen)", col)
+	Hud.banner(Lang.f("beasts_jinchuriki", {"level": level_name(level).to_upper()}), "$beasts_full_control$" if tr >= 100.0 else "$beasts_no_control_warning_beast_may$", col)
 	var hint = tech_hint()
 	if hint != "":
 		Hud.msg(hint, col.lightened(0.3), 6.0)
@@ -434,7 +434,7 @@ func deactivate() -> void:
 	tails.clear()
 	cloak_mesh = null
 	tail_root = null
-	Hud.msg("Chakra pelerini söndü.", Color(0.7, 0.8, 1))
+	Hud.msg("$beasts_chakra_cloak_faded$", Color(0.7, 0.8, 1))
 
 
 # ------------------------------------------------------------------ pelerin görseli
@@ -565,7 +565,7 @@ func _full_transform() -> void:
 	Buffs.add("beast", 9999.0, {"melee": 1.5, "speed": 1.5, "armor": 0.6, "jutsu": 1.2})
 	LazyFx.g("BeastFX").erupt(p.global_position + Vector3.UP * h * 0.4, h, chakra_col())
 	LazyFx.g("BeastSus").sync(p)   # Susanoo açıksa canavar onu zırh olarak giyer
-	Hud.banner("KUYRUKLU CANAVAR", "%s ile tam dönüşüm!  Sol tık: pençe  •  Sağ tık: Kuyruklu Canavar Topu" % LazyFx.g("BeastModels").INFO[id]["name"].split(" — ")[0], chakra_col())
+	Hud.banner("$misc_tailed_beast$", Lang.f("beasts_full_transformation_with_left_click", {"info": Lang.head(LazyFx.g("BeastModels").INFO[id]["name"], " — ")}), chakra_col())
 
 
 ## Asura hali (ref refs/fx/rikudo_chooodama_rasenshuriken: Asura Kurama Modu): chakra avatarı açıkken Altı Yol Bilge Modu da
@@ -600,7 +600,7 @@ func _asura_tick(dt: float) -> void:
 			rig.add_child(arm)
 			arm.position = Vector3(sx * h * 0.12, h * up, h * 0.05)
 			asura_arms.append(arm)
-		Hud.msg("Asura hali: Altı Yol chakrası avatara dört kol daha verdi.", chakra_col(), 3.0)
+		Hud.msg("$beasts_asura_form_six_paths_chakra$", chakra_col(), 3.0)
 	# kollar nefes alır gibi salınır
 	var tm := Time.get_ticks_msec() * 0.001
 	for i in asura_arms.size():
@@ -741,14 +741,14 @@ func giant_aim(from: Vector3) -> Vector3:
 
 func _bomb() -> void:
 	if bomb_cd > 0.0:
-		Hud.msg("Kuyruklu Canavar Topu hazırlanıyor (%.1f)" % bomb_cd, chakra_col())
+		Hud.msg(Lang.f("beasts_preparing_tailed_beast_ball", {"bomb_cd": bomb_cd}), chakra_col())
 		return
 	if level < 2:
-		Hud.msg("Top için en az iki kuyruklu pelerin gerekir.", chakra_col())
+		Hud.msg("$beasts_at_least_two_tailed_cloaks$", chakra_col())
 		return
 	var cost = 25.0 + level * 8.0
 	if p.chakra < cost:
-		Hud.msg("Yeterli chakra yok!", Color(0.6, 0.8, 1))
+		Hud.msg("$beasts_not_enough_chakra$", Color(0.6, 0.8, 1))
 		return
 	p.chakra -= cost
 	bomb_cd = 8.0 - level * 0.6
@@ -820,7 +820,7 @@ func tech_hint() -> String:
 			parts.append(l[i]["name"])
 	if parts.is_empty():
 		return ""
-	return "Slottan kullanılabilir: " + "  •  ".join(parts) + ("  •  [Sol] pençe  [Sağ] Kuyruklu Canavar Topu  [%s] teknikler" % _tech_keys() if level == 6 else "")
+	return "$beasts_usable_from_slot$" + "  •  ".join(parts) + (Lang.f("beasts_left_claw_right_tailed_beast", {"tech_keys": _tech_keys()}) if level == 6 else "")
 
 
 func _scale() -> float:
@@ -841,19 +841,19 @@ func _tech(i: int) -> void:
 	if part:
 		need = 5
 	if tech_level() < need:
-		Hud.msg("%s için en az: %s" % [tdef["name"], level_name(tech_need(i, beast_tails(beast_id())))], chakra_col())
+		Hud.msg(Lang.f("beasts_minimum_for", {"who": Lang.who(tdef), "beast_id": level_name(tech_need(i, beast_tails(beast_id())))}), chakra_col())
 		return
 	var key: String = tdef["key"]
 	# kanon (Naruto): Bijūdama Rasengan, Rasenshuriken'in şekil dönüşümünü çözmüş olanın işi
 	if key in ["bijudama_rasengan", "biju_rasenshuriken"] and not (Game.profile.get("learned", []) as Array).any(func(j): return "rasenshuriken" in String(j) or "rasenrenshuriken" in String(j)):
-		Hud.msg("Bijūdama Rasengan için önce Rasenshuriken'i öğrenmelisin.", chakra_col())
+		Hud.msg("$beasts_must_learn_rasenshuriken_first_for$", chakra_col())
 		return
 	if float(tech_cd.get(key, 0.0)) > 0.0:
-		Hud.msg("%s hazırlanıyor (%.1f)" % [tdef["name"], float(tech_cd[key])], chakra_col())
+		Hud.msg(Lang.f("beasts_preparing", {"who": Lang.who(tdef), "key": float(tech_cd[key])}), chakra_col())
 		return
 	var cost = float(tdef["cost"]) * (1.6 if level == 6 else (1.3 if part else 1.0))
 	if p.chakra < cost:
-		Hud.msg("Yeterli chakra yok!", Color(0.6, 0.8, 1))
+		Hud.msg("$beasts_not_enough_chakra$", Color(0.6, 0.8, 1))
 		return
 	p.chakra -= cost
 	tech_cd[key] = float(tdef["cd"]) * (0.75 if level == 6 else 1.0)
@@ -937,7 +937,7 @@ func _untamed_tick(dt: float) -> void:
 		leak_lvl = want
 		if want > level and level < 6 and rampage_t <= 0.0:
 			set_level(want)
-			Hud.msg("%s chakrası kontrolsüzce sızıyor!" % LazyFx.g("BeastModels").INFO.get(beast_id(), {}).get("name", "").split(" — ")[0], chakra_col(), 2.5)
+			Hud.msg(Lang.f("beasts_chakra_leaking_out_control", {"who": Lang.head(LazyFx.g("BeastModels").INFO.get(beast_id(), {}).get("name", ""), " — ")}), chakra_col(), 2.5)
 			if want >= 4:   # kanon: dördüncü kuyruktan sonra bilinç gider (Naruto 4 kuyruk / Orochimaru)
 				_rampage()
 	fight = bool(get_meta("fight", false))
@@ -962,7 +962,7 @@ func _rampage() -> void:
 	p.set_meta("berserk", true)
 	_rage_hit = 0.0
 	TailedBeasts.add_trust(-2.0)
-	Hud.banner("KONTROLÜ KAYBEDİYORSUN!", "Canavarın öfkesi bedenini ele geçirdi...", Color(1, 0.15, 0.1))
+	Hud.banner("$beasts_losing_control$", "$beasts_beasts_fury_has_taken_over$", Color(1, 0.15, 0.1))
 	Sfx.play("roar", p.global_position, 0.8)
 	if Game.world:
 		Game.world.env.set_tint(Color(0.8, 0.05, 0.0, 0.25))
@@ -1016,7 +1016,7 @@ func _rampage_stop() -> void:
 		c.lock_target = null
 	if Game.world:
 		Game.world.env.set_tint(Color(0, 0, 0, 0))
-	Hud.msg("Kendine geliyorsun... canavarın öfkesi diniyor.", chakra_col(), 3.0)
+	Hud.msg("$beasts_come_back_yourself_beasts_rage$", chakra_col(), 3.0)
 
 
 func _process(dt: float) -> void:
@@ -1053,7 +1053,7 @@ func _process(dt: float) -> void:
 		p.chakra -= (3.0 if perfect() else 5.0) * dt
 		if p.chakra <= 0.0:
 			p.chakra = 0.0
-			Hud.msg("Chakra tükendi, dönüşüm çözüldü.", chakra_col())
+			Hud.msg("$beasts_out_chakra_transformation_dissolved$", chakra_col())
 			if ride_id != "":
 				ride_end(true)
 				return
@@ -1064,7 +1064,7 @@ func _process(dt: float) -> void:
 		p.chakra -= (1.5 if get_meta("link", false) else 1.0 + level * 0.8) * (0.5 if perfect() else 1.0) * dt
 		if p.chakra <= 0.0:
 			p.chakra = 0.0
-			Hud.msg("Chakran tükendi: pelerin söndü.", chakra_col())
+			Hud.msg("$beasts_chakra_ran_out_cloak_faded$", chakra_col())
 			set_level(0)
 			return
 	else:

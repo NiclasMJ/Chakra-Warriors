@@ -17,7 +17,7 @@ const KS = preload("res://scripts/world/kamui_space.gd")
 
 ## Göz yuvası açıklaması: tekniğin kendi açıklaması (varsa) + kullanım notu; ikisi ayrı cümle, ayrı ayrı çevrilir
 static func _eye_desc(pr: Dictionary, side: String, k: int) -> String:
-	var use := Lang.t("%s gözünün tekniği. Gözler açıkken (V) slottan kullanılır.") % Lang.t(String(Eyes.KINDS.get(k, "Göz")))
+	var use := Lang.tf("combat_technique_eye_used_from_slot", {"kinds": Lang.t(String(Eyes.KINDS.get(k, "Göz")))})
 	var real := Eyes.eye_skill_desc(pr, side, k)
 	return use if real == "" else Lang.t(real) + " " + use
 
@@ -33,7 +33,7 @@ static func refresh(pr: Dictionary) -> Array:
 		var id = EYE_IDS[i]
 		if k > 0 and Eyes.SKILLS.has(k):
 			var sk: Array = Eyes.SKILLS[k][i]
-			Data.jutsu[id] = {"name": "%s (%s göz)" % [Eyes.eye_skill_label(pr, side, k), "sağ" if i == 0 else "sol"], "cost": int(sk[1]), "cd": float(sk[2]), "element": "",
+			Data.jutsu[id] = {"name": Lang.f("combat_eye", {"side": Eyes.eye_skill_label(pr, side, k), "sol": "$combat_right$" if i == 0 else "sol"}), "cost": int(sk[1]), "cd": float(sk[2]), "element": "",
 				"category": "dojutsu", "canon_rank": "S" if k >= 4 else "A", "seals": [], "virtual": "eye:" + side,
 				"desc": _eye_desc(pr, side, k)}
 			out.append(id)
@@ -42,8 +42,8 @@ static func refresh(pr: Dictionary) -> Array:
 	var bid = TailedBeasts.player_jinchuriki() if TailedBeasts else ""
 	# Kurama kekkei genkai (kanon, anime: Yakumo): çizilen resim genjutsusu — ad yok, yetenek (yuva girişi olarak konabilir)
 	if String(pr.get("clan", "")) == "kurama":
-		Data.jutsu["kurama_e"] = {"name": "Kurama Kekkei Genkai (resim)", "cost": 40, "cd": 18.0, "element": "", "category": "genjutsu", "canon_rank": "A",
-			"seals": [], "virtual": "clan:kurama", "desc": "Hedefin sahnesini çizersin (1.5 sn, savunmasız; vurulursan çizim bozulur). Tamamlanırsa hedef resmin içine çekilir: güçlü genjutsu ve gerçek hasar."}
+		Data.jutsu["kurama_e"] = {"name": "$combat_kurama_kekkei_genkai_picture$", "cost": 40, "cd": 18.0, "element": "", "category": "genjutsu", "canon_rank": "A",
+			"seals": [], "virtual": "clan:kurama", "desc": "$combat_draw_targets_scene_1_5$"}
 		out.append("kurama_e")
 	else:
 		Data.jutsu.erase("kurama_e")
@@ -54,23 +54,23 @@ static func refresh(pr: Dictionary) -> Array:
 			var t: Dictionary = tl[i]
 			Data.jutsu[id] = {"name": String(t["name"]), "cost": int(t.get("cost", 0)), "cd": float(t.get("cd", 6.0)), "element": "",
 				"category": "bijuu", "canon_rank": "S", "seals": [], "virtual": "bijuu:%d" % i,
-				"desc": "%s tekniği. Jinchūriki pelerini (%s) en az %s iken slottan kullanılır." % [String(BeastModels.INFO.get(bid, {}).get("name", bid)).split(" — ")[0], Keys.name("gates"), BeastCloak.level_name(BeastCloak.tech_need(i, BeastCloak.beast_tails(bid)))]}
+				"desc": Lang.f("combat_technique_used_from_slot_while", {"who": Lang.head(String(BeastModels.INFO.get(bid, {}).get("name", bid)), " — "), "gates": Keys.name("gates"), "bid": BeastCloak.level_name(BeastCloak.tech_need(i, BeastCloak.beast_tails(bid)))})}
 			out.append(id)
 		else:
 			Data.jutsu.erase(id)
 	if not TailedBeasts.ms_pool().is_empty():
 		Data.jutsu[MS_BIJUU_ID] = {"name": "Bijū Kuchiyose (Mangekyō)", "cost": 120, "cd": 60.0, "element": "", "category": "dojutsu", "canon_rank": "S",
-			"seals": [], "virtual": "msbijuu", "desc": "Sharingan'la boyun eğdirdiğin ya da mühür kabında tuttuğun kuyruklu canavarı 40 sn savaşa çağırır; gözleri Sharingan olur, emrine girer (Mangekyō açık olmalı). Hangisinin geleceğini Kuchiyose sekmesinden seçersin."}
+			"seals": [], "virtual": "msbijuu", "desc": "$combat_summons_tailed_beast_subdued_with$"}
 		out.append(MS_BIJUU_ID)
 	else:
 		Data.jutsu.erase(MS_BIJUU_ID)
 	# Kamui Kūkan (kanon: Obito / Kakashi Mangekyō'su kendi boyutuna girer, oradan bıraktığı yere döner)
 	if KS.has_access(pr):
 		Data.jutsu[KAMUI_ID] = {"name": "Kamui Kūkan", "cost": int(KS.SELF_COST), "cd": KS.SELF_CD, "element": "", "category": "dojutsu", "canon_rank": "S",
-			"seals": [], "virtual": "kamui_space", "desc": "Kamui'nin bağlı olduğu boyuta kendini çekersin (Mangekyō açık olmalı): kaçmak ya da Kamui ile yuttuklarını görmek için. Boyuttayken yeniden kullanınca tam bıraktığın yere dönersin."}
+			"seals": [], "virtual": "kamui_space", "desc": "$combat_pull_yourself_into_dimension_kamui$"}
 		out.append(KAMUI_ID)
 		Data.jutsu[KAMUI_OUT_ID] = {"name": "Kamui: Hōshutsu", "cost": int(KAMUI_OUT_COST), "cd": KAMUI_OUT_CD, "element": "", "category": "dojutsu", "canon_rank": "S",
-			"seals": [], "virtual": "kamui_out", "desc": "Kamui boyutuna aldığını burgaçtan geri çıkarırsın (Mangekyō açık olmalı): önce yuttuğun saldırıyı (Kamui: içine çek ile) hedefine geri fırlatır, yoksa boyuttaki en eski tutsağı hedefinin yanına bırakır — çıkan, yanındaki ilk dövüşçüye saldırır."}
+			"seals": [], "virtual": "kamui_out", "desc": "$combat_bring_out_what_took_into$"}
 		out.append(KAMUI_OUT_ID)
 	else:
 		Data.jutsu.erase(KAMUI_ID)
@@ -81,7 +81,7 @@ static func refresh(pr: Dictionary) -> Array:
 		var td: Array = Susanoo.TECHS[i]
 		if mt >= int(td[3]):
 			Data.jutsu[id] = {"name": String(td[0]), "cost": int(td[1]), "cd": float(td[2]), "element": "", "category": "dojutsu", "canon_rank": "S",
-				"seals": [], "virtual": "susanoo:%d" % i, "desc": "Susanoo tekniği. Susanoo açıkken (V basılı) ve en az %s kademesinde slottan kullanılır." % Susanoo.TIER_NAMES[int(td[3])]}
+				"seals": [], "virtual": "susanoo:%d" % i, "desc": Lang.f("combat_susanoo_technique_used_from_slot", {"tier_names": Susanoo.TIER_NAMES[int(td[3])]})}
 			out.append(id)
 		else:
 			Data.jutsu.erase(id)
@@ -141,17 +141,17 @@ static func cast(p: Player, jid: String) -> bool:
 				if cl != null and String(cl.ride_id) != "":
 					cl.ride_end(true)
 				bn.ally_life = 0.0
-				Hud.msg(LazyFx.g("Lang").t("%s geri gönderildi.") % String(LazyFx.g("BeastModels").INFO.get(String(bn.id), {}).get("name", "")).split(" — ")[0], Color(0.95, 0.4, 0.4))
+				Hud.msg(Lang.tf("combat_was_sent_back", {"who": Lang.head(String(LazyFx.g("BeastModels").INFO.get(String(bn.id), {}).get("name", "")), " — ")}), Color(0.95, 0.4, 0.4))
 				return true
 		var ey2: Eyes = m.eyes
 		if ey2 == null or not ey2.active or not ey2.ms_on or not Progress.has_eye("mangekyo"):
-			Hud.msg("Bijū Kuchiyose için Mangekyō'nu aç (V: Sharingan, tekrar V: Mangekyō).", Color(1, 0.4, 0.4))
+			Hud.msg("$combat_open_mangekyo_for_biju_kuchiyose$", Color(1, 0.4, 0.4))
 			return true
 		if float(p.combat.cooldowns.get(jid, 0.0)) > 0.0:
-			Hud.msg("Canavar henüz dinlenmedi (%.0f sn)" % float(p.combat.cooldowns[jid]), Color(0.9, 0.8, 0.6))
+			Hud.msg(Lang.f("combat_beast_hasnt_rested_yet", {"jid": float(p.combat.cooldowns[jid])}), Color(0.9, 0.8, 0.6))
 			return true
 		if p.chakra < 120.0:
-			Hud.msg("Yeterli chakra yok (120).", Color(0.6, 0.7, 1))
+			Hud.msg("$combat_not_enough_chakra_120$", Color(0.6, 0.7, 1))
 			return true
 		if TailedBeasts.summon_ms_beast(p):
 			p.chakra -= 120.0
@@ -164,20 +164,20 @@ static func cast(p: Player, jid: String) -> bool:
 			return true
 		var ek: Eyes = m.eyes
 		if ek == null or not ek.active or not ek.ms_on:
-			Hud.msg("Kamui Kūkan için Mangekyō'yu aç (V: Sharingan, tekrar V: Mangekyō).", Color(1, 0.4, 0.4))
+			Hud.msg("$combat_activate_mangekyo_for_kamui_kukan$", Color(1, 0.4, 0.4))
 			return true
 		if ek.blind() >= 1.0 and not ek._ems():
-			Hud.msg("Gözlerin kör: Mangekyō teknikleri kullanılamaz. Ebedi Mangekyō gerek.", Color(1, 0.45, 0.45))
+			Hud.msg("$eyes_eyes_blind_mangekyo_techniques_cant$", Color(1, 0.45, 0.45))
 			return true
 		var why = KS._blocked()
 		if why != "":
 			Hud.msg(why, Color(0.8, 0.8, 0.8))
 			return true
 		if float(p.combat.cooldowns.get(jid, 0.0)) > 0.0:
-			Hud.msg("Kamui Kūkan hazır değil (%.0f sn)" % float(p.combat.cooldowns[jid]), Color(0.9, 0.8, 0.6))
+			Hud.msg(Lang.f("combat_kamui_kukan_isnt_ready", {"jid": float(p.combat.cooldowns[jid])}), Color(0.9, 0.8, 0.6))
 			return true
 		if p.chakra < KS.SELF_COST:
-			Hud.msg("Yeterli chakra yok (%d)." % int(KS.SELF_COST), Color(0.6, 0.7, 1))
+			Hud.msg(Lang.f("combat_not_enough_chakra", {"self_cost": int(KS.SELF_COST)}), Color(0.6, 0.7, 1))
 			return true
 		p.chakra -= KS.SELF_COST
 		p.combat.cooldowns[jid] = KS.SELF_CD
@@ -189,23 +189,23 @@ static func cast(p: Player, jid: String) -> bool:
 	if v == "kamui_out":
 		var eo: Eyes = m.eyes
 		if eo == null or not eo.active or not eo.ms_on:
-			Hud.msg("Kamui: Hōshutsu için Mangekyō'yu aç (V: Sharingan, tekrar V: Mangekyō).", Color(1, 0.4, 0.4))
+			Hud.msg("$combat_activate_mangekyo_for_kamui_hoshutsu$", Color(1, 0.4, 0.4))
 			return true
 		if eo.blind() >= 1.0 and not eo._ems():
-			Hud.msg("Gözlerin kör: Mangekyō teknikleri kullanılamaz. Ebedi Mangekyō gerek.", Color(1, 0.45, 0.45))
+			Hud.msg("$eyes_eyes_blind_mangekyo_techniques_cant$", Color(1, 0.45, 0.45))
 			return true
 		if float(p.combat.cooldowns.get(jid, 0.0)) > 0.0:
-			Hud.msg("Kamui: Hōshutsu hazır değil (%.0f sn)" % float(p.combat.cooldowns[jid]), Color(0.9, 0.8, 0.6))
+			Hud.msg(Lang.f("combat_kamui_hoshutsu_not_ready", {"jid": float(p.combat.cooldowns[jid])}), Color(0.9, 0.8, 0.6))
 			return true
 		if p.chakra < KAMUI_OUT_COST:
-			Hud.msg("Yeterli chakra yok (%d)." % int(KAMUI_OUT_COST), Color(0.6, 0.7, 1))
+			Hud.msg(Lang.f("combat_not_enough_chakra", {"self_cost": int(KAMUI_OUT_COST)}), Color(0.6, 0.7, 1))
 			return true
 		var tgt = p.combat.lock_target if p.combat.lock_target and is_instance_valid(p.combat.lock_target) and not p.combat.lock_target.is_dead() else Combat.nearest_enemy(p, 30.0, p.face_dir(), 0.0)
 		if KS.player_inside():
-			Hud.msg("Boyutun içindesin: Hōshutsu dışarıda kullanılır.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_inside_dimension_hoshutsu_used_outside$", Color(0.8, 0.8, 0.8))
 			return true
 		if not KS.release_out(p, tgt):
-			Hud.msg("Kamui boyutunda çıkarılacak bir şey yok.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_there_nothing_kamui_dimension_bring$", Color(0.8, 0.8, 0.8))
 			return true
 		p.chakra -= KAMUI_OUT_COST
 		p.combat.cooldowns[jid] = KAMUI_OUT_CD
@@ -217,24 +217,24 @@ static func cast(p: Player, jid: String) -> bool:
 	if v.begins_with("eye:"):
 		var ey: Eyes = m.eyes
 		if ey == null or not ey.active:
-			Hud.msg("%s için önce gözlerini aç (V)." % String(j["name"]).split(" (")[0], Color(1, 0.55, 0.5))
+			Hud.msg(Lang.f("combat_open_eyes_first_v_for", {"who": Lang.head(String(j["name"]), " (")}), Color(1, 0.55, 0.5))
 			return true
 		if ey.has_ms() and not ey.ms_on:   # kanon: Mangekyō tekniği Mangekyō açılınca
-			Hud.msg("%s için Mangekyō'yu aç (V'ye tekrar bas)." % String(j["name"]).split(" (")[0], Color(1, 0.4, 0.4))
+			Hud.msg(Lang.f("combat_open_mangekyo_for_press_v", {"who": Lang.head(String(j["name"]), " (")}), Color(1, 0.4, 0.4))
 			return true
 		ey.use_skill(v.substr(4))
 		return true
 	if v == "clan:kurama":
 		if float(p.combat.cooldowns.get(jid, 0.0)) > 0.0:
-			Hud.msg("Resim henüz hazır değil (%.0f sn)" % float(p.combat.cooldowns[jid]), Color(0.9, 0.8, 0.6))
+			Hud.msg(Lang.f("combat_picture_isnt_ready_yet", {"jid": float(p.combat.cooldowns[jid])}), Color(0.9, 0.8, 0.6))
 			return true
 		if p.chakra < 40.0:
-			Hud.msg("Yeterli chakra yok (40).", Color(0.6, 0.7, 1))
+			Hud.msg("$combat_not_enough_chakra_40$", Color(0.6, 0.7, 1))
 			return true
 		# hedef bir kez seçilir; geçerli hedef yoksa bedel / bekleme düşmez (eskiden chakra gidip bekleme başlıyordu)
 		var kt = p.combat._cast_target()
 		if kt == null or not is_instance_valid(kt) or kt.is_dead() or p.global_position.distance_to(kt.global_position) > 26.0:
-			Hud.msg("Resim genjutsusu: görebildiğin bir hedef seç (26 m).", Color(0.85, 0.6, 0.8))
+			Hud.msg("$combat_picture_genjutsu_pick_target_can$", Color(0.85, 0.6, 0.8))
 			return true
 		p.chakra -= 40.0
 		p.combat.cooldowns[jid] = 18.0
@@ -245,17 +245,17 @@ static func cast(p: Player, jid: String) -> bool:
 		var ey: Eyes = m.eyes
 		var td: Array = Susanoo.TECHS[i]
 		if ey == null or not ey.susanoo or not is_instance_valid(ey.susanoo_node):
-			Hud.msg("%s için önce Susanoo'yu aç (V basılı)." % td[0], Color(0.75, 0.6, 1.0))
+			Hud.msg(Lang.f("combat_open_susanoo_first_for_hold", {"text": td[0]}), Color(0.75, 0.6, 1.0))
 			return true
 		var sn: Susanoo = ey.susanoo_node
 		if sn.tier < int(td[3]):
-			Hud.msg("%s için en az %s kademesi gerekli." % [td[0], Susanoo.TIER_NAMES[int(td[3])]], Color(0.75, 0.6, 1.0))
+			Hud.msg(Lang.f("combat_for_at_least_stage_required", {"text": td[0], "tier_names": Susanoo.TIER_NAMES[int(td[3])]}), Color(0.75, 0.6, 1.0))
 			return true
 		if sn.tech_cd[i] > 0.0:
-			Hud.msg("%s hazır değil (%.0f sn)" % [td[0], sn.tech_cd[i]], Color(0.9, 0.8, 0.6))
+			Hud.msg(Lang.f("eyes_isnt_ready", {"side": td[0], "side2": sn.tech_cd[i]}), Color(0.9, 0.8, 0.6))
 			return true
 		if p.chakra < float(td[1]):
-			Hud.msg("Yeterli chakra yok.", Color(0.6, 0.7, 1))
+			Hud.msg("$eyes_not_enough_chakra$", Color(0.6, 0.7, 1))
 			return true
 		p.chakra -= float(td[1])
 		sn.tech_cd[i] = float(td[2])
@@ -268,7 +268,7 @@ static func cast(p: Player, jid: String) -> bool:
 		var cl: BeastCloak = m.cloak
 		var i = int(v.substr(6))
 		if cl == null or cl.tech_level() <= 0:
-			Hud.msg("%s için önce chakra pelerinini ya da canavarın chakra modunu aç (Tab > Modlar, [B])." % String(j["name"]), Color(1, 0.7, 0.4))
+			Hud.msg(Lang.f("combat_open_chakra_cloak_or_beasts", {"who": Lang.who(j)}), Color(1, 0.7, 0.4))
 			return true
 		cl._tech(i)
 		return true

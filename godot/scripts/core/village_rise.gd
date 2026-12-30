@@ -112,7 +112,7 @@ static func _day() -> void:
 			D()["refugees"][best] = []
 		D()["refugees"][best].append(grp)
 		if player_leads(best):
-			Kage.add_log(L().t("%s ailesi (%d kişi) %s'den kaçıp köyümüzün kapısına geldi; Kıdemli Danışman kararınızı bekliyor.") % [String(grp["name"]), int(grp["n"]), WR().vn(g)])
+			Kage.add_log(Lang.tf("world_family_people_fled_from_arrived", {"who": Lang.who(grp), "grp": int(grp["n"]), "village": WR().vn(g)}))
 
 
 static func _new_name() -> String:
@@ -132,7 +132,7 @@ static func accept(vid: String, grp: Dictionary, by_player := true) -> void:
 	if by_player:
 		var k: Dictionary = Kage.st()
 		if int(k["funds"]) < HOUSE_COST:
-			Hud.dialog(L().t("Kıdemli Danışman"), L().t("Hazinede ev yapacak para yok (%d Ryō gerekiyor).") % HOUSE_COST, [])
+			Hud.dialog(L().t("$beasts_senior_advisor$"), Lang.tf("world_treasury_cant_pay_for_house", {"house_cost": HOUSE_COST}), [])
 			return
 		k["funds"] = int(k["funds"]) - HOUSE_COST
 	(D()["refugees"].get(vid, []) as Array).erase(grp)
@@ -145,10 +145,10 @@ static func accept(vid: String, grp: Dictionary, by_player := true) -> void:
 	var fr := String(grp.get("from", ""))
 	if fr != "":
 		WR().change(vid, fr, -2)   # kaçanı kabul etmek geldiği köyün hoşuna gitmez
-	var msg: String = L().t("%s ailesi (%d kişi) %s'ye yerleşti. Köyün nüfusu: %d.") % [String(grp["name"]), int(grp["n"]), WR().vn(vid), pop(vid)]
+	var msg: String = Lang.tf("world_family_people_settled_village_population", {"who": Lang.who(grp), "grp": int(grp["n"]), "village": WR().vn(vid), "village2": pop(vid)})
 	if by_player:
 		Kage.add_log(msg)
-		Hud.banner(L().t("YENİ AİLE"), msg, Color(0.9, 0.85, 0.6))
+		Hud.banner(L().t("$world_new_family$"), msg, Color(0.9, 0.85, 0.6))
 	else:
 		WR()._hist(msg)
 
@@ -156,14 +156,14 @@ static func accept(vid: String, grp: Dictionary, by_player := true) -> void:
 static func reject(vid: String, grp: Dictionary, by_player := true) -> void:
 	(D()["refugees"].get(vid, []) as Array).erase(grp)
 	if by_player:
-		Kage.add_log(L().t("%s ailesi geri çevrildi; başka bir köyde şanslarını arayacaklar.") % String(grp["name"]))
+		Kage.add_log(Lang.tf("world_family_was_turned_away_theyll", {"who": Lang.who(grp)}))
 
 
 # ------------------------------------------------------------------ Kıdemli Danışman (küçük köy lideri)
 static func status_line(vid: String) -> String:
 	if is_city(vid):
-		return L().t("Köyümüz artık bir gizli köy: %d kişi.") % pop(vid)
-	return L().t("Köyün nüfusu %d / %d. Gizli köy olmak için nüfus, en az iki büyük köyün tanıması (şu an %d) ve %d Ryō'lük sur gerekir.") % [pop(vid), RISE_POP, recognizers(vid).size(), WALL_COST]
+		return Lang.tf("world_our_village_now_hidden_village", {"village": pop(vid)})
+	return Lang.tf("world_village_population_become_hidden_village", {"village": pop(vid), "rise_pop": RISE_POP, "village2": recognizers(vid).size(), "wall_cost": WALL_COST})
 
 
 static func options(vid: String) -> Array:
@@ -172,9 +172,9 @@ static func options(vid: String) -> Array:
 	var opts := []
 	var w := waiting(vid)
 	if not w.is_empty():
-		opts.append({"label": L().t("Kapıdaki göçmen aileler (%d grup)") % w.size(), "cb": func(): _refugee_menu(vid)})
+		opts.append({"label": Lang.tf("world_refugee_families_at_gate_groups", {"n": w.size()}), "cb": func(): _refugee_menu(vid)})
 	if not is_city(vid):
-		opts.append({"label": L().t("Gizli köy ilan et (Kage ol)"), "cb": func(): _rise_menu(vid)})
+		opts.append({"label": L().t("$world_declare_hidden_village_become_kage$"), "cb": func(): _rise_menu(vid)})
 	return opts
 
 
@@ -182,30 +182,30 @@ static func _refugee_menu(vid: String) -> void:
 	var opts := []
 	for grp in waiting(vid):
 		var g: Dictionary = grp
-		opts.append({"label": L().t("%s ailesi, %d kişi (%s'den) — kabul et (%d Ryō)") % [String(g["name"]), int(g["n"]), WR().vn(String(g["from"])), HOUSE_COST], "cb": func(): accept(vid, g)})
-		opts.append({"label": L().t("%s ailesini geri çevir") % String(g["name"]), "cb": func(): reject(vid, g)})
-	opts.append({"label": L().t("Vazgeç"), "cb": func(): pass})
-	Hud.dialog(L().t("Kıdemli Danışman"), L().t("Savaştan kaçan aileler kapıda bekliyor. Her ailenin bir eve ihtiyacı var; aldığımız her aile köyü büyütür ama geldikleri köy bunu hoş karşılamaz."), opts)
+		opts.append({"label": Lang.tf("world_family_people_from_take_them", {"who": Lang.who(g), "n": int(g["n"]), "village": WR().vn(String(g["from"])), "house_cost": HOUSE_COST}), "cb": func(): accept(vid, g)})
+		opts.append({"label": Lang.tf("world_turn_away_family", {"who": Lang.who(g)}), "cb": func(): reject(vid, g)})
+	opts.append({"label": L().t("$beasts_cancel$"), "cb": func(): pass})
+	Hud.dialog(L().t("$beasts_senior_advisor$"), L().t("$world_families_fleeing_war_waiting_at$"), opts)
 
 
 static func _rise_menu(vid: String) -> void:
 	var lines := [status_line(vid)]
 	var rec := recognizers(vid)
 	if not rec.is_empty():
-		lines.append(L().t("Bizi tanıyan büyük köyler: %s.") % ", ".join(PackedStringArray(rec.map(func(g): return WR().vn(g)))))
+		lines.append(Lang.tf("world_great_villages_that_recognise_us", {"village": ", ".join(PackedStringArray(rec.map(func(g): return WR().vn(g))))}))
 	var k: Dictionary = Kage.st()
 	var opts := []
 	if can_rise(vid) and int(k["funds"]) >= WALL_COST:
-		opts.append({"label": L().t("Evet: köyü gizli köy ilan et, sur inşa et (%d Ryō)") % WALL_COST, "cb": func(): rise(vid, true)})
+		opts.append({"label": Lang.tf("world_yes_declare_hidden_village_build", {"wall_cost": WALL_COST}), "cb": func(): rise(vid, true)})
 	else:
 		if pop(vid) < RISE_POP:
-			lines.append(L().t("Nüfus yetmiyor: göçmen aileleri alın, başka köylerde Kage'sine küsmüş klanlara sığınak verin."))
+			lines.append(L().t("$world_not_enough_people_take_refugee$"))
 		if rec.size() < 2:
-			lines.append(L().t("Yeterince büyük köy bizi tanımıyor: elçi gönderin, ilişkileri düzeltin."))
+			lines.append(L().t("$world_not_enough_great_villages_recognise$"))
 		if int(k["funds"]) < WALL_COST:
-			lines.append(L().t("Hazinede sur için %d Ryō yok.") % WALL_COST)
-	opts.append({"label": L().t("Vazgeç"), "cb": func(): pass})
-	Hud.dialog(L().t("Kıdemli Danışman"), "\n".join(PackedStringArray(lines)), opts)
+			lines.append(Lang.tf("world_treasury_doesnt_have_ryo_for", {"wall_cost": WALL_COST}))
+	opts.append({"label": L().t("$beasts_cancel$"), "cb": func(): pass})
+	Hud.dialog(L().t("$beasts_senior_advisor$"), "\n".join(PackedStringArray(lines)), opts)
 
 
 ## Köy gizli köy olur: unvan Kage, sur gelir (köy yerinde yeniden kurulur), dünya haberi
@@ -222,11 +222,11 @@ static func rise(vid: String, by_player: bool) -> void:
 	Game.profile["village_city"][vid] = {"t": Aging.clock(), "by": "player" if by_player else "ai"}
 	var title: String = CITY_TITLE.get(vid, "Kage")
 	var vn: String = WR().vn(vid)
-	WR()._news(L().t("%s gizli köy ilan edildi! Lideri artık %s unvanını taşıyor; köyün çevresine sur örülüyor.") % [vn, title], Color(1.0, 0.85, 0.45))
+	WR()._news(Lang.f("world_has_been_declared_hidden_village", {"village": vn, "title": title}), Color(1.0, 0.85, 0.45))
 	if by_player:
-		Kage.add_log(L().t("%s gizli köy oldu. Unvanın: %s.") % [vn, title])
-		Hud.banner(L().t("GİZLİ KÖY"), L().t("%s artık bir gizli köy. Sen %s'sin; sur inşa ediliyor.") % [vn, title], Color(1.0, 0.85, 0.45))
-		LazyFx.g("Journal").add(L().t("%s'yi gizli köy ilan ettim. Artık %s'yim.") % [vn, title], "milestone")
+		Kage.add_log(Lang.tf("world_became_hidden_village_title", {"village": vn, "title": title}))
+		Hud.banner(L().t("$world_hidden_village$"), Lang.tf("world_now_hidden_village_wall_being", {"village": vn, "title": title}), Color(1.0, 0.85, 0.45))
+		LazyFx.g("Journal").add(Lang.f("world_i_declared_hidden_village_i", {"village": vn, "title": title}), "milestone")
 	_rebuild(vid)
 	Game.save_game()
 

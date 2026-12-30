@@ -20,11 +20,11 @@ const POP := {
 	"iwa": {"jugo": 69, "kamizuru": 53},
 }
 ## Kanon klan meslekleri (sivil üyeler): Akimichi yakiniku, Yamanaka çiçekçi, Nara geyik ormanı / ilaç, Inuzuka veteriner
-const TRADE := {"akimichi": ["aşçı", "yakiniku ustası"], "yamanaka": ["çiçekçi"], "nara": ["geyik bakıcısı", "ilaççı"],
-	"inuzuka": ["veteriner", "köpek eğitmeni"], "aburame": ["böcek bilimci"], "uchiha": ["askerî polis", "pirinç keki ustası"],
-	"hyuga": ["dojo bekçisi"], "sarutobi": ["öğretmen"], "kamizuru": ["arıcı"], "hoshigaki": ["balıkçı"], "funato": ["denizci"], "suien": ["pınar bekçisi", "şelale rehberi"],
-	"shirogane": ["kukla ustası"], "sabaku": ["kum ustası"]}
-const TRADE_ANY := ["tüccar", "zanaatkâr", "demirci", "çiftçi", "terzi", "çay ustası", "marangoz"]
+const TRADE := {"akimichi": ["$clans_cook$", "$clans_yakiniku_chef$"], "yamanaka": ["$clans_florist$"], "nara": ["$clans_deer_keeper$", "$clans_apothecary$"],
+	"inuzuka": ["veteriner", "$clans_dog_trainer$"], "aburame": ["$clans_insect_scholar$"], "uchiha": ["$clans_military_police$", "$clans_rice_cracker_maker$"],
+	"hyuga": ["$clans_dojo_keeper$"], "sarutobi": ["$clans_teacher$"], "kamizuru": ["$clans_beekeeper$"], "hoshigaki": ["$clans_fisherman$"], "funato": ["denizci"], "suien": ["$clans_spring_keeper$", "$clans_waterfall_guide$"],
+	"shirogane": ["$clans_puppet_maker$"], "sabaku": ["$clans_sand_artisan$"]}
+const TRADE_ANY := ["$clans_merchant$", "zanaatkâr", "demirci", "$clans_farmer$", "terzi", "$clans_tea_master$", "marangoz"]
 const NINJA_SHARE := 0.72          # yetişkinlerin ninja olma oranı (ninja klanı)
 const RANK_LV := [0, 15, 30, 90]   # rütbe -> Güç (rank-power: chūnin 30, jōnin 90)
 
@@ -307,13 +307,13 @@ static func _set_rank(p: Dictionary, rng: RandomNumberGenerator, clan: String, y
 		return
 	if y < 16.0:
 		p["r"] = 1 if rng.randf() < NINJA_SHARE else 0
-		p["j"] = "" if int(p["r"]) > 0 else "çırak"
+		p["j"] = "" if int(p["r"]) > 0 else "$clans_apprentice$"
 		return
 	if rng.randf() < NINJA_SHARE:
 		var q := rng.randf()
 		var jon := 0.18 + clampf((y - 22.0) / 30.0, 0.0, 0.25)
 		p["r"] = 3 if q < jon else (2 if q < jon + 0.45 else 1)
-		p["j"] = "emekli ninja" if y >= 62.0 else ""
+		p["j"] = "$clans_retired_ninja$" if y >= 62.0 else ""
 	else:
 		p["r"] = 0
 		var tr: Array = TRADE.get(clan, []) + TRADE_ANY
@@ -352,7 +352,7 @@ static func _year(vid: String, clan: String) -> void:
 		var y := years(p)
 		# yaşlılık (70'ten sonra artan ihtimal)
 		if y > 70.0 and rng.randf() < clampf((y - 70.0) / 25.0, 0.02, 0.6):
-			kill_one(vid, clan, p, "yaşlılıktan öldü")
+			kill_one(vid, clan, p, "$clans_died_old_age$")
 			continue
 		# akademiden genin, terfiler
 		if int(p["r"]) == 0 and y >= 12.0 and y < 13.0 and String(p.get("j", "")) == "akademi öğrencisi":
@@ -376,7 +376,7 @@ static func _year(vid: String, clan: String) -> void:
 				break
 		if mate.is_empty():   # klan dışından gelin / damat: hanenin yeni üyesi
 			mate = _new(r, rng, clan, int(p["h"]), clampf(years(p) + rng.randf_range(-4.0, 4.0), 18.0, 45.0), not bool(p["f"]), {})
-			mate["j"] = String(mate.get("j", "")) + (" (evlilikle)" if String(mate.get("j", "")) != "" else "evlilikle geldi")
+			mate["j"] = String(mate.get("j", "")) + ("$clans_by_marriage$" if String(mate.get("j", "")) != "" else "$clans_joined_by_marriage$")
 		p["s"] = mate["id"]
 		mate["s"] = p["id"]
 		mate["h"] = p["h"]
@@ -410,7 +410,7 @@ static func kill_one(vid: String, clan: String, p: Dictionary, why: String) -> v
 		if not c.is_empty():
 			c[0]["hd"] = true
 			c[0]["hd_t"] = Aging.clock()   # yeni baş: tanınmak ister (ClanIssues "bas")
-			LazyFx.g("Journal").add("%s klanının yeni başı %s." % [ClanWorld.clan_name(clan), pname(c[0], clan)])
+			LazyFx.g("Journal").add(Lang.f("clans_new_head_clan", {"clan": ClanWorld.clan_name(clan), "clan2": pname(c[0], clan)}))
 	if count(vid, clan) == 0:
 		WorldPeople._clan_check({"clan": clan, "village": vid})
 	else:
@@ -440,8 +440,8 @@ static func check_surrender(vid: String, clan: String) -> void:
 	var n: int = ninjas(vid, clan).size() + named(vid, clan).size()
 	if r.get("head_lost", false) and n <= int(ceil(n0 * 0.5)):
 		r["disp"] = true
-		Hud.banner("%s KLANI TESLİM OLDU" % ClanWorld.clan_name(clan).to_upper(), "Başını ve ninjalarının çoğunu kaybetti. Sağ kalanlar köyden kaçıyor.", Color(0.9, 0.5, 0.3))
-		LazyFx.g("Journal").add("%s klanı kuşatmada teslim olup dağıldı." % ClanWorld.clan_name(clan))
+		Hud.banner(Lang.f("clans_clan_surrendered", {"clan": ClanWorld.clan_name(clan).to_upper()}), "$clans_lost_its_head_most_its$", Color(0.9, 0.5, 0.3))
+		LazyFx.g("Journal").add(Lang.f("clans_clan_surrendered_siege_scattered", {"clan": ClanWorld.clan_name(clan)}))
 		LazyFx.g("VillageFall").check(vid)
 
 
@@ -548,7 +548,7 @@ static func on_enemy_died(e: Node, info: Dictionary) -> void:
 	var p: Dictionary = r["m"][String(cf[2])]
 	if by_player:
 		p["by_player"] = true
-	kill_one(String(cf[0]), String(cf[1]), p, "%s ile savaşırken öldü" % (String(Game.profile.get("name", "bir ninja")) if by_player else "düşmanları"))
+	kill_one(String(cf[0]), String(cf[1]), p, Lang.f("clans_died_fighting", {"who": (String(Game.profile.get("name", "$clans_ninja$")) if by_player else "düşmanları")}))
 
 
 # ------------------------------------------------------------------ köyde görünür yaşam (ClanWorld sakinleri)
@@ -589,26 +589,26 @@ static func life_lines(vid: String, clan: String, p: Dictionary) -> Array:
 	var rk: String = ["", "genin", "chūnin", "jōnin"][int(p["r"])]
 	var job := String(p.get("j", ""))
 	if p.get("hd", false):
-		out.append(L.t("%s klanının başıyım. Klanımızın her kararı benim omzumda.") % ClanWorld.clan_name(clan))
+		out.append(Lang.tf("clans_i_am_head_clan_every", {"clan": ClanWorld.clan_name(clan)}))
 	elif p.get("el", false):
-		out.append(L.t("Klanın büyüklerindenim; %d yaşımda gençlere yol gösteriyorum.") % y)
+		out.append(Lang.tf("clans_i_am_one_clan_elders", {"n": y}))
 	if rk != "":
-		out.append(L.t("Ben %s, %s rütbesinde ninjayım.") % [String(p["g"]), rk])
+		out.append(Lang.tf("clans_im_ranked_ninja", {"text": String(p["g"]), "rank": rk}))
 	elif job == "akademi öğrencisi":
-		out.append(L.t("Ben %s, %d yaşındayım; akademide okuyorum.") % [String(p["g"]), y])
+		out.append(Lang.tf("clans_im_im_i_study_at", {"text": String(p["g"]), "n": y}))
 	elif job != "":
-		out.append(L.t("Ben %s, %s olarak çalışıyorum.") % [String(p["g"]), L.t(job.replace(" (evlilikle)", ""))])
+		out.append(Lang.tf("clans_im_i_work_as", {"text": String(p["g"]), "replace": L.t(Lang.src(job).replace(" (evlilikle)", ""))}))
 	var sp := String(p.get("s", ""))
 	if sp != "":
 		var sn := _nm(vid, clan, sp)
 		if sn != "":
-			out.append(L.t("Eşim %s; aynı evde yaşıyoruz.") % sn)
+			out.append(Lang.tf("clans_my_spouse_we_live_same", {"text": sn}))
 	var kids: Array = members(vid, clan).filter(func(q): return String(p["id"]) in (q.get("p", []) as Array))
 	if not kids.is_empty():
-		out.append(L.t("Çocuklarım: %s.") % ", ".join(PackedStringArray(kids.map(func(q): return String(q["g"])))))
+		out.append(Lang.tf("clans_my_children", {"return": ", ".join(PackedStringArray(kids.map(func(q): return String(q["g"]))))}))
 	var dead_kin: Array = (rec(vid, clan).get("m", {}) as Dictionary).values().filter(func(q): return q.get("d", false) and (String(q["id"]) == sp or String(p["id"]) in (q.get("p", []) as Array) or String(q["id"]) in (p.get("p", []) as Array)))
 	for q in dead_kin.slice(0, 1):
-		out.append(L.t("%s'yi kaybettik (%s). Hâlâ yasını tutuyoruz.") % [String(q["g"]), L.t(String(q.get("w", "")))])
+		out.append(Lang.tf("clans_we_lost_we_still_mourn", {"text": String(q["g"]), "text2": L.t(String(q.get("w", "")))}))
 	return out
 
 

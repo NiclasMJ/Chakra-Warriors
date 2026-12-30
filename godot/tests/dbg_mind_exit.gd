@@ -16,7 +16,7 @@ func _press(word: String) -> bool:
 	var a = []
 	_btns(Hud, a)
 	for b in a:
-		if word in String(b.text):
+		if word in Lang.src(String(b.text)):
 			b.pressed.emit()
 			return true
 	return false

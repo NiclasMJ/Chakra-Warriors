@@ -45,13 +45,13 @@ static func _fem(fid: String) -> bool:
 static func rel_word(fid: String) -> String:
 	var f: Dictionary = Friends.all().get(fid, {})
 	match String(f.get("kin", "")):
-		"baba": return "Baban"
-		"anne": return "Annen"
-		"kardeş": return "Kardeşin"
+		"baba": return "$misc_father$"
+		"anne": return "$family_mother$"
+		"kardeş": return LazyFx.g("Kin").sib_word(_fem(fid), bool(f.get("elder", false)))
 	if fid == Friends.spouse_id():
 		return "Eşin"
 	if f.get("child", false):
-		return "Kızın" if _fem(fid) else "Oğlun"
+		return "$family_daughter$" if _fem(fid) else "$family_son$"
 	return String(f.get("name", ""))
 
 
@@ -60,11 +60,11 @@ static func me_word(fid: String) -> String:
 	var f: Dictionary = Friends.all().get(fid, {})
 	var me_f = Friends.player_gender() == "f"
 	match String(f.get("kin", "")):
-		"baba", "anne": return "evladım"
-		"kardeş": return "kardeşim" if f.get("elder", false) else ("abla" if me_f else "ağabey")
+		"baba", "anne": return "$family_my_child$"
+		"kardeş": return "$family_my_sibling$" if f.get("elder", false) else (Lang.low("$family_older_sister$") if me_f else "$family_big_brother$")
 	if f.get("child", false):
-		return "anne" if me_f else "baba"
-	return "canım"
+		return Lang.low("$family_mom$" if me_f else "$family_dad$")
+	return "$family_my_dear$"
 
 
 static func short(fid: String) -> String:
@@ -207,7 +207,7 @@ static func tick(dt: float) -> void:
 	var e = entry()
 	if e.is_empty() or String(e.get("status", "")) != "alive":
 		# kaçak başka yerde öldü / silindi: yakının kendi başına döner
-		Friends.all()[fid]["news"] = "Beni tutan adam bir gün ortadan kayboldu... ipleri taşa sürte sürte kopardım."
+		Friends.all()[fid]["news"] = "$family_man_holding_me_vanished_one$"
 		_close(fid)
 		return
 	if Interiors.inst == null or Interiors.inst.inside != "":
@@ -270,7 +270,7 @@ static func begin(fid: String, motive := "") -> bool:
 	e["known"] = 20.0
 	e["kin_victim"] = fid
 	# sebebe göre kaçıran: savaş / göz / kan -> düşman köyün ninjası; öç -> arası kötü olanın tuttuğu adam; para -> fidyeci kaçak
-	var why := "Seninle bir hesabı varmış!"
+	var why := "$family_they_have_score_settle_with$"
 	var vn := ""
 	if _why_info.has("vil"):
 		vn = LazyFx.g("WorldPeople").vname(String(_why_info["vil"]))
@@ -280,26 +280,26 @@ static func begin(fid: String, motive := "") -> bool:
 		"para":
 			var ransom := clampi(int(float(pr().get("ryo", 0)) * 0.15 / 1000.0) * 1000, 5000, 80000)
 			e["ransom"] = ransom
-			why = "Zengin olduğunu biliyorlar: fidye istiyorlar, %d ryō!" % ransom
+			why = Lang.f("family_they_know_youre_rich_they", {"ransom": ransom})
 		"savaş":
-			why = "%s ninjaları! Savaşta onu koz olarak kullanacaklar!" % vn
+			why = Lang.f("family_ninja_theyll_use_them_as", {"village": vn})
 		"göz":
-			why = "%s için çalışıyorlar — gözlerinin peşindeler!" % vn
+			why = Lang.f("family_they_work_for_theyre_after", {"village": vn})
 		"kan":
-			why = "%s için çalışıyorlar — kanındaki gücün peşindeler!" % vn
+			why = Lang.f("family_they_work_for_theyre_after_2", {"village": vn})
 		_:
 			if _why_info.has("foe"):
-				why = "%s tutmuş onları — seninle arası kötüymüş!" % String(_why_info["foe"])
+				why = Lang.f("family_hired_them_theyve_got_grudge", {"foe": String(_why_info["foe"])})
 			elif LazyFx.g("Crime").heat() > 0:
-				why = "Bir zamanlar canını yaktığın birinin yakını — öç alıyor!"
-	(e["crimes"] as Array).insert(0, "Kaçırdığı kişi: %s" % String(f["name"]))
+				why = "$family_kin_someone_once_hurt_they$"
+	(e["crimes"] as Array).insert(0, Lang.f("family_person_they_kidnapped", {"who": Lang.who(f)}))
 	Missions._bingo()["list"].append(e)
 	Missions.set_tracked(int(e["id"]))   # tek hedef işaretli, ok ona (#88)
 	f["away"] = Time.get_unix_time_from_system() + 86400.0 * 7.0
 	f["abducted"] = true
 	f["party"] = false
 	pr()["kin_drama"] = {"id": fid, "eid": int(e["id"]), "el": 0.0, "motive": motive, "why": why, "ransom": int(e.get("ransom", 0))}
-	Friends.log_event(f, "«%s» %s tarafından kaçırıldı" % [e["alias"], e["name"]])
+	Friends.log_event(f, Lang.f("family_was_kidnapped_by", {"alias": e["alias"], "who": Lang.who(e)}))
 	_spawn("news", fid)
 	return true
 
@@ -311,9 +311,9 @@ func _ransom_choice(fid: String, v: Node3D) -> bool:
 	var ryo := int(pr().get("ryo", 0))
 	var opts: Array = []
 	if ryo >= ransom:
-		opts.append({"label": "Fidyeyi öde (%d ryō)" % ransom, "cb": func(): ch["v"] = "pay"})
-	opts.append({"label": "Kurtarmaya git", "cb": func(): ch["v"] = "go"})
-	Hud.dialog("Fidye", "Kaçıranlar %d ryō istiyor. Öde, yakının hemen sağ salim dönsün — ya da kendin git, kurtar." % ransom, opts)
+		opts.append({"label": Lang.f("family_pay_ransom_ryo", {"ransom": ransom}), "cb": func(): ch["v"] = "pay"})
+	opts.append({"label": "$family_go_rescue_them$", "cb": func(): ch["v"] = "go"})
+	Hud.dialog("$family_ransom$", Lang.f("family_kidnappers_want_ryo_pay_loved", {"ransom": ransom}), opts)
 	var w := 0.0
 	while String(ch["v"]) == "" and w < 30.0:
 		await _wait(0.25)
@@ -328,11 +328,11 @@ func _ransom_choice(fid: String, v: Node3D) -> bool:
 		e["tracked"] = false
 	var f: Dictionary = Friends.all().get(fid, {})
 	if is_instance_valid(v):
-		_say(v, "Haberi götürüyorum: para teslim edilince bırakacaklar.", 3.5)
-	Hud.msg("Fidyeyi ödedin (−%d ryō). %s eve dönüyor." % [ransom, short(fid)], Color(1.0, 0.85, 0.5), 6.0)
+		_say(v, "$family_ill_carry_message_theyll_let$", 3.5)
+	Hud.msg(Lang.f("family_paid_ransom_ryo_coming_home", {"ransom": ransom, "who": short(fid)}), Color(1.0, 0.85, 0.5), 6.0)
 	if not f.is_empty():
-		Friends.log_event(f, "Fidyesi ödendi, eve döndü")
-		Journal.add("%s için %d ryō fidye ödedim. Eve döndü." % [String(f["name"]), ransom], "milestone")
+		Friends.log_event(f, "$family_ransom_paid_came_home$")
+		Journal.add(Lang.f("family_i_paid_ransom_for_ryo", {"who": Lang.who(f), "ransom": ransom}), "milestone")
 	_close(fid)
 	await _wait(2.0)
 	return true
@@ -343,7 +343,7 @@ static func _mark() -> void:
 	if e.is_empty():
 		return
 	var p = Game.from_map(Vector2(e["hide"][0], e["hide"][1]))
-	pr()["waypoint"] = [p.x, p.y, p.z, "Kaçırıldı: %s" % String(Friends.all()[String(d()["id"])]["name"])]
+	pr()["waypoint"] = [p.x, p.y, p.z, Lang.f("family_kidnapped_2", {"id": String(Friends.all()[String(d()["id"])]["name"])})]
 	pr()["track"] = "waypoint"
 
 
@@ -354,7 +354,7 @@ static func _close(fid: String) -> void:
 		e0.erase("kin_victim")
 	pr().erase("kin_drama")
 	pr()["kd_wait"] = randf_range(GAP[0], GAP[1])
-	if pr().has("waypoint") and String(pr()["waypoint"][3]).begins_with("Kaçırıldı:"):
+	if pr().has("waypoint") and Lang.src(String(pr()["waypoint"][3])).begins_with("Kaçırıldı:"):
 		pr().erase("waypoint")
 	if Friends.all().has(fid):
 		var f: Dictionary = Friends.all()[fid]
@@ -379,12 +379,12 @@ static func _kill(fid: String, node: Node, seen: bool) -> void:
 	if not e.is_empty():
 		f["killer"] = int(e["id"])
 		f["killer_name"] = "«%s» %s" % [e["alias"], e["name"]]
-		(e["crimes"] as Array).insert(0, "Öldürdüğü kişi: %s" % String(f["name"]))
+		(e["crimes"] as Array).insert(0, Lang.f("family_person_they_killed", {"who": Lang.who(f)}))
 		e["bounty"] = int(e["bounty"]) + 2000
-		Friends.log_event(f, "%s tarafından öldürüldü" % f["killer_name"])
-		Journal.add("%s öldü. Katili: %s. Bingo Kitabı'nda adı var — bulacağım." % [String(f["name"]), f["killer_name"]], "milestone")
+		Friends.log_event(f, Lang.f("family_killed_by", {"killer_name": f["killer_name"]}))
+		Journal.add(Lang.f("family_died_killer_their_name_bingo", {"who": Lang.who(f), "killer_name": f["killer_name"]}), "milestone")
 	else:
-		Friends.log_event(f, "Kaçıranların elinde öldü")
+		Friends.log_event(f, "$family_died_at_hands_kidnappers$")
 	_close(fid)
 	Game.save_game()
 
@@ -423,11 +423,11 @@ static func slain(fid: String, body, foes: Array, at: Vector3, what: String) -> 
 			f["killer"] = -1
 			f["killer_name"] = String(dead_foes[0].display_name)
 			f["avenged"] = true
-			Friends.log_event(f, "%s — %s tarafından öldürüldü; katili orada senin elinle öldü" % [what, f["killer_name"]])
-			Hud.banner("%s ÖLDÜ" % up, "Katili %s de orada can verdi. Mezarına gidip söyleyebilirsin." % f["killer_name"], Color(0.85, 0.85, 0.95))
+			Friends.log_event(f, Lang.f("family_killed_by_killer_died_there", {"what": what, "killer_name": f["killer_name"]}))
+			Hud.banner(Lang.f("kage_has_died", {"old": up}), Lang.f("family_killer_also_died_there_can", {"killer_name": f["killer_name"]}), Color(0.85, 0.85, 0.95))
 		else:
 			Friends.log_event(f, what)
-			Hud.banner("%s ÖLDÜ" % up, what, Color(0.85, 0.85, 0.95))
+			Hud.banner(Lang.f("kage_has_died", {"old": up}), what, Color(0.85, 0.85, 0.95))
 		Game.save_game()
 		return
 	var e2: Dictionary = {}
@@ -453,15 +453,15 @@ static func slain(fid: String, body, foes: Array, at: Vector3, what: String) -> 
 		killer.set_meta("bingo_id", int(e2["id"]))
 		Missions._bb_spawned[int(e2["id"])] = [killer]
 	e2["kin_victim"] = fid
-	(e2["crimes"] as Array).insert(0, "Öldürdüğü kişi: %s" % String(f["name"]))
+	(e2["crimes"] as Array).insert(0, Lang.f("family_person_they_killed", {"who": Lang.who(f)}))
 	e2["bounty"] = int(e2["bounty"]) + 2000
 	f["killer"] = int(e2["id"])
 	f["killer_name"] = "«%s» %s" % [e2["alias"], e2["name"]]
-	Friends.log_event(f, "%s — %s tarafından öldürüldü" % [what, f["killer_name"]])
+	Friends.log_event(f, Lang.f("family_killed_by_2", {"what": what, "killer_name": f["killer_name"]}))
 	if is_family(fid) or Friends.closeness(fid) >= 40:
 		Missions.set_tracked(int(e2["id"]))
-		Journal.add("%s öldü. Katili: %s. Bingo Kitabı'nda adı var — bulacağım." % [String(f["name"]), f["killer_name"]], "milestone")
-	Hud.banner("%s ÖLDÜ" % up, "Katili: %s. Adı Bingo Kitabı'na yazıldı — intikamını alabilirsin." % f["killer_name"], Color(1, 0.5, 0.45))
+		Journal.add(Lang.f("family_died_killer_their_name_bingo", {"who": Lang.who(f), "killer_name": f["killer_name"]}), "milestone")
+	Hud.banner(Lang.f("kage_has_died", {"old": up}), Lang.f("family_killer_their_name_has_been", {"killer_name": f["killer_name"]}), Color(1, 0.5, 0.45))
 	Game.save_game()
 
 
@@ -475,15 +475,15 @@ static func slain_far(fid: String, what: String) -> void:
 	f.erase("injury")
 	var e2: Dictionary = Missions._bb_new(["C", "B", "A", "A"][clampi(int(f.get("rank", 0)), 0, 3)])
 	e2["kin_victim"] = fid
-	(e2["crimes"] as Array).insert(0, "Öldürdüğü kişi: %s" % String(f["name"]))
+	(e2["crimes"] as Array).insert(0, Lang.f("family_person_they_killed", {"who": Lang.who(f)}))
 	Missions._bingo()["list"].append(e2)
 	f["killer"] = int(e2["id"])
 	f["killer_name"] = "«%s» %s" % [e2["alias"], e2["name"]]
-	Friends.log_event(f, "%s — %s tarafından öldürüldü" % [what, f["killer_name"]])
+	Friends.log_event(f, Lang.f("family_killed_by_2", {"what": what, "killer_name": f["killer_name"]}))
 	if is_family(fid) or Friends.closeness(fid) >= 40:
 		Missions.set_tracked(int(e2["id"]))
-		Journal.add("%s öldü. Katili: %s. Bingo Kitabı'nda adı var — bulacağım." % [String(f["name"]), f["killer_name"]], "milestone")
-	Hud.banner("%s ÖLDÜ" % String(f["name"]).to_upper(), "%s. Katili: %s — adı Bingo Kitabı'nda." % [what, f["killer_name"]], Color(1, 0.5, 0.45))
+		Journal.add(Lang.f("family_died_killer_their_name_bingo", {"who": Lang.who(f), "killer_name": f["killer_name"]}), "milestone")
+	Hud.banner(Lang.f("kage_has_died", {"old": String(f["name"]).to_upper()}), Lang.f("family_killer_their_name_bingo_book", {"what": what, "killer_name": f["killer_name"]}), Color(1, 0.5, 0.45))
 	Game.save_game()
 
 
@@ -500,8 +500,8 @@ static func died_far(fid: String, what: String) -> void:
 	f.erase("injury")
 	Friends.log_event(f, what)
 	if is_family(fid) or Friends.closeness(fid) >= 40:
-		Journal.add("%s öldü: %s." % [String(f["name"]), what], "milestone")
-	Hud.banner("%s ÖLDÜ" % String(f["name"]).to_upper(), what, Color(0.85, 0.85, 0.95))
+		Journal.add(Lang.f("family_died", {"who": Lang.who(f), "what": what}), "milestone")
+	Hud.banner(Lang.f("kage_has_died", {"old": String(f["name"]).to_upper()}), what, Color(0.85, 0.85, 0.95))
 	Game.save_game()
 
 
@@ -516,11 +516,11 @@ static func on_bingo_killed(e: Dictionary, by_player := true) -> void:
 			continue
 		f["avenged"] = true
 		if not by_player:
-			Friends.log_event(f, "Katili başka birinin elinde öldü")
+			Friends.log_event(f, "$family_their_killer_died_at_someone$")
 			continue
-		Friends.log_event(f, "Katili senin elinle öldü")
-		Journal.add("Katil öldü; %s artık rahat uyuyabilir. Mezarına gidip söylemeliyim." % String(f["name"]), "milestone")
-		Hud.msg("İntikam alındı (%s). Mezarlığa git: ona haber ver." % String(f["name"]), Color(0.85, 0.85, 0.95), 7.0)
+		Friends.log_event(f, "$family_killer_died_by_hand$")
+		Journal.add(Lang.f("family_killer_dead_can_rest_peace", {"who": Lang.who(f)}), "milestone")
+		Hud.msg(Lang.f("family_revenge_taken_go_cemetery_tell", {"who": Lang.who(f)}), Color(0.85, 0.85, 0.95), 7.0)
 
 
 ## Konuşma seçenekleri (hastanede yatan yakın)
@@ -531,7 +531,7 @@ static func opts(fid: String, node: Node) -> Array:
 	if float(f.get("visited_inj", 0.0)) == float(f.get("inj_away", -1.0)):
 		return []
 	var w: KinDrama = node.get_meta("ward")
-	return [{"label": "Başucunda otur", "cb": func(): w.bedside()}]
+	return [{"label": "$family_sit_by_their_bedside$", "cb": func(): w.bedside()}]
 
 
 ## Mezarlık seçenekleri
@@ -543,7 +543,7 @@ static func grave_opts(v_id: String) -> Array:
 			continue
 		var told = f.get("avenged", false) and not f.get("avenged_told", false)
 		var fid2 = String(fid)
-		o.append({"label": ("%s — katilinin öldüğünü söyle" if told else "%s — mezarı başında otur") % short(fid2), "cb": func(): start_grave(fid2)})
+		o.append({"label": Lang.f("family_tell_them_their_killer_dead" if told else "family_sit_by_their_grave", {"who": short(fid2)}), "cb": func(): start_grave(fid2)})
 	return o
 
 
@@ -692,7 +692,7 @@ func _ulak(at: Vector3) -> Villager:
 	var lk = ClanWorld.clan_look("", "chunin", Progress.home(), false, "adult")
 	Outfits.village_set(lk, Progress.home(), false)
 	m.look_extra = lk
-	m.display_override = "Ulak"
+	m.display_override = "$friends_messenger$"
 	Friends.inst().get_parent().add_child(m)
 	at.y = Game.ground_height(at.x, at.z)
 	m.global_position = at
@@ -736,28 +736,28 @@ func _news(lost: bool) -> void:
 	_pose(v, "tired", {"anim": "idle"})
 	var me = String(pr().get("name", ""))
 	if lost:
-		_say(v, "%s... (soluk soluğa) Seni arıyordum." % me, 3.0)
+		_say(v, Lang.f("family_out_breath_i_was_looking", {"you": me}), 3.0)
 		await _wait(2.6)
 		_clear_pose(v)
 		_pose(v, "bow", {"anim": "idle", "len": 5.0})
-		_say(v, "%s %s... bulduk. Yetişemedik. Başın sağ olsun." % [rel_word(id), short(id)], 4.5)
+		_say(v, Lang.f("family_we_found_them_we_were", {"rel_word": rel_word(id), "who": short(id)}), 4.5)
 		await _wait(2.0)
 		_pose(pl, "grief", {"anim": "idle", "sit": "seiza"})
 		Sfx.play("heartbeat", pl.global_position, 0.6)
 		await _wait(3.2)
 		if not e.is_empty():
-			_say(v, "Yapan belli: «%s». Bingo Kitabı'na işlendi." % String(e["alias"]), 4.0)
+			_say(v, Lang.f("family_we_know_who_did_theyve", {"alias": String(e["alias"])}), 4.0)
 		_kill(id, null, false)
 		await _wait(3.6)
 		_clear_pose(pl)
 		pl.model.play("idle", 0.4)
 	else:
-		_say(v, "%s! (soluk soluğa) Sonunda... buldum seni!" % me, 3.0)
+		_say(v, Lang.f("family_out_breath_finally_i_found", {"you": me}), 3.0)
 		await _wait(2.6)
 		_clear_pose(v)
 		v.model.play("talk", 0.2)
-		var why = String(d().get("why", "Seninle bir hesabı varmış!"))
-		_say(v, "%s %s kaçırıldı! Yapan «%s» — Bingo Kitabı'ndaki kaçak. %s" % [rel_word(id), short(id), String(e.get("alias", "?")), why], 5.5)
+		var why = String(d().get("why", "$family_they_have_score_settle_with$"))
+		_say(v, Lang.f("family_has_been_kidnapped_was_rogue", {"rel_word": rel_word(id), "who": short(id), "alias": String(e.get("alias", "?")), "why": why}), 5.5)
 		var paid := false
 		if String(d().get("motive", "")) == "para" and int(d().get("ransom", 0)) > 0:
 			await _wait(1.0)
@@ -767,7 +767,7 @@ func _news(lost: bool) -> void:
 			pl.model.play("hit", 0.1, 0.8, true)
 			await _wait(0.9)
 			pl.model.play("idle", 0.3)
-			await _tell("Ne?! Hangi yöne gittiler?", 2.6)
+			await _tell("$family_what_which_way_did_they$", 2.6)
 			var hp = Game.from_map(Vector2(e["hide"][0], e["hide"][1]))
 			var dv = hp - v.global_position
 			dv.y = 0
@@ -775,17 +775,17 @@ func _news(lost: bool) -> void:
 			_face(v, atan2(-dv.x, -dv.z))
 			_pose(v, "point", {"anim": "idle", "dir": dv})
 			_look_at(pl, pl.global_position + dv * 5.0)
-			_say(v, "İzler şu yöne gidiyor. Uzaklaşmadan yetiş — geciktikçe sağ bulma şansın azalır!", 4.5)
+			_say(v, "$family_tracks_go_that_way_catch$", 4.5)
 			_mark()
 			d()["stage"] = "hunt"
 			await _wait(3.6)
 			_clear_pose(v)
-			Hud.msg("%s kaçırıldı. Saklandıkları yer haritada işaretli — çabuk ol." % short(id), Color(1.0, 0.7, 0.5), 7.0)
-			Journal.add("%s kaçırıldı. Yapan: «%s». Peşlerine düştüm." % [String(f["name"]), String(e.get("alias", "?"))], "milestone")
+			Hud.msg(Lang.f("family_has_been_kidnapped_their_hiding", {"who": short(id)}), Color(1.0, 0.7, 0.5), 7.0)
+			Journal.add(Lang.f("family_was_kidnapped_by_ive_gone", {"who": Lang.who(f), "alias": String(e.get("alias", "?"))}), "milestone")
 	_release_player()
 	# ulak köye koşar
 	var away = v.global_position + (v.global_position - pl.global_position).normalized() * 30.0
-	_say(v, "Ben Kage'ye haber veriyorum!" if not lost else "...Yalnız kalmak istersin.", 2.5)
+	_say(v, "$family_im_going_inform_kage$" if not lost else "$family_youll_want_be_alone$", 2.5)
 	var t1 := 0.0
 	while is_instance_valid(v) and t1 < (4.0 if not lost else 7.0):
 		var to2 = away - v.global_position
@@ -852,8 +852,8 @@ func _camp() -> void:
 		var pd = pl.global_position.distance_to(cp)
 		if not spoke and pd < 24.0 and not gone:
 			spoke = true
-			_foe_say({"göz": "O gözler artık benim. Sen de sıranı bekle.", "kan": "Bu kanın alıcısı çok. Çekil yolumdan.", "öç": "Geldin demek. Önce onu, sonra seni.", "para": "Para yerine kendin mi geldin? Kötü pazarlık.", "savaş": "Savaşta acıma yok. Çekil."}.get(String(dd.get("motive", "öç")), "Geldin demek. Önce onu, sonra seni."))
-			_say(v, ("...%s..." if hurt else "%s! Dikkat et, çok güçlü!") % me_word(id).capitalize(), 3.0)
+			_foe_say({"göz": "$family_those_eyes_mine_now_wait$", "kan": "$family_there_many_buyers_for_this$", "öç": "$family_so_came_first_them_then$", "para": "$family_came_yourself_instead_money_bad$", "savaş": "$family_no_mercy_war_step_aside$"}.get(String(dd.get("motive", "öç")), "$family_so_came_first_them_then$"))
+			_say(v, Lang.f("family_be_careful_theyre_very_strong", {"you": Lang.cap(me_word(id))}), 3.0)
 		if gone and pd < 30.0 and pl.hp > 0.0 and not pl.get("scene_hold"):
 			break
 		if pd > 170.0 or (not Missions._bb_spawned.has(eid) and not gone):
@@ -868,13 +868,13 @@ func _rescue(cp: Vector3, away: Vector3, hurt: bool, rope: Node3D) -> void:
 	var f: Dictionary = Friends.all()[id]
 	var sc: float = v.model.age_scale
 	_lock(60.0)
-	_say(v, "...Geldin. Biliyordum..." if hurt else "%s! Buradayım!" % me_word(id).capitalize(), 3.0)
+	_say(v, "$family_came_i_knew$" if hurt else Lang.f("family_im_here", {"you": Lang.cap(me_word(id))}), 3.0)
 	var front = cp - away * 0.72
 	front.y = Game.ground_height(front.x, front.z)
 	await _go_w(pl, front, 4.8)
 	_look_at(pl, cp)
 	_pose(pl, "untie", {"anim": "idle", "sit": "seiza", "c": cp - away * 0.2 + Vector3.UP * 0.6 * sc})
-	await _tell("Tamam. Geçti. Buradayım.", 1.4)
+	await _tell("$family_its_okay_its_over_im$", 1.4)
 	Sfx.play("slash", cp, 0.4)
 	await _wait(1.2)
 	if is_instance_valid(rope):
@@ -889,7 +889,7 @@ func _rescue(cp: Vector3, away: Vector3, hurt: bool, rope: Node3D) -> void:
 	if hurt:
 		# ayakta duramaz: koluna girersin, birlikte yürürsünüz
 		_pose(v, "tired", {"anim": "idle"})
-		_say(v, "Ayakta... duramıyorum...", 2.6)
+		_say(v, "$family_i_cant_stand$", 2.6)
 		await _wait(1.8)
 		var side = away.cross(Vector3.UP).normalized()
 		var by = v.global_position + side * 0.42
@@ -903,7 +903,7 @@ func _rescue(cp: Vector3, away: Vector3, hurt: bool, rope: Node3D) -> void:
 		v.global_position = pl.global_position + home_dir.cross(Vector3.UP).normalized() * 0.4
 		_pose(pl, "support", {"with": v, "side": "Right"})
 		_pose(v, "support", {"with": pl, "side": "Left"})
-		await _tell("Dayan. Seni hastaneye götürüyorum.", 1.6)
+		await _tell("$family_hold_im_taking_hospital$", 1.6)
 		var t0 := 0.0
 		while t0 < 3.6 and is_instance_valid(v):
 			var dt = get_process_delta_time()
@@ -924,13 +924,13 @@ func _rescue(cp: Vector3, away: Vector3, hurt: bool, rope: Node3D) -> void:
 		if is_instance_valid(v):
 			v.queue_free()
 		_close(id)
-		Friends.injure(id, "Kaçıranların elinden yaralı kurtarıldı")
+		Friends.injure(id, "$family_rescued_wounded_from_kidnappers$")
 		Friends.add_bond(id, 10, true)
-		f["news"] = "Beni sırtlayıp getirdiğin o yolu hiç unutmayacağım."
-		Journal.add("%s yaralı ama hayatta: kurtardım, hastanede yatıyor." % String(f["name"]), "milestone")
+		f["news"] = "$family_ill_never_forget_that_road$"
+		Journal.add(Lang.f("family_wounded_but_alive_i_rescued", {"who": Lang.who(f)}), "milestone")
 		await _wait(0.6)
 		await Interiors.inst._fade(0.0, 0.8)
-		Hud.msg("%s hastaneye yetiştirildi. Yanına uğrayabilirsin." % short(id), Color(0.7, 0.95, 0.8), 6.0)
+		Hud.msg(Lang.f("family_made_hospital_time_can_visit", {"who": short(id)}), Color(0.7, 0.95, 0.8), 6.0)
 	else:
 		# ayağa kalkar, sarılırsınız
 		var near = v.global_position - away * 0.33
@@ -941,7 +941,7 @@ func _rescue(cp: Vector3, away: Vector3, hurt: bool, rope: Node3D) -> void:
 		_look_at(v, pl.global_position)
 		_pose(v, "hug", {"with": pl, "anim": "idle", "hi": 0.08})
 		_pose(pl, "hug", {"with": v, "anim": "idle", "hi": -0.08})
-		_say(v, ["Geleceğini biliyordum. Bir an bile şüphe etmedim.", "Korktum... çok korktum. Ama gelirsin dedim.", "Bir daha göremeyeceğim sandım seni."].pick_random(), 3.6)
+		_say(v, ["$family_i_knew_youd_come_i$", "$family_i_was_scared_so_scared$", "$family_i_thought_id_never_see$"].pick_random(), 3.6)
 		await _wait(1.4)
 		Combat.popup_text((_bone(pl, "Head") + _bone(v, "Head")) * 0.5 + Vector3.UP * 0.35, "♥", Color(1, 0.5, 0.65))
 		await _wait(2.4)
@@ -949,11 +949,11 @@ func _rescue(cp: Vector3, away: Vector3, hurt: bool, rope: Node3D) -> void:
 		_clear_pose(v)
 		pl.model.play("idle", 0.3)
 		v.model.play("idle", 0.3)
-		_say(v, "Eve dönelim. Herkes merak etmiştir.", 3.0)
+		_say(v, "$family_lets_go_home_everyone_must$", 3.0)
 		_close(id)
 		Friends.add_bond(id, 12, true)
-		f["news"] = "O gün gelmeseydin... neyse. Geldin. Yeter."
-		Journal.add("Kaçırılan %s artık güvende: kurtardım." % String(f["name"]), "milestone")
+		f["news"] = "$family_if_hadnt_come_that_day$"
+		Journal.add(Lang.f("family_kidnapped_safe_now_i_rescued", {"who": Lang.who(f)}), "milestone")
 		Progress.add_xp(120)
 		await _wait(1.6)
 		_release_player()
@@ -996,7 +996,7 @@ func _late(cp: Vector3, away: Vector3) -> void:
 	if foe.get("facing") != null:
 		var tf = pl.global_position - foe.global_position
 		foe.set("facing", atan2(-tf.x, -tf.z))
-	_foe_say({"göz": "Geç kaldın. Gözler bende. Bir gün seninkiler için de gelirim.", "kan": "Geç kaldın. İstediğimi aldım.", "öç": "Şimdi ödeştik. Bu acıyla yaşa.", "para": "Fidye gelmedi. Pazarlık bitti.", "savaş": "Savaşın bedeli bu."}.get(String(d().get("motive", "öç")), "Şimdi ödeştik. Bu acıyla yaşa."))
+	_foe_say({"göz": "$family_youre_too_late_i_have$", "kan": "$family_youre_too_late_i_got$", "öç": "$family_now_were_even_live_with$", "para": "$family_no_ransom_came_deal_off$", "savaş": "$family_this_price_war$"}.get(String(d().get("motive", "öç")), "$family_now_were_even_live_with$"))
 	await _wait(3.0)
 	# kaçak sıçrayıp kaybolur; Bingo Kitabı'nda yeni saklanma yeri
 	var p0 = foe.global_position
@@ -1022,22 +1022,22 @@ func _late(cp: Vector3, away: Vector3) -> void:
 	await _go_w(pl, knee, 5.2)
 	_look_at(pl, cp + away * 1.0)
 	_pose(pl, "hold", {"anim": "idle", "sit": "seiza", "with": v})
-	await _tell("%s! Hayır, hayır... bana bak!" % short(id), 2.4)
+	await _tell(Lang.f("family_no_no_look_at_me", {"who": short(id)}), 2.4)
 	var me = me_word(id)
 	var rel = String(f.get("kin", ""))
-	var lines = ["...%s... geldin..." % me.capitalize()]
+	var lines = [Lang.f("family_came", {"you": Lang.cap(me)})]
 	if rel in ["baba", "anne"]:
-		lines.append("Ağlama. Seni büyürken görmek... bana yetti.")
-		lines.append("Kendine iyi bak... kardeşine de...")
+		lines.append("$family_dont_cry_watching_grow_up$")
+		lines.append("$family_take_care_yourself_sibling$")
 	elif rel == "kardeş":
-		lines.append("Skoru... eşitleyemedim, ha...")
-		lines.append("Benim yerime de... güçlü ol...")
+		lines.append("$family_i_never_evened_score_huh$")
+		lines.append("$family_be_strong_for_me_too$")
 	elif f.get("child", false):
-		lines.append("Korkmadım... sen gelirsin dedim...")
-		lines.append("Seninle... gurur duyuyor muydun?")
+		lines.append("$family_i_wasnt_scared_i_knew$")
+		lines.append("$family_were_proud_me$")
 	else:
-		lines.append("Evimiz... ışığı açık bırakmıştım...")
-		lines.append("Seni sevmek... en güzel görevimdi.")
+		lines.append("$family_our_home_i_left_light$")
+		lines.append("$family_loving_was_my_best_mission$")
 	for i in lines.size():
 		_say(v, lines[i], 3.6)
 		if i == 1:
@@ -1067,7 +1067,7 @@ func _late(cp: Vector3, away: Vector3) -> void:
 	await _tell("...%s?" % short(id), 2.2)
 	_pose(pl, "grief", {"anim": "idle", "sit": "seiza"})
 	await _wait(4.2)
-	Hud.msg("Katil: %s. Bingo Kitabı'nda izi sürülüyor." % String(f.get("killer_name", "?")), Color(1.0, 0.6, 0.5), 7.0)
+	Hud.msg(Lang.f("family_killer_theyre_being_tracked_bingo", {"killer_name": String(f.get("killer_name", "?"))}), Color(1.0, 0.6, 0.5), 7.0)
 	_clear_pose(pl)
 	pl.model.play("idle", 0.4)
 	# beden bir süre kalır (cenaze sistemi devralır)
@@ -1118,10 +1118,10 @@ func bedside() -> void:
 	_pose(pl, "clasp", {"anim": "idle", "sit": "seiza", "c": hand, "lift": 0.05})
 	await _wait(1.2)
 	var me = me_word(id)
-	_say(v, ["Geldin mi, %s... Gözümü açınca seni görmek güzel." % me, "Merak etme, %s. Doktorlar iyi olacağımı söyledi." % me].pick_random(), 4.0)
+	_say(v, [Lang.f("family_came_its_nice_see_when", {"you": me}), Lang.f("family_dont_worry_doctors_say_ill", {"you": me})].pick_random(), 4.0)
 	await _wait(3.4)
-	await _tell("Dinlen. Ben buradayım.", 2.4)
-	_say(v, ["Biraz daha kal... ne olur.", "Sen yanımdayken acımıyor, biliyor musun."].pick_random(), 3.6)
+	await _tell("$family_rest_im_here_2$", 2.4)
+	_say(v, ["$family_stay_little_longer_please$", "$family_doesnt_hurt_when_youre_beside$"].pick_random(), 3.6)
 	await _wait(3.6)
 	var now = Time.get_unix_time_from_system()
 	var left = maxf(float(f.get("away", now)) - now, 0.0)
@@ -1132,7 +1132,7 @@ func bedside() -> void:
 	_clear_pose(pl)
 	pl.model.play("idle", 0.3)
 	_release_player()
-	Hud.msg("Yanında olman iyi geldi: %s daha çabuk toparlanacak." % short(id), Color(0.7, 0.95, 0.8), 5.0)
+	Hud.msg(Lang.f("family_being_there_helped_will_recover", {"who": short(id)}), Color(0.7, 0.95, 0.8), 5.0)
 	ward_busy = false
 
 
@@ -1147,10 +1147,10 @@ func _grave() -> void:
 	_pose(pl, "clap", {"anim": "idle", "sit": "seiza"})
 	await _wait(2.2)
 	var rel = String(f.get("kin", ""))
-	var hi = {"baba": "Baba.", "anne": "Anne.", "kardeş": "%s." % short(id)}.get(rel, "%s." % short(id))
+	var hi = {"baba": "$family_dad_2$", "anne": "$family_mom_2$", "kardeş": "%s." % short(id)}.get(rel, "%s." % short(id))
 	await _tell(hi, 2.0)
 	if told:
-		await _tell("Bitti. Sana bunu yapan artık nefes almıyor.", 3.2)
+		await _tell("$family_its_over_one_who_did$", 3.2)
 		var spot = pl.global_position + fd * 0.55
 		spot.y = Game.ground_height(spot.x, spot.z) + 0.02
 		_pose(pl, "place", {"anim": "idle", "sit": "seiza", "c": spot})
@@ -1169,14 +1169,14 @@ func _grave() -> void:
 			if is_instance_valid(band):
 				band.queue_free())
 		await _wait(0.8)
-		await _tell("Bandını getirdim. Artık rahat uyu.", 3.0)
+		await _tell("$family_i_brought_their_headband_rest$", 3.0)
 		f["avenged_told"] = true
 		f["grief_done"] = true
-		Journal.add("Katilin bandını mezarına bıraktım: %s." % String(f["name"]), "milestone")
+		Journal.add(Lang.f("family_i_left_killers_headband_at", {"who": Lang.who(f)}), "milestone")
 	else:
-		var say = ["Bugün de geldim. Anlatacak çok şey var.", "Seni özledim. Hepsi bu.", "Daha güçlü oldum. Görsen tanımazdın."]
+		var say = ["$family_i_came_again_today_theres$", "$family_i_missed_thats_all$", "$family_ive_gotten_stronger_wouldnt_recognize$"]
 		if f.has("killer") and not f.get("avenged", false):
-			say = ["Onu bulacağım. Söz veriyorum.", "Henüz bitmedi. Ama bitecek."]
+			say = ["$family_ill_find_them_i_promise$", "$family_its_not_over_yet_but$"]
 		await _tell(say.pick_random(), 3.2)
 	_pose(pl, "bow", {"anim": "idle", "sit": "seiza", "len": 3.0})
 	await _wait(3.2)

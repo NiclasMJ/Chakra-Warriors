@@ -185,7 +185,7 @@ static func _suna_hospital(b: Builder, vn: String) -> void:
 	b.box(Vector3(0, 2.5, -13.05), Vector3(4.2, 5.0, 0.5), dark.darkened(0.2), 0.0, false)
 	b.disc(Vector3(0, 5.0, -13.05), 4.2, 0.5, dark.darkened(0.2), 0.0, 16)
 	b.box(Vector3(0, 2.1, -13.2), Vector3(3.0, 4.2, 0.3), Color(0.3, 0.22, 0.15), 0.0, false)
-	b.interact(Vector3(0, 0, -14.5), 4, "enter", "[F] Gir: %s Hastanesi" % vn, {"room": "hospital", "vid": "suna", "out": b.w(Vector3(0, 0, -16.5))})
+	b.interact(Vector3(0, 0, -14.5), 4, "enter", Lang.f("places_f_enter_hospital", {"village": vn}), {"room": "hospital", "vid": "suna", "out": b.w(Vector3(0, 0, -16.5))})
 	for sx in [-1.0, 1.0]:
 		b.lantern(sx * 5.0, -17.0)
 
@@ -263,7 +263,7 @@ static func _compound(parent: Node3D, v: Dictionary, sty: Dictionary) -> void:
 			var asd = ao.duplicate()
 			asd.merge({"seed": hash(v["id"]) % 1000 + 3 + int(sx), "margin": 2.6})
 			FacadeKit.dress(b, sx * 14.0, 0.0, 90.0 if sx > 0.0 else 270.0, 13.0, ay + 4.0, 7.0, asd)
-	b.interact(Vector3(0, ay, -8.0), 4, "enter", "[F] Gir: %s Ninja Akademisi" % vn, {"room": "academy", "alias": "academy", "vid": v["id"], "out": b.w(Vector3(0, ay, -9.5))})
+	b.interact(Vector3(0, ay, -8.0), 4, "enter", Lang.f("places_f_enter_ninja_academy", {"village": vn}), {"room": "academy", "alias": "academy", "vid": v["id"], "out": b.w(Vector3(0, ay, -9.5))})
 	var arng = RandomNumberGenerator.new()
 	arng.seed = hash(v["id"] + "_akademi")
 	AcademyGrounds.dress(b, 0.0, -6.5, 30.0, 44.0, arng, {"vid": v["id"], "climate": {"suna": "desert", "iwa": "dry", "kumo": "dry", "kiri": "mist"}.get(v["id"], "green"),
@@ -290,7 +290,7 @@ static func _compound(parent: Node3D, v: Dictionary, sty: Dictionary) -> void:
 			b.cyl(Vector3(cos(a) * 13, g.call(cos(a) * 13, sin(a) * 13) + 1.0, sin(a) * 13), 0.5, 2.0 + 4.0, Color(0.45, 0.33, 0.2), true, 6)
 	for i in 3:
 		Spawner.dummy(b.w(Vector3(-5 + i * 5, g.call(-5 + i * 5, 0), 0)))
-	b.interact(Vector3(0, g.call(0, -12), -12), 6, "training", "[F] Antrenman yap (chakra kontrolü)")
+	b.interact(Vector3(0, g.call(0, -12), -12), 6, "training", "$places_f_train_chakra_control$")
 	b.finish()
 	# --- gözetleme kulesi (duvar koşusuyla tırmanılır, 40 m)
 	p = sites["lookout"]
@@ -305,7 +305,7 @@ static func _compound(parent: Node3D, v: Dictionary, sty: Dictionary) -> void:
 		for k in 8:
 			var a = TAU * k / 8.0
 			b.box(Vector3(cos(a) * 6.6, 41.8, sin(a) * 6.6), Vector3(1.2, 1.2, 1.2), roof.darkened(0.2), rad_to_deg(a), true)
-	b.interact(Vector3(0, 41.3, 0), 8, "lookout", "[F] Köyü seyret (kayıt)")
+	b.interact(Vector3(0, 41.3, 0), 8, "lookout", "$places_f_watch_village_save$")
 	b.finish()
 	var minor: bool = String(v["id"]) in MINOR
 	# --- hastane
@@ -335,7 +335,7 @@ static func _compound(parent: Node3D, v: Dictionary, sty: Dictionary) -> void:
 			hs.merge({"seed": hash(v["id"]) % 1000 + 12 + int(sx)})
 			FacadeKit.dress(b, sx * 8.5, 0.0, 90.0 if sx > 0.0 else 270.0, 11.0, 2.0, 6.0, hs)
 		b.box(Vector3(0, 2.4, -5.6), Vector3(3.0, 4.4, 0.4), Color(0.3, 0.22, 0.15), 0.0, false)   # kapı
-		b.interact(Vector3(0, 0, -7.0), 4, "enter", "[F] Gir: %s Hastanesi" % vn, {"room": "hospital", "vid": v["id"], "out": b.w(Vector3(0, 0, -9.0))})
+		b.interact(Vector3(0, 0, -7.0), 4, "enter", Lang.f("places_f_enter_hospital", {"village": vn}), {"room": "hospital", "vid": v["id"], "out": b.w(Vector3(0, 0, -9.0))})
 		for i in 3:
 			b.lantern(-6 + i * 6, -10)
 		GardenKit.build(b, {"vid": v["id"], "name": "hastane", "x": 0.0, "n": 5.5, "w": 17.0, "side": 5.0, "doors": [Vector2(4.5, 0.0)],
@@ -404,7 +404,7 @@ static func _bounty_board(parent: Node3D, v: Dictionary) -> void:
 	for i in 4:
 		b.box(Vector3(-1.1 + i * 0.75, 2.15, -0.12), Vector3(0.55, 0.75, 0.02), Color(0.92, 0.88, 0.76), 0.0, false)
 		b.box(Vector3(-1.1 + i * 0.75, 2.3, -0.135), Vector3(0.3, 0.25, 0.01), Color(0.7, 0.15, 0.12), 0.0, false)
-	b.interact(Vector3(0, 0, -1.5), 4, "bounty_board", "[F] Aranıyor Panosu (Bingo Kitabı)")
+	b.interact(Vector3(0, 0, -1.5), 4, "bounty_board", "$places_f_wanted_board_bingo_book$")
 	b.finish()
 
 

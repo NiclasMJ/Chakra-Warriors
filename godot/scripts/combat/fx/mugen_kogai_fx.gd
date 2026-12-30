@@ -123,5 +123,5 @@ static func absorb(t: Node3D, info: Dictionary) -> bool:
 	_gain(t, d)
 	_stream(src, t, 7)
 	Sfx.play("absorb", t.global_position + Vector3.UP, 1.2, 0.5)
-	Combat.popup_text(t.global_position + Vector3.UP * 2.2, "Emildi", Color(0.65, 0.85, 1.0))
+	Combat.popup_text(t.global_position + Vector3.UP * 2.2, "$combat_drained$", Color(0.65, 0.85, 1.0))
 	return true

@@ -279,7 +279,7 @@ static func strike(who: Node3D, i: int, dmg: float) -> void:
 				if h.has_method("apply_status"):
 					h.apply_status("stun", 1.1)
 				Combat.hit_sphere(who, h.global_position + Vector3.UP, 0.9, {"dmg": dmg * 0.55, "knock": 0.0, "kind": "heavy", "hitstop": 0.06, "melee": true})
-				Combat.popup_text(h.global_position + Vector3.UP * 2.3, "Kıstırıldı!", Color(1.0, 0.8, 0.45))
+				Combat.popup_text(h.global_position + Vector3.UP * 2.3, "$combat_pinned$", Color(1.0, 0.8, 0.45))
 				Sfx.play("hit_heavy_weapon", h.global_position, 0.8, 0.9)
 		5:
 			var h = _held(who)

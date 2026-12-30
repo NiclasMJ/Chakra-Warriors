@@ -443,28 +443,28 @@ func _kage() -> void:
 	pin = pl.global_position
 	_face(pl, atan2(-out.x, -out.z))
 	var old = _kage_npc(stage - side * 0.9, stage - side * 0.9 + out, false)   # şapkası elinde
-	var adv1 = _person("Danışman Tsugumi", {"top_style": "kimono", "top": Color(0.5, 0.48, 0.45), "top2": Color(0.3, 0.28, 0.26), "hair": Color(0.8, 0.8, 0.8), "hair_style": "topuz", "gender": "f", "age": "adult", "vest": null, "band": null}, stage - side * 2.6 - out * 0.8, stage + out * 4.0, "elder")
-	var adv2 = _person("Danışman Gonza", {"top_style": "kimono", "top": Color(0.42, 0.44, 0.48), "top2": Color(0.25, 0.26, 0.3), "hair": Color(0.75, 0.75, 0.75), "hair_style": "kısa", "gender": "m", "age": "adult", "vest": null, "band": null}, stage + side * 2.6 - out * 0.8, stage + out * 4.0, "elder")
+	var adv1 = _person("$misc_advisor_tsugumi$", {"top_style": "kimono", "top": Color(0.5, 0.48, 0.45), "top2": Color(0.3, 0.28, 0.26), "hair": Color(0.8, 0.8, 0.8), "hair_style": "topuz", "gender": "f", "age": "adult", "vest": null, "band": null}, stage - side * 2.6 - out * 0.8, stage + out * 4.0, "elder")
+	var adv2 = _person("$misc_advisor_gonza$", {"top_style": "kimono", "top": Color(0.42, 0.44, 0.48), "top2": Color(0.25, 0.26, 0.3), "hair": Color(0.75, 0.75, 0.75), "hair_style": "kısa", "gender": "m", "age": "adult", "vest": null, "band": null}, stage + side * 2.6 - out * 0.8, stage + out * 4.0, "elder")
 	var crowd = _crowd(stage + out * 1.0, stage, 18, 7.5)
 	_cine_on()
 	_cam_shot(stage + out * 13.0 + Vector3.UP * 3.2, stage + Vector3.UP * 1.4)
 	await Interiors.inst._fade(0.0, 1.0)
-	Hud.banner("YEMİN TÖRENİ", "%s'nin yeni %s'si" % [String(v.get("name", "Köy")), kt], Color(1, 0.8, 0.45))
+	Hud.banner("$misc_inauguration$", Lang.f("misc_new", {"who": String(v.get("name", "$misc_village$")), "title": kt}), Color(1, 0.8, 0.45))
 	Sfx.play("crowd", stage, 0.8, 0.6)
 	await _wait(3.0)
 	_look_at(old, stage + out * 6.0)
 	_cam_shot(stage + out * 4.6 - side * 0.8 + Vector3.UP * 1.5, stage - side * 0.3 + Vector3.UP * 1.75)   # ikisi birden kadrajda (konuşma balonu da)
-	_say(old, "Bugün köyümüz yeni %s'sini seçti. Konsey, daimyō ve sizler... hepiniz tanıksınız." % kt, 4.0)
+	_say(old, Lang.f("misc_today_our_village_has_chosen", {"title": kt}), 4.0)
 	await _wait(4.2)
-	_say(old, "Bu şapka bir taç değil, bir yüktür. Her ninjanın, her çocuğun hayatı artık senin omuzlarında.", 4.4)
+	_say(old, "$misc_this_hat_not_crown_burden$", 4.4)
 	await _wait(4.6)
 	_look_at(old, pl.global_position)
 	_look_at(pl, old.global_position)
 	_cam_shot(stage - side * 2.8 + out * 1.4 + Vector3.UP * 1.65, stage + side * 0.7 + Vector3.UP * 1.4)   # eski Kage'nin omzu üstünden yüzüne
 	await _give(old, pl, _hat_mesh())
-	_say(old, "Taşıyabilecek misin, %s?" % String(pr_name()), 2.8)
+	_say(old, Lang.f("misc_can_carry", {"pr_name": String(pr_name())}), 2.8)
 	await _wait(1.4)
-	await _tell("Canım pahasına.", 2.0)
+	await _tell("$misc_with_my_life$", 2.0)
 	# şapkayı başına koyar: rütbe / cübbe / şapka tam bu anda
 	_pose(pl, "crown", {"anim": "idle"})
 	await _wait(0.9)
@@ -473,9 +473,9 @@ func _kage() -> void:
 	_clear_pose(pl)
 	_face(pl, atan2(-out.x, -out.z))
 	_cam_shot(pl.global_position + out * 2.8 + side * 0.4 + Vector3.UP * 0.75, pl.global_position + Vector3.UP * 1.6)   # önden, alttan kahraman açısı
-	await _tell("Bu köyü ve içindeki herkesi koruyacağım. Bugünden itibaren ben %s'im!" % kt, 3.6)
+	await _tell(Lang.f("misc_i_will_protect_this_village", {"title": kt}), 3.6)
 	_cam_shot(stage + out * 15.0 + side * 3.0 + Vector3.UP * 4.0, stage + Vector3.UP * 1.6)
-	_cheer(crowd, ["%s-sama!" % kt, "Yaşasın!", "%s! %s!" % [kt, kt], "Ateşin İradesi!" if vid == "konoha" else "Köyümüz için!"])
+	_cheer(crowd, ["%s-sama!" % kt, "$misc_hooray$", "%s! %s!" % [kt, kt], "$misc_will_fire$" if vid == "konoha" else "$misc_for_our_village$"])
 	_pose(old, "applaud", {"anim": "idle"})
 	_pose(adv1, "bow", {"anim": "idle", "len": 2.4})
 	_pose(adv2, "bow", {"anim": "idle", "len": 2.4})
@@ -527,7 +527,7 @@ func _genin() -> void:
 		_look_at(m, sensei.global_position)
 	_look_at(sensei, here)
 	_look_at(pl, sensei.global_position)
-	_say(sensei, "Bunu hak ettin. Gözlerini kapat.", 3.0)
+	_say(sensei, "$misc_earned_this_close_eyes$", 3.0)
 	await _wait(3.0)
 	_cam_shot(here + side * 2.8 + fd * 0.4 + Vector3.UP * 1.6, here + fd * 0.55 + Vector3.UP * 1.8)
 	await _give(sensei, pl, _band_mesh())
@@ -538,7 +538,7 @@ func _genin() -> void:
 	_grant()   # alın koruyucusu tam bağlandığı an
 	await _wait(0.6)
 	_clear_pose(pl)
-	_say(sensei, "Tebrikler. Bugünden itibaren bir genin'sin.", 3.2)
+	_say(sensei, "$misc_congratulations_from_today_genin$", 3.2)
 	await _wait(2.6)
 	# hatıra fotoğrafı: hoca arkada, takım önde
 	_go_w(sensei, here - fd * 0.9, 2.0)
@@ -575,7 +575,7 @@ func _chunin() -> void:
 	pl.global_position = here + Vector3.UP * 0.05
 	pin = pl.global_position
 	var kg = _kage_npc(here + fd * 7.0, here)
-	var proctor = _person("Sınav Gözetmeni", LazyFx.g("Outfits").uniform("jonin", vid), here + fd * 7.0 + side * 1.6, here)
+	var proctor = _person("$misc_exam_proctor$", LazyFx.g("Outfits").uniform("jonin", vid), here + fd * 7.0 + side * 1.6, here)
 	var cands = _crowd(here - fd * 0.5, here + fd * 3.0, 8, 3.2)
 	_cine_on()
 	_cam_shot(here - fd * 5.0 + side * 2.5 + Vector3.UP * 2.2, here + fd * 3.0 + Vector3.UP * 1.7)
@@ -584,17 +584,17 @@ func _chunin() -> void:
 	_look_at(kg, here)
 	_look_at(pl, kg.global_position)
 	_cam_shot(here + side * 3.3 + fd * 0.5 + Vector3.UP * 1.75, here + fd * 0.6 + Vector3.UP * 1.85)
-	_say(kg, "%s. Sınavı kazanan değil, en iyi kararı veren chūnin olur. Jüri seni seçti." % pr_name(), 4.0)
+	_say(kg, Lang.f("misc_its_not_one_who_wins", {"pr_name": pr_name()}), 4.0)
 	await _wait(4.2)
 	await _give(kg, pl, _vest_mesh(Color(0.33, 0.42, 0.25)))
-	_say(kg, "Bu yeleği giy. Artık bir takımı sen yöneteceksin.", 3.0)
+	_say(kg, "$misc_wear_this_vest_from_now$", 3.0)
 	await _wait(1.6)
 	_drop_prop()
 	await _change(func(): _grant())   # yelek: Chūnin seti
 	_face(pl, atan2(-(kg.global_position - pl.global_position).x, -(kg.global_position - pl.global_position).z))
 	_pose(pl, "bow", {"anim": "idle", "len": 2.0})
 	_cam_shot(here + fd * 3.6 - side * 2.4 + Vector3.UP * 1.9, here - fd * 1.8 + Vector3.UP * 1.2)   # önden (gözetmenin olmadığı yandan): eğilen sen + arkanda alkışlayan adaylar
-	_cheer(cands, ["Tebrikler!", "Hak ettin!", "Bir dahakine ben!"])
+	_cheer(cands, ["$misc_congratulations$", "$misc_earned$", "$misc_next_time_its_me$"])
 	_pose(proctor, "applaud", {"anim": "idle"})
 	await _wait(3.6)
 
@@ -607,8 +607,8 @@ func _jonin() -> void:
 	pl.global_position = here + Vector3.UP * 0.05
 	pin = pl.global_position
 	var kg = _kage_npc(here + fd * 6.0, here)
-	var j1 = _person("Jōnin Kefili", LazyFx.g("Outfits").uniform("jonin", vid), here + fd * 6.0 + side * 1.8, here)
-	var j2 = _person("Jōnin Kefili", LazyFx.g("Outfits").uniform("jonin", vid), here + fd * 6.0 - side * 1.8, here)
+	var j1 = _person("$misc_jonin_sponsor$", LazyFx.g("Outfits").uniform("jonin", vid), here + fd * 6.0 + side * 1.8, here)
+	var j2 = _person("$misc_jonin_sponsor$", LazyFx.g("Outfits").uniform("jonin", vid), here + fd * 6.0 - side * 1.8, here)
 	_cine_on()
 	_cam_shot(here - fd * 3.4 + side * 1.8 + Vector3.UP * 1.9, here + fd * 3.0 + Vector3.UP * 1.7)
 	_go_w(j1, here + fd * 1.8 + side * 1.6, 1.5)
@@ -619,17 +619,17 @@ func _jonin() -> void:
 	_look_at(j2, here)
 	_look_at(pl, kg.global_position)
 	_cam_shot(here - side * 3.3 + fd * 0.5 + Vector3.UP * 1.75, here + fd * 0.6 + Vector3.UP * 1.85)
-	_say(j1, "Krizde soğukkanlıydı. Kefilim.", 2.8)
+	_say(j1, "$misc_kept_cool_head_crisis_i$", 2.8)
 	await _wait(2.8)
-	_say(j2, "Ben de. Takımının hayatını kendi hayatından önde tuttu.", 3.2)
+	_say(j2, "$misc_so_do_i_they_put$", 3.2)
 	await _wait(3.2)
-	_say(kg, "Bir jōninin kararı, başkalarının hayatıdır. Bu yükü taşımaya hazırsın.", 3.8)
+	_say(kg, "$misc_jonins_decisions_other_peoples_lives$", 3.8)
 	await _wait(3.8)
 	await _give(kg, pl, _vest_mesh(Color(0.27, 0.33, 0.22)))
 	_drop_prop()
 	await _change(func(): _grant())   # jōnin yeleği
 	_look_at(pl, kg.global_position)
-	_say(kg, "Akademiden üç genin sana emanet. Onlara senin bildiğini öğret.", 3.6)
+	_say(kg, "$misc_three_genin_from_academy_care$", 3.6)
 	await _wait(2.0)
 	_pose(pl, "bow", {"anim": "idle", "len": 2.0})
 	_pose(j1, "applaud", {"anim": "idle"})
@@ -705,7 +705,7 @@ func _rogue() -> void:
 	_cam_shot(here - to_v * 2.4 + side * 0.8 + Vector3.UP * 1.7, here + to_v * 30.0 + Vector3.UP * 3.0)   # omzunun üstünden köye
 	_cine_k = 0.6
 	await _wait(2.0)
-	await _tell("Elveda.", 1.6)
+	await _tell("$misc_farewell$", 1.6)
 	_cam_shot(here + to_v * 3.5 + Vector3.UP * 1.4, here - to_v * 2.0 + Vector3.UP * 1.2)
 	pin = Vector3.INF   # yürüyüp gider
 	await _go_w(pl, here - to_v * 5.0, 1.4, true)
@@ -720,8 +720,8 @@ func _pardon() -> void:
 	pl.global_position = here + Vector3.UP * 0.05
 	pin = pl.global_position
 	var kg = _kage_npc(here + fd * 6.5, here)
-	var g1 = _person("Kapı Nöbetçisi", LazyFx.g("Outfits").uniform("chunin", vid), here + fd * 6.5 + side * 1.6, here)
-	var g2 = _person("Kapı Nöbetçisi", LazyFx.g("Outfits").uniform("chunin", vid), here + fd * 6.5 - side * 1.6, here)
+	var g1 = _person("$talk_gate_guard$", LazyFx.g("Outfits").uniform("chunin", vid), here + fd * 6.5 + side * 1.6, here)
+	var g2 = _person("$talk_gate_guard$", LazyFx.g("Outfits").uniform("chunin", vid), here + fd * 6.5 - side * 1.6, here)
 	_cine_on()
 	_cine_k = 0.3
 	_cam_shot(here - fd * 3.2 + side * 1.8 + Vector3.UP * 1.9, here + fd * 3.0 + Vector3.UP * 1.7)
@@ -733,7 +733,7 @@ func _pardon() -> void:
 	_look_at(g2, here)
 	_look_at(pl, kg.global_position)
 	_cam_shot(here + side * 3.3 + fd * 0.5 + Vector3.UP * 1.75, here + fd * 0.6 + Vector3.UP * 1.85)
-	_say(kg, "Kanıtını getirdin. Köyüne sırt çevirdin... ama onu korumak için geri döndün.", 4.0)
+	_say(kg, "$misc_brought_proof_turned_back_village$", 4.0)
 	await _wait(4.2)
 	# çizik bandı çözüp teslim eder
 	_pose(pl, "knot", {"anim": "idle"})
@@ -743,7 +743,7 @@ func _pardon() -> void:
 	await _give(pl, kg, old_band)
 	await _wait(0.6)
 	_drop_prop()
-	_say(kg, "Bu artık geçmişte kaldı.", 2.4)
+	_say(kg, "$misc_that_past_now$", 2.4)
 	await _wait(2.0)
 	# yenisini uzatır; alnına bağlarsın
 	await _give(kg, pl, _band_mesh(false))
@@ -755,7 +755,7 @@ func _pardon() -> void:
 	_cine_k = 0.0
 	await _wait(0.5)
 	_clear_pose(pl)
-	_say(kg, "Köyüne yeniden hoş geldin, %s." % pr_name(), 3.2)
+	_say(kg, Lang.f("misc_welcome_back_village", {"pr_name": pr_name()}), 3.2)
 	_pose(g1, "bow", {"anim": "idle", "len": 2.0})
 	_pose(g2, "bow", {"anim": "idle", "len": 2.0})
 	_pose(pl, "bow", {"anim": "idle", "len": 2.2})

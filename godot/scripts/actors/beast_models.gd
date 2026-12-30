@@ -4,16 +4,16 @@ extends RefCounted
 ## Boylar anime ölçeğinde (metre, ayakta/çömelik tepe yüksekliği).
 
 const INFO := {
-	"shukaku": {"name": "Shukaku — Bir Kuyruk", "tails": 1, "height": 52.0, "element": "fuuton", "color": Color(0.82, 0.66, 0.42), "chakra": Color(0.85, 0.7, 0.45), "num": 1},
-	"matatabi": {"name": "Matatabi — İki Kuyruk", "tails": 2, "height": 46.0, "element": "katon", "color": Color(0.12, 0.28, 0.85), "chakra": Color(0.3, 0.45, 1.0), "num": 2},
-	"isobu": {"name": "Isobu — Üç Kuyruk", "tails": 3, "height": 42.0, "element": "suiton", "color": Color(0.45, 0.55, 0.5), "chakra": Color(0.35, 0.8, 0.75), "num": 3},
-	"son_goku": {"name": "Son Gokū — Dört Kuyruk", "tails": 4, "height": 62.0, "element": "yoton", "color": Color(0.8, 0.18, 0.12), "chakra": Color(1.0, 0.35, 0.1), "num": 4},
-	"kokuo": {"name": "Kokuō — Beş Kuyruk", "tails": 5, "height": 56.0, "element": "futton", "color": Color(0.94, 0.94, 0.92), "chakra": Color(0.95, 0.9, 0.8), "num": 5},
-	"saiken": {"name": "Saiken — Altı Kuyruk", "tails": 6, "height": 50.0, "element": "suiton", "color": Color(0.85, 0.92, 1.0), "chakra": Color(0.75, 0.9, 1.0), "num": 6},
-	"chomei": {"name": "Chōmei — Yedi Kuyruk", "tails": 7, "height": 48.0, "element": "fuuton", "color": Color(0.2, 0.45, 0.85), "chakra": Color(0.6, 1.0, 0.4), "num": 7},
-	"gyuki": {"name": "Gyūki — Sekiz Kuyruk", "tails": 8, "height": 72.0, "element": "raiton", "color": Color(0.45, 0.3, 0.33), "chakra": Color(0.75, 0.35, 0.9), "num": 8},
-	"kurama": {"name": "Kurama — Dokuz Kuyruk", "tails": 9, "height": 115.0, "element": "katon", "color": Color(0.95, 0.42, 0.12), "chakra": Color(1.0, 0.45, 0.1), "num": 9},
-	"jubi": {"name": "Jūbi — On Kuyruk", "tails": 10, "height": 150.0, "element": "", "color": Color(0.74, 0.65, 0.52), "chakra": Color(0.75, 0.15, 0.2), "num": 10},
+	"shukaku": {"name": "$misc_shukaku_one_tail$", "tails": 1, "height": 52.0, "element": "fuuton", "color": Color(0.82, 0.66, 0.42), "chakra": Color(0.85, 0.7, 0.45), "num": 1},
+	"matatabi": {"name": "$misc_matatabi_two_tails$", "tails": 2, "height": 46.0, "element": "katon", "color": Color(0.12, 0.28, 0.85), "chakra": Color(0.3, 0.45, 1.0), "num": 2},
+	"isobu": {"name": "$misc_isobu_three_tails$", "tails": 3, "height": 42.0, "element": "suiton", "color": Color(0.45, 0.55, 0.5), "chakra": Color(0.35, 0.8, 0.75), "num": 3},
+	"son_goku": {"name": "$misc_son_goku_four_tails$", "tails": 4, "height": 62.0, "element": "yoton", "color": Color(0.8, 0.18, 0.12), "chakra": Color(1.0, 0.35, 0.1), "num": 4},
+	"kokuo": {"name": "$misc_kokuo_five_tails$", "tails": 5, "height": 56.0, "element": "futton", "color": Color(0.94, 0.94, 0.92), "chakra": Color(0.95, 0.9, 0.8), "num": 5},
+	"saiken": {"name": "$misc_saiken_six_tails$", "tails": 6, "height": 50.0, "element": "suiton", "color": Color(0.85, 0.92, 1.0), "chakra": Color(0.75, 0.9, 1.0), "num": 6},
+	"chomei": {"name": "$misc_chomei_seven_tails$", "tails": 7, "height": 48.0, "element": "fuuton", "color": Color(0.2, 0.45, 0.85), "chakra": Color(0.6, 1.0, 0.4), "num": 7},
+	"gyuki": {"name": "$misc_gyuki_eight_tails$", "tails": 8, "height": 72.0, "element": "raiton", "color": Color(0.45, 0.3, 0.33), "chakra": Color(0.75, 0.35, 0.9), "num": 8},
+	"kurama": {"name": "$misc_kurama_nine_tails$", "tails": 9, "height": 115.0, "element": "katon", "color": Color(0.95, 0.42, 0.12), "chakra": Color(1.0, 0.45, 0.1), "num": 9},
+	"jubi": {"name": "$misc_jubi_ten_tails$", "tails": 10, "height": 150.0, "element": "", "color": Color(0.74, 0.65, 0.52), "chakra": Color(0.75, 0.15, 0.2), "num": 10},
 	"raiju": {"name": "Raijū", "tails": 3, "height": 8.0, "element": "raiton", "color": Color(0.3, 0.4, 0.6), "chakra": Color(0.45, 0.75, 1.0), "num": 0},
 }
 

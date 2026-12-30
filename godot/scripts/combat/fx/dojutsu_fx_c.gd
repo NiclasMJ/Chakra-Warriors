@@ -1121,12 +1121,12 @@ static func _kamui_take(c: Node3D, h: Node3D, info: Dictionary, at: Vector3) -> 
 			Game.profile["kamui_store"] = int(Game.profile.get("kamui_store", 0)) + 1
 		# anime (Kakashi): odak noktasındaki uzay sarmal burkulur, beden oraya akıp kaybolur; ceset / düşüş karesi yok
 		MsArts.KS.swallow(c, h, at, 0.9, func():
-			Combat.popup_text(at + Vector3.UP, "Kamui boyutuna çekildi", Color(0.7, 0.55, 0.9))
+			Combat.popup_text(at + Vector3.UP, "$misc_pulled_into_kamui_dimension$", Color(0.7, 0.55, 0.9))
 			h.die({"execute": true, "attacker": c, "kamui": true, "dmg": 9999.0})
 			if is_instance_valid(h) and h.is_dead():
 				MsArts.KS.capture(c, h))   # boyutta tutsak kalır
 	else:
-		Combat.popup_text(MsArts._chest(h) + Vector3.UP, "Bir parçası koptu", Color(0.8, 0.6, 0.95))
+		Combat.popup_text(MsArts._chest(h) + Vector3.UP, "$combat_piece_broke_off$", Color(0.8, 0.6, 0.95))
 		h.apply_status("bleed", 5.0)
 		MsArts.kamui_vortex(at, MsArts._hh(h) * 1.4, 1.0, {"pull": 0.5})
 		MsArts.KS.twist_into(h, at, 0.7, false, 0.3)   # güçlü hedef: odaktaki parça burkulup kopar, beden geri yaylanır
@@ -1787,7 +1787,7 @@ static func saten(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tg = Jutsu._tg(c, t, 14.0)
 	if tg == null:
 		if c is Player:
-			Hud.msg("Saten: hedef yok.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_saten_no_target$", Color(0.8, 0.8, 0.8))
 		return
 	var d = MsArts._turn(c, tg.global_position)
 	var H = float(tg.get("height")) if tg.get("height") != null else 1.8
@@ -1870,7 +1870,7 @@ static func sain(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tg = Jutsu._tg(c, t, 18.0)
 	if tg == null:
 		if c is Player:
-			Hud.msg("Sain: hedef yok.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_sain_no_target$", Color(0.8, 0.8, 0.8))
 		return
 	var d = MsArts._turn(c, tg.global_position)
 	var side = d.cross(Vector3.UP).normalized()
@@ -1967,7 +1967,7 @@ static func muzan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tg = Jutsu._tg(c, t, 45.0)
 	if tg == null:
 		if c is Player:
-			Hud.msg("Muzan: hedef yok.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_muzan_no_target$", Color(0.8, 0.8, 0.8))
 		return
 	MsArts._turn(c, tg.global_position)
 	var H = float(tg.get("height")) if tg.get("height") != null else 1.8
@@ -2035,7 +2035,7 @@ static func mekkyaku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tg = Jutsu._tg(c, t, 9.0)
 	if tg == null:
 		if c is Player:
-			Hud.msg("Mekkyaku: hedef yok.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_mekkyaku_no_target$", Color(0.8, 0.8, 0.8))
 		return
 	var d0 = MsArts._turn(c, tg.global_position)
 	var H = float(tg.get("height")) if tg.get("height") != null else 1.8
@@ -2108,7 +2108,7 @@ static func tenso(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tg = Jutsu._tg(c, t, 12.0)
 	if tg == null:
 		if c is Player:
-			Hud.msg("Tensō: hedef yok.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_tenso_no_target$", Color(0.8, 0.8, 0.8))
 		return
 	var d = MsArts._turn(c, tg.global_position)
 	var H = float(tg.get("height")) if tg.get("height") != null else 1.8
@@ -2331,7 +2331,7 @@ static func kotoamatsukami_kobo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	MsArts._anim(c, "cast", 1.0)
 	if tg == null:
 		if c is Player:
-			Hud.msg("Kotoamatsukami: hedef yok.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_kotoamatsukami_no_target$", Color(0.8, 0.8, 0.8))
 		return
 	MsArts._turn(c, tg.global_position)
 	var gm = Eyes.genjutsu_land(c, tg, true)
@@ -2456,4 +2456,4 @@ static func kotoamatsukami_zanko(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		_flash(fe, 0.8, Color(1, 0.88, 0.88), RED, 0.2)
 		Combat.popup_text(f.global_position + Vector3.UP * (H + 0.6), "Zankō", Color(1.0, 0.5, 0.5))
 	if c is Player and n == 0:
-		Hud.msg("Kotoamatsukami: Zankō — çevrede etkilenecek kimse yok.", Color(0.8, 0.8, 0.8))
+		Hud.msg("$combat_kotoamatsukami_zanko_no_one_nearby$", Color(0.8, 0.8, 0.8))

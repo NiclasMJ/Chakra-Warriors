@@ -105,8 +105,8 @@ func _lesson() -> void:
 				break
 	if jid != "":
 		await _front(2.2)
-		var jn = String(Data.jutsu[jid].get("name", jid)).split(" (")[0]
-		_say(v, "Klanımızın tekniği: %s. İyi izle, bir kez gösteririm." % jn, 3.6)
+		var jn = Lang.head(String(Data.jutsu[jid].get("name", jid)), " (")
+		_say(v, Lang.f("family_our_clans_technique_watch_closely", {"text": jn}), 3.6)
 		await _wait(1.6)
 		_pose(v, "seal", {"anim": "idle"})
 		Sfx.play("seal", v.global_position, 0.6)
@@ -116,7 +116,7 @@ func _lesson() -> void:
 		Sfx.play("chakra", v.global_position, 0.5)
 		await _wait(1.3)
 		v.model.play("idle", 0.3)
-		_say(v, "Mühürleri acele etme. Şimdi sen.", 2.6)
+		_say(v, "$family_dont_rush_seals_now$", 2.6)
 		await _wait(1.2)
 		_pose(pl, "seal", {"anim": "idle"})
 		Sfx.play("seal", pl.global_position, 0.6)
@@ -128,15 +128,15 @@ func _lesson() -> void:
 		pl.model.play("idle", 0.3)
 		v.model.play("yes", 0.15, 1.0, true)
 		if Progress.learn(jid):
-			_say(v, "İşte böyle. Artık senin.", 3.0)
-			Journal.add("Babam bana %s tekniğini öğretti." % jn, "milestone")
+			_say(v, "$family_there_just_like_that_its$", 3.0)
+			Journal.add(Lang.f("family_my_father_taught_me_technique", {"text": jn}), "milestone")
 		else:
-			_say(v, "Henüz hazır değilsin. Biraz daha güçlen, yine gel.", 3.0)
+			_say(v, "$family_youre_not_ready_yet_get$", 3.0)
 		await _wait(2.0)
 	else:
 		# öğretecek teknik yok: avuçlarını tutar, vuruş çalışırsın
 		await _front(0.95)
-		_say(v, "Teknik değil, temel. Avuçlarıma vur — kalçandan!", 3.0)
+		_say(v, "$family_not_technique_basic_hit_my$", 3.0)
 		var c2 = pl.global_position + Vector3.UP * 1.32 + _fd(pl) * 0.52
 		_pose(v, "pads", {"anim": "idle", "c": c2, "rec": 0.0})
 		await _wait(1.3)
@@ -151,7 +151,7 @@ func _lesson() -> void:
 		pl.model.play("idle", 0.3)
 		_clear_pose(v)
 		v.model.play("yes", 0.15, 1.0, true)
-		_say(v, ["Omuzların gevşedi, güzel.", "Fena değil. Ben senin yaşındayken iki katını yapardım ama."].pick_random(), 3.0)
+		_say(v, ["$family_shoulders_relaxed_good$", "$family_not_bad_when_i_was$"].pick_random(), 3.0)
 		Mastery.gain(pr_(), "taijutsu", 1.0)
 		Progress.add_xp(30 + plv * 8)
 		await _wait(2.0)
@@ -168,7 +168,7 @@ func _bento() -> void:
 	var pl = Game.player
 	var f: Dictionary = Friends.all()[id]
 	await _front(0.95)
-	_say(v, ["Yine mi bir şey yemeden çıktın? Al bakalım.", "Biliyordum, o yüzden yanımda taşıyorum.", "Zayıflamışsın sen. Al şunu."].pick_random(), 3.2)
+	_say(v, ["$family_left_without_eating_again_here$", "$family_i_knew_thats_why_i$", "$family_youve_gotten_thin_take_this$"].pick_random(), 3.2)
 	var b = MB.new()
 	b.add("box", Vector3.ZERO, Vector3(0.24, 0.09, 0.16), Color(0.35, 0.12, 0.1))
 	b.add("box", Vector3(0, 0.048, 0), Vector3(0.25, 0.012, 0.17), Color(0.15, 0.1, 0.1))
@@ -185,14 +185,14 @@ func _bento() -> void:
 	_clear_pose(v)
 	v.model.play("idle", 0.3)
 	await _wait(0.7)
-	await _tell("Sağ ol anne.", 1.2)
+	await _tell("$family_thanks_mom$", 1.2)
 	_pose(pl, "bow", {"anim": "idle", "len": 1.4})
 	box.queue_free()
-	_say(v, "Dikkatli ol, tamam mı? Akşama eve gel.", 3.0)
+	_say(v, "$family_be_careful_okay_come_home$", 3.0)
 	await _wait(1.6)
 	pl.hp = pl.max_hp
 	Buffs.add("anne_bentosu", 300.0, {"melee": 1.08, "armor": 0.92})
-	Hud.msg("Annenin bentosu: can doldu; 5 dakika güç +%8.", Color(1.0, 0.85, 0.5))
+	Hud.msg("$family_mothers_bento_health_restored_power$", Color(1.0, 0.85, 0.5))
 	f["kin_bento"] = Time.get_unix_time_from_system()
 	Friends.add_bond(id, 2, true)
 
@@ -203,7 +203,7 @@ func _hug() -> void:
 	await _front(0.32)
 	_pose(v, "hug", {"with": pl, "anim": "idle", "hi": 0.1})
 	_pose(pl, "hug", {"with": v, "anim": "idle", "hi": -0.12})
-	_say(v, ["Ne oldu yavrum? ...Gel buraya.", "Kaç yaşına gelirsen gel, benim çocuğumsun.", "Yoruldun değil mi. Biliyorum."].pick_random(), 3.0)
+	_say(v, ["$family_what_happened_sweetheart_come_here$", "$family_no_matter_how_old_get$", "$family_youre_tired_arent_i_know$"].pick_random(), 3.0)
 	await _wait(1.2)
 	Combat.popup_text((_bone(pl, "Head") + _bone(v, "Head")) * 0.5 + Vector3.UP * 0.35, "♥", Color(1, 0.5, 0.65))
 	await _wait(2.0)

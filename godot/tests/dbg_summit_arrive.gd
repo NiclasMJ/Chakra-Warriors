@@ -68,7 +68,7 @@ func _ready() -> void:
 	KS.tick(0.1)
 	var who: String = Kage.kage_name(first)
 	await _w(1.0)
-	var al: Array = get_tree().get_nodes_in_group("talkers").filter(func(n): return String(n.display) == who)
+	var al: Array = get_tree().get_nodes_in_group("talkers").filter(func(n): return Lang.src(String(n.display)) == who)
 	print("SA alay: ", who, " doğdu=", al.size(), " kapıya=%.1f" % (al[0].global_position.distance_to(door) if al.size() else -1.0), " oyuncu-kapı=%.1f" % main.player.global_position.distance_to(door))
 	for k in 6:
 		await _w(4.0)

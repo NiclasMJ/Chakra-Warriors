@@ -823,7 +823,7 @@ static func kosoku(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	pj.busy(c, 0.3)
 	var id = "jinsoku_kosoku"
 	var DUR = 7.0
-	var mods = {"speed": 1.9, "armor": 0.55, "_name": "Jinton: Kōsoku", "_desc": "bulanıklık hızında hareket: çok hızlısın, sana yetişemeyenin vuruşları boşa gider"}
+	var mods = {"speed": 1.9, "armor": 0.55, "_name": "Jinton: Kōsoku", "_desc": "$combat_moving_at_blur_speed_very$"}
 	if c is Player:
 		Buffs.add(id, DUR, mods)
 	elif c.has_method("add_buff"):

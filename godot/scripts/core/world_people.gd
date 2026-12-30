@@ -16,18 +16,18 @@ const ELS := ["katon", "suiton", "fuuton", "doton", "raiton"]
 const VIL_EL := {"konoha": "katon", "suna": "fuuton", "kiri": "suiton", "kumo": "raiton", "iwa": "doton", "ame": "suiton", "kusa": "doton", "taki": "suiton", "oto": "fuuton"}
 ## rütbe -> Güç aralığı (dünya ölçeği: Güç 60 = başı-ortası, jōnin ~90, Kage 200)
 const RANK_LV := [[12, 40], [35, 75], [75, 125], [120, 175]]
-const RANK_NAMES := ["Genin", "Chūnin", "Jōnin", "Elit Jōnin"]
+const RANK_NAMES := ["Genin", "Chūnin", "Jōnin", "$friends_elite_jonin$"]
 ## Yollar (LegendPaths): hangi köyde/kimde yetişir, en az Güç; rogue = yalnız kaçaklar (Jashin, Kakuzu'nun kalpleri)
-const PATHS := {"kapi": {"v": ["konoha"], "lv": 60, "name": "Sekiz Kapı"}, "hiraishin": {"v": ["konoha"], "lv": 110, "name": "Hiraishin"},
-	"sumi": {"v": ["konoha"], "lv": 40, "name": "Ninpō Chōjū Giga"}, "gama": {"v": ["konoha"], "lv": 55, "name": "Myōboku kurbağaları"},
-	"yilan": {"v": ["oto", "konoha"], "lv": 70, "name": "Yılan yolu"}, "akasuna": {"v": ["suna"], "lv": 55, "name": "Kukla ustalığı"},
-	"kil": {"v": ["iwa"], "lv": 60, "name": "Patlayıcı kil"}, "kagit": {"v": ["ame"], "lv": 55, "name": "Kâğıt sanatı"},
-	"silah": {"v": [], "lv": 40, "name": "Silah ustalığı"}, "jashin": {"v": [], "lv": 80, "name": "Jashin tarikatı", "rogue": true},
-	"kakuzu": {"v": ["taki"], "lv": 120, "name": "Jiongu (yasak kalpler)", "rogue": true}}
+const PATHS := {"kapi": {"v": ["konoha"], "lv": 60, "name": "$misc_eight_gates$"}, "hiraishin": {"v": ["konoha"], "lv": 110, "name": "Hiraishin"},
+	"sumi": {"v": ["konoha"], "lv": 40, "name": "Ninpō Chōjū Giga"}, "gama": {"v": ["konoha"], "lv": 55, "name": "$world_myoboku_toads$"},
+	"yilan": {"v": ["oto", "konoha"], "lv": 70, "name": "$world_snake_path$"}, "akasuna": {"v": ["suna"], "lv": 55, "name": "$world_puppet_mastery$"},
+	"kil": {"v": ["iwa"], "lv": 60, "name": "$world_explosive_clay$"}, "kagit": {"v": ["ame"], "lv": 55, "name": "$world_paper_art$"},
+	"silah": {"v": [], "lv": 40, "name": "$world_weapon_mastery$"}, "jashin": {"v": [], "lv": 80, "name": "$world_jashin_cult$", "rogue": true},
+	"kakuzu": {"v": ["taki"], "lv": 120, "name": "$world_jiongu_forbidden_hearts$", "rogue": true}}
 const BIG_CLANS := {"uchiha": 3.0, "hyuga": 3.0, "nara": 2.0, "akimichi": 2.0, "yamanaka": 2.0, "inuzuka": 2.0, "aburame": 2.0, "sarutobi": 1.5,
 	"hozuki": 2.0, "yuki": 1.5, "kaguya": 1.5, "yotsuki": 2.0, "kamizuru": 1.5, "sabaku": 1.0}
-const ALIAS := ["Kızıl Tilki", "Sessiz Çekiç", "Sis Hayaleti", "Kemik Kıran", "Gece Kargası", "Kum Akrebi", "Fırtına Dişi", "Zehirli Gül",
-	"Kara Kanat", "Yalnız Kurt", "Kırık Bant", "Dönek", "Kayıp Gölge", "Gümüş Diken", "Kanlı Ay", "Kül Yürüyüşçüsü", "Taş Kalp", "Ölü Rüzgâr"]
+const ALIAS := ["$missions_red_fox$", "$missions_silent_hammer$", "$gear_mist_phantom$", "$missions_bonebreaker$", "$missions_night_crow$", "$missions_sand_scorpion$", "$missions_storm_fang$", "$missions_poison_rose$",
+	"$world_black_wing$", "$friends_lone_wolf$", "$friends_broken_band$", "$friends_turncoat$", "$friends_lost_shadow$", "$world_silver_thorn$", "$world_bloody_moon$", "$world_ash_walker$", "$clans_stone_heart$", "$world_dead_wind$"]
 
 var _t := 20.0
 
@@ -151,8 +151,8 @@ static func _clan_check(p: Dictionary) -> void:
 			d["extinct"] = {}
 		d["extinct"][c + "@" + vid] = true
 		var cn = ClanWorld.clan_name(c)
-		Hud.banner("%s KLANI YOK OLDU" % cn.to_upper(), "%s köyünde bu klandan yaşayan kimse kalmadı." % vname(vid), Color(0.85, 0.3, 0.3))
-		LazyFx.g("Journal").add("%s klanı %s köyünde yok oldu." % [cn, vname(vid)], "milestone")
+		Hud.banner(Lang.f("world_clan_extinct", {"clan": cn.to_upper()}), Lang.f("world_no_living_member_this_clan", {"village": vname(vid)}), Color(0.85, 0.3, 0.3))
+		LazyFx.g("Journal").add(Lang.f("world_clan_was_wiped_out", {"clan": cn, "village": vname(vid)}), "milestone")
 	LazyFx.g("VillageFall").check(vid)
 
 
@@ -171,7 +171,7 @@ static func clan_floor() -> void:
 			for i in maxi(0, CLAN_MIN - slain - n):
 				var r = randf()
 				var np = new_person(vid, 0 if r < 0.3 else (1 if r < 0.7 else 2), String(c))
-				log_event(np, "%s klanının mahallesinde yetişti" % ClanWorld.clan_name(String(c)))
+				log_event(np, Lang.f("world_raised_district_clan", {"clan": ClanWorld.clan_name(String(c))}))
 
 
 ## Köyde doğup büyümüş biri: klanı köyün klanlarından (ya da klansız), kan soyu köyün soylarından nadiren, elementi köyün eğilimiyle
@@ -404,6 +404,7 @@ static func eye_ok(p: Dictionary, jid: String) -> bool:
 
 
 static func log_event(p: Dictionary, text: String) -> void:
+	text = Lang.about(text, p)
 	var lg: Array = p["log"]
 	lg.append(text)
 	if lg.size() > 12:
@@ -435,7 +436,7 @@ func world_tick() -> void:
 		var n = all().values().filter(func(p): return String(p["village"]) == vid and alive(p) and not is_rogue(p)).size()
 		if n < (PER_MAJOR - 4 if vid in MAJOR else PER_MINOR - 3) and not Game.village(vid).is_empty():
 			var np = new_person(vid, 0)
-			log_event(np, "Akademiden mezun oldu")
+			log_event(np, "$family_graduated_from_academy_2$")
 	clan_floor()
 
 
@@ -453,7 +454,7 @@ static func _life(p: Dictionary) -> void:
 		p["level"] = mini(cap, int(p["level"]) + randi_range(1, 4))
 	if r < 0.22 and rank < 3 and int(p["level"]) >= int(RANK_LV[rank + 1][0]):
 		p["rank"] = rank + 1
-		log_event(p, "%s oldu" % RANK_NAMES[rank + 1])
+		log_event(p, Lang.f("friends_became", {"rank": RANK_NAMES[rank + 1]}))
 		p["look"] = _make_look_keep(p)
 		_learn(p)
 		WorldDay.on_promote(p)
@@ -465,7 +466,7 @@ static func _life(p: Dictionary) -> void:
 		if el_n < el_max and randf() < 0.3:
 			_second_element(p)
 			_learn(p)
-			log_event(p, "%s doğasını uyandırdı (%s)" % [["", "İkinci", "Üçüncü", "Dördüncü", "Beşinci"][mini(el_n, 4)], ", ".join(p["els"])])
+			log_event(p, Lang.f("world_awakened_their_nature", {"el_n": ["", "$world_second$", "$world_third$", "$world_fourth$", "$world_fifth$"][mini(el_n, 4)], "els": ", ".join(p["els"])}))
 		elif int(p["level"]) >= 120 and randf() < 0.12:
 			for kn in LazyFx.g("KgPaths").RECIPES:
 				var rc: Array = LazyFx.g("KgPaths").RECIPES[kn]
@@ -474,7 +475,7 @@ static func _life(p: Dictionary) -> void:
 						p["nat"] = []
 					(p["nat"] as Array).append(kn)
 					_learn(p)
-					log_event(p, "İki doğasını birleştirdi (%s)" % String(LazyFx.g("KgPaths").NAMES.get(kn, kn)))
+					log_event(p, Lang.f("world_fused_two_natures", {"names": String(LazyFx.g("KgPaths").NAMES.get(kn, kn))}))
 					break
 	elif r < 0.30 + _defect_p(p):   # görev ölümleri artık yaşanan görevden gelir (WorldDay.resolve)
 		defect(p, _defect_reason(p))
@@ -509,16 +510,17 @@ static func _defect_p(p: Dictionary) -> float:
 
 static func _defect_reason(p: Dictionary) -> String:
 	if WorldDay.dream(p) == "guc":
-		return "Güç peşinde köyünden kaçtı"
+		return "$world_fled_their_village_pursuit_power$"
 	if p.get("grief", false):
-		return "Kaybının acısıyla köyüne sırt çevirdi"
+		return "$world_turned_their_back_their_village$"
 	if int(p.get("loyalty", 50)) < 35:
-		return "Köyün emirlerine itaat etmeyi reddetti"
-	return ["Yasak bir parşömen için köyünü terk etti", "Güç peşinde köyünden kaçtı", "Bir görevde takımını bırakıp kaçtı"][randi() % 3]
+		return "$world_refused_obey_villages_orders$"
+	return ["$world_left_their_village_for_forbidden$", "$world_fled_their_village_pursuit_power$", "$world_abandoned_their_team_mission_fled$"][randi() % 3]
 
 
 ## Ölüm: yakını yasa boğulur; Uchiha ise en yakınını kaybetmek Mangekyō'yu uyandırabilir (kanon şartı: Sharingan'ı tam açık olmalı)
 static func _die(p: Dictionary, why: String) -> void:
+	why = Lang.about(why, p)
 	p["status"] = "öldü"
 	p["missing"] = false
 	log_event(p, why)
@@ -533,26 +535,26 @@ static func _die(p: Dictionary, why: String) -> void:
 	if not alive(c):
 		return
 	c["grief"] = true
-	log_event(c, "Yakını %s'yi kaybetti" % String(p["name"]))
+	log_event(c, Lang.f("world_lost_their_relative", {"who": Lang.who(p)}))
 	var eye: Array = c.get("eye", [0, 0])
 	if int(eye[0]) == 0 and String(c.get("clan", "")) == "uchiha":
 		# kanon: Sharingan büyük bir kaybın acısıyla uyanır
 		c["eye"] = [1, 1]
 		eye = c["eye"]
-		log_event(c, "%s'nin ölümünün acısıyla Sharingan'ı uyandı" % String(p["name"]))
+		log_event(c, Lang.f("family_awakened_sharingan_pain_death", {"who": Lang.who(p)}))
 		_learn(c)
 	if int(eye[0]) == 4 and int((p.get("eye", [0, 0]) as Array)[0]) == 4:
 		# kanon (Madara-Izuna): Mangekyō'lu yakının gözleri nakledilir -> Ebedi Mangekyō, körlük biter
 		c["eye"] = [5, 3]
-		log_event(c, "%s'nin gözlerini nakletti: Ebedi Mangekyō Sharingan" % String(p["name"]))
+		log_event(c, Lang.f("world_transplanted_eyes_eternal_mangekyo_sharingan", {"who": Lang.who(p)}))
 		_learn(c)
-		Hud.msg("Söylenti: bir Uchiha, ölen yakınının gözlerini almış...", Color(0.95, 0.35, 0.35), 6.0)
+		Hud.msg("$world_rumor_uchiha_took_eyes_dead$", Color(0.95, 0.35, 0.35), 6.0)
 	elif int(eye[0]) == 1 and int(eye[1]) >= 3 and randf() < 0.6:
 		c["eye"] = [4, 3]
-		log_event(c, "%s'nin ölümüyle Mangekyō Sharingan'ı uyandı" % String(p["name"]))
+		log_event(c, Lang.f("world_awakened_mangekyo_sharingan_through_death", {"who": Lang.who(p)}))
 		_learn(c)
 		if randf() < 0.5:
-			Hud.msg("Söylenti: %s köyünde bir Uchiha'nın gözleri değişmiş..." % vname(String(c["village"])), Color(0.95, 0.4, 0.4), 6.0)
+			Hud.msg(Lang.f("world_rumor_uchihas_eyes_village_have", {"village": vname(String(c["village"]))}), Color(0.95, 0.4, 0.4), 6.0)
 
 
 ## Kaçak hayatı: güçlenir, suç işler; suçları Bingo kaydına da yazılır
@@ -561,8 +563,8 @@ static func _rogue_life(p: Dictionary, r: float) -> void:
 	if r < 0.4:
 		var near = String(Game.world_info["villages"].pick_random()["id"])
 		var ci = randi() % 5
-		var crime = ["%s yakınında bir kervanı soydu" % vname(near), "%s sınır karakoluna saldırdı" % vname(near), "%s'den bir ninjayı öldürdü" % vname(near),
-			"%s'de bir yasak parşömenin izini sürdü" % vname(near), "%s'de bir evi ateşe verdi" % vname(near)][ci]
+		var crime = [Lang.f("world_robbed_caravan_near", {"village": vname(near)}), Lang.f("world_attacked_border_outpost", {"village": vname(near)}), Lang.f("world_killed_ninja", {"village": vname(near)}),
+			Lang.f("world_followed_trail_forbidden_scroll", {"village": vname(near)}), Lang.f("world_set_house_fire", {"village": vname(near)})][ci]
 		log_event(p, crime)
 		LazyFx.g("WorldNews").on_crime(p, ci, near, crime)
 		var cr: Array = p.get("crimes", [])
@@ -581,7 +583,7 @@ static func _rogue_life(p: Dictionary, r: float) -> void:
 			_sync_bingo(p, e4)
 	elif r < 0.58 and r >= 0.55 and randf() < clampf(1.2 - float(p["level"]) / 150.0, 0.15, 0.9):
 		# uzakta da av ninjaları peşinde: zayıf kaçak daha kolay yakalanır (oyuncunun gördüğü dövüşteki kural)
-		LazyFx.g("Capture").npc_jail(p, LazyFx.g("Capture")._npc_where(p, false), "Av ninjalarınca yakalandı")
+		LazyFx.g("Capture").npc_jail(p, LazyFx.g("Capture")._npc_where(p, false), "$world_captured_by_hunter_nin$")
 	elif r < 0.55:
 		_learn(p)
 		var e2 = bingo_of(p)
@@ -628,10 +630,10 @@ static func _try_path(p: Dictionary) -> bool:
 		if not id in p["jutsu"]:
 			(p["jutsu"] as Array).push_front(id)
 	p["jutsu"] = (p["jutsu"] as Array).slice(0, 8)
-	log_event(p, "%s yolunu öğrendi" % String(PATHS[k]["name"]))
+	log_event(p, Lang.f("world_learned_path", {"paths": Lang.who(PATHS[k])}))
 	if is_rogue(p):
 		var cr: Array = p.get("crimes", [])
-		cr.append("%s öğrendi" % String(PATHS[k]["name"]))
+		cr.append(Lang.f("world_learned", {"paths": Lang.who(PATHS[k])}))
 		p["crimes"] = rank_crimes(cr)
 	return true
 
@@ -647,9 +649,9 @@ static func _kinjutsu(p: Dictionary) -> bool:
 	(p["jutsu"] as Array).push_front(id)
 	p["jutsu"] = (p["jutsu"] as Array).slice(0, 8)
 	var nm = String(Data.jutsu[id].get("name", id))
-	log_event(p, "Yasak bir parşömenden %s öğrendi" % nm)
+	log_event(p, Lang.f("world_learned_from_forbidden_scroll", {"who": nm}))
 	var cr: Array = p.get("crimes", [])
-	cr.append("Yasak jutsu kullanıyor: %s" % nm)
+	cr.append(Lang.f("world_uses_forbidden_jutsu", {"who": nm}))
 	p["crimes"] = rank_crimes(cr)
 	return true
 
@@ -661,19 +663,19 @@ static func _grow_eye(p: Dictionary) -> bool:
 	if k == 0 and String(p.get("clan", "")) == "uchiha" and int(p["level"]) >= 25 and not p.get("eye_lost", false):
 		# kanon: gözü uyanmamış Uchiha'nın Sharingan'ı ölüm kalım anında / güçlü bir duyguyla açılır
 		p["eye"] = [1, 1]
-		log_event(p, "Zorlu bir çarpışmada Sharingan'ı uyandı")
+		log_event(p, "$world_awakened_sharingan_fierce_clash$")
 		_learn(p)
 		return true
 	if k == 1 and int(e[1]) < 3 and int(p["level"]) >= 30 + int(e[1]) * 25:
 		p["eye"] = [1, int(e[1]) + 1]
-		log_event(p, "Sharingan'ı %d tomoe oldu" % (int(e[1]) + 1))
+		log_event(p, Lang.f("world_their_sharingan_reached_tomoe", {"n": (int(e[1]) + 1)}))
 		_learn(p)
 		return true
 	if k == 5 and int(p["level"]) >= 150 and randf() < 0.08:
 		p["eye"] = [6, 3]
-		log_event(p, "Bir Senju'nun hücrelerini edindi: Rinnegan uyandı")
+		log_event(p, "$world_acquired_cells_senju_rinnegan_awakened$")
 		_learn(p)
-		Hud.msg("Söylenti: halkalı gözlü biri görülmüş... efsaneler geri mi dönüyor?", Color(0.75, 0.6, 1.0), 7.0)
+		Hud.msg("$world_rumor_someone_with_ringed_eyes$", Color(0.75, 0.6, 1.0), 7.0)
 		return true
 	return false
 
@@ -682,9 +684,10 @@ static func _grow_eye(p: Dictionary) -> bool:
 static func defect(p: Dictionary, why: String) -> Dictionary:
 	if is_rogue(p) or not alive(p):
 		return {}
+	why = Lang.about(why, p)
 	p["status"] = "kaçak"
 	log_event(p, why)
-	p["crimes"] = [why, "%s köyünden kaçtı" % vname(String(p["village"]))]
+	p["crimes"] = [why, Lang.f("friends_fled_from", {"who": vname(String(p["village"]))})]
 	var lk: Dictionary = p["look"]
 	var rog = LazyFx.g("Outfits").roll("rogue", String(p["village"]))
 	var keep = {}
@@ -709,7 +712,7 @@ static func defect(p: Dictionary, why: String) -> Dictionary:
 	Missions._bingo()["list"].append(e)
 	LazyFx.g("WorldNews").on_defect(p)
 	if randf() < 0.6:
-		Hud.msg("Haber: %s köyünden %s kaçtı — Bingo Kitabı'nda «%s»" % [vname(String(p["village"])), String(p["name"]), String(p["alias"])], Color(1, 0.6, 0.5), 6.0)
+		Hud.msg(Lang.f("world_news_fled_village_listed_bingo", {"village": vname(String(p["village"])), "who": Lang.who(p), "alias": String(p["alias"])}), Color(1, 0.6, 0.5), 6.0)
 	return e
 
 
@@ -781,7 +784,7 @@ static func _sync_bingo(p: Dictionary, e: Dictionary) -> void:
 
 ## Suç ağırlığı (Bingo / sabıka sırası): köy silme > Kage öldürme > köy saldırısı > cinayet > yasak teknik > kaçış > soygun
 static func crime_weight(t: String) -> int:
-	var s := t.to_lower()
+	var s := Lang.src(t).to_lower()
 	# "emrine aldı": gözleriyle kuyruklu canavarı köleleştirmek en büyük suç (2026-12-14 Discord: listenin dibinde kayboluyordu)
 	for kw in [["emrine aldı", 100], ["haritadan sildi", 100], ["yerle bir", 95], ["kage'yi öldürdü", 90], ["binaları yıktı", 85], ["saldırdı", 80], ["kuyruklu canavar", 75],
 			["öldürdü", 60], ["feda etti", 60], ["yasak", 50], ["ateşe verdi", 45], ["çaldı", 40], ["kaçtı", 30], ["soydu", 20], ["kervan", 20], ["izini sürdü", 15]]:
@@ -838,7 +841,7 @@ static func on_bingo_killed(e: Dictionary) -> void:
 	if pid == "" or not all().has(pid):
 		return
 	all()[pid]["slain_by_player"] = true
-	_die(all()[pid], "Bingo avcısı tarafından öldürüldü")
+	_die(all()[pid], "$world_killed_by_bingo_hunter$")
 
 
 # ------------------------------------------------------------------ sahaya çıkış (köy takımı, düello, karşılaşma)
@@ -931,7 +934,8 @@ static func team_people(vid: String, chunin: bool, used: Dictionary) -> Array:
 # ------------------------------------------------------------------ her düşman kaynağı (yol, görev, köy, örgüt...) dünyadan gerçek biri
 ## Enemy.setup başında: adı özelleştirilmemiş sıradan kaçak / köy ninjası kalıbı, dünyada uygun Güç'teki gerçek birine dönüşür
 ## (kimliği, klanı, gözü, element(ler)i, kendi jutsuları). Kalıbın Güç'ü ve canı korunur (görev zorluğu bozulmaz).
-const GENERIC_NAMES := ["Kaçak Ninja", "Ses Ninjası", "Kumo Chunin", "Kiri Chunin", "Iwa Chunin", "Suna Chunin", "Konoha Chunin"]
+const GENERIC_NAMES := ["$misc_rogue_ninja$", "$misc_sound_ninja$", "Kumo Chūnin", "Kiri Chūnin", "Iwa Chūnin", "Suna Chūnin", "Konoha Chūnin",
+	"Kumo Chunin", "Kiri Chunin", "Iwa Chunin", "Suna Chunin", "Konoha Chunin"]   # son beşi: eski kayıtlardaki yazım
 const FILL_P := 0.8
 static var _active := {}   # kişi -> sahadaki düşman (aynı kişi aynı anda iki yerde olmasın)
 
@@ -964,7 +968,7 @@ static func fill_enemy(a: Dictionary) -> void:
 	if cands.is_empty():
 		return
 	var p: Dictionary = cands.pick_random()
-	a["name"] = String(p["name"]) + (" (Kaçak)" if rogue else "")
+	a["name"] = String(p["name"]) + ("$world_fugitive$" if rogue else "")
 	var keep_band = (a.get("look", {}) as Dictionary).get("band")
 	a["look"] = look_of(p)
 	if not rogue and keep_band != null:
@@ -1006,7 +1010,7 @@ static func on_kamui_taken(e: Node) -> void:
 		return
 	p["missing"] = true
 	p["kamui"] = true
-	log_event(p, "Kamui boyutuna çekildi")
+	log_event(p, "$misc_pulled_into_kamui_dimension$")
 
 
 static func on_kamui_released(id: String) -> void:
@@ -1015,7 +1019,7 @@ static func on_kamui_released(id: String) -> void:
 		return
 	p.erase("kamui")
 	p["missing"] = false
-	log_event(p, "Kamui boyutundan döndü")
+	log_event(p, "$world_returned_from_kamui_dimension$")
 
 
 ## Enemy.die: dünyadaki kişi de ölür (Bingo kaydı varsa o da kapanır); yakını yas tutar, intikam/uyanış zinciri başlar
@@ -1030,9 +1034,9 @@ static func on_enemy_died(e: Node, info: Dictionary) -> void:
 		# AI eşitliği: oyuncu gibi kaçak NPC de yasanın adamına yenilince çoğu zaman yakalanır, hapse götürülür
 		var where = LazyFx.g("Capture").npc_capture_where(p, info.get("attacker"))
 		if where != "":
-			LazyFx.g("Capture").npc_jail(p, where, "Av ninjalarına yenilip yakalandı")
+			LazyFx.g("Capture").npc_jail(p, where, "$world_defeated_captured_by_hunter_nin$")
 			return
-	_die(p, "%s ile savaşırken öldü" % (String(Game.profile.get("name", "bir ninja")) if by_player else "düşmanları"))
+	_die(p, Lang.f("clans_died_fighting", {"who": (String(Game.profile.get("name", "$clans_ninja$")) if by_player else "düşmanları")}))
 	var b = bingo_of(p)
 	if not b.is_empty():
 		b["status"] = "dead"

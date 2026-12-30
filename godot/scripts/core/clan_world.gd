@@ -108,80 +108,80 @@ const LOOK := {
 	"kaminarimon": {"hair": [Color(0.95, 0.85, 0.35), Color(0.15, 0.15, 0.18)], "hs": ["kirpik", "diken"], "top": Color(0.2, 0.2, 0.25), "top_style": "ceket"},
 }
 const LORE := {
-	"uchiha": ["Gözlerimiz acıyla uyanır. Sharingan'ı kazanmak istersen önce kaybetmeyi öğren.", "Ateş Uchiha'nın kanında. Gōkakyū'yu yapamayan yetişkin sayılmaz."],
-	"hyuga": ["Byakugan her şeyi görür... chakra noktalarını bile.", "Jūken bedeni değil, chakra akışını yaralar. Bir dokunuş yeter."],
-	"nara": ["Gölgem senin gölgenle birleştiğinde, ben ne yaparsam sen de onu yaparsın. Ama çok yorucu...", "Geyikleri besliyoruz; boynuzları ilaç olur."],
-	"akimichi": ["Kalori chakradır! Aç ninja savaşamaz.", "Bize şişman deme. Kemikliyiz... ve büyüyebiliriz!"],
-	"yamanaka": ["Zihnini benim zihnimle değiştirirsem bedenin artık benim. Çiçekçimizden bir şey alır mısın?"],
-	"aburame": ["Böceklerim chakranı yer. Korkma, sana dokunmazlar... ben istemedikçe.", "Konuşmayı pek sevmeyiz. Ama dinleriz."],
-	"inuzuka": ["Ninken'im kokunu bir kez aldı, artık dünyanın öbür ucunda da bulur.", "Dört ayak üstünde koşmak daha hızlı, dene!"],
-	"senju": ["Yaşam gücümüz büyüktür. Ağaç Elementi ise... toprağı ve suyu birlikte taşıyan nadir birinde uyanır."],
-	"uzumaki": ["Mühürler bizim sanatımız. Bir zincir yeter, en vahşi canavarı bile bağlar.", "Uzun yaşarız; kızıl saçlarımızdan tanınırız."],
-	"kaguya": ["Kemiklerim kılıcım, zırhım, mızrağım. Savaşmadan duramam.", "Dans eder gibi öldürürüz; Kemik Dansları beş tanedir."],
-	"yuki": ["Rüzgarla suyu birleştiren buz... aynalar arasında hızımı göremezsin.", "Kanımız yüzünden avlandık. Şimdi saklanmıyoruz."],
-	"hozuki": ["Bedenim su. Bıçağın içimden geçer, ben gülerim.", "Suyum azalırsa zayıflarım; yanında hep matara var."],
-	"chinoike": ["Ketsuryūgan kanı kontrol eder... ve gözlerine bakanın aklını.", "Klanımız sürgün edildi. Gözlerimizden korktular."],
-	"hoshigaki": ["Köpekbalıkları kardeşimdir. Chakranı ısırır, bana getirir."],
-	"sabaku": ["Kum ve demir tozu mıknatıs gibi itaat eder. Rüzgar Ülkesi'nin kalbi buradan atar."],
-	"shirogane": ["Kuklalarım benden hızlı, benden sert. İplerimi görebiliyor musun?"],
-	"hoki": ["Fırçamdan çıkan aslanlar canlanır. Mürekkebim kurumadan savaş biter."],
-	"yotsuki": ["Şimşek zırhı sinirlerimi hızlandırır. Göz kırpmadan arkandayım."],
-	"kamizuru": ["Arılarımız balmumuyla kalkan yapar. Balı tatmak ister misin? Dikkat et, sokar."],
-	"kako": ["Lav damarlarımda akar. Toprak Ülkesi'nin volkanları bizim yuvamız."],
-	"bakuha": ["Dokunduğumu patlatırım. Sanat bir anlık patlamadır, derler."],
-	"yuhi": ["Gördüğün ağaç gerçek mi? Sarmaşık boynuna dolanınca anlarsın.", "Yūhi ailesi savaşmaz; düşman kendi kâbusunda kaybolur."],
-	"gekko": ["Ay doğduğunda kılıcım hafifler.", "Hilal Dansı'nı gören ikinci bir şey görmez."],
-	"mitarashi": ["Zehir bana işlemez; o sabrı başkalarına sakla.", "Yılan gibi bekle, tek seferde vur."],
-	"shiranui": ["Bir iğne yeter; doğru noktaya.", "Dudağımdaki senbon süs değil."],
-	"momochi": ["Sekiz nokta var: gırtlak, omurga, akciğer, karaciğer, boyun damarı, köprücük, böbrek, kalp.", "Sis kalktığında iş bitmiş olur."],
-	"kurosuki": ["Kılıçlarım şimşeği çağırır; yağmurlu günü severim.", "Kara bulut bir yangın gibidir, bir kıvılcım yeter."],
-	"hagoromo": ["Pelerinimin her tüyü bir bıçak.", "Gördüğün kılıçların yarısı yok; hangisi olduğunu bilemezsin."],
-	"namikaze": ["Hız işaret koymaktır. Nereye kunai saplarsam oradayım.", "Kanımızda sarı şimşek var; Uçan Yıldırım bize kolay gelir."],
-	"iburi": ["Bedenim duman. Kılıcın içimden geçer, nefesin benimle dolar.", "Klanımızdan korkup kovdular... duman nereye isterse gider."],
-	"shimura": ["Rüzgâr görünmez; en keskin bıçak da öyle.", "Kökler toprağın altında çalışır, ağaç görünür. Biz de öyleyiz."],
-	"tsuchigumo": ["İpeğim çelikten sağlam. Ağıma takılan kurtulamaz.", "Atalarımızın yasak tekniği bir köyü siler. Mühürlü dursun."],
-	"jugo": ["Doğa enerjisi damarlarımda kaynıyor. Öfkelenirsem... uzak dur.", "Lanet mühürlerin kaynağı bizim kanımızdır."],
-	"suien": ["Şelalenin yeşil suyu yüz yılda bir kahraman doğurur. Bedelini de alır.", "Su akar, yolunu bulur; ben de öyle."],
-	"funato": ["Deniz bizi doğurdu, deniz bizi korur. Dalgayı ben çağırırım.", "Zincirli kancam en hızlı gemiyi bile durdurur."],
-	"tenro": ["Göğsündeki damga benden uzaklaşırsan seni içeriden yakar.", "Masumiyetin beni ilgilendirmez; köyün suçlu dediyse zindan senindir."],
-	"otsutsuki": ["Biz bu dünyaya ait değiliz. Chakranın kendisi bizden doğdu.", "Kül kemiklerim dokunduğunu toza çevirir."],
-	"kaminarimon": ["Şimşeği bir raya koyarsan kunai ses hızını aşar.", "Kara şimşek ailemizin sırrı. Görmeden çarpar."],
+	"uchiha": ["$clans_our_eyes_awaken_through_pain$", "$clans_fire_uchiha_blood_whoever_cant$"],
+	"hyuga": ["$clans_byakugan_sees_everything_even_chakra$", "$clans_juken_wounds_chakra_flow_not$"],
+	"nara": ["$clans_when_my_shadow_joins_yours$", "$clans_we_raise_deer_their_antlers$"],
+	"akimichi": ["$clans_calories_chakra_hungry_ninja_cant$", "$clans_dont_call_us_fat_were$"],
+	"yamanaka": ["$clans_if_i_swap_mind_with$"],
+	"aburame": ["$clans_my_insects_eat_chakra_dont$", "$clans_we_dont_like_talking_much$"],
+	"inuzuka": ["$clans_my_ninken_has_caught_scent$", "$clans_running_all_fours_faster_try$"],
+	"senju": ["$clans_our_life_force_great_as$"],
+	"uzumaki": ["$clans_seals_our_art_one_chain$", "$clans_we_live_long_can_tell$"],
+	"kaguya": ["$clans_my_bones_my_sword_my$", "$clans_we_kill_as_if_dancing$"],
+	"yuki": ["$clans_ice_that_joins_wind_water$", "$clans_we_were_hunted_for_our$"],
+	"hozuki": ["$clans_my_body_water_blade_passes$", "$clans_if_my_water_runs_low$"],
+	"chinoike": ["$clans_ketsuryugan_controls_blood_mind_whoever$", "$clans_our_clan_was_exiled_they$"],
+	"hoshigaki": ["$clans_sharks_my_brothers_they_bite$"],
+	"sabaku": ["$clans_sand_iron_dust_obey_like$"],
+	"shirogane": ["$clans_my_puppets_faster_tougher_than$"],
+	"hoki": ["$clans_lions_from_my_brush_come$"],
+	"yotsuki": ["$clans_lightning_armor_speeds_up_my$"],
+	"kamizuru": ["$clans_our_bees_make_shields_beeswax$"],
+	"kako": ["$clans_lava_flows_my_veins_volcanoes$"],
+	"bakuha": ["$clans_i_make_whatever_i_touch$"],
+	"yuhi": ["$clans_tree_see_real_youll_find$", "$clans_yuhi_family_doesnt_fight_enemy$"],
+	"gekko": ["$clans_when_moon_rises_my_sword$", "$clans_whoever_sees_crescent_dance_never$"],
+	"mitarashi": ["$clans_poison_doesnt_work_me_save$", "$clans_wait_like_snake_strike_one$"],
+	"shiranui": ["$clans_one_needle_enough_right_spot$", "$clans_senbon_my_lip_isnt_for$"],
+	"momochi": ["$clans_there_eight_points_larynx_spine$", "$clans_by_time_mist_lifts_job$"],
+	"kurosuki": ["$clans_my_swords_call_down_lightning$", "$clans_black_cloud_like_fire_one$"],
+	"hagoromo": ["$clans_every_feather_my_cloak_blade$", "$clans_half_swords_see_arent_there$"],
+	"namikaze": ["$clans_speed_about_placing_marks_wherever$", "$clans_theres_yellow_lightning_our_blood$"],
+	"iburi": ["$clans_my_body_smoke_sword_passes$", "$clans_they_feared_our_clan_drove$"],
+	"shimura": ["$clans_wind_invisible_so_sharpest_blade$", "$clans_roots_work_beneath_soil_while$"],
+	"tsuchigumo": ["$clans_my_silk_stronger_than_steel$", "$clans_our_ancestors_forbidden_technique_wipes$"],
+	"jugo": ["$clans_natural_energy_boils_my_veins$", "$clans_our_blood_source_cursed_seals$"],
+	"suien": ["$clans_once_century_waterfalls_green_water$", "$clans_water_flows_finds_its_way$"],
+	"funato": ["$clans_sea_gave_birth_us_sea$", "$clans_my_chained_hook_can_stop$"],
+	"tenro": ["$clans_stray_too_far_from_me$", "$clans_innocence_no_concern_mine_if$"],
+	"otsutsuki": ["$clans_we_dont_belong_this_world$", "$clans_my_ash_bones_turn_whatever$"],
+	"kaminarimon": ["$clans_put_lightning_rail_kunai_breaks$", "$clans_black_lightning_our_familys_secret$"],
 }
 ## Konoha'da klan bölgeleri (köy merkezine göre harita ofseti, yarıçap)
 const KONOHA_DISTRICT := {"uchiha": [Vector2(-1020, -640), 95.0], "hyuga": [Vector2(-1050, 250), 45.0]}
 
 ## Efsanevi ninjalar: Bingo Kitabı'na oyuncu seviyesi yettikçe eklenir. Hepsi özgün; imza teknikleri sıradan düşmanlarda yoktur.
 const LEGENDS := [
-	{"key": "kurogane", "name": "Tenrai Kurogane", "alias": "Kara Şimşek", "v": "kumo", "el": "raiton", "minlv": 30, "lv": 52, "wander": true,
+	{"key": "kurogane", "name": "Tenrai Kurogane", "alias": "$clans_black_lightning$", "v": "kumo", "el": "raiton", "minlv": 30, "lv": 52, "wander": true,
 		"j": ["kuroi_kaminari", "raiton_armor", "raiton_jibashi", "cho_biburato_raitonto", "raiton_shiden"], "hair": "kirpik", "hc": Color(0.95, 0.92, 0.85),
-		"top": Color(0.2, 0.2, 0.24), "skin": Color(0.55, 0.38, 0.28), "crime": "Kumo'nun şimşek zırhı sırlarını çalıp kaçtı"},
-	{"key": "yugiri", "name": "Yūgiri Kamen", "alias": "Buhar Cadısı", "v": "kiri", "el": "suiton", "minlv": 32, "lv": 55, "wander": false, "f": true,
+		"top": Color(0.2, 0.2, 0.24), "skin": Color(0.55, 0.38, 0.28), "crime": "$clans_stole_kumos_lightning_armor_secrets$"},
+	{"key": "yugiri", "name": "Yūgiri Kamen", "alias": "$clans_steam_witch$", "v": "kiri", "el": "suiton", "minlv": 32, "lv": 55, "wander": false, "f": true,
 		"j": ["joki_boi", "suiton_daibakufu_no_jutsu", "kirigakure_no_jutsu"], "nat": ["futton"], "hair": "yele", "hc": Color(0.7, 0.3, 0.14),
-		"top": Color(0.2, 0.3, 0.45), "crime": "Kaynar buharıyla bir kaleyi eritti"},
-	{"key": "rinkai", "name": "Kagerō Rinkai", "alias": "Altı Yolun Vârisi", "v": "ame", "el": "", "minlv": 45, "lv": 88, "wander": true,
+		"top": Color(0.2, 0.3, 0.45), "crime": "$clans_melted_fortress_with_boiling_steam$"},
+	{"key": "rinkai", "name": "Kagerō Rinkai", "alias": "$clans_heir_six_paths$", "v": "ame", "el": "", "minlv": 45, "lv": 88, "wander": true,
 		"eye": 6, "style": "fuin", "j": ["shinra_tensei", "bansho_ten_in", "kuroki_jushinki", "chibaku_tensei"], "hair": "uzun", "hc": Color(0.85, 0.35, 0.2),
-		"top": Color(0.12, 0.12, 0.16), "crime": "Halkalı gözleriyle bir dağ köyünü göğe kaldırıp yerle bir etti"},
-	{"key": "senba", "name": "Uchiha Senba", "alias": "Bin Kuşun Gözü", "v": "konoha", "clan": "uchiha", "el": "katon", "minlv": 40, "lv": 64, "wander": true,
+		"top": Color(0.12, 0.12, 0.16), "crime": "$clans_lifted_mountain_village_into_sky$"},
+	{"key": "senba", "name": "Uchiha Senba", "alias": "$clans_eye_thousand_birds$", "v": "konoha", "clan": "uchiha", "el": "katon", "minlv": 40, "lv": 64, "wander": true,
 		"eye": 4, "j": ["katon_goka_messhitsu", "katon_goka_senpu", "chidori_eiso", "chidori_senbon", "katon_ryuen_hoka_no_jutsu"], "hair": "uzun",
-		"hc": Color(0.05, 0.05, 0.08), "top": Color(0.1, 0.1, 0.14), "crime": "Mangekyō'sunu uyandırmak için kendi takımını feda etti"},
-	{"key": "ginsetsu", "name": "Kinro Ginsetsu", "alias": "Hazine Avcısı", "v": "tetsu", "el": "fuuton", "minlv": 45, "lv": 68, "wander": true,
+		"hc": Color(0.05, 0.05, 0.08), "top": Color(0.1, 0.1, 0.14), "crime": "$clans_sacrificed_their_own_team_awaken$"},
+	{"key": "ginsetsu", "name": "Kinro Ginsetsu", "alias": "$clans_treasure_hunter$", "v": "tetsu", "el": "fuuton", "minlv": 45, "lv": 68, "wander": true,
 		"j": ["bashosen_kaze_no_maki", "bashosen_hi_no_maki", "kaze_no_yaiba", "ukojizai_no_jutsu"], "hair": "geriye", "hc": Color(0.85, 0.75, 0.35),
-		"top": Color(0.55, 0.45, 0.2), "crime": "Altı Yol'un hazinelerinden ikisini mezar odasından çaldı"},
-	{"key": "hakotsu", "name": "Kaguya Hakotsu", "alias": "Gezgin Kemik", "v": "kiri", "clan": "kaguya", "el": "", "minlv": 28, "lv": 46, "wander": true,
-		"j": [], "hair": "uzun", "hc": Color(0.95, 0.95, 0.97), "top": Color(0.9, 0.88, 0.92), "crime": "Üç köyün sınır karakolunu tek başına yok etti"},
-	{"key": "byakuren", "name": "Hyūga Byakuren", "alias": "Ak Göz", "v": "konoha", "clan": "hyuga", "el": "", "minlv": 35, "lv": 58, "wander": false,
-		"eye": 2, "j": [], "hair": "yele", "hc": Color(0.1, 0.09, 0.09), "top": Color(0.85, 0.82, 0.75), "f": true, "crime": "Kafes Kuş Mühürü'nü kırıp yan aileden kaçtı"},
-	{"key": "nekome", "name": "Mikazuki Nekome", "alias": "Kedi Alevi", "v": "kusa", "el": "katon", "minlv": 25, "lv": 40, "wander": true,
+		"top": Color(0.55, 0.45, 0.2), "crime": "$clans_stole_two_six_paths_treasures$"},
+	{"key": "hakotsu", "name": "Kaguya Hakotsu", "alias": "$clans_wandering_bone$", "v": "kiri", "clan": "kaguya", "el": "", "minlv": 28, "lv": 46, "wander": true,
+		"j": [], "hair": "uzun", "hc": Color(0.95, 0.95, 0.97), "top": Color(0.9, 0.88, 0.92), "crime": "$clans_single_handedly_destroyed_border_posts$"},
+	{"key": "byakuren", "name": "Hyūga Byakuren", "alias": "$clans_white_eye$", "v": "konoha", "clan": "hyuga", "el": "", "minlv": 35, "lv": 58, "wander": false,
+		"eye": 2, "j": [], "hair": "yele", "hc": Color(0.1, 0.09, 0.09), "top": Color(0.85, 0.82, 0.75), "f": true, "crime": "$clans_broke_caged_bird_seal_fled$"},
+	{"key": "nekome", "name": "Mikazuki Nekome", "alias": "$clans_cat_flame$", "v": "kusa", "el": "katon", "minlv": 25, "lv": 40, "wander": true,
 		"j": ["katon_housenka", "nezumi_kedama", "katon_goukakyuu"], "hair": "topuz", "hc": Color(0.55, 0.55, 0.6), "top": Color(0.45, 0.25, 0.4), "f": true,
-		"crime": "Daimyo sarayından kedi parşömenini kaçırdı"},
-	{"key": "jinkai", "name": "Ōkabe Jinkai", "alias": "Toz Hükümdarı", "v": "iwa", "el": "doton", "minlv": 55, "lv": 80, "wander": false,
+		"crime": "$clans_stole_cat_scroll_from_daimyos$"},
+	{"key": "jinkai", "name": "Ōkabe Jinkai", "alias": "$clans_lord_dust$", "v": "iwa", "el": "doton", "minlv": 55, "lv": 80, "wander": false,
 		"j": ["doton_kajugan_no_jutsu", "doton_chokajugan_no_jutsu"], "nat": ["jinton"], "hair": "kel", "hc": Color(0.8, 0.8, 0.8),
-		"top": Color(0.45, 0.25, 0.2), "crime": "Bir dağı Jinton ile buharlaştırdı; arkasında hiçbir şey kalmadı"},
-	{"key": "kessui", "name": "Chinoike Kessui", "alias": "Kan Gölgesi", "v": "kumo", "clan": "chinoike", "el": "", "minlv": 33, "lv": 54, "wander": true,
-		"eye": 3, "j": [], "hair": "uzun", "hc": Color(0.45, 0.05, 0.08), "top": Color(0.18, 0.08, 0.1), "f": true, "crime": "Bir kasabayı kan genjutsusuyla birbirine düşürdü"},
-	{"key": "raigo", "name": "Raigō", "alias": "Fırtına Ejderi", "v": "kumo", "clan": "", "el": "raiton", "minlv": 42, "lv": 62, "wander": true,
+		"top": Color(0.45, 0.25, 0.2), "crime": "$clans_vaporized_mountain_with_jinton_nothing$"},
+	{"key": "kessui", "name": "Chinoike Kessui", "alias": "$clans_blood_shadow$", "v": "kumo", "clan": "chinoike", "el": "", "minlv": 33, "lv": 54, "wander": true,
+		"eye": 3, "j": [], "hair": "uzun", "hc": Color(0.45, 0.05, 0.08), "top": Color(0.18, 0.08, 0.1), "f": true, "crime": "$clans_turned_town_against_itself_with$"},
+	{"key": "raigo", "name": "Raigō", "alias": "$clans_storm_dragon$", "v": "kumo", "clan": "", "el": "raiton", "minlv": 42, "lv": 62, "wander": true,
 		"j": ["raiton_sandageto", "raiton_kage_bunshin_no_jutsu"], "hair": "diken", "hc": Color(0.85, 0.82, 0.4), "top": Color(0.3, 0.32, 0.45),
-		"crime": "Ranton ile Kumo'nun gözetleme kulelerini yıktı"},
+		"crime": "$clans_toppled_kumos_watchtowers_with_ranton$"},
 ]
 
 var _groups := {}        # köy id -> klan grupları (sakinler)
@@ -211,7 +211,7 @@ const SAND_LINES := {
 		"satetsu_kaiho", "satetsu_kurogane_no_tsubasa", "satetsu_heki", "satetsu_buki", "satetsu_nami", "satetsu_bunshin", "satetsu_karada", "jitetsu_fuin_to", "rendan_satetsu_shigure", "kurogane_jigoku"],
 }
 const SAND_LINE_ORDER := ["suna", "sakin", "satetsu"]
-const SAND_LINE_NAMES := {"suna": "Kum (Gaara)", "sakin": "Altın Kum (Rasa)", "satetsu": "Demir Kum (Üçüncü Kazekage)"}
+const SAND_LINE_NAMES := {"suna": "$clans_sand_gaara$", "sakin": "$clans_gold_dust_rasa$", "satetsu": "$clans_iron_sand_third_kazekage$"}
 
 
 static func sand_line_of(jid: String) -> String:
@@ -363,7 +363,7 @@ static func make_enemy(c: String, lv: int, opts := {}) -> Dictionary:
 	a["jutsu"] = js
 	a.erase("auto_jutsu")
 	a["clan"] = c
-	a["name"] = opts.get("name", "Kaçak %s — %s" % [clan_name(c), person_name(c, female).split(" ")[1]])
+	a["name"] = opts.get("name", Lang.f("clans_rogue", {"clan": clan_name(c), "female": person_name(c, female).split(" ")[1]}))
 	a["look"] = clan_look(c, opts.get("outfit", "rogue"), vid, female)
 	if opts.has("look"):
 		a["look"] = (opts["look"] as Dictionary).duplicate()   # düello/saldırı: NPC'nin kendi görünüşü (cinsiyet, saç, kıyafet) aynen
@@ -429,9 +429,9 @@ func decorate_bingo(e: Dictionary) -> void:
 	if MAIN_EL.has(c) and String(MAIN_EL[c]) != "":
 		e["element"] = MAIN_EL[c]
 	if EYE_KIND.has(c):
-		e["crimes"].append("%s taşıyor — yenilirse gözleri alınabilir" % ["", "Sharingan", "Byakugan", "Ketsuryūgan"][int(EYE_KIND[c])])
+		e["crimes"].append(Lang.fmt("$clans_carries_their_eyes_can_be$", ["", "Sharingan", "Byakugan", "Ketsuryūgan"][int(EYE_KIND[c])]))
 	else:
-		e["crimes"].append("%s klanının gizli tekniklerini biliyor" % clan_name(c))
+		e["crimes"].append(Lang.f("clans_knows_secret_techniques_clan", {"clan": clan_name(c)}))
 
 
 ## _bb_spawn: arketipi klan / efsane verisiyle süsle
@@ -472,7 +472,7 @@ func after_bingo_spawn(e: Dictionary, b: Enemy) -> void:
 		after_spawn_enemy(b, c, int(e["level"]), int(e.get("eye", 0)))
 	if e.has("legend"):
 		FX.aura(b, Color(0.95, 0.85, 0.5) if not e.has("eye") else Color(0.9, 0.2, 0.2), 1.4, Vector3(0, 0.9, 0), 0.0)
-		Hud.banner("EFSANEVİ NİNJA", "«%s» %s seni fark etti!" % [e["alias"], e["name"]], Color(1, 0.6, 0.3))
+		Hud.banner("$clans_legendary_ninja$", Lang.f("clans_has_noticed", {"alias": e["alias"], "who": Lang.who(e)}), Color(1, 0.6, 0.3))
 
 
 ## Efsaneleri oyuncunun seviyesi yettikçe Bingo Kitabı'na ekle
@@ -490,14 +490,14 @@ func _seed_legends() -> void:
 			continue
 		lst.append(_legend_entry(L, int(bb["next"])))
 		bb["next"] = int(bb["next"]) + 1
-		Hud.msg("Bingo Kitabı'na efsanevi bir isim eklendi: «%s»" % L["alias"], Color(1, 0.7, 0.4))
+		Hud.msg(Lang.f("clans_legendary_name_has_been_added", {"alias": L["alias"]}), Color(1, 0.7, 0.4))
 
 
 ## Efsane kalıbı (teknik tarzı, köy, suç) sabit; onu taşıyan KİŞİ her oyunda başka: ad, takma ad, cinsiyet, saç, güç
-const LEGEND_ALIAS := {"raiton": ["Kara Şimşek", "Gök Gürültüsü", "Mavi Kıvılcım", "Fırtına Ejderi", "Yıldırım Pençesi"],
-	"suiton": ["Buhar Cadısı", "Sis Gölgesi", "Kaynar Dalga", "Derin Akıntı"], "katon": ["Kedi Alevi", "Kül Kuşu", "Kızıl Ejder", "Yanık Gölge"],
-	"fuuton": ["Hazine Avcısı", "Rüzgar Hırsızı", "Kesen Esinti", "Boran"], "doton": ["Toz Hükümdarı", "Taş Kalp", "Dağ Yıkan", "Kum Kral"],
-	"": ["Sessiz Ölüm", "Yarım Ay", "Gece Kuzgunu", "Soluk Gölge", "Kayıp Ruh", "Kırık Mühür"]}   # + efsanenin kendi kanon takma adı
+const LEGEND_ALIAS := {"raiton": ["$clans_black_lightning$", "$clans_thunder$", "$clans_blue_spark$", "$clans_storm_dragon$", "$clans_lightning_claw$"],
+	"suiton": ["$clans_steam_witch$", "$clans_mist_shadow$", "$clans_boiling_wave$", "$clans_deep_current$"], "katon": ["$clans_cat_flame$", "$clans_ash_bird$", "$clans_crimson_dragon$", "$clans_burnt_shadow$"],
+	"fuuton": ["$clans_treasure_hunter$", "$clans_wind_thief$", "$clans_cutting_breeze$", "$clans_squall$"], "doton": ["$clans_lord_dust$", "$clans_stone_heart$", "$clans_mountain_breaker$", "$clans_sand_king$"],
+	"": ["$clans_silent_death$", "$clans_half_moon$", "$clans_night_raven$", "$clans_pale_shadow$", "$clans_lost_soul$", "$clans_broken_seal$"]}   # + efsanenin kendi kanon takma adı
 const LEGEND_HAIR := ["uzun", "yele", "diken", "kısa", "atkuyruğu", "topuz", "dağınık", "geriye", "kirpik"]
 
 
@@ -525,7 +525,7 @@ func _legend_entry(L: Dictionary, id: int) -> Dictionary:
 		lk["skin"] = L["skin"]
 	var lv := int(who["lv"])
 	var e := {"id": id, "legend": L["key"], "name": who["name"], "alias": who["alias"], "village": L["v"], "rank": "S",
-		"bounty": 40000 + lv * 900, "crimes": [L["crime"], "Efsanevi S-rank: imza teknikleri kullanır"], "element": L["el"],
+		"bounty": 40000 + lv * 900, "crimes": [L["crime"], "$clans_legendary_rank_uses_signature_techniques$"], "element": L["el"],
 		"hide": hide, "area": [hide[0] + randf_range(-400, 400), hide[1] + randf_range(-400, 400)], "known": 650.0, "status": "alive", "tracked": false,
 		"level": lv, "hp": 900.0 + lv * 60.0, "power": 1.8 + lv * 0.04, "escorts": 2, "escort_kind": "rogue", "look": _hexlook(lk),
 		"jutsu": L["j"], "wander": L.get("wander", false)}
@@ -538,7 +538,7 @@ func _legend_entry(L: Dictionary, id: int) -> Dictionary:
 	if L.has("nat"):
 		e["nat"] = L["nat"]
 	if L.get("wander", false):
-		e["crimes"].append("Bölgeler arasında dolaşır — son görüldüğü yer değişebilir")
+		e["crimes"].append("$clans_roams_between_regions_their_last$")
 	return e
 
 
@@ -562,7 +562,7 @@ func legend_pack(e: Dictionary) -> void:
 	e["power"] = 1.8 + int(e["level"]) * 0.04
 	e["bounty"] = 40000 + int(e["level"]) * 900
 	e["crimes"].append(String(L["crime"]))
-	e["crimes"].append("Efsanevi S-rank: imza teknikleri kullanır")
+	e["crimes"].append("$clans_legendary_rank_uses_signature_techniques$")
 
 
 ## Gezgin efsaneler: oyuncu yakında değilken saklandığı yer başka bir köyün çevresine kayar
@@ -583,7 +583,7 @@ func _wander_legends() -> void:
 		else:
 			e["area"] = [hide[0] + randf_range(-250, 250), hide[1] + randf_range(-250, 250)]
 			e["known"] = 400.0
-			Hud.msg("Takip ettiğin «%s» yer değiştirdi: %s civarında görülmüş." % [e["alias"], Game.region_name(Game.from_map(Vector2(e["area"][0], e["area"][1])))], Color(1, 0.7, 0.4))
+			Hud.msg(Lang.f("clans_whom_youre_tracking_has_moved", {"alias": e["alias"], "area": Game.region_name(Game.from_map(Vector2(e["area"][0], e["area"][1])))}), Color(1, 0.7, 0.4))
 
 
 # ------------------------------------------------------------------ köy sakinleri
@@ -751,17 +751,17 @@ func _make_resident(g: Dictionary, i: int, plan := {}) -> void:
 	var female: bool = plan["female"]
 	var age: String = plan["age"]
 	r.given = person_name(c, female)
-	r.display_override = r.given if age != "child" else "%s (çocuk)" % r.given
+	r.display_override = r.given if age != "child" else Lang.f("clans_child", {"given": r.given})
 	r.role = "nurse" if age != "child" else "kid"
 	r.wander_r = 7.0
 	r.look_extra = plan["look"]
-	r.lines_override = LORE.get(c, ["%s klanındanım. Köyümüzü korumak görevimiz." % clan_name(c)])
+	r.lines_override = LORE.get(c, [Lang.f("clans_im_clan_protecting_our_village", {"clan": clan_name(c)})])
 	if plan.has("folk"):   # gerçek klan üyesi: kendi adı ve kendi hayatı (ailesi, mesleği, rütbesi)
 		var CF = LazyFx.g("ClanFolk")
 		var fp: Dictionary = CF.rec(vid, c).get("m", {}).get(String(plan["folk"]), {})
 		if not fp.is_empty() and not fp.get("d", false):
 			r.given = CF.pname(fp, c)
-			r.display_override = r.given if age != "child" else "%s (çocuk)" % r.given
+			r.display_override = r.given if age != "child" else Lang.f("clans_child", {"given": r.given})
 			r.lines_override = CF.life_lines(vid, c, fp) + (r.lines_override as Array)
 			r.set_meta("clan_folk", [vid, c, String(fp["id"])])
 			CF.on_stage(String(fp["id"]), r)

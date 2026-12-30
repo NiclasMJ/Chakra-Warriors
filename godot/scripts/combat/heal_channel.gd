@@ -58,7 +58,7 @@ func _end(hit: bool) -> void:
 		if c == Game.player:
 			Buffs.remove("heal_channel")
 			if hit:
-				Combat.popup_text(c.global_position + Vector3.UP * 2.4, "İyileştirme kesildi!", Color(1.0, 0.5, 0.4))
+				Combat.popup_text(c.global_position + Vector3.UP * 2.4, "$combat_healing_interrupted$", Color(1.0, 0.5, 0.4))
 		queue_free()
 
 
@@ -77,7 +77,7 @@ func _process(dt: float) -> void:
 	if c == Game.player:
 		held = Input.is_action_pressed(key)
 		if held:
-			Buffs.add("heal_channel", 0.3, {"speed": 0.4, "_name": "İyileştiriyor", "_desc": "tuş basılı kaldıkça can dolar, chakra erir"})
+			Buffs.add("heal_channel", 0.3, {"speed": 0.4, "_name": "$combat_healing$", "_desc": "$combat_health_fills_while_key_held$"})
 	else:
 		held = t < NPC_MAX and float(c.hp) < float(c.max_hp) * 0.95
 	var ch = c.get("chakra")

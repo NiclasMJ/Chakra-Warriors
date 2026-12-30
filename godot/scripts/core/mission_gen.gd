@@ -6,103 +6,103 @@ extends RefCounted
 
 const FIRST_M := ["Takeshi", "Jiro", "Kenji", "Haruto", "Daisuke", "Ryo", "Shota", "Yuto", "Kaito", "Isamu", "Tetsuo", "Goro", "Hideo", "Masaru", "Noboru", "Akio", "Benji", "Shin", "Toru", "Yasu"]
 const FIRST_F := ["Aiko", "Emi", "Haruka", "Kaori", "Mika", "Nanami", "Rina", "Sakiko", "Tomoe", "Yumi", "Chiyo", "Fumiko", "Hoshi", "Kiku", "Natsu", "Ume", "Midori", "Sachi", "Akane", "Rei"]
-const JOBS := ["Çiftçi", "Balıkçı", "Tüccar", "Demirci", "Çömlekçi", "Han Sahibi", "Değirmenci", "Ormancı", "Rahip", "Şifacı", "Terzi", "Aşçı", "Yaşlı Bilge", "Kâtip", "Marangoz", "Arıcı", "Çay Ustası", "Köprü Bekçisi", "Seyyar Satıcı", "Muhtar"]
-const BANDITS := ["Kızıl Bez Çetesi", "Kara Tilki Yağmacıları", "Demir Diş Haydutları", "Kırık Kılıç Çetesi", "Gece Kargaları", "Tuz Yolu Haydutları", "Sarı Toz Çetesi", "Kemik Maskeliler", "Dağ Kurtları", "Paslı Zincir Çetesi"]
-const ROGUES := ["Kaçak Chūnin", "Kiralık Ninja", "Sahte Rahip", "Zehir Ustası", "Çapulcu Ninja", "Paralı Kılıççı", "Mühür Hırsızı", "Gölge Tüccarı"]
-const BOSS_T := ["Tek Göz", "Kızıl Pençe", "Yaşlı Kurt", "Demir Yumruk", "Sessiz", "Yılan Dil", "Kara Kuzgun", "Altın Diş", "Kırık Burun", "Fırtına"]
-const PLACES := ["değirmen", "eski köprü", "dağ geçidi", "orman tapınağı", "terk edilmiş maden", "nehir kıyısı", "pirinç tarlası", "eski kale", "bambu korusu", "han"]
+const JOBS := ["$misc_farmer$", "$misc_fisher$", "$missions_merchant$", "$missions_blacksmith$", "$missions_potter$", "$missions_innkeeper$", "$missions_miller$", "$missions_forester$", "$friends_priest$", "$missions_healer$", "Terzi", "$missions_cook$", "$missions_old_sage$", "$missions_clerk$", "$missions_carpenter$", "$missions_beekeeper$", "$missions_tea_master$", "$missions_bridge_keeper$", "$missions_peddler$", "$missions_headman$"]
+const BANDITS := ["$missions_red_rag_gang$", "$missions_black_fox_raiders$", "$missions_iron_tooth_bandits$", "$missions_broken_sword_gang$", "$missions_night_crows$", "$missions_salt_road_bandits$", "$missions_yellow_dust_gang$", "$missions_bone_masks$", "$missions_mountain_wolves$", "$missions_rusty_chain_gang$"]
+const ROGUES := ["$missions_rogue_chunin$", "$missions_ninja_for_hire$", "$missions_false_priest$", "$missions_poison_master$", "$missions_marauder_ninja$", "$missions_mercenary_swordsman$", "$missions_seal_thief$", "$missions_shadow_merchant$"]
+const BOSS_T := ["$missions_one_eye$", "$missions_red_claw$", "$missions_old_wolf$", "$skills_tai1_name$", "$missions_silent$", "$missions_snake_tongue$", "$missions_black_raven$", "$missions_gold_tooth$", "$missions_broken_nose$", "$combat_storm$"]
+const PLACES := ["$missions_mill$", "$missions_old_bridge$", "$missions_mountain_pass$", "$missions_forest_shrine$", "$missions_abandoned_mine$", "$missions_riverbank$", "$missions_rice_paddy$", "$missions_old_fort$", "$missions_bamboo_grove$", "$missions_inn_place$"]
 const COLLECT := [
-	["Şifalı Otlar", "şifalı ot", "Hastanede ilaç stoku bitti. Ormandan şifalı ot getir."],
-	["Kayıp Mektuplar", "mektup", "Postacının çantası fırtınada yırtıldı, mektuplar etrafa saçıldı. Hepsini topla."],
-	["Dağılmış Kargo", "kargo sandığı", "Devrilen bir arabanın yükü yamaca saçıldı. Sandıkları topla."],
-	["Yabani Mantar", "yabani mantar", "Han sahibinin akşam yemeği için yabani mantar lazım. Zehirlileri karıştırma."],
-	["Yabani Bal", "bal peteği", "Arıcının kovanları rüzgârda devrildi, petekler ormana dağıldı."],
-	["Nehir Taşları", "yassı nehir taşı", "Tapınak bahçesi için nehirden yassı taşlar gerek."],
-	["Kaçan Tavuklar", "tavuk", "Kümes kapısı açık kalmış, tavuklar her yere dağıldı!"],
-	["Eski Mühür Kâğıtları", "mühür kâğıdı", "Eski bir savaş alanında hâlâ aktif mühür kâğıtları var. Toplayıp tapınağa götür."],
-	["Kuş Yumurtaları", "nadir kuş yumurtası", "Bir bilgin nadir kuşların yumurtalarını inceliyor. Yuvaları bozmadan topla."],
-	["Kayıp Oyuncaklar", "tahta oyuncak", "Çocuklar oynarken tahta oyuncaklarını ormana kaybetti."],
-	["Kâğıt Fenerler", "kâğıt fener", "Festival fenerleri rüzgârla uçup gitti. Akşama kadar topla."],
-	["Çay Yaprakları", "çay yaprağı", "Çay ustası dağ yamacındaki yabani çay yapraklarını istiyor."],
-	["Kayıp Kunai", "eski kunai", "Eski bir antrenman alanında paslı kunailer toplanacak; çocuklar yaralanmasın."],
-	["Odun Toplama", "kuru odun", "Kış yaklaşıyor; yaşlıların evi için kuru odun lazım."],
-	["Balık Ağları", "balık ağı", "Fırtına balıkçı ağlarını kıyıya savurdu. Topla, onarılacak."],
+	["$missions_medicinal_herbs$", "şifalı ot", "$missions_hospital_has_run_out_medicine$"],
+	["$missions_lost_letters$", "mektup", "$missions_postmans_bag_tore_storm_letters$"],
+	["$missions_scattered_cargo$", "$missions_cargo_crate$", "$missions_overturned_carts_load_spilled_down$"],
+	["$missions_wild_mushrooms$", "$missions_wild_mushroom$", "$missions_innkeeper_needs_wild_mushrooms_for$"],
+	["$missions_wild_honey$", "$missions_honeycomb$", "$missions_beekeepers_hives_were_knocked_over$"],
+	["$missions_river_stones$", "$missions_flat_river_stone$", "$missions_flat_stones_from_river_needed$"],
+	["$missions_runaway_chickens$", "tavuk", "$missions_coop_door_was_left_open$"],
+	["$missions_old_seal_tags$", "$missions_seal_tag$", "$missions_there_still_active_seal_tags$"],
+	["$missions_bird_eggs$", "$missions_rare_bird_egg$", "$missions_scholar_studying_eggs_rare_birds$"],
+	["$missions_lost_toys$", "$missions_wooden_toy$", "$missions_children_lost_their_wooden_toys$"],
+	["$missions_paper_lanterns$", "$missions_paper_lantern$", "$missions_festival_lanterns_blew_away_wind$"],
+	["$missions_tea_leaves$", "$missions_tea_leaf$", "$missions_tea_master_wants_wild_tea$"],
+	["$missions_lost_kunai$", "$missions_old_kunai$", "$missions_rusty_kunai_need_collecting_from$"],
+	["$missions_firewood_gathering$", "$missions_dry_firewood$", "$missions_winter_coming_elders_home_needs$"],
+	["$missions_fishing_nets$", "$missions_fishing_net$", "$missions_storm_flung_fishing_nets_onto$"],
 ]
 const DEFEND := [
-	["Çiftlik Baskını", "Gece çiftliğe %s baskın yapıyor. Hasadı koru."],
-	["Pazar Kavgası", "Pazarda %s kabadayılık yapıp tezgâhları deviriyor. Düzeni sağla."],
-	["Köprü Savunması", "Köyü kasabaya bağlayan köprüyü %s ele geçirmek istiyor."],
-	["Değirmen Kuşatması", "Değirmenin un stoğunu %s yağmalamaya geliyor."],
-	["Han Baskını", "Yol üstündeki hana %s dadandı; yolcular tehlikede."],
-	["Tapınak Muhafızlığı", "Tapınağın kutsal emanetlerine %s göz koydu. Gece nöbet tut."],
-	["Hasat Şenliği", "Hasat şenliği sırasında %s kargaşa çıkarmayı planlıyor."],
-	["Maden Girişi", "Madencilerin girişini %s tuttu, içeride işçiler mahsur."],
-	["Liman Rıhtımı", "Rıhtımdaki yük gemilerine %s saldırmaya hazırlanıyor."],
+	["$missions_farm_raid$", "$missions_raiding_farm_at_night_protect$"],
+	["$missions_market_brawl$", "$missions_bullying_people_at_market_knocking$"],
+	["$missions_bridge_defense$", "$missions_want_seize_bridge_connecting_village$"],
+	["$missions_mill_siege$", "$missions_coming_loot_mills_flour_stores$"],
+	["$missions_inn_raid$", "$missions_have_taken_haunting_roadside_inn$"],
+	["$missions_temple_guard$", "$missions_have_their_eyes_temples_sacred$"],
+	["$missions_harvest_festival$", "$missions_plan_cause_chaos_during_harvest$"],
+	["$missions_mine_entrance$", "$missions_have_seized_miners_entrance_workers$"],
+	["$missions_harbour_dock$", "$missions_preparing_attack_cargo_ships_at$"],
 ]
 const CAMP := [
-	["Yol Kesiciler", "Ticaret yolunda %s yolcuları soyuyor. Kamplarını dağıt."],
-	["Kaçak Madenciler", "%s dağdaki madeni izinsiz kazıyor, köyün suyunu zehirliyor."],
-	["Sahte Sikke Atölyesi", "%s sahte ryō basıp pazarlara sürüyor. Atölyelerini bas."],
-	["Kaçak Silah Deposu", "%s yasak silahları bir kampta biriktiriyor."],
-	["Yağmacı Kampı", "Komşu köyleri yağmalayan %s ormanda kamp kurmuş."],
-	["Kaçakçı Kampı", "Sınırdan kaçak mal geçiren %s ormanda saklanıyor."],
-	["Fidyeciler", "%s tüccarları kaçırıp fidye istiyor. Kampı dağıt, bir daha cesaret edemesinler."],
-	["Eski Kale Yağmacıları", "Terk edilmiş kaleye %s yerleşti ve çevreye korku salıyor."],
-	["Ormandaki Yangıncılar", "%s orman yakıp toprağı ucuza kapatıyor."],
+	["$missions_highwaymen$", "$missions_robbing_travellers_trade_road_break$"],
+	["$missions_illegal_miners$", "$missions_digging_mountain_mine_without_permission$"],
+	["$missions_counterfeit_mint$", "$missions_minting_fake_ryo_spreading_them$"],
+	["$missions_illegal_weapons_cache$", "$missions_stockpiling_forbidden_weapons_camp$"],
+	["$missions_raider_camp$", "$missions_who_have_been_raiding_nearby$"],
+	["$missions_smuggler_camp$", "$missions_smuggling_goods_across_border_hiding$"],
+	["$missions_ransomers$", "$missions_kidnapping_merchants_for_ransom_break$"],
+	["$missions_old_fort_raiders$", "$missions_have_settled_abandoned_fort_spreading$"],
+	["$missions_forest_arsonists$", "$missions_burning_forest_grab_land_cheap$"],
 ]
 const ESCORT := [
-	["Tüccar Kervanı", "Tüccar %s mallarını komşu kasabaya taşıyor. Yolda haydutlar var.", "Mallarım değerli, gözünü dört aç.", "Sağ salim geldik! Payını hak ettin."],
-	["Gezgin Hekim", "Gezgin hekim %s salgın olan köye ilaç götürüyor.", "İlaçlar zamanında yetişmezse çok kişi ölür.", "Zamanında yetiştik. Hastalar sana dua edecek."],
-	["Gelin Alayı", "%s komşu kasabadaki düğününe gidiyor; kıskanç bir talip haydut tuttu.", "Bu yolculuk hayatımın en önemli günü...", "Düğünüme sen de gel, olur mu?"],
-	["Yaşlı Rahip", "Yaşlı rahip %s kutsal bir parşömeni tapınağa götürüyor.", "Bu parşömen yüz yıldır korunuyor.", "Parşömen yerine ulaştı. Tanrılar seni korusun."],
-	["Âlim ve Kitapları", "Âlim %s nadir kitaplarını kütüphaneye taşıyor.", "Kitaplarım altından değerli, dikkat et!", "Bilgi güvende. Teşekkürler genç ninja."],
-	["Gezgin Tiyatro", "Gezgin tiyatro topluluğu ve lideri %s bir sonraki kasabaya gidiyor.", "Sahne kostümlerimiz arabada; onlara dokunmasınlar!", "Bu akşamki gösteriye ön sıradan bilet senin!"],
-	["Köprü Ustası", "Köprü ustası %s yıkılan köprüyü onarmaya gidiyor; birileri onarılmasını istemiyor.", "Köprü onarılırsa birileri haraç kaybedecek.", "Köprü yeniden ayağa kalkacak. Senin sayende."],
-	["Elçi Mektubu", "Daimyō elçisi %s gizli bir mektup taşıyor.", "Mektubun içeriğini sorma. Sadece beni oraya ulaştır.", "Görev tamam. Daimyō bu hizmeti unutmaz."],
+	["$missions_merchant_caravan$", "$missions_merchant_carrying_goods_neighbouring_town$", "$missions_my_goods_valuable_keep_eyes$", "$missions_we_made_safe_sound_youve$"],
+	["$missions_travelling_doctor$", "$missions_travelling_doctor_taking_medicine_village$", "$missions_if_medicine_doesnt_arrive_time$", "$missions_we_made_time_sick_will$"],
+	["$missions_bridal_procession$", "$missions_heading_their_wedding_neighbouring_town$", "$missions_this_journey_most_important_day$", "$missions_will_come_my_wedding_too$"],
+	["$missions_old_priest$", "$missions_old_priest_taking_sacred_scroll$", "$missions_this_scroll_has_been_protected$", "$missions_scroll_has_reached_its_place$"],
+	["$missions_scholar_their_books$", "$missions_scholar_moving_their_rare_books$", "$missions_my_books_worth_more_than$", "$missions_knowledge_safe_thank_young_ninja$"],
+	["$missions_travelling_theatre$", "$missions_travelling_theatre_troupe_its_leader$", "$missions_our_stage_costumes_cart_dont$", "$missions_front_row_ticket_tonights_show$"],
+	["$missions_bridge_builder$", "$missions_bridge_builder_going_repair_collapsed$", "$missions_if_bridge_repaired_someone_will$", "$missions_bridge_will_stand_again_thanks$"],
+	["$missions_envoys_letter$", "$missions_daimyos_envoy_carrying_secret_letter$", "$missions_dont_ask_whats_letter_just$", "$missions_mission_complete_daimyo_wont_forget$"],
 ]
 const RESCUE := [
 	# başlık, özet, köyde bekleyen yakını, kavuşunca rehinenin sözü, yakınının sözü, teşekkür
-	["Kaçırılan Çırak", "Demircinin çırağı %s haydutlarca kaçırıldı.", "Demirci", "Usta!", "Evlat! Örsün başı sensiz bomboştu...", "Çırağımı sağ getirdin. Körüğü yeniden yakarız artık. Al, hak ettin."],
-	["Kayıp Avcı", "Avcı %s günlerdir dönmedi; bir kampta esir tutulduğu söyleniyor.", "Avcının Eşi", "Döndüm, buradayım!", "Günlerdir kapıda bekliyorum... Döndün!", "Onu bana geri getirdin. Evde ne varsa topladım, lütfen al."],
-	["Rehin Tüccar", "Tüccar %s fidye için kaçırıldı.", "Tüccarın Kardeşi", "Kardeşim!", "Fidyeyi toplayamamıştık... Yaşıyorsun!", "Fidyeye ayırdığımız para senin hakkın. Al."],
-	["Kaçırılan Şifacı", "Köyün tek şifacısı %s yaralı haydutları tedavi etsin diye kaçırıldı.", "Muhtar", "Muhtar, hastalar nasıl?", "Şifacımız döndü! Hastalar seni bekliyor.", "Köy şifacısız kalsaydı kışı çıkaramazdık. Herkes bir şeyler koydu, al."],
-	["Kayıp Öğrenci", "Akademi öğrencisi %s gizli antrenmana çıktı ve bir çeteye yakalandı.", "Akademi Hocası", "Sensei!", "Seni afacan! Bir daha izinsiz çıkmak yok... İyi ki sağsın.", "Öğrencimi kurtardın. Bu, hocaların kendi arasında topladığı. Kabul et."],
-	["Esir Muhabir", "Gezgin muhabir %s bir çetenin sırlarını öğrenince yakalandı.", "Matbaacı", "Usta, haberi kaçırmadım!", "Haber de neymiş, canın sağ ya!", "Yarınki baskının ilk satırı senin adın olacak. Bu da emeğinin karşılığı."],
+	["$missions_kidnapped_apprentice$", "$missions_blacksmiths_apprentice_was_kidnapped_by$", "$missions_blacksmith$", "$missions_master$", "$missions_kid_anvil_was_so_empty$", "$missions_brought_my_apprentice_back_alive$"],
+	["$missions_missing_hunter$", "$missions_hunter_hasnt_returned_for_days$", "$missions_hunters_spouse$", "$missions_im_back_im_here$", "$missions_ive_been_waiting_at_door$", "$missions_brought_them_back_me_ive$"],
+	["$missions_hostage_merchant$", "$missions_merchant_was_kidnapped_for_ransom$", "$missions_merchants_sibling$", "$missions_my_sibling$", "$missions_we_couldnt_raise_ransom_youre$", "$missions_money_we_set_aside_for$"],
+	["$missions_kidnapped_healer$", "$missions_villages_only_healer_was_kidnapped$", "$missions_headman$", "$missions_headman_how_patients$", "$missions_our_healer_back_patients_waiting$", "$missions_if_village_had_lost_its$"],
+	["$missions_missing_student$", "$missions_academy_student_went_out_for$", "$talk_academy_teacher$", "Sensei!", "$missions_little_rascal_no_more_sneaking$", "$missions_saved_my_student_teachers_took$"],
+	["$missions_captive_reporter$", "$missions_travelling_reporter_was_captured_after$", "$missions_printer$", "$missions_boss_i_didnt_miss_story$", "$missions_forget_story_youre_alive$", "$missions_tomorrows_edition_will_open_with$"],
 ]
 const CHASE := [
-	["Yankesici", "Pazarda bir yankesici %s'in kesesini çaldı!", "Yankesici"],
-	["Kaçan Mahkûm", "Hücreden bir mahkûm kaçtı, şehrin içinden geçiyor!", "Kaçak Mahkûm"],
-	["Çalınan Kolye", "%s'in aile yadigârı kolyeyi bir hırsız kaptı!", "Kolye Hırsızı"],
-	["Kaçak Kurye", "Gizli mesaj taşıyan bir kurye köyden kaçmaya çalışıyor.", "Şüpheli Kurye"],
-	["Ramen Hırsızı", "Ramen dükkânının bütün tarif defterini biri kapıp kaçtı!", "Tarif Hırsızı"],
+	["$missions_pickpocket$", "$missions_pickpocket_stole_purse_at_market$", "$missions_pickpocket$"],
+	["$missions_escaped_prisoner$", "$missions_prisoner_has_escaped_from_their$", "$missions_fugitive_prisoner$"],
+	["$missions_stolen_necklace$", "$missions_thief_snatched_heirloom_necklace$", "$missions_necklace_thief$"],
+	["$missions_runaway_courier$", "$missions_courier_carrying_secret_message_trying$", "$missions_suspicious_courier$"],
+	["$missions_ramen_thief$", "$missions_someone_snatched_ramen_shops_entire$", "$missions_recipe_thief$"],
 ]
 const STEALTH := [
-	["Çalınan Parşömen", "Köyden çalınan eğitim parşömeni %s kampında. Fark edilmeden geri al.", "parşömen"],
-	["Gizli Defter", "%s kara para defterini kampında saklıyor. Defteri al.", "kara defter"],
-	["Mühür Anahtarı", "%s eski bir mühür anahtarını ele geçirdi; açarlarsa felaket olur.", "mühür anahtarı"],
-	["Sahte Belgeler", "%s sahte geçiş belgeleri üretiyor; örneklerini kanıt olarak getir.", "sahte belge"],
-	["Kayıp Harita", "Köyün gizli geçitlerini gösteren harita %s eline geçti.", "gizli harita"],
+	["$missions_stolen_scroll$", "$missions_training_scroll_stolen_from_village$", "parşömen"],
+	["$missions_secret_ledger$", "$missions_hiding_their_dirty_money_ledger$", "$missions_black_ledger$"],
+	["$missions_seal_key$", "$missions_have_got_hold_old_seal$", "$missions_seal_key_2$"],
+	["$missions_forged_documents$", "$missions_forging_travel_papers_bring_back$", "$missions_forged_document$"],
+	["$missions_lost_map$", "$missions_map_showing_villages_secret_passages$", "$missions_secret_map$"],
 ]
 const DUEL := [
-	["Dojo Meydan Okuması", "Bir dojonun ustası köyün gençlerine meydan okuyor."],
-	["Gezgin Rōnin", "Efendisiz bir samuray köy meydanında rakip arıyor."],
-	["Kumarhane Fedaisi", "Kumarhanenin fedaisi borçluları dövüyor; onu yen ki rahat bıraksın."],
-	["Eski Rakip", "Akademiden eski bir rakip yeteneğini kanıtlamak istiyor."],
-	["Turnuva Finali", "Kasaba turnuvasının finalinde karşına güçlü biri çıktı."],
+	["$missions_dojo_challenge$", "$missions_dojo_master_challenging_villages_young$"],
+	["$missions_wandering_ronin$", "$missions_masterless_samurai_looking_for_opponent$"],
+	["$missions_gambling_den_bouncer$", "$missions_gambling_dens_bouncer_beats_up$"],
+	["$missions_old_rival$", "$missions_old_rival_from_academy_wants$"],
+	["$missions_tournament_final$", "$missions_strong_opponent_faces_town_tournament$"],
 ]
 const INVEST := [
-	["Kayıp Pirinç Çuvalları", "Ambardan her gece pirinç çuvalları kayboluyor.", "pirinç izi",
-		["Bekçi uyuyakalmıştı ama ayak izleri dağa doğru gidiyordu.", "Gece çalılıklarda fısıltılar duydum, birileri ambarı gözlüyordu."],
-		[["Dağdaki haydutlar", true], ["Ambar sahibinin kendisi", false], ["Komşu çiftçi", false]]],
-	["Zehirlenen Kuyu", "Köyün kuyusu zehirlendi; birçok kişi hasta.", "zehir şişesi",
-		["Kuyu başında tanımadığım bir adam gördüm, kapüşonluydu.", "Kuyunun yanında boş bir şişe vardı, mor bir sıvı kokuyordu."],
-		[["Zehir satıcısı çete", true], ["Kuyuyu kazan usta", false], ["Gezgin rahip", false]]],
-	["Kundaklanan Ahır", "Bir ahır gece yakıldı; atlar zor kurtarıldı.", "yanık bez",
-		["Yangından önce at sesleri ve gülüşmeler duydum.", "Sabah yolda yağ kokan bezler buldum."],
-		[["Haraç isteyen çete", true], ["Ahır sahibinin oğlu", false], ["Yıldırım", false]]],
-	["Kaybolan Yolcular", "Hana gelen yolcular bir daha görünmüyor.", "yırtık yolcu çantası",
-		["Gece arabalar handan sessizce çıkıyordu.", "Hancının yeni yamakları çok sert bakışlı."],
-		[["Hanı paravan kullanan çete", true], ["Kurtlar", false], ["Yolcular kendi isteğiyle gitti", false]]],
+	["$missions_missing_rice_sacks$", "$missions_sacks_rice_disappear_from_granary$", "$missions_rice_trail$",
+		["$missions_watchman_had_fallen_asleep_but$", "$missions_i_heard_whispers_bushes_at$"],
+		[["$missions_bandits_mountains$", true], ["$missions_granary_owner_himself$", false], ["$missions_neighbouring_farmer$", false]]],
+	["$missions_poisoned_well$", "$missions_village_well_has_been_poisoned$", "$missions_poison_bottle$",
+		["$missions_i_saw_man_i_didnt$", "$missions_there_was_empty_bottle_by$"],
+		[["$missions_poison_selling_gang$", true], ["$missions_master_who_dug_well$", false], ["$missions_wandering_priest$", false]]],
+	["$missions_burned_stable$", "$missions_stable_was_set_fire_at$", "$missions_burnt_rag$",
+		["$missions_before_fire_i_heard_horses$", "$missions_morning_i_found_oil_soaked$"],
+		[["$missions_gang_demanding_protection_money$", true], ["$missions_stable_owners_son$", false], ["$combat_lightning$", false]]],
+	["$missions_vanishing_travellers$", "$missions_travellers_who_come_inn_never$", "$missions_torn_travel_bag$",
+		["$missions_carts_were_quietly_leaving_inn$", "$missions_innkeepers_new_helpers_have_very$"],
+		[["$missions_gang_using_inn_as_front$", true], ["$missions_wolves$", false], ["$missions_travellers_left_their_own_will$", false]]],
 ]
 
 
@@ -114,6 +114,16 @@ static func _person(rng: RandomNumberGenerator) -> String:
 	return "%s %s" % [_rand(JOBS, rng), _rand(FIRST_M if rng.randf() < 0.5 else FIRST_F, rng)]
 
 
+## Cümle içindeki çete adı ("the Night Crows are robbing..."); tek dövüşçünün adı ayrı anahtar
+static func _many(en: String) -> String:
+	return en.left(-1) + "_many$" if en.begins_with("$") else en.replace("missions_agent", "missions_agent_many")
+
+
+## Ad listesindeki kişinin cinsiyetiyle birlikte (cümlede he / she)
+static func person_of(nm: String) -> String:
+	return Lang.who({"name": nm, "gender": "f" if nm in FIRST_F else ("m" if nm in FIRST_M else "")})
+
+
 static func _name(rng: RandomNumberGenerator) -> String:
 	return _rand(FIRST_M if rng.randf() < 0.5 else FIRST_F, rng)
 
@@ -122,16 +132,16 @@ static func _name(rng: RandomNumberGenerator) -> String:
 static func _foe(r: String, here: String, rng: RandomNumberGenerator) -> Array:
 	match r:
 		"D":
-			return ["bandit", "Kabadayı"]
+			return ["bandit", "$missions_thug$"]
 		"C":
 			return ["bandit", _rand(BANDITS, rng)] if rng.randf() < 0.7 else ["rogue", _rand(ROGUES, rng)]
 		"B":
 			if rng.randf() < 0.35:
 				var fv = _rand(["oto", "kumo", "kiri", "iwa", "suna"].filter(func(x): return x != here), rng)
-				return [fv, "%s Ajanı" % {"oto": "Ses", "kumo": "Bulut", "kiri": "Sis", "iwa": "Taş", "suna": "Kum"}[fv]]
+				return [fv, Lang.f("missions_agent", {"suna": {"oto": "$missions_sound$", "kumo": "$missions_cloud$", "kiri": "$menus_mist$", "iwa": "$missions_stone$", "suna": "$missions_sand$"}[fv]})]
 			return ["rogue", _rand(ROGUES, rng)] if rng.randf() < 0.6 else ["bandit", _rand(BANDITS, rng)]
 	if rng.randf() < 0.3:
-		return ["rogue", "Paralı Ninja"]
+		return ["rogue", "$missions_mercenary_ninja$"]
 	return ["rogue", _rand(ROGUES, rng)]
 
 
@@ -160,50 +170,50 @@ static func _one(here: String, r: String, rng: RandomNumberGenerator) -> Diction
 	var foe = _foe(r, here, rng)
 	var giver = _person(rng)
 	var sp = {"r": r, "p": p, "e": foe[0], "en": foe[1], "g": giver}
-	var gang: String = foe[1]
+	var gang := _many(String(foe[1]))
 	match p:
 		"collect":
 			var c: Array = _rand(COLLECT, rng)
 			sp.merge({"t": c[0], "b": c[2], "item": c[1], "n": rng.randi_range(4, 8),   # 2026-12-05 kullanıcı: tek parçalık D-rank geri alındı, yerde ne kadarsa toplanır
-				"s1": "%s Biraz acele edersen iyi olur." % c[2], "s2": "Hepsini getirdin mi? Harika, eline sağlık!"})
+				"s1": Lang.f("missions_youd_better_hurry_little", {"text": c[2]}), "s2": "$missions_brought_them_all_great_well$"})
 			if r != "D":
 				sp["ge"] = foe[0]
 				sp["gn"] = 2 + (1 if r == "B" else 0)
-				sp["b"] += " Bölgede %s dolaşıyor, dikkatli ol." % gang
+				sp["b"] += Lang.f("missions_roaming_area_be_careful", {"gang": gang})
 		"defend":
 			var d: Array = _rand(DEFEND, rng)
 			var w = {"D": [2], "C": [3, 3], "B": [3, 4, 4], "A": [4, 4, 5], "S": [5, 5, 6]}[r]
-			sp.merge({"t": d[0], "b": d[1] % gang, "w": w, "s1": "%s Lütfen yardım et!" % (d[1] % gang), "s2": "Gittiler! Sen olmasan her şey biterdi."})
+			sp.merge({"t": d[0], "b": Lang.fmt(d[1], gang), "w": w, "s1": Lang.f("missions_please_help", {"gang": (Lang.fmt(d[1], gang))}), "s2": "$missions_theyre_gone_without_would_all$"})
 		"camp":
 			var cp: Array = _rand(CAMP, rng)
-			sp.merge({"t": cp[0], "b": cp[1] % gang, "n": {"C": 4, "B": 5, "A": 6, "S": 7}.get(r, 4),
-				"s1": "Kampları %s yakınında olmalı." % _rand(PLACES, rng), "s2": "Bir daha buralara uğrayamazlar. Teşekkürler!"})
+			sp.merge({"t": cp[0], "b": Lang.fmt(cp[1], gang), "n": {"C": 4, "B": 5, "A": 6, "S": 7}.get(r, 4),
+				"s1": Lang.f("missions_their_camp_must_be_near", {"rng": _rand(PLACES, rng)}), "s2": "$missions_they_wont_dare_come_around$"})
 			if r in ["B", "A", "S"]:
-				sp["boss"] = "%s %s" % [_rand(BOSS_T, rng), gang.split(" ")[0]]
+				sp["boss"] = "%s %s" % [_rand(BOSS_T, rng), Lang.head(foe[1], " ")]
 		"escort":
 			var es: Array = _rand(ESCORT, rng)
 			var who = _name(rng)
-			sp.merge({"t": es[0], "b": es[1] % who, "npc": who, "s1": es[2], "s2": es[3]})
+			sp.merge({"t": es[0], "b": Lang.fmt(es[1], who), "npc": who, "s1": es[2], "s2": es[3]})
 		"rescue":
 			var rs: Array = _rand(RESCUE, rng)
 			var h = _name(rng)
-			sp.merge({"t": rs[0], "b": rs[1] % h + " Esir tutulduğu kamp %s yakınında." % _rand(PLACES, rng), "hostage": h, "kin": "%s %s" % [rs[2], _name(rng)], "k1": rs[3], "k2": rs[4], "s2": rs[5], "n": {"C": 3, "B": 4, "A": 5}.get(r, 4),
-				"s": "Geldin! İpleri çöz, buradan gidelim!"})
+			sp.merge({"t": rs[0], "b": Lang.fmt(rs[1], h) + Lang.f("missions_camp_where_theyre_held_near", {"rng": _rand(PLACES, rng)}), "hostage": h, "kin": "%s %s" % [rs[2], _name(rng)], "k1": rs[3], "k2": rs[4], "s2": rs[5], "n": {"C": 3, "B": 4, "A": 5}.get(r, 4),
+				"s": "$missions_came_untie_ropes_lets_get$"})
 		"patrol":
-			sp.merge({"t": "%s Devriyesi" % String(_rand(PLACES, rng)).capitalize(), "b": "Son günlerde %s çevresinde şüpheli izler görüldü. Devriye rotasını yürü." % _rand(PLACES, rng),
+			sp.merge({"t": Lang.f("missions_patrol", {"rng": Lang.cap(String(_rand(PLACES, rng)))}), "b": Lang.f("missions_suspicious_tracks_have_been_seen", {"rng": _rand(PLACES, rng)}),
 				"n": 2 + (1 if r == "B" else 0)})
 		"chase":
 			var ch: Array = _rand(CHASE, rng)
-			sp.merge({"t": ch[0], "b": ch[1] % _name(rng) if "%s" in ch[1] else ch[1], "en": ch[2]})
+			sp.merge({"t": ch[0], "b": Lang.fmt(ch[1], _name(rng)), "en": ch[2]})
 		"stealth":
 			var st: Array = _rand(STEALTH, rng)
-			sp.merge({"t": st[0], "b": st[1] % gang, "item": st[2]})
+			sp.merge({"t": st[0], "b": Lang.fmt(st[1], gang), "item": st[2]})
 		"duel":
 			var du: Array = _rand(DUEL, rng)
-			var opp = "%s %s" % [_rand(["Usta", "Rōnin", "Fedai", "Genç", "Kılıççı"], rng), _name(rng)]
+			var opp = "%s %s" % [_rand(["$kage_master$", "Rōnin", "$missions_bouncer$", "$missions_youngster$", "$missions_swordsman$"], rng), _name(rng)]
 			sp.merge({"t": du[0], "b": du[1], "g": opp, "en": opp, "e": "rogue",
 				"hp": {"C": 450.0, "B": 700.0, "A": 1000.0}.get(r, 700.0), "lv": {"C": 14, "B": 22, "A": 32}.get(r, 22),
-				"s1": "Demek meydan okumamı kabul eden sensin. Güzel.", "s2": "Kaybettim... ama iyi dövüştün."})
+				"s1": "$missions_so_youre_one_who_accepted$", "s2": "$missions_i_lost_but_fought_well$"})
 		"investigate":
 			var iv: Array = _rand(INVEST, rng)
 			sp.merge({"t": iv[0], "b": iv[1], "g": giver, "w1": _person(rng), "w1s": iv[3][0], "w2": _person(rng), "w2s": iv[3][1], "c": iv[4], "item": iv[2],
