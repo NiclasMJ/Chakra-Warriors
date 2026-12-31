@@ -43,7 +43,7 @@ static class Program
         }
         try { SetProcessDPIAware(); } catch { }
         ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;   // TLS 1.2 (GitHub)
-        ServicePointManager.DefaultConnectionLimit = 8;
+        ServicePointManager.DefaultConnectionLimit = 16;   // paket 8 bağlantıyla iner (BAG)
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         Application.Run(new LauncherForm(args));
@@ -1073,8 +1073,8 @@ class LauncherForm : Form
         while (g < n) { if ((k = s.Read(b, g, n - g)) <= 0) throw new EndOfStreamException(); g += k; }
     }
 
-    // Paketteki [a, b) aralığını out'a yazar; parça dosyası sınırını kendisi geçer. İptalde false
-    bool FetchRange(long a, long b, Stream dst)
+    // Paketteki [a, b) aralığını out'a yazar; parça dosyası sınırını kendisi geçer. İptalde false. j: paralel indirmenin işi (ilerlemesi yazılır)
+    bool FetchRange(long a, long b, Stream dst, Job j)
     {
         byte[] buf = new byte[1 << 17];
         int tries = 0;
@@ -1084,22 +1084,27 @@ class LauncherForm : Form
             while (a >= start + partSizes[pi]) start += partSizes[pi++];
             long end = Math.Min(b, start + partSizes[pi]);
             long was = a;
+            string dogru = null;
             try
             {
-                HttpWebRequest h = (HttpWebRequest)Req(partUrls[pi]);
+                lock (direct) direct.TryGetValue(partUrls[pi], out dogru);
+                HttpWebRequest h = (HttpWebRequest)Req(dogru ?? partUrls[pi]);
+                if (j != null) j.Req = h;
                 h.AddRange(a - start, end - start - 1);
                 using (HttpWebResponse resp = (HttpWebResponse)h.GetResponse())
                 using (Stream src = resp.GetResponseStream())
                 {
                     if (resp.StatusCode != HttpStatusCode.PartialContent && !(a == start && end == start + partSizes[pi])) throw new IOException("HTTP " + (int)resp.StatusCode);
+                    if (dogru == null) lock (direct) direct[partUrls[pi]] = resp.ResponseUri.AbsoluteUri;
                     int n;
                     while (a < end && (n = src.Read(buf, 0, (int)Math.Min(buf.Length, end - a))) > 0)
                     {
                         if (cancel) return false;
                         dst.Write(buf, 0, n);
                         a += n;
-                        done += n;
-                        Hizla();
+                        if (j != null) j.Got += n;
+                        Interlocked.Add(ref done, n);
+                        if (j == null) Hizla();
                     }
                 }
                 if (a < end) throw new IOException(L("İndirme yarım kaldı", "Download was cut off"));
@@ -1107,6 +1112,7 @@ class LauncherForm : Form
             catch (Exception e)
             {
                 if (cancel) return false;
+                lock (direct) direct.Remove(partUrls[pi]);   // imzalı adresin süresi dolmuş olabilir
                 if (a > was) tries = 0;
                 tries++;
                 Log("İndirme denemesi " + tries + ": " + e.Message);
@@ -1114,6 +1120,111 @@ class LauncherForm : Form
                 Thread.Sleep(1500 * tries);
             }
         }
+        return true;
+    }
+
+    readonly Dictionary<string, string> direct = new Dictionary<string, string>();   // GitHub'ın yönlendirdiği asıl adresler: her istekte yeniden sorulmaz
+
+    // ---- paralel indirme: aralıklar en çok IS baytlık işlere bölünür, BAG bağlantı sıradaki işi alır (tek bağlantı uzak oyuncuda hattı
+    // dolduramıyor). İşlerin ne kadarı indiği önbelleğin yanındaki .map dosyasında durur: duraklatma / kapanma sonrası oradan sürer.
+    const int BAG = 8;
+    const long IS = 16L << 20;
+    class Job { public long A, B, Cache, Got; public volatile HttpWebRequest Req; }
+
+    static List<Job> Jobs(List<Run> runs)
+    {
+        List<Job> r = new List<Job>();
+        foreach (Run s in runs)
+            for (long a = s.A; a < s.B; a += IS) r.Add(new Job { A = a, B = Math.Min(s.B, a + IS), Cache = s.Cache + a - s.A });
+        return r;
+    }
+
+    // Yarım kalan indirmenin durumu; .map yoksa dosya eski launcher'ındır: baştan have baytı iner durumdadır
+    static void LoadJobs(string cache, List<Job> jobs)
+    {
+        long have = File.Exists(cache) ? new FileInfo(cache).Length : 0;
+        long[] g = null;
+        if (File.Exists(cache + ".map"))
+        {
+            g = new long[jobs.Count];
+            try
+            {
+                byte[] b = File.ReadAllBytes(cache + ".map");
+                if (b.Length == jobs.Count * 8) Buffer.BlockCopy(b, 0, g, 0, b.Length);
+            }
+            catch (IOException) { }
+        }
+        for (int i = 0; i < jobs.Count; i++)
+        {
+            Job j = jobs[i];
+            long en = Math.Max(0, Math.Min(j.B - j.A, have - j.Cache));
+            j.Got = g == null ? en : Math.Max(0, Math.Min(en, g[i]));
+        }
+    }
+
+    static void SaveJobs(string cache, List<Job> jobs)
+    {
+        long[] g = new long[jobs.Count];
+        for (int i = 0; i < g.Length; i++) g[i] = Interlocked.Read(ref jobs[i].Got);
+        byte[] b = new byte[g.Length * 8];
+        Buffer.BlockCopy(g, 0, b, 0, b.Length);
+        File.WriteAllBytes(cache + ".map", b);   // yarım yazılırsa boyu tutmaz, baştan iner; yanlış sayı da blok özetinde yakalanır
+    }
+
+    // Tamamı indiyse true, duraklatılırsa false. Bir bağlantı denemelerini tüketirse işini bırakıp çekilir, kalanlar sürdürür;
+    // hepsi çekilirse hata fırlatılır.
+    bool FetchJobs(string cache, List<Job> jobs)
+    {
+        Queue<Job> sira = new Queue<Job>();
+        foreach (Job j in jobs) if (j.Got < j.B - j.A) sira.Enqueue(j);
+        if (sira.Count == 0) return true;
+        SaveJobs(cache, jobs);   // dosya sıradan dolmaz: boyu artık ilerleme sayılmaz
+        Exception hata = null;
+        List<Job> suren = new List<Job>();
+        List<Thread> ts = new List<Thread>();
+        for (int i = Math.Min(BAG, sira.Count); i > 0; i--)
+        {
+            Thread th = new Thread(delegate ()
+            {
+                Job j = null;
+                try
+                {
+                    using (FileStream dst = new FileStream(cache, FileMode.OpenOrCreate, FileAccess.Write, FileShare.ReadWrite, 1))   // tamponsuz: Got yazılmış baytı sayar
+                        while (!cancel)
+                        {
+                            lock (sira)
+                            {
+                                if (sira.Count > 0) { j = sira.Dequeue(); suren.Add(j); }
+                                else if (suren.Count == 0) return;
+                            }
+                            if (j == null) { Thread.Sleep(100); continue; }   // çekilen bağlantının bıraktığı iş olabilir
+                            dst.Seek(j.Cache + j.Got, SeekOrigin.Begin);
+                            if (!FetchRange(j.A + j.Got, j.B, dst, j)) return;
+                            lock (sira) suren.Remove(j);
+                            j = null;
+                        }
+                }
+                catch (Exception e)
+                {
+                    Log("Bir bağlantı çekildi: " + e.Message);
+                    lock (sira) { hata = e; if (j != null) { suren.Remove(j); sira.Enqueue(j); } }
+                }
+            }) { IsBackground = true };
+            ts.Add(th);
+            th.Start();
+        }
+        Stopwatch sw = Stopwatch.StartNew();
+        double son = 0;
+        foreach (Thread th in ts)
+            while (!th.Join(200))
+            {
+                Hizla();
+                if (cancel) lock (sira) foreach (Job j in suren) { HttpWebRequest h = j.Req; if (h != null) h.Abort(); }   // ağ okumasında beklemesin
+                if (sw.Elapsed.TotalSeconds - son >= 2) { son = sw.Elapsed.TotalSeconds; try { SaveJobs(cache, jobs); } catch (IOException) { } }
+            }
+        SaveJobs(cache, jobs);
+        if (cancel) return false;
+        foreach (Job j in jobs) if (j.Got < j.B - j.A) throw hata ?? new IOException(L("İndirme yarım kaldı", "Download was cut off"));
         return true;
     }
 
@@ -1204,24 +1315,19 @@ class LauncherForm : Form
         string ad;
         using (SHA256 h = SHA256.Create()) ad = "blocks_" + Hex(h.ComputeHash(Encoding.ASCII.GetBytes(iz.ToString()))).Substring(0, 16) + ".part";
         string cache = Path.Combine(tmpDir, ad);
-        foreach (string f in Directory.GetFiles(tmpDir)) if (Path.GetFileName(f) != ad) { try { File.Delete(f); } catch { } }   // başka sürümden yarım kalan
-        long have = File.Exists(cache) ? new FileInfo(cache).Length : 0;
-        if (have > ind) { File.Delete(cache); have = 0; }
+        foreach (string f in Directory.GetFiles(tmpDir)) if (Path.GetFileName(f) != ad && Path.GetFileName(f) != ad + ".map") { try { File.Delete(f); } catch { } }   // başka sürümden yarım kalan
+        if (File.Exists(cache) && new FileInfo(cache).Length > ind) File.Delete(cache);
+        List<Job> jobs = Jobs(runs);
+        LoadJobs(cache, jobs);
+        long have = 0;
+        foreach (Job j in jobs) have += j.Got;
         Log("Güncelleme: " + yap.Count + " dosya, " + eksik.Count + " blok, " + ind + " bayt inecek (paketin tamamı " + assetSize + "), " + runs.Count + " istek" + (have > 0 ? ", " + have + " bayt zaten inmiş" : ""));
         long need = ind - have + yaz + (64L << 20);
         if (new DriveInfo(Path.GetPathRoot(dir)).AvailableFreeSpace < need)
             throw new Exception(string.Format(L("Diskte yer yok: {0} GB boş alan gerekiyor", "Not enough disk space: {0} GB free space needed"), (need / 1073741824.0).ToString("0.0", new CultureInfo(tr ? "tr-TR" : "en-US"))));
         done = have; total = Math.Max(1, ind); speed = 0; hzS = null;
         Ui(delegate { if (!cancel) st = St.Downloading; });
-        using (FileStream dst = new FileStream(cache, FileMode.OpenOrCreate, FileAccess.Write, FileShare.Read, 1 << 20))
-        {
-            dst.Seek(have, SeekOrigin.Begin);
-            foreach (Run s in runs)
-            {
-                long len = s.B - s.A, skip = Math.Max(0, Math.Min(len, have - s.Cache));
-                if (skip < len && !FetchRange(s.A + skip, s.B, dst)) return false;   // duraklatıldı: inen kısım durur
-            }
-        }
+        if (!FetchJobs(cache, jobs)) return false;   // duraklatıldı: inen kısım durur
         done = 0; total = Math.Max(1, yaz);
         Ui(delegate { st = St.Extracting; });
         List<string[]> staged = new List<string[]>();
@@ -1230,7 +1336,7 @@ class LauncherForm : Form
         try
         {
             using (SHA256 sha = SHA256.Create())
-            using (FileStream ch = new FileStream(cache, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20))
+            using (FileStream ch = new FileStream(cache, FileMode.OpenOrCreate, FileAccess.Read, FileShare.Read, 1 << 20))
             {
                 foreach (FileEnt f in yap)
                 {
@@ -1269,7 +1375,7 @@ class LauncherForm : Form
                                 onarilan++;
                                 using (MemoryStream mm = new MemoryStream())
                                 {
-                                    if (!FetchRange(b.Pack, b.Pack + b.CSize, mm)) throw new OperationCanceledException();
+                                    if (!FetchRange(b.Pack, b.Pack + b.CSize, mm, null)) throw new OperationCanceledException();
                                     d = Unpack(b, mm.ToArray(), sha);
                                 }
                             }
