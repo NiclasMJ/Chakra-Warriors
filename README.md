@@ -28,6 +28,26 @@ they are not the game itself, only data the launcher reads.
 
 **Why?** GitHub does not allow files over 2 GB, and the game is over 6 GB. So it is uploaded in compressed parts that only the launcher can put back together. This also means later updates download only what changed, not the whole game.
 
+### My antivirus or browser says the launcher is a virus
+
+This is a false positive. Some antivirus programs and browsers block the launcher, and Chrome may delete it without asking.
+
+**Why does it happen?**
+- The launcher is not digitally signed. Signing certificates cost money, and this is a free fan game.
+- It is a brand new file that few people have downloaded, so antivirus programs do not know it yet.
+- It downloads files from the internet, installs them and updates itself. That is its job, but some malware behaves the same way, so automatic checks can get it wrong.
+
+**You can check it yourself:** the launcher's full source code is [here](https://github.com/Sokucushindo/Chakra-Warriors/blob/main/launcher/Launcher.cs).
+
+**What can you do?**
+1. If you already have an older launcher, just open it. It should update itself.
+2. Update Windows Security (Virus & threat protection > Protection updates) and download the launcher again.
+3. If it is still blocked and you trust the file, open Windows Security > Protection history, find the launcher and choose Actions > Allow. Then download it again.
+
+You do not need to turn off your antivirus. Only download the launcher from this GitHub page.
+
+### Language
+
 The game starts in English; you can switch the language in the settings.
 
 ### Controls
