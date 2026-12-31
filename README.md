@@ -26,6 +26,8 @@ folder and are never touched by updates.
 **The game only works through the launcher.** Do not download the `.cwp`, `.cwm` or `.zip` files on the Releases page by hand:
 they are not the game itself, only data the launcher reads.
 
+**Why?** GitHub does not allow files over 2 GB, and the game is over 6 GB. So it is uploaded in compressed parts that only the launcher can put back together. This also means later updates download only what changed, not the whole game.
+
 The game starts in English; you can switch the language in the settings.
 
 ### Controls
