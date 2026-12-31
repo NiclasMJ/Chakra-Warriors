@@ -187,7 +187,7 @@ func _bequeath_eye(id: String, node) -> void:
 	if ek <= 0 or LazyFx.g("Friends").closeness(id) < 30:
 		return
 	var pl = Game.player
-	if pl == null or (node is Node3D and is_instance_valid(node) and (node as Node3D).global_position.distance_to(pl.global_position) > 40.0):
+	if pl == null or (is_instance_valid(node) and node is Node3D and (node as Node3D).global_position.distance_to(pl.global_position) > 40.0):
 		return
 	var gid = {1: "goz_sharingan", 2: "goz_byakugan", 3: "goz_ketsuryugan"}.get(ek, "")
 	if gid == "":
@@ -244,7 +244,7 @@ static func request_mission() -> void:
 			sq["pending"] = m
 			sq["meet"] = [meet.x, meet.y, meet.z]
 			# haritanın takip sistemi (ok + ışık sütunu + harita işareti); görev işaretçisi takip tarafından eziliyordu
-			Game.profile["waypoint"] = [meet.x, meet.y, meet.z, "Takım buluşması (antrenman alanı)"]
+			Game.profile["waypoint"] = [meet.x, meet.y, meet.z, "Takım buluşması (antrenman alanı)", "keep"]   # "keep": varınca silinmez, takım toplanınca kalkar
 			Game.profile["track"] = "waypoint"
 			Hud.msg("Buluşma yeri işaretlendi: antrenman alanı.", Color(0.6, 1.0, 0.7))},
 		{"label": "Bu sefer yokum", "cb": func(): Hud.msg("%s başını salladı: \"Peki. Ama takım seni bekler, unutma.\"" % who, Color(0.85, 0.85, 0.9))}])
@@ -256,7 +256,12 @@ func _meet_tick() -> void:
 	if not sq.has("meet") or Game.player == null:
 		return
 	var at = Vector3(float(sq["meet"][0]), float(sq["meet"][1]), float(sq["meet"][2]))
-	if Game.player.global_position.distance_to(at) > 14.0:
+	# yükseklik sayılmaz: damdan / ağaçtan gelen oyuncuda "vardın" deyip işaret siliniyor, takım hiç toplanmıyordu (2026-12-31 oyuncu videosu)
+	var pp: Vector3 = Game.player.global_position
+	if (Interiors.inst != null and Interiors.inst.inside != "") or Vector2(pp.x - at.x, pp.z - at.z).length() > 14.0:
+		if not Game.profile.get("waypoint") is Array and Missions.active().is_empty():   # işareti silinmiş eski kayıt: yeniden konur
+			Game.profile["waypoint"] = [at.x, at.y, at.z, "Takım buluşması (antrenman alanı)", "keep"]
+			Game.profile["track"] = "waypoint"
 		return
 	var m: Dictionary = sq["pending"]
 	sq.erase("meet")
@@ -459,7 +464,7 @@ func _despawn_all() -> void:
 
 
 func _process(dt: float) -> void:
-	if Game.paused:
+	if Game.paused or is_instance_valid(Ceremony.cur):   # tören sürerken takım yerinde kalır (sahnedeki kişi ortadan silinmesin)
 		return
 	t -= dt
 	if t > 0.0:
@@ -486,8 +491,10 @@ func _process(dt: float) -> void:
 		if n != null and is_instance_valid(n) and not n.is_dead():
 			# takip: oyuncunun arkasında yay; çok uzaksa (hızlı yolculuk, ışınlanma) yanına gelir
 			var off = Vector3(cos(i * 2.1 + 2.4), 0, sin(i * 2.1 + 2.4)) * (3.5 if m["key"] != "sensei" else 6.0)
+			off = LazyFx.g("TakimDuzen").yer(i, off)
+			LazyFx.g("TakimDuzen").adim(n, i)
 			n.home = pp + off
-			if n.global_position.distance_to(pp) > 60.0:
+			if LazyFx.g("Friends").geride(n, pp):
 				var q = pp + off
 				q.y = Game.jutsu_floor_at(q).y   # mağaradaysan oda zemini (arazi 1500 m aşağıda)
 				FX.smoke_puff(n.global_position + Vector3.UP, 0.6, 8)
@@ -737,6 +744,6 @@ func _teach(jid: String) -> void:
 			mark.queue_free()
 	else:
 		await get_tree().create_timer(0.8).timeout
-	if Progress.learn(jid):
+	if LazyFx.g("JutsuCalisma").ogret(jid):
 		LazyFx.g("Journal").add("%s bana %s tekniğini öğretti." % [who, jn], "milestone")
 		Hud.dialog(who, "Şimdi sen dene. İlk denemede olmazsa üzülme; ben de yüz kere yaktım ellerimi. Çalıştıkça ustalaşırsın.", [])

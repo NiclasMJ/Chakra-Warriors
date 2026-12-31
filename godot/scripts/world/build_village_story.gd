@@ -27,12 +27,16 @@ static func build_all(parent: Node3D) -> void:
 	w.name = "BountyBoards"
 	w.parent3d = parent
 	parent.add_child(w)
+	var yeni = load("res://scripts/world/villages_bl.gd")
 	for vid in ["konoha", "suna", "kiri", "kumo", "iwa", "kusa", "ame", "taki", "oto", "yu", "shimo", "tani"]:
 		var v = Game.village(vid)
-		if v.is_empty():
+		if v.is_empty() or not Game.KURULU.has(vid):
 			continue
 		if STYLE.has(vid):
-			_compound(parent, v, STYLE[vid])
+			if yeni.enabled(vid):
+				_kayitlar(parent, v, STYLE[vid])   # köy Blender'dan kurulur: eski görünüş üretilmez
+			else:
+				_compound(parent, v, STYLE[vid])
 
 
 ## Önemli yapılar köyün içine DAĞITILIR (tek yerleşkede kümelenmez): her biri kendi açısında ve uzaklığında, kapı yollarından
@@ -103,6 +107,11 @@ static func _sites(v: Dictionary) -> Dictionary:
 		taken.append(best)
 		keys.append(key)
 		out[key] = best
+	var KP = load("res://scripts/world/koy_plan_bl.gd")
+	if KP.var_mi_koy(String(v.get("id", ""))):   # planlı köy: stadyum / talim / gözcü yerleri plandan
+		var py: Dictionary = KP.plan_yer(String(v["id"]))
+		for k2 in py:
+			out[k2] = c + Vector2(float(py[k2][0]), -float(py[k2][1]))
 	return out
 
 
@@ -191,7 +200,20 @@ static func _suna_hospital(b: Builder, vn: String) -> void:
 
 
 ## Chūnin Sınavı 2. aşamasının alanı (köy dışı, sabit): kapı yollarından uzak, karada, köy kenarından ~550 m
+## Elle tasarlanan sınav bölgeleri (Suna çölü, Kiri bataklığı, Kumo uçurumları, Iwa kanyonu): plan/parsel.py --el yazar.
+## {köy: {merkez, giris, kamp}} dünya x, z (z güney); boşsa köyün elle bölgesi yoktur.
+static var _alan := {}
+static func exam_alan(vid: String) -> Dictionary:
+	if _alan.is_empty():
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/world/sinav_alan.json")) if FileAccess.file_exists("res://data/world/sinav_alan.json") else null
+		_alan = d if d is Dictionary else {"_": {}}
+	return _alan.get(vid, {})
+
+
 static func exam_ground(v: Dictionary) -> Vector2:
+	var el := exam_alan(String(v.get("id", "")))
+	if not el.is_empty():
+		return Vector2(float(el["merkez"][0]), -float(el["merkez"][1]))
 	var c = Vector2(float(v["x"]), float(v["y"]))
 	var r = float(v.get("r", 250))
 	var gates: Array = v.get("gates", [])
@@ -230,6 +252,76 @@ static func _site_hook(vid: String, name: String):
 		return null
 	var sc = load(pth)
 	return sc if sc != null and sc.has_method("build_site") else null
+
+
+const KAYIT = preload("res://scripts/world/builder_kayit.gd")
+## hastane kapısı: eski yapının kapı yeri (yerel x, n); öteki köylerde (0, -7)
+const HASTANE_KAPI := {"suna": Vector2(-7, -41.5), "kiri": Vector2(0, -9), "kusa": Vector2(2, -7.5), "kumo": Vector2(-1.5, -7), "iwa": Vector2(0, -11.4), "tani": Vector2(0, -8.6)}
+## Kage locası (Stadium.mark_kage_box): arena merkezine göre yer ve iki koltuk
+const LOCA := {
+	"suna": [Vector3(53.4, 12.6, 25.08), Vector3(55.43, 13.2, 23.6), Vector3(53.55, 13.2, 27.58)],
+	"kiri": [Vector3(-62.56, 13.6, 4.25), Vector3(-61.32, 14.1, 6.17), Vector3(-61.59, 14.1, 2.18)],
+	"kumo": [Vector3(-28.8, 12.0, -57.15), Vector3(-26.38, 12.5, -57.25), Vector3(-30.31, 12.5, -55.27)],
+	"iwa": [Vector3(-67.35, 19.2, 4.54), Vector3(-65.02, 19.9, 6.39), Vector3(-65.29, 19.9, 2.4)],
+}
+
+
+## Blender'dan kurulan köyün hikâye noktaları: _compound ile aynı yerler, yalnız kalıcı kayıtlar (kapılar, kuklalar, ders ve oyun
+## yerleri, sınav yolu açıklığı, Kage locası). Görünüşü köyün kendi modelleri verir.
+static func _kayitlar(parent: Node3D, v: Dictionary, sty: Dictionary) -> void:
+	var sites = _sites(v)
+	var vid := String(v["id"])
+	var vn: String = v["name"]
+	var roof: Color = sty["roof"]; var acc: Color = sty["accent"]
+	var yap := func(p: Vector2, ad: String) -> Builder:
+		return KAYIT.new(parent, p.x, p.y, Game.terrain_height(p.x, -p.y), "Story_%s_%s" % [vid, ad])
+	# akademi: kapı + avlu (ders, talim, salıncak, oyun yerleri)
+	var b: Builder = yap.call(sites["academy"], "akademi")
+	b.interact(Vector3(0, 0, -8.0), 4, "enter", "[F] Gir: %s Ninja Akademisi" % vn, {"room": "academy", "alias": "academy", "vid": vid, "out": b.w(Vector3(0, 0, -9.5))})
+	var arng = RandomNumberGenerator.new()
+	arng.seed = hash(vid + "_akademi")
+	AcademyGrounds.dress(b, 0.0, -6.5, 30.0, 44.0, arng, {"vid": v["id"], "climate": {"suna": "desert", "iwa": "dry", "kumo": "dry", "kiri": "mist"}.get(v["id"], "green"),
+		"gate_fn": null,
+		"flag": acc, "roof": roof, "bw": 28.0, "scale": 0.6, "flag_kanji": {"suna": "砂", "kiri": "霧", "kumo": "雲", "iwa": "岩", "kusa": "草", "ame": "雨", "taki": "滝", "oto": "音", "yu": "湯", "shimo": "霜", "tani": "谷"}.get(v["id"], "忍")})
+	b.finish()
+	# antrenman alanı
+	var p: Vector2 = sites["training"]
+	b = yap.call(p, "antrenman")
+	var base := Game.terrain_height(p.x, -p.y)
+	for i in 3:
+		Spawner.dummy(b.w(Vector3(-5 + i * 5, Game.terrain_height(p.x - 5 + i * 5, -p.y) - base, 0)))
+	b.interact(Vector3(0, Game.terrain_height(p.x, -(p.y - 12)) - base, -12), 6, "training", "[F] Antrenman yap (chakra kontrolü)")
+	b.finish()
+	# gözetleme kulesi
+	b = yap.call(sites["lookout"], "kule")
+	b.interact(Vector3(0, 41.3, 0), 8, "lookout", "[F] Köyü seyret (kayıt)")
+	b.finish()
+	# hastane
+	b = yap.call(sites["hospital"], "hastane")
+	var hk: Vector2 = HASTANE_KAPI.get(vid, Vector2(0, -7))
+	b.interact(Vector3(hk.x, 0, hk.y), 4, "enter", "[F] Gir: %s Hastanesi" % vn, {"room": "hospital", "vid": vid, "out": b.w(Vector3(hk.x, 0, hk.y - 2.0))})
+	b.finish()
+	# gizli birlik karargâhı
+	b = yap.call(sites["anbu"], "anbu")
+	SecretUnits.build_hq(b, vid, 0.0, 0.0, 0.0)
+	b.finish()
+	if vid in MINOR:
+		return
+	if LOCA.has(vid):
+		var sp: Vector2 = sites["stadium"]
+		b = yap.call(sp, "stadyum")
+		var l: Array = LOCA[vid]
+		Stadium.mark_kage_box(b, b.origin + l[0], b.origin, [b.origin + l[1], b.origin + l[2]], vid)
+		b.finish()
+	# Chūnin Sınavı 2. aşama kulesinin kapısı (kulenin kendisi köyün gözcü kulesi modeli)
+	var eg: Vector2 = exam_ground(v)
+	Roadside._add_clear(eg.x, eg.y, 70.0)
+	b = yap.call(eg, "sinav_kulesi")
+	if exam_alan(vid).is_empty():
+		BuildSites.exam_tower(b, roof, acc, "")
+	else:
+		b.interact(Vector3(0, 0, -15.5), 6, "fod_tower", "[F] Merkez Kule")   # elle bölgenin kendi kulesi: kapı eşiği
+	b.finish()
 
 
 static func _compound(parent: Node3D, v: Dictionary, sty: Dictionary) -> void:

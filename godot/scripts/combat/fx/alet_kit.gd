@@ -191,9 +191,11 @@ static func quad(parent: Node3D, size: float, m: Material) -> MeshInstance3D:
 static func tween_param(gi: GeometryInstance3D, pname: String, a: float, b: float, t: float, free_after := false) -> Tween:
 	gi.set_instance_shader_parameter(pname, a)
 	var tw = gi.create_tween()
+	var gi_kutu := [gi]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	tw.tween_method(func(v: float):
-		if is_instance_valid(gi):
-			gi.set_instance_shader_parameter(pname, v), a, b, t)
+		var gi_can = VFX.canli(gi_kutu)
+		if is_instance_valid(gi_can):
+			gi_can.set_instance_shader_parameter(pname, v), a, b, t)
 	if free_after:
 		tw.tween_callback(gi.queue_free)
 	return tw

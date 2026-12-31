@@ -159,7 +159,7 @@ static func hand(who: Node3D, right := true) -> Vector3:
 
 
 static func gp(p: Vector3) -> Vector3:
-	return Vector3(p.x, Game.ground_height(p.x, p.z) + 0.03, p.z)
+	return Vector3(p.x, Game.ayak_yeri(p) + 0.03, p.z)
 
 
 static func after(who: Node3D, t: float, fn: Callable) -> void:
@@ -246,7 +246,9 @@ static func strip(pts: Array, w: float, m: Material, taper := 0.6) -> MeshInstan
 static func fade(gi: GeometryInstance3D, delay: float, t: float) -> void:
 	var tw = gi.create_tween()
 	tw.tween_interval(delay)
+	var gi_kutu := [gi]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	tw.tween_method(func(v: float):
-		if is_instance_valid(gi):
-			gi.set_instance_shader_parameter("fade_k", v), 1.0, 0.0, t)
+		var gi_can = VFX.canli(gi_kutu)
+		if is_instance_valid(gi_can):
+			gi_can.set_instance_shader_parameter("fade_k", v), 1.0, 0.0, t)
 	tw.tween_callback(gi.queue_free)

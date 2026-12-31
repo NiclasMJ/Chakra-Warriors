@@ -269,18 +269,22 @@ static func look_of(p: Dictionary) -> Dictionary:
 	var lk = Missions._bb_look({"look": p.get("look", {})})
 	lk["keep_hair"] = true
 	# eski kayıtlardaki genin: üç ortak setten biri (çoğu aynı tulum / çocuk kosodesi) -> yeniden seçilir
-	var plain_genin: bool = int(p.get("rank", 0)) == 0 and String(lk.get("set_id", "")) in ["", "set_kodomo", "set_genin", "set_shinobi"]
+	var plain_genin: bool = int(p.get("rank", 0)) == 0 and String(lk.get("set_id", "") if lk.get("set_id") != null else "") in LazyFx.g("Outfits").GENIN_ESKI
 	if not is_rogue(p) and (lk.get("set_id") in [null, ""] or plain_genin):
 		var uni = LazyFx.g("Outfits").type_set(String(p.get("clan", "")), String(p.get("village", "")), int(p.get("rank", 0)), String(p.get("id", "")), bool(p.get("female", false)))
+		var gdye := []
 		if uni == "" and int(p.get("rank", 0)) == 0:
 			# genin: ninja setleri havuzundan, kişinin kimliğiyle hep aynı (eskiden çoğu aynı tulum / çocuk kosodesi)
 			var grng := RandomNumberGenerator.new()
 			grng.seed = hash(String(p.get("id", "")) + "|genin")
 			grng.randf()   # yakın tohumların ilk değeri birbirine benziyor (havuzun sonundaki seyrek setler fazla çıkıyordu)
-			uni = LazyFx.g("Outfits").genin_wear(String(p.get("village", "")), bool(p.get("female", false)), grng)
+			uni = LazyFx.g("Outfits").genin_wear(bool(p.get("female", false)), grng)
+			gdye = LazyFx.g("Outfits").genin_dye(grng)
 		if uni != "":
 			lk = LazyFx.g("Outfits").wear_set(lk, uni)
 			lk["keep_hair"] = true
+			if not gdye.is_empty():
+				lk["set_dye"] = gdye
 		elif int(p.get("rank", 0)) >= 1 and LazyFx.g("Outfits").has_uniform(String(p.get("village", ""))):
 			# chūnin ve üstü köyünün üniformasını giyer (azı kendi kıyafetiyle: kanonda da öyle)
 			var rng = RandomNumberGenerator.new()
@@ -431,8 +435,12 @@ func world_tick() -> void:
 	for id in ids.slice(0, EVENTS_PER_TICK):
 		_life(all()[id])
 	# nüfus azalırsa köyde yeni nesil yetişir (akademiden mezun genin)
+	var nufus := {}   # tek geçişte sayılır (köy başına bütün liste yeniden süzülüyordu)
+	for p in all().values():
+		if alive(p) and not is_rogue(p):
+			nufus[String(p["village"])] = int(nufus.get(String(p["village"]), 0)) + 1
 	for vid in MAJOR + MINOR:
-		var n = all().values().filter(func(p): return String(p["village"]) == vid and alive(p) and not is_rogue(p)).size()
+		var n = int(nufus.get(vid, 0))
 		if n < (PER_MAJOR - 4 if vid in MAJOR else PER_MINOR - 3) and not Game.village(vid).is_empty():
 			var np = new_person(vid, 0)
 			log_event(np, "Akademiden mezun oldu")
@@ -518,13 +526,34 @@ static func _defect_reason(p: Dictionary) -> String:
 
 
 ## Ölüm: yakını yasa boğulur; Uchiha ise en yakınını kaybetmek Mangekyō'yu uyandırabilir (kanon şartı: Sharingan'ı tam açık olmalı)
-static func _die(p: Dictionary, why: String) -> void:
+## Ölen dōjutsu sahibinin gözlerini bir kaçak çalabilir (2026-12-30 oyuncu önerisi yap12.png). Kanon: Danzō ile Obito'nun topladığı
+## Sharinganlar, Ao'nun Byakugan'ı. Gözler hırsızın yüzünde gezer; onu yenen kişi geri alır.
+static func _goz_calindi(p: Dictionary) -> void:
+	var g: Array = p.get("eye", [0, 0])
+	if not int(g[0]) in [1, 2, 3, 4, 5] or p.get("slain_by_player", false) or randf() > 0.22:
+		return
+	var ad := all().values().filter(func(q): return q != p and alive(q) and is_rogue(q) and int(q["level"]) >= 25 and int((q.get("eye", [0, 0]) as Array)[0]) == 0)
+	if ad.is_empty():
+		return
+	var h: Dictionary = ad.pick_random()
+	h["eye"] = [int(g[0]), int(g[1])]
+	h["calinti"] = {"ad": String(p["name"]), "id": String(p.get("id", ""))}
+	_learn(h)
+	LazyFx.g("WorldAmbition")._crime(h, "%s'nin cesedinden gözlerini çaldı" % String(p["name"]))
+	LazyFx.g("WorldNews").headline("Söylenti: %s'nin gözleri cesedinden çalınmış. %s o gözlerle görülmüş." % [String(p["name"]), String(h["name"])], Color(0.95, 0.35, 0.35))
+
+
+static func _die(p: Dictionary, why: String, kesin := false) -> void:
+	if not kesin and WorldAkatsuki.lider_mi(p):   # Akatsuki'nin lideri sıradan bir olayda ölmez (2026-12-30): oyuncunun işi
+		log_event(p, "Peşine düşenleri püskürtüp sağ kurtuldu")
+		return
 	p["status"] = "öldü"
 	p["missing"] = false
 	log_event(p, why)
 	LazyFx.g("WorldKin").on_death(p)   # aile yası, intikam
 	WorldDay.on_death(p, why)
 	LazyFx.g("WorldNews").on_death(p, why)
+	_goz_calindi(p)
 	_clan_check(p)
 	var cid = String(p.get("close", ""))
 	if cid == "" or not all().has(cid):
@@ -707,6 +736,7 @@ static func defect(p: Dictionary, why: String) -> Dictionary:
 	p["alias"] = ALIAS.pick_random()
 	var e = make_bingo(p)
 	Missions._bingo()["list"].append(e)
+	WorldDay.on_defect(p, e)
 	LazyFx.g("WorldNews").on_defect(p)
 	if randf() < 0.6:
 		Hud.msg("Haber: %s köyünden %s kaçtı — Bingo Kitabı'nda «%s»" % [vname(String(p["village"])), String(p["name"]), String(p["alias"])], Color(1, 0.6, 0.5), 6.0)
@@ -727,7 +757,7 @@ static func make_bingo(p: Dictionary) -> Dictionary:
 	var e = {"id": int(bb["next"]), "name": String(p["name"]), "alias": String(p.get("alias", ALIAS.pick_random())), "village": String(p["village"]),
 		"rank": rank, "bounty": int(randi_range(int(rd[0]), int(rd[1])) / 50) * 50, "crimes": [],
 		"element": String((p["els"] as Array)[0]), "hide": hide, "area": [hide[0] + randf_range(-300, 300), hide[1] + randf_range(-300, 300)],
-		"known": 450.0, "status": "alive", "tracked": false, "level": lv, "hp": 260.0 + lv * 24.0, "power": LazyFx.g("Stats").npc_power(lv),
+		"known": Kage.iz_alani(), "status": "alive", "tracked": false, "level": lv, "hp": 260.0 + lv * 24.0, "power": LazyFx.g("Stats").npc_power(lv),
 		"escorts": int(rd[4]), "escort_kind": rd[5], "look": (p["look"] as Dictionary).duplicate(), "person_id": String(p["id"])}
 	bb["next"] = int(bb["next"]) + 1
 	# suçları: gerçekten yaptıkları (kaçış sebebi + kaçaklıkta işledikleri); kaçışın arka planı (yas) sebepte zaten var
@@ -909,6 +939,8 @@ static func after_spawn(e: Node, p: Dictionary) -> void:
 	if String(p["clan"]) != "" or int(eye[0]) > 0:
 		ClanWorld.after_spawn_enemy(e, String(p["clan"]), int(p["level"]), int(eye[0]))
 	e.set_meta("world_person", String(p["id"]))
+	if p.has("calinti"):
+		e.set_meta("calinti", p["calinti"])
 
 
 ## Köy takımı için gerçek insanlar: jōnin hoca + 3 genin / chūnin üçlüsü (yoksa boş: eski üretim)
@@ -1032,7 +1064,7 @@ static func on_enemy_died(e: Node, info: Dictionary) -> void:
 		if where != "":
 			LazyFx.g("Capture").npc_jail(p, where, "Av ninjalarına yenilip yakalandı")
 			return
-	_die(p, "%s ile savaşırken öldü" % (String(Game.profile.get("name", "bir ninja")) if by_player else "düşmanları"))
+	_die(p, "%s ile savaşırken öldü" % (String(Game.profile.get("name", "bir ninja")) if by_player else "düşmanları"), true)
 	var b = bingo_of(p)
 	if not b.is_empty():
 		b["status"] = "dead"

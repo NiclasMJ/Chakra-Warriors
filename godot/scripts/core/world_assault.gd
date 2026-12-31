@@ -359,6 +359,8 @@ static func _enter() -> void:
 	live["on"] = true
 	var guards: Array = WorldDay.war_party(vid, 8, false)
 	for wp in guards:
+		if LazyFx.g("Friends").takimda(wp):
+			continue   # zaten yanında dövüşüyor: ikinci kopyası doğmaz
 		var d: Enemy = Kage._real_ninja(wp, "player")
 		tree.current_scene.add_child(d)
 		var q = Missions.open_ground(at + inward * randf_range(48.0, 62.0) + Vector3(randf_range(-14, 14), 0, randf_range(-14, 14)), 25.0)
@@ -367,7 +369,8 @@ static func _enter() -> void:
 		d.wander_to = q0
 		WorldPeople.log_event(wp, "Köyü %s saldırısına karşı savundu" % WorldNews.sfx(String(p["name"]), "in"))
 		(live["allies"] as Array).append(d)
-	if not (Kage.is_kage() and vid == Progress.home()):
+	var yaninda: bool = tree.get_nodes_in_group("fighters").any(func(x): return x.get_meta("teammate", false) == true and String(x.get("display_name")) == Kage.kage_name(vid))   # Kage takımındaysa kendisi savaşır
+	if not (Kage.is_kage() and vid == Progress.home()) and not yaninda:
 		var kg: Enemy = Orgs.kage_fighter(vid)
 		kg.team = "player"
 		kg.set_meta("teammate", true)

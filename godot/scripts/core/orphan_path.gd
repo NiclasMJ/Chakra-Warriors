@@ -459,7 +459,7 @@ static func steal() -> void:
 	Interact.items = Interact.items.filter(func(it): return String(it.get("kind", "")) != "orphan_steal")
 	var eyes := 0
 	for n in pl.get_tree().get_nodes_in_group("talkers"):
-		if n is Villager and is_instance_valid(n) and not n.get("dead") and n.global_position.distance_to(pl.global_position) < 11.0 and not n.has_meta("friend_id"):
+		if is_instance_valid(n) and n is Villager and not n.get("dead") and n.global_position.distance_to(pl.global_position) < 11.0 and not n.has_meta("friend_id"):
 			var to: Vector3 = pl.global_position - n.global_position
 			to.y = 0
 			if n.model == null or to.length() < 0.5 or (-n.model.global_basis.z).dot(to.normalized()) > -0.2:
@@ -806,7 +806,7 @@ static func _finish(with_lead: bool) -> void:
 	Game.profile.erase("waypoint")
 	_genin()
 	Hud.objective_changed()
-	Game.save_game()
+	Game.save_soon()
 
 
 ## 2026-12-09 Discord: yetim kökeninde akademi zinciri yok, Genin olmanın yolu da yoktu (rütbe hep "akademi öğrencisi" kalıyordu).

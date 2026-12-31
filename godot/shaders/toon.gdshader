@@ -11,6 +11,8 @@ uniform bool use_vertex_color = true;
 // (önbellek ortak: ilk kuranın teni ve tarifin sabit renkleri herkeste kalıyordu — koyu ten beyazlıyor, boya değişmiyordu)
 uniform vec4 skin_from = vec4(-1.0);
 uniform vec4 skin_to = vec4(0.0);
+uniform vec4 skin0 = vec4(0.0);      // kıyafet modelindeki ten rengi; w = 1: tenin görünüşü değişmiş (lanet mührü, taş deri...)
+uniform vec4 skin_now = vec4(0.0);   // kıyafetteki tenin geçici rengi (w = açık)
 uniform vec4 dye_a = vec4(-1.0);
 uniform vec4 dye_a_to = vec4(0.0);
 uniform vec4 dye_b = vec4(-1.0);
@@ -59,10 +61,11 @@ vec3 _recol(vec3 vc, vec3 s, vec3 d, float tol, bool by_hue) {
 	}
 	return clamp(d * k, vec3(0.0), vec3(1.0));
 }
-vec3 dye_map(vec3 vc) {
+// a: köşe renginin alfası = boya bölgesi (yeni modeller): 0.96 yalnız üst rengi, 0.92 yalnız alt rengi, 0.88 boyanmaz (sargı, ayakkabı, kemer); 1 = eskisi gibi renge göre
+vec3 dye_map(vec3 vc, float a) {
 	if (skin_from.w > 0.5) vc = _recol(vc, skin_from.rgb, skin_to.rgb, 0.06, false);
-	if (dye_a.w > 0.5) vc = _recol(vc, dye_a.rgb, dye_a_to.rgb, 0.07, true);
-	if (dye_b.w > 0.5) vc = _recol(vc, dye_b.rgb, dye_b_to.rgb, 0.07, true);
+	if (dye_a.w > 0.5 && a > 0.94) vc = _recol(vc, dye_a.rgb, dye_a_to.rgb, 0.07, true);
+	if (dye_b.w > 0.5 && (a > 0.98 || abs(a - 0.92) < 0.02)) vc = _recol(vc, dye_b.rgb, dye_b_to.rgb, 0.07, true);
 	return vc;
 }
 uniform sampler2D tex : source_color, filter_linear_mipmap, hint_default_white;
@@ -176,7 +179,7 @@ uniform float byakugan_veins = 0.0;  // yüzde şakak damarları
 varying vec3 wpos;
 
 float pw2(float x) { return x * x; }   // pow(eksi, 2.0) AMD kartlarda NaN verir (köşe yok olur / siyah leke): kare elle alınır
-float hash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }   // sinüssüz: büyük koordinatta bloklaşmaz
+float hash(vec2 p) { uvec2 krm_q = floatBitsToUint(p); uint krm_h = (krm_q.x * 1597334677u) ^ ((krm_q.y ^ (krm_q.y >> 15u)) * 3812015801u); krm_h = (krm_h ^ (krm_h >> 15u)) * 2246822519u; krm_h = (krm_h ^ (krm_h >> 13u)) * 3266489917u; krm_h ^= krm_h >> 16u; return float(krm_h >> 8u) / 16777216.0; }   // sinüssüz: büyük koordinatta bloklaşmaz
 float vnoise(vec2 p) {
 	vec2 i = floor(p), f = fract(p);
 	vec2 u = f * f * (3.0 - 2.0 * f);
@@ -184,6 +187,7 @@ float vnoise(vec2 p) {
 }
 
 void vertex() {
+	VERTEX = hm_vertex(VERTEX);
 	hm_p = (hm_xf * vec4(VERTEX, 1.0)).xyz;
 	if (sway > 0.0) {
 		vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -231,6 +235,7 @@ void vertex() {
 	bool arm_r = abs(rest.x) > 0.24 && rest.y > outer_top - 0.4;   // T-pozu kol: eksen x boyunca (omuz hizası)
 	vec3 radial = arm_r ? vec3(0.0, rest.y - (outer_top - 0.08), rest.z) : vec3(rest.x, 0.0, rest.z);
 	lining = dot(NORMAL, radial) < 0.0 ? 1.0 : 0.0;
+	if (skin0.w > 0.5) rest = CUSTOM1.xyz;   // kıyafet: ten deseni için dinlenme konumu (CharacterModel.ten_yaz)
 	if (palette_mode && layer == 0 && rest.y > face_ref.y - 0.2) {
 		vec3 p = rest;
 		float ey = face_ref.y; float ez = face_ref.z;
@@ -333,6 +338,15 @@ float arch_sample(sampler2D tex_a, vec3 p, vec3 w, vec3 dx, vec3 dy) {
 		+ textureGrad(tex_a, p.xy, dx.xy, dy.xy).r * w.z;
 }
 
+// tene çizilen desenler: beden ve kıyafetteki ten aynı işlevi kullanır (eklem yerinde kesilmez)
+vec3 lanet_leke(vec3 r, vec3 q) {
+	float jn = vnoise(vec2(q.x * 38.0 + q.z * 22.0, q.y * 18.0)) + vnoise(vec2(q.x * 90.0, q.y * 60.0 + q.z * 40.0)) * 0.35;
+	return jn > 0.78 ? vec3(0.04, 0.02, 0.05) : r;
+}
+vec3 muhur_cizgi(vec3 r, vec3 q) {
+	float w = sin(q.y * 120.0 + sin(q.x * 70.0 + q.z * 50.0) * 3.0);
+	return abs(w) < 0.2 ? mix(r, vec3(0.08, 0.04, 0.1), 0.92) : r;
+}
 void fragment() {
 	v_nospec = 0.0;
 	v_arch_relief = vec3(0.0);
@@ -458,15 +472,13 @@ void fragment() {
 			if (sage_marks == 3 && ax > 0.03 && ax < 0.06 && rest.y < face_ref.y - 0.02 && abs(fract(ax * 90.0) - 0.5) < 0.12) c.rgb = mix(c.rgb, vec3(0.35, 0.75, 0.4), 0.8);  // yeşil çizgiler
 		}
 		if (slot == 0 && sage_marks == 5) {   // lanet mührü: boyundan yayılan kara alev dilleri (gürültü lekeleri, sivri uçlu)
-			float jn = vnoise(vec2(rest.x * 38.0 + rest.z * 22.0, rest.y * 18.0)) + vnoise(vec2(rest.x * 90.0, rest.y * 60.0 + rest.z * 40.0)) * 0.35;
-			if (jn > 0.78) c.rgb = vec3(0.04, 0.02, 0.05);
+			c.rgb = lanet_leke(c.rgb, rest);
 		}
 		if (slot == 0 && sage_marks == 4) {   // Byakugō / Sōzō Saisei: alında mor elmas + tüm tene yayılan kara mühür çizgileri
 			vec2 dd = vec2(rest.x, rest.y - (face_ref.y + 0.05));
 			if (abs(dd.x) + abs(dd.y) < 0.014 && rest.z > face_ref.z - 0.02) c.rgb = vec3(0.55, 0.15, 0.7);
 			else {
-				float w = sin(rest.y * 120.0 + sin(rest.x * 70.0 + rest.z * 50.0) * 3.0);
-				if (abs(w) < 0.2) c.rgb = mix(c.rgb, vec3(0.08, 0.04, 0.1), 0.92);
+				c.rgb = muhur_cizgi(c.rgb, rest);
 			}
 		}
 		if (slot == 0 && byakugan_veins > 0.0 && rest.y > face_ref.y - 0.05 && rest.y < face_ref.y + 0.06) {
@@ -1225,9 +1237,22 @@ void fragment() {
 		vc = mix(vc / 12.92, pow((vc + 0.055) / 1.055, vec3(2.4)), step(0.04045, vc));
 		c.rgb = mix(c.rgb, vc, COLOR.a);
 	} else if (use_vertex_color) {
-		vec3 vc = dye_map(clamp(COLOR.rgb, vec3(0.0), vec3(1.0)));   // taşan (eksi) değerin kuvveti geçersiz sayı üretir
+		vec3 v0 = clamp(COLOR.rgb, vec3(0.0), vec3(1.0));   // taşan (eksi) değerin kuvveti geçersiz sayı üretir
+		vec3 vc = dye_map(v0, COLOR.a);
+		bool tn = false;   // kıyafet modelinin içindeki çıplak ten (kol, bacak, boyun): bedenle aynı geçici rengi / deseni alır
+		if (skin0.w > 0.5) {
+			float l0 = max(dot(skin0.rgb, vec3(0.3333)), 0.002);
+			float lv = max(dot(v0, vec3(0.3333)), 0.002);
+			tn = lv / l0 > 0.55 && lv / l0 < 1.2 && distance(v0 / lv, skin0.rgb / l0) < 0.02;
+			if (tn && skin_now.w > 0.5) vc = clamp(skin_now.rgb * lv / l0, vec3(0.0), vec3(1.0));
+		}
 		vc = mix(vc / 12.92, pow((vc + 0.055) / 1.055, vec3(2.4)), step(0.04045, vc));  // sRGB -> lineer
 		c *= vec4(vc, COLOR.a);
+		if (tn) {
+			if (sage_marks == 5) c.rgb = lanet_leke(c.rgb, rest);
+			if (sage_marks == 4) c.rgb = muhur_cizgi(c.rgb, rest);
+			if (skin_tint.a > 0.0) c.rgb = mix(c.rgb, c.rgb * skin_tint.rgb * 1.6, skin_tint.a);
+		}
 	}
 	if (detail_noise > 0.0) {
 		float n = vnoise(wpos.xz * 0.9 + wpos.y * 0.7) * 0.6 + vnoise(wpos.xy * 3.1) * 0.4;
@@ -1360,7 +1385,7 @@ void fragment() {
 void light() {
 	float ndl = dot(NORMAL, LIGHT);
 	float t = smoothstep(-0.03, 0.05, ndl) * 0.6 + smoothstep(0.42, 0.5, ndl) * 0.4;
-	float lit = t * ATTENUATION;
+	float lit = t * (sway > 0.0 ? 1.0 : ATTENUATION);   // 2026-12-21: sallanan bitki (cali, sarmasik) kendi golgesine girip cikip yanip sonuyordu
 	if (LIGHT_IS_DIRECTIONAL) {
 		// anime gölgesi: tamamen kararmaz, hafif soğuk tonlu (yalnız güneş/ay)
 		vec3 shade = mix(vec3(0.29, 0.31, 0.43) * g_shade, vec3(1.0), lit);   // koyu, belirgin anime gölgesi

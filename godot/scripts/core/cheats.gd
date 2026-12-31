@@ -309,7 +309,7 @@ static func unlock_groups() -> Array:
 			clans.append(c)
 	kgs.sort()
 	for n in kgs:
-		out.append(["kg:" + n, "Kekkei genkai: %s" % Menus._el_name(n)])
+		out.append(["kg:" + n, "Kekkei genkai: %s" % LazyFx.g("Menus")._el_name(n)])
 	clans.sort_custom(func(a, b): return String(Data.clans[a].get("name", a)) < String(Data.clans[b].get("name", b)))
 	for c in clans:
 		out.append(["clan:" + c, "Klan: %s" % String(Data.clans[c].get("name", c))])
@@ -665,7 +665,7 @@ static func _note(sec: VBoxContainer, text: String, col = LazyFx.g("UI").MUTED) 
 
 
 static func _btn_row(sec: VBoxContainer, lw: float, title: String, desc: String, buttons: Array) -> void:
-	var h = Menus._set_row(sec, title, lw)
+	var h = LazyFx.g("Menus")._set_row(sec, title, lw)
 	for b in buttons:   # [yazı, simge, iş]
 		var cb: Callable = b[2]
 		var bt = LazyFx.g("UI").button(String(b[0]), func():
@@ -679,7 +679,7 @@ static func _btn_row(sec: VBoxContainer, lw: float, title: String, desc: String,
 static func build_tab(body: Control, lw: float, pick: Callable, redraw: Callable) -> void:
 	var pr = Game.profile
 	if pr.is_empty() or Game.player == null or not is_instance_valid(Game.player):
-		var s0 = Menus._set_section(body, "skull", "Hile Kuralları")
+		var s0 = LazyFx.g("Menus")._set_section(body, "skull", "Hile Kuralları")
 		_note(s0, "Hileler yalnız oyun içinde, bir kayıt yüklüyken kullanılabilir.", LazyFx.g("UI").TEXT)
 		return
 	var again = func(cb: Callable) -> Callable:   # işi yap, sonra ekranı yenile (yeni durum görünsün)
@@ -687,7 +687,7 @@ static func build_tab(body: Control, lw: float, pick: Callable, redraw: Callable
 			cb.call()
 			redraw.call()
 	# ---- açık / kapalı hileler
-	var t = Menus._set_section(body, "skull", "Hile Kuralları")
+	var t = LazyFx.g("Menus")._set_section(body, "skull", "Hile Kuralları")
 	_note(t, "Hileler yalnız sana işler. Herhangi bir hileyi kullanmak kaydını \"hileli\" olarak işaretler; açık hile varken ekranın solunda \"Hile açık\" yazar.")
 	if bool(pr.get("flags", {}).get("cheated", false)):
 		_note(t, "Bu kayıt hileli.", Color(1.0, 0.55, 0.4))
@@ -701,7 +701,7 @@ static func build_tab(body: Control, lw: float, pick: Callable, redraw: Callable
 		func(d): set_xp_mul(XP_STEPS[clampi(XP_STEPS.find(int(xp_mul())) + d, 0, XP_STEPS.size() - 1)]), false, _dots(xi, XP_STEPS.size())),
 		"Kazandığın her ustalık (yakın dövüş, ninjutsu, doğalar...) bu kat hızlı gelişir. Yeni karakterle denemeler için.")
 	# ---- anında
-	var a = Menus._set_section(body, "heart", "Anında")
+	var a = LazyFx.g("Menus")._set_section(body, "heart", "Anında")
 	_btn_row(a, lw, "İyileş", "Can, chakra ve dayanıklılık dolar; yanık, zehir, sersemlik gibi durumlar ve Mangekyō körlüğü silinir.", [["Uygula", "heart", func(): heal()]])
 	_btn_row(a, lw, "Yaş", LazyFx.g("Lang").t("Karakterinin yaşı (şu an %d). Anne, baba ve kardeşlerin de seninle birlikte büyür / küçülür.") % int(Aging.player_years()),
 		[["-1 yaş", "star", again.call(func(): shift_age(-1.0))], ["+1 yaş", "star", again.call(func(): shift_age(1.0))]])
@@ -709,7 +709,7 @@ static func build_tab(body: Control, lw: float, pick: Callable, redraw: Callable
 		[["-5 yaş", "star", again.call(func(): shift_age(-5.0))], ["+5 yaş", "star", again.call(func(): shift_age(5.0))]])
 	_btn_row(a, lw, "Ryō ekle", "Kesene 100.000 Ryō eklenir (şu an %d Ryō)." % int(pr.get("ryo", 0)), [["+100.000 Ryō", "coin", again.call(func(): add_ryo())]])
 	# ---- göz
-	var e = Menus._set_section(body, "eye", "Göz Ver")
+	var e = LazyFx.g("Menus")._set_section(body, "eye", "Göz Ver")
 	_note(e, "Şu an  ·  %s" % eye_summary())
 	var ei := _i("eye", EYES.size())
 	_desc_under(pick.call(e, "Göz", EYES[ei][2], func(d): _step("eye", d, EYES.size()), false, _dots(ei, EYES.size())),
@@ -727,7 +727,7 @@ static func build_tab(body: Control, lw: float, pick: Callable, redraw: Callable
 			"%s — tarzın iki göz tekniği ve altı jutsusu açılır." % String(Eyes.MS_STYLES[sk[ti]]["theme"]))
 	_btn_row(e, lw, "Gözü tak", "Seçili göz, seçili yuvaya takılır.", [["Uygula", "eye", again.call(func(): give_eye(_i("eye", EYES.size()), _i("side", SIDES.size()), _i("style", ms_style_keys().size())))]])
 	# ---- jutsu
-	var j = Menus._set_section(body, "scroll", "Jutsu Aç")
+	var j = LazyFx.g("Menus")._set_section(body, "scroll", "Jutsu Aç")
 	_note(j, "Bildiğin jutsu: %d  ·  Güç %d" % [(pr.get("learned", []) as Array).size(), int(pr.get("level", 1))])
 	var gs = unlock_groups()
 	var gi := _i("group", gs.size())
@@ -740,7 +740,7 @@ static func build_tab(body: Control, lw: float, pick: Callable, redraw: Callable
 	_btn_row(j, lw, "Efsane Yolları", "Bütün Efsane Yolları'na katılırsın (pasif bonuslar) ve her yolun bütün tekniklerini öğrenirsin.",
 		[["Hepsini öğren", "book", again.call(func(): Hud.msg("Efsane Yolları: %d yeni jutsu öğrenildi." % learn_paths(), Color(0.85, 0.7, 1.0)))]])
 	# ---- güç / ustalık / rütbe
-	var g = Menus._set_section(body, "star", "Güç ve Rütbe")
+	var g = LazyFx.g("Menus")._set_section(body, "star", "Güç ve Rütbe")
 	_note(g, "Şu an  ·  Güç %d  ·  %s" % [int(pr.get("level", 1)), Data.RANKS[clampi(int(pr.get("rank", 0)), 0, Data.RANKS.size() - 1)]])
 	var pi := _i("power", POWER_STEPS.size())
 	if not sel.has("power"):
@@ -769,7 +769,7 @@ static func build_tab(body: Control, lw: float, pick: Callable, redraw: Callable
 			redraw.call()
 	_btn_row(g, lw, "Rütbeyi ver", "Seçili rütbe uygulanır.", [["Uygula", "check", do_rank]])
 	# ---- kuyruklu canavar
-	var b = Menus._set_section(body, "flame", "Kuyruklu Canavar")
+	var b = LazyFx.g("Menus")._set_section(body, "flame", "Kuyruklu Canavar")
 	var held = TailedBeasts.held()
 	_note(b, "Taşıdığın canavar: %s" % (", ".join(PackedStringArray(held.map(func(x): return beast_name(x)))) if not held.is_empty() else "yok"))
 	var free = TailedBeasts.free_beasts()
@@ -788,7 +788,7 @@ static func build_tab(body: Control, lw: float, pick: Callable, redraw: Callable
 	if not held.is_empty():
 		_btn_row(b, lw, "Tam bağ", "Taşıdığın canavarlarla güven tam olur ve chakraları alınmış sayılır: Chakra / Bağ / Baryon modları açılır, canavar kontrolden çıkmaz.", [["Uygula", "heart", again.call(func(): full_bond())]])
 	# ---- eşya
-	var it = Menus._set_section(body, "bag", "Eşya Ver")
+	var it = LazyFx.g("Menus")._set_section(body, "bag", "Eşya Ver")
 	var ci := _i("cat", ITEM_CATS.size())
 	_desc_under(pick.call(it, "Tür", ITEM_CATS[ci][1], func(d):
 		_step("cat", d, ITEM_CATS.size())
@@ -807,7 +807,7 @@ static func build_tab(body: Control, lw: float, pick: Callable, redraw: Callable
 		_btn_row(it, lw, "Seçili eşya", "Eşya envanterine eklenir (Tab > Ekipman / Envanter).", buttons)
 		_btn_row(it, lw, "Bu türün hepsi", "Bu türde sahip olmadığın bütün eşyalar verilir.", [["Hepsini ver", "bag", again.call(func(): Hud.msg("%d eşya verildi." % give_all(cat), Color(0.9, 0.85, 0.6)))]])
 	# ---- dünya
-	var w = Menus._set_section(body, "map", "Işınlanma ve Dünya")
+	var w = LazyFx.g("Menus")._set_section(body, "map", "Işınlanma ve Dünya")
 	var pl = places()
 	if not pl.is_empty():
 		var pli := _i("place", pl.size())

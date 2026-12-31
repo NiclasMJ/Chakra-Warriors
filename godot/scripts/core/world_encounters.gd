@@ -213,10 +213,23 @@ func _marker(at: Vector3, txt: String, col := Color(1, 0.85, 0.4)) -> void:
 	l.modulate = col
 	l.no_depth_test = true
 	l.fixed_size = false
+	l.set_meta("ui_mark", true)
 	get_tree().current_scene.add_child(l)
 	l.global_position = at + Vector3.UP * 6.0
 	cur["nodes"].append(l)
 	cur["label"] = l
+	cur["mark"] = txt
+
+
+## Haber verilen olayın yeri (minik harita + ekrandaki işaret): {} = gösterilecek bir şey yok. Yalnız haber duyulan olay; iş
+## bitince / el tutulunca kalkar. Pusulayı ele geçirmez.
+func haber_yeri() -> Dictionary:
+	if cur.is_empty() or cur.get("done", false) or not cur.has("mark") or not is_instance_valid(cur.get("label")):
+		return {}
+	var l: Label3D = cur["label"]
+	var at: Vector3 = cur["center"]
+	var tx := String(cur["mark"])
+	return {"pos": at, "txt": tx if tx.length() == 1 else "!", "col": l.modulate}
 
 
 func _reward(ryo: int, xp: int, txt: String) -> void:
@@ -381,6 +394,8 @@ func _start_duel(c: Vector3) -> void:
 	var b := _enemy(vids[1], c + Vector3(3, 0, 0), 1)
 	a.team = "duel_a"
 	b.team = "duel_b"
+	a.set_meta("duello_yol", true)
+	b.set_meta("duello_yol", true)
 	a.target = b
 	b.target = a
 	cur["a"] = a
@@ -715,15 +730,13 @@ Bir de şunu duydum: %s" % news.back()) if not news.is_empty() else ""
 
 func _start_rivals(c: Vector3) -> void:
 	var vids := ["konoha", "suna", "kiri", "kumo", "iwa"]
+	vids.erase(Progress.home())   # 2026-12-21: kendi köyünün ninjası (Sarutobi...) "rakip takım" çıkıyordu; rakip başka köyden
 	var vid: String = vids.pick_random()
 	var team := []
 	for i in 3:
-		var e := _enemy("genin_rival", _around(c, 2.5, i, 3), i, {"name": "Rakip Takım — %s" % Game.village(vid).get("name", vid)})
+		var e := _enemy("genin_rival", _around(c, 2.5, i, 3), i, {"name": LazyFx.g("Lang").t("Rakip Takım — %s") % Game.village(vid).get("name", vid)})
 		e.team = "neutral"
-		var tr := ClanTrait.new()
-		tr.name = "ClanTrait"
-		tr.duel = true
-		e.add_child(tr)
+		ClanTrait.duello(e)
 		team.append(e)
 	cur["foes"] = team
 	cur["neutral"] = true
@@ -842,6 +855,17 @@ func _tick(dt: float) -> void:
 	# hızlı koşarken/uçarken hemen kaybolmasın: 900 m dışında 40 sn kalınca biter, olay yeri haritada/okta gösterilir
 	var dist := Vector2(p.x - c.x, p.z - c.z).length()
 	var far := dist > 700.0
+	# haberin yeri uzaktan da seçilsin (oyuncu Furkan 2026-12-31: "dümdüz ovada bulamadım"): işaret uzakta ekranda sabit boyda
+	# durur ve kaç metre kaldığını yazar, yaklaşınca olayın üstünde küçük işarete döner
+	var ml = cur.get("label")
+	if cur.has("mark") and is_instance_valid(ml):
+		var uz := dist > 30.0
+		ml.fixed_size = uz
+		ml.pixel_size = 0.0009 if uz else 0.02
+		ml.outline_size = 26 if uz else 12
+		ml.outline_modulate = Color(0.03, 0.03, 0.06, 1.0)
+		ml.text = "%s\n%d m" % [cur["mark"], int(dist / 5.0) * 5] if uz else String(cur["mark"])
+		ml.global_position = Vector3(c.x, c.y + (6.0 if not uz else 9.0), c.z)
 	cur["far_t"] = (float(cur.get("far_t", 0.0)) + dt) if far else 0.0
 	# uzaklaşınca olay biter (kayıp çocuk yanındaysa merkez onunla gider); 2 km'yi geçince hemen biter
 	if (float(cur["far_t"]) > 25.0 and cur["kind"] != "lost_child") or dist > 2000.0:
@@ -924,11 +948,30 @@ func _tick_duel(p: Vector3) -> void:
 
 func _side(ally: Enemy, foe: Enemy) -> void:
 	ally.team = "player"
+	for e in [ally, foe]:   # taraf seçildi: rakip artık sana da düşman, yanındaki dostun
+		e.remove_meta("duello_yol")
 	ally.target = foe
 	foe.target = Game.player
 	ally.nameplate.modulate = Color(0.6, 1.0, 0.6)
 	cur["ally"] = ally
 	cur["foe"] = foe
+
+
+func _rivals_leave(foes: Array) -> void:
+	remember({"k": "rivals", "won": false, "vid": cur.get("rvid", "suna")})
+	for e in _alive(foes):
+		FX.smoke_puff(e.global_position + Vector3.UP, 0.8, 10)
+		e.queue_free()
+	finish(1.0)
+
+
+func _toll_fight(foes: Array) -> void:
+	remember({"k": "toll_fought"})
+	cur["neutral"] = false
+	cur["after"] = "loot"
+	for e in _alive(foes):
+		e.team = "enemy"
+		e.target = Game.player
 
 
 func _tick_neutral(p: Vector3) -> void:
@@ -943,27 +986,24 @@ func _tick_neutral(p: Vector3) -> void:
 					cur["after"] = "rivals"
 					for e in _alive(foes):
 						e.team = "enemy"},
-				{"label": "Reddet", "cb": func():
-					remember({"k": "rivals", "won": false, "vid": cur.get("rvid", "suna")})
-					for e in _alive(foes):
-						FX.smoke_puff(e.global_position + Vector3.UP, 0.8, 10)
-						e.queue_free()
-					finish(1.0)}])
+				{"label": "Reddet", "cb": func(): _rivals_leave(foes)}])
 		else:
 			var toll := mini(int(Game.profile.get("ryo", 0)), 80 + _lv() * 6)
 			Hud.dialog(lead.display_name, "Bu yol bizim. Geçmek istiyorsan %d Ryō. Yoksa..." % toll, [
 				{"label": "Öde (%d Ryō)" % toll, "cb": func():
+					cur["paid"] = true
 					Progress.add_ryo(-toll)
 					remember({"k": "toll_paid"})
 					Hud.msg("Haraç ödendi. Haydutlar sırıtarak çekildi.", Color(0.9, 0.8, 0.6))
 					finish(6.0)},
-				{"label": "Ödemem — savaş!", "cb": func():
-					remember({"k": "toll_fought"})
-					cur["neutral"] = false
-					cur["after"] = "loot"
-					for e in _alive(foes):
-						e.team = "enemy"
-						e.target = Game.player}])
+				{"label": "Ödemem — savaş!", "cb": func(): _toll_fight(foes)}])
+	elif cur.get("neutral", false) and cur.get("asked", false) and not cur.has("paid") and not Hud.dialog_open():
+		# pencere seçimsiz kapandı (Esc): tarafsız kalıp vurulamadan etrafta dolaşmasınlar; rakip takım gider, haraççı saldırır
+		if cur["kind"] == "rivals":
+			_rivals_leave(foes)
+		else:
+			_toll_fight(foes)
+		return
 	# rakipler: hepsi pes edince (ClanTrait düello) ödül
 	if cur.get("after", "") == "rivals":
 		var standing := foes.filter(func(e): return is_instance_valid(e) and not e.dead)
@@ -1158,7 +1198,7 @@ func _start_rival_rematch(c: Vector3) -> void:
 	lead.display_name = "Rakip Lider " + ["Kotetsu", "Hayabusa", "Sumire", "Onikiri", "Raiga"].pick_random()
 	lead.nameplate.text = lead.display_name   # seviye yazısı yok
 	var line := "\"Rövanş! Bu sefer hazırız!\"" if d.get("won", true) else "\"Geçen sefer kaçtın, bu sefer kaçamazsın!\""
-	Hud.msg("Rakip takım geri döndü: %s" % line, Color(1, 0.75, 0.45))
+	Hud.msg(LazyFx.g("Lang").t("Rakip takım geri döndü: %s") % line, Color(1, 0.75, 0.45))
 
 
 func _start_toll_revenge(c: Vector3) -> void:

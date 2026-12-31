@@ -542,7 +542,7 @@ func _stroll(tgt: Vector3) -> void:
 		if _player_near():
 			for n in [a, b, kid]:
 				if n != null and is_instance_valid(n):
-					n.model.play("idle", 0.3)
+					_oyna(n, "idle", 0.3)
 					_look_at(n, Game.player.global_position, 0.1)
 			await get_tree().process_frame
 			continue
@@ -552,7 +552,7 @@ func _stroll(tgt: Vector3) -> void:
 		_turn(a, atan2(-dir.x, -dir.z), dt * 6.0)
 		a.global_position += dir * 1.25 * dt
 		a.global_position.y = Game.ground_height(a.global_position.x, a.global_position.z)
-		a.model.play("walk", 0.25, 0.85)
+		_oyna(a, "walk", 0.25, 0.85)
 		# eşi yanında
 		var want_b = a.global_position + side * 0.75
 		var tb = want_b - b.global_position
@@ -560,7 +560,7 @@ func _stroll(tgt: Vector3) -> void:
 		_turn(b, atan2(-dir.x, -dir.z), dt * 6.0)
 		b.global_position += tb.limit_length(1.6 * dt)
 		b.global_position.y = Game.ground_height(b.global_position.x, b.global_position.z)
-		b.model.play("walk", 0.25, 0.85)
+		_oyna(b, "walk", 0.25, 0.85)
 		# çocuk önde koşturur, geri döner
 		if kid != null and is_instance_valid(kid):
 			hop += dt
@@ -571,7 +571,7 @@ func _stroll(tgt: Vector3) -> void:
 			if tk.length() > 0.15:
 				_turn(kid, atan2(-tk.x, -tk.z), dt * 9.0)
 				kid.global_position += tk.limit_length(2.6 * dt)
-				kid.model.play("run" if tk.length() > 0.8 else "walk", 0.2, 0.75)
+				_oyna(kid, "run" if tk.length() > 0.8 else "walk", 0.2, 0.75)
 			kid.global_position.y = Game.ground_height(kid.global_position.x, kid.global_position.z)
 		await get_tree().process_frame
 
@@ -579,20 +579,20 @@ func _stroll(tgt: Vector3) -> void:
 func _moment() -> void:
 	for n in [a, b, kid]:
 		if n != null and is_instance_valid(n):
-			n.model.play("idle", 0.3)
+			_oyna(n, "idle", 0.3)
 	var has_kid = kid != null and is_instance_valid(kid)
 	var kind = force_moment if force_moment >= 0 else randi() % (4 if has_kid else 2)
 	match kind:
 		0:   # karı koca yüz yüze konuşur
 			_look_at(a, b.global_position)
 			_look_at(b, a.global_position)
-			a.model.play("talk", 0.3)
+			_oyna(a, "talk", 0.3)
 			_say(a, ["Akşama ne pişirsek?", "Yarın nöbetim var, erken yatalım.", "Hatırlıyor musun, burada tanışmıştık."].pick_random(), 3.0)
 			await _wait(3.0)
 			if not _ok_nodes():
 				return
-			a.model.play("idle", 0.3)
-			b.model.play("talk", 0.3)
+			_oyna(a, "idle", 0.3)
+			_oyna(b, "talk", 0.3)
 			_say(b, ["Sen bilirsin. Ben pazara uğrarım.", "Yine mi nöbet... peki.", "Unutur muyum hiç."].pick_random(), 3.0)
 			await _wait(3.0)
 		1:   # yan yana durup köyü seyrederler
@@ -636,7 +636,7 @@ func _moment() -> void:
 				_turn(kid, atan2(-tk.x, -tk.z), dt * 10.0)
 				kid.global_position += tk.limit_length(3.4 * dt)
 				kid.global_position.y = Game.ground_height(kid.global_position.x, kid.global_position.z)
-				kid.model.play("run", 0.2, 0.8)
+				_oyna(kid, "run", 0.2, 0.8)
 				_look_at(b, kid.global_position, 0.1)
 				if t0 > 1.2 and t0 - dt <= 1.2:
 					_pose(b, "wave", {"anim": "idle"})
@@ -646,7 +646,7 @@ func _moment() -> void:
 				return
 			_clear_pose(b)
 			if is_instance_valid(kid):
-				kid.model.play("idle", 0.3)
+				_oyna(kid, "idle", 0.3)
 				_pose(kid, "cheer", {"anim": "idle"})
 				await _wait(1.4)
 				if is_instance_valid(kid):

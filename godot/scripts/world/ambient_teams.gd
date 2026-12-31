@@ -390,11 +390,7 @@ func _spar(n: Node, person: Dictionary, vid: String) -> void:
 	e.set_meta("faction", "duel")
 	e.target = Game.player
 	e.state = "chase"
-	var t := ClanTrait.new()   # teslim olma mekanizması (can %25 altı): klansız düello rakibi
-	t.name = "ClanTrait"
-	t.clan = ""
-	t.duel = true
-	e.add_child(t)
+	var t := ClanTrait.duello(e)   # teslim olma mekanizması (can %25 altı)
 	t.on_yield = func(won: bool):
 		if is_instance_valid(n):
 			n.visible = true

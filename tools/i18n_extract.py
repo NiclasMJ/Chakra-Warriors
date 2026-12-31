@@ -9,6 +9,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EN = os.path.join(ROOT, "godot", "data", "i18n", "en.json")
 STR = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
 TR = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
+# doğrudan çeviriye / düğmeye verilen yazı: önceki satırdan taşan çok satırlı metin tırnak eşleşmesini bozsa da yakalanır
+DIREK = re.compile(r'(?:\bt\(|"(?:label|tip)": ?|Hud\.msg\(|Hud\.banner\()"((?:[^"\\\n]|\\.)*)"')
 WORD = re.compile(r"[A-Za-zçğıöşüÇĞİÖŞÜ]{2,}")
 CODE = re.compile(r"shader_type|[A-Za-z_]+\.[A-Za-z_]+\(|^[)\],]|\bif\b.*\belse\b")
 SKIP = re.compile(r"^(res|user)://|^[a-z0-9_./:-]*$|^#|^[A-Z0-9_]+$|^%[^ ]*$")
@@ -36,7 +38,7 @@ def main():
                 code = line.split("##")[0]
                 if code.lstrip().startswith("#"):
                     continue
-                for m in STR.finditer(code):
+                for m in [*STR.finditer(code), *DIREK.finditer(code)]:
                     s = m.group(1).encode().decode("unicode_escape").encode("latin-1").decode("utf-8") if "\\" in m.group(1) else m.group(1)
                     if visible(s, code) and s not in have:
                         found[s] = ""

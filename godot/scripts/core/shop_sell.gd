@@ -114,7 +114,7 @@ static func entries(pr: Dictionary, buyer: String) -> Array:
 		var why = item_block(String(id), buyer)
 		out.append({"type": "item", "id": String(id), "name": String(it.get("name", id)), "desc": String(it.get("desc", "")),
 			"count": n if why == "" else 0, "owned": n, "equipped": 0, "unlimited": LazyFx.g("Stats").unlimited(String(id)),
-			"price": unit_price(int(it.get("price", 0)), 0, buyer), "reason": why, "rarity": 1 if String(it.get("kind", "")) == "scroll" else 0})
+			"price": unit_price(int(it.get("price", 0)) / LazyFx.g("Stats").paket(String(id)), 0, buyer) if int(it.get("price", 0)) >= LazyFx.g("Stats").paket(String(id)) else 0, "reason": why, "rarity": 1 if String(it.get("kind", "")) == "scroll" else 0})
 	# satılabilenler önce, sonra ada göre
 	out.sort_custom(func(a, b):
 		if (a["reason"] == "") != (b["reason"] == ""):

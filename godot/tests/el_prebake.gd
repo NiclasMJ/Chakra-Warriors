@@ -23,9 +23,12 @@ func _ready() -> void:
 	for sid in (ids if OS.get_environment("EL_HAIRONLY") == "" else []):   # EL_HAIRONLY=1: yalnız saçlar (kıyafet kodu değişmediyse)
 		for gd in ["m", "f"]:
 			jobs.append(["set", String(sid), gd])
-	for gd in ["m", "f"]:
+	for gd in (["m", "f"] if load("res://scripts/actors/proto_body.gd").mode != 0 else []):   # saç pişirimi yalnız deneme gövdesinin
 		for hs in load("res://scripts/actors/anime_hair.gd").STYLES:   # NPC'ler kütüphanedeki bütün saçları kullanır (yalnız seçilebilenler değil)
 			jobs.append(["hair", String(hs), gd])
+	var tek := OS.get_environment("EL_TEK")   # yalnız bu kıyafetler: "set_shugonin:m,set_x:f"
+	if tek != "":
+		jobs = Array(tek.split(",")).map(func(q): return ["set", q.get_slice(":", 0), q.get_slice(":", 1)])
 	var start := 0
 	if FileAccess.file_exists(DIR + "/progress.txt"):
 		start = int(FileAccess.get_file_as_string(DIR + "/progress.txt"))
@@ -51,7 +54,7 @@ func _ready() -> void:
 		holder.add_child(m)
 		m.setup(lk)
 		var w := 0
-		while not (m.built and m.has_meta("proto_body")) and w < 200:
+		while not (m.built and (PB.mode == 0 or m.has_meta("proto_body"))) and w < 200:   # deneme gövdesi kapalıyken işareti hiç gelmez: parça başı 200 kare boşa bekleniyordu
 			await get_tree().process_frame
 			w += 1
 		PB.hair_override = ""

@@ -15,7 +15,7 @@ Space / Ctrl   jump / long leap
 Shift          dash
 Left / Right   attack / block
 1-6            jutsu slots
-G              hand-seal mode
+G              summon / dismiss your contract animal
 Q              kawarimi (substitution)
 C              charge chakra
 R / T          throw / switch tool
@@ -45,7 +45,7 @@ Space / Ctrl   zıpla / uzun sıçrayış
 Shift          atılma
 Sol / Sağ tık  saldırı / blok
 1-6            jutsu yuvaları
-G              mühür modu
+G              sözleşme hayvanını çağır / gönder
 Q              kawarimi (yer değiştirme)
 C              chakra doldur
 R / T          fırlat / alet değiştir

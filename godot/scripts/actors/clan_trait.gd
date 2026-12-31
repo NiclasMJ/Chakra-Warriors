@@ -8,6 +8,7 @@ extends Node
 
 var clan := ""
 var eye_kind := 0
+var arena := false   # köy turnuvası: oyuncunun düşmesine hakem (KoyTurnuva) karar verir, maç takımla sürer
 var duel := false:
 	set(v):
 		duel = v
@@ -29,6 +30,20 @@ func _duel_meta() -> void:
 		p.set_meta("ct_duel", true)
 	elif p.has_meta("ct_duel"):
 		p.remove_meta("ct_duel")
+
+
+## Dostça düello rakibi yapar. Klanlı kişinin kendi ClanTrait'i zaten vardır: ikincisi eklenince adı değişiyor, galibiyet yanlış
+## düğüme bağlanıp hiç sayılmıyordu (2026-12-25: sabah antrenmanında Hyūga / Yuki rakip yenilince sonuç gelmiyordu).
+static func duello(e: Node) -> ClanTrait:
+	var t := e.get_node_or_null("ClanTrait") as ClanTrait
+	if t == null:
+		t = ClanTrait.new()
+		t.name = "ClanTrait"
+		t.duel = true
+		e.add_child(t)
+	t.duel = true
+	e.set_meta("spare", true)   # tek ağır darbeyle canı bitse de ölmez, pes eder (rakip dünyadaki gerçek kişi)
+	return t
 
 
 func _enter_tree() -> void:
@@ -63,7 +78,9 @@ func _physics_process(dt: float) -> void:
 			_yield()
 			return
 		var pl = Game.player
-		if pl != null and is_instance_valid(pl) and f.target == pl and pl.hp < pl.max_hp * 0.25:
+		if pl != null and is_instance_valid(pl) and f.target == pl:
+			pl.set_meta("bout_t", Game.now())   # dövüş sürdükçe sahibi belli olmayan darbe, yanık, zehir de öldürmez
+		if not arena and pl != null and is_instance_valid(pl) and f.target == pl and pl.hp < pl.max_hp * 0.25:
 			_player_lost(pl)
 			return
 	cd -= dt
@@ -204,7 +221,7 @@ func _bone_spikes(t: Node3D) -> void:
 		var a := randf() * TAU
 		var r := randf_range(0.0, 2.6) if i > 0 else 0.0
 		var p := c + Vector3(cos(a) * r, 0, sin(a) * r)
-		p.y = Game.ground_height(p.x, p.z) - 0.2
+		p.y = Game.ayak_yeri(p) - 0.2
 		var sp := MeshInstance3D.new()
 		var cm := CylinderMesh.new()
 		cm.top_radius = 0.0

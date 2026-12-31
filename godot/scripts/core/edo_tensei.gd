@@ -74,8 +74,14 @@ static func add_dna(e: Node) -> void:
 	a["xp"] = 0
 	a["ryo"] = 0
 	var dna: Array = d["dna"]
+	# gözü ve klan davranışı kalıpta değil bedendeydi: dirilince Sharingan'ı yoktu, göz isteyen teknikleri hiç atılmıyordu
+	var goz: Dictionary = (e.get_meta("eyes", {}) as Dictionary).duplicate(true)
+	var ct = e.get_node_or_null("ClanTrait")
+	var klan := String(ct.clan) if ct != null else String(a.get("clan", ""))
 	for b in dna:
 		if String(b["name"]) == nm:   # aynı kişi: kayıt tazelenir (kimlik, yuva, kap aynı kalır)
+			b["eyes"] = goz
+			b["klan"] = klan
 			b["level"] = int(e.level)
 			b["arch"] = var_to_str(a)
 			return
@@ -88,7 +94,7 @@ static func add_dna(e: Node) -> void:
 				dna.remove_at(j)
 				break
 	d["seq"] = int(d["seq"]) + 1
-	dna.append({"id": int(d["seq"]), "name": nm, "level": int(e.level), "arch": var_to_str(a)})
+	dna.append({"id": int(d["seq"]), "name": nm, "level": int(e.level), "arch": var_to_str(a), "eyes": goz, "klan": klan})
 	for i in SLOTS:   # boş tabut varsa oraya konur
 		if body(slot_id(i)).is_empty():
 			d["slots"][str(i)] = int(d["seq"])
@@ -227,11 +233,39 @@ static func spawn(i: int, c: Node3D, at: Vector3) -> Enemy:
 	c.get_tree().current_scene.add_child(e)
 	e.global_position = at
 	e.home = at
+	_can_ver(e, rec, a)
 	if e.nameplate:
 		e.nameplate.modulate = COL
 	out[i] = e
 	ensure()
 	return e
+
+
+## Yaşarkenki gözleri ve klan yeteneği geri gelir (eski kayıtta yazılı değilse klanından)
+static func _can_ver(e: Enemy, rec: Dictionary, a: Dictionary) -> void:
+	var klan := String(rec.get("klan", a.get("clan", "")))
+	var goz: Dictionary = rec.get("eyes", {})
+	if klan != "" and not e.has_node("ClanTrait"):
+		if rec.has("eyes"):
+			var t := ClanTrait.new()
+			t.name = "ClanTrait"
+			t.clan = klan
+			t.eye_kind = int(goz.get("kind", 0))
+			e.add_child(t)
+		else:
+			ClanWorld.after_spawn_enemy(e, klan, int(rec.get("level", 10)))
+	if int(goz.get("kind", 0)) > 0:
+		Eyes.give_enemy_eyes(e, int(goz["kind"]), int(goz.get("lvl", 3)), goz.get("sides", []))
+		e.set_meta("eyes", goz.duplicate(true))
+
+
+## Isırıkla mühürlenen Edo bedeni mührünü kaydında da taşır
+static func juin_yaz(id: int, form: String) -> void:
+	var rec := body(id)
+	var a = str_to_var(String(rec.get("arch", "")))
+	if a is Dictionary:
+		a["juin"] = form
+		rec["arch"] = var_to_str(a)
 
 
 ## Enemy.die'dan: Edo bedeni ölmez — kâğıt külüne dağılır, kap yıpranır; kap biterse beden yok olur. true = ölüm işlendi.
