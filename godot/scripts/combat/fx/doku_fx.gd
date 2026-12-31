@@ -27,12 +27,19 @@ void vertex() {
 	lp = VERTEX;
 	VERTEX += NORMAL * 0.0028;
 }
+float ke_ad(float ke_a, float ke_b) {
+	float ke_d = ke_b - ke_a;
+	return clamp(ke_d / max(fwidth(ke_d), 0.00001) + 0.5, 0.0, 1.0);
+}
+
 void fragment() {
+	float ke_k = 1.0;
 	float run = 0.5 + 0.5 * sin(lp.z * 34.0 + TIME * 1.6 + sin(lp.y * 90.0) * 1.5);
 	float m = smoothstep(z0, z0 + 0.05, lp.z) * smoothstep(0.22, 0.55, run);
-	if (m < 0.04) discard;
+	ke_k *= ke_ad(0.04, m); if (ke_k <= 0.004) { discard; }
 	ALBEDO = mix(vec3(0.3, 0.13, 0.34), vec3(0.56, 0.32, 0.6), run);
 	ALPHA = m * 0.9;
+	ALPHA *= ke_k;
 }
 """
 
@@ -112,9 +119,11 @@ static func _drop(p: Vector3) -> void:
 	Kit.scene().add_child(mi)
 	mi.global_position = p
 	var tw = mi.create_tween()
-	tw.tween_method(Combat.if_alive([mi], func(v: float):
-		if is_instance_valid(mi):
-			mi.global_position = p + Vector3.DOWN * 4.2 * v * v), 0.0, 0.46, 0.46)
+	var mi_kutu := [mi]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	tw.tween_method(func(v: float):
+		var mi_can = VFX.canli(mi_kutu)
+		if is_instance_valid(mi_can):
+			mi_can.global_position = p + Vector3.DOWN * 4.2 * v * v, 0.0, 0.46, 0.46)
 	tw.tween_callback(mi.queue_free)
 
 
@@ -125,23 +134,21 @@ static func _watch(t: Node3D) -> void:
 	t.set_meta("doku_izle", true)
 	var st = {"d": 0.0}
 	var is_pl = t is Player and t == Game.player
-	var t_w = weakref(t)   # yakalanan düğüm silinince motor her karede uyarı basıyordu
 	var fn = func(dt: float) -> bool:
-		var t_ = t_w.get_ref()
-		var ok = is_instance_valid(t_) and not t_.is_dead() and left(t_) > 0.0
+		var ok = is_instance_valid(t) and not t.is_dead() and left(t) > 0.0
 		if is_pl:
 			var s = Kit.screen("doku", VEIN_SH)
 			s.visible = ok
 			if ok:
-				(s.material_override as ShaderMaterial).set_shader_parameter("k", clampf(left(t_) / SEAL_AT, 0.25, 1.0))
+				(s.material_override as ShaderMaterial).set_shader_parameter("k", clampf(left(t) / SEAL_AT, 0.25, 1.0))
 		if not ok:
-			if is_instance_valid(t_):
-				t_.remove_meta("doku_izle")
+			if is_instance_valid(t):
+				t.remove_meta("doku_izle")
 			return true
 		st["d"] = float(st["d"]) - dt
 		if float(st["d"]) <= 0.0:
 			st["d"] = 0.34
-			_drop(Kit.chest(t_) + Vector3(randf_range(-0.17, 0.17), randf_range(-0.25, 0.2), randf_range(-0.17, 0.17)))
+			_drop(Kit.chest(t) + Vector3(randf_range(-0.17, 0.17), randf_range(-0.25, 0.2), randf_range(-0.17, 0.17)))
 		return false
 	Kit.ticker(t.global_position, fn)
 
@@ -181,9 +188,9 @@ static func _pour_pose(who: Node3D) -> void:
 	]}, 1.0)
 	if m.has_method("hold_temp"):
 		m.hold_temp("doku_sise", 0.55, "Left", 1.0, 0.0, false, true)
-	who.get_tree().create_timer(0.56).timeout.connect(Combat.if_alive([m], func():
+	who.get_tree().create_timer(0.56).timeout.connect(func():
 		if is_instance_valid(m) and m.overlay != null:
-			m.overlay.stop_keys()))
+			m.overlay.stop_keys())
 
 
 static func coat(who: Node3D) -> void:
@@ -206,21 +213,15 @@ static func coat(who: Node3D) -> void:
 		film.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		n.add_child(film)
 	var st = {"d": 0.3}
-	var film_w = weakref(film)   # yakalanan düğüm silinince motor her karede uyarı basıyordu
-	var n_w = weakref(n)
-	var who_w = weakref(who)
 	var fn = func(dt: float) -> bool:
-		var film_ = film_w.get_ref()
-		var n_ = n_w.get_ref()
-		var who_ = who_w.get_ref()
-		if not is_instance_valid(who_) or not is_instance_valid(n_) or not coated(who_):
-			if is_instance_valid(film_):
-				film_.queue_free()
+		if not is_instance_valid(who) or not is_instance_valid(n) or not coated(who):
+			if is_instance_valid(film):
+				film.queue_free()
 			return true
 		st["d"] = float(st["d"]) - dt
-		if float(st["d"]) <= 0.0 and n_.is_visible_in_tree():
+		if float(st["d"]) <= 0.0 and n.is_visible_in_tree():
 			st["d"] = randf_range(0.28, 0.55)
-			_drop(n_.to_global(Vector3(0, 0, randf_range(z0, z1))))
+			_drop(n.to_global(Vector3(0, 0, randf_range(z0, z1))))
 		return false
 	Kit.ticker(who.global_position, fn)
 
@@ -254,7 +255,7 @@ static func player_use(p: Node3D) -> void:
 		return
 	var nm = str(Data.items.get("doku", {"name": "Doku"})["name"])
 	if not c.tool_owned("doku"):
-		Hud.msg("%s sende yok — pazardan bir kez al, sonra sınırsız." % nm, Color(1, 0.6, 0.5))
+		Hud.msg("%s kalmadı: silahçıdan al ya da attıklarını topla." % nm, Color(1, 0.6, 0.5))
 		return
 	if float(c.tool_cd.get("doku", 0.0)) > 0.0:
 		Hud.msg("%s hazır değil: %d sn" % [nm, ceili(float(c.tool_cd["doku"]))], Color(1, 0.75, 0.5))
@@ -265,5 +266,6 @@ static func player_use(p: Node3D) -> void:
 		return
 	c.tool_cd["doku"] = PlayerCombat.TOOL_CD / (1.0 + LazyFx.g("Mastery").get_v(Game.profile, "shurikenjutsu") / 50.0)
 	c.action = "throw"
+	LazyFx.g("Stats").harca("doku")
 	c.t = -0.2   # "throw" eylemi 0.35'te biter: sürme pozu 0.55 sn sürer
 	coat(p)

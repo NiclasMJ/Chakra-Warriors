@@ -68,7 +68,7 @@ static func sakin(i: int, who: Node3D, dmg: float, f: Vector3, side: Vector3) ->
 		0:   # Sakin Tsubute: avuçta dönen altın üç ağır topağa sıkışır, yelpaze halinde fırlar; isabet yavaşlatır
 			var hp: Vector3 = pj.hand_pos(who, true)
 			JitonLib.gather(pj, hp, 0.6, 30, 0.18, true)
-			pj.after(0.12, Combat.if_alive([who], func():
+			pj.after(0.12, func():
 				if not pj.live(who):
 					return
 				var from: Vector3 = pj.hand_pos(who, true) + f * 0.3
@@ -84,7 +84,7 @@ static func sakin(i: int, who: Node3D, dmg: float, f: Vector3, side: Vector3) ->
 							if pj.live(e):
 								pj.st(e, "slow", 0.9)
 								_gold_weighs(pj, e))
-					pr.spin = Vector3(randf_range(4, 8), randf_range(4, 8), 0)))
+					pr.spin = Vector3(randf_range(4, 8), randf_range(4, 8), 0))
 		1:   # Sakin Ryūsa: ayak dibinden yere yapışık dar altın akıntı kıvrılarak hedefe koşar, ucu kabarıp savurur
 			var a: Vector3 = pj.gp(who.global_position + f * 0.8)
 			var b: Vector3 = pj.gp(tp)
@@ -162,22 +162,26 @@ static func sakin(i: int, who: Node3D, dmg: float, f: Vector3, side: Vector3) ->
 			vt.tween_property(wv, "global_position", pj.gp(o + f * 8.5), 0.6)
 			JitonLib.crumble(cm, 0.5, 0.35, wv)
 			var struck = []
-			pj.every(0.6, 0.06, Combat.if_alive([wv], func(_k, _n):
-				if not is_instance_valid(wv):
+			var who_kutu := [who]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+			var wv_kutu := [wv]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+			pj.every(0.6, 0.06, func(_k, _n):
+				var wv_can = VFX.canli(wv_kutu)
+				var who_can: Node3D = VFX.canli(who_kutu)
+				if not is_instance_valid(wv_can):
 					return
-				var q: Vector3 = pj.gp(wv.global_position)
-				wv.global_position.y = q.y
+				var q: Vector3 = pj.gp(wv_can.global_position)
+				wv_can.global_position.y = q.y
 				JitonLib.grains(pj, q + Vector3.UP * 0.5, 10, {"gold": true, "r": 1.2, "dir": Vector3.UP + f, "spread": 40.0, "vmin": 2.0, "vmax": 4.0, "g": 10.0, "life": 0.5, "size": 0.08})
-				for e in pj.hit(who, q + Vector3.UP * 0.8, 1.9, _info(dmg, 1.0, {"knock": 9.0, "launch": 2.5, "kind": "heavy", "dir": f}), struck):
+				for e in pj.hit(who_can, q + Vector3.UP * 0.8, 1.9, _info(dmg, 1.0, {"knock": 9.0, "launch": 2.5, "kind": "heavy", "dir": f}), struck):
 					struck.append(e)
-					_gold_weighs(pj, e)), Callable())
+					_gold_weighs(pj, e), Callable())
 			pj.shake(0.3)
 		5:   # Ōgon Sōsō: altın tozu hedefi küre içine alır, avuç kapanınca sıkıştırır (bitiriş)
 			if tg == null:
 				return
 			JitonLib.gather(pj, tp + Vector3.UP, 2.2, 70, 0.35, true)
 			pj.st(tg, "bind", 0.9)
-			pj.after(0.32, Combat.if_alive([tg], func():
+			pj.after(0.32, func():
 				if not pj.live(tg):
 					return
 				var q: Vector3 = tg.global_position + Vector3.UP * 0.9
@@ -194,7 +198,7 @@ static func sakin(i: int, who: Node3D, dmg: float, f: Vector3, side: Vector3) ->
 					JitonLib.shards(pj, q, 10, 0.18, 7.0, true, 0.6, 0.9)
 					JitonLib.grains(pj, q, 140, {"gold": true, "r": 1.0, "dir": Vector3.UP, "spread": 180.0, "vmin": 3.0, "vmax": 9.0, "g": 12.0, "life": 0.9, "size": 0.09})
 					for e in pj.hit(who, q, 1.8, _info(dmg, 2.0, {"knock": 5.0, "kind": "heavy", "bleed": 1.5})):
-						_gold_weighs(pj, e))))
+						_gold_weighs(pj, e)))
 
 
 # ====================================================================== DEMİR KUM (Üçüncü Kazekage)
@@ -208,7 +212,7 @@ static func satetsu(i: int, who: Node3D, dmg: float, f: Vector3, side: Vector3) 
 		0:   # Satetsu Shigure: parmak uçlarında toplanan ince demir kumu, sert iğne taneleri halinde yağar
 			var hp: Vector3 = pj.hand_pos(who, true)
 			JitonLib.gather(pj, hp, 0.5, 26, 0.12, false)
-			pj.after(0.1, Combat.if_alive([who], func():
+			pj.after(0.1, func():
 				if not pj.live(who):
 					return
 				var from: Vector3 = pj.hand_pos(who, true) + f * 0.25
@@ -219,11 +223,11 @@ static func satetsu(i: int, who: Node3D, dmg: float, f: Vector3, side: Vector3) 
 					sp.rotation.x = -PI * 0.5
 					h.add_child(sp)
 					var dk: Vector3 = aim.rotated(Vector3.UP, randf_range(-0.12, 0.12)).rotated(side, randf_range(-0.06, 0.08))
-					pj.after(k * 0.025, Combat.if_alive([who], func():
+					pj.after(k * 0.025, func():
 						if pj.live(who):
 							pj.shot(who, from, dk, 44.0, h, _info(dmg, 0.22, {"knock": 0.8}), null, false, 0.9,
 								func(pos, _e):
-									JitonLib.grains(pj, pos, 8, {"r": 0.12, "dir": Vector3.UP, "spread": 90.0, "vmin": 1.0, "vmax": 3.0, "g": 10.0, "life": 0.35, "size": 0.05}))))))
+									JitonLib.grains(pj, pos, 8, {"r": 0.12, "dir": Vector3.UP, "spread": 90.0, "vmin": 1.0, "vmax": 3.0, "g": 10.0, "life": 0.35, "size": 0.05}))))
 		1:   # Kurogane no Toge: hedefin altından dallanan demir kumu dikenleri fışkırır
 			var c0: Vector3 = pj.gp(tp)
 			JitonLib.patch(pj, c0, 1.6, 0, 1.6, 0.12)
@@ -247,7 +251,7 @@ static func satetsu(i: int, who: Node3D, dmg: float, f: Vector3, side: Vector3) 
 				var pull: Vector3 = (who.global_position - tg.global_position)
 				pull.y = 0.0
 				tg.velocity = pull.normalized() * minf(16.0, pull.length() * 4.0) + Vector3.UP * 2.0
-			pj.after(0.24, Combat.if_alive([who], func():
+			pj.after(0.24, func():
 				if not pj.live(who):
 					return
 				var q: Vector3 = who.global_position + Vector3.UP * 1.1 + f * 1.2
@@ -257,7 +261,7 @@ static func satetsu(i: int, who: Node3D, dmg: float, f: Vector3, side: Vector3) 
 				var ft = fist.create_tween()
 				ft.tween_property(fist, "scale", Vector3.ONE * 0.6, 0.08)
 				JitonLib.crumble(fist, 0.2, 0.3, fist)
-				pj.hit(who, q, 1.4, _info(dmg, 1.1, {"knock": 9.0, "kind": "heavy", "dir": f}))))
+				pj.hit(who, q, 1.4, _info(dmg, 1.1, {"knock": 9.0, "kind": "heavy", "dir": f})))
 		3:   # Satetsu Tsuchi: demir kumundan dev çekiç başı kurulur, yay çizerek önüne iner
 			var piv: Vector3 = who.global_position + Vector3.UP * 1.3
 			var ham = Node3D.new()

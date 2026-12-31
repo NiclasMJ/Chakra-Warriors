@@ -52,7 +52,9 @@ void vertex() {
 	float w = sin(VERTEX.y * 9.0 + atan(VERTEX.x, VERTEX.z) * 5.0) * 0.03 * thin;
 	VERTEX += NORMAL * w;
 }
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
 void fragment() {
+	float hd_k = 1.0;   // kenar örtmesi: kesilen kenar pikselin kapladığı kadar çizilir (HD kenar)
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 1.6);
 	float band = smoothstep(0.7, 1.5, lp.y + 0.12 * sin(atan(lp.x, lp.z) * 2.0));
 	vec3 belly = vec3(0.92, 0.42, 0.68);
@@ -60,7 +62,12 @@ void fragment() {
 	ALBEDO = mix(belly, top, band) + rim * 0.22;
 	float scale = 0.5 + 0.5 * sin(lp.y * 46.0) * sin(atan(lp.x, lp.z) * 22.0);
 	ALPHA = k * mix(1.0, 0.42 + 0.3 * scale + rim * 0.3, thin);
-	ALPHA_SCISSOR_THRESHOLD = 0.04;
+	
+
+	hd_k *= hd_ken(ALPHA - 0.04);
+	if (hd_k < 0.5) { discard; }
+	ALPHA = 1.0;
+	ALPHA_SCISSOR_THRESHOLD = 0.5;
 }
 """
 
@@ -159,17 +166,17 @@ static func _snip(pj, c: Node3D, tt: Node3D) -> void:
 	Sfx.play("clink", tt.global_position, 1.9, 0.5)
 	var from: Vector3 = _head(tt)
 	var clock = {"u": 0.0}
-	var tip_fn = Combat.if_alive([c], func() -> Vector3:
-		return from.lerp(pj.hand_pos(c, true), clock["u"]) if pj.live(c) else from, from)
-	var tail_fn = Combat.if_alive([c], func() -> Vector3:
-		return from.lerp(pj.hand_pos(c, true), maxf(0.0, clock["u"] - 0.12)) if pj.live(c) else from, from)
+	var tip_fn = func() -> Vector3:
+		return from.lerp(pj.hand_pos(c, true), clock["u"]) if pj.live(c) else from
+	var tail_fn = func() -> Vector3:
+		return from.lerp(pj.hand_pos(c, true), maxf(0.0, clock["u"] - 0.12)) if pj.live(c) else from
 	var hair = _thread(pj, tail_fn, tip_fn, 0.42, 0.012, "kugutsu_sac", STRAND_SH, 0.02)
 	pj.every(0.4, 0.04, func(_i: int, u: float) -> void:
 		clock["u"] = u)
 	pj.free_after(0.45, hair)
-	pj.after(0.45, Combat.if_alive([c, tt], func() -> void:
+	pj.after(0.45, func() -> void:
 		if pj.live(c) and pj.live(tt):
-			_take(pj, c, tt)))
+			_take(pj, c, tt))
 
 
 static func _take(pj, c: Node3D, tt: Node3D) -> void:
@@ -187,17 +194,13 @@ static func _take(pj, c: Node3D, tt: Node3D) -> void:
 	for k in 5:
 		var off = Vector3(cos(k * 1.26) * 0.14, sin(k * 1.26) * 0.08, sin(k * 1.26) * 0.14)
 		var ends = {"a": pj.hand_pos(c, k % 2 == 0), "b": _head(tt) + off}   # taraf silinirse ip son yerinde kalır
-		var cw = weakref(c)
-		var tw = weakref(tt)
 		var a_fn = func() -> Vector3:
-			var cc = cw.get_ref()
-			if pj.live(cc):
-				ends["a"] = pj.hand_pos(cc, k % 2 == 0)
+			if pj.live(c):
+				ends["a"] = pj.hand_pos(c, k % 2 == 0)
 			return ends["a"]
 		var b_fn = func() -> Vector3:
-			var tt2 = tw.get_ref()
-			if pj.live(tt2):
-				ends["b"] = _head(tt2) + off
+			if pj.live(tt):
+				ends["b"] = _head(tt) + off
 			return ends["b"]
 		lines.append(_thread(pj, a_fn, b_fn, dur, 0.012, "kugutsu_ip", THREAD_SH, 0.18))
 	var over = {"v": false}
@@ -211,10 +214,14 @@ static func _take(pj, c: Node3D, tt: Node3D) -> void:
 		if enemy_like and pj.live(tt):
 			Combat.unsway(tt, sid)
 			pj.st(tt, "stun", 0.8)
+	var c_kutu := [c]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	var tt_kutu := [tt]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	pj.every(dur, 0.1, func(_i: int, _u: float) -> void:
+		var c_can: Node3D = VFX.canli(c_kutu)
+		var tt_can: Node3D = VFX.canli(tt_kutu)
 		if over["v"]:
 			return
-		if not pj.live(c) or not pj.live(tt) or (c.has_method("has_status") and (c.has_status("stun") or c.has_status("bind"))):
+		if not pj.live(c_can) or not pj.live(tt_can) or (c_can.has_method("has_status") and (c_can.has_status("stun") or c_can.has_status("bind"))):
 			release.call(), release)
 
 
@@ -226,26 +233,24 @@ static func rensha(pj, c: Node3D, t: Node3D) -> void:
 	var gap = 0.065
 	pj.busy(c, shots * gap + 0.2)
 	var tt = pj.tg(c, t, 24.0)
-	var tt_w = Combat.weak(tt)
 	var left = {"stop": false}
 	for k in shots:
-		pj.after(0.12 + k * gap, Combat.if_alive([c], func() -> void:
-			var tt_ = tt_w.get_ref()
+		pj.after(0.12 + k * gap, func() -> void:
 			if left["stop"] or not pj.live(c):
 				return
 			if Tsuru._spend(c, 1) <= 0:
 				left["stop"] = true
 				return
-			var f: Vector3 = pj.fwd(c, tt_)
+			var f: Vector3 = pj.fwd(c, tt)
 			var from: Vector3 = Tsuru._port(c)
-			var aim: Vector3 = (P._chest(tt_) - from).normalized() if pj.live(tt_) else f
+			var aim: Vector3 = (P._chest(tt) - from).normalized() if pj.live(tt) else f
 			var fan = deg_to_rad((1.0 if k % 2 == 0 else -1.0) * randf_range(0.0, 34.0 if k % 3 != 0 else 5.0))
 			var d: Vector3 = (aim.rotated(Vector3.UP, fan) + Vector3.UP * randf_range(-0.05, 0.1)).normalized()
 			_spike(pj, c, from, d)
 			_flash(pj, from)
 			if c is CharacterBody3D:
 				c.velocity -= f * 0.35
-			Sfx.play("throw_kunai", from, randf_range(0.62, 0.8), 0.5)))
+			Sfx.play("throw_kunai", from, randf_range(0.62, 0.8), 0.5))
 
 
 static func _spike_mesh() -> Mesh:
@@ -288,10 +293,8 @@ static func _flash(pj, at: Vector3) -> void:
 ## Kanon (Chiyo; Sōen: Hitomi Goku'dan türer): on bedeni birden yönetir, tek noktaya her yandan aynı anda saldırtır.
 ## Oyunda: on savaş kuklası hedefin üstünde yay kurar, ipleriyle bir arada iner. Yana kaçan kurtulur.
 static func jikki_uematsu(pj, c: Node3D, t: Node3D) -> void:
-	var c_w = weakref(c)
 	pj.busy(c, 1.5)
 	var tt = pj.tg(c, t, 26.0)
-	var tt_w = Combat.weak(tt)
 	var at: Vector3 = pj.gp(tt.global_position if pj.live(tt) else c.global_position + pj.fwd(c, tt) * 10.0)
 	var d = JutsuEngine.base_dmg(c, Jutsu._jd("jikki_uematsu"))
 	var units := []
@@ -321,18 +324,17 @@ static func jikki_uematsu(pj, c: Node3D, t: Node3D) -> void:
 		tw.tween_property(u, "scale", Vector3.ONE, 0.4).set_delay(k * 0.022)
 		units.append(u)
 		var hand_r = k % 2 == 0
-		var a_fn = Combat.if_alive([c], func() -> Vector3:
-			return pj.hand_pos(c, hand_r) if pj.live(c) else c.global_position, at)
-		var b_fn = Combat.if_alive([u], func() -> Vector3:
-			return u.global_position + Vector3.UP * 1.3, at)
+		var a_fn = func() -> Vector3:
+			return pj.hand_pos(c, hand_r) if pj.live(c) else c.global_position
+		var b_fn = func() -> Vector3:
+			return u.global_position + Vector3.UP * 1.3 if is_instance_valid(u) else at
 		_thread(pj, a_fn, b_fn, 1.95, 0.012, "uematsu_ip", THREAD_SH, 0.1)
 	Sfx.play("clink", c.global_position, 0.7, 0.9)
 	var strike = Vector3(at.x, at.y + 0.2, at.z)
 	pj.after(0.95, func() -> void:
-		var tt_ = tt_w.get_ref()
 		var hit_at: Vector3 = strike
-		if pj.live(tt_):
-			var p: Vector3 = pj.gp(tt_.global_position)
+		if pj.live(tt):
+			var p: Vector3 = pj.gp(tt.global_position)
 			hit_at = Vector3(p.x, p.y + 0.2, p.z)
 		for k in units.size():
 			var u2 = units[k]
@@ -344,9 +346,8 @@ static func jikki_uematsu(pj, c: Node3D, t: Node3D) -> void:
 			tw2.tween_interval(k * 0.012)
 			tw2.tween_property(u2, "global_position", goal, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		pj.after(0.3, func() -> void:
-			var c__: Node3D = c_w.get_ref()
-			if pj.live(c__):
-				pj.hit(c__, hit_at + Vector3.UP * 0.9, 1.9, pj.inf(c__, "jikki_uematsu", 1.35, {"knock": 9.0, "kind": "heavy", "stun": 0.5, "melee": false}))
+			if pj.live(c):
+				pj.hit(c, hit_at + Vector3.UP * 0.9, 1.9, pj.inf(c, "jikki_uematsu", 1.35, {"knock": 9.0, "kind": "heavy", "stun": 0.5, "melee": false}))
 			pj.shake(0.6)
 			Sfx.play("hit_heavy_weapon", hit_at, 0.8, 0.9))
 		pj.after(0.75, func() -> void:
@@ -393,17 +394,12 @@ static func ribashiburu(pj, c: Node3D, t: Node3D) -> void:
 
 
 static func _swallow(pj, c: Node3D, tt: Node3D, at: Vector3, root: Node3D) -> void:
-	var tt_w = weakref(tt)
-	var root_w = weakref(root)
-	var c_w = weakref(c)
 	var hold = 2.4
 	pj.st(tt, "bind", hold)
 	var mdl = tt.get("model")
-	var mdl_w = Combat.weak(mdl)
 	if mdl != null:
 		mdl.visible = false
 	var belly = P._mi(_belly_mesh(), P._mat("ribashiburu_deri", SKIN_SH))
-	var belly_w = Combat.weak(belly)
 	P._put(pj, belly, at + Vector3.UP * 0.2)
 	belly.scale = Vector3.ONE * 0.35
 	belly.set_instance_shader_parameter("thin", 0.0)
@@ -414,28 +410,26 @@ static func _swallow(pj, c: Node3D, tt: Node3D, at: Vector3, root: Node3D) -> vo
 	rise.tween_property(root, "global_position", at + Vector3.UP * 1.9, 0.5)
 	var done = {"v": false}
 	var free_him = func() -> void:
-		var tt_: Node3D = tt_w.get_ref()
-		var root_: Node3D = root_w.get_ref()
-		var mdl_ = mdl_w.get_ref()
-		var belly_ = belly_w.get_ref()
 		if done["v"]:
 			return
 		done["v"] = true
-		if is_instance_valid(mdl_):
-			mdl_.visible = true
-		if pj.live(tt_):
-			pj.st(tt_, "stun", 0.35)
-		_shed(pj, belly_, root_, at)
+		if is_instance_valid(mdl):
+			mdl.visible = true
+		if pj.live(tt):
+			pj.st(tt, "stun", 0.35)
+		_shed(pj, belly, root, at)
+	var c_kutu := [c]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	var tt_kutu := [tt]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	pj.every(hold, 0.4, func(_i: int, _u: float) -> void:
-		var tt_: Node3D = tt_w.get_ref()
-		var c_: Node3D = c_w.get_ref()
+		var c_can: Node3D = VFX.canli(c_kutu)
+		var tt_can: Node3D = VFX.canli(tt_kutu)
 		if done["v"]:
 			return
-		if not pj.live(tt_) or not tt_.has_status("bind") or not pj.live(c_):
+		if not pj.live(tt_can) or not tt_can.has_status("bind") or not pj.live(c_can):
 			free_him.call()
 			return
-		tt_.global_position = at + Vector3.UP * 0.1
-		pj.hit(c_, at + Vector3.UP, 0.8, pj.inf(c_, "ribashiburu", 0.17, {"knock": 0.0, "kind": "light", "hitstop": 0.0, "pierce_guard": true, "melee": false})), free_him)
+		tt_can.global_position = at + Vector3.UP * 0.1
+		pj.hit(c_can, at + Vector3.UP, 0.8, pj.inf(c_can, "ribashiburu", 0.17, {"knock": 0.0, "kind": "light", "hitstop": 0.0, "pierce_guard": true, "melee": false})), free_him)
 
 
 ## Şişmiş karın: alttan geniş damla
@@ -457,9 +451,11 @@ static func _belly_mesh() -> Mesh:
 static func _shed(pj, belly: MeshInstance3D, root: Node3D, at: Vector3) -> void:
 	Sfx.play("wind", at, 1.5, 0.6)
 	if is_instance_valid(belly):
+		var belly_kutu := [belly]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 		var set_thin = func(v: float) -> void:
-			if is_instance_valid(belly):
-				belly.set_instance_shader_parameter("thin", v)
+			var belly_can = VFX.canli(belly_kutu)
+			if is_instance_valid(belly_can):
+				belly_can.set_instance_shader_parameter("thin", v)
 		var tw = belly.create_tween()
 		tw.set_parallel(true)
 		tw.tween_method(set_thin, 0.0, 1.0, 0.35)
@@ -481,11 +477,9 @@ static func _shed(pj, belly: MeshInstance3D, root: Node3D, at: Vector3) -> void:
 ## Kanon (Hiruzen; Tora-Tatsu-Ne-Uma-Tora): çevredeki kiremitler chakrayla kalkar, sertleşir, dönerek savrulur.
 ## Oyunda: on iki kiremit çevreden yükselir, kullananın çevresinde döner, sırayla hedefe gider.
 static func kawara_shuriken(pj, c: Node3D, t: Node3D) -> void:
-	var c_w = weakref(c)
 	var n = 12
 	pj.busy(c, 1.1)
 	var tt = pj.tg(c, t, 28.0)
-	var tt_w = Combat.weak(tt)
 	var tiles := []
 	for k in n:
 		var a = TAU * k / n
@@ -497,8 +491,10 @@ static func kawara_shuriken(pj, c: Node3D, t: Node3D) -> void:
 		pj.free_after(2.6, x)
 	Sfx.play("earth", c.global_position, 1.6, 0.5)
 	var orbit = {"a": 0.0}
-	pj.every(1.5, 0.03, Combat.if_alive([c], func(i: int, _u: float) -> void:
-		if not pj.live(c):
+	var c_kutu := [c]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	pj.every(1.5, 0.03, func(i: int, _u: float) -> void:
+		var c_can: Node3D = VFX.canli(c_kutu)
+		if not pj.live(c_can):
 			return
 		orbit["a"] += 0.09 + minf(i * 0.004, 0.13)
 		var lift = smoothstep(0.0, 18.0, float(i))
@@ -509,20 +505,18 @@ static func kawara_shuriken(pj, c: Node3D, t: Node3D) -> void:
 			var a2 = TAU * k / n + orbit["a"]
 			var r = lerpf(2.6, 1.75, lift)
 			var y = lerpf(0.04, 1.25 + 0.3 * sin(a2 * 2.0 + float(i) * 0.1), lift)
-			x2.global_position = pj.gp(c.global_position) + Vector3(cos(a2) * r, y, sin(a2) * r)
-			x2.rotation = Vector3(float(i) * 0.09 + k, -a2, float(i) * 0.14)))
+			x2.global_position = pj.gp(c_can.global_position) + Vector3(cos(a2) * r, y, sin(a2) * r)
+			x2.rotation = Vector3(float(i) * 0.09 + k, -a2, float(i) * 0.14))
 	for k in n:
 		pj.after(0.62 + k * 0.07, func() -> void:
-			var tt_ = tt_w.get_ref()
-			var c_: Node3D = c_w.get_ref()
 			var x3 = tiles[k]
-			if not is_instance_valid(x3) or not pj.live(c_):
+			if not is_instance_valid(x3) or not pj.live(c):
 				return
 			x3.set_meta("gone", true)
 			var from: Vector3 = x3.global_position
-			var aim: Vector3 = (P._chest(tt_) - from).normalized() if pj.live(tt_) else pj.fwd(c_, tt_)
+			var aim: Vector3 = (P._chest(tt) - from).normalized() if pj.live(tt) else pj.fwd(c, tt)
 			x3.queue_free()
-			_throw_tile(pj, c_, from, aim, tt_)
+			_throw_tile(pj, c, from, aim, tt)
 			Sfx.play("whoosh", from, randf_range(1.2, 1.5), 0.45))
 
 

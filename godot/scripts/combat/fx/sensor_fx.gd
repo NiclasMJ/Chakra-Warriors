@@ -94,9 +94,9 @@ static func _core(f: Node3D, col: Color, dur: float, size: float) -> void:
 	tw.parallel().tween_property(halo_m, "albedo_color:a", 0.05, 0.4)
 	tw.tween_property(halo, "scale", Vector3.ONE, 0.4)
 	tw.parallel().tween_property(halo_m, "albedo_color:a", 0.35, 0.4)
-	f.get_tree().create_timer(dur).timeout.connect(Combat.if_alive([core], func():
+	f.get_tree().create_timer(dur).timeout.connect(func():
 		if is_instance_valid(core):
-			core.queue_free()))
+			core.queue_free())
 
 
 ## Kagura Shingan: rakiplerin chakrası alev biçimli aura (Güç farkına göre boy ve renk), yerde altın halka
@@ -140,9 +140,9 @@ static func _flame_aura(f: Node3D, col: Color, dur: float, size: float) -> void:
 		var tw = Game.safe_loops(mi.create_tween(), int(dur / 0.5))
 		tw.tween_property(mi, "scale", Vector3(1, randf_range(1.1, 1.3), 1), 0.25).set_trans(Tween.TRANS_SINE)
 		tw.tween_property(mi, "scale", Vector3(1, randf_range(0.8, 0.95), 1), 0.25).set_trans(Tween.TRANS_SINE)
-	f.get_tree().create_timer(dur).timeout.connect(Combat.if_alive([root], func():
+	f.get_tree().create_timer(dur).timeout.connect(func():
 		if is_instance_valid(root):
-			root.queue_free()))
+			root.queue_free())
 
 
 ## Alev dili: tabanı geniş, uca doğru incelip S biçiminde kıvrılan düz şerit (8 dilim)
@@ -178,10 +178,12 @@ uniform vec4 tint : source_color = vec4(0.55, 0.75, 1.0, 1.0);
 uniform float vis = 1.0;
 varying vec3 lp;
 void vertex() { lp = VERTEX; }
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
+float hd_sm(float hd_a, float hd_b, float hd_x) { float hd_h = (hd_b - hd_a) * 0.5; return smoothstep(-1.0, 1.0, (hd_x - (hd_a + hd_b) * 0.5) * sign(hd_h) / max(abs(hd_h), fwidth(hd_x) * 0.7)); }
 void fragment() {
 	vec2 h = vec2(atan(lp.z, lp.x) * 9.0, lp.y * 14.0);
 	vec2 g = abs(fract(h + vec2(0.5 * floor(h.y), 0.0)) - 0.5);
-	float hexl = 1.0 - smoothstep(0.0, 0.06, min(g.x, g.y));
+	float hexl = 1.0 - hd_sm(0.0, 0.06, min(g.x, g.y));
 	float fr = pow(1.0 - abs(dot(NORMAL, VIEW)), 2.0);
 	float a = (hexl * 0.35 + fr * 0.5 + 0.03) * vis;
 	ALBEDO = tint.rgb;
@@ -211,7 +213,7 @@ void fragment() {
 	var tick = Timer.new()
 	tick.wait_time = 0.3
 	dome.add_child(tick)
-	tick.timeout.connect(Combat.if_alive([c], func():
+	tick.timeout.connect(func():
 		if not is_instance_valid(c):
 			return
 		for f in _targets(c, r):
@@ -224,7 +226,7 @@ void fragment() {
 			_surface_ripple(Vector3(hit_at.x, Game.ground_height(hit_at.x, hit_at.z) + 1.2, hit_at.z), (f.global_position - center).normalized())
 			if c is Player:
 				_core(f, Color(0.55, 0.75, 1.0), maxf(1.0, dur - 1.0), 1.0)
-				Combat.popup_text(f.global_position + Vector3.UP * 2.4, "Bariyere girdi", Color(0.7, 0.85, 1.0))))
+				Combat.popup_text(f.global_position + Vector3.UP * 2.4, "Bariyere girdi", Color(0.7, 0.85, 1.0)))
 	tick.autostart = true
 
 

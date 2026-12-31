@@ -23,7 +23,7 @@ const INKC := Color(0.25, 0.27, 0.32)
 
 # ================================================================== gölgelendiriciler
 const NOISE := """
-float hsh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float hsh(vec2 p) { uvec2 krm_q = floatBitsToUint(p); uint krm_h = (krm_q.x * 1597334677u) ^ ((krm_q.y ^ (krm_q.y >> 15u)) * 3812015801u); krm_h = (krm_h ^ (krm_h >> 15u)) * 2246822519u; krm_h = (krm_h ^ (krm_h >> 13u)) * 3266489917u; krm_h ^= krm_h >> 16u; return float(krm_h >> 8u) / 16777216.0; }
 float vnz(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
@@ -51,26 +51,26 @@ NOISE
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
+float hd_sm(float hd_a, float hd_b, float hd_x) { float hd_h = (hd_b - hd_a) * 0.5; return smoothstep(-1.0, 1.0, (hd_x - (hd_a + hd_b) * 0.5) * sign(hd_h) / max(abs(hd_h), fwidth(hd_x) * 0.7)); }
 void fragment() {
+	float hd_k = 1.0;   // kenar örtmesi: kesilen kenar pikselin kapladığı kadar çizilir (HD kenar)
 	float nd = vnz(wpos.xz * 9.0 + wpos.y * 4.3) * 0.65 + vnz(wpos.zy * 21.0 + wpos.x * 2.0) * 0.35;
-	if (nd < k_dis) {
-		discard;
-	}
+	{ hd_k *= (hd_ken((nd) - (k_dis))); }
 	float nf = smoothstep(0.5, 1.4, length(VERTEX));
-	if (hsh(floor(FRAGCOORD.xy)) > nf) {
-		discard;
-	}
+	{ hd_k *= (clamp(nf, 0.0, 1.0)); }
 	vec3 ldir = normalize(vec3(0.35, 0.85, 0.4));
 	float lam = dot(NORMAL, ldir);
 	vec3 bcol = COLOR.rgb * k_tint.rgb;
-	vec3 col = mix(bcol * vec3(0.7, 0.71, 0.77), bcol, smoothstep(0.02, 0.1, lam));
-	col = mix(col, bcol * 1.05, smoothstep(0.74, 0.8, lam) * 0.6);
+	vec3 col = mix(bcol * vec3(0.7, 0.71, 0.77), bcol, hd_sm(0.02, 0.1, lam));
+	col = mix(col, bcol * 1.05, hd_sm(0.74, 0.8, lam) * 0.6);
 	float fr = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	col *= 1.0 - smoothstep(0.6, 0.85, fr) * 0.16;
 	if (k_dis > 0.001 && nd < k_dis + 0.07) {
 		col *= 0.5;
 	}
 	ALBEDO = col;
+	if (hd_k < 0.5) { discard; }
 }
 """
 
@@ -89,16 +89,15 @@ void vertex() {
 	float dc = length(VERTEX - CAMERA_POSITION_WORLD);
 	VERTEX += normalize(NORMAL) * ow * clamp(dc / 5.0, 0.7, 3.5);
 }
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
 void fragment() {
+	float hd_k = 1.0;   // kenar örtmesi: kesilen kenar pikselin kapladığı kadar çizilir (HD kenar)
 	float nd = vnz(wpos.xz * 9.0 + wpos.y * 4.3) * 0.65 + vnz(wpos.zy * 21.0 + wpos.x * 2.0) * 0.35;
-	if (nd < k_dis) {
-		discard;
-	}
+	{ hd_k *= (hd_ken((nd) - (k_dis))); }
 	float nf = smoothstep(0.5, 1.4, length(VERTEX));
-	if (hsh(floor(FRAGCOORD.xy)) > nf) {
-		discard;
-	}
+	{ hd_k *= (clamp(nf, 0.0, 1.0)); }
 	ALBEDO = ocol;
+	if (hd_k < 0.5) { discard; }
 }
 """
 
@@ -110,15 +109,22 @@ instance uniform vec4 k_col = vec4(1.0, 1.0, 1.0, 1.0);
 instance uniform vec4 k_edge = vec4(0.3, 0.35, 0.45, 1.0);
 instance uniform float k_a = 1.0;
 instance uniform float k_grow = 1.0;
+float ke_ad(float ke_a, float ke_b) {
+	float ke_d = ke_b - ke_a;
+	return clamp(ke_d / max(fwidth(ke_d), 0.00001) + 0.5, 0.0, 1.0);
+}
+
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
+float hd_sm(float hd_a, float hd_b, float hd_x) { float hd_h = (hd_b - hd_a) * 0.5; return smoothstep(-1.0, 1.0, (hd_x - (hd_a + hd_b) * 0.5) * sign(hd_h) / max(abs(hd_h), fwidth(hd_x) * 0.7)); }
 void fragment() {
-	if (UV.x > k_grow) {
-		discard;
-	}
+	float ke_k = 1.0;
+	ke_k *= ke_ad(UV.x, k_grow); if (ke_k <= 0.004) { discard; }
 	float ac = 1.0 - abs(UV.y * 2.0 - 1.0);
 	vec3 col = mix(k_edge.rgb, k_col.rgb, smoothstep(0.3, 0.55, ac));
-	float a = smoothstep(0.0, 0.2, ac) * smoothstep(0.0, 0.12, UV.x) * smoothstep(0.0, 0.06, k_grow - UV.x + 0.03);
+	float a = smoothstep(0.0, 0.2, ac) * hd_sm(0.0, 0.12, UV.x) * hd_sm(0.0, 0.06, k_grow - UV.x + 0.03);
 	ALBEDO = col;
 	ALPHA = clamp(a * k_a * smoothstep(0.7, 2.6, length(VERTEX)), 0.0, 1.0);
+	ALPHA *= ke_k;
 }
 """
 
@@ -133,25 +139,28 @@ NOISE
 void vertex() {
 //BB
 }
+float ke_ad(float ke_a, float ke_b) {
+	float ke_d = ke_b - ke_a;
+	return clamp(ke_d / max(fwidth(ke_d), 0.00001) + 0.5, 0.0, 1.0);
+}
+
 void fragment() {
+	float ke_k = 1.0;
 	vec2 p = UV * 2.0 - 1.0;
 	float r = length(p);
 	float ang = atan(p.y, p.x);
 	float edge = 0.8 + 0.1 * sin(ang * 5.0 + k_seed * 5.0) + 0.1 * (vnz(vec2(ang * 2.0, k_seed)) - 0.5);
-	if (r > edge) {
-		discard;
-	}
+	ke_k *= ke_ad(r, edge); if (ke_k <= 0.004) { discard; }
 	float holes = vnz(p * 2.7 + k_seed * 7.0);
-	if (holes * 0.9 + 0.1 > k_a + (1.0 - r / edge) * 0.3) {
-		discard;
-	}
-	float lit = step(0.0, -p.y * 0.7 + p.x * 0.3 + (holes - 0.5) * 0.5 + 0.05);
+	ke_k *= ke_ad(holes * 0.9 + 0.1, k_a + (1.0 - r / edge) * 0.3); if (ke_k <= 0.004) { discard; }
+	float lit = ke_ad(0.0, -p.y * 0.7 + p.x * 0.3 + (holes - 0.5) * 0.5 + 0.05);
 	vec3 col = mix(k_col.rgb * 0.75, k_col.rgb, lit);
 	if (r > edge - 0.07) {
 		col *= 0.66;
 	}
 	ALBEDO = col;
 	ALPHA = smoothstep(0.8, 2.8, length(VERTEX));
+	ALPHA *= ke_k;
 }
 """
 
@@ -164,24 +173,29 @@ instance uniform vec4 k_col = vec4(0.86, 0.94, 1.0, 1.0);
 instance uniform float k_a = 1.0;
 instance uniform float k_th = 0.16;
 instance uniform float k_line = 1.0;
+float ke_ad(float ke_a, float ke_b) {
+	float ke_d = ke_b - ke_a;
+	return clamp(ke_d / max(fwidth(ke_d), 0.00001) + 0.5, 0.0, 1.0);
+}
+
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
+float hd_sm(float hd_a, float hd_b, float hd_x) { float hd_h = (hd_b - hd_a) * 0.5; return smoothstep(-1.0, 1.0, (hd_x - (hd_a + hd_b) * 0.5) * sign(hd_h) / max(abs(hd_h), fwidth(hd_x) * 0.7)); }
 void fragment() {
+	float ke_k = 1.0;
 	vec2 p = UV * 2.0 - 1.0;
 	float r = length(p);
-	if (r > 1.0) {
-		discard;
-	}
+	ke_k *= ke_ad(r, 1.0); if (ke_k <= 0.004) { discard; }
 	float band = 1.0 - smoothstep(0.0, k_th, abs(r - (1.0 - k_th)));
-	float ln = 1.0 - smoothstep(0.0, 0.025, abs(r - 0.975));
-	float ln2 = 1.0 - smoothstep(0.0, 0.02, abs(r - (1.0 - 2.0 * k_th)));
+	float ln = 1.0 - hd_sm(0.0, 0.025, abs(r - 0.975));
+	float ln2 = 1.0 - hd_sm(0.0, 0.02, abs(r - (1.0 - 2.0 * k_th)));
 	float m = max(band, ln * k_line);
-	if (m < 0.002) {
-		discard;
-	}
+	ke_k *= ke_ad(0.002, m); if (ke_k <= 0.004) { discard; }
 	vec2 off = (p / max(r, 0.001)) * band * 0.03 * k_a;
 	vec3 bg = textureLod(scr, SCREEN_UV - off, 0.0).rgb;
 	vec3 col = mix(bg * 1.05 + k_col.rgb * 0.06, k_col.rgb, clamp(ln * k_line + ln2 * 0.35 * k_line, 0.0, 1.0));
 	ALBEDO = col;
 	ALPHA = clamp(m * k_a * smoothstep(0.8, 3.0, length(VERTEX)), 0.0, 1.0);
+	ALPHA *= ke_k;
 }
 """
 
@@ -211,9 +225,11 @@ uniform sampler2D scr : hint_screen_texture, filter_linear_mipmap;
 instance uniform float k_a = 1.0;
 instance uniform float k_seed = 0.0;
 NOISE
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
+float hd_sm(float hd_a, float hd_b, float hd_x) { float hd_h = (hd_b - hd_a) * 0.5; return smoothstep(-1.0, 1.0, (hd_x - (hd_a + hd_b) * 0.5) * sign(hd_h) / max(abs(hd_h), fwidth(hd_x) * 0.7)); }
 void fragment() {
 	float ex = smoothstep(0.0, 0.18, UV.x) * (1.0 - smoothstep(0.82, 1.0, UV.x));
-	float ey = smoothstep(0.0, 0.1, UV.y) * (1.0 - smoothstep(0.55, 1.0, UV.y));
+	float ey = hd_sm(0.0, 0.1, UV.y) * (1.0 - smoothstep(0.55, 1.0, UV.y));
 	float stk = vnz(vec2(UV.x * 3.0 + k_seed, UV.y * 26.0));
 	float flow = vnz(vec2(UV.x * 8.0 - TIME * 6.0, UV.y * 9.0 + k_seed));
 	float m = ex * ey;
@@ -249,6 +265,8 @@ float crk(vec2 p, float n, float sd, float wid) {
 	float w = wid * (1.0 - r / ln) + 0.003;
 	return 1.0 - smoothstep(w * 0.5, w, f);
 }
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
+float hd_sm(float hd_a, float hd_b, float hd_x) { float hd_h = (hd_b - hd_a) * 0.5; return smoothstep(-1.0, 1.0, (hd_x - (hd_a + hd_b) * 0.5) * sign(hd_h) / max(abs(hd_h), fwidth(hd_x) * 0.7)); }
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
 	float r = length(p);
@@ -257,7 +275,7 @@ void fragment() {
 	float rv = r;
 	if (md == 0) {
 		a = max(crk(p, 9.0, k_seed, 0.035), crk(p, 17.0, k_seed + 4.0, 0.02) * 0.8);
-		a = max(a, (1.0 - smoothstep(0.07, 0.18, r)) * 0.65);
+		a = max(a, (1.0 - hd_sm(0.07, 0.18, r)) * 0.65);
 	} else if (md == 1) {
 		float x = p.x + (vnz(vec2(p.y * 7.0, k_seed)) - 0.5) * 0.12;
 		float w = 0.11 * (1.0 - smoothstep(0.7, 1.0, abs(p.y)));
@@ -801,12 +819,14 @@ static func _toss(pj: PathJutsu, n: Node3D, v: Vector3, life: float, g := 20.0, 
 	var t_land = (v.y + sqrt(maxf(0.0, v.y * v.y + 2.0 * g * maxf(0.0, p0.y - fl)))) / g
 	var rax = _rdir3()
 	var b0 = n.global_basis
+	var n_kutu := [n]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	var step = func(tt: float) -> void:
-		if not is_instance_valid(n):
+		var n_can = VFX.canli(n_kutu)
+		if not is_instance_valid(n_can):
 			return
 		var te = minf(tt, t_land)
-		n.global_position = p0 + v * te + Vector3.DOWN * 0.5 * g * te * te
-		n.global_basis = Basis(rax, te * spin) * b0
+		n_can.global_position = p0 + v * te + Vector3.DOWN * 0.5 * g * te * te
+		n_can.global_basis = Basis(rax, te * spin) * b0
 	var tw = n.create_tween()
 	tw.tween_method(step, 0.0, life, life)
 	tw.tween_method(_dis_all(n), 0.0, 1.05, 0.3)
@@ -854,7 +874,6 @@ static func _arc(pj: PathJutsu, at: Vector3, bs: Basis, r: float, a0: float, a1:
 ## Cel toz bulutu: p'den vel ile kayar, büyür, delik delik dağılır
 static func _dust(pj: PathJutsu, p: Vector3, s: float, life: float, vel: Vector3, col: Color, delay := 0.0) -> void:
 	var mi = _gi(_quad(), _mat("dust", DUST_SHADER))
-	var mi_w = Combat.weak(mi)
 	_put(pj, mi, p)
 	mi.scale = Vector3.ONE * s * 0.6
 	mi.visible = delay <= 0.0
@@ -862,7 +881,7 @@ static func _dust(pj: PathJutsu, p: Vector3, s: float, life: float, vel: Vector3
 	var tw = mi.create_tween()
 	if delay > 0.0:
 		tw.tween_interval(delay)
-		tw.tween_callback(func(): mi_w.get_ref().visible = true)
+		tw.tween_callback(func(): mi.visible = true)
 	tw.tween_property(mi, "global_position", p + vel * life, life).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(mi, "scale", Vector3.ONE * s * 1.5, life).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_method(_pf(mi, "k_a"), 1.0, 0.0, life).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
@@ -936,12 +955,12 @@ static func _byaku(pj: PathJutsu, c: Node3D, dur: float) -> void:
 	if m == null or not is_instance_valid(m) or not m.has_method("set_dojutsu_eyes"):
 		return
 	m.set_dojutsu_eyes(2, 1, 2, 1, true)
-	pj.after(dur, Combat.if_alive([c], func():
+	pj.after(dur, func():
 		if is_instance_valid(c) and c.get("model"):
 			if c is Player and c.combat and c.combat.modes and c.combat.modes.eyes:
 				c.combat.modes.eyes.refresh_visual()
 			else:
-				c.model.set_dojutsu_eyes(0, 0, 0, 0, false)))
+				c.model.set_dojutsu_eyes(0, 0, 0, 0, false))
 
 
 ## Gerçek kemiklerden fışkıran dikenler (Karamatsu, Yaemugura, Kazaguruma): her kemiğe n diken, dur sonunda ufalanır.
@@ -980,9 +999,13 @@ static func _body_bones(pj: PathJutsu, c: Node3D, bones: Array, dur: float, n_pe
 		sp.basis = _ybasis(dir)
 		sp.add_child(_bone_mi(_spike_mesh(i % 4, 2.4, false), IVORY))
 		_pop(sp, Vector3(w, randf_range(l0, l1), w), 0.13, randf() * 0.08)
+	var c_kutu := [c]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	var root_kutu := [root]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	var fol = func(_x: float) -> void:
-		if is_instance_valid(root) and is_instance_valid(c):
-			root.global_position = c.global_position
+		var c_can: Node3D = VFX.canli(c_kutu)
+		var root_can = VFX.canli(root_kutu)
+		if is_instance_valid(root_can) and is_instance_valid(c_can):
+			root_can.global_position = c_can.global_position
 	var tw = root.create_tween()
 	tw.tween_method(fol, 0.0, dur, dur)
 	tw.tween_method(_dis_all(root), 0.0, 1.05, 0.3)
@@ -1022,12 +1045,10 @@ static func _hatch(pj: PathJutsu, at: Vector3, d: Vector3, n: int, r: float, col
 static func tomogoroshi_no_haikotsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.9)
 	var tt = pj.tg(c, t, 30.0)
-	var tt_w = Combat.weak(tt)
 	_back_fan(pj, c, 1.3)
 	_palm_tips(pj, c, 0.75)
 	for k in 5:
-		pj.after(0.25 + k * 0.08, Combat.if_alive([c], func():
-			var tt_ = tt_w.get_ref()
+		pj.after(0.25 + k * 0.08, func():
 			if not pj.live(c):
 				return
 			var from = pj.hand_pos(c, true)
@@ -1038,10 +1059,10 @@ static func tomogoroshi_no_haikotsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void
 			tail.basis = Basis.from_scale(Vector3(0.05, 0.05, 1.5))
 			tail.position = Vector3(0, 0, 1.55)
 			_ipar(tail, {"k_col": Color(0.85, 0.85, 0.86), "k_edge": Color(0.4, 0.4, 0.42), "k_grow": 1.0, "k_a": 0.55})
-			var d = (pj.aim_at(c, tt_, from) + Vector3(randf_range(-0.06, 0.06), randf_range(-0.03, 0.05), 0)).normalized()
-			pj.shot(c, from, d, 44.0, holder, pj.inf(c, "tomogoroshi_no_haikotsu", 0.8, {"knock": 2.0, "kind": "heavy", "bleed": 3.0}), tt_, false, 1.0, func(p, h):
+			var d = (pj.aim_at(c, tt, from) + Vector3(randf_range(-0.06, 0.06), randf_range(-0.03, 0.05), 0)).normalized()
+			pj.shot(c, from, d, 44.0, holder, pj.inf(c, "tomogoroshi_no_haikotsu", 0.8, {"knock": 2.0, "kind": "heavy", "bleed": 3.0}), tt, false, 1.0, func(p, h):
 				_ash_hit(pj, p, h, d))
-			_dust(pj, from + d * 0.2, 0.22, 0.3, d * 1.5, ASH_DUST)))
+			_dust(pj, from + d * 0.2, 0.22, 0.3, d * 1.5, ASH_DUST))
 	Sfx.play("blade", c.global_position, 1.1)
 
 
@@ -1117,12 +1138,14 @@ static func _drift(pj: PathJutsu, n: Node3D, v: Vector3, life: float, delay: flo
 	var rax = _rdir3()
 	var b0 = n.global_basis
 	n.visible = delay <= 0.0
+	var n_kutu := [n]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	var step = func(tt: float) -> void:
-		if not is_instance_valid(n):
+		var n_can = VFX.canli(n_kutu)
+		if not is_instance_valid(n_can):
 			return
 		var drag = 1.0 - exp(-tt * 2.2)
-		n.global_position = p0 + v * drag / 2.2 + Vector3.DOWN * 0.9 * tt * tt
-		n.global_basis = Basis(rax, tt * 7.0) * b0
+		n_can.global_position = p0 + v * drag / 2.2 + Vector3.DOWN * 0.9 * tt * tt
+		n_can.global_basis = Basis(rax, tt * 7.0) * b0
 	var tw = n.create_tween()
 	if delay > 0.0:
 		tw.tween_interval(delay)
@@ -1137,8 +1160,6 @@ static func _drift(pj: PathJutsu, n: Node3D, v: Vector3, life: float, delay: flo
 ## Omuzdan kemik ucu belirip çekilir, kılıç sağ elde (gerçek el kemiği); her saplamada ince delici çizgi, uçta kıymık yıldızı,
 ## ayakta kayma tozu.
 static func tsubaki_no_mai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
-	var t_w = weakref(t)
-	var c_w = weakref(c)
 	_mark(pj, c, 2.0)
 	_shoulder_draw(pj, c)
 	var sw = pj.bone_attach(c, "RightHand")
@@ -1149,16 +1170,16 @@ static func tsubaki_no_mai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		_crumble(sw, 1.4, 0.3)
 		pj.free_after(1.9, sw)
 	pj.busy(c, 1.2)
+	var c_kutu := [c]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	pj.every(1.2, 0.2, func(i, _k):
-		var t_: Node3D = t_w.get_ref()
-		var c_: Node3D = c_w.get_ref()
-		var d = pj.fwd(c_, t_)
-		c_.velocity = d * 9.0 + Vector3(0, c_.velocity.y, 0)
-		pj.anim(c_, ["jab", "cross"][i % 2], 2.6)
-		var p = c_.global_position + UP * 1.1
+		var c_can: Node3D = VFX.canli(c_kutu)
+		var d = pj.fwd(c_can, t)
+		c_can.velocity = d * 9.0 + Vector3(0, c_can.velocity.y, 0)
+		pj.anim(c_can, ["jab", "cross"][i % 2], 2.6)
+		var p = c_can.global_position + UP * 1.1
 		for k in 3:
-			pj.hit(c_, p + d * (1.0 + k * 0.9), 0.7, pj.inf(c_, "tsubaki_no_mai", 0.3, {"knock": 2.0, "kind": "light", "burn": 1.0}))
-		_thrust_fx(pj, c_, p, d, i)
+			pj.hit(c_can, p + d * (1.0 + k * 0.9), 0.7, pj.inf(c_can, "tsubaki_no_mai", 0.3, {"knock": 2.0, "kind": "light", "burn": 1.0}))
+		_thrust_fx(pj, c_can, p, d, i)
 		Sfx.play("throw_kunai", p, 1.3))
 
 
@@ -1201,7 +1222,6 @@ static func _thrust_fx(pj: PathJutsu, c: Node3D, p: Vector3, d: Vector3, i: int)
 ## göğüsten dışa açılan 14 uzun kıvrık kemik şerit, ayak altında çatlak ve toz halkası.
 static func yaemugura_no_mai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 10.0)
-	var tt_w = Combat.weak(tt)
 	pj.busy(c, 2.0)
 	_mark(pj, c, 2.2)
 	_arm_sword(pj, c, "RightLowerArm", 0.95, 1.9)
@@ -1209,11 +1229,10 @@ static func yaemugura_no_mai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj._jump_at(c, tt, 3.5, 12.0)
 	pj.anim(c, "slash_a", 1.6)
 	for k in 2:
-		pj.after(0.28 + k * 0.17, Combat.if_alive([c], func():
-			var tt_ = tt_w.get_ref()
+		pj.after(0.28 + k * 0.17, func():
 			if not pj.live(c):
 				return
-			var d = pj.fwd(c, tt_)
+			var d = pj.fwd(c, tt)
 			var at = c.global_position + UP * 1.1 + d * 1.2
 			pj.anim(c, "slash_b" if k == 0 else "slash_c", 2.2)
 			var roll = 28.0 if k == 0 else -28.0
@@ -1221,27 +1240,25 @@ static func yaemugura_no_mai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_arc(pj, at - d * 0.9, bs, 1.9, -70.0 if k == 0 else 70.0, 70.0 if k == 0 else -70.0, 0.14, IVORY, Color(0.5, 0.52, 0.58), 0.2)
 			_arc(pj, at - d * 0.9, bs, 1.6, -60.0 if k == 0 else 60.0, 60.0 if k == 0 else -60.0, 0.06, Color(1, 1, 1), INKC, 0.14, 0.06)
 			pj.hit(c, at, 2.0, pj.inf(c, "yaemugura_no_mai", 0.5, {"knock": 1.0, "kind": "heavy", "bleed": 2.0, "hitstop": 0.05}))
-			Sfx.play("blade", at, 1.1)))
+			Sfx.play("blade", at, 1.1))
 	for k in 6:
-		pj.after(0.7 + k * 0.09, Combat.if_alive([c], func():
-			var tt_ = tt_w.get_ref()
+		pj.after(0.7 + k * 0.09, func():
 			if not pj.live(c):
 				return
-			var d = pj.fwd(c, tt_)
+			var d = pj.fwd(c, tt)
 			c.velocity = d * 4.0 + Vector3(0, c.velocity.y, 0)
 			pj.anim(c, "jab" if k % 2 == 0 else "cross", 3.2)
 			var at = c.global_position + UP * randf_range(0.8, 1.4) + d * 1.3
 			_line(pj, at - d * 0.9, d, 1.9, 0.06, IVORY, Color(0.5, 0.52, 0.58), 0.12, d * 0.5, 0.03)
 			_chips(pj, at + d * 0.6, 2, 3.0)
 			pj.hit(c, at, 1.4, pj.inf(c, "yaemugura_no_mai", 0.2, {"knock": 8.0 if k == 5 else 0.5, "kind": "light", "bleed": 1.0}))
-			Sfx.play("throw_kunai", at, 1.4)))
-	pj.after(1.4, Combat.if_alive([c], func():
-		var tt_ = tt_w.get_ref()
+			Sfx.play("throw_kunai", at, 1.4))
+	pj.after(1.4, func():
 		if not pj.live(c):
 			return
-		if pj.live(tt_):
-			var d = pj.fwd(c, tt_)
-			c.global_position = pj.gp(tt_.global_position + d * 1.5)
+		if pj.live(tt):
+			var d = pj.fwd(c, tt)
+			c.global_position = pj.gp(tt.global_position + d * 1.5)
 			if "facing" in c:
 				c.facing = atan2(d.x, d.z)
 		_body_bones(pj, c, ["UpperChest", "Spine", "LeftUpperArm", "RightUpperArm", "LeftLowerArm", "RightLowerArm", "LeftUpperLeg", "RightUpperLeg"], 0.5, 3, 0.35, 0.65, 0.08)
@@ -1261,7 +1278,7 @@ static func yaemugura_no_mai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		_dust_ring(pj, g, 0.6, 3.2, 10, 0.6, 0.6, _gcol(g))
 		pj.hit(c, o, 3.0, pj.inf(c, "yaemugura_no_mai", 1.7, {"knock": 12.0, "kind": "heavy", "bleed": 5.0, "hitstop": 0.12}))
 		pj.shake(0.6)
-		Sfx.play("hit_heavy", o, 1.0)))
+		Sfx.play("hit_heavy", o, 1.0))
 
 
 # ================================================================== 4) Kazaguruma
@@ -1269,9 +1286,7 @@ static func yaemugura_no_mai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 ## yel değirmeni kanatları gibi dört kemik; dönerek iner — çevresinde yatay dönüş yayları, yukarıda dikey hız çizgileri.
 ## İnişte matkap yere saplanıp ufalanır, yerde yıldız çatlak, kıymık ve toz halkası.
 static func kazaguruma(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
-	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 16.0)
-	var tt_w = Combat.weak(tt)
 	if tt == null:
 		if c == Game.player:
 			Hud.msg("Üstüne inilecek hedef yok", Color(1, 0.7, 0.5))
@@ -1287,27 +1302,29 @@ static func kazaguruma(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	_arm_sword(pj, c, "LeftLowerArm", 1.3, 1.2)
 	pj.anim(c, "air", 1.0)
 	var drill = Node3D.new()
-	var drill_w = Combat.weak(drill)
 	drill.add_child(_bone_mi(_windmill_mesh(), IVORY))
 	_put(pj, drill, top)
 	_pop_u(drill, 0.15)
 	var hits = {"n": 0, "tick": 0}
+	var c_kutu := [c]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	var drill_kutu := [drill]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	var tt_kutu := [tt]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	var k_tick = func(_i, k):
-		var tt_ = tt_w.get_ref()
-		var drill_ = drill_w.get_ref()
-		var c_: Node3D = c_w.get_ref()
-		if not pj.live(c_):
+		var c_can: Node3D = VFX.canli(c_kutu)
+		var drill_can = VFX.canli(drill_kutu)
+		var tt_can = VFX.canli(tt_kutu)
+		if not pj.live(c_can):
 			return
-		var base = (tt_.global_position if pj.live(tt_) else top - UP * 7.0)
+		var base = (tt_can.global_position if pj.live(tt_can) else top - UP * 7.0)
 		var p = top.lerp(base + UP * 0.3, k * k)
-		c_.global_position = p
-		if c_ is CharacterBody3D:
-			c_.velocity = Vector3.ZERO
-		if "facing" in c_:
-			c_.facing += 0.9
-		if is_instance_valid(drill_):
-			drill_.global_position = p + UP * 0.4
-			drill_.rotation.y += 1.1
+		c_can.global_position = p
+		if c_can is CharacterBody3D:
+			c_can.velocity = Vector3.ZERO
+		if "facing" in c_can:
+			c_can.facing += 0.9
+		if is_instance_valid(drill_can):
+			drill_can.global_position = p + UP * 0.4
+			drill_can.rotation.y += 1.1
 		hits["tick"] += 1
 		if hits["tick"] % 4 == 0:
 			var bs = Basis(UP, randf() * TAU)
@@ -1316,23 +1333,25 @@ static func kazaguruma(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_line(pj, p + UP * 2.4 + sd * randf_range(0.3, 0.8), Vector3.DOWN, randf_range(1.6, 2.6), 0.05, Color(0.97, 0.98, 1.0), INKC, 0.18, Vector3.DOWN * 0.8, 0.03)
 		if k > 0.55 and int(k * 20.0) > hits["n"]:
 			hits["n"] = int(k * 20.0)
-			pj.hit(c_, p, 2.2, pj.inf(c_, "kazaguruma", 0.3, {"knock": 0.0, "kind": "light", "bleed": 1.5, "hitstop": 0.03}))
+			pj.hit(c_can, p, 2.2, pj.inf(c_can, "kazaguruma", 0.3, {"knock": 0.0, "kind": "light", "bleed": 1.5, "hitstop": 0.03}))
 			_chips(pj, p, 3, 6.0)
+	var c_kutu2 := [c]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	var drill_kutu2 := [drill]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	var k_done = func():
-		var drill_ = drill_w.get_ref()
-		var c_: Node3D = c_w.get_ref()
-		if not pj.live(c_):
-			if is_instance_valid(drill_):
-				drill_.queue_free()
+		var c_can: Node3D = VFX.canli(c_kutu2)
+		var drill_can = VFX.canli(drill_kutu2)
+		if not pj.live(c_can):
+			if is_instance_valid(drill_can):
+				drill_can.queue_free()
 			return
-		var p = pj.gp(c_.global_position)
-		if is_instance_valid(drill_):
-			drill_.global_position = p + UP * 0.9
-			_crumble(drill_, 0.5, 0.4)
+		var p = pj.gp(c_can.global_position)
+		if is_instance_valid(drill_can):
+			drill_can.global_position = p + UP * 0.9
+			_crumble(drill_can, 0.5, 0.4)
 		_decal(pj, p, 5.0, 0, 2.5)
 		_chips(pj, p + UP * 0.5, 18, 9.0)
 		_dust_ring(pj, p, 0.6, 4.2, 12, 0.75, 0.7, _gcol(p))
-		pj.hit(c_, p + UP * 0.8, 3.2, pj.inf(c_, "kazaguruma", 1.4, {"knock": 12.0, "kind": "heavy", "bleed": 4.0, "hitstop": 0.12}))
+		pj.hit(c_can, p + UP * 0.8, 3.2, pj.inf(c_can, "kazaguruma", 1.4, {"knock": 12.0, "kind": "heavy", "bleed": 4.0, "hitstop": 0.12}))
 		pj.shake(0.8)
 		Sfx.play("hit_heavy", p, 0.9)
 	pj.every(0.6, 1.0 / 60.0, k_tick, k_done)
@@ -1496,7 +1515,7 @@ static func hakke_kusho(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var d = pj.fwd(c, tt)
 	_byaku(pj, c, 1.2)
 	_gather(pj, pj.hand_pos(c, true), JUKEN, 10, 0.9, 0.15)
-	pj.after(0.15, Combat.if_alive([c], func():
+	pj.after(0.15, func():
 		if not pj.live(c):
 			return
 		var hp = pj.hand_pos(c, true)
@@ -1520,7 +1539,7 @@ static func hakke_kusho(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_dust_ring(pj, endp, 0.3, 2.4, 8, 0.6, 0.5, _gcol(endp), 0.8)
 			_ring(pj, endp + UP * 1.2, d, 0.8, 2.2, 0.25, {"th": 0.2, "line": 0.7}))
 		Combat.hit_zone(c, c.global_position, d, 14.0, 15.0, 3.0, pj.inf(c, "hakke_kusho", 1.2, {"knock": 22.0, "launch": 3.0, "kind": "heavy"}))
-		pj.shake(0.4)))
+		pj.shake(0.4))
 	Sfx.play("wind", c.global_position, 1.1)
 
 
@@ -1533,7 +1552,7 @@ static func hakke_kuhekisho(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	_byaku(pj, c, 1.4)
 	_gather(pj, pj.hand_pos(c, true), JUKEN, 8, 1.0, 0.2)
 	_gather(pj, pj.hand_pos(c, false), JUKEN, 8, 1.0, 0.2)
-	pj.after(0.2, Combat.if_alive([c], func():
+	pj.after(0.2, func():
 		if not is_instance_valid(c):
 			return
 		var base = pj.gp(c.global_position)
@@ -1558,7 +1577,7 @@ static func hakke_kuhekisho(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				_dust(pj, gq + UP * 0.3, randf_range(0.5, 0.8) + k * 0.4, 0.55, dv * 5.0 + UP * 0.6, col, 0.0))
 		_decal(pj, base + d * 8.5, 8.5, 2, 1.8, d, Color(0.12, 0.1, 0.08), 0.38)
 		Combat.hit_zone(c, c.global_position, d, 16.0, 35.0, 3.5, pj.inf(c, "hakke_kuhekisho", 1.6, {"knock": 24.0, "launch": 4.0, "kind": "heavy"}))
-		pj.shake(0.6)))
+		pj.shake(0.6))
 	Sfx.play("wind", c.global_position, 0.8)
 
 
@@ -1751,32 +1770,37 @@ static func _lion(pj: PathJutsu, c: Node3D, bone: String, dur: float) -> void:
 	gt.tween_method(func(x: float): st["g"] = x, 0.02, 1.0, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	gt.tween_interval(maxf(0.0, dur - 0.5))
 	gt.tween_method(func(x: float): st["g"] = x, 1.0, 0.02, 0.28)
-	var c_w = weakref(c)
-	var m_w = weakref(m)
+	var ba_e_kutu := [ba_e]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	var ba_h_kutu := [ba_h]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	var c_kutu := [c]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	var m_kutu := [m]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	var root_kutu := [root]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	var follow = func(_x: float) -> void:
-		var c_ = c_w.get_ref()
-		var ba_h_ = ba_h_w.get_ref()
-		var ba_e_ = ba_e_w.get_ref()
-		if not is_instance_valid(root):
+		var ba_e_can = VFX.canli(ba_e_kutu)
+		var ba_h_can = VFX.canli(ba_h_kutu)
+		var c_can: Node3D = VFX.canli(c_kutu)
+		var m_can = VFX.canli(m_kutu)
+		var root_can = VFX.canli(root_kutu)
+		if not is_instance_valid(root_can):
 			return
-		if not is_instance_valid(c_) or not is_instance_valid(m_w.get_ref()) or (c_.has_method("is_dead") and c_.is_dead()):
-			root.queue_free()
+		if not is_instance_valid(c_can) or not is_instance_valid(m_can) or (c_can.has_method("is_dead") and c_can.is_dead()):
+			root_can.queue_free()
 			return
-		if not is_instance_valid(ba_h_) or not is_instance_valid(ba_e_):
-			root.queue_free()
+		if not is_instance_valid(ba_h_can) or not is_instance_valid(ba_e_can):
+			root_can.queue_free()
 			return
-		var hp: Vector3 = ba_h_.global_position
-		var arm: Vector3 = hp - ba_e_.global_position
+		var hp: Vector3 = ba_h_can.global_position
+		var arm: Vector3 = hp - ba_e_can.global_position
 		if arm.length() < 0.01:
 			return   # kemik eki henüz yerleşmedi
 		arm = arm.normalized()
-		var fd: Vector3 = c_.face_dir() if c_.has_method("face_dir") else arm
+		var fd: Vector3 = c_can.face_dir() if c_can.has_method("face_dir") else arm
 		var d: Vector3 = (arm + fd * 0.45).normalized()   # kolun baktığı yön; kol sarkıkken de baş biraz öne dönük
 		var dt = maxf(pj.get_process_delta_time(), 0.001)
 		st["t"] += dt
 		var pv: Vector3 = st["prev"]
 		if pv != Vector3.INF:
-			var cv: Vector3 = c_.velocity if c_.get("velocity") != null else Vector3.ZERO
+			var cv: Vector3 = c_can.velocity if c_can.get("velocity") != null else Vector3.ZERO
 			if ((hp - pv) / dt - cv).dot(d) > 2.6:
 				st["lunge"] = minf(1.0, float(st["lunge"]) + dt * 11.0)
 			else:
@@ -1787,7 +1811,7 @@ static func _lion(pj: PathJutsu, c: Node3D, bone: String, dur: float) -> void:
 		var sc = float(st["g"]) * body * (1.0 + 0.16 * bite)
 		var up = Vector3.UP if absf(d.y) < 0.95 else fd
 		var bs = Basis.looking_at(d, up).rotated(d, sin(t * 1.7) * 0.07)
-		root.global_transform = Transform3D(bs.scaled(Vector3.ONE * sc), hp + d * (0.035 + 0.05 * bite) * body)
+		root_can.global_transform = Transform3D(bs.scaled(Vector3.ONE * sc), hp + d * (0.035 + 0.05 * bite) * body)
 		skull.rotation.x = 0.1 + 0.045 * sin(t * 2.6) + 0.2 * bite
 		jaw.rotation.x = -0.2 - 0.09 * sin(t * 2.6) - 0.5 * bite
 	follow.call(0.0)
@@ -1811,7 +1835,7 @@ static func shotei(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var sd = _side(d)
 	for k in 4:
 		_line(pj, c.global_position + UP * randf_range(0.7, 1.6) + sd * randf_range(-0.5, 0.5) - d * 0.4, -d, randf_range(1.0, 1.6), 0.035, Color(0.96, 0.98, 1.0), INKC, 0.2, -d * 0.6, 0.03)
-	pj.after(0.2, Combat.if_alive([c], func():
+	pj.after(0.2, func():
 		if not pj.live(c):
 			return
 		pj.anim(c, "jab", 1.8)
@@ -1827,7 +1851,7 @@ static func shotei(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			for q in 5:
 				var off = sd * randf_range(-0.3, 0.3) + UP * randf_range(-0.3, 0.3)
 				_line(pj, tgt + d * 0.4 + off, d, randf_range(0.8, 1.4), 0.04, Color(0.85, 0.93, 1.0), JDEEP, 0.18, d * 1.2, 0.03)
-		Sfx.play("punch", at, 1.0)))
+		Sfx.play("punch", at, 1.0))
 
 
 # ================================================================== 12) Yasogami Kugeki
@@ -1840,7 +1864,7 @@ static func yasogami_kugeki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var side = d.cross(Vector3.UP).normalized()
 	_ghost_arms(pj, c, d, 1.25)
 	for k in 24:
-		pj.after(0.2 + k * 0.04, Combat.if_alive([c], func():
+		pj.after(0.2 + k * 0.04, func():
 			if not pj.live(c):
 				return
 			var from = c.global_position + Vector3.UP * randf_range(0.8, 2.2) + side * randf_range(-1.2, 1.2) + d * 0.8
@@ -1850,7 +1874,7 @@ static func yasogami_kugeki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				_dust(pj, p, 0.4, 0.35, d * 1.5 + _rdir3() * 0.5, Color(0.88, 0.9, 0.93)))
 			pr.radius = 0.8
 			if k % 3 == 0:
-				_ring(pj, from + d * 0.4, d, 0.4, 1.4, 0.15, {"th": 0.25, "line": 0.6})))
+				_ring(pj, from + d * 0.4, d, 0.4, 1.4, 0.15, {"th": 0.25, "line": 0.6}))
 	Sfx.play("wind", c.global_position, 1.2)
 
 
@@ -1877,9 +1901,7 @@ static func _air_fist() -> Node3D:
 
 ## Bin kol hayaleti: omuzların arkasında yelpaze gibi on saydam hava kolu, barajda sırayla ileri vurup geri çekilir
 static func _ghost_arms(pj: PathJutsu, c: Node3D, d: Vector3, dur: float) -> void:
-	var c_w = weakref(c)
 	var halo = Node3D.new()
-	var halo_w = Combat.weak(halo)
 	_put(pj, halo, c.global_position + UP * 1.4)
 	halo.global_basis = _basis(d)
 	var arms = []
@@ -1891,13 +1913,15 @@ static func _ghost_arms(pj: PathJutsu, c: Node3D, d: Vector3, dur: float) -> voi
 		arm.basis = Basis.looking_at(Vector3(sin(a) * 0.35, cos(a) * 0.25, -1.0).normalized(), UP)
 		_ipar(arm, {"k_col": Color(0.96, 0.98, 1.0), "k_a": 0.0})
 		arms.append([arm, 0.35, k * 1.3])
+	var c_kutu := [c]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	var halo_kutu := [halo]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	var step = func(tt: float) -> void:
-		var halo_ = halo_w.get_ref()
-		var c_: Node3D = c_w.get_ref()
-		if not is_instance_valid(halo_):
+		var c_can: Node3D = VFX.canli(c_kutu)
+		var halo_can = VFX.canli(halo_kutu)
+		if not is_instance_valid(halo_can):
 			return
-		if is_instance_valid(c_):
-			halo_.global_position = c_.global_position + UP * 1.4
+		if is_instance_valid(c_can):
+			halo_can.global_position = c_can.global_position + UP * 1.4
 		var env = clampf(tt / 0.15, 0.0, 1.0) * clampf((dur - tt) / 0.25, 0.0, 1.0)
 		for ar in arms:
 			var mi = ar[0]

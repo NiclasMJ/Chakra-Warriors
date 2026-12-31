@@ -133,7 +133,7 @@ static func _ask(vid: String) -> void:
 	var opts := [{"label": Lang.t("Kampta kal: köyün yeniden kurulmasına yardım et"), "cb": func(): _choose("camp")}]
 	if rv != "":
 		opts.append({"label": Lang.t("%s köyüne sığınmacı olarak geç") % WorldPeople.vname(rv), "cb": func(): _refuge(vid, rv)})
-	opts.append({"label": Lang.t("Kendi isteğinle köyü terk et (kaçak ol)"), "cb": func(): Orgs.defect_confirm(func(): _choose("rogue"), func(): _ask(vid))})
+	opts.append({"label": Lang.t("Kendi isteğinle köyü terk et (kaçak ol)"), "cb": func(): Orgs.ihanet_sor("Köyüne ihanet etmiş sayılacaksın: kaçak ninja olursun, av-ninjaları peşine düşer ve adın Bingo Kitabı'na yazılır.", "Evet, köyü terk et", func(): _choose("rogue"), func(): _ask(vid))})
 	Hud.dialog(VF().remains_name(vn), Lang.t("Köyün yıkıldı ama sen kaçak değilsin: sağ kalanlar kapının dışında kamp kurdu, yeni Kage orada seçildi. Kampta kalıp yeniden yapıma yardım edebilir (enkaz kaldırmak işi hızlandırır), müttefik bir köye sığınabilir ya da bandını çizip kendi yoluna gidebilirsin."), opts)
 
 
@@ -148,7 +148,7 @@ static func _choose(c: String) -> void:
 		var vid := String(f["vid"])
 		Game.profile.erase("fall_home")
 		VF().resettle(vid)   # halk dağılır (kamp sensiz sürmez)
-		LazyFx.g("Orgs").defect()
+		Orgs.defect()
 
 
 static func _refuge(vid: String, rv: String) -> void:
@@ -168,7 +168,7 @@ static func _refuge(vid: String, rv: String) -> void:
 	Game.profile["track"] = "waypoint"
 	Hud.banner(Lang.t("SIĞINMACI"), Lang.t("%s seni ve köyünün sağ kalanlarını kabul etti. Artık burası evin.") % WorldPeople.vname(rv), Color(0.8, 0.9, 1.0))
 	LazyFx.g("Journal").add(Lang.t("%s yıkılınca %s köyüne sığındım.") % [WorldPeople.vname(vid), WorldPeople.vname(rv)], "milestone")
-	Game.save_game()
+	Game.save_soon()
 
 
 static func help_done() -> void:
@@ -287,7 +287,10 @@ class CampScene extends Node3D:
 			vg.global_position = p
 			vg.home = p
 			vg.goal = p
-			vg.facing = atan2(global_position.x - p.x, global_position.z - p.z)
+			vg.facing = atan2(p.x - global_position.x, p.z - global_position.z)   # ateşe dönük otururlar
+			vg.stand_face = vg.facing
+			if vg.model:
+				vg.model.rotation.y = vg.facing
 			vg.fixed_face = vg.role == "sitter"
 			WorldDay.on_stage(q, vg, "bank")
 			people.append(vg)

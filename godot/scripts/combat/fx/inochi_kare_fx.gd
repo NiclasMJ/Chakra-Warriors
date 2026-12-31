@@ -34,10 +34,12 @@ static func _steam(t: Node3D) -> void:
 		Kit.scene().add_child(mi)
 		var a = k * TAU / 9.0
 		var d = Vector3(cos(a), 0.5, sin(a))
+		var mi_kutu := [mi]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 		var fly = func(v: float) -> void:
-			if is_instance_valid(mi):
-				mi.global_position = c + d * v * 0.9
-				mi.scale = Vector3.ONE * (1.0 - v)
+			var mi_can = VFX.canli(mi_kutu)
+			if is_instance_valid(mi_can):
+				mi_can.global_position = c + d * v * 0.9
+				mi_can.scale = Vector3.ONE * (1.0 - v)
 		var tw = mi.create_tween()
 		tw.tween_method(fly, 0.0, 1.0, 0.42)
 		tw.tween_callback(mi.queue_free)
@@ -73,9 +75,9 @@ static func _target(who: Node3D) -> Node3D:
 static func use(who: Node3D, n: int) -> void:
 	T.pose(who, "inochi_kare", {"LeftUpperArm": Vector3(0.2, -0.75, 0.62), "LeftLowerArm": Vector3(-0.35, 0.05, 0.94)}, 0.6)
 	var t = _target(who)
-	who.get_tree().create_timer(0.32).timeout.connect(Combat.if_alive([who], func():
+	who.get_tree().create_timer(0.32).timeout.connect(func():
 		if is_instance_valid(who):
-			_feed(t, n)))
+			_feed(t, n))
 
 
 static func launch(who: Node3D, _start: Vector3, _dir: Vector3, _target_n: Node3D) -> Projectile:

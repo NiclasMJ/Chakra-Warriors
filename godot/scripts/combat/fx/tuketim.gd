@@ -18,6 +18,8 @@ static func gate(p: Node3D, id: String, cd: float, single := false, hold := 0.0,
 		return false
 	if cd > 0.0:
 		c.tool_cd[id] = cd
+	if not single:
+		LazyFx.g("Stats").harca(id)
 	if single:
 		var inv: Dictionary = Game.profile["inventory"]
 		inv[id] = int(inv.get(id, 0)) - 1
@@ -42,6 +44,6 @@ static func pose(who: Node3D, item: String, l1: Dictionary, T := 0.6) -> void:
 		S._k(T * 0.72, 0.36, 4.0, 2.0, fw, S._a(r, l1), W), S._k(T, 0.36, 0.0, 2.0, fw, S._a(r, l0), W)]}, 1.0)
 	if item != "" and m.has_method("hold_temp"):
 		m.hold_temp(item, T * 0.8, "Left", 1.0, 0.0, false, true)
-	who.get_tree().create_timer(T - 0.02).timeout.connect(Combat.if_alive([m], func():
+	who.get_tree().create_timer(T - 0.02).timeout.connect(func():
 		if is_instance_valid(m) and m.overlay != null:
-			m.overlay.stop_keys()))
+			m.overlay.stop_keys())

@@ -19,12 +19,12 @@ static var _mc := {}
 # ═════════════════════════════════════════ gölgelendiriciler ═════════════════════════════════════════
 
 const SH_NOISE := """
-float rh2(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 45758.231); }
+float rh2(vec2 p) { uvec2 krm_q = floatBitsToUint(p); uint krm_h = (krm_q.x * 1597334677u) ^ ((krm_q.y ^ (krm_q.y >> 15u)) * 3812015801u); krm_h = (krm_h ^ (krm_h >> 15u)) * 2246822519u; krm_h = (krm_h ^ (krm_h >> 13u)) * 3266489917u; krm_h ^= krm_h >> 16u; return float(krm_h >> 8u) / 16777216.0; }
 float rn2(vec2 p) {
 	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(rh2(i), rh2(i + vec2(1.0, 0.0)), f.x), mix(rh2(i + vec2(0.0, 1.0)), rh2(i + vec2(1.0, 1.0)), f.x), f.y);
 }
-float rh3(vec3 p) { return fract(sin(dot(p, vec3(41.3, 289.1, 97.7))) * 45758.231); }
+float rh3(vec3 p) { uvec3 krm_q = floatBitsToUint(p); uint krm_h = (krm_q.x * 1597334677u) ^ ((krm_q.y ^ (krm_q.y >> 15u)) * 3812015801u) ^ ((krm_q.z ^ (krm_q.z >> 13u)) * 2798796415u); krm_h = (krm_h ^ (krm_h >> 15u)) * 2246822519u; krm_h = (krm_h ^ (krm_h >> 13u)) * 3266489917u; krm_h ^= krm_h >> 16u; return float(krm_h >> 8u) / 16777216.0; }
 float rn3(vec3 x) {
 	vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
 	float a = mix(mix(rh3(i), rh3(i + vec3(1.0, 0.0, 0.0)), f.x), mix(rh3(i + vec3(0.0, 1.0, 0.0)), rh3(i + vec3(1.0, 1.0, 0.0)), f.x), f.y);
@@ -54,7 +54,7 @@ uniform vec4 glow : source_color = vec4(0.3, 0.66, 1.0, 1.0);
 uniform float power = 1.0;
 uniform float spikes = 9.0;
 uniform float sd = 0.0;
-float sh1(float x) { return fract(sin(x * 12.9898 + sd * 3.71) * 43758.5453); }
+float sh1(float x) { uint krm_h = floatBitsToUint(x) * 1597334677u; krm_h ^= floatBitsToUint(sd) * 3266489917u; krm_h = (krm_h ^ (krm_h >> 15u)) * 2246822519u; krm_h = (krm_h ^ (krm_h >> 13u)) * 3266489917u; krm_h ^= krm_h >> 16u; return float(krm_h >> 8u) / 16777216.0; }
 void vertex() {
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
 	MODELVIEW_MATRIX = MODELVIEW_MATRIX * mat4(vec4(length(MODEL_MATRIX[0].xyz), 0.0, 0.0, 0.0), vec4(0.0, length(MODEL_MATRIX[1].xyz), 0.0, 0.0), vec4(0.0, 0.0, length(MODEL_MATRIX[2].xyz), 0.0), vec4(0.0, 0.0, 0.0, 1.0));
@@ -419,7 +419,7 @@ static func follow_fn(n: Node3D, off := Vector3.ZERO) -> Callable:
 
 
 ## Atanın görünen eli
-static func hand_fn(pj: PathJutsu, c: Node3D, right := true) -> Callable:
+static func hand_fn(pj, c: Node3D, right := true) -> Callable:
 	var w = weakref(c)
 	var mem = {"p": pj.hand_pos(c, right)}
 	return func() -> Vector3:
@@ -934,25 +934,23 @@ static func trail(n: Node3D, col := RAI, w := 0.15, keep := 0.22, jit := 0.08) -
 static func orb(r: float, inner: Color, glow: Color, rim: Color) -> Node3D:
 	var root_n = Node3D.new()
 	var mi = mi_of(sphere_mesh(), plasma_mat(inner, glow, rim))
-	var mi_w = Combat.weak(mi)
 	mi.scale = Vector3.ONE * r * 2.0
 	root_n.add_child(mi)
 	var stt = {"next": 0.0}
 	var p = Pulse.new()
 	p.fn = func(_node, _dt, age) -> bool:
-		var mi_ = mi_w.get_ref()
-		if not is_instance_valid(mi_):
+		if not is_instance_valid(mi):
 			return false
 		if age >= float(stt["next"]):
 			stt["next"] = age + 0.045
-			mi_.scale = Vector3(randf_range(0.92, 1.08), randf_range(0.92, 1.08), randf_range(0.92, 1.08)) * r * 2.0
+			mi.scale = Vector3(randf_range(0.92, 1.08), randf_range(0.92, 1.08), randf_range(0.92, 1.08)) * r * 2.0
 		return true
 	root_n.add_child(p)
 	return root_n
 
 
 ## Elde şimşek yükü: sağ el kemiğine küçük plazma çekirdek + çevresinde çatırtı; dur sonunda söner
-static func hand_charge(pj: PathJutsu, c: Node3D, dur: float, col := RAI, s := 1.0) -> void:
+static func hand_charge(pj, c: Node3D, dur: float, col := RAI, s := 1.0) -> void:
 	var ba = pj.bone_attach(c, "RightHand")
 	if ba == null:
 		crackle(hand_fn(pj, c), 0.35 * s, dur, col, 4, 0.03)
@@ -1014,7 +1012,6 @@ static func debris(g: Vector3, n: int, speed := 6.0, col := Color(0.42, 0.38, 0.
 	var mesh = b.build(Props.toon())
 	for i in n:
 		var mi = mi_of(mesh, null)
-		var mi_w = Combat.weak(mi)
 		root().add_child(mi)
 		mi.global_position = g + Vector3.UP * 0.15
 		mi.scale = Vector3.ONE * randf_range(0.6, 1.6)
@@ -1023,25 +1020,24 @@ static func debris(g: Vector3, n: int, speed := 6.0, col := Color(0.42, 0.38, 0.
 		var stt = {"v": v}
 		var p = Pulse.new()
 		p.fn = func(_node, dt, age) -> bool:
-			var mi_ = mi_w.get_ref()
-			if not is_instance_valid(mi_):
+			if not is_instance_valid(mi):
 				return false
 			if age > 1.6:
-				mi_.queue_free()
+				mi.queue_free()
 				return false
 			var vv: Vector3 = stt["v"]
 			vv.y -= 16.0 * dt
-			var np = mi_.global_position + vv * dt
+			var np = mi.global_position + vv * dt
 			var fl = Game.jutsu_floor_at(np).y
 			if np.y < fl + 0.05:
 				np.y = fl + 0.05
 				vv = vv * 0.3
 				vv.y = absf(vv.y) * 0.3
 			stt["v"] = vv
-			mi_.global_position = np
-			mi_.rotation += spin * dt * (1.0 if vv.length() > 0.5 else 0.0)
+			mi.global_position = np
+			mi.rotation += spin * dt * (1.0 if vv.length() > 0.5 else 0.0)
 			if age > 1.2:
-				mi_.scale *= 0.85
+				mi.scale *= 0.85
 			return true
 		mi.add_child(p)
 

@@ -30,7 +30,7 @@ static func weapon(id: String) -> Texture2D:
 	vp.size = Vector2i(160, 160)
 	vp.own_world_3d = true
 	vp.transparent_bg = true
-	vp.msaa_3d = Viewport.MSAA_4X
+	vp.msaa_3d = Game.kucuk_msaa(Viewport.MSAA_4X)
 	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var env = WorldEnvironment.new()
 	env.environment = Environment.new()

@@ -30,7 +30,7 @@ static func _uses(who: Node3D) -> bool:
 ## Kanon istisnaları: Sekiz Kapı hızı, delici şimşek (Chidori / Raikiri)
 static func _pierces(info: Dictionary) -> bool:
 	var atk = info.get("attacker")
-	if atk is Node3D and is_instance_valid(atk):
+	if is_instance_valid(atk) and atk is Node3D:
 		if atk == Game.player and Buffs.has("hachimon"):
 			return true
 		if int(atk.get_meta("gates", 0)) > 0:
@@ -96,10 +96,9 @@ static func _wall(who: Node3D, d: Vector3, broken: bool) -> void:
 
 ## Suna no Te: hedefin altından kum kolu yükselir, avucu kapanıp kavrar, yere çarpar
 static func suna_no_te(who: Node3D, tg: Node3D, dmg: float, info: Dictionary) -> void:
-	var who_w = weakref(who)
 	var host = who.get_tree().current_scene
 	var g: Vector3 = tg.global_position
-	g.y = Game.ground_height(g.x, g.z)
+	g.y = Game.ayak_yeri(g)
 	var root = Node3D.new()
 	SB._put(host, root, g)
 	var arm = SB.sand(SB._tube([Vector3(0, -0.2, 0), Vector3(0, 0.8, 0.1), Vector3(0, 1.5, 0.05)], [0.42, 0.36, 0.33], SAND, 12, 3, true, false), {"tint": SAND, "flow": 1.0})
@@ -132,8 +131,7 @@ static func suna_no_te(who: Node3D, tg: Node3D, dmg: float, info: Dictionary) ->
 		tg.apply_status("bind", 0.45)
 	# yere çarpar
 	var w = weakref(tg)
-	who.get_tree().create_timer(0.32).timeout.connect(Combat.if_alive([root], func():
-		var who_: Node3D = who_w.get_ref()
+	who.get_tree().create_timer(0.32).timeout.connect(func():
 		if not is_instance_valid(root):
 			return
 		var st = root.create_tween()
@@ -143,8 +141,8 @@ static func suna_no_te(who: Node3D, tg: Node3D, dmg: float, info: Dictionary) ->
 		var at: Vector3 = (t2.global_position if t2 != null and is_instance_valid(t2) else g)
 		SB.ground(host, Vector3(at.x, Game.ground_height(at.x, at.z), at.z), 1.6, 0, 2.0)
 		SB.grains(host, at + Vector3.UP * 0.3, {"n": 80, "life": 0.8, "r": 1.0, "dir": Vector3.UP, "spread": 70.0, "v0": 2.0, "v1": 6.0, "g": Vector3(0, -10.0, 0)})
-		if is_instance_valid(who_):
-			Combat.hit_sphere(who_, at + Vector3.UP * 0.8, 1.7, info)))
+		if is_instance_valid(who):
+			Combat.hit_sphere(who, at + Vector3.UP * 0.8, 1.7, info))
 
 
 ## Suna Shigure: hedefin tepesinde kum toplanır, sıkıştırılmış kum mermileri yağar
@@ -154,7 +152,7 @@ static func shigure(who: Node3D, tg: Node3D, info: Dictionary) -> void:
 	SB.grains(host, p0 + Vector3.UP * 4.5, {"n": 70, "life": 0.5, "r": 1.4, "dir": Vector3.DOWN, "spread": 30.0, "v0": 0.5, "v1": 1.5, "g": Vector3(0, -2.0, 0)})
 	for k in 7:
 		var off = Vector3(randf_range(-1.1, 1.1), 0, randf_range(-1.1, 1.1))
-		who.get_tree().create_timer(0.12 + k * 0.05).timeout.connect(Combat.if_alive([who], func():
+		who.get_tree().create_timer(0.12 + k * 0.05).timeout.connect(func():
 			if not is_instance_valid(who):
 				return
 			var b = SB.sand(SB._ball(0.3, 20 + k), {"tint": SAND})
@@ -169,4 +167,4 @@ static func shigure(who: Node3D, tg: Node3D, info: Dictionary) -> void:
 				var inf2: Dictionary = info.duplicate()
 				inf2["dmg"] = float(info.get("dmg", 5.0)) / 4.0
 				Combat.hit_sphere(who, b.global_position + Vector3.UP * 0.5, 1.0, inf2))
-			SB.crumble(host, b, 0.22, 0.3)))
+			SB.crumble(host, b, 0.22, 0.3))

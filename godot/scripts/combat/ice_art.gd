@@ -240,11 +240,13 @@ static func shatter(tree: SceneTree, pos: Vector3, s := 1.0, n := 14) -> void:
 		var spin = Vector3(rng.randf_range(-9, 9), rng.randf_range(-9, 9), rng.randf_range(-9, 9))
 		var life = rng.randf_range(0.7, 1.1)
 		var tw = mi.create_tween()
-		tw.tween_method(Combat.if_alive([mi], func(t: float):
-			if is_instance_valid(mi):
-				mi.global_position = p0 + v * t + Vector3.DOWN * 9.8 * 0.5 * t * t
-				mi.rotation = spin * t
-				mi.scale = Vector3.ONE * clampf((life - t) / 0.25, 0.0, 1.0)), 0.0, life, life)
+		var mi_kutu := [mi]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+		tw.tween_method(func(t: float):
+			var mi_can = VFX.canli(mi_kutu)
+			if is_instance_valid(mi_can):
+				mi_can.global_position = p0 + v * t + Vector3.DOWN * 9.8 * 0.5 * t * t
+				mi_can.rotation = spin * t
+				mi_can.scale = Vector3.ONE * clampf((life - t) / 0.25, 0.0, 1.0), 0.0, life, life)
 		tw.tween_callback(mi.queue_free)
 	FX.burst(pos + Vector3.UP * s, {"amount": int(30 * s), "life": 0.6, "tex": FX.tex_spark, "add": true, "size": 0.25, "radius": s, "vmin": 3, "vmax": 8,
 		"colors": [Color(1, 1, 1, 1), Color(0.75, 0.92, 1.0, 0.9), Color(0.7, 0.9, 1.0, 0.0)]})
@@ -295,7 +297,6 @@ static func _glow_dots(pts: Array, size: Vector3, col: Color) -> MeshInstance3D:
 static func _beast(s: float, m: Material, body_fn: Callable, front_z: float, back_z: float, hip_y: float, leg_r: float, wide: float, rate := 0.3) -> Node3D:
 	var root = Node3D.new()
 	var body = Node3D.new()
-	var body_w = Combat.weak(body)
 	root.add_child(body)
 	var bb = MB.new()
 	body_fn.call(bb)
@@ -318,15 +319,14 @@ static func _beast(s: float, m: Material, body_fn: Callable, front_z: float, bac
 		legs.append([hip, knee, leg[2], leg[3]])
 	var tw = Game.safe_loops(root.create_tween())
 	tw.tween_method(func(ph: float):
-		var body_ = body_w.get_ref()
 		for L in legs:
 			if not is_instance_valid(L[0]):
 				return
 			var a = TAU * (ph + L[2])
 			L[0].rotation.x = -sin(a) * 0.85
 			L[1].rotation.x = L[3] * (0.25 + 0.75 * maxf(0.0, sin(a + 1.3))) * 0.95
-		body_.position.y = absf(sin(TAU * ph)) * 0.07 * s
-		body_.rotation.x = sin(TAU * ph) * 0.07, 0.0, 1.0, rate)
+		body.position.y = absf(sin(TAU * ph)) * 0.07 * s
+		body.rotation.x = sin(TAU * ph) * 0.07, 0.0, 1.0, rate)
 	return root
 
 

@@ -176,7 +176,6 @@ static func _fang_strike(top: Vector3, p: Vector3) -> void:
 
 
 static func kurosuki_ikazuchi_kiba(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
-	var c_w = weakref(c)
 	pj.busy(c, 0.8)
 	var tips = []
 	if pj._held_or(c, "") != "kiba":
@@ -195,11 +194,10 @@ static func kurosuki_ikazuchi_kiba(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	_storm_cloud(top, 4.0, 2.0)
 	for k in 5:
 		pj.after(0.35 + k * 0.12, func():
-			var c_: Node3D = c_w.get_ref()
 			var p = at + Vector3(randf_range(-2.5, 2.5), 0, randf_range(-2.5, 2.5))
 			_fang_strike(top, p)
 			RaitonLib.wet_shock(p + Vector3.UP * 0.4, 0.9)
-			pj.hit(c_, p + Vector3.UP, 2.0, pj.inf(c_, "kurosuki_ikazuchi_kiba", 0.55, {"knock": 4.0, "kind": "heavy", "element": "raiton", "stun": 0.3})))
+			pj.hit(c, p + Vector3.UP, 2.0, pj.inf(c, "kurosuki_ikazuchi_kiba", 0.55, {"knock": 4.0, "kind": "heavy", "element": "raiton", "stun": 0.3})))
 	Sfx.play("thunder", at, 1.0)
 
 
@@ -259,7 +257,7 @@ static func raigyaku_suihei(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.8)
 	var d = pj.fwd(c, t)
 	_arm_coat(pj, c, 0.6, RaitonLib.RAI)
-	pj.after(0.3, Combat.if_alive([c], func():
+	pj.after(0.3, func():
 		if not pj.live(c):
 			return
 		pj.anim(c, "slash_a", 1.6)
@@ -272,7 +270,7 @@ static func raigyaku_suihei(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			RaitonLib.sparks(e, 5, RaitonLib.RAI, 6.0, 0.3, dir, 0.5)
 		RaitonLib.dust_ring(pj.gp(c.global_position), 0.6, 3.2, 0.55)
 		pj.shake(0.4)
-		Combat.hit_zone(c, c.global_position, d, 5.0, 160.0, 2.0, pj.inf(c, "raigyaku_suihei", 1.8, {"knock": 14.0, "kind": "heavy", "element": "raiton", "stun": 1.0, "dir": d}))))
+		Combat.hit_zone(c, c.global_position, d, 5.0, 160.0, 2.0, pj.inf(c, "raigyaku_suihei", 1.8, {"knock": 14.0, "kind": "heavy", "element": "raiton", "stun": 1.0, "dir": d})))
 	Sfx.play("chidori", c.global_position, 1.0)
 
 
@@ -362,13 +360,13 @@ static func chidori_koken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		_koken_blade(ba, 0.8)
 		RaitonLib.crackle(RaitonLib.follow_fn(ba), 0.3, 0.8, RaitonLib.RAI, 4, 0.03, 0.04, ba)
 		pj.free_after(0.8, ba)
-	pj.after(0.35, Combat.if_alive([c], func():
+	pj.after(0.35, func():
 		if not pj.live(c):
 			return
 		pj.anim(c, "slash_c", 1.5)
 		var at = c.global_position + Vector3.UP * 1.2
 		_koken_sweep(pj, at, d, -60.0, 60.0, 4.0)
-		Combat.hit_zone(c, c.global_position, d, 4.5, 120.0, 2.0, pj.inf(c, "chidori_koken", 1.8, {"knock": 10.0, "kind": "heavy", "element": "raiton", "stun": 0.8, "dir": d}))))
+		Combat.hit_zone(c, c.global_position, d, 4.5, 120.0, 2.0, pj.inf(c, "chidori_koken", 1.8, {"knock": 10.0, "kind": "heavy", "element": "raiton", "stun": 0.8, "dir": d})))
 	Sfx.play("chidori", c.global_position, 1.1)
 
 
@@ -438,11 +436,9 @@ static func _kamui_spiral(center, r: float, dur: float) -> void:
 
 static func kamui_raikiri(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 14.0)
-	var tt_w = Combat.weak(tt)
 	pj.busy(c, 1.1)
 	_kamui_hand(pj, c, 0.9)
-	pj.after(0.45, Combat.if_alive([c], func():
-		var tt_ = tt_w.get_ref()
+	pj.after(0.45, func():
 		if not pj.live(c):
 			return
 		if c is Player:
@@ -450,21 +446,23 @@ static func kamui_raikiri(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		var m = c.get("model")
 		MsArts.ghost(m, 0.5)
 		pj.after(0.3, func(): MsArts.ghost(m, 0.0))
-		var d = pj.fwd(c, tt_)
-		var dest = pj.gp(tt_.global_position - d * 1.1) if pj.live(tt_) else pj.gp(c.global_position + d * 8.0)
-		pj._face(c, tt_)
+		var d = pj.fwd(c, tt)
+		var dest = pj.gp(tt.global_position - d * 1.1) if pj.live(tt) else pj.gp(c.global_position + d * 8.0)
+		pj._face(c, tt)
 		pj.anim(c, "dash", 1.6)
 		var from = c.global_position
 		_streak([RaitonLib.hand_fn(pj, c)], _dark(KAMUI_EDGE, Color(0.02, 0.02, 0.05)), 0.09, 0.34, 0.2, 0.1)
 		var dash = c.create_tween()
-		dash.tween_method(Combat.if_alive([c], func(x: float):
-			if pj.live(c):
+		var c_k := [c]   # kutu: kişi ölüp silinirse motor her karede hata basmasın
+		dash.tween_method(func(x: float):
+			var c_g: Node3D = VFX.canli(c_k)
+			if pj.live(c_g):
 				var q = from.lerp(dest, x)
 				q.y = maxf(q.y, Game.jutsu_floor_at(q).y)
-				c.global_position = q
-				if "velocity" in c:
-					c.velocity = Vector3.ZERO), 0.0, 1.0, 0.16)
-		pj.after(0.18, Combat.if_alive([c], func():
+				c_g.global_position = q
+				if "velocity" in c_g:
+					c_g.velocity = Vector3.ZERO, 0.0, 1.0, 0.16)
+		pj.after(0.18, func():
 			if not pj.live(c):
 				return
 			pj.anim(c, "jab", 2.0)
@@ -484,7 +482,7 @@ static func kamui_raikiri(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				MsArts.kamui_warp(c, h, kinf, at)
 			if hs.is_empty():
 				_kamui_spiral(at, 1.2, 0.5)
-			pj.shake(0.6)))))
+			pj.shake(0.6)))
 	Sfx.play("chidori", c.global_position, 1.0)
 
 
@@ -509,16 +507,14 @@ static func _raikiri_hand(c: Node3D) -> Node3D:
 
 
 static func _raikiri_legs(hand: Node3D) -> void:
-	var hand_w = weakref(hand)
 	var stt = {"next": 0.0}
 	var p = RaitonLib.Pulse.new()
 	p.fn = func(_node, _dt, age) -> bool:
-		var hand_: Node3D = hand_w.get_ref()
-		if not is_instance_valid(hand_) or not hand_.is_inside_tree():
+		if not is_instance_valid(hand) or not hand.is_inside_tree():
 			return false
 		if age >= float(stt["next"]):
 			stt["next"] = age + randf_range(0.06, 0.11)
-			var o = hand_.global_position
+			var o = hand.global_position
 			var away = o - _cam()
 			for k in randi_range(2, 3):
 				var dv = RaitonLib.rdir()
@@ -593,7 +589,7 @@ static func _raikiri_dash(pj: PathJutsu, c: Node3D, t: Node3D, hand: Node3D, cha
 	var tw = c.create_tween()
 	tw.tween_interval(charge)
 	var state = {"t": 0.0, "done": false}
-	tw.tween_callback(Combat.if_alive([c], func():
+	tw.tween_callback(func():
 		if not is_instance_valid(c):
 			return
 		var timer = Timer.new()
@@ -649,7 +645,7 @@ static func _raikiri_dash(pj: PathJutsu, c: Node3D, t: Node3D, hand: Node3D, cha
 					tw2.tween_property(h, "scale", Vector3.ONE * 0.01, 0.2)
 					tw2.tween_callback(h.queue_free)
 				timer.queue_free())
-		timer.start()))
+		timer.start())
 
 
 static func raikiri(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
@@ -673,9 +669,9 @@ static func raikiri(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	# hazırlıkta ayak dibinde sürünen arklar; hücuma çıkarken dağlanmış iz kalır
 	if pj.live(c):
 		RaitonLib.ground_arcs(pj.gp(c.global_position), 1.1, 0.5, KAKA, 5, 0.04)
-	pj.after(0.5, Combat.if_alive([c], func():
+	pj.after(0.5, func():
 		if pj.live(c):
-			RaitonLib.scorch(pj.gp(c.global_position), 1.6, KAKA, 5.0, 0.8)))
+			RaitonLib.scorch(pj.gp(c.global_position), 1.6, KAKA, 5.0, 0.8))
 
 
 # ═════════════════════════════════════════ 6) Raikiri: Sōraishin ═════════════════════════════════════════
@@ -867,43 +863,45 @@ static func _pierce_through(o: Vector3, d: Vector3) -> void:
 
 
 static func jigokuzuki_ippon_nukite(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
-	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 12.0)
-	var tt_w = Combat.weak(tt)
 	pj.busy(c, 1.2)
 	var d = pj._face(c, tt)
 	Sfx.play("chidori", c.global_position, 1.2)
 	# tüm chakra tek noktaya: çevreden ele çekilen kıvılcımlar, parmak ucunda gittikçe sıkışan iğne çakması
 	RaitonLib.converge(RaitonLib.hand_fn(pj, c), 1.2, 0.6, NUKITE, 14, 0.022)
+	var c_kutu := [c]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	var charge = func(i, k):
-		var c_: Node3D = c_w.get_ref()
-		if not pj.live(c_):
+		var c_can: Node3D = VFX.canli(c_kutu)
+		if not pj.live(c_can):
 			return
-		var hp = pj.hand_pos(c_)
+		var hp = pj.hand_pos(c_can)
 		if i % 2 == 0:
 			RaitonLib.light(hp, NUKITE, 2.0 + 4.0 * k, 4.0, 0.1)
 		if i % 4 == 0:
 			RaitonLib.flash(hp, 0.15 + 0.3 * k, RaitonLib.PALE, 0.06, 4.0)
+	var c_kutu2 := [c]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	var tt_kutu := [tt]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	var thrust = func():
-		var tt_ = tt_w.get_ref()
-		var c_: Node3D = c_w.get_ref()
-		if not pj.live(c_):
+		var c_can: Node3D = VFX.canli(c_kutu2)
+		var tt_can = VFX.canli(tt_kutu)
+		if not pj.live(c_can):
 			return
-		var dd = pj._jump_at(c_, tt_, 0.0, 30.0)
-		pj.anim(c_, "cross", 2.2)
+		var dd = pj._jump_at(c_can, tt_can, 0.0, 30.0)
+		pj.anim(c_can, "cross", 2.2)
 		var state = {"hit": false}
-		_needle(pj, c_, dd, state, 0.35)
+		_needle(pj, c_can, dd, state, 0.35)
+		var c_can_kutu := [c_can]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 		var fly = func(_i, _k):
-			var c__: Node3D = c_w.get_ref()
-			if state["hit"] or not pj.live(c__):
+			var c_can_can: Node3D = VFX.canli(c_can_kutu)
+			if state["hit"] or not pj.live(c_can_can):
 				return
-			var hs = pj.hit(c__, c__.global_position + Vector3.UP * 1.2 + dd * 1.0, 1.3, pj.inf(c__, "jigokuzuki_ippon_nukite", 4.2, {"knock": 14.0, "kind": "heavy", "element": "raiton", "melee": true, "armor_break": 0.5, "unblockable": true, "hitstop": 0.16, "attacker": c__}))
+			var hs = pj.hit(c_can_can, c_can_can.global_position + Vector3.UP * 1.2 + dd * 1.0, 1.3, pj.inf(c_can_can, "jigokuzuki_ippon_nukite", 4.2, {"knock": 14.0, "kind": "heavy", "element": "raiton", "melee": true, "armor_break": 0.5, "unblockable": true, "hitstop": 0.16, "attacker": c_can_can}))
 			if hs.size() > 0:
 				state["hit"] = true
 				var o: Vector3 = hs[0].global_position + Vector3.UP * 1.1
 				_pierce_through(o, dd)
-				if "velocity" in c__:
-					c__.velocity = Vector3.ZERO
+				if "velocity" in c_can_can:
+					c_can_can.velocity = Vector3.ZERO
 				pj.shake(0.8)
 				Sfx.play("thunder", o, 1.3)
 		pj.every(0.35, 1.0 / 60.0, fly, Callable())
@@ -916,16 +914,15 @@ static func jigokuzuki_ippon_nukite(pj: PathJutsu, c: Node3D, t: Node3D) -> void
 ## Savuruşta yelpaze tüylerinin kenarında kısa şimşek çatırtısı.
 static func _fan(pj: PathJutsu, c: Node3D) -> Node3D:
 	var root_n = Node3D.new()
-	var root_n_w = Combat.weak(root_n)
 	var mi = MeshInstance3D.new()
 	mi.mesh = CharacterModel.weapon_mesh("bashosen")
 	mi.rotation_degrees = Vector3(-90, 0, 0)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root_n.add_child(mi)
-	pj.after(0.2, Combat.if_alive([root_n], func():
+	pj.after(0.2, func():
 		if is_instance_valid(root_n) and root_n.is_inside_tree():
 			RaitonLib.crackle(RaitonLib.follow_fn(root_n, Vector3.UP * 0.6), 0.6, 0.6, FIELD, 6, 0.03, 0.04, root_n)
-			RaitonLib.sparks(root_n.global_position + Vector3.UP * 0.8, 14, RaitonLib.PALE, 5.0, 0.4)))
+			RaitonLib.sparks(root_n.global_position + Vector3.UP * 0.8, 14, RaitonLib.PALE, 5.0, 0.4))
 	var md = c.get("model")
 	var hidden = []
 	if md and "weapons" in md:
@@ -938,7 +935,6 @@ static func _fan(pj: PathJutsu, c: Node3D) -> Node3D:
 			if is_instance_valid(n):
 				n.visible = true)
 	var ba = pj.bone_attach(c, "RightHand")
-	var ba_w = Combat.weak(ba)
 	if ba:
 		ba.add_child(root_n)
 		root_n.rotation_degrees = Vector3(-90, 0, 0)
@@ -950,12 +946,10 @@ static func _fan(pj: PathJutsu, c: Node3D) -> Node3D:
 	tw.tween_interval(1.4)
 	tw.tween_property(root_n, "scale", Vector3.ONE * 0.05, 0.25)
 	tw.tween_callback(func():
-		var root_n_ = root_n_w.get_ref()
-		var ba_ = ba_w.get_ref()
-		if is_instance_valid(ba_):
-			ba_.queue_free()
-		elif is_instance_valid(root_n_):
-			root_n_.queue_free())
+		if is_instance_valid(ba):
+			ba.queue_free()
+		elif is_instance_valid(root_n):
+			root_n.queue_free())
 	if c is Player:
 		c.chakra = maxf(0.0, c.chakra - c.max_chakra * 0.15)
 		Combat.popup_text(c.global_position + Vector3.UP * 2.4, "Bashōsen chakranı emiyor!", Color(0.95, 0.85, 0.5))
@@ -1000,7 +994,6 @@ static func _field_rim(center: Vector3, r: float, dur: float, col: Color) -> voi
 
 
 static func bashosen_rai_no_maki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
-	var c_w = weakref(c)
 	var d = pj.fwd(c, t)
 	var side = d.cross(Vector3.UP).normalized()
 	_fan(pj, c)
@@ -1009,18 +1002,17 @@ static func bashosen_rai_no_maki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		_field_rim(center, 13.0, 4.4, FIELD)
 		Sfx.play("thunder", center, 0.7)
 		pj.every(4.0, 0.35, func(i, _k):
-			var c__: Node3D = c_w.get_ref()
 			for k in 5:
 				var p = center + d * randf_range(-11, 11) + side * randf_range(-11, 11)
 				var g = pj.gp(p)
-				var near = pj.enemies_near(c__, center, 13.0)
+				var near = pj.enemies_near(c, center, 13.0)
 				if k < 2 and not near.is_empty():
 					g = near[(i + k) % near.size()].global_position
 				_surge(RaitonLib.floor_at(g))
-				for e in pj.enemies_near(c__, g, 2.4):
+				for e in pj.enemies_near(c, g, 2.4):
 					if not pj.live(e):
 						continue
-					pj.hit(c__, e.global_position + Vector3.UP, e.radius + 0.5, pj.inf(c__, "bashosen_rai_no_maki", 0.35, {"element": "raiton", "knock": 2.0, "kind": "light", "hitstop": 0.04}))
+					pj.hit(c, e.global_position + Vector3.UP, e.radius + 0.5, pj.inf(c, "bashosen_rai_no_maki", 0.35, {"element": "raiton", "knock": 2.0, "kind": "light", "hitstop": 0.04}))
 					pj.st(e, "stun", 0.6)
 			if i % 2 == 0:
 				pj.shake(0.25), Callable()))
@@ -1031,18 +1023,16 @@ static func bashosen_rai_no_maki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 ## GERÇEK Susanoo (Susanoo.of): dev sağ el yere yakın, avucunda Susanoo renginde plazma çekirdek; teller dev önkola
 ## sarılarak tırmanır, yeri yalar; kol hedefe uzanınca dev dallı mızrak gibi fırlar.
 static func _arm_climb(sn, ball: Node3D, col: Color, S: float, dur: float) -> void:
-	var ball_w = weakref(ball)
 	var stt = {"next": 0.0}
 	var sw = weakref(sn)
 	var p = RaitonLib.Pulse.new()
 	p.fn = func(_node, _dt, age) -> bool:
-		var ball_: Node3D = ball_w.get_ref()
 		var s = sw.get_ref()
-		if age > dur or s == null or not is_instance_valid(s) or not is_instance_valid(ball_) or not ball_.is_inside_tree():
+		if age > dur or s == null or not is_instance_valid(s) or not is_instance_valid(ball) or not ball.is_inside_tree():
 			return false
 		if age >= float(stt["next"]):
 			stt["next"] = age + randf_range(0.07, 0.13)
-			var o = ball_.global_position
+			var o = ball.global_position
 			var arm: Vector3 = s.bone_at("RightLowerArm")
 			RaitonLib.bolt(o, arm + RaitonLib.rdir() * S * 0.25, col, S * 0.025, 0.12, 2, 0.22, 0.06, 4)
 		return true
@@ -1050,9 +1040,7 @@ static func _arm_climb(sn, ball: Node3D, col: Color, S: float, dur: float) -> vo
 
 
 static func susanoo_chidori(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
-	var c_w = weakref(c)
 	var sn = Susanoo.of(c, "susanoo_chidori")
-	var sn_w = Combat.weak(sn)
 	if sn == null:
 		return
 	var H = sn.h()
@@ -1068,7 +1056,6 @@ static func susanoo_chidori(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var lguard = Susanoo.arm(false, d * 0.55 - side * 0.35 - Vector3.UP * 0.55, d * 0.8 + side * 0.25 + Vector3.UP * 0.35)
 	sn.pose({"arms": Susanoo.arm(true, -d * 0.4 - Vector3.UP * 0.85 + side * 0.3, d * 0.35 - Vector3.UP * 0.9, d * 0.6 - Vector3.UP * 0.7) + lguard, "spine": 16.0}, 1.6)
 	var ball = Node3D.new()
-	var ball_w = Combat.weak(ball)
 	ball.add_child(RaitonLib.orb(S * 0.24, Color(1, 1, 1), col.lightened(0.35), col))
 	var l = OmniLight3D.new()
 	l.light_color = col
@@ -1091,45 +1078,37 @@ static func susanoo_chidori(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	Sfx.play("chidori", c.global_position, 0.6)
 	for k in 12:   # yere sürten şimşek dilleri
 		MsArts._later(0.1 + k * 0.065, func():
-			var ball_ = ball_w.get_ref()
-			if not is_instance_valid(ball_) or fr["free"]:
+			if not is_instance_valid(ball) or fr["free"]:
 				return
-			var hp = ball_.global_position
+			var hp = ball.global_position
 			var g = Jutsu._ground(hp + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * S * 0.6)
 			RaitonLib.bolt(hp, g, col.lightened(0.2), S * 0.03, 0.14, 2, 0.2)
 			if k % 4 == 0:
 				RaitonLib.light(hp, col, 6.0, 8.0 + H * 0.6, 0.3)
 				RaitonLib.sparks(g, 6, col.lightened(0.3), 4.0 + S * 2.0, 0.3, Vector3.UP, 0.7))
 	MsArts._later(0.9, func():
-		var sn_ = sn_w.get_ref()
-		var c_: Node3D = c_w.get_ref()
-		var ball_ = ball_w.get_ref()
-		if not (is_instance_valid(c_) and is_instance_valid(sn_)):
-			if is_instance_valid(ball_):
-				ball_.queue_free()
+		if not (is_instance_valid(c) and is_instance_valid(sn)):
+			if is_instance_valid(ball):
+				ball.queue_free()
 			return
-		var ad = (aim.call() - sn_.bone_at("RightUpperArm")).normalized()
-		sn_.pose({"arms": Susanoo.arm(true, ad, ad, ad) + lguard, "spine": -6.0}, 0.7, true))
+		var ad = (aim.call() - sn.bone_at("RightUpperArm")).normalized()
+		sn.pose({"arms": Susanoo.arm(true, ad, ad, ad) + lguard, "spine": -6.0}, 0.7, true))
 	MsArts._later(1.0, func():
-		var c_: Node3D = c_w.get_ref()
-		var ball_ = ball_w.get_ref()
-		if not (is_instance_valid(c_) and is_instance_valid(ball_)):
+		if not (is_instance_valid(c) and is_instance_valid(ball)):
 			return
 		fr["free"] = true
-		var from = ball_.global_position
+		var from = ball.global_position
 		var to: Vector3 = aim.call()
 		RaitonLib.bolt(from, to, col.lightened(0.4), S * 0.05, 0.3, 3, 0.12, 0.05, 5)
 		RaitonLib.bolt(from, to, RaitonLib.PALE, S * 0.018, 0.26, 0, 0.08, 0.05, 5)
-		var tw2 = ball_.create_tween()
-		tw2.tween_property(ball_, "global_position", to, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		var tw2 = ball.create_tween()
+		tw2.tween_property(ball, "global_position", to, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw2.tween_callback(func():
-			var c__: Node3D = c_w.get_ref()
-			var ball__ = ball_w.get_ref()
-			ball__.queue_free()
-			if not is_instance_valid(c__):
+			ball.queue_free()
+			if not is_instance_valid(c):
 				return
-			var inf = Jutsu._inf(c__, "susanoo_chidori", 2.2, {"knock": 18.0, "launch": 5.0, "kind": "heavy", "hitstop": 0.1, "element": "raiton", "stun": 1.4, "dir": d})
-			Combat.hit_sphere(c__, to, 3.0 + H * 0.1, inf)
+			var inf = Jutsu._inf(c, "susanoo_chidori", 2.2, {"knock": 18.0, "launch": 5.0, "kind": "heavy", "hitstop": 0.1, "element": "raiton", "stun": 1.4, "dir": d})
+			Combat.hit_sphere(c, to, 3.0 + H * 0.1, inf)
 			for k in 8:
 				RaitonLib.bolt(to, to + Vector3(randf_range(-1, 1), randf_range(-0.2, 1), randf_range(-1, 1)).normalized() * (4.0 + H * 0.3), col.lightened(0.3), S * 0.02, 0.3, 2, 0.2)
 			RaitonLib.flash(to, 1.6 + H * 0.05, col.lightened(0.4), 0.14, 11.0)
@@ -1164,18 +1143,20 @@ static func senpo_inton_raiha(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var d = pj.fwd(c, t)
 	_two_finger(pj, c, 0.6)
 	var dm = _dark(VIOLET_L, Color(0.13, 0.03, 0.24))
-	pj.every(0.8, 0.08, Combat.if_alive([c], func(_i, _k):
-		if not pj.live(c):
+	var c_kutu := [c]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	pj.every(0.8, 0.08, func(_i, _k):
+		var c_can: Node3D = VFX.canli(c_kutu)
+		if not pj.live(c_can):
 			return
-		var o = pj.hand_pos(c)
+		var o = pj.hand_pos(c_can)
 		for i in 2:
-			var b = pj.gp(c.global_position + d.rotated(Vector3.UP, randf_range(-0.6, 0.6)) * randf_range(6.0, 18.0)) + Vector3.UP * randf_range(0.2, 2.0)
+			var b = pj.gp(c_can.global_position + d.rotated(Vector3.UP, randf_range(-0.6, 0.6)) * randf_range(6.0, 18.0)) + Vector3.UP * randf_range(0.2, 2.0)
 			RaitonLib.bolt_m(o, b, dm, 0.13, 0.22, 3, 0.2, 0.05, 5)
 			RaitonLib.bolt(o, b, VIOLET, 0.035, 0.18, 1, 0.22)
 			var gq = b + Vector3(randf_range(-2, 2), -b.y + pj.gp(b).y, randf_range(-2, 2))
 			RaitonLib.bolt(b, gq, VIOLET_L, 0.05, 0.15, 1, 0.25)
 			if randf() < 0.4:
-				RaitonLib.sparks(gq, 4, VIOLET_L, 4.0, 0.3, Vector3.UP, 0.8)))
+				RaitonLib.sparks(gq, 4, VIOLET_L, 4.0, 0.3, Vector3.UP, 0.8))
 	pj.after(0.25, func():
 		Combat.hit_zone(c, c.global_position, d, 18.0, 35.0, 3.0, pj.inf(c, "senpo_inton_raiha", 1.6, {"knock": 8.0, "kind": "heavy", "element": "raiton", "stun": 1.0}))
 		var g = pj.gp(c.global_position + d * 10.0)

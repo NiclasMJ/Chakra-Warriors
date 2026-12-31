@@ -124,6 +124,7 @@ static func _move_old_dir() -> void:
 		DirAccess.remove_absolute(now.path_join(DEV_COPY))
 	_merge(old.path_join("kayitlar"), now.path_join("saves"), now.path_join("old_copy/saves"))
 	_merge(old, now, now.path_join("old_copy"))
+	_backup_dirs(now.path_join("saves"))
 	print("Kayıt klasörü taşındı: ", now, "" if not DirAccess.dir_exists_absolute(old) else " (eskide kalan var)")
 
 
@@ -150,9 +151,21 @@ static func move_custom_saves(dir: String) -> String:
 	if dir.get_file() in [OLD, NEW]:
 		if DirAccess.dir_exists_absolute(old):
 			_merge(old, now, now.path_join("old_copy"))
+		_backup_dirs(now)
 		return now if DirAccess.dir_exists_absolute(now) else dir
 	_merge(dir, dir, dir.path_join("old_copy"))
+	_backup_dirs(dir)
 	return dir
+
+
+## Karakterlerin geri dönüş noktaları (saves/yedek/kayit_<no>): klasör adları kayıt dosyalarıyla birlikte yenilenir
+static func _backup_dirs(saves: String) -> void:
+	var root := saves.path_join("yedek")
+	if not DirAccess.dir_exists_absolute(root):
+		return
+	for s in DirAccess.get_directories_at(root):
+		if _en(s) != s:
+			_merge(root.path_join(s), root.path_join(_en(s)), saves.path_join("old_copy/yedek").path_join(_en(s)))
 
 
 ## src içindekileri dst'ye taşır. Aynı adda dosya varsa yenisi kalır, öteki spare'e konur; taşınamayan yerinde kalır (sonraki açılışta denenir)

@@ -300,6 +300,7 @@ static func _spawn(path: String, c: Node3D, at: Vector3) -> Enemy:
 	Eyes.give_enemy_eyes(e, 6, 3)   # kontrol edilen bedenin gözleri çağıranınki gibi Rinnegan
 	if e.nameplate:
 		e.nameplate.modulate = LAV
+	e.set_meta("eyes_taken", true)   # gözler bedenin değil, çağıranın yansıması: düşen bedenden Rinnegan alınamaz
 	e.set_meta("pain_studs", path)   # yüz piercingleri model hazır olunca takılır (_studs)
 	fxb._puppet_rise(fxb._host(pj), at)
 	out[path] = e

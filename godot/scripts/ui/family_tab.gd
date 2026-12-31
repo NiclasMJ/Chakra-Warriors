@@ -34,6 +34,9 @@ static func members() -> Array:
 		if kin in ["baba", "anne"]:
 			o.append({"key": id, "kind": "friend", "id": id, "rel": "Baban" if kin == "baba" else "Annen", "gen": 0, "ord": 0 if kin == "baba" else 1})
 			seen[id] = true
+		elif kin == "bakıcı":
+			o.append({"key": id, "kind": "friend", "id": id, "rel": String(f.get("title", "Akraban")), "gen": 0, "ord": 2})
+			seen[id] = true
 		elif kin == "kardeş":
 			o.append({"key": id, "kind": "friend", "id": id, "rel": "Kardeşin", "gen": 1, "ord": -1})
 			seen[id] = true
@@ -105,7 +108,7 @@ static func _status(m: Dictionary) -> Array:
 			return [w, col]
 		_:
 			var s = LazyFx.g("KidLife").stage(m["kid"])
-			var t = {"bebek": "Bebek (beşikte)", "çocuk": "Evde", "akademi": "Akademi öğrencisi", "mezun": "Mezun"}.get(s, s)
+			var t = {"bebek": "Bebek (beşikte)", "çocuk": "Evde", "akademi": "Akademide (öğleden sonra evde)" if LazyFx.g("KidLife").at_school(m["kid"]) else "Evde (akademi öğrencisi)", "mezun": "Mezun"}.get(s, s)
 			return [Lang.t(t), _U().GOOD]
 
 
@@ -363,6 +366,7 @@ static func _detail(main: Node, m: Dictionary) -> Control:
 	var dl = _U().label(_details(m), 13, _U().MUTED, HORIZONTAL_ALIGNMENT_CENTER)
 	dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(dl)
+	_soyad_satiri(main, v, m)
 	match String(m["kind"]):
 		"friend":
 			var id = String(m["id"])
@@ -404,12 +408,33 @@ static func _detail(main: Node, m: Dictionary) -> Control:
 	return dc
 
 
+## Kendi çocuğun: soyadı ◀ ▶ (senin klanın / adın, eşininki). Yalnız ad değişir; klanı ve gözleri kandan geldiği gibi kalır
+static func _soyad_satiri(main: Node, v: Control, m: Dictionary) -> void:
+	if int(m["gen"]) != 2 or _dead(m):
+		return
+	var kid: Dictionary = m["kid"] if m["kind"] == "kid" else {}
+	if kid.is_empty():
+		for k in Game.profile.get("children", []):
+			if String(k.get("name", "")) == _name(m):
+				kid = k
+	if kid.is_empty():
+		return
+	var ad := String(kid["name"])
+	var L: Array = LazyFx.g("KidLife").soyadlar(kid)
+	if L.size() < 2:
+		return
+	var i := maxi(0, L.find(ad.get_slice(" ", 0)))
+	v.add_child(Menus._arrow_row("Soyadı", L, i, func(n: int):
+		LazyFx.g("KidLife").soyad_ver(ad, String(L[n]))
+		Menus.ninja_menu(main, "family")))
+
+
 # ------------------------------------------------------------------ portre
 ## Yuvarlak çerçeve + yüz dokusu (kendi 3B modelinden çekilir, görünüş değişmedikçe önbellekten)
 static func _portrait(look: Dictionary, sz: int, dead := false) -> Control:
 	var frame = Panel.new()
 	frame.custom_minimum_size = Vector2(sz, sz)
-	frame.add_theme_stylebox_override("panel", _U()._box(Color(0.03, 0.027, 0.025, 0.9), Color(PINK, 0.8), 2, sz / 2, 0))
+	frame.add_theme_stylebox_override("panel", _U()._box(Color(0.045, 0.065, 0.115, 0.9), Color(PINK, 0.8), 2, sz / 2, 0))
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var tr = TextureRect.new()
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

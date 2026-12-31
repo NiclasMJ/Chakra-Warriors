@@ -62,10 +62,14 @@ void vertex() {
 	wnrm = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
 }
 
+float ke_ad(float ke_a, float ke_b) {
+	float ke_d = ke_b - ke_a;
+	return clamp(ke_d / max(fwidth(ke_d), 0.00001) + 0.5, 0.0, 1.0);
+}
+
 void fragment() {
-	if (UV.x > grow) {
-		discard;
-	}
+	float ke_k = 1.0;
+	ke_k *= ke_ad(UV.x, grow); if (ke_k <= 0.004) { discard; }
 	vec3 n = normalize(wnrm);
 	if (!FRONT_FACING) {
 		n = -n;
@@ -80,6 +84,7 @@ void fragment() {
 	}
 	ALBEDO = c;
 	ALPHA = clamp(tint.a * COLOR.a * fade * smoothstep(near_a, near_b, length(VERTEX)), 0.0, 1.0);
+	ALPHA *= ke_k;
 }
 """
 
@@ -99,12 +104,14 @@ void vertex() {
 	VERTEX += NORMAL * width;
 }
 
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
 void fragment() {
-	if (UV.x > grow) {
-		discard;
-	}
+	float hd_k = 1.0;   // kenar örtmesi: kesilen kenar pikselin kapladığı kadar çizilir (HD kenar)
+	{ hd_k *= (hd_ken((grow) - (UV.x))); }
 	ALBEDO = ink.rgb;
 	ALPHA = clamp(ink.a * COLOR.a * fade * smoothstep(near_a, near_b, length(VERTEX)), 0.0, 1.0);
+	if (hd_k < 0.01) { discard; }
+	ALPHA *= hd_k;
 }
 """
 
@@ -122,9 +129,7 @@ uniform float fade = 1.0;
 uniform float near_a = 0.5;
 uniform float near_b = 2.0;
 
-float hs(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
+float hs(vec2 p) { uvec2 krm_q = floatBitsToUint(p); uint krm_h = (krm_q.x * 1597334677u) ^ ((krm_q.y ^ (krm_q.y >> 15u)) * 3812015801u); krm_h = (krm_h ^ (krm_h >> 15u)) * 2246822519u; krm_h = (krm_h ^ (krm_h >> 13u)) * 3266489917u; krm_h ^= krm_h >> 16u; return float(krm_h >> 8u) / 16777216.0; }
 
 float vn(vec2 p) {
 	vec2 i = floor(p);
@@ -133,28 +138,26 @@ float vn(vec2 p) {
 	return mix(mix(hs(i), hs(i + vec2(1.0, 0.0)), f.x), mix(hs(i + vec2(0.0, 1.0)), hs(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
 void fragment() {
+	float hd_k = 1.0;   // kenar örtmesi: kesilen kenar pikselin kapladığı kadar çizilir (HD kenar)
 	float u = UV.x;
 	float v = UV.y;
-	if (u > grow || u < tail) {
-		discard;
-	}
+	{ hd_k *= (hd_ken((grow) - (u))); hd_k *= (hd_ken((u) - (tail))); }
 	float edge = abs(v - 0.5) * 2.0;
 	float rough = vn(vec2(u * 38.0 + seed, v * 2.0));
-	if (edge > 0.8 + 0.2 * rough) {
-		discard;
-	}
+	{ hd_k *= (hd_ken((0.8 + 0.2 * rough) - (edge))); }
 	float bristle = vn(vec2(u * 5.0 + seed, v * 30.0));
-	if (u > 0.72 && bristle < (u - 0.72) * 2.6) {
-		discard;
-	}
+	{ hd_k *= ((u > 0.72) ? hd_ken((bristle) - ((u - 0.72) * 2.6)) : 1.0); }
 	vec3 c = ink.rgb;
-	float vein = step(0.74, vn(vec2(u * 7.0 - seed, v * 8.0 + seed)));
+	float vein = hd_ken((vn(vec2(u * 7.0 - seed, v * 8.0 + seed))) - (0.74));
 	if (edge < 0.55) {
 		c = mix(c, hi_col.rgb, vein * 0.9);
 	}
 	ALBEDO = c;
 	ALPHA = clamp(fade * smoothstep(near_a, near_b, length(VERTEX)), 0.0, 1.0);
+	if (hd_k < 0.01) { discard; }
+	ALPHA *= hd_k;
 }
 """
 
@@ -178,9 +181,7 @@ uniform float near_b = 2.0;
 varying vec3 op;
 varying vec3 wnrm;
 
-float h3(vec3 p) {
-	return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453);
-}
+float h3(vec3 p) { uvec3 krm_q = floatBitsToUint(p); uint krm_h = (krm_q.x * 1597334677u) ^ ((krm_q.y ^ (krm_q.y >> 15u)) * 3812015801u) ^ ((krm_q.z ^ (krm_q.z >> 13u)) * 2798796415u); krm_h = (krm_h ^ (krm_h >> 15u)) * 2246822519u; krm_h = (krm_h ^ (krm_h >> 13u)) * 3266489917u; krm_h ^= krm_h >> 16u; return float(krm_h >> 8u) / 16777216.0; }
 
 float vn3(vec3 p) {
 	vec3 i = floor(p);
@@ -196,10 +197,10 @@ void vertex() {
 	wnrm = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
 }
 
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
 void fragment() {
-	if (UV.x > grow) {
-		discard;
-	}
+	float hd_k = 1.0;   // kenar örtmesi: kesilen kenar pikselin kapladığı kadar çizilir (HD kenar)
+	{ hd_k *= (hd_ken((grow) - (UV.x))); }
 	vec3 n3 = normalize(wnrm);
 	if (!FRONT_FACING) {
 		n3 = -n3;
@@ -224,6 +225,8 @@ void fragment() {
 	}
 	ALBEDO = c;
 	ALPHA = clamp(base_col.a * COLOR.a * fade * smoothstep(near_a, near_b, length(VERTEX)), 0.0, 1.0);
+	if (hd_k < 0.01) { discard; }
+	ALPHA *= hd_k;
 }
 """
 
@@ -271,20 +274,27 @@ void vertex() {
 	MODELVIEW_MATRIX = MODELVIEW_MATRIX * mat4(vec4(length(MODEL_MATRIX[0].xyz), 0.0, 0.0, 0.0), vec4(0.0, length(MODEL_MATRIX[1].xyz), 0.0, 0.0), vec4(0.0, 0.0, length(MODEL_MATRIX[2].xyz), 0.0), vec4(0.0, 0.0, 0.0, 1.0));
 }
 
+float ke_ad(float ke_a, float ke_b) {
+	float ke_d = ke_b - ke_a;
+	return clamp(ke_d / max(fwidth(ke_d), 0.00001) + 0.5, 0.0, 1.0);
+}
+
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
+float hd_sm(float hd_a, float hd_b, float hd_x) { float hd_h = (hd_b - hd_a) * 0.5; return smoothstep(-1.0, 1.0, (hd_x - (hd_a + hd_b) * 0.5) * sign(hd_h) / max(abs(hd_h), fwidth(hd_x) * 0.7)); }
 void fragment() {
+	float ke_k = 1.0;
 	vec2 q = UV * 2.0 - 1.0;
 	float r = length(q);
-	if (r > 1.0) {
-		discard;
-	}
+	ke_k *= ke_ad(r, 1.0); if (ke_k <= 0.004) { discard; }
 	float a = atan(q.y, q.x);
 	float sp = sin(a * arms + log(max(r, 0.01)) * 9.0 + TIME * flow * 6.0);
 	float streak = smoothstep(0.55, 0.9, sp);
-	float ring = 1.0 - smoothstep(0.0, 0.12, abs(r - inner - 0.03));
+	float ring = 1.0 - hd_sm(0.0, 0.12, abs(r - inner - 0.03));
 	float outer = 1.0 - smoothstep(inner, 1.0, r);
-	float m = ring * 0.95 + streak * outer * 0.6 * step(inner, r);
+	float m = ring * 0.95 + streak * outer * 0.6 * ke_ad(inner, r);
 	ALBEDO = mix(col.rgb, hot.rgb, ring);
 	ALPHA = clamp(m * col.a * fade * smoothstep(near_a, near_b, length(VERTEX)), 0.0, 1.0);
+	ALPHA *= ke_k;
 }
 """
 
@@ -309,13 +319,18 @@ void vertex() {
 	op = VERTEX;
 }
 
+float ke_ad(float ke_a, float ke_b) {
+	float ke_d = ke_b - ke_a;
+	return clamp(ke_d / max(fwidth(ke_d), 0.00001) + 0.5, 0.0, 1.0);
+}
+
 void fragment() {
 	vec3 p = normalize(op);
 	float fr = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float ang = atan(p.z, p.x);
 	float s1 = sin(ang * arms + p.y * twist - TIME * spd);
 	float s2 = sin(ang * (arms + 3.0) - p.y * twist * 1.7 - TIME * spd * 1.6);
-	float band = clamp(step(0.55, s1) + step(0.78, s2) * 0.6, 0.0, 1.0);
+	float band = clamp(ke_ad(0.55, s1) + ke_ad(0.78, s2) * 0.6, 0.0, 1.0);
 	vec3 c = mix(mid.rgb, core.rgb, band);
 	c = mix(c, core.rgb, (1.0 - fr) * 0.55);
 	float a = 0.5 + 0.4 * band;
@@ -344,9 +359,7 @@ uniform float near_b = 7.0;
 
 varying vec3 op;
 
-float h3(vec3 p) {
-	return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453);
-}
+float h3(vec3 p) { uvec3 krm_q = floatBitsToUint(p); uint krm_h = (krm_q.x * 1597334677u) ^ ((krm_q.y ^ (krm_q.y >> 15u)) * 3812015801u) ^ ((krm_q.z ^ (krm_q.z >> 13u)) * 2798796415u); krm_h = (krm_h ^ (krm_h >> 15u)) * 2246822519u; krm_h = (krm_h ^ (krm_h >> 13u)) * 3266489917u; krm_h ^= krm_h >> 16u; return float(krm_h >> 8u) / 16777216.0; }
 
 float vn3(vec3 p) {
 	vec3 i = floor(p);
@@ -361,11 +374,11 @@ void vertex() {
 	op = VERTEX;
 }
 
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
 void fragment() {
+	float hd_k = 1.0;   // kenar örtmesi: kesilen kenar pikselin kapladığı kadar çizilir (HD kenar)
 	float nz = vn3(op * 3.0 + vec3(seed, -TIME * 1.5, seed)) * 0.65 + vn3(op * 7.0 + vec3(seed)) * 0.35;
-	if (nz < cut) {
-		discard;
-	}
+	{ hd_k *= (hd_ken((nz) - (cut))); }
 	float fr = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	vec3 c = mix(body.rgb, edge_col.rgb, smoothstep(0.55, 0.9, fr) * 0.6);
 	if (nz < cut + 0.06) {
@@ -376,6 +389,8 @@ void fragment() {
 	}
 	ALBEDO = c;
 	ALPHA = clamp(fade * smoothstep(near_a, near_b, length(VERTEX)), 0.0, 1.0);
+	if (hd_k < 0.01) { discard; }
+	ALPHA *= hd_k;
 }
 """
 
@@ -393,25 +408,25 @@ uniform float fade = 1.0;
 uniform float near_a = 0.5;
 uniform float near_b = 2.0;
 
-float hs(float x) {
-	return fract(sin(x * 127.1) * 43758.5453);
-}
+float hs(float x) { uint krm_h = floatBitsToUint(x) * 1597334677u; krm_h = (krm_h ^ (krm_h >> 15u)) * 2246822519u; krm_h = (krm_h ^ (krm_h >> 13u)) * 3266489917u; krm_h ^= krm_h >> 16u; return float(krm_h >> 8u) / 16777216.0; }
 
 float ring(float r, float at, float w) {
 	return 1.0 - step(w, abs(r - at));
 }
 
+float ke_ad(float ke_a, float ke_b) {
+	float ke_d = ke_b - ke_a;
+	return clamp(ke_d / max(fwidth(ke_d), 0.00001) + 0.5, 0.0, 1.0);
+}
+
 void fragment() {
+	float ke_k = 1.0;
 	vec2 q = UV * 2.0 - 1.0;
 	float r = length(q);
-	if (r > 1.0) {
-		discard;
-	}
+	ke_k *= ke_ad(r, 1.0); if (ke_k <= 0.004) { discard; }
 	float a = atan(q.y, q.x);
 	float an = a / 6.2831853 + 0.5;
-	if (an > prog) {
-		discard;
-	}
+	ke_k *= ke_ad(an, prog); if (ke_k <= 0.004) { discard; }
 	float m = 0.0;
 	float k = 0.0;
 	float al = 1.0;
@@ -490,11 +505,10 @@ void fragment() {
 			al = r;
 		}
 	}
-	if (m < 0.5) {
-		discard;
-	}
+	ke_k *= ke_ad(0.5, m); if (ke_k <= 0.004) { discard; }
 	ALBEDO = mix(ink_col.rgb, col.rgb, k);
 	ALPHA = clamp(al * col.a * fade * smoothstep(near_a, near_b, length(VERTEX)), 0.0, 1.0);
+	ALPHA *= ke_k;
 }
 """
 
@@ -537,14 +551,21 @@ void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
+float ke_ad(float ke_a, float ke_b) {
+	float ke_d = ke_b - ke_a;
+	return clamp(ke_d / max(fwidth(ke_d), 0.00001) + 0.5, 0.0, 1.0);
+}
+
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
+float hd_sm(float hd_a, float hd_b, float hd_x) { float hd_h = (hd_b - hd_a) * 0.5; return smoothstep(-1.0, 1.0, (hd_x - (hd_a + hd_b) * 0.5) * sign(hd_h) / max(abs(hd_h), fwidth(hd_x) * 0.7)); }
 void fragment() {
 	float fr = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float hy = (wp.y - y0) / hgt;
-	float band = 1.0 - smoothstep(0.0, 0.05, abs(hy - sweep));
-	float inside = step(hy, sweep);
+	float band = 1.0 - hd_sm(0.0, 0.05, abs(hy - sweep));
+	float inside = ke_ad(hy, sweep);
 	vec2 off = NORMAL.xy * 0.03 * amt + vec2(sin(TIME * 8.0 + SCREEN_UV.y * 60.0), 0.0) * 0.004 * amt;
 	vec3 bg = textureLod(scr, SCREEN_UV + off, 0.0).rgb;
-	float line = clamp(band * 0.9 + step(0.84, fr) * step(fr, 0.94) * 0.4 * inside, 0.0, 1.0);
+	float line = clamp(band * 0.9 + ke_ad(0.84, fr) * ke_ad(fr, 0.94) * 0.4 * inside, 0.0, 1.0);
 	ALBEDO = mix(bg, edge.rgb, line);
 	ALPHA = clamp(max(inside, band) * fade, 0.0, 1.0);
 }
@@ -827,7 +848,9 @@ static func ribbon(pts: Array, w: float, nrm := Vector3.ZERO, prof := 0) -> Arra
 
 
 ## Tüp: pts boyunca r0 → r1 incelen, UV.x boy, UV.y çevre
-static func tube(pts: Array, r0: float, r1: float, sides := 8) -> ArrayMesh:
+static func tube(pts: Array, r0: float, r1: float, sides := 16) -> ArrayMesh:
+
+	sides = maxi(sides, 14) if sides >= 6 else sides   # yakından köşeli durmasın (3-5 kenar: bilerek köşeli iğne / kristal)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var n := pts.size()
@@ -1217,11 +1240,11 @@ static func cho_mini_bijudama(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt := pj.tg(c, t, 30.0)
 	var from := pj.hand_pos(c, true)
 	_bj_gather(pj, from)
-	pj.after(0.35, Combat.if_alive([c], func():
+	pj.after(0.35, func():
 		if not pj.live(c):
 			return
 		pj.shot(c, from, pj.aim_at(c, tt, from), 42.0, _bj_ball(0.2, true), pj.inf(c, "cho_mini_bijudama", 2.2, {"knock": 18.0, "launch": 5.0, "kind": "heavy", "hitstop": 0.08}), null, false, 1.2, func(p, _h):
-			_bj_blast(pj, p))))
+			_bj_blast(pj, p)))
 	Sfx.play("roar", from, 1.4)
 
 
@@ -1252,9 +1275,11 @@ static func _bj_gather(pj: PathJutsu, from: Vector3) -> void:
 		x.scale = Vector3.ONE * randf_range(0.07, 0.13)
 		var spin := randf_range(2.0, 4.0) * (1.0 if k % 2 == 0 else -1.0)
 		var tw := x.create_tween()
-		tw.tween_method(Combat.if_alive([x], func(u: float):
-			if is_instance_valid(x):
-				x.global_position = from + off.rotated(Vector3.UP, u * spin) * (1.0 - u)), 0.0, 1.0, 0.3 + randf() * 0.04).set_ease(Tween.EASE_IN)
+		var x_k := [x]   # kutu: kişi ölüp silinirse motor her karede hata basmasın
+		tw.tween_method(func(u: float):
+			var x_g = VFX.canli(x_k)
+			if is_instance_valid(x_g):
+				x_g.global_position = from + off.rotated(Vector3.UP, u * spin) * (1.0 - u), 0.0, 1.0, 0.3 + randf() * 0.04).set_ease(Tween.EASE_IN)
 		tw.tween_callback(x.queue_free)
 	var ball := _bj_ball(0.2, false)
 	put(pj, ball, from)
@@ -1392,9 +1417,11 @@ static func kanashibari_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tw := inner.create_tween()
 	tw.tween_interval(0.1)
 	tw.tween_property(inner, "scale", Vector3(0.62, 1, 0.62), 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	pj.every(2.3, 0.05, Combat.if_alive([inner], func(_i, _k):
-		if is_instance_valid(inner):
-			inner.position = Vector3(randf_range(-0.03, 0.03), 0, randf_range(-0.03, 0.03))))
+	var inner_kutu := [inner]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	pj.every(2.3, 0.05, func(_i, _k):
+		var inner_can = VFX.canli(inner_kutu)
+		if is_instance_valid(inner_can):
+			inner_can.position = Vector3(randf_range(-0.03, 0.03), 0, randf_range(-0.03, 0.03)))
 	fade_out(holder, [lm, bm], 2.2, 0.3)
 	var gm := glyph_mat(Color(0.1, 0.05, 0.12, 0.85), INK, 4)
 	var disk := mi(_plane(3.6), gm)
@@ -1444,14 +1471,18 @@ static func _oil_globs(pj: PathJutsu, mouth: Vector3, dir: Vector3, om: Material
 			var dur := 0.18 + L * 0.016
 			var last := [mouth]
 			var tw := x.create_tween()
-			tw.tween_method(Combat.if_alive([x], func(u: float):
-				if not is_instance_valid(x):
+			var x_k := [x]   # kutu: kişi ölüp silinirse motor her karede hata basmasın
+			var tgt_kutu := [tgt]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+			tw.tween_method(func(u: float):
+				var tgt_can: Vector3 = VFX.canli(tgt_kutu)
+				var x_g = VFX.canli(x_k)
+				if not is_instance_valid(x_g):
 					return
-				var p: Vector3 = mouth.lerp(tgt, u) + Vector3.UP * sin(PI * u) * arc
+				var p: Vector3 = mouth.lerp(tgt_can, u) + Vector3.UP * sin(PI * u) * arc
 				if p.distance_to(last[0]) > 0.02:
-					_aim(x, p + (p - last[0]))
+					_aim(x_g, p + (p - last[0]))
 				last[0] = p
-				x.global_position = p), 0.0, 1.0, dur)
+				x_g.global_position = p, 0.0, 1.0, dur)
 			tw.tween_callback(func():
 				if is_instance_valid(x):
 					x.queue_free()
@@ -1475,7 +1506,6 @@ static func _oil_splash(pj: PathJutsu, end: Vector3, om: Material) -> void:
 
 ## Yağ gölü: düzensiz parlak benekli amber lekeler yavaşça yayılır, üstünde kabarcıklar şişip patlar; gölde düşman yavaşlar
 static func _oil_pool(pj: PathJutsu, c: Node3D, at: Vector3, r: float, dur: float) -> void:
-	var c_w = weakref(c)
 	at = pj.gp(at)
 	var pm := oil_mat(OIL_BASE, OIL_SPOT, OIL_DARK, 1.6, 0.15, 0.0)
 	var blots: Array = []
@@ -1491,7 +1521,6 @@ static func _oil_pool(pj: PathJutsu, c: Node3D, at: Vector3, r: float, dur: floa
 		blots.append(x)
 	var bm := oil_mat(OIL_SPOT, Color(1.0, 0.95, 0.75), OIL_DARK, 4.0, 0.0, 0.006)
 	pj.every(dur, 0.15, func(i, _k):
-		var c_: Node3D = c_w.get_ref()
 		var b := at + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * r * 0.7
 		var bub := mi(_sphere(), bm)
 		put(pj, bub, pj.gp(b) + Vector3.UP * 0.06)
@@ -1502,7 +1531,7 @@ static func _oil_pool(pj: PathJutsu, c: Node3D, at: Vector3, r: float, dur: floa
 		tw.tween_property(bub, "scale", Vector3(s * 1.3, s * 0.3, s * 1.3), 0.05)
 		tw.tween_callback(bub.queue_free)
 		if i % 3 == 0:
-			for e in pj.enemies_near(c_, at, r):
+			for e in pj.enemies_near(c, at, r):
 				if is_instance_valid(e) and not (e.has_method("is_dead") and e.is_dead()):
 					pj.st(e, "slow", 1.0), func():
 		for x in blots:
@@ -1531,9 +1560,9 @@ static func toton_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		rm.set_shader_parameter("sweep", 0.0)
 		body_overlay(pj, c, rm, 0.32)
 		tw_param(c, rm, "sweep", 0.0, 1.1, 0.3)
-		pj.after(0.3, Combat.if_alive([c], func():
+		pj.after(0.3, func():
 			if is_instance_valid(c) and c.get("model"):
-				c.model.visible = false))
+				c.model.visible = false)
 		# gizliyken: bedeni izleyen hafif kırılma (ışık bükülmesi + ince kontur)
 		var hm := _smat("refract", REFRACT_SHADER)
 		hm.set_shader_parameter("y0", 1000.0)
@@ -1548,7 +1577,7 @@ static func toton_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		tw_param(haze, hm, "fade", 0.0, 0.7, 0.3, 0.25)
 		tw_param(haze, hm, "fade", 0.7, 0.0, 0.3, hide_t - 0.35)
 		pj.free_after(hide_t, haze)
-		pj.after(hide_t, Combat.if_alive([c], func():
+		pj.after(hide_t, func():
 			if is_instance_valid(c) and c.get("model"):
 				c.model.visible = true
 				var bm := _smat("refract", REFRACT_SHADER)
@@ -1556,7 +1585,7 @@ static func toton_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 				bm.set_shader_parameter("hgt", 1.9)
 				bm.set_shader_parameter("sweep", 1.1)
 				body_overlay(pj, c, bm, 0.36)
-				tw_param(c, bm, "sweep", 1.1, -0.1, 0.34)))
+				tw_param(c, bm, "sweep", 1.1, -0.1, 0.34))
 	Sfx.play("poof", c.global_position)
 
 
@@ -1565,7 +1594,6 @@ static func toton_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 ## yaylanarak kurbağaya döner (boğazı şişip iner); süre bitince kurbağa uzayıp yeşil damlalarla eski hâline döner
 static func kaeru_kaeru_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt := pj.tg(c, t, 14.0)
-	var tt_w = Combat.weak(tt)
 	pj.busy(c, 0.6)
 	pj.anim(c, "push", 1.2)
 	if tt == null:
@@ -1589,14 +1617,12 @@ static func kaeru_kaeru_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		put(pj, x, tt.global_position)
 		tw_param(x, sm, "grow", 0.0, 1.0, 0.25)
 		pj.free_after(0.45, x)
-	pj.after(0.3, Combat.if_alive([tt], func():
+	pj.after(0.3, func():
 		if not pj.live(tt):
 			return
 		_frog_pop(pj, tt.global_position + Vector3.UP, 1.0)
 		var body = tt.get("model") if tt.get("model") else null
-		var body_w = Combat.weak(body)
 		var frog := _frog_mesh()
-		var frog_w = Combat.weak(frog)
 		tt.add_child(frog)
 		ClanJutsu.fit_body(tt, frog)   # hedef boyunda (kuyruklu/dev hedefte küçük kalmasın)
 		var inner := frog.get_child(0) as Node3D
@@ -1607,20 +1633,17 @@ static func kaeru_kaeru_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			body.visible = false
 		pj.st(tt, "stun", 4.0)
 		Combat.popup_text(tt.global_position + Vector3.UP * 1.5, "Vrak!", col)
-		pj.after(3.8, Combat.if_alive([inner], func():
+		pj.after(3.8, func():
 			if is_instance_valid(inner):
 				var rt := inner.create_tween()
-				rt.tween_property(inner, "scale", Vector3(0.55, 1.7, 0.55), 0.18).set_ease(Tween.EASE_IN)))
+				rt.tween_property(inner, "scale", Vector3(0.55, 1.7, 0.55), 0.18).set_ease(Tween.EASE_IN))
 		pj.after(4.0, func():
-			var tt__: Node3D = tt_w.get_ref()
-			var frog__: Node3D = frog_w.get_ref()
-			var body__ = body_w.get_ref()
-			if is_instance_valid(frog__):
-				frog__.queue_free()
-			if is_instance_valid(body__):
-				body__.visible = true
-			if pj.live(tt__):
-				_frog_pop(pj, tt__.global_position + Vector3.UP, 0.7))))
+			if is_instance_valid(frog):
+				frog.queue_free()
+			if is_instance_valid(body):
+				body.visible = true
+			if pj.live(tt):
+				_frog_pop(pj, tt.global_position + Vector3.UP, 0.7)))
 	Sfx.play("poof", tt.global_position, 1.0)
 
 
@@ -1681,11 +1704,11 @@ static func choodama_rasengan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		r.scale = Vector3.ONE * 0.15
 		r.create_tween().tween_property(r, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		pj.free_after(1.0, ba)
-	pj.after(0.5, Combat.if_alive([c], func():
+	pj.after(0.5, func():
 		if not pj.live(c):
 			return
 		var d := pj._jump_at(c, tt, 3.0, 14.0 if tt else 4.0)
-		pj.after(0.2, Combat.if_alive([c], func():
+		pj.after(0.2, func():
 			if not pj.live(c):
 				return
 			var at: Vector3 = c.global_position + Vector3.UP * 1.0 + d * 1.6
@@ -1694,7 +1717,7 @@ static func choodama_rasengan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			for h in hs:
 				if is_instance_valid(h):
 					_rasen_grind(pj, (h as Node3D).global_position + Vector3.UP * 1.0)
-			pj.shake(0.9)))))
+			pj.shake(0.9)))
 	Sfx.play("wind", c.global_position, 0.9)
 
 
@@ -1789,14 +1812,16 @@ static func abusobu_sufia(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		bob.tween_property(o, "position:y", 1.48, 0.7).set_trans(Tween.TRANS_SINE)
 		bob.tween_property(o, "position:y", 1.32, 0.7).set_trans(Tween.TRANS_SINE)
 		orbs.append(o)
-	pj.every(8.0, 0.1, Combat.if_alive([c], func(_i, _k):
-		if not pj.live(c):
+	var c_kutu := [c]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	pj.every(8.0, 0.1, func(_i, _k):
+		var c_can: Node3D = VFX.canli(c_kutu)
+		if not pj.live(c_can):
 			return
 		for p in pj.get_tree().get_nodes_in_group("projectiles"):
-			if p.get("shooter") != c and p.global_position.distance_to(c.global_position + Vector3.UP * 1.3 + c.face_dir()) < 3.0:
+			if p.get("shooter") != c_can and p.global_position.distance_to(c_can.global_position + Vector3.UP * 1.3 + c_can.face_dir()) < 3.0:
 				_abs_suck(pj, p.global_position, orbs)
 				p.queue_free()
-				pj.chakra_gain(c, 6.0)), func():
+				pj.chakra_gain(c_can, 6.0), func():
 		for o in orbs:
 			if is_instance_valid(o):
 				var ct = o.create_tween()
@@ -1829,12 +1854,16 @@ static func _abs_suck(pj: PathJutsu, from: Vector3, orbs: Array) -> void:
 		var off := Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)).normalized() * randf_range(0.2, 0.6)
 		var tw := x.create_tween()
 		tw.tween_interval(k * 0.02)
-		tw.tween_method(Combat.if_alive([x, tgt], func(u: float):
-			if is_instance_valid(x) and is_instance_valid(tgt):
-				var to: Vector3 = tgt.global_position
+		var tgt_k := [tgt]   # kutu: kişi ölüp silinirse motor her karede hata basmasın
+		var x_k := [x]   # kutu: kişi ölüp silinirse motor her karede hata basmasın
+		tw.tween_method(func(u: float):
+			var tgt_g = VFX.canli(tgt_k)
+			var x_g = VFX.canli(x_k)
+			if is_instance_valid(x_g) and is_instance_valid(tgt_g):
+				var to: Vector3 = tgt_g.global_position
 				var p := from.lerp(to, u) + off.rotated((to - from).normalized() if to.distance_to(from) > 0.01 else Vector3.UP, u * 6.0) * (1.0 - u)
-				_aim(x, p + (p - x.global_position))
-				x.global_position = p), 0.0, 1.0, 0.22).set_ease(Tween.EASE_IN)
+				_aim(x_g, p + (p - x_g.global_position))
+				x_g.global_position = p, 0.0, 1.0, 0.22).set_ease(Tween.EASE_IN)
 		tw.tween_callback(x.queue_free)
 	var pt := best.create_tween()
 	pt.tween_interval(0.2)
@@ -1972,13 +2001,13 @@ static func takoashi_bunshin_no_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> v
 	var at := pj.gp(c.global_position + c.face_dir().cross(Vector3.UP) * 3.0)
 	var a0: Vector3 = c.global_position + Vector3.UP * 1.2 - c.face_dir() * 0.3
 	_tako_reach(pj, a0, at + Vector3.UP, 0.4)
-	pj.after(0.35, Combat.if_alive([c], func():
+	pj.after(0.35, func():
 		if pj.live(c):
 			_tako_curl(pj, at)
 			var cl = pj.decoy(c, at, 12.0, func(pos):
 				_tako_drop(pj, pos))
 			if cl:
-				cl.set_meta("no_smoke", true)))
+				cl.set_meta("no_smoke", true))
 	Sfx.play("water", at, 0.9)
 
 
@@ -2079,10 +2108,10 @@ static func zesshi_nensan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	_acid_rope(pj, from, to)
 	pj.after(maxf(0.25, 0.5 * 0.65), func(): _acid_burst(pj, to))
 	if tt:
-		pj.after(0.3, Combat.if_alive([tt], func():
+		pj.after(0.3, func():
 			if pj.live(tt):
 				pj.st(tt, "slow", 3.0)
-				tt.take_hit(pj.inf(c, "zesshi_nensan", 0.9, {"knock": 4.0, "kind": "heavy", "poison": 4.0}))))
+				tt.take_hit(pj.inf(c, "zesshi_nensan", 0.9, {"knock": 4.0, "kind": "heavy", "poison": 4.0})))
 	Sfx.play("water", from, 0.8)
 
 
@@ -2106,9 +2135,11 @@ static func _acid_rope(pj: PathJutsu, from: Vector3, to: Vector3) -> void:
 		x.scale = Vector3.ONE * randf_range(0.26, 0.38)
 		var gt := x.create_tween()
 		gt.tween_interval(k * 0.06)
-		gt.tween_method(Combat.if_alive([x], func(u: float):
-			if is_instance_valid(x):
-				x.global_position = from + (pts[mini(int(u * 15.0), 15)] as Vector3)), 0.0, 1.0, 0.26)
+		var x_k := [x]   # kutu: kişi ölüp silinirse motor her karede hata basmasın
+		gt.tween_method(func(u: float):
+			var x_g = VFX.canli(x_k)
+			if is_instance_valid(x_g):
+				x_g.global_position = from + (pts[mini(int(u * 15.0), 15)] as Vector3), 0.0, 1.0, 0.26)
 		gt.tween_callback(x.queue_free)
 	var dm := oil_mat(ACID, ACID_SPOT, ACID_DARK, 6.0, 0.0, 0.0)
 	pj.after(0.25, func():

@@ -10,7 +10,7 @@ const GROUPS := [
 		["jump", "Zıpla / çift zıplama", [KEY_SPACE]], ["leap", "Süper zıplama / duvar atılımı", [KEY_CTRL]],
 		["dash", "Ninja koşusu / havada atılma", [KEY_SHIFT]], ["walk", "Yürüyüş (aç / kapa)", [KEY_CAPSLOCK]], ["lay_low", "Lay Low: sin / gizlen (aç / kapa)", [KEY_Z]]]],
 	["Dövüş", [["attack", "Saldırı", [-1]], ["guard", "Blok", [-2]], ["lock", "Hedefe kilitlen", [KEY_E, -3]],
-		["substitute", "Kawarimi (genjutsu'dayken: Kai)", [KEY_Q]], ["charge", "Chakra şarjı (basılı)", [KEY_C]],
+		["substitute", "Kawarimi (genjutsu'dayken: Kai)", [KEY_Q]], ["charge", "Meditasyon: chakra kontrolü çalış (dövüş dışında, basılı)", [KEY_C]],
 		["throw", "Alet fırlat", [KEY_R]], ["tool_next", "Fırlatılacak aleti değiştir", [KEY_T]],
 		["weapon_draw", "Silahı çek / kınına sok", [KEY_N]], ["wstance", "Silah duruşu (Hafif / Orta / Ağır)", [KEY_ALT]], ["omori", "Ağırlıkları çıkar / tak (Omori)", [KEY_P]], ["summon", "Çağrı hayvanını çağır / geri gönder (Kuchiyose)", [KEY_G]]]],
 	["Modlar ve çağrı", [["dojutsu", "Dōjutsu: gözleri aç / kapat (basılı: Susanoo)", [KEY_V]],
@@ -18,7 +18,7 @@ const GROUPS := [
 	["Eşya ve etkileşim", [["interact", "Etkileşim / konuş", [KEY_F]], ["salve", "Merhem", [KEY_H]], ["pill", "Hap", [KEY_Y]],
 		["pill_next", "Hapı değiştir", [KEY_O]]]],
 	["Menüler", [["menu", "Ninja menüsü", [KEY_TAB]], ["inventory", "Envanter", [KEY_I]], ["skills", "Jutsular", [KEY_K]],
-		["map", "Harita", [KEY_M]], ["track_next", "Harita işaretçisini değiştir", [KEY_L]], ["notify_log", "Bildirim kutusu (büyüt: kaydır, türe göre süz)", [KEY_X]]]],
+		["map", "Harita", [KEY_M]], ["track_next", "Harita işaretçisini değiştir", [KEY_L]], ["notify_log", "Bildirim kutusu (büyüt: kaydır, türe göre süz)", [KEY_X]], ["hide_ui", "Çekim: bütün arayüzü gizle / göster", [KEY_F11]]]],
 	["Jutsu yuvaları", [["slot1", "Yuva 1", [KEY_1]], ["slot2", "Yuva 2", [KEY_2]], ["slot3", "Yuva 3", [KEY_3]], ["slot4", "Yuva 4", [KEY_4]],
 		["slot5", "Yuva 5", [KEY_5]], ["slot6", "Yuva 6", [KEY_6]], ["slot7", "Yuva 7", [KEY_7]], ["slot8", "Yuva 8", [KEY_8]], ["slot9", "Yuva 9", [KEY_9]],
 		["build_prev", "Önceki kurulum (jutsu çubuğu)", [KEY_QUOTELEFT]], ["build_next", "Sonraki kurulum (jutsu çubuğu)", [KEY_0]]]],
@@ -34,6 +34,8 @@ const PUNCT := {KEY_QUOTEDBL: "\"", KEY_QUOTELEFT: "`", KEY_APOSTROPHE: "'", KEY
 
 static var binds := {}        # eylem -> [kod, ...] (varsayılanla aynı sayıda)
 static var capturing := false  # Kontroller ekranı yeni tuş bekliyor: oyun tuşları işlenmez
+static var pad_held: Dictionary = {}     # oyun kolunda basılı tutulan eylemler (controller_native.gd)
+static var pad_move := Vector2.ZERO      # sol çubuk
 static var _defs := {}
 static var _names := {}       # kod -> ad önbelleği
 static var _custom := false   # en az bir atama varsayılandan farklı
@@ -178,6 +180,16 @@ static func name(action: String) -> String:
 
 ## Eylemin tuşu şu an fiziksel olarak basılı mı (eylem başka yoldan tetiklenmiş olsa bile)
 static func held(action: String) -> bool:
+	return bool(pad_held.get(action, false)) or keyboard_held(action)
+
+
+## Hareket yönü: klavye ya da sol çubuk (hangisi güçlüyse)
+static func move_vector() -> Vector2:
+	var k := Input.get_vector("left", "right", "back", "forward")
+	return pad_move if pad_move.length_squared() > k.length_squared() else k
+
+
+static func keyboard_held(action: String) -> bool:
 	for c in binds.get(action, []):
 		if (c > 0 and Input.is_physical_key_pressed(c)) or (c < 0 and Input.is_mouse_button_pressed(-c)):
 			return true

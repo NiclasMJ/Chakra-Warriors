@@ -25,6 +25,8 @@ float lin_depth(vec2 uv, mat4 inv_proj) {
 	return -v.z / v.w;
 }
 
+#include "res://shaders/alcak_sis.gdshaderinc"
+
 void fragment() {
 	vec2 px = thickness / VIEWPORT_SIZE;
 	vec2 uv = SCREEN_UV;
@@ -37,6 +39,9 @@ void fragment() {
 	float edge = smoothstep(0.10, 0.28, de);
 	edge *= 1.0 - smoothstep(max_dist * 0.4, max_dist, d0);
 	edge *= strength;
+	if (alcak.x > 0.0 && edge > 0.001) {   // siste kalan uzak çizgi solar
+		edge *= 1.0 - alcak_sis(uv, texture(depth_tex, uv).r, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX, CAMERA_POSITION_WORLD);
+	}
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	edge = 0.0;   // çizgiler ayrı geçişte (outline_lines_dx11): çimen / yaprak atlanabilsin
 #endif

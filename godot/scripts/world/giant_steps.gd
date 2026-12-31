@@ -71,7 +71,11 @@ static func _prebuild(shape: String) -> void:
 	if _mesh.has(shape) or _pending.has(shape):
 		return
 	var holder := []
-	_pending[shape] = [WorkerThreadPool.add_task(func(): holder.append(_shape_img(shape))), holder]
+	_pending[shape] = [WorkerThreadPool.add_task(_shape_is.bind(shape, holder)), holder]
+
+
+static func _shape_is(shape: String, holder: Array) -> void:
+	holder.append(_shape_img(shape))
 
 
 static func _shape_tex(shape: String) -> ImageTexture:

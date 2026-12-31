@@ -25,13 +25,13 @@ static func futton_komu_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var at = pj.gp(c.global_position + d * 6.0)
 	# üfleme: ağızdan çıkan dar akım genişleyerek ileri yuvarlanır (ağızda beyaz, uzakta sarı-yeşil)
 	for k in 8:
-		pj.after(k * 0.06, Combat.if_alive([c], func():
+		pj.after(k * 0.06, func():
 			if pj.live(c):
 				var o = pj._mouth_pos(c) + d * (0.6 + k * 0.7)
 				var tn = FuttonLib.STEAM.lerp(FuttonLib.ACID, k / 7.0)
 				FuttonLib.puff(pj, o, 0.2 + k * 0.08, 0.5 + k * 0.24, 1.6, d * 2.6, {"tint": tn, "rise": 0.2, "erode_at": 0.5})
 				if k % 2 == 0:
-					FuttonLib.puff(pj, o + FuttonLib.side_of(d) * randf_range(-0.4, 0.4), 0.15, 0.35 + k * 0.12, 1.1, d * 4.0 + Vector3.UP * 0.4, {"tint": tn, "rise": 0.3})))
+					FuttonLib.puff(pj, o + FuttonLib.side_of(d) * randf_range(-0.4, 0.4), 0.15, 0.35 + k * 0.12, 1.1, d * 4.0 + Vector3.UP * 0.4, {"tint": tn, "rise": 0.3}))
 	FuttonLib.stain(pj, at, 6.0, 7.5, 1.0)
 	pj.every(7.0, 0.12, func(_i, _k):
 		# çöken sis: alçak, ağır, yavaş dolanan bulutlar (aynı karede tek bulut — alan kalabalıklaşmaz)
@@ -51,17 +51,16 @@ static func futton_komu_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 ## Klan biçimi: üç kol hâlinde yelpaze gibi açılan geniş üfleme; sis hedef alanın kenarında halka olur ve içe doğru kapanır
 ## (kaçış yolunu örten çember), merkezde daha koyu sarı-yeşil asit; yer çukur çukur aşınır, içindekilerden asit damlar.
 static func terumi_futton_komu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
-	var c_w = weakref(c)
 	pj.busy(c, 1.0)
 	var d = pj.fwd(c, t)
 	var at = pj.gp(c.global_position + d * 6.0)
 	for k in 8:
-		pj.after(k * 0.06, Combat.if_alive([c], func():
+		pj.after(k * 0.06, func():
 			if pj.live(c):
 				var o = pj._mouth_pos(c)
 				for lane in 3:
 					var ld = d.rotated(Vector3.UP, (lane - 1) * 0.32)
-					FuttonLib.puff(pj, o + ld * (0.6 + k * 0.75), 0.25 + k * 0.08, 0.45 + k * 0.2, 1.5, ld * 3.0, {"tint": FuttonLib.ACID_THICK.lerp(FuttonLib.STEAM, 0.6 - k * 0.07), "rise": 0.15})))
+					FuttonLib.puff(pj, o + ld * (0.6 + k * 0.75), 0.25 + k * 0.08, 0.45 + k * 0.2, 1.5, ld * 3.0, {"tint": FuttonLib.ACID_THICK.lerp(FuttonLib.STEAM, 0.6 - k * 0.07), "rise": 0.15}))
 	FuttonLib.stain(pj, at, 6.5, 5.8, 1.0)
 	# sis halkası: hedef alanın kenarından içe doğru kapanan duvar
 	for k in 10:
@@ -77,12 +76,11 @@ static func terumi_futton_komu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			var tn = FuttonLib.ACID_THICK.lerp(FuttonLib.ACID, rr / 5.0)
 			FuttonLib.puff(pj, q, 1.0, randf_range(1.9, 2.5), 2.4, Vector3(-sin(a), 0, cos(a)) * 0.8, {"tint": tn, "rise": 0.2, "erode_at": 0.5}), Callable())
 	pj.every(5.0, 0.5, func(_i, _k):
-		var c_: Node3D = c_w.get_ref()
-		if c_ == null:
+		if c == null:
 			return
-		for e in pj.enemies_near(c_, at, 6.5):
+		for e in pj.enemies_near(c, at, 6.5):
 			pj.st(e, "slow", 0.6)
-			e.take_hit(pj.inf(c_, "terumi_futton_komu", 0.3, {"knock": 0.0, "kind": "light", "poison": 2.0, "armor_break": 0.2}))
+			e.take_hit(pj.inf(c, "terumi_futton_komu", 0.3, {"knock": 0.0, "kind": "light", "poison": 2.0, "armor_break": 0.2}))
 			FuttonLib.fizz(pj, e.global_position + Vector3.UP * 1.1, 10, 0.4, {"life": 0.7})
 			FuttonLib.fizz(pj, e.global_position + Vector3.UP * 0.9, 6, 0.3, {"life": 0.6, "dir": Vector3.DOWN, "g": Vector3(0, -6.0, 0), "vmin": 0.2, "vmax": 0.6}), Callable())
 	Sfx.play("wind", at, 0.8)
@@ -104,16 +102,18 @@ static func futton_kairiki_muso(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	FuttonLib.droplets(pj, c.global_position + Vector3.UP * 1.6, 18, 0.6, {"vmin": 1.0, "vmax": 3.0, "spread": 70.0})
 	if c is Player:
 		Buffs.add("kairiki_muso", 15.0, {"melee": 1.4, "speed": 1.07, "_name": "Eşsiz Güç", "_desc": "buhar itişli vuruşlar: yakın dövüş +%40"})
-	pj.every(15.0, 0.3, Combat.if_alive([c], func(_i, _k):
-		if pj.live(c):
-			var v2 = _vents(c)
+	var c_kutu := [c]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	pj.every(15.0, 0.3, func(_i, _k):
+		var c_can: Node3D = VFX.canli(c_kutu)
+		if pj.live(c_can):
+			var v2 = _vents(c_can)
 			var n = _i % v2.size()
-			var up = (Vector3.UP - c.face_dir() * 0.35).normalized()
+			var up = (Vector3.UP - c_can.face_dir() * 0.35).normalized()
 			if _i % 2 == 0:
 				FuttonLib.jet(pj, v2[n], up, 0.9, 0.28, 0.4)
 			FuttonLib.puff(pj, v2[0] + Vector3.UP * 0.2, 0.15, 0.45, 1.0, up * 1.2, {"rise": 0.5})
 			if _i % 5 == 0:
-				FuttonLib.droplets(pj, v2[0], 3, 0.2, {"vmin": 0.3, "vmax": 0.8, "life": 0.6})), Callable())
+				FuttonLib.droplets(pj, v2[0], 3, 0.2, {"vmin": 0.3, "vmax": 0.8, "life": 0.6}), Callable())
 	Sfx.play("wind", c.global_position, 0.8)
 
 
@@ -124,7 +124,7 @@ static func funsuiken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 7.0)
 	var d = pj._face(c, tt)
 	pj.busy(c, 0.7)
-	pj.after(0.2, Combat.if_alive([c], func():
+	pj.after(0.2, func():
 		if not pj.live(c):
 			return
 		# sırttan / dirsekten arkaya fışkıran buhar itişi
@@ -137,7 +137,7 @@ static func funsuiken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		if c is CharacterBody3D:
 			c.velocity = d * 20.0
 		pj.anim(c, "cross", 2.0)
-		pj.after(0.12, Combat.if_alive([c], func():
+		pj.after(0.12, func():
 			if pj.live(c):
 				var at = c.global_position + Vector3.UP * 1.2 + d * 1.3
 				# buhar patlaması: ateş değil, beyaz kaynar buhar — yumruğun önünde dikey halka + ileri koni
@@ -147,7 +147,7 @@ static func funsuiken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 					var dv = (d + Vector3(randf_range(-0.5, 0.5), randf_range(-0.2, 0.5), randf_range(-0.5, 0.5))).normalized()
 					FuttonLib.puff(pj, at + dv * 0.5, 0.3, randf_range(0.8, 1.2), 0.9, dv * 6.0, {"rise": 0.4})
 				FuttonLib.droplets(pj, at, 16, 0.3, {"dir": d, "spread": 50.0, "vmin": 3.0, "vmax": 7.0})
-				pj.hit(c, at, 2.0, pj.inf(c, "funsuiken", 1.8, {"knock": 22.0, "launch": 4.0, "kind": "heavy", "element": "futton"}))))))
+				pj.hit(c, at, 2.0, pj.inf(c, "funsuiken", 1.8, {"knock": 22.0, "launch": 4.0, "kind": "heavy", "element": "futton"}))))
 	Sfx.play("wind", c.global_position, 0.8)
 
 
@@ -200,19 +200,21 @@ static func joki_bakushin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	if c is CharacterBody3D:
 		c.velocity = d * 32.0 + Vector3.UP * 2.0
 	var done := {}
-	pj.every(0.5, 1.0 / 30.0, Combat.if_alive([c], func(_i, _k):
-		if not pj.live(c):
+	var c_kutu := [c]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	pj.every(0.5, 1.0 / 30.0, func(_i, _k):
+		var c_can: Node3D = VFX.canli(c_kutu)
+		if not pj.live(c_can):
 			return
 		if _i % 3 == 0:
-			FuttonLib.puff(pj, c.global_position + Vector3.UP * 0.7 - d * 0.6, 0.25, randf_range(0.7, 1.0), 1.0, -d * 1.5 + Vector3.UP * 0.4, {"rise": 0.3, "erode_at": 0.3})
-		for e in pj.enemies_near(c, c.global_position, 1.6):
+			FuttonLib.puff(pj, c_can.global_position + Vector3.UP * 0.7 - d * 0.6, 0.25, randf_range(0.7, 1.0), 1.0, -d * 1.5 + Vector3.UP * 0.4, {"rise": 0.3, "erode_at": 0.3})
+		for e in pj.enemies_near(c_can, c_can.global_position, 1.6):
 			if not done.has(e):
 				done[e] = true
 				var ep = e.global_position + Vector3.UP
 				for side in [-1.0, 1.0]:
 					FuttonLib.puff(pj, ep + s * side * 0.4, 0.3, 1.0, 0.8, (s * side + d * 0.6).normalized() * 5.0, {"rise": 0.4})
 				FuttonLib.jet(pj, ep - d * 0.3, (d + Vector3.UP * 0.3).normalized(), 2.0, 0.7, 0.35)
-				e.take_hit(pj.inf(c, "joki_bakushin", 1.3, {"knock": 18.0, "launch": 4.0, "kind": "heavy", "element": "futton", "dir": d}))), Callable())
+				e.take_hit(pj.inf(c_can, "joki_bakushin", 1.3, {"knock": 18.0, "launch": 4.0, "kind": "heavy", "element": "futton", "dir": d})), Callable())
 	Sfx.play("wind", c.global_position, 0.7)
 
 
@@ -230,15 +232,17 @@ static func futton_kazan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	Sfx.play("th_steam", cen, 0.8)
 	for s in spots:
 		FuttonLib.stain(pj, s, 1.6, 3.6, 1.0)
+	var c_kutu := [c]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	var vent = func(i, _k):
+		var c_can: Node3D = VFX.canli(c_kutu)
 		for s in spots:
 			if i % 2 == 0:
 				FuttonLib.puff(pj, s + Vector3(randf_range(-0.3, 0.3), 0.2, randf_range(-0.3, 0.3)), 0.15, randf_range(0.5, 0.8), 1.0, Vector3.UP * 1.5, {"tint": FuttonLib.ACID.lerp(FuttonLib.STEAM, 0.5), "rise": 0.8})
-		if i % 3 == 0 and pj.live(c):
+		if i % 3 == 0 and pj.live(c_can):
 			for s in spots:
-				for e in pj.enemies_near(c, s, 2.0):
+				for e in pj.enemies_near(c_can, s, 2.0):
 					pj.st(e, "slow", 0.6)
-					e.take_hit(pj.inf(c, "futton_kazan", 0.05, {"knock": 0.0, "kind": "light", "element": "futton", "poison": 1.0, "armor_break": 0.1}))
+					e.take_hit(pj.inf(c_can, "futton_kazan", 0.05, {"knock": 0.0, "kind": "light", "element": "futton", "poison": 1.0, "armor_break": 0.1}))
 	pj.every(1.6, 0.12, vent, Callable())
 	for k in spots.size():
 		var s: Vector3 = spots[k]
@@ -267,62 +271,53 @@ static func futton_kazan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 ## Ref Han (Storm): hedefi buharla havaya atar, ayak altından aşağı buhar püskürterek peşinden çıkar; sırttaki ocaktan yukarı
 ## fışkıran dev buhar dilleri bedeni aşağı iter. Çarpışta yerden V biçiminde açılan beyaz buhar sütunları, koşan halka, ıslak zemin.
 static func funkoto(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
-	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 5.5)
-	var tt_w = Combat.weak(tt)
 	pj.busy(c, 1.3)
 	var d = pj._jump_at(c, tt, 0.0, 9.0 if tt else 3.0)
 	var toss = func():
-		var tt_ = tt_w.get_ref()
-		var c_: Node3D = c_w.get_ref()
-		if not pj.live(c_):
+		if not pj.live(c):
 			return
-		pj.anim(c_, "hook", 1.8)
-		var o = c_.global_position + Vector3.UP * 0.9
+		pj.anim(c, "hook", 1.8)
+		var o = c.global_position + Vector3.UP * 0.9
 		FuttonLib.jet(pj, o + d * 0.6, (Vector3.UP + d * 0.2).normalized(), 3.0, 0.8, 0.5)
 		FuttonLib.puff(pj, o + d * 0.8, 0.3, 0.9, 0.8, Vector3.UP * 4.0, {"rise": 0.6})
-		if pj.live(tt_) and tt_.global_position.distance_to(c_.global_position) < 3.2:
-			tt_.take_hit(pj.inf(c_, "funkoto", 0.4, {"knock": 0.0, "launch": 13.0, "kind": "heavy", "element": "futton"}))
-		Sfx.play("th_steam", c_.global_position, 1.0)
+		if pj.live(tt) and tt.global_position.distance_to(c.global_position) < 3.2:
+			tt.take_hit(pj.inf(c, "funkoto", 0.4, {"knock": 0.0, "launch": 13.0, "kind": "heavy", "element": "futton"}))
+		Sfx.play("th_steam", c.global_position, 1.0)
 	pj.after(0.16, toss)
 	var rise = func():
-		var tt_ = tt_w.get_ref()
-		var c_: Node3D = c_w.get_ref()
-		if not pj.live(c_):
+		if not pj.live(c):
 			return
-		var top: Vector3 = (tt_.global_position + Vector3.UP * 1.5) if pj.live(tt_) else c_.global_position + Vector3.UP * 4.5
-		var foot = c_.global_position + Vector3.UP * 0.3
+		var top: Vector3 = (tt.global_position + Vector3.UP * 1.5) if pj.live(tt) else c.global_position + Vector3.UP * 4.5
+		var foot = c.global_position + Vector3.UP * 0.3
 		FuttonLib.jet(pj, foot, Vector3.DOWN, 2.4, 1.0, 0.45)
 		FuttonLib.ring(pj, FuttonLib.floor_at(foot) + Vector3.UP * 0.15, 2.4, 0.4)
 		FuttonLib.puff(pj, foot - Vector3.UP * 0.3, 0.4, 1.2, 0.9, Vector3.ZERO, {"rise": 0.2})
-		c_.global_position = top
-		if "velocity" in c_:
-			c_.velocity = Vector3.UP * 3.0
+		c.global_position = top
+		if "velocity" in c:
+			c.velocity = Vector3.UP * 3.0
 	pj.after(0.5, rise)
 	var stomp = func():
-		var tt_ = tt_w.get_ref()
-		var c_: Node3D = c_w.get_ref()
-		if not pj.live(c_):
+		if not pj.live(c):
 			return
-		pj._kick_pose(c_, 0.35)
+		pj._kick_pose(c, 0.35)
 		# sırttaki ocaktan yukarı fışkıran buhar bedeni aşağı iter
-		var bk = c_.global_position + Vector3.UP * 1.5 - d * 0.3
+		var bk = c.global_position + Vector3.UP * 1.5 - d * 0.3
 		var s = FuttonLib.side_of(d)
 		for q in 3:
 			var dv = (Vector3.UP + s * (q - 1) * 0.3 - d * 0.15).normalized()
 			FuttonLib.jet(pj, bk + s * (q - 1) * 0.25, dv, 4.8 if q == 1 else 3.6, 1.2 if q == 1 else 0.8, 0.6)
 		FuttonLib.puff(pj, bk + Vector3.UP * 2.5, 0.4, 1.4, 1.0, Vector3.UP * 2.0, {"rise": 0.8})
-		if pj.live(tt_) and tt_.global_position.distance_to(c_.global_position) < 4.0:
-			tt_.take_hit(pj.inf(c_, "funkoto", 0.9, {"knock": 0.0, "launch": -24.0, "kind": "heavy", "element": "futton", "hitstop": 0.12}))
-		if "velocity" in c_:
-			c_.velocity = Vector3.DOWN * 26.0
-		Sfx.play("th_steam", c_.global_position, 0.7)
+		if pj.live(tt) and tt.global_position.distance_to(c.global_position) < 4.0:
+			tt.take_hit(pj.inf(c, "funkoto", 0.9, {"knock": 0.0, "launch": -24.0, "kind": "heavy", "element": "futton", "hitstop": 0.12}))
+		if "velocity" in c:
+			c.velocity = Vector3.DOWN * 26.0
+		Sfx.play("th_steam", c.global_position, 0.7)
 	pj.after(0.72, stomp)
 	var crash = func():
-		var c_: Node3D = c_w.get_ref()
-		if not pj.live(c_):
+		if not pj.live(c):
 			return
-		var at = pj.gp(c_.global_position)
+		var at = pj.gp(c.global_position)
 		# ref: yerden V biçiminde açılan beyaz buhar sütunları, çevrede alçak gri buhar dalgası
 		var s = FuttonLib.side_of(d)
 		for q in 5:
@@ -335,7 +330,7 @@ static func funkoto(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			FuttonLib.puff(pj, at + dv * 1.0 + Vector3.UP * 0.4, 0.4, 1.3, 1.1, dv * 6.0, {"rise": 0.3})
 		FuttonLib.stain(pj, at, 3.8, 4.5, 0.0)
 		FuttonLib.droplets(pj, at + Vector3.UP * 2.0, 30, 1.0, {"vmin": 2.0, "vmax": 6.0, "spread": 100.0, "life": 1.1})
-		pj.hit(c_, at + Vector3.UP * 0.6, 3.6, pj.inf(c_, "funkoto", 1.3, {"knock": 11.0, "launch": 3.0, "kind": "heavy", "element": "futton", "burn": 1.5}))
+		pj.hit(c, at + Vector3.UP * 0.6, 3.6, pj.inf(c, "funkoto", 1.3, {"knock": 11.0, "launch": 3.0, "kind": "heavy", "element": "futton", "burn": 1.5}))
 		pj.shake(1.0)
 		Sfx.play("boom", at, 0.9)
 	pj.after(0.98, crash)
@@ -345,9 +340,7 @@ static func funkoto(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 ## Han: ayak altından buharla havaya sıçrar, dönerek tekme ve yumruk indirir (değdiği yerde yana kısa buhar dilleri), sonra avucundan
 ## sıkışmış, yuvarlanan bir buhar topu hedefin üstüne iner — yerde kubbe gibi kabarıp dağılır.
 static func funkaho(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
-	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 9.0)
-	var tt_w = Combat.weak(tt)
 	pj.busy(c, 1.3)
 	var d = pj._face(c, tt)
 	var foot = c.global_position + Vector3.UP * 0.3
@@ -359,38 +352,32 @@ static func funkaho(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj._kg_spin(c, 0.6, 2.0)
 	Sfx.play("th_steam", c.global_position, 1.0)
 	var kick = func():
-		var tt_ = tt_w.get_ref()
-		var c_: Node3D = c_w.get_ref()
-		if not pj.live(c_):
+		if not pj.live(c):
 			return
-		pj._kick_pose(c_, 0.2)
-		if pj.live(tt_) and tt_.global_position.distance_to(c_.global_position) < 4.5:
-			tt_.take_hit(pj.inf(c_, "funkaho", 0.4, {"knock": 0.0, "launch": 9.0, "kind": "heavy", "element": "futton", "melee": true}))
-			var hp = tt_.global_position + Vector3.UP
+		pj._kick_pose(c, 0.2)
+		if pj.live(tt) and tt.global_position.distance_to(c.global_position) < 4.5:
+			tt.take_hit(pj.inf(c, "funkaho", 0.4, {"knock": 0.0, "launch": 9.0, "kind": "heavy", "element": "futton", "melee": true}))
+			var hp = tt.global_position + Vector3.UP
 			var s = FuttonLib.side_of(d)
 			FuttonLib.jet(pj, hp, s, 1.4, 0.45, 0.3)
 			FuttonLib.jet(pj, hp, -s, 1.4, 0.45, 0.3)
 	pj.after(0.34, kick)
 	var punch = func():
-		var tt_ = tt_w.get_ref()
-		var c_: Node3D = c_w.get_ref()
-		if not pj.live(c_):
+		if not pj.live(c):
 			return
-		pj.anim(c_, "cross", 2.0)
-		if pj.live(tt_) and tt_.global_position.distance_to(c_.global_position) < 5.5:
-			c_.global_position = tt_.global_position - d * 1.2 + Vector3.UP * 0.6
-			if "velocity" in c_:
-				c_.velocity = Vector3.UP * 2.0
-			tt_.take_hit(pj.inf(c_, "funkaho", 0.5, {"knock": 0.0, "launch": 3.0, "kind": "heavy", "element": "futton", "melee": true, "hitstop": 0.06}))
-			FuttonLib.ring(pj, tt_.global_position + Vector3.UP, 1.6, 0.3, d, {"thick": 0.2})
+		pj.anim(c, "cross", 2.0)
+		if pj.live(tt) and tt.global_position.distance_to(c.global_position) < 5.5:
+			c.global_position = tt.global_position - d * 1.2 + Vector3.UP * 0.6
+			if "velocity" in c:
+				c.velocity = Vector3.UP * 2.0
+			tt.take_hit(pj.inf(c, "funkaho", 0.5, {"knock": 0.0, "launch": 3.0, "kind": "heavy", "element": "futton", "melee": true, "hitstop": 0.06}))
+			FuttonLib.ring(pj, tt.global_position + Vector3.UP, 1.6, 0.3, d, {"thick": 0.2})
 	pj.after(0.6, punch)
 	var cannon = func():
-		var tt_ = tt_w.get_ref()
-		var c_: Node3D = c_w.get_ref()
-		if not pj.live(c_):
+		if not pj.live(c):
 			return
-		var from = pj.hand_pos(c_)
-		var land: Vector3 = pj.gp(tt_.global_position) if pj.live(tt_) else pj.gp(c_.global_position + d * 5.0)
+		var from = pj.hand_pos(c)
+		var land: Vector3 = pj.gp(tt.global_position) if pj.live(tt) else pj.gp(c.global_position + d * 5.0)
 		var dir = (land + Vector3.UP * 0.3 - from).normalized()
 		# buhar topu: sıkışmış, kendi çevresinde yuvarlanan beş bulut avuçtan hedefin üstüne iner, arkasında dişli buhar dili
 		var ball = Node3D.new()
@@ -405,13 +392,12 @@ static func funkaho(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		FuttonLib.jet(pj, from, -dir, 1.6, 0.6, 0.35)
 		FuttonLib.jet(pj, from, dir, from.distance_to(land), 0.9, 0.4)
 		FuttonLib.light(pj, from, Color(1, 1, 1), 4.0, 8.0, 0.2)
-		if pj.live(tt_) and tt_.global_position.distance_to(c_.global_position) < 7.0:
-			tt_.take_hit(pj.inf(c_, "funkaho", 1.3, {"knock": 0.0, "launch": -26.0, "kind": "heavy", "element": "futton", "burn": 2.0, "hitstop": 0.12}))
-		if "velocity" in c_:
-			c_.velocity = -dir * 6.0   # geri tepme
+		if pj.live(tt) and tt.global_position.distance_to(c.global_position) < 7.0:
+			tt.take_hit(pj.inf(c, "funkaho", 1.3, {"knock": 0.0, "launch": -26.0, "kind": "heavy", "element": "futton", "burn": 2.0, "hitstop": 0.12}))
+		if "velocity" in c:
+			c.velocity = -dir * 6.0   # geri tepme
 		var splash = func():
 			# kubbe: yere çarpan top yarım küre gibi kabarıp dağılır
-			var c__: Node3D = c_w.get_ref()
 			for q in 7:
 				var a = q * TAU / 7.0
 				var dv = Vector3(cos(a), 0.5, sin(a)).normalized()
@@ -420,8 +406,8 @@ static func funkaho(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			FuttonLib.ring(pj, land + Vector3.UP * 0.2, 4.0, 0.5)
 			FuttonLib.stain(pj, land, 3.0, 4.0, 0.0)
 			FuttonLib.droplets(pj, land + Vector3.UP * 1.0, 24, 0.8, {"vmin": 2.0, "vmax": 5.0, "spread": 90.0})
-			if pj.live(c__):
-				pj.hit(c__, land + Vector3.UP * 0.6, 3.3, pj.inf(c__, "funkaho", 0.7, {"knock": 9.0, "kind": "heavy", "element": "futton", "burn": 2.0}))
+			if pj.live(c):
+				pj.hit(c, land + Vector3.UP * 0.6, 3.3, pj.inf(c, "funkaho", 0.7, {"knock": 9.0, "kind": "heavy", "element": "futton", "burn": 2.0}))
 			pj.shake(0.8)
 			Sfx.play("boom", land, 1.0)
 		pj.after(0.18, splash)
@@ -444,7 +430,7 @@ static func fungokyaku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		FuttonLib.puff(pj, o + dv * 0.5, 0.25, 0.8, 0.8, dv * 3.0, {"rise": 0.5, "delay": q * 0.02})
 	FuttonLib.droplets(pj, o, 10, 0.5, {"vmin": 1.0, "vmax": 3.0, "spread": 90.0, "life": 0.7})
 	Sfx.play("th_steam", c.global_position, 0.9)
-	pj.after(0.18, Combat.if_alive([c], func():
+	pj.after(0.18, func():
 		if not pj.live(c):
 			return
 		pj._kick_pose(c, 0.3)
@@ -455,4 +441,4 @@ static func fungokyaku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		FuttonLib.ring(pj, at + f * 0.4, 1.5, 0.3, f, {"thick": 0.2})
 		FuttonLib.puff(pj, at, 0.3, 0.9, 0.7, f * 5.0, {"rise": 0.3})
 		pj.hit(c, at, 1.8, pj.inf(c, "fungokyaku", 1.3, {"knock": 20.0, "launch": 3.0, "kind": "heavy", "burn": 2.0, "hitstop": 0.1}))
-		Sfx.play("hit_heavy", at, 0.85)))
+		Sfx.play("hit_heavy", at, 0.85))

@@ -12,6 +12,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EN = os.path.join(ROOT, "godot", "data", "i18n", "en.json")
 STR = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
 TR = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
+# doğrudan çeviriye / düğmeye verilen yazı: önceki satırdan taşan çok satırlı metin tırnak eşleşmesini bozsa da yakalanır
+DIREK = re.compile(r'(?:\bt\(|"(?:label|tip)": ?|Hud\.msg\(|Hud\.banner\()"((?:[^"\\\n]|\\.)*)"')
 WORD = re.compile(r"[A-Za-zçğıöşüÇĞİÖŞÜ]{2,}")
 CODE = re.compile(r"shader_type|[A-Za-z_]+\.[A-Za-z_]+\(|^[)\],]|\bif\b.*\belse\b")
 SKIP = re.compile(r"^(res|user)://|^[a-z0-9_./:-]*$|^#|^[A-Z0-9_]+$|^%[^ ]*$")
@@ -39,6 +41,10 @@ CODE_CALL = re.compile(r'\b(LazyFx\.g|get_environment|has_environment|is_class|g
 
 UI = re.compile(r"(label|button|btn|chip|banner|dialog|msg|say|note|toast|float_text|popup_text|section|title|head|row|card|tab|carousel|swatches|_news|_end|headline|log_event|opt\w*)(\.call)?\(|\"(label|name|desc|title|t)\"|\.text\s*=|tooltip")
 ROMA = re.compile(r"^(?:(?:ky|gy|shy?|chy?|ts|ny|hy|by|py|my|ry|kky?|ssh?|tts?|tch|ppy?|[kgsztdnhbpmyrwjf])?[aiueoāīūēō]|n(?![aiueoāīūēō])|m(?=[bp]))+$", re.I)
+
+
+# renk kodu ("FFD884") ve gölgelendirici satırı: ekrana yazı olarak çıkmaz
+CODE_STR = re.compile(r"^[0-9A-F]{6}(?:[0-9A-F]{2})?$|\b(?:uniform|varying|vec[234]|float|void|smoothstep)\b[^\n]*[;(=]|\b(?:ALBEDO|VERTEX|NORMAL|EMISSION|ALPHA)\b[^\n]*=")
 
 
 def romaji_name(s: str, code: str) -> bool:
@@ -84,7 +90,7 @@ def scan() -> dict:
                     continue
                 for m in STR.finditer(CODE_CALL.sub('', code)):
                     s = m.group(1).replace("\\n", "\n").replace("\\t", "\t").replace('\\"', '"').replace("\\'", "'").strip()
-                    if not s or s in known or low(s) in known_low:
+                    if not s or s in known or low(s) in known_low or CODE_STR.search(s):
                         continue
                     if romaji_name(s, code) and not re.search(r"[çğışöüİĞŞÇÖÜ]", s):
                         if "--adlar" in sys.argv:
@@ -134,7 +140,7 @@ def main():
                 code = line.split("##")[0]
                 if code.lstrip().startswith("#"):
                     continue
-                for m in STR.finditer(code):
+                for m in [*STR.finditer(code), *DIREK.finditer(code)]:
                     s = m.group(1).encode().decode("unicode_escape").encode("latin-1").decode("utf-8") if "\\" in m.group(1) else m.group(1)
                     if visible(s, code) and s not in have:
                         found[s] = ""

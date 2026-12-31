@@ -124,9 +124,9 @@ static func _volt(who: Node3D) -> bool:
 
 
 static func _after(who: Node3D, t: float, fn: Callable) -> void:
-	who.get_tree().create_timer(t).timeout.connect(Combat.if_alive([who], func():
+	who.get_tree().create_timer(t).timeout.connect(func():
 		if is_instance_valid(who):
-			fn.call()))
+			fn.call())
 
 
 static func _mat(key: String, code: String) -> ShaderMaterial:
@@ -143,9 +143,11 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 static func _fade(gi: GeometryInstance3D, delay: float, t: float) -> void:
 	var tw = gi.create_tween()
 	tw.tween_interval(delay)
-	tw.tween_method(Combat.if_alive([gi], func(v: float):
-		if is_instance_valid(gi):
-			gi.set_instance_shader_parameter("fade_k", v)), 1.0, 0.0, t)
+	var gi_kutu := [gi]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	tw.tween_method(func(v: float):
+		var gi_can = VFX.canli(gi_kutu)
+		if is_instance_valid(gi_can):
+			gi_can.set_instance_shader_parameter("fade_k", v), 1.0, 0.0, t)
 	tw.tween_callback(gi.queue_free)
 
 
@@ -189,8 +191,10 @@ static func _rocks(p: Vector3, n: int, up: float, spread: float, size: float, di
 	mi.global_transform = Transform3D.IDENTITY
 	var T = 0.7
 	var tw = mi.create_tween()
-	tw.tween_method(Combat.if_alive([mi], func(t: float):
-		if not is_instance_valid(mi):
+	var mi_kutu := [mi]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	tw.tween_method(func(t: float):
+		var mi_can = VFX.canli(mi_kutu)
+		if not is_instance_valid(mi_can):
 			return
 		var fade = 1.0 - smoothstep(0.72 * T, T, t)
 		for i in n:
@@ -198,7 +202,7 @@ static func _rocks(p: Vector3, n: int, up: float, spread: float, size: float, di
 			var q = p + (e[0] as Vector3) * t + Vector3.DOWN * 12.0 * t * t
 			q.y = maxf(q.y, p.y)
 			var br = Basis(Vector3(0.3, 0.8, 0.5).normalized(), float(e[2]) + float(e[3]) * t).scaled(Vector3.ONE * float(e[1]) * fade)
-			mm.set_instance_transform(i, Transform3D(br, q))), 0.0, T, T)
+			mm.set_instance_transform(i, Transform3D(br, q)), 0.0, T, T)
 	tw.tween_callback(mi.queue_free)
 
 
@@ -279,9 +283,9 @@ static func _wrap_bolts(n: MeshInstance3D, dur: float) -> void:
 	var steps = int(dur / 0.07)
 	for i in steps:
 		n.get_tree().create_timer(i * 0.07).timeout.connect(redraw)
-	n.get_tree().create_timer(dur).timeout.connect(Combat.if_alive([holder], func():
+	n.get_tree().create_timer(dur).timeout.connect(func():
 		if is_instance_valid(holder):
-			holder.queue_free()))
+			holder.queue_free())
 
 
 ## Yarık boyunca koşan şimşek çizgileri

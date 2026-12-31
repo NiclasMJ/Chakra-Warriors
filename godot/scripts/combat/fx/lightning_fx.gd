@@ -18,12 +18,12 @@ static var _cache := {}
 # ═════════════════════════════════════════ gölgelendiriciler ═════════════════════════════════════════
 
 const SH_NOISE := """
-float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float h2(vec2 p) { uvec2 krm_q = floatBitsToUint(p); uint krm_h = (krm_q.x * 1597334677u) ^ ((krm_q.y ^ (krm_q.y >> 15u)) * 3812015801u); krm_h = (krm_h ^ (krm_h >> 15u)) * 2246822519u; krm_h = (krm_h ^ (krm_h >> 13u)) * 3266489917u; krm_h ^= krm_h >> 16u; return float(krm_h >> 8u) / 16777216.0; }
 float n2(vec2 p) {
 	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y);
 }
-float h3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float h3(vec3 p) { uvec3 krm_q = floatBitsToUint(p); uint krm_h = (krm_q.x * 1597334677u) ^ ((krm_q.y ^ (krm_q.y >> 15u)) * 3812015801u) ^ ((krm_q.z ^ (krm_q.z >> 13u)) * 2798796415u); krm_h = (krm_h ^ (krm_h >> 15u)) * 2246822519u; krm_h = (krm_h ^ (krm_h >> 13u)) * 3266489917u; krm_h ^= krm_h >> 16u; return float(krm_h >> 8u) / 16777216.0; }
 float n3(vec3 x) {
 	vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
 	float a = mix(mix(h3(i), h3(i + vec3(1.0, 0.0, 0.0)), f.x), mix(h3(i + vec3(0.0, 1.0, 0.0)), h3(i + vec3(1.0, 1.0, 0.0)), f.x), f.y);
@@ -720,16 +720,14 @@ static func snake_bolt(n: Node, path: Callable, dur: float, width: float, col: C
 	var mat = _bmat(col)
 	var stt = {"next": 0.0, "polys": []}
 	var hf = flash(n, path.call(0.0), width * 9.0, dur * 1.4, col)
-	var hf_w = Combat.weak(hf)
 	_host(n, func(im, node, _dt, age) -> bool:
-		var hf_ = hf_w.get_ref()
 		var s = age / dur
 		if s > 1.5:
 			return false
 		var head = minf(s, 1.0)
 		var tl = clampf(s - 0.55, 0.0, 1.0)
-		if is_instance_valid(hf_):
-			hf_.global_position = path.call(head)
+		if is_instance_valid(hf):
+			hf.global_position = path.call(head)
 		if age >= float(stt["next"]):
 			stt["next"] = age + 0.04
 			var pts = []
@@ -1219,7 +1217,7 @@ static func vishnu_senpo_raiton(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 static func raiso_gekishin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.8)
 	crackle(pj, _hand_fn(pj, c, true), 0.6, 0.3, 6, RAI, 0.04)
-	pj.after(0.25, Combat.if_alive([c], func():
+	pj.after(0.25, func():
 		if not pj.live(c):
 			return
 		var o = pj.gp(c.global_position)
@@ -1251,7 +1249,7 @@ static func raiso_gekishin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				scorch(pj, dest, 1.3, 2.6, RAI)
 				ground_arcs(pj, dest, 1.4, 1.2, 2, RAI)
 				pj.hit(c, dest + Vector3.UP, 2.4, pj.inf(c, "raiso_gekishin", 0.45, {"knock": 3.0, "launch": 5.0, "kind": "heavy", "element": "raiton", "stun": 0.6})))
-		pj.shake(0.5)))
+		pj.shake(0.5))
 	Sfx.play("thunder", c.global_position, 1.3)
 
 
@@ -1290,14 +1288,16 @@ static func rairyu_no_tatsumaki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	flash(pj, start + Vector3.UP * 1.5, 4.0, 0.3, RAI)
 	var head = dragon(pj, 1.8, 16.0, 1.4, RAI)
 	head.global_position = start
-	pj.every(3.0, 1.0 / 30.0, Combat.if_alive([head], func(i, k):
-		if not is_instance_valid(head):
+	var head_kutu := [head]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	pj.every(3.0, 1.0 / 30.0, func(i, k):
+		var head_can = VFX.canli(head_kutu)
+		if not is_instance_valid(head_can):
 			return
 		var base = pj.gp(start + d * k * 22.0)
 		var a = k * TAU * 8.0
 		var p = base + Vector3(cos(a) * 3.0, 2.0 + sin(k * PI * 6.0) * 4.0 + 4.0, sin(a) * 3.0)
-		head.look_at(p, Vector3.UP)
-		head.global_position = p
+		head_can.look_at(p, Vector3.UP)
+		head_can.global_position = p
 		if i % 6 == 0:
 			for e in pj.enemies_near(c, base, 4.0):
 				if pj.live(e):
@@ -1307,9 +1307,10 @@ static func rairyu_no_tatsumaki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			for q in 6:
 				var b0 = a + q * TAU / 6.0
 				bolt(pj, base + Vector3(cos(b0), 0.1, sin(b0)) * 2.6, base + Vector3(cos(b0 + 0.9), 0.4, sin(b0 + 0.9)) * 2.6, 0.12, 0.3, 1, RAI, 0.25)
-			scorch(pj, base, 1.6, 2.5, RAI, 0.8)), Combat.if_alive([head], func():
-		if is_instance_valid(head):
-			head.queue_free()))
+			scorch(pj, base, 1.6, 2.5, RAI, 0.8), func():
+		var head_can = VFX.canli(head_kutu)
+		if is_instance_valid(head_can):
+			head_can.queue_free())
 	Sfx.play("thunder", start, 1.0)
 
 
@@ -1367,7 +1368,7 @@ static func biju_rairai_netsuto(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 1.0)
 	var d = pj.fwd(c, t)
 	_rai_cloak(pj, c, 1.0)
-	pj.after(0.2, Combat.if_alive([c], func():
+	pj.after(0.2, func():
 		if not pj.live(c):
 			return
 		var a = c.global_position
@@ -1386,7 +1387,7 @@ static func biju_rairai_netsuto(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		sparks(pj, ip, 28, 16.0, RAI, 0.4)
 		scorch(pj, pj.gp(ip), 1.8, 2.6, RAI)
 		pj.shake(0.25 * 2.0)
-		Combat.hit_zone(c, a, d, 16.0, 30.0, 3.5, pj.inf(c, "biju_rairai_netsuto", 2.4, {"knock": 22.0, "launch": 6.0, "kind": "heavy", "element": "raiton", "stun": 1.0, "dir": d}))))
+		Combat.hit_zone(c, a, d, 16.0, 30.0, 3.5, pj.inf(c, "biju_rairai_netsuto", 2.4, {"knock": 22.0, "launch": 6.0, "kind": "heavy", "element": "raiton", "stun": 1.0, "dir": d})))
 	Sfx.play("thunder", c.global_position, 1.0)
 
 
@@ -1400,6 +1401,7 @@ static func shunrai_konbineshon(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var side = d.cross(Vector3.UP).normalized()
 	var a = c.global_position
 	var b = pj.gp((tt.global_position + d * 2.0) if tt else a + d * 12.0)
+	LazyFx.g("KuchiFX").klon_kos(pj, c, a - side * 1.5, b + side * 1.5)
 	flash(pj, a + Vector3.UP, 2.4, 0.2, RAI)
 	for s in [-1.0, 1.0]:
 		var p0 = a + side * s * 1.5 + Vector3.UP
@@ -1426,21 +1428,17 @@ static func _mhit(pj: PathJutsu, c: Node3D, pos: Vector3, r: float, info: Dictio
 ## Senpō Ranton Kōga: iki elden sırayla çıkan mor-beyaz ışık hüzmeleri kavis çizip hedefe saplanır (yumuşak hüzme, çevresinde
 ## ince kırık kılıf); saplandığı yerde mor çakma
 static func senpo_ranton_koga(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
-	var t_w = weakref(t)
 	var tt = pj.tg(c, t, 30.0)
-	var tt_w = Combat.weak(tt)
 	pj.busy(c, 1.0)
 	var purple = Color(0.75, 0.45, 1.0)
 	crackle(pj, _hand_fn(pj, c, true), 0.5, 0.65, 4, purple, 0.035)
 	crackle(pj, _hand_fn(pj, c, false), 0.5, 0.65, 4, purple, 0.035)
 	for k in 4:
-		pj.after(0.25 + k * 0.1, Combat.if_alive([c], func():
-			var tt_ = tt_w.get_ref()
-			var t_: Node3D = t_w.get_ref()
+		pj.after(0.25 + k * 0.1, func():
 			if not pj.live(c):
 				return
 			var a = pj.hand_pos(c, k % 2 == 0)
-			var b = (tt_.global_position + Vector3.UP if is_instance_valid(tt_) else c.global_position + pj.fwd(c, t_) * 26.0 + Vector3.UP)
+			var b = (tt.global_position + Vector3.UP if is_instance_valid(tt) else c.global_position + pj.fwd(c, t) * 26.0 + Vector3.UP)
 			var side = (b - a).cross(Vector3.UP).normalized() * randf_range(-3.0, 3.0) + Vector3.UP * randf_range(0.0, 2.0)
 			var pts = []
 			for i in 13:
@@ -1451,7 +1449,7 @@ static func senpo_ranton_koga(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			bolt(pj, pts[6], b, 0.12, 0.25, 2, purple)
 			flash(pj, a, 1.2, 0.18, purple)
 			pj.after(0.12, func(): flash(pj, b, 2.2, 0.25, purple))
-			_mhit(pj, c, b, 1.6, pj.inf(c, "senpo_ranton_koga", 0.45, {"knock": 4.0, "kind": "heavy", "element": "raiton"}), purple)))
+			_mhit(pj, c, b, 1.6, pj.inf(c, "senpo_ranton_koga", 0.45, {"knock": 4.0, "kind": "heavy", "element": "raiton"}), purple))
 	Sfx.play("lightning", c.global_position, 1.3)
 
 
@@ -1469,11 +1467,11 @@ static func senrai_no_senshu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		pj.free_after(0.8, ba)
 	crackle(pj, hand, 0.55, 0.8, 5, white, 0.035)
 	for k in 4:
-		pj.after(k * 0.08, Combat.if_alive([c], func():
+		pj.after(k * 0.08, func():
 			if pj.live(c):
 				var h = pj.hand_pos(c)
-				bolt(pj, h + Vector3(randf_range(-1.5, 1.5), randf_range(-0.5, 1.5), randf_range(-1.5, 1.5)), hand, 0.08, 0.15, 1, white, 0.25)))
-	pj.after(0.35, Combat.if_alive([c], func():
+				bolt(pj, h + Vector3(randf_range(-1.5, 1.5), randf_range(-0.5, 1.5), randf_range(-1.5, 1.5)), hand, 0.08, 0.15, 1, white, 0.25))
+	pj.after(0.35, func():
 		if not pj.live(c):
 			return
 		pj._jump_at(c, tt, 0.0, 9.0)
@@ -1483,38 +1481,32 @@ static func senrai_no_senshu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		bolt(pj, at, at + d * 4.0, 0.3, 0.25, 3, white, 0.1, 0.04, 5)
 		flash(pj, at + d * 0.5, 2.8, 0.22, white)
 		_mhit(pj, c, at, 1.6, pj.inf(c, "senrai_no_senshu", 2.2, {"knock": 16.0, "kind": "heavy", "element": "raiton", "hitstop": 0.12, "stun": 0.8}), white)
-		Sfx.play("chidori", at, 1.1)))
+		Sfx.play("chidori", at, 1.1))
 
 
 ## Senpō Daijarai: beden yeşil sennin çatırtısına bürünür; iki elden üç yılan biçimli yeşil şimşek kıvrılarak süzülür
 ## (titreyen kırık gövde, parlayan baş); hedefe varınca tepeden iner, yeşil yanık ve arklar kalır
 static func senpo_daijarai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
-	var t_w = weakref(t)
-	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 22.0)
-	var tt_w = Combat.weak(tt)
 	pj.busy(c, 1.2)
 	var green = Color(0.45, 1.0, 0.75)
 	crackle(pj, _follow_fn(c, Vector3.UP * 1.0), 1.25, 1.2, 8, green, 0.045)
 	for k in 3:
-		pj.after(0.35 + k * 0.15, Combat.if_alive([c], func():
-			var tt_ = tt_w.get_ref()
-			var t_: Node3D = t_w.get_ref()
+		pj.after(0.35 + k * 0.15, func():
 			if not pj.live(c):
 				return
 			var a = pj.hand_pos(c, k != 1)
-			var b = (tt_.global_position + Vector3.UP if is_instance_valid(tt_) else c.global_position + pj.fwd(c, t_) * 18.0 + Vector3.UP)
+			var b = (tt.global_position + Vector3.UP if is_instance_valid(tt) else c.global_position + pj.fwd(c, t) * 18.0 + Vector3.UP)
 			var side = (b - a).cross(Vector3.UP).normalized()
 			var ph = randf() * TAU
 			var path = func(q: float) -> Vector3: return a.lerp(b, q) + side * sin(q * TAU * 1.5 + ph) * 1.4 * (1.0 - q * 0.6) + Vector3.UP * sin(q * PI) * 1.2
 			snake_bolt(pj, path, 0.3, 0.12, green)
 			pj.after(0.3, func():
-				var c__: Node3D = c_w.get_ref()
 				bolt(pj, b + Vector3.UP * 0.5, b, 0.18, 0.2, 3, green)
 				bolt(pj, b + Vector3.UP * 4.0, b, 0.12, 0.2, 2, Color(0.9, 1.0, 0.95), 0.2)
 				scorch(pj, pj.gp(b), 1.2, 2.4, green)
 				ground_arcs(pj, pj.gp(b), 1.2, 1.0, 2, green)
-				_mhit(pj, c__, b, 1.8, pj.inf(c__, "senpo_daijarai", 0.8, {"knock": 6.0, "kind": "heavy", "element": "raiton", "stun": 0.6}), green))))
+				_mhit(pj, c, b, 1.8, pj.inf(c, "senpo_daijarai", 0.8, {"knock": 6.0, "kind": "heavy", "element": "raiton", "stun": 0.6}), green)))
 	Sfx.play("lightning", c.global_position, 0.9)
 
 

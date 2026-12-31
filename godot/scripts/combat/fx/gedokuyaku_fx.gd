@@ -54,10 +54,12 @@ static func _rise(t: Node3D) -> void:
 		var h = randf_range(0.7, 1.2)
 		var tw = mi.create_tween()
 		tw.tween_interval(k * 0.025)
-		tw.tween_method(Combat.if_alive([mi], func(v: float):
-			if is_instance_valid(mi):
-				mi.global_position = c + o * (1.0 + v * 0.5) + Vector3.UP * h * v
-				mi.scale = Vector3.ONE * (1.0 - v * v)), 0.0, 1.0, 0.55)
+		var mi_kutu := [mi]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+		tw.tween_method(func(v: float):
+			var mi_can = VFX.canli(mi_kutu)
+			if is_instance_valid(mi_can):
+				mi_can.global_position = c + o * (1.0 + v * 0.5) + Vector3.UP * h * v
+				mi_can.scale = Vector3.ONE * (1.0 - v * v), 0.0, 1.0, 0.55)
 		tw.tween_callback(mi.queue_free)
 
 
@@ -87,9 +89,9 @@ static func _pose(who: Node3D) -> void:
 	]}, 1.0)
 	if m.has_method("hold_temp"):
 		m.hold_temp("gedokuyaku", 0.45, "Left", 1.0, 0.0, false, true)
-	who.get_tree().create_timer(0.52).timeout.connect(Combat.if_alive([m], func():
+	who.get_tree().create_timer(0.52).timeout.connect(func():
 		if is_instance_valid(m) and m.overlay != null:
-			m.overlay.stop_keys()))
+			m.overlay.stop_keys())
 
 
 ## Zehirli yoldaş (kendisi hariç), en yakını
@@ -114,10 +116,14 @@ static func _toss(who: Node3D, t: Node3D) -> void:
 	Kit.scene().add_child(mi)
 	mi.global_position = from
 	var tw = mi.create_tween()
-	tw.tween_method(Combat.if_alive([mi, t], func(v: float):
-		if is_instance_valid(mi) and is_instance_valid(t):
-			mi.global_position = from.lerp(Kit.chest(t), v) + Vector3.UP * sin(v * PI) * 0.8
-			mi.rotation = Vector3(v * 14.0, v * 5.0, 0.0)), 0.0, 1.0, 0.32)
+	var t_k := [t]   # kutu: kişi ölüp silinirse motor her karede hata basmasın
+	var mi_kutu := [mi]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	tw.tween_method(func(v: float):
+		var mi_can = VFX.canli(mi_kutu)
+		var t_g: Node3D = VFX.canli(t_k)
+		if is_instance_valid(mi_can) and is_instance_valid(t_g):
+			mi_can.global_position = from.lerp(Kit.chest(t_g), v) + Vector3.UP * sin(v * PI) * 0.8
+			mi_can.rotation = Vector3(v * 14.0, v * 5.0, 0.0), 0.0, 1.0, 0.32)
 	tw.tween_callback(func():
 		if is_instance_valid(mi):
 			mi.queue_free()
@@ -127,13 +133,13 @@ static func _toss(who: Node3D, t: Node3D) -> void:
 static func use(who: Node3D) -> void:
 	_pose(who)
 	var ally = ally_in_need(who) if Doku.left(who) <= 0.0 else null
-	who.get_tree().create_timer(0.24).timeout.connect(Combat.if_alive([who], func():
+	who.get_tree().create_timer(0.24).timeout.connect(func():
 		if not is_instance_valid(who):
 			return
 		if ally != null and is_instance_valid(ally):
 			_toss(who, ally)
 		else:
-			_apply(who)))
+			_apply(who))
 
 
 ## Düşman aleti (Projectile.tool -> ALET_FX). Mermi yok.
@@ -148,12 +154,13 @@ static func player_use(p: Node3D) -> void:
 		return
 	var nm = str(Data.items.get("gedokuyaku", {"name": "Gedokuyaku"})["name"])
 	if not c.tool_owned("gedokuyaku"):
-		Hud.msg("%s sende yok — pazardan bir kez al, sonra sınırsız." % nm, Color(1, 0.6, 0.5))
+		Hud.msg("%s kalmadı: silahçıdan al ya da attıklarını topla." % nm, Color(1, 0.6, 0.5))
 		return
 	if float(c.tool_cd.get("gedokuyaku", 0.0)) > 0.0:
 		Hud.msg("%s hazır değil: %d sn" % [nm, ceili(float(c.tool_cd["gedokuyaku"]))], Color(1, 0.75, 0.5))
 		return
 	c.tool_cd["gedokuyaku"] = CD
+	LazyFx.g("Stats").harca("gedokuyaku")
 	c.action = "throw"
 	c.t = -0.15
 	use(p)

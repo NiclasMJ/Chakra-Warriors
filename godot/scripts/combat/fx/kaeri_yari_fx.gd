@@ -87,9 +87,11 @@ static func _slide(n: Node3D, to: float, t: float) -> void:
 		return
 	var from = float(n.get_meta("ky_k", 0.0))
 	n.set_meta("ky_k", to)
-	n.create_tween().tween_method(Combat.if_alive([n], func(k: float):
-		if is_instance_valid(n):
-			_set_k(n, k)), from, to, t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var n_k := [n]   # kutu: kişi ölüp silinirse motor her karede hata basmasın
+	n.create_tween().tween_method(func(k: float):
+		var n_g: Node3D = VFX.canli(n_k)
+		if is_instance_valid(n_g):
+			_set_k(n_g, k), from, to, t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 ## Jashin tarzının elindeki mızrak (KeyedCombos._jashin_spike buraya gelir)
@@ -103,9 +105,9 @@ static func hand_spike(who: Node3D, dur: float) -> void:
 	n.position = Vector3(0, 0.02, 0.02)
 	ba.add_child(n)
 	_slide(n, 1.0, 0.1)
-	who.get_tree().create_timer(dur).timeout.connect(Combat.if_alive([ba], func():
+	who.get_tree().create_timer(dur).timeout.connect(func():
 		if is_instance_valid(ba):
-			ba.queue_free()))
+			ba.queue_free())
 
 
 ## Kaeri Yari jutsusunun mermisi: uç uçuş yönüne (-Z)

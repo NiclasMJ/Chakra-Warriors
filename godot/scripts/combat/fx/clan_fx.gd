@@ -32,9 +32,14 @@ uniform vec4 core_col : source_color = vec4(1.0);
 uniform vec4 rim_col : source_color = vec4(0.6, 0.8, 1.0, 1.0);
 uniform float core_w = 0.32;
 uniform float fade = 1.0;
+float ke_ad(float ke_a, float ke_b) {
+	float ke_d = ke_b - ke_a;
+	return clamp(ke_d / max(fwidth(ke_d), 0.00001) + 0.5, 0.0, 1.0);
+}
+
 void fragment() {
 	float v = abs(UV.y - 0.5) * 2.0;
-	float core = 1.0 - step(core_w, v);
+	float core = 1.0 - ke_ad(core_w, v);
 	float a = 1.0 - smoothstep(0.72, 1.0, v);
 	ALBEDO = mix(rim_col.rgb, core_col.rgb, core);
 	ALPHA = clamp(COLOR.a * a * fade * mix(rim_col.a, core_col.a, core), 0.0, 1.0);
@@ -55,6 +60,11 @@ varying vec3 opos;
 void vertex() {
 	opos = VERTEX;
 }
+float ke_ad(float ke_a, float ke_b) {
+	float ke_d = ke_b - ke_a;
+	return clamp(ke_d / max(fwidth(ke_d), 0.00001) + 0.5, 0.0, 1.0);
+}
+
 void fragment() {
 	float fr = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float ang = atan(opos.z, opos.x);
@@ -63,11 +73,11 @@ void fragment() {
 	float n2 = sin(ang * swirl * 2.0 - h * 2.1 + TIME * flow * 1.6 + n1 * 1.5);
 	float n = n1 * 0.6 + n2 * 0.4;
 	vec3 c = mix(shade.rgb, tint.rgb, smoothstep(-0.25, 0.25, n));
-	float wisp = step(0.82, n2 * 0.5 + 0.5 + n1 * 0.15);
+	float wisp = ke_ad(0.82, n2 * 0.5 + 0.5 + n1 * 0.15);
 	c = mix(c, vec3(1.0), wisp * 0.7);
 	float lit = dot(NORMAL, normalize(vec3(0.35, 0.75, 0.55)));
-	c = mix(c, c * shade.rgb * 0.85, form * (1.0 - step(0.05, lit)));
-	float e = step(0.74, fr);
+	c = mix(c, c * shade.rgb * 0.85, form * (1.0 - ke_ad(0.05, lit)));
+	float e = ke_ad(0.74, fr);
 	c = mix(c, edge_col.rgb, e * (1.0 - form));
 	ALBEDO = c * COLOR.rgb;
 	ALPHA = clamp(tint.a * fade * (0.7 + 0.3 * fr), 0.0, 1.0);
@@ -82,12 +92,18 @@ uniform vec4 col_out : source_color = vec4(0.6, 0.8, 1.0, 1.0);
 uniform float breakup = 0.0;
 uniform float fade = 1.0;
 uniform float seed = 0.0;
+float ke_ad(float ke_a, float ke_b) {
+	float ke_d = ke_b - ke_a;
+	return clamp(ke_d / max(fwidth(ke_d), 0.00001) + 0.5, 0.0, 1.0);
+}
+
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
 void fragment() {
 	float v = UV.y;
 	float a = smoothstep(0.0, 0.3, v) * (1.0 - smoothstep(0.8, 1.0, v));
-	float gaps = step(0.35, fract(UV.x * 18.0 + sin(UV.x * 37.0 + seed) * 0.4 + v * 0.6));
+	float gaps = hd_ken((fract(UV.x * 18.0 + sin(UV.x * 37.0 + seed) * 0.4 + v * 0.6)) - (0.35));
 	a *= mix(1.0, gaps, breakup);
-	ALBEDO = mix(col_in.rgb, col_out.rgb, step(0.55, v));
+	ALBEDO = mix(col_in.rgb, col_out.rgb, ke_ad(0.55, v));
 	ALPHA = clamp(a * fade * mix(col_in.a, col_out.a, v), 0.0, 1.0);
 }
 """
@@ -97,12 +113,17 @@ const CEL_SH := """shader_type spatial;
 render_mode cull_disabled, diffuse_toon, specular_disabled;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float emit = 0.0;
+float ke_ad(float ke_a, float ke_b) {
+	float ke_d = ke_b - ke_a;
+	return clamp(ke_d / max(fwidth(ke_d), 0.00001) + 0.5, 0.0, 1.0);
+}
+
 void fragment() {
 	vec3 nn = FRONT_FACING ? NORMAL : -NORMAL;
 	NORMAL = nn;
 	float fr = 1.0 - clamp(dot(nn, VIEW), 0.0, 1.0);
 	vec3 c = COLOR.rgb * tint.rgb;
-	c = mix(c, c * 0.3, step(0.8, fr));
+	c = mix(c, c * 0.3, ke_ad(0.8, fr));
 	ALBEDO = c;
 	EMISSION = c * emit;
 	ROUGHNESS = 0.9;
@@ -733,12 +754,12 @@ static func _hand_aura(pj: PathJutsu, c: Node3D, bone: String, col: Color, dur: 
 static func _byakugan(pj: PathJutsu, c: Node3D, dur: float) -> void:
 	if c.get("model") and c.model.has_method("set_dojutsu_eyes"):
 		c.model.set_dojutsu_eyes(2, 1, 2, 1, true)
-		pj.after(dur, Combat.if_alive([c], func():
+		pj.after(dur, func():
 			if is_instance_valid(c) and c.get("model"):
 				if c is Player and c.combat and c.combat.modes and c.combat.modes.eyes:
 					c.combat.modes.eyes.refresh_visual()
 				else:
-					c.model.set_dojutsu_eyes(0, 0, 0, 0, false)))
+					c.model.set_dojutsu_eyes(0, 0, 0, 0, false))
 
 
 ## Zehir: eski poison() ile aynı vuruş + kendi görünüşü (mor damlalar, yeşilimsi buğu)
@@ -1212,7 +1233,6 @@ static func _serpent(pj: PathJutsu, c: Node3D, right: bool, e: Node3D, i: int, n
 ## Hakkeshō Kaiten (ref: yarı saydam mavi kubbe, içinde ak bulut lekeleri, çevresinde eğik dönen kahverengi toz kuşakları):
 ## tenketsulardan zerre fışkırır → dönen kubbe → toz kuşakları + zemin halkası → kubbe yere çöker, dairesel krater kalır
 static func kaiten(J, c: Node3D, _t: Node3D) -> void:
-	var c_w = weakref(c)
 	var m = J._mult(c)
 	var R = 3.2
 	var o0: Vector3 = c.global_position
@@ -1255,11 +1275,12 @@ static func kaiten(J, c: Node3D, _t: Node3D) -> void:
 	ctw.tween_callback(core.queue_free)
 	var belt_m = _trail(Color(0.76, 0.66, 0.52, 0.95), Color(0.52, 0.42, 0.31, 0.9), 0.5)
 	var skirt_m = _trail(Color(0.7, 0.6, 0.46, 0.85), Color(0.5, 0.41, 0.3, 0.6), 0.4)
+	var swk = weakref(c)
 	var swirl = func():
-		var c_: Node3D = c_w.get_ref()
-		if not is_instance_valid(c_):
+		var sc = swk.get_ref()
+		if not is_instance_valid(sc):
 			return
-		var o = c_.global_position + Vector3.UP * 0.05
+		var o = sc.global_position + Vector3.UP * 0.05
 		for n in 3:   # kubbenin yanında eğik dönen toz kuşakları
 			var hy = R * 0.85 * (0.14 + n * 0.26)
 			var a0 = randf() * TAU
@@ -1298,12 +1319,13 @@ static func kaiten(J, c: Node3D, _t: Node3D) -> void:
 			S._k(1.1, 0.45, 0, 2, Vector3(0, 0, 1), S._a(R_OUT, L_OUT), F.LOW),
 			S._k(1.35, 0.35, 0, 4, Vector3(0, 0, 1), S._a(R_IN, L_IN), F.FIGHT)]}, 1.0)
 	var f0 = float(c.get("facing")) if c.get("facing") != null else 0.0
+	var cwk = weakref(c)
 	J._ticks(44, 0.025, func(i):
-		var c_: Node3D = c_w.get_ref()
-		if is_instance_valid(c_) and c_.get("facing") != null:
-			c_.facing = f0 + TAU * 3.0 * float(i + 1) / 44.0
-			if c_.get("model") and not c_ is Player:
-				c_.model.rotation.y = c_.facing)
+		var cc = cwk.get_ref()
+		if is_instance_valid(cc) and cc.get("facing") != null:
+			cc.facing = f0 + TAU * 3.0 * float(i + 1) / 44.0
+			if cc.get("model") and not cc is Player:
+				cc.model.rotation.y = cc.facing)
 	# açılış basıncı: yerde dışa kaçan kırık toz halkası
 	var g0 = _ground(c.global_position)
 	_ring(g0 + Vector3.UP * 0.05, Vector3.UP, R * 0.9, R * 3.6, 0.72, _ringm(Color(0.8, 0.72, 0.58, 0.8), Color(0.6, 0.5, 0.38, 0.7), 0.55), 0.5)
@@ -1315,30 +1337,31 @@ static func kaiten(J, c: Node3D, _t: Node3D) -> void:
 		c.combat.action = "cast"
 		c.combat.t = -10.0
 	Sfx.play("wind", c.global_position, 1.2)
+	var cwk2 = weakref(c)
 	J._ticks(10, 0.1, func(_i):
-		var c_: Node3D = c_w.get_ref()
-		if not is_instance_valid(c_):
+		var cc = cwk2.get_ref()
+		if not is_instance_valid(cc):
 			return
-		c_.model.rotation.y += 1.4
+		cc.model.rotation.y += 1.4
 		swirl.call()
 		if _i % 3 == 0:
-			_puffs(c_.global_position + Vector3.UP * 0.15, {"n": 10, "life": 0.5, "pts": _ring_pts(R, 10), "vmin": 3.0, "vmax": 6.0, "dir": Vector3.UP,
+			_puffs(cc.global_position + Vector3.UP * 0.15, {"n": 10, "life": 0.5, "pts": _ring_pts(R, 10), "vmin": 3.0, "vmax": 6.0, "dir": Vector3.UP,
 				"spread": 30.0, "tan": 20.0, "grav": Vector3.ZERO, "damp": 2.0, "size": 1.0, "s0": 0.5, "s1": 1.2,
 				"cols": [Color(0.85, 0.78, 0.62, 1), Color(0.75, 0.68, 0.52, 0.8), Color(0.7, 0.62, 0.48, 0)]})
 		for pr in J.get_tree().get_nodes_in_group("projectiles"):
-			if pr.shooter != c_ and not pr.dead and pr.global_position.distance_to(c_.global_position + Vector3.UP) < 4.0:
+			if pr.shooter != cc and not pr.dead and pr.global_position.distance_to(cc.global_position + Vector3.UP) < 4.0:
 				# mermiyi geri savur (sahibine döner)
-				var out = (pr.global_position - c_.global_position - Vector3.UP).normalized()
+				var out = (pr.global_position - cc.global_position - Vector3.UP).normalized()
 				pr.vel = out * maxf(14.0, pr.vel.length())
-				pr.shooter = c_
+				pr.shooter = cc
 				pr.homing = null
 				_glint(pr.global_position, HYUGA, 1.8, 0.14, 6)
-		Combat.hit_sphere(c_, c_.global_position + Vector3.UP, 3.4, {"dmg": 3.0 * m, "knock": 22.0, "launch": 4.0, "kind": "heavy"}), func():
-		var c_: Node3D = c_w.get_ref()
-		if c_ is Player:
-			c_.combat.action = ""
-		if is_instance_valid(c_):   # kubbe çöker: dönüşün oyduğu dairesel krater kalır
-			var g = _ground(c_.global_position)
+		Combat.hit_sphere(cc, cc.global_position + Vector3.UP, 3.4, {"dmg": 3.0 * m, "knock": 22.0, "launch": 4.0, "kind": "heavy"}), func():
+		var cc = cwk2.get_ref()
+		if is_instance_valid(cc) and cc is Player:
+			cc.combat.action = ""
+		if is_instance_valid(cc):   # kubbe çöker: dönüşün oyduğu dairesel krater kalır
+			var g = _ground(cc.global_position)
 			_mark(g, R * 1.08, 0.84, _ringm(Color(0.32, 0.25, 0.18, 0.85), Color(0.2, 0.15, 0.11, 0.9)), 3.5, 1.5)
 			_mark(g + Vector3.UP * 0.005, R * 0.84, 0.0, _ringm(Color(0.56, 0.47, 0.36, 0.0), Color(0.5, 0.41, 0.31, 0.45)), 3.5, 1.5)
 			_cracks(g, R * 1.7, 10, 5.0)
@@ -1365,7 +1388,7 @@ static func hakke_hasangeki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	_byakugan(pj, c, 1.2)
 	pj.anim(c, "crouch", 2.0)   # geri çekiliş: ağırlık arka ayağa
 	_gather(Jutsu._hand(c), HYUGA, 1.7, 0.28, 10)
-	pj.after(0.28, Combat.if_alive([c], func():
+	pj.after(0.28, func():
 		if not pj.live(c):
 			return
 		pj.anim(c, "cross", 1.6)
@@ -1425,7 +1448,7 @@ static func hakke_hasangeki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				_glint(h.global_position + Vector3.UP * 1.1, HYUGA, 2.6, 0.2, 6)
 		Sfx.play("wind", p0, 0.6)
 		Sfx.play("punch", p0, 0.7)
-		pj.shake(0.7)))
+		pj.shake(0.7))
 
 
 # ================================================================== HATAKE — Beyaz Işık Chakra Kılıcı
@@ -1471,19 +1494,17 @@ static func hatake_hakko(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_glint(h.global_position + Vector3.UP * 1.1, HAKKO, 1.6, 0.16, 4)
 	Sfx.play("whoosh", end, 1.6)
 	pj.anim(c, "slash_a", 2.0)
-	pj.after(0.25, Combat.if_alive([c], func():
+	pj.after(0.25, func():
 		if pj.live(c):
 			var e2 = c.global_position + Vector3.UP * 1.1
 			if (e2 - start).length() > 0.5:   # artakalan ince ak dikiş: yavaş incelir
-				_streak(start, e2, 0.05, _trail(Color(1, 1, 1, 0.9), Color(0.85, 0.93, 1.0, 0.5), 0.6), 0.02, 0.5, 0.8, {"tail": 1.0, "taper": 0.0, "eat": 0.0, "n": 8})))
+				_streak(start, e2, 0.05, _trail(Color(1, 1, 1, 0.9), Color(0.85, 0.93, 1.0, 0.5), 0.6), 0.02, 0.5, 0.8, {"tail": 1.0, "taper": 0.0, "eat": 0.0, "n": 8}))
 
 
 ## Hakkōjin (Sakumo / genç Kakashi): dört ince ak hilal — kesiklerin yeri havada ince yarık olarak kalıp kapanır;
 ## sonunda yukarıdan dikey kesik yere iner: zeminde ak parlayan yarık, yanlara ak chakra kıvılcımı
 static func hakkojin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
-	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 9.0)
-	var tt_w = Combat.weak(tt)
 	pj.busy(c, 1.3)
 	var id = "hakkojin"
 	var d = pj._jump_at(c, tt, 0.0, 32.0)
@@ -1496,20 +1517,18 @@ static func hakkojin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var slit_m = _trail(Color(1, 1, 1, 1), Color(0.85, 0.95, 1.0, 0.6), 0.5, true)
 	for k in 4:
 		var cut = func():
-			var tt_ = tt_w.get_ref()
-			var c_: Node3D = c_w.get_ref()
-			if not pj.live(c_):
+			if not pj.live(c):
 				return
-			if tt_ != null and pj.live(tt_):
-				d = pj._face(c_, tt_)
+			if tt != null and pj.live(tt):
+				d = pj._face(c, tt)
 				side = d.cross(Vector3.UP).normalized()
-			if c_ is CharacterBody3D:   # hedefe yapışık kalır: uzaksa kapatır, dibindeyse hafifçe iter
-				c_.velocity = d * (22.0 if tt_ != null and pj.live(tt_) and c_.global_position.distance_to(tt_.global_position) > 2.2 else 4.0)
-			pj.anim(c_, keys[k], 2.6)
-			var o = c_.global_position + Vector3.UP * 1.15
+			if c is CharacterBody3D:   # hedefe yapışık kalır: uzaksa kapatır, dibindeyse hafifçe iter
+				c.velocity = d * (22.0 if tt != null and pj.live(tt) and c.global_position.distance_to(tt.global_position) > 2.2 else 4.0)
+			pj.anim(c, keys[k], 2.6)
+			var o = c.global_position + Vector3.UP * 1.15
 			var sgn = 1.0 if k % 2 == 0 else -1.0
 			_slash(o, d, side, rolls[k], 1.55, -1.25 * sgn, 1.25 * sgn, 0.32, cut_m, 0.07, 0.0, 0.16, {"tail": 0.7, "taper": 0.95, "n": 16})
-			var hs = pj.hit(c_, o + d * 1.2, 1.6, pj.inf(c_, id, 0.5, {"knock": 1.0, "kind": "light", "bleed": 1.0, "hitstop": 0.03, "melee": true}))
+			var hs = pj.hit(c, o + d * 1.2, 1.6, pj.inf(c, id, 0.5, {"knock": 1.0, "kind": "light", "bleed": 1.0, "hitstop": 0.03, "melee": true}))
 			# kesik yeri: havada kalan ince yarık (kesik düzlemi boyunca), sonra kapanır
 			var sv: Vector3 = side * cos(rolls[k]) + Vector3.UP * sin(rolls[k])
 			var sc = o + d * 1.3
@@ -1520,21 +1539,19 @@ static func hakkojin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		pj.after(0.2 + k * 0.15, cut)
 	# son: sıçrayıp yukarıdan aşağı
 	var hop = func():
-		var c_: Node3D = c_w.get_ref()
-		if pj.live(c_) and c_ is CharacterBody3D:
-			c_.velocity = d * 3.0 + Vector3.UP * 6.5
-			_puffs(_ground(c_.global_position) + Vector3.UP * 0.2, {"n": 8, "life": 0.5, "r": 0.35, "vmin": 1.5, "vmax": 3.0, "spread": 70.0, "flat": 0.6,
+		if pj.live(c) and c is CharacterBody3D:
+			c.velocity = d * 3.0 + Vector3.UP * 6.5
+			_puffs(_ground(c.global_position) + Vector3.UP * 0.2, {"n": 8, "life": 0.5, "r": 0.35, "vmin": 1.5, "vmax": 3.0, "spread": 70.0, "flat": 0.6,
 				"grav": Vector3.ZERO, "damp": 3.0, "size": 0.6, "cols": [Color(0.8, 0.72, 0.58, 0.6), Color(0.6, 0.52, 0.42, 0)]})
 	pj.after(0.2 + 4 * 0.15, hop)
 	var fin = func():
-		var c_: Node3D = c_w.get_ref()
-		if not pj.live(c_):
+		if not pj.live(c):
 			return
-		pj.anim(c_, "slash_c", 2.0)
-		if c_ is CharacterBody3D:
-			c_.velocity = Vector3.DOWN * 12.0
-		var o = c_.global_position + Vector3.UP * 1.2
-		var g = pj.gp(c_.global_position + d * 1.5)
+		pj.anim(c, "slash_c", 2.0)
+		if c is CharacterBody3D:
+			c.velocity = Vector3.DOWN * 12.0
+		var o = c.global_position + Vector3.UP * 1.2
+		var g = pj.gp(c.global_position + d * 1.5)
 		var vm = _trail(Color(1, 1, 1, 1), Color(0.75, 0.9, 1.0, 0.85), 0.4)
 		var vplane = func(q: float) -> Vector3:
 			var a = lerpf(1.35, -0.5, q)
@@ -1543,7 +1560,7 @@ static func hakkojin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			var a = lerpf(1.35, -0.5, q)
 			return d * cos(a) + Vector3.UP * sin(a)
 		_ribbon(vplane, 0.55, vm, 0.08, 0.04, 0.3, {"tail": 0.9, "taper": 0.9, "n": 20, "wfn": vw})
-		var hs = pj.hit(c_, o + d * 1.3 - Vector3.UP * 0.3, 1.9, pj.inf(c_, id, 1.8, {"knock": 9.0, "launch": -8.0, "kind": "heavy", "bleed": 2.5, "hitstop": 0.12, "melee": true}))
+		var hs = pj.hit(c, o + d * 1.3 - Vector3.UP * 0.3, 1.9, pj.inf(c, id, 1.8, {"knock": 9.0, "launch": -8.0, "kind": "heavy", "bleed": 2.5, "hitstop": 0.12, "melee": true}))
 		# zeminde ak yarık: önce parlak, sonra koyu kesik olarak kalır
 		var ga = _ground(g - d * 0.6)
 		var gb = _ground(g + d * 2.4)
@@ -1643,9 +1660,9 @@ static func mojajurin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		for k in 4:
 			var sn = _serpent(pj, cc, k % 2 == 0, x if x != null and pj.live(x) else null, k, 4, fd * 10.0, false)
 			sn.extend(0.16)
-			pj.after(0.45, Combat.if_alive([sn], func():
+			pj.after(0.45, func():
 				if is_instance_valid(sn):
-					sn.retract(0.2)))
+					sn.retract(0.2))
 		pj.after(0.17, func():
 			var c2 = cw.get_ref()
 			var x2 = tw.get_ref() if tw else null
@@ -1829,9 +1846,9 @@ static func jarangeki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		for k in 6:
 			var sn = _serpent(pj, cc, k % 2 == 0, x if x != null and pj.live(x) else null, k, 6, fd * 9.0, false)
 			sn.extend(0.2 + k * 0.02)
-			pj.after(0.6, Combat.if_alive([sn], func():
+			pj.after(0.6, func():
 				if is_instance_valid(sn):
-					sn.retract(0.2)))
+					sn.retract(0.2))
 		Sfx.play("whoosh", cc.global_position, 0.7)
 		pj.after(0.22, func():
 			var c2 = cw.get_ref()
@@ -2195,14 +2212,12 @@ static func gekko_tsukimi_iai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 ## Hirudora (ref: avuçtan fırlayan, ağzı açık, parlak gözlü ak hava kaplanı): yedinci kapı yeşil buharı → avuçlara çekilen hava →
 ## sıkışmış havadan kaplan başı (yele arkaya akar), altında zemini yaran oluk + toz → çarpışta patlayan hava küresi, toz duvarı
 static func hirudora(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
-	var t_w = weakref(t)
 	_gate_cost(c, 0.15)
 	pj.busy(c, 1.1)
 	pj.anim(c, "push", 1.0)
 	var d = pj.fwd(c, t)
 	_gather(c.global_position + Vector3.UP * 1.4 + d * 1.0, Color(0.85, 0.92, 1.0), 3.0, 0.35, 12, false)
-	pj.after(0.35, Combat.if_alive([c], func():
-		var t_: Node3D = t_w.get_ref()
+	pj.after(0.35, func():
 		if not pj.live(c):
 			return
 		var from = c.global_position + Vector3.UP * 1.4 + d * 1.6
@@ -2219,7 +2234,7 @@ static func hirudora(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				return
 			boom["done"] = true
 			_air_burst(pos, d)
-		var pr = pj.shot(c, from, d, 24.0, node, pj.inf(c, "hirudora", 2.2, {"knock": 22.0, "launch": 6.0, "kind": "heavy", "hitstop": 0.1}), pj.tg(c, t_, 30.0), true, 1.5, on_hit)
+		var pr = pj.shot(c, from, d, 24.0, node, pj.inf(c, "hirudora", 2.2, {"knock": 22.0, "launch": 6.0, "kind": "heavy", "hitstop": 0.1}), pj.tg(c, t, 30.0), true, 1.5, on_hit)
 		pr.radius = 3.6   # kanon: göl dalgasını yaran dev hava basıncı — dar mermi değil
 		node.scale = Vector3.ONE * 0.6 * 1.26
 		node.create_tween().tween_property(node, "scale", Vector3.ONE * 1.26, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -2241,19 +2256,21 @@ static func hirudora(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				var mpath = func(q: float) -> Vector3: return hp + off * (1.0 + q * 0.4) + bk * (1.4 + q * 4.5) + sd2 * sin(q * 5.0) * wob
 				_ribbon(mpath, 0.16, mane_m, 0.08, 0.0, 0.2, {"tail": 0.7, "taper": 0.9, "n": 10})
 		var last = {"p": from}
-		pj.every(1.5, 0.15, Combat.if_alive([pr], func(_i, _k):
-			if is_instance_valid(pr):
-				var gpos = pj.gp(pr.global_position)
+		var pr_kutu := [pr]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+		pj.every(1.5, 0.15, func(_i, _k):
+			var pr_can = VFX.canli(pr_kutu)
+			if is_instance_valid(pr_can):
+				var gpos = pj.gp(pr_can.global_position)
 				_gouge(pj.gp(last["p"]), gpos, 2.2, 4.0)
-				last["p"] = pr.global_position
+				last["p"] = pr_can.global_position
 				_chunks(gpos + Vector3.UP * 0.3, 4, PathJutsu.EARTH, 8.0, 0.24, Vector3.UP, 50.0)
 				_puffs(gpos + Vector3.UP * 0.3, {"n": 6, "life": 0.8, "r": 1.4, "vmin": 2.0, "vmax": 5.0, "spread": 60.0, "flat": 0.3,
 					"grav": Vector3(0, -0.5, 0), "damp": 2.0, "size": 1.2, "s0": 0.4, "s1": 1.4,
 					"cols": [Color(0.82, 0.76, 0.64, 0.7), Color(0.66, 0.58, 0.47, 0.4), Color(0.6, 0.52, 0.42, 0)]})
-				_ring(pr.global_position, d, 1.5, 4.6, 0.82, _ringm(Color(0.95, 0.98, 1.0, 0.5), Color(0.7, 0.85, 1.0, 0.35), 0.6), 0.25)), Callable())
+				_ring(pr_can.global_position, d, 1.5, 4.6, 0.82, _ringm(Color(0.95, 0.98, 1.0, 0.5), Color(0.7, 0.85, 1.0, 0.35), 0.6), 0.25), Callable())
 		pj.shake(1.0)
 		Sfx.play("wind", from, 0.5)
-		Sfx.play("roar", from, 1.3, 0.6)))
+		Sfx.play("roar", from, 1.3, 0.6))
 
 
 ## Hirudora patlaması: hava küresi şişip dağılır, yerde halka + toz duvarı + moloz, kısa ışık

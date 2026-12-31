@@ -177,7 +177,7 @@ const MASS := {"ken_gyaku": 0.15, "ken_ryote": 0.6, "temari_ogi": 0.65, "uc_tirp
 	"yumi": 0.12, "arbalet": 0.5, "fukiya": 0.06, "sapan": 0.05, "bilek_senbon": 0.08, "kyomei_supika": 0.3, "amagasa": 0.18, "sasumata": 0.45, "konbo": 0.92, "kanabo": 1.0, "ono": 0.88, "tate": 0.3, "katar": 0.12, "natato": 0.9, "oni_kote": 0.6, "kunai_to": 0.3, "kaeri_yari": 0.12, "kusari_fundo": 0.22, "kurosawa": 0.32, "tekko": 0.18, "shinobigote": 0.1, "katoringu": 0.8, "nunoboko": 0.5, "flail": 0.7, "kusari_fubo": 0.25, "cift_tirpan": 0.55, "nester": 0.04, "kunai_hasshaki": 0.42, "enmaku_kote": 0.15, "igne_tufegi": 0.12, "dako": 0.25, "tsurukame": 0.5, "jidanda": 0.95, "hasami_kote": 0.72, "soha_kote": 0.16, "doriru_ude": 0.95, "kajiki_mori": 0.5, "ei_yumi": 0.15, "hono_ken": 0.62, "gariando": 0.34, "fujaku": 0.14, "kuwa": 0.6, "naitosodo": 0.25, "hiraki_tate": 0.2, "nobi_ude": 0.55, "sekka_kote": 0.25, "tenro_doriru": 0.7, "ryujin": 0.25, "jo": 0.25, "chakra_oltasi": 0.1, "shakujo": 0.55, "sai": 0.2, "chakra_bicak": 0.25, "ruzgar_bicak": 0.1, "hiraishin_kunai": 0.15, "homatsu_kiseru": 0.3, "kusanagi": 0.35, "chokuto": 0.35, "kusarigama": 0.55, "fuma_shuriken": 0.4, "kyodai_shuriken": 1.0, "fuma_makimono": 0.15, "nuibari": 0.25, "savas_cekici": 1.0, "zincirli_kunai": 0.3, "tonfa": 0.3, "bashosen": 0.35, "kubikiribocho": 0.95, "yagura_sopa": 0.4, "yelpaze": 0.6, "kongo_asa": 0.45, "kama": 0.75, "pence": 0.15, "senbon": 0.05, "hiramekarei": 0.7, "bo": 0.35, "kiba": 0.25, "nanato": 0.3, "kokuto": 0.3, "shichiseiken": 0.75, "johyo": 0.2, "nunchaku": 0.15, "mizrak": 0.4, "kamci": 0.12, "sansetsukon": 0.35, "tanto": 0.1, "hakko_chakura_to": 0.08, "mateki": 0.06, "wakizashi": 0.25, "nodachi": 0.7, "musta": 0.15, "raikage_kote": 0.15,
 	"style_juken": 0.08, "style_akimichi": 0.65, "style_inuzuka": 0.12, "style_kaguya": 0.2,
 	"style_uchiha": 0.1, "style_hozuki": 0.3, "style_aburame": 0.05, "style_jugo": 0.7,
-	"style_yuki": 0.05, "style_sabaku": 0.05, "style_jubi": 0.05, "style_sakin": 0.05, "style_satetsu": 0.05, "style_uzumaki": 0.1, "style_yotsuki": 0.3, "style_kamizuru": 0.05, "style_iburi": 0.05, "style_kurosuki": 0.15, "style_senju": 0.45, "style_sarutobi": 0.12, "style_hatake": 0.1, "style_nara": 0.05, "style_kapi": 0.15, "style_kil": 0.05, "style_akasuna": 0.05, "style_kagit": 0.05, "style_sumi": 0.05, "style_yilan": 0.1, "style_gama": 0.2, "style_chidori": 0.1, "style_hiraishin": 0.05, "style_rinnegan": 0.1, "style_tip": 0.12, "style_kakuzu": 0.3, "style_jashin": 0.5, "style_hachibi": 0.35, "style_silah": 0.1, "style_jin_shukaku": 0.5, "style_jin_matatabi": 0.15, "style_jin_isobu": 0.3, "style_jin_son_goku": 0.45, "style_jin_kokuo": 0.3, "style_jin_saiken": 0.1, "style_jin_chomei": 0.1, "style_jin_gyuki": 0.4, "style_jin_kurama": 0.3,
+	"style_yuki": 0.05, "style_sabaku": 0.05, "style_jubi": 0.05, "style_sakin": 0.05, "style_satetsu": 0.05, "style_uzumaki": 0.1, "style_yotsuki": 0.3, "style_kamizuru": 0.05, "style_kosetsu": 0.05, "style_hibiki": 0.3, "style_amadoku": 0.05, "style_yuzen": 0.05, "style_kazetsuna": 0.05, "style_iburi": 0.05, "style_kurosuki": 0.15, "style_senju": 0.45, "style_sarutobi": 0.12, "style_hatake": 0.1, "style_nara": 0.05, "style_kapi": 0.15, "style_kil": 0.05, "style_akasuna": 0.05, "style_kagit": 0.05, "style_sumi": 0.05, "style_yilan": 0.1, "style_gama": 0.2, "style_chidori": 0.1, "style_hiraishin": 0.05, "style_rinnegan": 0.1, "style_tip": 0.12, "style_kakuzu": 0.3, "style_jashin": 0.5, "style_hachibi": 0.35, "style_silah": 0.1, "style_jin_shukaku": 0.5, "style_jin_matatabi": 0.15, "style_jin_isobu": 0.3, "style_jin_son_goku": 0.45, "style_jin_kokuo": 0.3, "style_jin_saiken": 0.1, "style_jin_chomei": 0.1, "style_jin_gyuki": 0.4, "style_jin_kurama": 0.3,
 	"style_ranton": 0.08, "style_yoton": 0.45, "style_bakuton": 0.3, "style_shakuton": 0.06, "style_shoton": 0.25, "style_jinton": 0.1, "style_mokuton": 0.2,
 	"style_koton": 0.6, "style_taiton": 0.05, "style_meiton": 0.1, "style_jinsoku": 0.05, "style_deiton": 0.15}
 
@@ -255,7 +255,7 @@ static var keep_old := false
 static func has(id: String) -> bool:
 	if id.begins_with("wb_"):
 		return WeaponBM.parse(id)[0] in WeaponBM.FAMS
-	return TABLE.has(id)
+	return TABLE.has(id) or TaiStyles.has(id)
 
 
 ## Silahların kombosu gövde mekaniğiyle (2026-12-06): wb_ = ailenin duruş kombosu; silahın kendi kombosu aynı koreografiyle çevrilir.
@@ -265,17 +265,35 @@ static func steps(id: String) -> Array:
 		var p := WeaponBM.parse(id)
 		return WeaponBM.combo(p[0], p[1], p[2])
 	if TaiStyles.has(id):
-		return TaiStyles.steps(id)   # taijutsu tarzı (ölçülmüş gövde mekaniği, jutsu yok)
+		return TaiStyles.steps(id, speed(id))   # taijutsu tarzı (ölçülmüş gövde mekaniği, jutsu yok)
 	var raw: Array = TABLE[id][0].steps()
+	if id.begins_with("style_") and not keep_old and TemelBMC.tempo:
+		return _tempolu(id, raw)
 	if keep_old or id.begins_with("style_") or id.begins_with("ken_"):   # menzilli silahlar da çevrilir (2026-12-06 kullanıcı: "senbon yeni tarzda değil")
 		return raw
 	return WeaponBM.convert(id, raw)
 
 
+## Klan / yol tarzları da yayvan tempoda (2026-12-25): kayıt ne kadar hızlıysa o kadar açılır, tarzların hız sırası bozulmaz
+const TemelBMC = preload("res://scripts/combat/temel_bm.gd")
+static var _tmp_c := {}
+static func _tempolu(id: String, raw: Array) -> Array:
+	if raw.is_empty() or not (raw[0] as Dictionary).has("hit") or (raw[0] as Dictionary).has("tk"):
+		return raw
+	if not _tmp_c.has(id):
+		var c := 0.0
+		for s in raw:
+			c += float(s.get("chain", s["len"]))
+		c = c / raw.size() / float(TABLE[id][1])
+		var f := maxf(1.0, (0.16 + 0.85 * c) / maxf(0.05, c))
+		_tmp_c[id] = raw.map(func(s): return TemelBMC.yay_k(s, [1.0 + (f - 1.0) * 1.35, minf(f, 1.15), f]))
+	return _tmp_c[id]
+
+
 static func speed(id: String) -> float:
 	if id.begins_with("wb_"):
 		return 1.0
-	return float(TABLE[id][1])
+	return float(TABLE[id][1]) if TABLE.has(id) else 1.0   # ölçülmüş taijutsu tarzı: hız kendi verisinde
 
 
 static func two_off(id: String) -> float:
@@ -1282,6 +1300,14 @@ static func on_target(id: String, i: int, who: Node3D, h: Node3D) -> void:
 static func on_strike(id: String, i: int, who: Node3D, dmg: float) -> void:
 	if who == null or not is_instance_valid(who):
 		return
+	if id.begins_with("style_kuy_") or id.begins_with("style_bar_"):
+		LazyFx.g("KuyrukMod").kombo_vur(who, i)
+	elif id.begins_with("style_kapi_"):
+		LazyFx.g("KapiGorunum").vur(who, id, i)
+	elif id.begins_with("style_mod_"):
+		LazyFx.g("ModGorunum").vur(who, id, i)
+	elif id.begins_with("style_juin_"):
+		LazyFx.g("JuinGorunum").vur(who, id, i)
 	JokiFX.on_melee(who, i, dmg)   # sırt ocağı takılıysa buhar basıncı vuruşa eklenir
 	if id == "raikage_kote":
 		_kote_fx(who, i, dmg)
@@ -1445,7 +1471,7 @@ static func on_strike(id: String, i: int, who: Node3D, dmg: float) -> void:
 	var side = Vector3.UP.cross(f).normalized()
 	var gp = func(d: float, s := 0.0) -> Vector3:
 		var q = who.global_position + f * d + side * s
-		q.y = Game.ground_height(q.x, q.z) + 0.05
+		q.y = Game.ayak_yeri(q) + 0.05
 		return q
 	if id.begins_with("style_"):
 		var tf = _near_foe(who, 16.0)   # tarz vuruşları hedefe yönelir (uzak/orta menzilde baktığın yön değil rakip)
@@ -1477,15 +1503,15 @@ static func on_strike(id: String, i: int, who: Node3D, dmg: float) -> void:
 				4: _spin_throw(who, dmg, "boomerang", o.merged({"side": -1.0}))
 				5:   # Tenkū Nage: göğe fırlatılır, rakibin üstüne çakılır (oyuncu yerde)
 					_spin_throw(who, dmg * 1.4, "down", o.merged({"return": true, "dur": 1.6}))
-					who.get_tree().create_timer(0.75).timeout.connect(Combat.if_alive([who], func():
+					who.get_tree().create_timer(0.75).timeout.connect(func():
 						if is_instance_valid(who):
 							var tg = _throw_target(who)
 							var q = (tg.global_position if tg != null else who.global_position + f * 8.0)
-							q.y = Game.ground_height(q.x, q.z) + 0.05
+							q.y = Game.ayak_yeri(q) + 0.05
 							VFX.cracks(q, 3.2)
 							VFX.debris(q, Color(0.5, 0.45, 0.4), 12, 6.0, 0.35)
 							Combat.hit_sphere(who, q + Vector3.UP * 0.6, 3.2, {"dmg": dmg * 0.5, "knock": 10.0, "launch": 6.0, "kind": "heavy", "hitstop": 0.06, "melee": false})
-							_shake(who, 0.7)))
+							_shake(who, 0.7))
 		"fuma_makimono":
 			_summon_three(who, dmg, ["fan", "orbit", "rain", "line", "pincer", "cage"][clampi(i, 0, 5)])
 		"nuibari":
@@ -1548,22 +1574,22 @@ static func on_strike(id: String, i: int, who: Node3D, dmg: float) -> void:
 				var wc = Color(0.95, 0.97, 1.0, 0.9)
 				LazyFx.g("WindFX").streak(func(t: float) -> Vector3: return c + Vector3.UP * lerpf(0.9, -0.9, t), 0.5, 0.06, wc, 0.0, 10)
 				LazyFx.g("WindFX").streak(func(t: float) -> Vector3: return c + side * lerpf(0.9, -0.9, t), 0.5, 0.06, wc, 0.2, 10)
-				who.get_tree().create_timer(0.5).timeout.connect(Combat.if_alive([who], func():
+				who.get_tree().create_timer(0.5).timeout.connect(func():
 					if is_instance_valid(who):
 						FX.hit_spark(c, Color(1, 1, 1), 1.6)
-						Combat.hit_sphere(who, c, 1.8, {"dmg": dmg * 0.9, "knock": 9.0, "kind": "heavy", "hitstop": 0.1, "melee": false, "bleed": 4.0})))
+						Combat.hit_sphere(who, c, 1.8, {"dmg": dmg * 0.9, "knock": 9.0, "kind": "heavy", "hitstop": 0.1, "melee": false, "bleed": 4.0}))
 		"nodachi":
 			if i == 5:   # Zankū Sen: ağızdan kopan hava kesiği öne 10 m ilerler
 				var hit_list = []
 				var o = who.global_position + Vector3.UP * 1.1
 				for k in 8:
-					who.get_tree().create_timer(k * 0.05).timeout.connect(Combat.if_alive([who], func():
+					who.get_tree().create_timer(k * 0.05).timeout.connect(func():
 						if not is_instance_valid(who):
 							return
 						var q = o + f * (1.5 + k * 1.2)
 						LazyFx.g("WindFX").streak(func(t: float) -> Vector3: return q + side * lerpf(-1.6, 1.6, t) - f * sin(t * PI) * 0.5, 0.18, 0.08, Color(0.92, 0.96, 1.0, 0.85), 0.0, 12)
 						for h in Combat.hit_sphere(who, q, 1.6, {"dmg": dmg * 0.5, "knock": 8.0, "kind": "heavy", "hitstop": 0.05, "melee": false}, hit_list):
-							hit_list.append(h)))
+							hit_list.append(h))
 				_shake(who, 0.5)
 		"musta":
 			if i == 5:   # Tekken Giri: muşta çarpışmasında şok halkası
@@ -1703,18 +1729,18 @@ static func on_strike(id: String, i: int, who: Node3D, dmg: float) -> void:
 					LazyFx.g("WaterArt").drops(hp, 8, 0.8, 5.0, -f, 0.5)
 				1:   # iki uçla: her vuruşta yandan su yayı
 					LazyFx.g("WaterArt").spray(tip, 0.8, (f + side).normalized(), 40.0, 1.2)
-					who.get_tree().create_timer(0.24).timeout.connect(Combat.if_alive([who], func():
+					who.get_tree().create_timer(0.24).timeout.connect(func():
 						if is_instance_valid(who):
-							LazyFx.g("WaterArt").spray(who.global_position + Vector3.UP * 1.0 + f * 1.2, 0.8, (f - side).normalized(), 40.0, 1.2)))
+							LazyFx.g("WaterArt").spray(who.global_position + Vector3.UP * 1.0 + f * 1.2, 0.8, (f - side).normalized(), 40.0, 1.2))
 					VFX.splash(hp, 1.4)
 				2:   # çark: sopa dönerken çevresine su halkası saçar
 					for k in 4:
-						who.get_tree().create_timer(k * 0.15).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(k * 0.15).timeout.connect(func():
 							if is_instance_valid(who):
 								var a = TAU * k / 4.0
 								var dd = (f * cos(a) + Vector3.UP * sin(a)).normalized()
 								LazyFx.g("WaterArt").spray(who.global_position + Vector3.UP * 1.1 + f * 1.0, 0.7, dd, 30.0, 1.0)
-								Combat.hit_sphere(who, who.global_position + Vector3.UP * 1.1 + f * 1.6, 1.6, {"dmg": dmg * 0.25, "knock": 2.0, "kind": "light", "hitstop": 0.02, "melee": false, "element": "water"})))
+								Combat.hit_sphere(who, who.global_position + Vector3.UP * 1.1 + f * 1.6, 1.6, {"dmg": dmg * 0.25, "knock": 2.0, "kind": "light", "hitstop": 0.02, "melee": false, "element": "water"}))
 				3:   # süpürme + kaldırma: yerden su sütunu
 					var q = gp.call(1.8)
 					LazyFx.g("WaterArt").ripple(q, 2.0)
@@ -1731,15 +1757,15 @@ static func on_strike(id: String, i: int, who: Node3D, dmg: float) -> void:
 					LazyFx.g("WaterArt").spray(who.global_position + Vector3.UP * 1.1 + f * 1.4, 1.6, f, 50.0, 1.8, true)
 					_shake(who, 0.5)
 					for k in 8:
-						who.get_tree().create_timer(0.06 + k * 0.07).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(0.06 + k * 0.07).timeout.connect(func():
 							if not is_instance_valid(who):
 								return
 							var qd = q0 + f * (1.2 + k * 1.6)
 							qd.y = q0.y
 							LazyFx.g("WaterArt").ripple(qd, 1.4)
 							LazyFx.g("WaterArt").spray(qd, 1.2 + k * 0.05, Vector3.UP, 14.0, 1.6)
-							Combat.hit_sphere(who, qd + Vector3.UP * 0.8, 1.6, {"dmg": dmg * 0.3, "knock": 6.0, "launch": 5.0, "kind": "heavy", "hitstop": 0.03, "melee": false, "element": "water"})))
-					who.get_tree().create_timer(0.66).timeout.connect(Combat.if_alive([who], func():
+							Combat.hit_sphere(who, qd + Vector3.UP * 0.8, 1.6, {"dmg": dmg * 0.3, "knock": 6.0, "launch": 5.0, "kind": "heavy", "hitstop": 0.03, "melee": false, "element": "water"}))
+					who.get_tree().create_timer(0.66).timeout.connect(func():
 						if not is_instance_valid(who):
 							return
 						var q = q0 + f * 13.0
@@ -1748,7 +1774,7 @@ static func on_strike(id: String, i: int, who: Node3D, dmg: float) -> void:
 							LazyFx.g("WindFX").streak(func(t: float) -> Vector3:
 								var a2 = t * TAU * 2.0 + k * 2.1
 								return q + Vector3(cos(a2) * (1.0 + t * 1.6), t * 3.2, sin(a2) * (1.0 + t * 1.6)), 0.6, 0.12, Color(0.55, 0.8, 1.0, 0.85), k * 0.08, 24)
-						Combat.hit_sphere(who, q + Vector3.UP, 3.4, {"dmg": dmg * 0.7, "knock": 12.0, "launch": 7.0, "kind": "heavy", "hitstop": 0.06, "melee": false, "element": "water"})))
+						Combat.hit_sphere(who, q + Vector3.UP, 3.4, {"dmg": dmg * 0.7, "knock": 12.0, "launch": 7.0, "kind": "heavy", "hitstop": 0.06, "melee": false, "element": "water"}))
 		"kubikiribocho":
 			match i:
 				1:   # boyun biçmesi: geniş kılıç izi
@@ -1836,7 +1862,7 @@ static func on_strike(id: String, i: int, who: Node3D, dmg: float) -> void:
 					for k in 8:
 						var a2 = TAU * k / 8.0
 						var e = c + Vector3(cos(a2), 0.0, sin(a2)) * 3.0
-						e.y = Game.ground_height(e.x, e.z) + 0.15
+						e.y = Game.ayak_yeri(e) + 0.15
 						VFX.bolt(c, e, bl, 0.2, 0.3, 2)
 					VFX.bolt(root, tip, bl, 0.16, 0.3, 3)
 					Combat.hit_sphere(who, c, 3.4, {"dmg": dmg * 0.6, "knock": 3.0, "stun": 0.8, "kind": "light", "hitstop": 0.06, "melee": false})
@@ -1852,11 +1878,11 @@ static func on_strike(id: String, i: int, who: Node3D, dmg: float) -> void:
 				var tg = _hira_target(who)
 				if tg != null:
 					for k in 3:
-						who.get_tree().create_timer(0.04 + k * 0.09).timeout.connect(Combat.if_alive([who, tg], func():
+						who.get_tree().create_timer(0.04 + k * 0.09).timeout.connect(func():
 							if is_instance_valid(who) and is_instance_valid(tg):
 								var a = TAU * k / 3.0 + 0.6
 								_blink(who, tg, Vector3(cos(a), 0, sin(a)) * 1.4)
-								Combat.hit_sphere(who, tg.global_position + Vector3.UP, 1.2, {"dmg": dmg * 0.4, "knock": 2.0, "kind": "light", "hitstop": 0.03, "melee": true})))
+								Combat.hit_sphere(who, tg.global_position + Vector3.UP, 1.2, {"dmg": dmg * 0.4, "knock": 2.0, "kind": "light", "hitstop": 0.03, "melee": true}))
 		"chakra_bicak":
 			if i == 5:   # Hien: bıçaklara chakra akar — mavi-beyaz uzayan ağız izi
 				var q = gp.call(1.6) + Vector3.UP * 1.2
@@ -1870,12 +1896,12 @@ static func on_strike(id: String, i: int, who: Node3D, dmg: float) -> void:
 		"kabutowari":
 			match i:
 				2:   # çift darbe: kancadan sonra çekiç önde yere iner
-					who.get_tree().create_timer(0.24).timeout.connect(Combat.if_alive([who], func():
+					who.get_tree().create_timer(0.24).timeout.connect(func():
 						if is_instance_valid(who):
 							var q = gp.call(1.7, 0.3)
 							VFX.cracks(q, 1.8)
 							VFX.debris(q, Color(0.5, 0.45, 0.4), 8, 5.0, 0.3)
-							_shake(who, 0.35)))
+							_shake(who, 0.35))
 				3:   # kama çakma: çekiç baltanın sırtına çarpar — metal kıvılcım + beyaz flaş
 					var q = gp.call(1.6) + Vector3.UP * 1.2
 					VFX.star(q, Color(1, 1, 1), 3.6, 0.2)
@@ -1883,11 +1909,11 @@ static func on_strike(id: String, i: int, who: Node3D, dmg: float) -> void:
 					_shake(who, 0.6)
 				5:   # Kabuto Wari: balta yere çakılır, çekiç sırtına iner — önde uzun yarık
 					for k in 5:
-						who.get_tree().create_timer(k * 0.05).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(k * 0.05).timeout.connect(func():
 							if is_instance_valid(who):
 								var q = gp.call(1.8 + k * 1.2)
 								VFX.cracks(q, 2.4 - k * 0.2)
-								VFX.debris(q, Color(0.5, 0.45, 0.4), 6, 6.0, 0.35)))
+								VFX.debris(q, Color(0.5, 0.45, 0.4), 6, 6.0, 0.35))
 					VFX.star(gp.call(1.8) + Vector3.UP * 0.6, Color(1, 1, 1), 3.2, 0.2)
 					_shake(who, 0.8)
 		"samehada":
@@ -1895,9 +1921,9 @@ static func on_strike(id: String, i: int, who: Node3D, dmg: float) -> void:
 			match i:
 				0:   # rende: temas boyunca mavi chakra kıvılcımları
 					for k in 3:
-						who.get_tree().create_timer(0.12 * (k + 1)).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(0.12 * (k + 1)).timeout.connect(func():
 							if is_instance_valid(who):
-								FX.hit_spark(gp.call(1.8, 0.3 - k * 0.3) + Vector3.UP * 0.7, blue, 1.0)))
+								FX.hit_spark(gp.call(1.8, 0.3 - k * 0.3) + Vector3.UP * 0.7, blue, 1.0))
 				1:
 					VFX.star(gp.call(1.8) + Vector3.UP * 1.2, Color(1, 1, 1), 2.6, 0.18)
 					_shake(who, 0.5)
@@ -1943,7 +1969,7 @@ static func on_strike(id: String, i: int, who: Node3D, dmg: float) -> void:
 						var a = deg_to_rad(-36.0 + k * 18.0)
 						var dir = (f * cos(a) + side * sin(a)).normalized()
 						var land = who.global_position + dir * randf_range(3.2, 5.8)
-						land.y = Game.ground_height(land.x, land.z) + 0.05
+						land.y = Game.ayak_yeri(land) + 0.05
 						_fly_tag(who, who.global_position + Vector3.UP * 2.0 + f * 0.8, land, 0.35 + k * 0.05, dmg * 0.45)
 				3:   # ters savuruş: tek büyük patlama baş hizasında
 					_boom(who, gp.call(1.8) + Vector3.UP * 1.4, 0.95, dmg * 0.7, 2.2, 0.0)
@@ -1986,7 +2012,7 @@ static func _kote_fx(who: Node3D, i: int, dmg: float) -> void:
 	match i:
 		4:
 			var q = who.global_position + f * 1.1
-			q.y = Game.ground_height(q.x, q.z) + 0.05
+			q.y = Game.ayak_yeri(q) + 0.05
 			for k in 8:
 				var a = TAU * k / 8.0
 				VFX.bolt(q, q + Vector3(cos(a), 0.15, sin(a)) * randf_range(1.2, 2.0), col, 0.14, 0.3, 2)
@@ -2047,10 +2073,12 @@ static func _fly_tag(who: Node3D, from: Vector3, to: Vector3, dur: float, dmg: f
 	q.global_position = from
 	var spin = randf_range(6.0, 11.0)
 	var tw = q.create_tween()
-	tw.tween_method(Combat.if_alive([q], func(t: float):
-		if is_instance_valid(q):
-			q.global_position = from.lerp(to, t) + Vector3.UP * sin(t * PI) * 1.4
-			q.rotation = Vector3(t * spin, t * spin * 0.6, 0.0) if t < 0.95 else Vector3(-PI * 0.5, 0, 0)), 0.0, 1.0, dur)
+	var q_k := [q]   # kutu: kişi ölüp silinirse motor her karede hata basmasın
+	tw.tween_method(func(t: float):
+		var q_g = VFX.canli(q_k)
+		if is_instance_valid(q_g):
+			q_g.global_position = from.lerp(to, t) + Vector3.UP * sin(t * PI) * 1.4
+			q_g.rotation = Vector3(t * spin, t * spin * 0.6, 0.0) if t < 0.95 else Vector3(-PI * 0.5, 0, 0), 0.0, 1.0, dur)
 	tw.tween_interval(0.35)   # yere yapışık bekler
 	tw.tween_callback(func():
 		if is_instance_valid(q):
@@ -2060,6 +2088,8 @@ static func _fly_tag(who: Node3D, from: Vector3, to: Vector3, dur: float, dmg: f
 
 ## Adım başlarken (oyuncu _start_step / düşman _swing_keyed): sıçrama, Samehada'nın sargısını açıp büyümesi vb.
 static func on_start(id: String, i: int, who: Node3D) -> void:
+	if id.begins_with("style_kuy_") or id.begins_with("style_bar_"):
+		LazyFx.g("KuyrukMod").kombo_basla(who, i)
 	if id == "kongo_asa":
 		LazyFx.g("KongoFX").start(who, i)
 		return
@@ -2240,25 +2270,25 @@ static func on_start(id: String, i: int, who: Node3D) -> void:
 				var n2 = _weapon_node(who)
 				if n2 != null:
 					for k in 7:
-						who.get_tree().create_timer(k * 0.09).timeout.connect(Combat.if_alive([n2], func():
+						who.get_tree().create_timer(k * 0.09).timeout.connect(func():
 							if is_instance_valid(n2):
 								for q in 3:
-									FX.hit_spark(n2.to_global(Vector3(0, 0, 0.08 + q * 0.1)), Color(1, 1, 1), 0.45)))
+									FX.hit_spark(n2.to_global(Vector3(0, 0, 0.08 + q * 0.1)), Color(1, 1, 1), 0.45))
 		"tanto":
 			if i == 5 and false:   # (beyaz chakra parlaması Hakkō Chakura Tō'ya taşındı)
 				var n = _weapon_node(who)
 				if n != null:
 					for k in 6:
-						who.get_tree().create_timer(k * 0.1).timeout.connect(Combat.if_alive([n], func():
+						who.get_tree().create_timer(k * 0.1).timeout.connect(func():
 							if is_instance_valid(n):
-								FX.hit_spark(n.to_global(Vector3(0, 0, 0.1 + k * 0.05)), Color(1, 1, 1), 0.5)))
+								FX.hit_spark(n.to_global(Vector3(0, 0, 0.1 + k * 0.05)), Color(1, 1, 1), 0.5))
 		"kiba":
 			if i == 5:
-				who.get_tree().create_timer(0.4).timeout.connect(Combat.if_alive([who], func():
+				who.get_tree().create_timer(0.4).timeout.connect(func():
 					if is_instance_valid(who):
 						for tp in _kiba_tips(who):
 							VFX.bolt(tp[1] + Vector3.UP * 25.0, tp[1], Color(0.75, 0.88, 1.0), 0.5, 0.35, 4)
-						Sfx.play("zap", who.global_position, 1.4, 0.6)))
+						Sfx.play("zap", who.global_position, 1.4, 0.6))
 			elif i == 4:
 				for tp in _kiba_tips(who):
 					VFX.bolt(tp[0], tp[1], Color(0.6, 0.8, 1.0), 0.2, 0.45, 3)
@@ -2299,9 +2329,9 @@ static func _ogi_stage(who: Node3D, stage: int, dur: float) -> void:
 		Sfx.play("whoosh", who.global_position, 1.3, 0.4)   # yelpaze açılma sesi
 	var tok = int(who.get_meta("ogi_tok", 0)) + 1
 	who.set_meta("ogi_tok", tok)
-	who.get_tree().create_timer(dur + 0.25).timeout.connect(Combat.if_alive([who, n], func():
+	who.get_tree().create_timer(dur + 0.25).timeout.connect(func():
 		if is_instance_valid(who) and int(who.get_meta("ogi_tok", 0)) == tok and is_instance_valid(n):
-			(n as MeshInstance3D).mesh = CharacterModel.weapon_mesh("temari_ogi")))
+			(n as MeshInstance3D).mesh = CharacterModel.weapon_mesh("temari_ogi"))
 
 
 static func _weapon_node(who: Node3D) -> Node3D:
@@ -2325,15 +2355,19 @@ static func _apply_size(who: Node3D) -> void:
 ## Anlık kabarma: rise sn'de s katına, hold sn tutar, geri iner
 static func _swell(who: Node3D, s: float, rise: float, hold: float) -> void:
 	var tw = who.create_tween()
-	tw.tween_method(Combat.if_alive([who], func(v: float):
-		if is_instance_valid(who):
-			who.set_meta("same_swell", v)
-			_apply_size(who)), 1.0, s, rise)
+	var who_k := [who]   # kutu: kişi ölüp silinirse motor her karede hata basmasın
+	tw.tween_method(func(v: float):
+		var who_g: Node3D = VFX.canli(who_k)
+		if is_instance_valid(who_g):
+			who_g.set_meta("same_swell", v)
+			_apply_size(who_g), 1.0, s, rise)
 	tw.tween_interval(hold)
-	tw.tween_method(Combat.if_alive([who], func(v: float):
-		if is_instance_valid(who):
-			who.set_meta("same_swell", v)
-			_apply_size(who)), s, 1.0, 0.35)
+	who_k = [who]   # kutu: kişi ölüp silinirse motor her karede hata basmasın
+	tw.tween_method(func(v: float):
+		var who_g: Node3D = VFX.canli(who_k)
+		if is_instance_valid(who_g):
+			who_g.set_meta("same_swell", v)
+			_apply_size(who_g), s, 1.0, 0.35)
 
 
 ## Sargıyı aç: pullu canlı Samehada modeline geç, dur sn sonra sargılıya dön
@@ -2343,9 +2377,9 @@ static func _unwrap(who: Node3D, dur: float) -> void:
 		return
 	(n as MeshInstance3D).mesh = CharacterModel.weapon_mesh("samehada_acik")
 	FX.burst(n.global_position, {"amount": 14, "life": 0.5, "size": 0.5, "vmin": 2, "vmax": 5, "colors": [Color(0.95, 0.95, 0.9, 1), Color(0.8, 0.8, 0.75, 0)]})   # sargı parçaları
-	who.get_tree().create_timer(dur).timeout.connect(Combat.if_alive([n], func():
+	who.get_tree().create_timer(dur).timeout.connect(func():
 		if is_instance_valid(n):
-			(n as MeshInstance3D).mesh = CharacterModel.weapon_mesh("samehada")))
+			(n as MeshInstance3D).mesh = CharacterModel.weapon_mesh("samehada"))
 
 
 ## Samehada yer (kanon): rakibin chakrasını emer (sahibine geçer), mühür yapıyorsa jutsusunu yutar (iptal), buff / chakra
@@ -2392,19 +2426,19 @@ static func _samehada_eat(who: Node3D, h: Node3D, feast: bool) -> void:
 	who.set_meta("same_sat", sat)
 	who.set_meta("same_sat_until", Time.get_ticks_msec() + 6000)
 	_apply_size(who)
-	who.get_tree().create_timer(6.05).timeout.connect(Combat.if_alive([who], func():
+	who.get_tree().create_timer(6.05).timeout.connect(func():
 		if is_instance_valid(who) and Time.get_ticks_msec() >= int(who.get_meta("same_sat_until", 0)):
 			who.set_meta("same_sat", 0)
-			_apply_size(who)))
+			_apply_size(who))
 	# rakipten sahibine akan mavi chakra (Ziyafet'te uzun akış)
 	var n = 6 if feast else 2
 	for k in n:
-		who.get_tree().create_timer(k * 0.06).timeout.connect(Combat.if_alive([who, h], func():
+		who.get_tree().create_timer(k * 0.06).timeout.connect(func():
 			if is_instance_valid(who) and is_instance_valid(h):
 				var a = h.global_position + Vector3.UP * 1.2
 				var b = who.global_position + Vector3.UP * 1.2
 				for j in 4:
-					FX.hit_spark(a.lerp(b, (j + 1) / 5.0), blue, 0.5)))
+					FX.hit_spark(a.lerp(b, (j + 1) / 5.0), blue, 0.5))
 
 
 ## Kabutowari "miğfer kıran": savunmayı ve zırh buff'larını parçalar (oyuncu: zırh/kalkan jutsuları; AI: kendi buff'ları + blok)
@@ -2503,9 +2537,9 @@ static func _smoke_line(a: Vector3, b: Vector3, r: float, col := Color(0.62, 0.6
 ## Beden dumana çözülür: çevresinden duman yükselir (eller katı kalır)
 static func _smoke_body(who: Node3D, dur: float) -> void:
 	for k in int(dur / 0.08):
-		who.get_tree().create_timer(k * 0.08).timeout.connect(Combat.if_alive([who], func():
+		who.get_tree().create_timer(k * 0.08).timeout.connect(func():
 			if is_instance_valid(who):
-				_smoke_puff_at(who.global_position + Vector3.UP * randf_range(0.3, 1.6), 0.45, 3)))
+				_smoke_puff_at(who.global_position + Vector3.UP * randf_range(0.3, 1.6), 0.45, 3))
 
 
 ## Kemuri Utsuri: dumana dağıl, rakibin arkasında katılaş (kısa dokunulmazlık)
@@ -2521,7 +2555,7 @@ static func _smoke_shift(who: Node3D, tg: Node3D) -> void:
 	_smoke_line(from + Vector3.UP, tg.global_position + back * 1.2 + Vector3.UP, 0.35)
 	if who is Player:
 		who.combat.invuln = maxf(who.combat.invuln, 0.3)
-	who.get_tree().create_timer(0.12).timeout.connect(Combat.if_alive([who], func():
+	who.get_tree().create_timer(0.12).timeout.connect(func():
 		if not is_instance_valid(who):
 			return
 		if who.get("model"):
@@ -2529,14 +2563,14 @@ static func _smoke_shift(who: Node3D, tg: Node3D) -> void:
 		if not is_instance_valid(tg):
 			return
 		var to = tg.global_position + back * 1.2
-		to.y = Game.ground_height(to.x, to.z)
+		to.y = Game.ayak_yeri(to)
 		who.global_position = to
 		var d = tg.global_position - to
 		d.y = 0
 		if d.length() > 0.01 and "facing" in who:
 			who.facing = atan2(-d.x, -d.z)
 		_smoke_puff_at(to + Vector3.UP, 0.6, 14)
-		Sfx.play("whoosh", to, 1.2, 0.5)))
+		Sfx.play("whoosh", to, 1.2, 0.5))
 
 
 ## Avuçta şimşek topu (Raikiri/Chidori görünüşü): sağ ele bağlı parlayan top + çevreye kırbaçlanan dallar
@@ -2551,15 +2585,15 @@ static func _rai_hand(who: Node3D, dur: float, big: bool) -> void:
 	ba.add_child(ball)
 	var n = int(dur / 0.08)
 	for k in n:
-		who.get_tree().create_timer(k * 0.08).timeout.connect(Combat.if_alive([ball], func():
+		who.get_tree().create_timer(k * 0.08).timeout.connect(func():
 			if is_instance_valid(ball):
 				var c = ball.global_position
-				VFX.bolt(c, c + Vector3(randf_range(-1, 1), randf_range(-0.6, 0.8), randf_range(-1, 1)).normalized() * (1.6 if big else 0.9), Color(0.7, 0.88, 1.0), 0.06, 0.1, 1)))
+				VFX.bolt(c, c + Vector3(randf_range(-1, 1), randf_range(-0.6, 0.8), randf_range(-1, 1)).normalized() * (1.6 if big else 0.9), Color(0.7, 0.88, 1.0), 0.06, 0.1, 1))
 	if big:
 		Sfx.play("chidori", who.global_position, 1.1, 0.6)
-	who.get_tree().create_timer(dur + 0.3).timeout.connect(Combat.if_alive([ba], func():
+	who.get_tree().create_timer(dur + 0.3).timeout.connect(func():
 		if is_instance_valid(ba):
-			ba.queue_free()))
+			ba.queue_free())
 
 
 ## Raijū Tsuiga: şimşekten tazı (gövde/baş parıltı çekirdekleri, omurga ve bacak arkları) hedefe koşar
@@ -2586,10 +2620,10 @@ static func _rai_hound(who: Node3D, tg: Node3D, dmg: float, f: Vector3) -> void:
 			Combat.hit_sphere(who, to, 1.5, _kinfo(dmg, 1.0, {"element": "raiton", "knock": 7.0, "kind": "heavy", "stun": 0.7})))
 	tw.tween_callback(hound.queue_free)
 	for k in int(dur / 0.05) + 1:   # arkasında şimşek izi
-		who.get_tree().create_timer(k * 0.05).timeout.connect(Combat.if_alive([hound], func():
+		who.get_tree().create_timer(k * 0.05).timeout.connect(func():
 			if is_instance_valid(hound):
 				var p = hound.global_position
-				VFX.bolt(p, p - (to - from).normalized() * 1.4 + Vector3(randf_range(-0.3, 0.3), randf_range(-0.3, 0.3), 0), col, 0.08, 0.12, 1)))
+				VFX.bolt(p, p - (to - from).normalized() * 1.4 + Vector3(randf_range(-0.3, 0.3), randf_range(-0.3, 0.3), 0), col, 0.08, 0.12, 1))
 
 
 ## Kage Nui iğneleri (ClanJutsu.c_kage_nui görünüşü): hedefin çevresinden yerden fırlayan kara sivri iğneler bedeni deler
@@ -2620,9 +2654,11 @@ static func _shadow_needles(tg: Node3D, n: int) -> void:
 		nd.global_transform = Transform3D(bs * Basis.from_scale(Vector3(1, 0.01, 1)), g)
 		var tw = nd.create_tween()
 		tw.tween_interval(k * 0.015)
-		tw.tween_method(Combat.if_alive([nd], func(x: float):
-			if is_instance_valid(nd):
-				nd.global_transform = Transform3D(bs * Basis.from_scale(Vector3(1, L * x, 1)), g + dir * L * x * 0.5)), 0.01, 1.0, 0.12)
+		var nd_kutu := [nd]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+		tw.tween_method(func(x: float):
+			var nd_can = VFX.canli(nd_kutu)
+			if is_instance_valid(nd_can):
+				nd_can.global_transform = Transform3D(bs * Basis.from_scale(Vector3(1, L * x, 1)), g + dir * L * x * 0.5), 0.01, 1.0, 0.12)
 		tw.tween_interval(1.2)
 		tw.tween_callback(nd.queue_free)
 
@@ -2666,9 +2702,9 @@ static func _rasen_hand(who: Node3D, dur: float) -> void:
 	var tw = r.create_tween()
 	tw.tween_property(r, "scale", Vector3.ONE * 1.4, dur)
 	tw.tween_interval(0.12)
-	tw.tween_callback(Combat.if_alive([ba], func():
+	tw.tween_callback(func():
 		if is_instance_valid(ba):
-			ba.queue_free()))
+			ba.queue_free())
 
 
 ## Mürekkep canavarı (Chōjū Giga): sayfadan fırlar, hedefe koşar, çarpınca mürekkebe dağılır
@@ -2719,9 +2755,9 @@ static func _paper_wings(who: Node3D, dur: float) -> void:
 	tw.tween_property(root, "scale", Vector3.ONE, 0.15)
 	tw.tween_interval(maxf(0.1, dur - 0.3))
 	tw.tween_property(root, "scale", Vector3.ONE * 0.05, 0.15)
-	tw.tween_callback(Combat.if_alive([ba], func():
+	tw.tween_callback(func():
 		if is_instance_valid(ba):
-			ba.queue_free()))
+			ba.queue_free())
 
 
 ## Tarz kuklası: gerçek savaş kuklası modeli + chakra iplikleri, DUMANSIZ belirir/kaybolur (her vuruşta duman bulutu görüşü kapatıyordu)
@@ -2735,11 +2771,11 @@ static func _style_puppet(who: Node3D, pj, at: Vector3, d: Vector3, dur: float) 
 	pup.scale = Vector3.ONE * 0.6
 	pup.create_tween().tween_property(pup, "scale", Vector3.ONE, 0.12)
 	pj._chakra_strings(who, [pup], dur)
-	who.get_tree().create_timer(dur).timeout.connect(Combat.if_alive([pup], func():
+	who.get_tree().create_timer(dur).timeout.connect(func():
 		if is_instance_valid(pup):
 			var tw = pup.create_tween()
 			tw.tween_property(pup, "scale", Vector3.ONE * 0.05, 0.15)
-			tw.tween_callback(pup.queue_free)))
+			tw.tween_callback(pup.queue_free))
 	return pup
 
 
@@ -2749,16 +2785,16 @@ static func _puppet_lunge(who: Node3D, pj, from: Vector3, to: Vector3, dmg: floa
 	dirv.y = 0
 	var pup: Node3D = _style_puppet(who, pj, from, dirv.normalized() if dirv.length() > 0.01 else Vector3.FORWARD, 0.9)
 	var mid = to - dirv.normalized() * 0.9 if dirv.length() > 0.01 else to
-	mid.y = Game.ground_height(mid.x, mid.z)
+	mid.y = Game.ayak_yeri(mid)
 	var back = pup.global_position
 	var tw = pup.create_tween()
 	tw.tween_property(pup, "global_position", mid, 0.16)
-	tw.tween_callback(Combat.if_alive([who], func():
+	tw.tween_callback(func():
 		if is_instance_valid(who):
 			var inf = _kinfo(dmg, 1.0, {"element": "", "knock": 5.0, "kind": "heavy"})
 			inf.merge(extra, true)
 			Combat.hit_sphere(who, to + Vector3.UP, 1.3, inf)
-			FX.hit_spark(to + Vector3.UP, Color(0.95, 0.9, 0.8), 0.8)))
+			FX.hit_spark(to + Vector3.UP, Color(0.95, 0.9, 0.8), 0.8))
 	tw.tween_interval(0.12)
 	tw.tween_property(pup, "global_position", back, 0.2)
 
@@ -2769,13 +2805,15 @@ static func _clay_fly(who: Node3D, kind: String, from: Vector3, to: Vector3, s: 
 	who.get_tree().current_scene.add_child(fig)
 	fig.global_position = from
 	var tw = fig.create_tween()
-	tw.tween_method(Combat.if_alive([fig], func(u: float):
-		if is_instance_valid(fig):
+	var fig_kutu := [fig]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	tw.tween_method(func(u: float):
+		var fig_can = VFX.canli(fig_kutu)
+		if is_instance_valid(fig_can):
 			var p = from.lerp(to, u) + Vector3.UP * sin(u * PI) * arc
 			var nx = from.lerp(to, minf(1.0, u + 0.05)) + Vector3.UP * sin(minf(1.0, u + 0.05) * PI) * arc
-			fig.global_position = p
+			fig_can.global_position = p
 			if nx.distance_to(p) > 0.01:
-				fig.look_at(nx, Vector3.UP)), 0.0, 1.0, dur)
+				fig_can.look_at(nx, Vector3.UP), 0.0, 1.0, dur)
 	tw.tween_callback(func():
 		VFX.clay_blast(to, blast)
 		if is_instance_valid(who):
@@ -2786,7 +2824,7 @@ static func _clay_fly(who: Node3D, kind: String, from: Vector3, to: Vector3, s: 
 ## Efektsiz yer değiştirme (sis/duman tarzları kendi efektini koyar): hedefin yanına geç, hedefe dön
 static func _blink_plain(who: Node3D, tg: Node3D, off: Vector3) -> void:
 	var to = tg.global_position + off
-	to.y = Game.ground_height(to.x, to.z)
+	to.y = Game.ayak_yeri(to)
 	who.global_position = to
 	if who is CharacterBody3D:
 		who.velocity = Vector3.ZERO
@@ -2802,7 +2840,7 @@ static func _blink(who: Node3D, tg: Node3D, off: Vector3) -> void:
 	VFX.star(from, yel, 2.4, 0.12)
 	FX.burst(from, {"amount": 14, "life": 0.3, "tex": FX.tex_spark, "size": 0.5, "vmin": 3, "vmax": 8, "colors": [Color(1, 1, 0.8, 1), Color(1, 0.8, 0.2, 0)]})
 	var to = tg.global_position + off
-	to.y = Game.ground_height(to.x, to.z)
+	to.y = Game.ayak_yeri(to)
 	who.global_position = to
 	if who is CharacterBody3D:
 		who.velocity = Vector3.ZERO
@@ -2839,22 +2877,26 @@ static func _bub_fly(who: Node3D, size: float, dur: float, fn: Callable, arrive:
 		b.global_position = from
 		var ph = randf() * TAU
 		var tw = b.create_tween()
-		tw.tween_method(Combat.if_alive([b], func(k: float):
-			if not is_instance_valid(b):
+		var who_k := [who]   # kutu: kişi ölüp silinirse motor her karede hata basmasın
+		var b_kutu := [b]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+		tw.tween_method(func(k: float):
+			var b_can = VFX.canli(b_kutu)
+			var who_g: Node3D = VFX.canli(who_k)
+			if not is_instance_valid(b_can):
 				return
-			if not is_instance_valid(who):   # üfleyen bu arada öldü / silindi: baloncuk hedefsiz kalır
-				b.queue_free()
+			if not is_instance_valid(who_g):   # üfleyen bu arada öldü / silindi: baloncuk hedefsiz kalır
+				b_can.queue_free()
 				return
 			var to: Vector3 = fn.call()
 			var p = from.lerp(to, k) + Vector3.UP * sin(k * PI) * arc + Vector3(sin(k * 9.0 + ph), cos(k * 7.0 + ph) * 0.5, cos(k * 8.0 + ph)) * 0.08 * size
-			b.global_position = p
-			b.scale = Vector3.ONE * size * (0.35 + 0.65 * minf(1.0, k * 4.0))), 0.0, 1.0, dur).set_trans(Tween.TRANS_SINE)
-		tw.tween_callback(Combat.if_alive([b], func():
+			b_can.global_position = p
+			b_can.scale = Vector3.ONE * size * (0.35 + 0.65 * minf(1.0, k * 4.0)), 0.0, 1.0, dur).set_trans(Tween.TRANS_SINE)
+		tw.tween_callback(func():
 			if is_instance_valid(b):
 				var p = b.global_position
 				b.queue_free()
 				if is_instance_valid(who):
-					arrive.call(p)))
+					arrive.call(p))
 	if delay <= 0.0:
 		go.call()
 	else:
@@ -3300,12 +3342,20 @@ static func _spin_throw(who: Node3D, dmg: float, mode: String, opts := {}) -> vo
 	if float(opts.get("delay", 0.0)) > 0.0:
 		copy.visible = false
 		tw.tween_interval(float(opts["delay"]))
-		tw.tween_callback(Combat.if_alive([copy], func(): if is_instance_valid(copy): copy.visible = true))
+		tw.tween_callback(func(): if is_instance_valid(copy): copy.visible = true)
+	var n_k := [n]   # kutu: kişi ölüp silinirse motor her karede hata basmasın
+	var tg_k := [tg]   # kutu: kişi ölüp silinirse motor her karede hata basmasın
+	var who_k := [who]   # kutu: kişi ölüp silinirse motor her karede hata basmasın
+	var copy_kutu := [copy]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	tw.tween_method(func(k: float):
-		if not is_instance_valid(copy) or not is_instance_valid(who):
+		var copy_can = VFX.canli(copy_kutu)
+		var n_g = VFX.canli(n_k)
+		var tg_g = VFX.canli(tg_k)
+		var who_g: Node3D = VFX.canli(who_k)
+		if not is_instance_valid(copy_can) or not is_instance_valid(who_g):
 			return
-		var c = (tg.global_position + Vector3.UP * 1.0) if tg != null and is_instance_valid(tg) and not tg.is_dead() else aim
-		var hand = n.global_position if n != null and is_instance_valid(n) else who.global_position + Vector3.UP * 1.3
+		var c = (tg_g.global_position + Vector3.UP * 1.0) if tg_g != null and is_instance_valid(tg_g) and not tg_g.is_dead() else aim
+		var hand = n_g.global_position if n_g != null and is_instance_valid(n_g) else who_g.global_position + Vector3.UP * 1.3
 		var p: Vector3
 		var ret = opts.get("return", true)
 		var ko = 0.5 if ret else 1.0
@@ -3342,7 +3392,7 @@ static func _spin_throw(who: Node3D, dmg: float, mode: String, opts := {}) -> vo
 			"orbit_self":
 				var a = k * TAU * float(opts.get("turns", 2.0))
 				var rr = float(opts.get("orbit", 3.0)) * sin(PI * clampf(k * 1.15, 0.0, 1.0))
-				var wf = who.global_position + Vector3.UP * 1.1
+				var wf = who_g.global_position + Vector3.UP * 1.1
 				p = wf + Vector3(cos(a), 0, sin(a)) * rr
 			"roll":
 				var g0 = Vector3(start.x, Game.ground_height(start.x, start.z) + R * sc * 0.9, start.z)
@@ -3350,7 +3400,7 @@ static func _spin_throw(who: Node3D, dmg: float, mode: String, opts := {}) -> vo
 				var g1 = Vector3(far.x, Game.ground_height(far.x, far.z) + R * sc * 0.9, far.z)
 				if k < ko:
 					p = g0.lerp(g1, k / ko)
-					p.y = Game.ground_height(p.x, p.z) + R * sc * 0.9
+					p.y = Game.ayak_yeri(p) + R * sc * 0.9
 				else:
 					p = g1.lerp(hand, (k - ko) / (1.0 - ko))
 			_:
@@ -3360,7 +3410,7 @@ static func _spin_throw(who: Node3D, dmg: float, mode: String, opts := {}) -> vo
 					p = (c + (c - start).normalized() * 1.5).lerp(hand, (k - ko) / (1.0 - ko))
 		if not p.is_finite():
 			return
-		copy.global_position = p
+		copy_can.global_position = p
 		var tnow = Time.get_ticks_msec() / 1000.0 - t0
 		var ang = tnow * spin * TAU
 		if wire_mi != null:
@@ -3377,25 +3427,25 @@ static func _spin_throw(who: Node3D, dmg: float, mode: String, opts := {}) -> vo
 		if orient_path:
 			var mv = p - last_p[0]
 			if mv.length() > 0.001:
-				copy.global_transform = Transform3D(Basis.looking_at(-mv.normalized(), Vector3.UP if absf(mv.normalized().y) < 0.95 else Vector3.RIGHT), p)
+				copy_can.global_transform = Transform3D(Basis.looking_at(-mv.normalized(), Vector3.UP if absf(mv.normalized().y) < 0.95 else Vector3.RIGHT), p)
 			last_p[0] = p
 		elif vertical:
 			var dirv = (c - start); dirv.y = 0
-			copy.global_transform.basis = Basis.looking_at(dirv.normalized() if dirv.length() > 0.1 else f, Vector3.UP).rotated(Vector3.UP, PI * 0.5) * Basis(Vector3(0, 0, 1), ang)
-			copy.global_transform.basis = copy.global_transform.basis.scaled(Vector3.ONE * sc)
+			copy_can.global_transform.basis = Basis.looking_at(dirv.normalized() if dirv.length() > 0.1 else f, Vector3.UP).rotated(Vector3.UP, PI * 0.5) * Basis(Vector3(0, 0, 1), ang)
+			copy_can.global_transform.basis = copy_can.global_transform.basis.scaled(Vector3.ONE * sc)
 		else:
 			# yassı yüz yere paralel (XY düzlemli model): X ekseni etrafında 90° yatır, Y'de döndür
-			copy.global_transform.basis = (Basis(Vector3.UP, ang) * Basis(Vector3.RIGHT, PI * 0.5)).scaled(Vector3.ONE * sc)
+			copy_can.global_transform.basis = (Basis(Vector3.UP, ang) * Basis(Vector3.RIGHT, PI * 0.5)).scaled(Vector3.ONE * sc)
 		# yol boyunca vuruş (her hedefe 0.3 sn'de bir)
-		for fi in who.get_tree().get_nodes_in_group("fighters"):
-			if fi == who or not Combat.hostile(who, fi) or fi.is_dead():
+		for fi in who_g.get_tree().get_nodes_in_group("fighters"):
+			if fi == who_g or not Combat.hostile(who_g, fi) or fi.is_dead():
 				continue
 			if fi.global_position.distance_to(p - Vector3.UP * 0.9) < R * sc * 0.8 + 0.5:
 				var id = fi.get_instance_id()
 				if tnow - float(hit_t.get(id, -9.0)) > 0.3:
 					hit_t[id] = tnow
 					var inf = info.duplicate()
-					inf["attacker"] = who
+					inf["attacker"] = who_g
 					fi.take_hit(inf)
 					if not fi in pierced:
 						pierced.append(fi)
@@ -3464,9 +3514,9 @@ static func _senbon_volley(who: Node3D, dmg: float, i: int) -> void:
 		if delay <= 0.0:
 			Projectile.tool(who, from, d, "senbon", tg)
 		else:
-			who.get_tree().create_timer(delay).timeout.connect(Combat.if_alive([who], func():
+			who.get_tree().create_timer(delay).timeout.connect(func():
 				if is_instance_valid(who):
-					Projectile.tool(who, from, d, "senbon", tg)))
+					Projectile.tool(who, from, d, "senbon", tg))
 	match i:
 		0, 1:   # tek elden üç iğne
 			var o = s0 + side * (0.25 if i == 0 else -0.25)
@@ -3526,7 +3576,7 @@ static func _kirigakure(who: Node3D) -> void:
 		var a = TAU * k / 6.0
 		FX.smoke_puff(who.global_position + Vector3(cos(a), 0.6, sin(a)) * 2.0, 1.0, 10)
 	var tg = _hira_target(who)
-	who.get_tree().create_timer(0.5).timeout.connect(Combat.if_alive([who, tg], func():
+	who.get_tree().create_timer(0.5).timeout.connect(func():
 		if not is_instance_valid(who) or tg == null or not is_instance_valid(tg):
 			return
 		var back = tg.global_position - who.global_position
@@ -3534,7 +3584,7 @@ static func _kirigakure(who: Node3D) -> void:
 		back = back.normalized() if back.length() > 0.01 else Vector3.FORWARD
 		FX.smoke_puff(who.global_position + Vector3.UP, 0.8, 8)
 		_blink(who, tg, back * 1.6)
-		FX.smoke_puff(who.global_position + Vector3.UP, 0.8, 8)))
+		FX.smoke_puff(who.global_position + Vector3.UP, 0.8, 8))
 
 
 ## Hiramekarei'nin chakra çekici: kılıcın ucunda yarı saydam mavi dev çekiç başı (kısa süre)
@@ -3571,7 +3621,7 @@ static func _kusa_iai(who: Node3D, dmg: float) -> void:
 	f = f.normalized()
 	var from = who.global_position
 	var to = from + f * 5.0
-	to.y = Game.ground_height(to.x, to.z)
+	to.y = Game.ayak_yeri(to)
 	var bl = Color(0.55, 0.8, 1.0)
 	VFX.bolt(from + Vector3.UP, to + Vector3.UP, bl, 0.3, 0.35, 4)
 	LazyFx.g("WindFX").streak(func(t: float) -> Vector3:
@@ -3580,14 +3630,14 @@ static func _kusa_iai(who: Node3D, dmg: float) -> void:
 	if who is CharacterBody3D:
 		who.velocity = Vector3.ZERO
 	Sfx.play("whoosh", to, 1.8, 0.6)
-	who.get_tree().create_timer(0.32).timeout.connect(Combat.if_alive([who], func():
+	who.get_tree().create_timer(0.32).timeout.connect(func():
 		if not is_instance_valid(who):
 			return
 		for k in 5:
 			var q = from.lerp(to, (k + 0.5) / 5.0) + Vector3.UP
 			Combat.hit_sphere(who, q, 1.4, {"dmg": dmg * 0.45, "knock": 7.0, "kind": "heavy", "hitstop": 0.06, "melee": false, "bleed": 4.0})
 			FX.hit_spark(q, Color(0.85, 0.9, 1.0), 0.9)
-		VFX.slowmo(0.2, 0.25)))
+		VFX.slowmo(0.2, 0.25))
 
 
 ## Kiba: iki ağzın kök/uç noktaları (sağ + sol el)
@@ -3629,7 +3679,7 @@ static func _kiba_strike(who: Node3D, i: int, dmg: float, f: Vector3, side: Vect
 			var q: Vector3 = who.global_position + f * 4.0
 			if tg != null and tg.global_position.distance_to(who.global_position) < 14.0:
 				q = tg.global_position
-			q.y = Game.ground_height(q.x, q.z)
+			q.y = Game.ayak_yeri(q)
 			VFX.bolt(q + Vector3.UP * 30.0, q, Color(0.75, 0.88, 1.0), 0.9, 0.5, 6)
 			for k in 8:
 				var a = TAU * k / 8.0
@@ -3678,19 +3728,19 @@ static func _style_start(id: String, i: int, who: Node3D) -> void:
 			ov.fist = {"Right": 0.55, "Left": 0.55}   # pençe
 			if i in [0, 1, 3] and who is CharacterBody3D:   # kanon: vur-kaç — pençeden hemen sonra dört ayak geri sekiş
 				var ht = [0.16, 0.16, 0.0, 0.27][i] / speed(id)
-				who.get_tree().create_timer(ht + 0.06).timeout.connect(Combat.if_alive([who], func():
+				who.get_tree().create_timer(ht + 0.06).timeout.connect(func():
 					if is_instance_valid(who):
 						var fb: Vector3 = who.face_dir() if who.has_method("face_dir") else Vector3.FORWARD
 						who.velocity.x = -fb.x * 6.5
 						who.velocity.z = -fb.z * 6.5
-						who.velocity.y = 3.0))
+						who.velocity.y = 3.0)
 			if i == 5 and who is CharacterBody3D:   # Gatsūga: kendi ekseninde dönerek hücum
 				var f: Vector3 = who.face_dir() if who.has_method("face_dir") else Vector3.FORWARD
-				who.get_tree().create_timer(0.3 / speed(id)).timeout.connect(Combat.if_alive([who], func():
+				who.get_tree().create_timer(0.3 / speed(id)).timeout.connect(func():
 					if is_instance_valid(who):
 						who.velocity.x = f.x * 17.0
 						who.velocity.z = f.z * 17.0
-						LazyFx.g("WindFX").swirl(who.global_position + Vector3.UP * 0.4, 0.9, 1.6, 0.5, 8, Color(0.85, 0.82, 0.75, 0.85), true)))
+						LazyFx.g("WindFX").swirl(who.global_position + Vector3.UP * 0.4, 0.9, 1.6, 0.5, 8, Color(0.85, 0.82, 0.75, 0.85), true))
 		"style_uchiha":
 			ov.fist = {"Right": 1.0, "Left": 1.0}
 		"style_hozuki":
@@ -3715,10 +3765,10 @@ static func _style_start(id: String, i: int, who: Node3D) -> void:
 				_rai_hand(who, (0.75 if i == 5 else 0.4) / speed(id), i == 5)
 				Sfx.play("chidori", who.global_position + Vector3.UP, 1.3 if i != 5 else 1.0, 0.5)
 			if i == 5:   # Chidori koşusu: el yere sürtülür, toprak yarılır (hendek), hedefin dibine kadar
-				who.get_tree().create_timer(0.22 / speed(id)).timeout.connect(Combat.if_alive([who], func():
+				who.get_tree().create_timer(0.22 / speed(id)).timeout.connect(func():
 					if not is_instance_valid(who) or int(who.get_meta("style_tok", 0)) != tok:
 						return
-					_chidori_run(who, 0.36 / speed(id))))
+					_chidori_run(who, 0.36 / speed(id)))
 		"style_tip":
 			ov.fist = {"Right": -1.0, "Left": -1.0} if i != 5 else {"Right": 1.0, "Left": 0.6}
 			if i in [0, 1]:   # Chakra Neşteri: parmak uçlarından mavi bıçak (kurulum + kesik boyunca)
@@ -3754,9 +3804,9 @@ static func _style_start(id: String, i: int, who: Node3D) -> void:
 		"style_jin_kokuo":
 			ov.fist = {"Right": 1.0, "Left": 1.0}
 			if i == 5:   # Kōjōki: sırttaki kazandan buhar fışkırır, roket gibi öne
-				who.get_tree().create_timer(0.5 / speed(id)).timeout.connect(Combat.if_alive([who], func():
+				who.get_tree().create_timer(0.5 / speed(id)).timeout.connect(func():
 					if is_instance_valid(who) and int(who.get_meta("style_tok", 0)) == tok:
-						_steam_rocket(who, 0.22)))
+						_steam_rocket(who, 0.22))
 		"style_jin_saiken":
 			ov.fist = {"Right": -0.8, "Left": -0.8}
 		"style_jin_chomei":
@@ -3792,7 +3842,7 @@ static func _style_start(id: String, i: int, who: Node3D) -> void:
 				var pjl = LazyFx.g("PathJutsu").get_pinst()
 				if pjl:
 					pjl._rai_cloak(who, 0.55 / speed(id))
-				who.get_tree().create_timer(0.14 / speed(id)).timeout.connect(Combat.if_alive([who], func():
+				who.get_tree().create_timer(0.14 / speed(id)).timeout.connect(func():
 					if is_instance_valid(who) and int(who.get_meta("style_tok", 0)) == tok and who is CharacterBody3D:
 						var tgl = _near_foe(who, 9.0)
 						var dl = who.face_dir()
@@ -3800,7 +3850,7 @@ static func _style_start(id: String, i: int, who: Node3D) -> void:
 							dl = tgl.global_position - who.global_position
 							dl.y = 0
 							dl = dl.normalized()
-						who.velocity = dl * 15.0 + Vector3(0, who.velocity.y, 0)))
+						who.velocity = dl * 15.0 + Vector3(0, who.velocity.y, 0))
 		"style_silah":
 			ov.fist = {"Right": 0.8, "Left": 0.8}
 			if i in [0, 1, 4]:   # parşömen iki el arasında açılır (mühürden mühüre silah)
@@ -3813,35 +3863,35 @@ static func _style_start(id: String, i: int, who: Node3D) -> void:
 			var tgh = _hira_target(who)
 			match i:
 				1:   # en yakın kunaiye (hedefin yanındaki) ışınlan
-					who.get_tree().create_timer(0.08 / speed(id)).timeout.connect(Combat.if_alive([who], func():
+					who.get_tree().create_timer(0.08 / speed(id)).timeout.connect(func():
 						if is_instance_valid(who) and int(who.get_meta("style_tok", 0)) == tok:
 							var kp = _hira_mark_near(who, tgh.global_position if tgh else who.global_position + who.face_dir() * 4.0)
 							if kp != Vector3.INF:
 								_hira_hop(who, kp, tgh)
 							elif tgh and tgh.global_position.distance_to(who.global_position) < 10.0:
-								_hira_hop(who, tgh.global_position - (tgh.global_position - who.global_position).normalized() * 1.3, tgh)))
+								_hira_hop(who, tgh.global_position - (tgh.global_position - who.global_position).normalized() * 1.3, tgh))
 				2:   # Ni no Dan: işaretli rakibin ARKASINDA belir
-					who.get_tree().create_timer(0.1 / speed(id)).timeout.connect(Combat.if_alive([who, tgh], func():
+					who.get_tree().create_timer(0.1 / speed(id)).timeout.connect(func():
 						if is_instance_valid(who) and int(who.get_meta("style_tok", 0)) == tok and is_instance_valid(tgh) and tgh.global_position.distance_to(who.global_position) < 14.0:
 							var away = tgh.global_position - who.global_position
 							away.y = 0
-							_hira_hop(who, tgh.global_position + away.normalized() * 1.1, tgh)))
+							_hira_hop(who, tgh.global_position + away.normalized() * 1.1, tgh))
 				3:   # kunai hedefin üstüne atılır, havada yakalanır: yukarıdan iniş
 					if tgh and tgh.global_position.distance_to(who.global_position) < 14.0:
 						var top = tgh.global_position + Vector3.UP * 3.2
 						_hira_throw(who, who.global_position + Vector3.UP * 1.5, top, 0.12, false)
-						who.get_tree().create_timer(0.14 / speed(id)).timeout.connect(Combat.if_alive([who, tgh], func():
+						who.get_tree().create_timer(0.14 / speed(id)).timeout.connect(func():
 							if is_instance_valid(who) and int(who.get_meta("style_tok", 0)) == tok and is_instance_valid(tgh):
 								_hira_hop(who, top - (tgh.global_position - who.global_position).normalized() * 0.4, tgh, false)
 								if who is CharacterBody3D:
-									who.velocity = Vector3(0, -14.0, 0)))
+									who.velocity = Vector3(0, -14.0, 0))
 				5:   # Rasengan yoğrulur; vuruştan hemen önce hedefin arkasında sarı flaş
 					_rasen_hand(who, 0.6 / speed(id))
-					who.get_tree().create_timer(0.48 / speed(id)).timeout.connect(Combat.if_alive([who, tgh], func():
+					who.get_tree().create_timer(0.48 / speed(id)).timeout.connect(func():
 						if is_instance_valid(who) and int(who.get_meta("style_tok", 0)) == tok and is_instance_valid(tgh) and tgh.global_position.distance_to(who.global_position) < 16.0:
 							var away2 = tgh.global_position - who.global_position
 							away2.y = 0
-							_hira_hop(who, tgh.global_position + away2.normalized() * 1.0, tgh)))
+							_hira_hop(who, tgh.global_position + away2.normalized() * 1.0, tgh))
 		"style_kagit":
 			ov.fist = {"Right": -0.8, "Left": -0.8}
 			if i == 4:   # kâğıt kanatlar sırttan açılır (kısa)
@@ -3861,7 +3911,7 @@ static func _style_start(id: String, i: int, who: Node3D) -> void:
 			if i == 2:   # Shunshin: kaybolup rakibin arkasında belir
 				var tg4 = _near_foe(who, 8.0)
 				if tg4:
-					who.get_tree().create_timer(0.14 / speed(id)).timeout.connect(Combat.if_alive([who, tg4], func():
+					who.get_tree().create_timer(0.14 / speed(id)).timeout.connect(func():
 						if is_instance_valid(who) and is_instance_valid(tg4):
 							var bk = tg4.global_position - who.global_position
 							bk.y = 0
@@ -3870,7 +3920,7 @@ static func _style_start(id: String, i: int, who: Node3D) -> void:
 							_blink_plain(who, tg4, bk * 1.1)
 							if "facing" in who:
 								who.facing += PI   # sırtı rakibe: geriye dirsek
-							FX.speed_lines(who.global_position + Vector3.UP, -bk)))
+							FX.speed_lines(who.global_position + Vector3.UP, -bk))
 			elif i == 3 or i == 5:   # avuçta şimşek toplanır (ref hatake_0)
 				_rai_hand(who, [0, 0, 0, 0.35, 0, 0.78][i] / speed(id), i == 5)
 		"style_sarutobi":
@@ -3887,12 +3937,12 @@ static func _style_start(id: String, i: int, who: Node3D) -> void:
 					for k in 6:
 						var a3 = TAU * k / 6.0
 						_smoke_puff_at(who.global_position + Vector3(cos(a3), 0.5, sin(a3)) * 1.4, 0.8, 6, Vector3.UP, Color(0.92, 0.95, 1.0, 0.85))
-					who.get_tree().create_timer(0.28 / speed(id)).timeout.connect(Combat.if_alive([who, tg3], func():
+					who.get_tree().create_timer(0.28 / speed(id)).timeout.connect(func():
 						if is_instance_valid(who) and is_instance_valid(tg3):
 							var sd = (tg3.global_position - who.global_position).cross(Vector3.UP).normalized()
 							_smoke_puff_at(who.global_position + Vector3.UP, 0.7, 8, Vector3.UP, Color(0.92, 0.95, 1.0, 0.85))
 							_blink_plain(who, tg3, sd * 1.3)
-							_smoke_puff_at(who.global_position + Vector3.UP, 0.7, 8, Vector3.UP, Color(0.92, 0.95, 1.0, 0.85))))
+							_smoke_puff_at(who.global_position + Vector3.UP, 0.7, 8, Vector3.UP, Color(0.92, 0.95, 1.0, 0.85)))
 			elif i == 5:   # bedene doğal şimşek çekilir (ref kurosuki_0): göğe uzanan sütun
 				var top = who.global_position + Vector3.UP * 18.0
 				VFX.bolt(top, who.global_position + Vector3.UP * 1.8, Color(0.85, 0.93, 1.0), 0.5, 0.35, 4)
@@ -3902,9 +3952,9 @@ static func _style_start(id: String, i: int, who: Node3D) -> void:
 			if i == 2:   # Kemuri Utsuri: dumana dağılıp rakibin arkasında katılaşır
 				var tg2 = _near_foe(who, 9.0)
 				if tg2:
-					who.get_tree().create_timer(0.16 / speed(id)).timeout.connect(Combat.if_alive([who, tg2], func():
+					who.get_tree().create_timer(0.16 / speed(id)).timeout.connect(func():
 						if is_instance_valid(who) and is_instance_valid(tg2):
-							_smoke_shift(who, tg2)))
+							_smoke_shift(who, tg2))
 			elif i == 5:   # Tatsumaki: beden kısmen dumana döner (eller katı) — ref iburi_4
 				_smoke_body(who, 1.0 / speed(id))
 		"style_kamizuru":
@@ -3926,29 +3976,29 @@ static func _style_start(id: String, i: int, who: Node3D) -> void:
 		"style_yuki":
 			ov.fist = {"Right": 0.35, "Left": 0.35}   # parmak arasında iğne
 			if i in [0, 1, 3] and who is CharacterBody3D and i != 3:   # çevik: atıştan sonra yana sekme
-				who.get_tree().create_timer(0.22 / speed(id)).timeout.connect(Combat.if_alive([who], func():
+				who.get_tree().create_timer(0.22 / speed(id)).timeout.connect(func():
 					if is_instance_valid(who):
 						var fb: Vector3 = who.face_dir() if who.has_method("face_dir") else Vector3.FORWARD
 						var sd = Vector3.UP.cross(fb) * (1.0 if i == 0 else -1.0)
 						who.velocity.x = sd.x * 5.5 - fb.x * 2.0
 						who.velocity.z = sd.z * 5.5 - fb.z * 2.0
-						who.velocity.y = 2.5))
+						who.velocity.y = 2.5)
 		"style_sakin":
 			ov.fist = {"Right": -1.0, "Left": 0.5}
 			if i == 5:   # Ōgon Sōsō: iki açık avuç vuruş anında yumruğa kapanır
 				var tk6 = tok
-				who.get_tree().create_timer(0.7 / speed(id)).timeout.connect(Combat.if_alive([who], func():
+				who.get_tree().create_timer(0.7 / speed(id)).timeout.connect(func():
 					if is_instance_valid(who) and int(who.get_meta("style_tok", 0)) == tk6:
-						ov.fist = {"Right": 1.0, "Left": 1.0}))
+						ov.fist = {"Right": 1.0, "Left": 1.0})
 		"style_satetsu":
 			ov.fist = {"Right": -1.0, "Left": -1.0}   # parmaklar açık: mıknatıs
 		"style_sabaku":
 			ov.fist = {"Right": -1.0, "Left": 0.6}
 			if i == 5:   # Sōsō: açık avuç vuruş anında yumruğa kapanır
 				var tk5 = tok
-				who.get_tree().create_timer(0.48 / speed(id)).timeout.connect(Combat.if_alive([who], func():
+				who.get_tree().create_timer(0.48 / speed(id)).timeout.connect(func():
 					if is_instance_valid(who) and int(who.get_meta("style_tok", 0)) == tk5:
-						ov.fist = {"Right": 1.0, "Left": 0.6}))
+						ov.fist = {"Right": 1.0, "Left": 0.6})
 		"style_uzumaki":
 			ov.fist = {"Right": -0.5, "Left": -0.5}
 		"style_yotsuki":
@@ -3963,9 +4013,9 @@ static func _style_start(id: String, i: int, who: Node3D) -> void:
 			_bone_blade(who)
 			if i == 3:
 				_bone_spikes(who, ["RightUpperArm", "LeftUpperArm", "RightLowerArm", "LeftLowerArm", "UpperChest"], 0.75 / speed(id))
-	who.get_tree().create_timer(1.5).timeout.connect(Combat.if_alive([who], func():
+	who.get_tree().create_timer(1.5).timeout.connect(func():
 		if is_instance_valid(who) and int(who.get_meta("style_tok", 0)) == tok:
-			_style_end(who)))
+			_style_end(who))
 
 
 static func _style_end(who: Node3D) -> void:
@@ -4002,7 +4052,7 @@ static func _style_end(who: Node3D) -> void:
 			var bm = m.get("body_mesh")
 			var smat = bm.get_surface_override_material(0) if bm else null
 			if smat is ShaderMaterial and smat.get_shader_parameter("sage_marks") != null and int(smat.get_shader_parameter("sage_marks")) == 5:
-				smat.set_shader_parameter("sage_marks", prev)
+				CharacterModel.ten_yaz(smat, "sage_marks", prev)
 
 
 ## Bubun Baika: vuruş anına doğru büyür, vuruştan sonra küçülür (gerçek kemik büyümesi — PoseOverlay.grow)
@@ -4011,14 +4061,14 @@ static func _grow_in(who: Node3D, ov, g: Dictionary, hit_t: float, tok: int) -> 
 		return
 	var steps = 8
 	for k in steps + 6:
-		who.get_tree().create_timer(hit_t * float(k) / steps).timeout.connect(Combat.if_alive([who], func():
+		who.get_tree().create_timer(hit_t * float(k) / steps).timeout.connect(func():
 			if not is_instance_valid(who) or int(who.get_meta("style_tok", 0)) != tok:
 				return
 			var u = clampf(float(k) / (steps * 0.7), 0.0, 1.0) if k <= steps else clampf(1.0 - float(k - steps) / 6.0, 0.0, 1.0)   # vuruştan önce doruğa: vuruş boyunca dev
 			var d = {}
 			for b in g:
 				d[b] = lerpf(1.0, float(g[b]), u * u * (3.0 - 2.0 * u))
-			ov.grow = d))
+			ov.grow = d)
 
 
 ## Gōsuiwan / Senninka: kol kasları gerçek kemikle kalınlaşır (PoseOverlay.bulk), vuruştan sonra iner
@@ -4030,12 +4080,12 @@ static func _bulk_in(who: Node3D, ov, b: Dictionary, hit_t: float, tok: int) -> 
 	who.set_meta("style_bulk", mine)
 	var steps = 8
 	for k in steps + 6:
-		who.get_tree().create_timer(hit_t * float(k) / steps).timeout.connect(Combat.if_alive([who], func():
+		who.get_tree().create_timer(hit_t * float(k) / steps).timeout.connect(func():
 			if not is_instance_valid(who) or int(who.get_meta("style_tok", 0)) != tok:
 				return
 			var u = clampf(float(k) / (steps * 0.7), 0.0, 1.0) if k <= steps else clampf(1.0 - float(k - steps) / 6.0, 0.0, 1.0)
 			for bn in b:
-				ov.bulk[bn] = lerpf(1.0, float(b[bn]), u * u * (3.0 - 2.0 * u))))
+				ov.bulk[bn] = lerpf(1.0, float(b[bn]), u * u * (3.0 - 2.0 * u)))
 
 
 ## Jūgo: dirsekten fışkıran beyaz buhar jeti (yumruğu ivmelendirir)
@@ -4043,7 +4093,7 @@ static func _jet(who: Node3D, bone: String, at_t: float) -> void:
 	var pj = LazyFx.g("PathJutsu").get_pinst()
 	if pj == null:
 		return
-	who.get_tree().create_timer(maxf(0.0, at_t - 0.12)).timeout.connect(Combat.if_alive([who], func():
+	who.get_tree().create_timer(maxf(0.0, at_t - 0.12)).timeout.connect(func():
 		if not is_instance_valid(who):
 			return
 		var m = who.get("model")
@@ -4060,7 +4110,7 @@ static func _jet(who: Node3D, bone: String, at_t: float) -> void:
 		var e = bt * Vector3(0, 0.12, 0) - f * 0.2
 		VFX.shockwave(e - f * 0.25, Color(1.0, 0.9, 0.75), 1.2, 0.18, false, -f)
 		LazyFx.g("WindFX").streak(func(u: float) -> Vector3: return e - f * (0.2 + u * 2.4), 0.2, 0.05, Color(1, 0.95, 0.85), 0.0, 6)
-		Sfx.play("whoosh", who.global_position, 1.6, 0.6)))
+		Sfx.play("whoosh", who.global_position, 1.6, 0.6))
 
 
 ## Senninka görünüşü (ref jugo_0/2): ten boz-griye döner, boyundan kara lanet lekeleri yayılır (toon sage_marks 5); kombo bitince geri
@@ -4076,12 +4126,16 @@ static func _senninka_look(who: Node3D) -> void:
 	if smat is ShaderMaterial:
 		var pv = smat.get_shader_parameter("sage_marks")
 		prev = int(pv) if pv != null else 0
-		smat.set_shader_parameter("sage_marks", 5)
+		CharacterModel.ten_yaz(smat, "sage_marks", 5)
 	who.set_meta("senninka_look", prev)
 	var tw = who.create_tween()
-	tw.tween_method(Combat.if_alive([m], func(k: float):
-		if is_instance_valid(m) and who.has_meta("senninka_look"):
-			m.set_skin_tint(Color(0.58, 0.5, 0.44), k)), 0.0, 0.75, 0.2)
+	var who_kutu := [who]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	var m_kutu := [m]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	tw.tween_method(func(k: float):
+		var m_can = VFX.canli(m_kutu)
+		var who_can: Node3D = VFX.canli(who_kutu)
+		if is_instance_valid(m_can) and who_can.has_meta("senninka_look"):
+			m_can.set_skin_tint(Color(0.58, 0.5, 0.44), k), 0.0, 0.75, 0.2)
 
 
 ## Senninka kolu (ref jugo_2/3): ön kol + yumruk boz taş balyoza dönüşür — kalınlaşan gövde, kemik pütürleri, dirsek tarafında
@@ -4183,21 +4237,21 @@ static func _chidori_run(who: Node3D, dur: float) -> void:
 	var from = who.global_position
 	var f = who.face_dir() if who.has_method("face_dir") else Vector3.FORWARD
 	var to = (tg.global_position - (tg.global_position - from).normalized() * 0.9) if tg else from + f * 7.0
-	to.y = Game.ground_height(to.x, to.z)
+	to.y = Game.ayak_yeri(to)
 	if tg and who.has_method("face_dir") and "facing" in who:
 		var d = tg.global_position - from
 		who.facing = atan2(-d.x, -d.z)
 	var rai = Color(0.68, 0.86, 1.0)
 	var n = 6
 	for k in n:
-		who.get_tree().create_timer(dur * k / n).timeout.connect(Combat.if_alive([who], func():
+		who.get_tree().create_timer(dur * k / n).timeout.connect(func():
 			if not is_instance_valid(who):
 				return
 			var q = from.lerp(to, float(k) / n) + (to - from).normalized().cross(Vector3.UP) * 0.35
-			q.y = Game.ground_height(q.x, q.z)
+			q.y = Game.ayak_yeri(q)
 			VFX.cracks(q, 1.0, Color(0.12, 0.12, 0.16, 0.85), 2.0)
 			VFX.debris(q, Color(0.55, 0.5, 0.42), 4, 3.5, 0.18)
-			VFX.bolt(q + Vector3.UP * 0.1, q + Vector3(randf_range(-0.8, 0.8), randf_range(0.3, 1.0), randf_range(-0.8, 0.8)), rai, 0.1, 0.2, 1)))
+			VFX.bolt(q + Vector3.UP * 0.1, q + Vector3(randf_range(-0.8, 0.8), randf_range(0.3, 1.0), randf_range(-0.8, 0.8)), rai, 0.1, 0.2, 1))
 	FX.speed_lines(from + Vector3.UP, (to - from).normalized())
 	var tw = who.create_tween()
 	tw.tween_property(who, "global_position", to, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
@@ -4219,9 +4273,9 @@ static func _scalpel(who: Node3D, right: bool, dur: float) -> void:
 	mi.material_override = VFX.mat_bolt(Color(0.6, 0.9, 1.0), 1.2)
 	ba.add_child(mi)
 	pj._hand_glow(ba, "blade", Color(0.35, 0.65, 1.0))
-	who.get_tree().create_timer(dur).timeout.connect(Combat.if_alive([ba], func():
+	who.get_tree().create_timer(dur).timeout.connect(func():
 		if is_instance_valid(ba):
-			ba.queue_free()))
+			ba.queue_free())
 
 
 ## Ōkashō: yumrukta toplanan chakra (beyaz-mavi parıltı), dur sn
@@ -4233,9 +4287,9 @@ static func _tip_fist(who: Node3D, dur: float) -> void:
 	if ba == null:
 		return
 	pj._hand_glow(ba, "palm", Color(0.55, 0.85, 1.0))
-	who.get_tree().create_timer(dur).timeout.connect(Combat.if_alive([ba], func():
+	who.get_tree().create_timer(dur).timeout.connect(func():
 		if is_instance_valid(ba):
-			ba.queue_free()))
+			ba.queue_free())
 
 
 ## Shukaku kısmi dönüşüm: sağ kolun çevresinde dönen kum taneleri (kemiğe bağlı) — kol kum pençeye döner
@@ -4249,9 +4303,9 @@ static func _sand_arm(who: Node3D, dur: float) -> void:
 			continue
 		FX.burst(Vector3(0, 0.1, 0), {"amount": 40, "life": 0.5, "explosive": 0.0, "local": true, "parent": ba, "tex": FX.tex_soft, "add": false, "size": 0.16, "radius": 0.14,
 			"vmin": 0.1, "vmax": 0.4, "spread": 180.0, "orbit": 1.5, "colors": [Color(0.9, 0.75, 0.5, 0.95), Color(0.78, 0.62, 0.4, 0.7), Color(0.7, 0.55, 0.35, 0.0)]}).one_shot = false
-		who.get_tree().create_timer(dur).timeout.connect(Combat.if_alive([ba], func():
+		who.get_tree().create_timer(dur).timeout.connect(func():
 			if is_instance_valid(ba):
-				ba.queue_free()))
+				ba.queue_free())
 
 
 ## Kedi pençesi izi: üç paralel mavi alev kesiği (çapraz; right = sağ üstten sol alta)
@@ -4305,9 +4359,9 @@ static func _lava_fist(who: Node3D, bone: String, dur: float) -> void:
 	mi.position = Vector3(0, 0.08, 0.02)
 	mi.scale = Vector3(0.085, 0.1, 0.085)
 	ba.add_child(mi)
-	who.get_tree().create_timer(dur).timeout.connect(Combat.if_alive([ba], func():
+	who.get_tree().create_timer(dur).timeout.connect(func():
 		if is_instance_valid(ba):
-			ba.queue_free()))
+			ba.queue_free())
 
 
 ## Han: Kōjōki — sırttan buhar jeti, kısa roket atılış (en yakın rakibe)
@@ -4316,11 +4370,11 @@ static func _steam_rocket(who: Node3D, dur: float) -> void:
 	var from = who.global_position
 	var f = who.face_dir() if who.has_method("face_dir") else Vector3.FORWARD
 	var to = (tg.global_position - (tg.global_position - from).normalized() * 1.0) if tg else from + f * 6.0
-	to.y = Game.ground_height(to.x, to.z)
+	to.y = Game.ayak_yeri(to)
 	for k in 4:
-		who.get_tree().create_timer(dur * k / 4.0).timeout.connect(Combat.if_alive([who], func():
+		who.get_tree().create_timer(dur * k / 4.0).timeout.connect(func():
 			if is_instance_valid(who):
-				LazyFx.g("BijuuArts")._steam_cloud(who.global_position + Vector3.UP * 1.2 - who.face_dir() * 0.6, 0.25, 0.7, 0.7)))
+				LazyFx.g("BijuuArts")._steam_cloud(who.global_position + Vector3.UP * 1.2 - who.face_dir() * 0.6, 0.25, 0.7, 0.7))
 	FX.speed_lines(from + Vector3.UP, (to - from).normalized())
 	who.create_tween().tween_property(who, "global_position", to, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
@@ -4337,10 +4391,10 @@ static func _bubble_trap(who: Node3D, tg: Node3D, dur: float) -> void:
 	var tw = bub.create_tween()
 	tw.tween_property(bub, "scale", Vector3.ONE * h * 1.3, 0.25).set_trans(Tween.TRANS_BACK)
 	tw.tween_interval(dur)
-	tw.tween_callback(Combat.if_alive([bub], func():
+	tw.tween_callback(func():
 		if is_instance_valid(bub):
 			VFX.puffs(bub.global_position, {"amount": 14, "life": 0.6, "size": 0.6, "radius": 0.6, "vmin": 3, "vmax": 7, "gravity": Vector3(0, -10, 0), "colors": [Color(0.95, 1, 1, 1), Color(0.75, 0.95, 0.9, 0)]})
-			bub.queue_free()))
+			bub.queue_free())
 	if tg.has_method("apply_status"):
 		tg.apply_status("bind", dur)
 	Combat.popup_text(tg.global_position + Vector3.UP * (h + 0.8), "KÖPÜĞE HAPSOLDU!", Color(0.75, 0.95, 0.9))
@@ -4367,7 +4421,7 @@ static func _bug_wings(who: Node3D, dur: float) -> void:
 	for t in n:
 		who.get_tree().create_timer(t * 0.04).timeout.connect(func():
 			for i in wings.size():
-				var w: Node3D = wings[i]
+				var w: Node3D = wings[i] if is_instance_valid(wings[i]) else null
 				if is_instance_valid(w):
 					w.rotation.z = (0.35 + sin(t * 1.1 + i) * 0.45) * (1.0 if i % 2 == 0 else -1.0))
 	who.get_tree().create_timer(dur).timeout.connect(func():
@@ -4400,9 +4454,9 @@ static func _blue_claws(who: Node3D, right: bool, left: bool, dur: float) -> voi
 			mi.material_override = VFX.mat_fire("blue", 3.0, 2.0, 0.2, 1.6, 0.05)
 			mi.position = Vector3((k - 1) * 0.035, 0.2, 0.03)
 			ba.add_child(mi)
-		who.get_tree().create_timer(dur).timeout.connect(Combat.if_alive([ba], func():
+		who.get_tree().create_timer(dur).timeout.connect(func():
 			if is_instance_valid(ba):
-				ba.queue_free()))
+				ba.queue_free())
 
 
 ## Üç bıçaklı tırpan: oyunun gerçek silah modeli (SFProps hayran modeli, yoksa CharacterModel prosedürel) — kabza (0,0,0), sap +Z
@@ -4535,7 +4589,7 @@ static func _hira_hop(who: Node3D, p: Vector3, tg: Node3D, ground := true) -> vo
 		pj._yellow_flash(who.global_position + Vector3.UP)
 	var to = p
 	if ground:
-		to.y = Game.ground_height(to.x, to.z)
+		to.y = Game.ayak_yeri(to)
 	who.global_position = to
 	if who is CharacterBody3D:
 		who.velocity = Vector3.ZERO
@@ -4630,10 +4684,10 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 						var dest = who.global_position + f * 1.3
 						var ptw = tg1.create_tween()
 						ptw.tween_property(tg1, "global_position", Vector3(dest.x, tg1.global_position.y, dest.z), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-						ptw.tween_callback(Combat.if_alive([tg1, who], func():
+						ptw.tween_callback(func():
 							if is_instance_valid(tg1) and not tg1.is_dead() and is_instance_valid(who):
 								tg1.take_hit(_kinfo(dmg, 1.2, {"element": "", "knock": 5.0, "kind": "heavy", "melee": true, "attacker": who}))
-								pjr._receiver_pierce(who, tg1, 1.8)))
+								pjr._receiver_pierce(who, tg1, 1.8))
 				2:   # Asura Yolu: ön kol roket olup fırlar, çarpınca patlar
 					var b = MB.new()
 					b.add("cyl", Vector3.ZERO, Vector3(0.14, 0.7, 0.14), Color(0.45, 0.45, 0.5), Vector3(90, 0, 0), 8)
@@ -4673,7 +4727,7 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 		"style_akimichi":
 			if i == 4:   # iki dev yumruk yere: şok dalgası
 				var g = who.global_position + f * 1.6
-				g.y = Game.ground_height(g.x, g.z) + 0.05
+				g.y = Game.ayak_yeri(g) + 0.05
 				VFX.shockwave(g + Vector3.UP * 0.1, Color(0.75, 0.68, 0.55), 6.0, 0.35, true)
 				VFX.cracks(g, 3.5)
 				Combat.hit_sphere(who, g + Vector3.UP * 0.5, 2.6, _kinfo(dmg, 0.6, {"element": "", "knock": 6.0, "launch": 5.0, "kind": "heavy", "melee": true}))
@@ -4711,9 +4765,9 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 					if tg:
 						var p = tg.global_position
 						for k in 3:
-							who.get_tree().create_timer(0.1 + k * 0.12).timeout.connect(Combat.if_alive([who], func():
+							who.get_tree().create_timer(0.1 + k * 0.12).timeout.connect(func():
 								if is_instance_valid(who):
-									_swarm_cloud(p + Vector3.UP * (0.5 + k * 0.8), 0.9, 0.5)))
+									_swarm_cloud(p + Vector3.UP * (0.5 + k * 0.8), 0.9, 0.5))
 						Combat.hit_sphere(who, p + Vector3.UP, 1.6, _kinfo(dmg, 1.0, {"element": "", "knock": 2.0, "launch": 5.0, "kind": "heavy", "kikai": true}))
 						_kikai_drain(who, tg, 0.04)
 				4:   # böcek küresi: yavaş büyük sürü
@@ -4722,9 +4776,9 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 					if tg:
 						var p2 = tg.global_position
 						for k in 6:
-							who.get_tree().create_timer(k * 0.12).timeout.connect(Combat.if_alive([who], func():
+							who.get_tree().create_timer(k * 0.12).timeout.connect(func():
 								if is_instance_valid(who):
-									_swarm_cloud(p2 + Vector3.UP * 1.0, 1.4, 0.6)))
+									_swarm_cloud(p2 + Vector3.UP * 1.0, 1.4, 0.6))
 						Combat.hit_sphere(who, p2 + Vector3.UP, 2.4, _kinfo(dmg, 1.3, {"element": "", "knock": 1.0, "kind": "heavy"}))
 						_kikai_drain(who, tg, 0.14)
 		"style_yilan":
@@ -4768,9 +4822,11 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 					toad.global_position = st2
 					toad.look_at(Vector3(aimg.x, st2.y, aimg.z), Vector3.UP)
 					var tw4 = toad.create_tween()
-					tw4.tween_method(Combat.if_alive([toad], func(u: float):
-						if is_instance_valid(toad):
-							toad.global_position = st2.lerp(aimg, u) + Vector3.UP * sin(u * PI) * 2.5), 0.0, 1.0, 0.4)
+					var toad_kutu := [toad]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+					tw4.tween_method(func(u: float):
+						var toad_can = VFX.canli(toad_kutu)
+						if is_instance_valid(toad_can):
+							toad_can.global_position = st2.lerp(aimg, u) + Vector3.UP * sin(u * PI) * 2.5, 0.0, 1.0, 0.4)
 					tw4.tween_callback(func():
 						FX.impact(aimg, Color(1, 0.8, 0.5), 0.8)
 						if is_instance_valid(who):
@@ -4898,7 +4954,7 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 							pjt.tether(func(): return tg.global_position + Vector3.UP * 1.1 if is_instance_valid(tg) else pt2, func(): return who.global_position + Vector3.UP * 1.1 if is_instance_valid(who) else pt2, 0.04, VFX.mat_bolt(med, 1.2), 0.35)
 				5:   # Ōkashō: yere yumruk — yer yarılır, kaya parçaları, çevre havaya
 					var g = who.global_position + f * 1.0
-					g.y = Game.ground_height(g.x, g.z)
+					g.y = Game.ayak_yeri(g)
 					VFX.cracks(g, 6.0)
 					VFX.debris(g + Vector3.UP * 0.2, Color(0.55, 0.5, 0.42), 18, 8.0, 0.4)
 					VFX.shockwave(g + Vector3.UP * 0.15, Color(0.75, 0.68, 0.55), 7.0, 0.35, true)
@@ -4928,15 +4984,15 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 							var off = Vector3(cos(a0) * 0.35, 0.6 + (k % 4) * 0.25, sin(a0) * 0.35)
 							pjz.wavy_tether(func(): return (who.global_position + Vector3.UP * 1.2 + who.face_dir() * 0.4) if is_instance_valid(who) else handz,
 								func(): return (tgt.global_position + off) if is_instance_valid(tgt) else handz, 0.028, thread, 0.65, 0.12)
-						who.get_tree().create_timer(0.15).timeout.connect(Combat.if_alive([who, tgt], func():
+						who.get_tree().create_timer(0.15).timeout.connect(func():
 							if is_instance_valid(who) and is_instance_valid(tgt):
 								Combat.hit_sphere(who, tgt.global_position + Vector3.UP, 1.0, _kinfo(dmg, 0.9, {"element": "", "knock": 0.0, "kind": "heavy", "stun": 0.5, "bind": 0.4}))
 								var to = who.global_position + who.face_dir() * 1.6
-								to.y = Game.ground_height(to.x, to.z)
-								tgt.create_tween().tween_property(tgt, "global_position", to, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)))
+								to.y = Game.ayak_yeri(to)
+								tgt.create_tween().tween_property(tgt, "global_position", to, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN))
 				2:   # Domu yumruğu: taş yumruk, kısa yarık
 					var g2 = who.global_position + f * 1.3
-					g2.y = Game.ground_height(g2.x, g2.z)
+					g2.y = Game.ayak_yeri(g2)
 					VFX.cracks(g2, 1.6)
 					FX.hit_spark(who.global_position + Vector3.UP * 1.2 + f * 1.1, Color(0.6, 0.55, 0.5), 0.9)
 					_shake(who, 0.35)
@@ -4957,9 +5013,9 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 							if is_instance_valid(who):
 								Combat.hit_sphere(who, to, 2.6, _kinfo(dmg, 1.6, {"element": "katon", "knock": 9.0, "launch": 3.0, "kind": "heavy", "burn": 3.0}))
 							fb.queue_free()))
-					who.get_tree().create_timer(1.4).timeout.connect(Combat.if_alive([mb], func():
+					who.get_tree().create_timer(1.4).timeout.connect(func():
 						if is_instance_valid(mb):
-							pjz._beast_out(mb)))
+							pjz._beast_out(mb))
 				4:   # Fūton maskesi: Atsugai — basınçlı rüzgâr akışı
 					var mb2 = pjz._mask_beast(who, -1.0, Color(0.6, 0.85, 0.7))
 					who.get_tree().create_timer(0.3).timeout.connect(func():
@@ -4968,13 +5024,13 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 						var d = who.face_dir()
 						pjz.stream_fx(mb2.global_position + d * 0.5, d, 14.0, 2.6, VFX.mat_wind(Color(0.85, 0.95, 0.9), 10.0, 7.0, Vector3(0, 0, 1), 0.65), 0.5)
 						Combat.hit_zone(who, who.global_position, d, 14.0, 26.0, 4.0, _kinfo(dmg, 1.4, {"element": "fuuton", "knock": 16.0, "launch": 3.0, "kind": "heavy", "bleed": 1.5})))
-					who.get_tree().create_timer(1.4).timeout.connect(Combat.if_alive([mb2], func():
+					who.get_tree().create_timer(1.4).timeout.connect(func():
 						if is_instance_valid(mb2):
-							pjz._beast_out(mb2)))
+							pjz._beast_out(mb2))
 				5:   # bitiriş: Atsugai + Zukokku — rüzgâr alevi büyütür, geniş alev fırtınası
 					var mf = pjz._mask_beast(who, 1.0, Color(1.0, 0.5, 0.12))
 					var mw = pjz._mask_beast(who, -1.0, Color(0.6, 0.85, 0.7))
-					who.get_tree().create_timer(0.3).timeout.connect(Combat.if_alive([who], func():
+					who.get_tree().create_timer(0.3).timeout.connect(func():
 						if not is_instance_valid(who):
 							return
 						var d = who.face_dir()
@@ -4985,7 +5041,7 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 						for k in 4:
 							VFX.linger(Vector3(o.x, Game.ground_height(o.x, o.z), o.z) + d * (5.0 + k * 3.0), "katon", Color(1.0, 0.5, 0.12), 2.0, 3.0)
 						Combat.hit_zone(who, who.global_position, d, 16.0, 30.0, 4.0, _kinfo(dmg, 2.6, {"element": "katon", "knock": 14.0, "launch": 4.0, "kind": "heavy", "burn": 4.0}))
-						_shake(who, 0.7)))
+						_shake(who, 0.7))
 					who.get_tree().create_timer(1.6).timeout.connect(func():
 						for b in [mf, mw]:
 							if is_instance_valid(b):
@@ -5014,13 +5070,13 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 						Buffs.add("suna_tate_k", 2.0, {"armor": 0.5, "_name": "Kum Kalkanı"})
 				5:   # dev kum pençe yere + büyük Renkūdan
 					var g = who.global_position + f * 2.0
-					g.y = Game.ground_height(g.x, g.z)
+					g.y = Game.ayak_yeri(g)
 					_sand_burst(g, 1.4)
 					VFX.cracks(g, 4.0)
 					Combat.hit_sphere(who, g + Vector3.UP * 0.6, 2.8, _kinfo(dmg, 1.4, {"element": "doton", "knock": 6.0, "launch": 5.0, "kind": "heavy"}))
-					who.get_tree().create_timer(0.2).timeout.connect(Combat.if_alive([who], func():
+					who.get_tree().create_timer(0.2).timeout.connect(func():
 						if is_instance_valid(who):
-							LazyFx.g("BijuuArts")._renkudan(who, {"s": 0.45, "from": who.global_position + Vector3.UP * 1.2 + who.face_dir() * 0.6, "aim": aim, "dmg": dmg * 1.4, "tgt": tg})))
+							LazyFx.g("BijuuArts")._renkudan(who, {"s": 0.45, "from": who.global_position + Vector3.UP * 1.2 + who.face_dir() * 0.6, "aim": aim, "dmg": dmg * 1.4, "tgt": tg}))
 					_shake(who, 0.5)
 		"style_jin_matatabi":
 			var tg = _near_foe(who, 14.0)
@@ -5065,7 +5121,7 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 						pass
 				5:   # lav yumruğu yere: erimiş yarık + lav gölü
 					var g = who.global_position + f * 1.6
-					g.y = Game.ground_height(g.x, g.z)
+					g.y = Game.ayak_yeri(g)
 					VFX.cracks(g, 4.5, Color(1.0, 0.45, 0.05, 0.95), 3.0)
 					VFX.debris(g, Color(0.25, 0.12, 0.08), 10, 6.0, 0.25)
 					LazyFx.g("BijuuArts")._lava_pool(who, g, 0.28, dmg * 0.3, 4.0)
@@ -5128,22 +5184,22 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 				2:   # iki dokunaç kavrayıp çarpar
 					for k in 2:
 						var off = f.cross(Vector3.UP) * (k - 0.5) * 1.2
-						who.get_tree().create_timer(k * 0.1).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(k * 0.1).timeout.connect(func():
 							if is_instance_valid(who):
-								LazyFx.g("BijuuArts")._tako_ude(who, {"s": 0.5, "dmg": dmg * 1.0, "aim": aim + off, "tgt": tg, "base_h": 1.7 + k * 0.15})))
+								LazyFx.g("BijuuArts")._tako_ude(who, {"s": 0.5, "dmg": dmg * 1.0, "aim": aim + off, "tgt": tg, "base_h": 1.7 + k * 0.15}))
 				3:   # Ran Taijutsu ritmi: üç dokunaç sırayla iki yandan kamçılar (düz vuruşta klon yok — 2026-12-08 kullanıcı)
 					for k in 3:
 						var sd = side * (1.0 if k % 2 == 0 else -1.0) * 1.1
-						who.get_tree().create_timer(k * 0.09).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(k * 0.09).timeout.connect(func():
 							if is_instance_valid(who):
-								LazyFx.g("BijuuArts")._tako_ude(who, {"s": 0.34, "dmg": dmg * 0.6, "aim": aim + sd, "tgt": tg if k == 2 else null, "base_h": 1.4 + k * 0.12})))
+								LazyFx.g("BijuuArts")._tako_ude(who, {"s": 0.34, "dmg": dmg * 0.6, "aim": aim + sd, "tgt": tg if k == 2 else null, "base_h": 1.4 + k * 0.12}))
 				4:   # dokunaç süpürmesi
 					for k in 3:
 						var a = TAU * k / 3.0
 						var q = who.global_position + Vector3(cos(a), 0, sin(a)) * 3.0
-						who.get_tree().create_timer(k * 0.06).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(k * 0.06).timeout.connect(func():
 							if is_instance_valid(who):
-								LazyFx.g("BijuuArts")._tako_ude(who, {"s": 0.4, "dmg": dmg * 0.7, "aim": q, "tgt": null, "base_h": 1.6})))
+								LazyFx.g("BijuuArts")._tako_ude(who, {"s": 0.4, "dmg": dmg * 0.7, "aim": q, "tgt": null, "base_h": 1.6}))
 				5:   # küçük Bijūdama
 					LazyFx.g("BijuuArts")._bijudama_rasengan(who, {"s": 0.3, "from": who.global_position + Vector3.UP * 1.5 + f * 0.8, "aim": aim + Vector3.UP, "dmg": dmg * 2.6, "col": purple, "ring": false})
 					_shake(who, 0.4)
@@ -5162,9 +5218,9 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 				4:   # iki chakra kolu birden (çapraz)
 					for k in 2:
 						var off = f.cross(Vector3.UP) * (k - 0.5) * 2.0
-						who.get_tree().create_timer(k * 0.08).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(k * 0.08).timeout.connect(func():
 							if is_instance_valid(who):
-								LazyFx.g("BijuuArts")._chakra_kaina(who, {"s": 0.3, "aim": aim + off, "dmg": dmg * 0.9, "tgt": tg if k == 0 else null, "col": fox})))
+								LazyFx.g("BijuuArts")._chakra_kaina(who, {"s": 0.3, "aim": aim + off, "dmg": dmg * 0.9, "tgt": tg if k == 0 else null, "col": fox}))
 				5:   # bitiriş: iki chakra pençesi çaprazlama iner + yere çarpan tilki kolu (2026-12-08 kullanıcı: düz komboda küre/Rasengan istemiyor)
 					_cat_claw(who, who.global_position + Vector3.UP * 1.3, f, true, 3.2, Color(1.0, 0.5, 0.12, 0.9))
 					_cat_claw(who, who.global_position + Vector3.UP * 1.3, f, false, 3.2, Color(1.0, 0.5, 0.12, 0.9))
@@ -5261,15 +5317,19 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 					var tw = sc.create_tween()
 					tw.tween_property(sc, "global_position", to, 0.22)
 					tw.parallel().tween_property(sc, "rotation:y", sc.rotation.y + TAU * 2.0, 0.22)
-					tw.tween_callback(Combat.if_alive([who], func():
+					tw.tween_callback(func():
 						if not is_instance_valid(who):
 							return
 						VFX.debris(to, blood, 10, 5.0, 0.2)
 						for h in Combat.hit_sphere(who, to, 1.4, _kinfo(dmg, 1.1, {"element": "", "knock": 3.0, "kind": "heavy", "bleed": 3.0})):
-							h.set_meta("jashin_kan", Time.get_ticks_msec())))
-					tw.tween_method(Combat.if_alive([sc, who], func(u: float):
-						if is_instance_valid(sc) and is_instance_valid(who):
-							sc.global_position = to.lerp(who.global_position + Vector3.UP * 1.3, u)), 0.0, 1.0, 0.3)
+							h.set_meta("jashin_kan", Time.get_ticks_msec()))
+					var who_k := [who]   # kutu: kişi ölüp silinirse motor her karede hata basmasın
+					var sc_kutu := [sc]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+					tw.tween_method(func(u: float):
+						var sc_can = VFX.canli(sc_kutu)
+						var who_g: Node3D = VFX.canli(who_k)
+						if is_instance_valid(sc_can) and is_instance_valid(who_g):
+							sc_can.global_position = to.lerp(who_g.global_position + Vector3.UP * 1.3, u), 0.0, 1.0, 0.3)
 					tw.tween_callback(sc.queue_free)
 				1:   # kara mızrak dürtüşü: kan alır
 					var hits1 = Combat.hit_zone(who, who.global_position, f, 3.0, 25.0, 2.2, _kinfo(dmg, 1.0, {"element": "", "knock": 3.0, "kind": "heavy", "melee": true, "bleed": 2.5}))
@@ -5297,7 +5357,7 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 				5:   # kalbe sapla: bağlı rakibe ağır yara; bağ yoksa tırpanı yere çakar
 					if not _jashin_self(who, dmg, 3.2, 0.06, "Jashin-sama!"):
 						var g = who.global_position + f * 1.5
-						g.y = Game.ground_height(g.x, g.z)
+						g.y = Game.ayak_yeri(g)
 						VFX.cracks(g, 3.0)
 						VFX.debris(g, Color(0.5, 0.45, 0.4), 12, 6.0, 0.3)
 						Combat.hit_sphere(who, g + Vector3.UP * 0.6, 2.2, _kinfo(dmg, 1.6, {"element": "", "knock": 6.0, "launch": 4.0, "kind": "heavy", "bleed": 2.0}))
@@ -5335,9 +5395,9 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 				4:   # dokunaçla kavrayıp yere çarpma (iki dokunaç)
 					for k in 2:
 						var off = f.cross(Vector3.UP) * (k - 0.5) * 1.2
-						who.get_tree().create_timer(k * 0.12).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(k * 0.12).timeout.connect(func():
 							if is_instance_valid(who):
-								LazyFx.g("BijuuArts")._tako_ude(who, {"s": 0.5, "dmg": dmg * 1.0, "aim": aimb + off, "tgt": tg, "base_h": 1.7 + k * 0.15})))
+								LazyFx.g("BijuuArts")._tako_ude(who, {"s": 0.5, "dmg": dmg * 1.0, "aim": aimb + off, "tgt": tg, "base_h": 1.7 + k * 0.15}))
 				5:   # Sekiz Kuyruk topu (küçük): ağızda toplanır, fırlar, mor kubbe patlar
 					var from = who.global_position + Vector3.UP * 1.5 + f * 1.0
 					var ball = pjb._bijuball(0.55)
@@ -5366,9 +5426,9 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 					for k in kinds.size():
 						var kd: String = kinds[k]
 						var to = aimw + side * (k - (kinds.size() - 1) * 0.5) * 0.45
-						who.get_tree().create_timer(k * 0.05).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(k * 0.05).timeout.connect(func():
 							if is_instance_valid(who):
-								pjw.throw_weapon(who, "buki_kuchiyose", kd, from0 + side * randf_range(-0.2, 0.2), to, 46.0, 0.3, tg, {"dmg": dmg * (0.32 if i == 0 else 0.42)})))
+								pjw.throw_weapon(who, "buki_kuchiyose", kd, from0 + side * randf_range(-0.2, 0.2), to, 46.0, 0.3, tg, {"dmg": dmg * (0.32 if i == 0 else 0.42)}))
 				2:   # kusarigama zinciri: kancalı orak hedefe, zincirle çeker
 					if tg and tg.global_position.distance_to(who.global_position) < 15.0:
 						var kama = pjw.mi_of(pjw.weapon_mesh("kama"))
@@ -5379,39 +5439,47 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 						pjw.tether(func(): return (who.global_position + Vector3.UP * 1.3) if is_instance_valid(who) else from0, func(): return kama.global_position if is_instance_valid(kama) else from0, 0.025, chain, 0.7)
 						var tgt = tg
 						var tw = kama.create_tween()
-						tw.tween_method(Combat.if_alive([kama, tgt], func(u: float):
-							if is_instance_valid(kama) and is_instance_valid(tgt):
-								kama.global_position = from0.lerp(tgt.global_position + Vector3.UP, u)
-								kama.rotation.x = u * TAU * 3.0), 0.0, 1.0, 0.18)
-						tw.tween_callback(Combat.if_alive([who, tgt], func():
+						var tgt_k := [tgt]   # kutu: kişi ölüp silinirse motor her karede hata basmasın
+						var kama_kutu := [kama]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+						tw.tween_method(func(u: float):
+							var kama_can = VFX.canli(kama_kutu)
+							var tgt_g = VFX.canli(tgt_k)
+							if is_instance_valid(kama_can) and is_instance_valid(tgt_g):
+								kama_can.global_position = from0.lerp(tgt_g.global_position + Vector3.UP, u)
+								kama_can.rotation.x = u * TAU * 3.0, 0.0, 1.0, 0.18)
+						tw.tween_callback(func():
 							if is_instance_valid(who) and is_instance_valid(tgt):
 								Combat.hit_sphere(who, tgt.global_position + Vector3.UP, 1.0, _kinfo(dmg, 1.0, {"element": "", "knock": 0.0, "kind": "heavy", "bleed": 2.0, "stun": 0.4}))
 								var to3 = who.global_position + who.face_dir() * 1.8
-								to3.y = Game.ground_height(to3.x, to3.z)
-								tgt.create_tween().tween_property(tgt, "global_position", to3, 0.3)))
-						tw.tween_method(Combat.if_alive([kama, who], func(u: float):
-							if is_instance_valid(kama) and is_instance_valid(who):
-								kama.global_position = kama.global_position.lerp(who.global_position + Vector3.UP * 1.3, u)), 0.0, 1.0, 0.3)
+								to3.y = Game.ayak_yeri(to3)
+								tgt.create_tween().tween_property(tgt, "global_position", to3, 0.3))
+						var who_k := [who]   # kutu: kişi ölüp silinirse motor her karede hata basmasın
+						var kama_kutu2 := [kama]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+						tw.tween_method(func(u: float):
+							var kama_can = VFX.canli(kama_kutu2)
+							var who_g: Node3D = VFX.canli(who_k)
+							if is_instance_valid(kama_can) and is_instance_valid(who_g):
+								kama_can.global_position = kama_can.global_position.lerp(who_g.global_position + Vector3.UP * 1.3, u), 0.0, 1.0, 0.3)
 						tw.tween_callback(kama.queue_free)
 				3:   # havadan silah yağmuru: hedefin üstünden karışık silahlar düşer (Sōshōryū küçük)
 					var c0 = tg.global_position if tg and tg.global_position.distance_to(who.global_position) < 18.0 else who.global_position + f * 7.0
 					for k in 10:
 						var kd2: String = ["kunai", "katana", "sai", "yari", "kama", "shuriken", "kunai", "chakram", "senbon", "ono"][k]
 						var land = c0 + Vector3(randf_range(-1.8, 1.8), 0, randf_range(-1.8, 1.8))
-						land.y = Game.ground_height(land.x, land.z) + 0.2
+						land.y = Game.ayak_yeri(land) + 0.2
 						var sky = land + Vector3(randf_range(-2.0, 2.0), 9.0, randf_range(-2.0, 2.0))
-						who.get_tree().create_timer(k * 0.04).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(k * 0.04).timeout.connect(func():
 							if is_instance_valid(who):
-								pjw.throw_weapon(who, "soshoryu", kd2, sky, land, 40.0, 0.3, null, {"dmg": dmg * 0.3})))
-					who.get_tree().create_timer(0.35).timeout.connect(Combat.if_alive([who], func():
+								pjw.throw_weapon(who, "soshoryu", kd2, sky, land, 40.0, 0.3, null, {"dmg": dmg * 0.3}))
+					who.get_tree().create_timer(0.35).timeout.connect(func():
 						if is_instance_valid(who):
-							Combat.hit_sphere(who, c0 + Vector3.UP * 0.6, 2.4, _kinfo(dmg, 0.8, {"element": "", "knock": 2.0, "kind": "light", "bleed": 2.0}))))
+							Combat.hit_sphere(who, c0 + Vector3.UP * 0.6, 2.4, _kinfo(dmg, 0.8, {"element": "", "knock": 2.0, "kind": "light", "bleed": 2.0})))
 				4:   # dev balta: parşömenden çekilip tepeden indirilir
 					var ono = pjw.mi_of(pjw.weapon_mesh("ono"))
 					who.get_tree().current_scene.add_child(ono)
 					ono.scale = Vector3.ONE * 3.0
 					var g = who.global_position + f * 2.0
-					g.y = Game.ground_height(g.x, g.z)
+					g.y = Game.ayak_yeri(g)
 					ono.global_position = g + Vector3.UP * 4.0
 					ono.look_at(g + f * 3.0 + Vector3.UP * 4.0, Vector3.UP)
 					var tw4 = ono.create_tween()
@@ -5427,7 +5495,7 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 					tw4.tween_callback(ono.queue_free)
 				5:   # dev demir topuz gökten iner (kuchiyose mührü avuçla yere)
 					var center = tg.global_position if tg and tg.global_position.distance_to(who.global_position) < 18.0 else who.global_position + f * 8.0
-					center.y = Game.ground_height(center.x, center.z)
+					center.y = Game.ayak_yeri(center)
 					var ball = pjw.mi_of(pjw._tetsuzan_mesh())
 					who.get_tree().current_scene.add_child(ball)
 					ball.scale = Vector3.ONE * 0.4
@@ -5457,15 +5525,15 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 					var from = who.global_position + Vector3.UP * 1.5 + f * 0.4
 					for k in 3:
 						var land = aim0 + side * (k - 1) * 1.6 - f * (0.6 if k != 1 else 0.0)
-						land.y = Game.ground_height(land.x, land.z) + 0.15
+						land.y = Game.ayak_yeri(land) + 0.15
 						_hira_throw(who, from, land, 0.16 + k * 0.03, true)
 					if tg:
-						who.get_tree().create_timer(0.2).timeout.connect(Combat.if_alive([who, tg], func():
+						who.get_tree().create_timer(0.2).timeout.connect(func():
 							if is_instance_valid(who) and is_instance_valid(tg) and tg.global_position.distance_to(aim0) < 1.8:
 								Combat.hit_sphere(who, tg.global_position + Vector3.UP, 0.9, _kinfo(dmg, 0.7, {"element": "", "knock": 1.5, "kind": "light", "bleed": 1.0}))
 								if tg.has_method("apply_status"):
 									tg.apply_status("marked", 20.0)
-									tg.set_meta("hiraishin_by", who.get_instance_id())))
+									tg.set_meta("hiraishin_by", who.get_instance_id()))
 				1:   # ışınlandığı kunainin yanında el kılıcı (yatay)
 					pjh._arc_cut(who.global_position + Vector3.UP * 1.15, who.face_dir(), -80.0, 80.0, yel, 2.0)
 					Combat.hit_zone(who, who.global_position, who.face_dir(), 2.6, 60.0, 2.2, _kinfo(dmg, 1.1, {"element": "", "knock": 6.0, "kind": "heavy", "melee": true}))
@@ -5475,7 +5543,7 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 					Combat.hit_sphere(who, kp, 1.4, _kinfo(dmg, 1.3, {"element": "", "knock": 3.0, "launch": 8.0, "kind": "heavy", "melee": true}))
 				3:   # yukarıdan iniş darbesi: yere çarpar
 					var g3 = who.global_position + who.face_dir() * 0.6
-					g3.y = Game.ground_height(g3.x, g3.z)
+					g3.y = Game.ayak_yeri(g3)
 					VFX.shockwave(g3 + Vector3.UP * 0.1, yel, 4.0, 0.25, true)
 					VFX.cracks(g3, 2.2)
 					Combat.hit_sphere(who, g3 + Vector3.UP * 0.6, 2.0, _kinfo(dmg, 1.4, {"element": "", "knock": 5.0, "kind": "heavy", "melee": true, "stun": 0.5}))
@@ -5487,17 +5555,17 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 						marks = [{"pos": tg.global_position - (tg.global_position - start).normalized() * 1.2}]
 					for k in marks.size():
 						var mp: Vector3 = marks[k]["pos"]
-						who.get_tree().create_timer(k * 0.09).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(k * 0.09).timeout.connect(func():
 							if not is_instance_valid(who):
 								return
 							var prev = who.global_position
 							_hira_hop(who, mp, _near_foe_at(who, mp, 3.0))
 							VFX.bolt(prev + Vector3.UP, who.global_position + Vector3.UP, yel, 0.08, 0.15, 0)
 							pjh._arc_cut(who.global_position + Vector3.UP * 1.1, who.face_dir(), -90.0, 90.0, yel, 2.2)
-							Combat.hit_sphere(who, who.global_position + Vector3.UP, 2.4, _kinfo(dmg, 0.8, {"element": "", "knock": 5.0, "kind": "heavy", "bleed": 1.5}))))
-					who.get_tree().create_timer(marks.size() * 0.09 + 0.12).timeout.connect(Combat.if_alive([who], func():
+							Combat.hit_sphere(who, who.global_position + Vector3.UP, 2.4, _kinfo(dmg, 0.8, {"element": "", "knock": 5.0, "kind": "heavy", "bleed": 1.5})))
+					who.get_tree().create_timer(marks.size() * 0.09 + 0.12).timeout.connect(func():
 						if is_instance_valid(who):
-							_hira_hop(who, start, null)))
+							_hira_hop(who, start, null))
 				5:   # arkadan Rasengan
 					var at5 = who.global_position + Vector3.UP * 1.1 + who.face_dir() * 0.9
 					var dome = VFX.rasengan(0.8)
@@ -5530,9 +5598,9 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 						var tw = mi.create_tween()
 						tw.tween_property(mi, "global_position", to, 0.25 + k * 0.03)
 						tw.parallel().tween_property(mi, "rotation:y", TAU * 4.0, 0.3)
-						tw.tween_callback(Combat.if_alive([who], func():
+						tw.tween_callback(func():
 							if is_instance_valid(who):
-								Combat.hit_sphere(who, to, 0.9, _kinfo(dmg, 0.45, {"element": "", "knock": 2.0, "kind": "light", "bleed": 1.5}))))
+								Combat.hit_sphere(who, to, 0.9, _kinfo(dmg, 0.45, {"element": "", "knock": 2.0, "kind": "light", "bleed": 1.5})))
 						tw.tween_callback(mi.queue_free)
 				2:   # kelebek sürüsü: hedefi sarar, kör eder
 					for k in 12:
@@ -5581,10 +5649,10 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 						var q2 = c0 + Vector3(cos(a), 0.4, sin(a)) * 2.2
 						who.get_tree().create_timer(0.1 + k * 0.04).timeout.connect(func():
 							VFX.explosion(q2, 0.7, Color(1.0, 0.65, 0.25)))
-					who.get_tree().create_timer(0.35).timeout.connect(Combat.if_alive([who], func():
+					who.get_tree().create_timer(0.35).timeout.connect(func():
 						if is_instance_valid(who):
 							Combat.hit_sphere(who, c0 + Vector3.UP, 3.4, _kinfo(dmg, 2.0, {"element": "katon", "knock": 9.0, "launch": 4.0, "kind": "heavy", "burn": 2.0}))
-							_shake(who, 0.5)))
+							_shake(who, 0.5))
 		"style_sumi":
 			var tg = _near_foe(who, 16.0)
 			var pjs = LazyFx.g("PathJutsu").get_pinst()
@@ -5600,9 +5668,9 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 				3:   # üç aslan sürüsü
 					for k in 3:
 						var off = side * (k - 1) * 0.8
-						who.get_tree().create_timer(k * 0.08).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(k * 0.08).timeout.connect(func():
 							if is_instance_valid(who):
-								_ink_run(who, pjs, "tiger", 0.45, st0 + off, aims + off * 0.4, dmg * 0.6, {"knock": 4.0})))
+								_ink_run(who, pjs, "tiger", 0.45, st0 + off, aims + off * 0.4, dmg * 0.6, {"knock": 4.0}))
 				4:   # mürekkep sisi
 					for k in 5:
 						var q = who.global_position + Vector3.UP * 1.0 + f * (1.5 + k * 1.2)
@@ -5612,9 +5680,9 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 					Combat.hit_zone(who, who.global_position, f, 7.0, 30.0, 2.4, _kinfo(dmg, 0.4, {"element": "", "knock": 0.0, "kind": "light", "blind": 2.0, "slow": 2.0}))
 				5:   # Chōjū Giga: dev mürekkep kaplan + ejder birden
 					_ink_run(who, pjs, "tiger", 1.2, st0, aims, dmg * 1.5, {"knock": 10.0, "launch": 4.0})
-					who.get_tree().create_timer(0.15).timeout.connect(Combat.if_alive([who], func():
+					who.get_tree().create_timer(0.15).timeout.connect(func():
 						if is_instance_valid(who):
-							_ink_run(who, pjs, "dragon", 0.9, st0 + Vector3.UP * 2.0, aims + Vector3.UP * 1.0, dmg * 1.0, {"knock": 6.0, "bind": 1.0})))
+							_ink_run(who, pjs, "dragon", 0.9, st0 + Vector3.UP * 2.0, aims + Vector3.UP * 1.0, dmg * 1.0, {"knock": 6.0, "bind": 1.0}))
 					_shake(who, 0.4)
 		"style_akasuna":
 			var tg = _near_foe(who, 14.0)
@@ -5629,9 +5697,9 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 					var pup = _style_puppet(who, pjp, who.global_position - side * 1.4 + f * 0.6, f, 0.9)
 					for k in 4:
 						var o = pup.global_position + Vector3.UP * 1.5
-						who.get_tree().create_timer(0.1 + k * 0.05).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(0.1 + k * 0.05).timeout.connect(func():
 							if is_instance_valid(who):
-								Projectile.tool(who, o, ((aimp + Vector3.UP * 1.0) - o).normalized().rotated(Vector3.UP, (k - 1.5) * 0.06), "senbon", tg)))
+								Projectile.tool(who, o, ((aimp + Vector3.UP * 1.0) - o).normalized().rotated(Vector3.UP, (k - 1.5) * 0.06), "senbon", tg))
 					if tg:
 						Combat.hit_sphere(who, tg.global_position + Vector3.UP, 1.0, _kinfo(dmg, 0.5, {"element": "", "knock": 1.0, "kind": "light", "poison": 4.0}))
 				2:   # bıçaklı kollarla dönen kukla
@@ -5658,9 +5726,9 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 					for k in 4:
 						var a = TAU * k / 4.0
 						var st = aimp + Vector3(cos(a), 0, sin(a)) * 3.2
-						who.get_tree().create_timer(k * 0.06).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(k * 0.06).timeout.connect(func():
 							if is_instance_valid(who):
-								_puppet_lunge(who, pjp, st, aimp, dmg * 0.7, {"bleed": 2.0, "poison": 2.0})))
+								_puppet_lunge(who, pjp, st, aimp, dmg * 0.7, {"bleed": 2.0, "poison": 2.0}))
 		"style_kil":
 			var tg = _near_foe(who, 18.0)
 			var hand = who.global_position + Vector3.UP * 1.3 + f * 0.5
@@ -5708,37 +5776,37 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 			match i:
 				0, 1:   # gölge kırbacı: şerit uzanır, hedefin altından şaplar
 					Jutsu._shadow_line(who, tg, 0.6)
-					who.get_tree().create_timer(0.25).timeout.connect(Combat.if_alive([who, tg], func():
+					who.get_tree().create_timer(0.25).timeout.connect(func():
 						if is_instance_valid(who) and is_instance_valid(tg):
-							Combat.hit_sphere(who, tg.global_position + Vector3.UP * 0.8, 1.0, _kinfo(dmg, 0.8, {"element": "", "knock": 3.0, "kind": "light", "slow": 1.0}))))
+							Combat.hit_sphere(who, tg.global_position + Vector3.UP * 0.8, 1.0, _kinfo(dmg, 0.8, {"element": "", "knock": 3.0, "kind": "light", "slow": 1.0})))
 				2:   # Kagemane: kısa gölge bağı (tarz vuruşu: jutsudan kısa)
 					Jutsu._shadow_line(who, tg, 1.6)
-					who.get_tree().create_timer(0.35).timeout.connect(Combat.if_alive([who, tg], func():
+					who.get_tree().create_timer(0.35).timeout.connect(func():
 						if is_instance_valid(who) and is_instance_valid(tg):
-							Combat.hit_sphere(who, tg.global_position + Vector3.UP * 0.8, 1.0, _kinfo(dmg, 0.4, {"element": "", "knock": 0.0, "kind": "light", "bind": 1.2}))))
+							Combat.hit_sphere(who, tg.global_position + Vector3.UP * 0.8, 1.0, _kinfo(dmg, 0.4, {"element": "", "knock": 0.0, "kind": "light", "bind": 1.2})))
 				3:   # Kage Nui: gölge iğneleri yerden fırlayıp deler
 					Jutsu._shadow_line(who, tg, 1.2)
-					who.get_tree().create_timer(0.35).timeout.connect(Combat.if_alive([who, tg], func():
+					who.get_tree().create_timer(0.35).timeout.connect(func():
 						if is_instance_valid(who) and is_instance_valid(tg):
 							_shadow_needles(tg, 5)
-							Combat.hit_sphere(who, tg.global_position + Vector3.UP, 1.2, _kinfo(dmg, 1.3, {"element": "", "knock": 0.0, "kind": "heavy", "bleed": 2.0, "bind": 0.6}))))
+							Combat.hit_sphere(who, tg.global_position + Vector3.UP, 1.2, _kinfo(dmg, 1.3, {"element": "", "knock": 0.0, "kind": "heavy", "bleed": 2.0, "bind": 0.6})))
 				4:   # Kage Kubi Shibari: gölge eller tırmanır, süreli boğma
 					Jutsu._shadow_line(who, tg, 1.8)
 					for k in 5:
-						who.get_tree().create_timer(0.35 + k * 0.25).timeout.connect(Combat.if_alive([who, tg], func():
+						who.get_tree().create_timer(0.35 + k * 0.25).timeout.connect(func():
 							if is_instance_valid(who) and is_instance_valid(tg) and not tg.is_dead():
 								_shadow_hand(tg)
-								Combat.hit_sphere(who, tg.global_position + Vector3.UP * 1.3, 0.9, _kinfo(dmg, 0.3, {"element": "", "knock": 0.0, "kind": "light", "bind": 0.4}))))
+								Combat.hit_sphere(who, tg.global_position + Vector3.UP * 1.3, 0.9, _kinfo(dmg, 0.3, {"element": "", "knock": 0.0, "kind": "light", "bind": 0.4})))
 				5:   # Kagemane + Kage Nui: bağla, kollar açılınca çevreden iğne yağmuru
 					Jutsu._shadow_line(who, tg, 1.8)
-					who.get_tree().create_timer(0.3).timeout.connect(Combat.if_alive([who, tg], func():
+					who.get_tree().create_timer(0.3).timeout.connect(func():
 						if is_instance_valid(who) and is_instance_valid(tg):
-							Combat.hit_sphere(who, tg.global_position + Vector3.UP, 1.0, _kinfo(dmg, 0.2, {"element": "", "knock": 0.0, "kind": "light", "bind": 1.0}))))
-					who.get_tree().create_timer(0.55).timeout.connect(Combat.if_alive([who, tg], func():
+							Combat.hit_sphere(who, tg.global_position + Vector3.UP, 1.0, _kinfo(dmg, 0.2, {"element": "", "knock": 0.0, "kind": "light", "bind": 1.0})))
+					who.get_tree().create_timer(0.55).timeout.connect(func():
 						if is_instance_valid(who) and is_instance_valid(tg):
 							_shadow_needles(tg, 12)
 							Combat.hit_sphere(who, tg.global_position + Vector3.UP, 1.6, _kinfo(dmg, 2.0, {"element": "", "knock": 4.0, "launch": 3.0, "kind": "heavy", "bleed": 3.0}))
-							_shake(who, 0.4)))
+							_shake(who, 0.4))
 		"style_hatake":
 			var tg = _near_foe(who, 14.0)
 			var rai = Color(0.65, 0.85, 1.0)
@@ -5753,7 +5821,7 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 						for k in 4:
 							var a = TAU * k / 4.0
 							var q = p + Vector3(cos(a), 0, sin(a)) * 1.1
-							q.y = Game.ground_height(q.x, q.z)
+							q.y = Game.ayak_yeri(q)
 							who.get_tree().create_timer(0.05 + k * 0.05).timeout.connect(func():
 								VFX.debris(q, Color(0.55, 0.47, 0.38), 5, 4.0, 0.25)
 								var dog: Node3D = LazyFx.g("SummonModels").build("dog_small" if k == 0 else "dog_pack", 0.45 if k == 0 else 0.62, 1.0)["root"]
@@ -5768,14 +5836,14 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 						Combat.hit_sphere(who, p + Vector3.UP * 0.6, 1.4, _kinfo(dmg, 0.9, {"element": "", "knock": 0.0, "kind": "heavy", "bleed": 2.0, "bind": 1.6}))
 				5:   # Raikiri: hedefe dalıp sapla
 					var to = (tg.global_position - f * 0.9) if tg and tg.global_position.distance_to(who.global_position) < 10.0 else who.global_position + f * 6.0
-					to.y = Game.ground_height(to.x, to.z)
+					to.y = Game.ayak_yeri(to)
 					var from = who.global_position
 					FX.speed_lines(from + Vector3.UP, f)
 					var tw2 = who.create_tween()
 					tw2.tween_property(who, "global_position", to, 0.12)
 					for k in 5:
 						VFX.bolt(from.lerp(to, k / 4.0) + Vector3.UP * 1.1, from.lerp(to, (k + 1) / 4.0) + Vector3.UP * 1.1, rai, 0.16, 0.25, 2)
-					who.get_tree().create_timer(0.12).timeout.connect(Combat.if_alive([who], func():
+					who.get_tree().create_timer(0.12).timeout.connect(func():
 						if is_instance_valid(who):
 							var hp2 = who.global_position + Vector3.UP * 1.1 + f * 0.8
 							VFX.star(hp2, Color(0.9, 0.96, 1.0), 2.6, 0.18)
@@ -5783,7 +5851,7 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 								VFX.bolt(hp2, hp2 + Vector3(randf_range(-2, 2), randf_range(-1, 1.5), randf_range(-2, 2)), rai, 0.12, 0.2, 1)
 							Combat.hit_sphere(who, hp2, 1.4, _kinfo(dmg, 2.2, {"element": "raiton", "knock": 10.0, "kind": "heavy", "stun": 0.8, "pierce_guard": true}))
 							_shake(who, 0.5)
-							Sfx.play("chidori", hp2, 1.0, 0.8)))
+							Sfx.play("chidori", hp2, 1.0, 0.8))
 		"style_sarutobi":
 			var tg = _near_foe(who, 12.0)
 			var pj2 = LazyFx.g("PathJutsu").get_pinst()
@@ -5821,9 +5889,9 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 					var aim = ((tg.global_position + Vector3.UP) - s0).normalized() if tg else f
 					for k in 7:
 						var dd = aim.rotated(Vector3.UP, deg_to_rad((k - 3) * 6.0))
-						who.get_tree().create_timer(0.06 + k * 0.015).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(0.06 + k * 0.015).timeout.connect(func():
 							if is_instance_valid(who):
-								Projectile.tool(who, s0 + dd * 0.8, dd, "shuriken", tg)))
+								Projectile.tool(who, s0 + dd * 0.8, dd, "shuriken", tg))
 				5:   # Karyū Endan: ağızdan kıvrılan ateş seli (ref sarutobi_3)
 					if pj2:
 						pj2.fire_stream(mouth + f * 0.6, f, 11.0, 3.2, 9)
@@ -5852,12 +5920,12 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 					if pj:
 						for k in 3:
 							var q = p + Vector3(randf_range(-0.7, 0.7), 0, randf_range(-0.7, 0.7))
-							q.y = Game.ground_height(q.x, q.z)
+							q.y = Game.ayak_yeri(q)
 							pj._wood_trunk(q, q + Vector3.UP * 3.2 + Vector3(randf_range(-0.4, 0.4), 0, randf_range(-0.4, 0.4)), 0.32, 0.6, k * 0.06, 0.2)
 					Combat.hit_sphere(who, p + Vector3.UP, 1.6, _kinfo(dmg, 1.15, {"element": "", "knock": 2.0, "launch": 8.0, "kind": "heavy"}))
 				4:   # Ōkashō: yumruk yere — önündeki zemin sivri kayalarla kalkar (ref senju_0)
 					var g = who.global_position + f * 1.8
-					g.y = Game.ground_height(g.x, g.z)
+					g.y = Game.ayak_yeri(g)
 					VFX.cracks(g, 4.0)
 					VFX.debris(g + Vector3.UP * 0.3, gcol, 14, 7.0, 0.35)
 					# Senju: önündeki zeminden sivri ahşap kazıklar fırlar (toprak dikeni değil — Mokuton kanı)
@@ -5865,14 +5933,14 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 						for k in 7:
 							var off = side * randf_range(-1.6, 1.6) + f * (1.0 + k * 0.45)
 							var q2 = g + off
-							q2.y = Game.ground_height(q2.x, q2.z)
+							q2.y = Game.ayak_yeri(q2)
 							var lean = (f * 0.6 + side * randf_range(-0.4, 0.4)) * 0.6
 							pj._wood_trunk(q2, q2 + Vector3.UP * randf_range(1.4, 2.2) + lean, randf_range(0.14, 0.22), 0.7, k * 0.03, 0.2)
 					Combat.hit_zone(who, who.global_position, f, 5.0, 45.0, 2.5, _kinfo(dmg, 1.3, {"element": "", "knock": 6.0, "launch": 6.0, "kind": "heavy"}))
 					_shake(who, 0.6)
 				5:   # Tsūtenkyaku: topuk inişi — yuvarlak krater, çatlak, moloz patlaması (ref senju_1)
 					var g2 = who.global_position + f * 0.8
-					g2.y = Game.ground_height(g2.x, g2.z)
+					g2.y = Game.ayak_yeri(g2)
 					VFX.cracks(g2, 5.5)
 					VFX.shockwave(g2 + Vector3.UP * 0.1, gcol.lightened(0.2), 9.0, 0.4, true)
 					VFX.debris(g2 + Vector3.UP * 0.4, gcol, 22, 9.0, 0.4)
@@ -5914,17 +5982,17 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 					var c = tg.global_position if tg else who.global_position + f * 6.0
 					for k in 6:
 						var q = c + Vector3(randf_range(-3.0, 3.0), 0, randf_range(-3.0, 3.0))
-						who.get_tree().create_timer(k * 0.07).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(k * 0.07).timeout.connect(func():
 							if is_instance_valid(who):
 								VFX.bolt(q + Vector3.UP * 20.0, q, col, 0.3, 0.22, 3)
-								Combat.hit_sphere(who, q + Vector3.UP, 1.5, _kinfo(dmg, 0.35, {"element": "raiton", "knock": 2.0, "kind": "light", "stun": 0.3}))))
-					who.get_tree().create_timer(0.5).timeout.connect(Combat.if_alive([who], func():
+								Combat.hit_sphere(who, q + Vector3.UP, 1.5, _kinfo(dmg, 0.35, {"element": "raiton", "knock": 2.0, "kind": "light", "stun": 0.3})))
+					who.get_tree().create_timer(0.5).timeout.connect(func():
 						if is_instance_valid(who):
 							VFX.bolt(c + Vector3.UP * 24.0, c, Color(0.95, 0.97, 1.0), 0.7, 0.4, 5)
 							VFX.shockwave(c + Vector3.UP * 0.1, col, 6.0, 0.35, true)
 							Combat.hit_sphere(who, c + Vector3.UP, 2.6, _kinfo(dmg, 1.2, {"element": "raiton", "knock": 8.0, "launch": 4.0, "kind": "heavy", "stun": 0.6}))
 							_shake(who, 0.5)
-							Sfx.play("zap", c, 0.8, 0.9)))
+							Sfx.play("zap", c, 0.8, 0.9))
 		"style_iburi":
 			var tg = _near_foe(who, 10.0)
 			var hand = who.global_position + Vector3.UP * 1.35 + f * 0.5
@@ -5951,9 +6019,9 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 					for k in 14:
 						var a2 = k * 0.75
 						var kk = k
-						who.get_tree().create_timer(k * 0.035).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(k * 0.035).timeout.connect(func():
 							if is_instance_valid(who):
-								_smoke_puff_at(who.global_position + Vector3(cos(a2), 0, sin(a2)) * 2.2 + Vector3.UP * (0.2 + kk * 0.22), 0.5, 5, Vector3.UP)))
+								_smoke_puff_at(who.global_position + Vector3(cos(a2), 0, sin(a2)) * 2.2 + Vector3.UP * (0.2 + kk * 0.22), 0.5, 5, Vector3.UP))
 					Combat.hit_sphere(who, who.global_position + Vector3.UP, 4.4, _kinfo(dmg, 1.3, {"element": "", "knock": 4.0, "launch": 8.0, "kind": "heavy"}))
 		"style_kamizuru":
 			var tg = _near_foe(who, 16.0)
@@ -5969,9 +6037,9 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 					if tg:
 						var p = tg.global_position
 						for k in 4:
-							who.get_tree().create_timer(0.08 + k * 0.08).timeout.connect(Combat.if_alive([who], func():
+							who.get_tree().create_timer(0.08 + k * 0.08).timeout.connect(func():
 								if is_instance_valid(who):
-									_bee_rise(p + Vector3(randf_range(-0.6, 0.6), 0.0, randf_range(-0.6, 0.6)), 2.6)))
+									_bee_rise(p + Vector3(randf_range(-0.6, 0.6), 0.0, randf_range(-0.6, 0.6)), 2.6))
 						Combat.hit_sphere(who, p + Vector3.UP, 1.6, _kinfo(dmg, 1.0, {"element": "", "knock": 2.0, "launch": 6.0, "kind": "heavy", "slow": 1.0}))
 				4:   # Hachi Bakudan: patlayıcı kâğıt taşıyan arılar kavisle dalıp patlar
 					for k in 3:
@@ -5983,7 +6051,7 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 		"style_jugo":
 			if i == 3:   # iki balyoz kol yere: şok
 				var g = who.global_position + f * 1.7
-				g.y = Game.ground_height(g.x, g.z) + 0.05
+				g.y = Game.ayak_yeri(g) + 0.05
 				VFX.shockwave(g + Vector3.UP * 0.1, Color(0.7, 0.62, 0.52), 6.5, 0.35, true)
 				VFX.cracks(g, 4.0)
 				Combat.hit_sphere(who, g + Vector3.UP * 0.5, 2.6, _kinfo(dmg, 0.6, {"element": "", "knock": 6.0, "launch": 5.0, "kind": "heavy", "melee": true}))
@@ -6003,9 +6071,9 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 						_ice_needle(who, hand + side * (k - 1) * 0.12, tg, dmg * 0.4, (k - 1) * 0.06)
 				3:   # Tsubame Fubuki: takip eden buz kırlangıçları
 					for k in 5:
-						who.get_tree().create_timer(k * 0.05).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(k * 0.05).timeout.connect(func():
 							if is_instance_valid(who):
-								_ice_swallow(who, hand + side * (k - 2) * 0.3 + Vector3.UP * 0.2, tg, dmg * 0.45)))
+								_ice_swallow(who, hand + side * (k - 2) * 0.3 + Vector3.UP * 0.2, tg, dmg * 0.45))
 				4:   # dönerken çevreye iğne
 					for k in 8:
 						var dd = f.rotated(Vector3.UP, k * TAU / 8.0)
@@ -6031,11 +6099,11 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 				2:   # Suna Tsunami: ileri kum dalgası
 					for d in [2.0, 4.0, 6.0, 8.0]:
 						var p = who.global_position + f * d
-						p.y = Game.ground_height(p.x, p.z)
-						who.get_tree().create_timer(d * 0.04).timeout.connect(Combat.if_alive([who], func():
+						p.y = Game.ayak_yeri(p)
+						who.get_tree().create_timer(d * 0.04).timeout.connect(func():
 							if is_instance_valid(who):
 								_sand_burst(p, 0.8)
-								Combat.hit_sphere(who, p + Vector3.UP * 0.6, 1.8, _kinfo(dmg, 0.35, {"element": "doton", "knock": 6.0, "kind": "light"}))))
+								Combat.hit_sphere(who, p + Vector3.UP * 0.6, 1.8, _kinfo(dmg, 0.35, {"element": "doton", "knock": 6.0, "kind": "light"})))
 				3:   # Sabaku Kyū: kum sarar, bağlar
 					if tg:
 						_sand_coffin(tg, 1.4)
@@ -6048,16 +6116,16 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 				5:   # Sabaku Sōsō: sarılı kum sıkıştırır
 					if tg:
 						var stc = LazyFx.g("SandCoat").apply(tg, 0.82, 0.22)   # Sabaku Kyū kaplaması tırmanır...
-						who.get_tree().create_timer(0.3).timeout.connect(Combat.if_alive([tg], func():
+						who.get_tree().create_timer(0.3).timeout.connect(func():
 							if is_instance_valid(tg) and not stc.is_empty():
-								LazyFx.g("SandCoat").squeeze(stc, 0.35)))   # ...ve avuç kapanınca çöker (Sōsō)
-						who.get_tree().create_timer(0.62).timeout.connect(Combat.if_alive([tg], func():
+								LazyFx.g("SandCoat").squeeze(stc, 0.35))   # ...ve avuç kapanınca çöker (Sōsō)
+						who.get_tree().create_timer(0.62).timeout.connect(func():
 							if is_instance_valid(tg):
 								if not stc.is_empty():
 									LazyFx.g("SandCoat").remove(stc, 0.3)
 								VFX.puffs(tg.global_position + Vector3.UP, {"amount": 30, "life": 0.8, "size": 0.9, "radius": 0.8, "vmin": 2, "vmax": 6, "gravity": Vector3(0, -6, 0),
 									"colors": [Color(0.95, 0.82, 0.58, 0.95), Color(0.8, 0.65, 0.4, 0)]})
-								Combat.hit_sphere(who, tg.global_position + Vector3.UP, 1.6, _kinfo(dmg, 1.6, {"element": "doton", "knock": 4.0, "kind": "heavy", "bleed": 2.0}))))
+								Combat.hit_sphere(who, tg.global_position + Vector3.UP, 1.6, _kinfo(dmg, 1.6, {"element": "doton", "knock": 4.0, "kind": "heavy", "bleed": 2.0})))
 						_shake(who, 0.35)
 		"style_uzumaki":
 			var tg = _near_foe(who, 10.0)
@@ -6089,21 +6157,21 @@ static func _style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vector
 						if tg is CharacterBody3D:
 							tg.velocity = Vector3(0, 9.0, 0)
 						var tgr = tg
-						who.get_tree().create_timer(0.3).timeout.connect(Combat.if_alive([tgr, who], func():
+						who.get_tree().create_timer(0.3).timeout.connect(func():
 							if is_instance_valid(tgr) and is_instance_valid(who):
 								if tgr is CharacterBody3D:
 									tgr.velocity = Vector3(0, -18.0, 0)
 								var g = tgr.global_position
-								g.y = Game.ground_height(g.x, g.z)
+								g.y = Game.ayak_yeri(g)
 								VFX.cracks(g, 3.0)
-								Combat.hit_sphere(who, g + Vector3.UP * 0.6, 1.8, _kinfo(dmg, 1.4, {"element": "", "knock": 8.0, "kind": "heavy"}))))
+								Combat.hit_sphere(who, g + Vector3.UP * 0.6, 1.8, _kinfo(dmg, 1.4, {"element": "", "knock": 8.0, "kind": "heavy"})))
 		"style_ranton", "style_yoton", "style_bakuton", "style_shakuton", "style_shoton", "style_jinton", "style_mokuton", "style_koton", "style_taiton", "style_meiton", "style_jinsoku", "style_deiton":
 			_kg_style_strike(id, i, who, dmg, f, side, at)
 		"style_yotsuki":
 			VFX.bolt(at, at + f * 1.2 + Vector3(randf_range(-0.4, 0.4), randf_range(-0.3, 0.3), 0), Color(0.75, 0.88, 1.0), 0.18, 0.2, 2)
 			if i == 5:   # Liger Bomb: yer çatlar, şimşek patlar
 				var g5 = who.global_position + f * 1.3
-				g5.y = Game.ground_height(g5.x, g5.z) + 0.05
+				g5.y = Game.ayak_yeri(g5) + 0.05
 				VFX.cracks(g5, 4.0)
 				VFX.shockwave(g5 + Vector3.UP * 0.1, Color(0.75, 0.88, 1.0), 6.0, 0.35, true)
 				for k in 4:
@@ -6204,7 +6272,7 @@ static func _whip_arc(who: Node3D, a: Vector3, b2: Vector3, sd: float) -> void:
 	mi.scale = Vector3(1, 1, 0.1)
 	var tw = mi.create_tween()
 	tw.tween_property(mi, "scale", Vector3.ONE, 0.1).set_ease(Tween.EASE_OUT)
-	tw.parallel().tween_method(Combat.if_alive([mi], func(x: float): if is_instance_valid(mi): mi.rotation = r0; mi.rotate_object_local(Vector3.BACK, x * sd)), -0.6, 0.4, 0.4)
+	tw.parallel().tween_method(func(x: float): if is_instance_valid(mi): mi.rotation = r0; mi.rotate_object_local(Vector3.BACK, x * sd), -0.6, 0.4, 0.4)
 	tw.tween_property(mi, "scale", Vector3(0.2, 0.2, 1.05), 0.14)
 	tw.tween_callback(mi.queue_free)
 	LazyFx.g("WaterArt").spray(a, 0.3, d.normalized(), 25.0, 0.8)
@@ -6372,9 +6440,9 @@ static func _sand_coffin(tg: Node3D, life: float) -> void:
 	var st = LazyFx.g("SandCoat").apply(tg, 0.82, 0.3)
 	if st.is_empty():
 		return
-	tg.get_tree().create_timer(life).timeout.connect(Combat.if_alive([tg], func():
+	tg.get_tree().create_timer(life).timeout.connect(func():
 		if is_instance_valid(tg):
-			LazyFx.g("SandCoat").remove(st, 0.4)))
+			LazyFx.g("SandCoat").remove(st, 0.4))
 
 
 ## Uzumaki: Kongō Fūsa — Kinbaku/Chakra zincirleri jutsusunun kendi halkalı zinciri (Jutsu._chain_line), gövdeden hedefe
@@ -6384,9 +6452,9 @@ static func _chakra_chain(a: Vector3, b2: Vector3, life: float) -> void:
 	var root = Node3D.new()
 	Engine.get_main_loop().current_scene.add_child(root)
 	Jutsu._chain_line(root, a, b2, 0.12, 0.12, Jutsu._chain_mat(), false)
-	root.get_tree().create_timer(life + 0.15).timeout.connect(Combat.if_alive([root], func():
+	root.get_tree().create_timer(life + 0.15).timeout.connect(func():
 		if is_instance_valid(root):
-			root.queue_free()))
+			root.queue_free())
 
 
 ## Yotsuki: Raiton Chakra zırhı — Raiton no Yoroi jutsusunun kendi aurası + bedeni saran şimşek arkları (kombo boyunca)
@@ -6433,7 +6501,7 @@ static func _sting_mesh() -> MeshInstance3D:
 ## Arı dalışı: arı yenden çıkıp hedefe uçar, yarı yolda iğnesini fırlatır (ref 0). honey: bal arısı — isabette bala patlar,
 ## hedefi kısa yapıştırır (ref 2-3). sleep: zehir uyutur (kanon: Kamizuru sokması kurbanı saniyeler içinde uyutur)
 static func _bee_dart(who: Node3D, from: Vector3, tg: Node3D, dmg: float, delay: float, honey: bool, sleep := false) -> void:
-	who.get_tree().create_timer(maxf(0.001, delay)).timeout.connect(Combat.if_alive([who], func():
+	who.get_tree().create_timer(maxf(0.001, delay)).timeout.connect(func():
 		if not is_instance_valid(who):
 			return
 		var pj = LazyFx.g("PathJutsu").get_pinst()
@@ -6455,7 +6523,7 @@ static func _bee_dart(who: Node3D, from: Vector3, tg: Node3D, dmg: float, delay:
 		if honey:
 			return
 		# yarı yolda iğne: arıdan ayrılan hızlı ince iğne (asıl zehir)
-		who.get_tree().create_timer(0.18).timeout.connect(Combat.if_alive([who, bee], func():
+		who.get_tree().create_timer(0.18).timeout.connect(func():
 			if not is_instance_valid(who) or not is_instance_valid(bee):
 				return
 			var sp = bee.global_position
@@ -6463,7 +6531,7 @@ static func _bee_dart(who: Node3D, from: Vector3, tg: Node3D, dmg: float, delay:
 			pj.shot(who, sp, (to2 - sp).normalized(), 46.0, _sting_mesh(), _kinfo(dmg * 0.5, 1.0, {"element": "", "knock": 0.3, "kind": "light", "slow": 1.5}), tg, false, 0.6, func(_p2, h2):
 				if sleep and h2 and is_instance_valid(h2) and h2.has_method("apply_status"):
 					h2.apply_status("stun", 1.6)
-					Combat.popup_text(h2.global_position + Vector3.UP * 2.3, "Zehir: uyudu!", Color(0.85, 0.7, 1.0)))))))
+					Combat.popup_text(h2.global_position + Vector3.UP * 2.3, "Zehir: uyudu!", Color(0.85, 0.7, 1.0)))))
 
 
 ## Bal patlaması: iri turuncu yapışkan bal öbekleri (lava_mat "honey" — yapışkan sıvı sistemi), yere yapışır
@@ -6481,17 +6549,19 @@ static func _bee_rise(p: Vector3, h: float) -> void:
 		var a0 = randf() * TAU
 		var r = randf_range(0.3, 0.8)
 		var tw = b.create_tween()
-		tw.tween_method(Combat.if_alive([b], func(t: float):
-			if is_instance_valid(b):
+		var b_kutu := [b]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+		tw.tween_method(func(t: float):
+			var b_can = VFX.canli(b_kutu)
+			if is_instance_valid(b_can):
 				var a = a0 + t * TAU * 1.5
-				b.global_position = g + Vector3(cos(a) * r, t * h, sin(a) * r)
-				b.rotation.y = -a), 0.0, 1.0, 0.55 + k * 0.04)
+				b_can.global_position = g + Vector3(cos(a) * r, t * h, sin(a) * r)
+				b_can.rotation.y = -a, 0.0, 1.0, 0.55 + k * 0.04)
 		tw.tween_callback(b.queue_free)
 
 
 ## Hachi Bakudan (ref 1): arı altında sallanan patlayıcı kâğıtla kavis çizip hedefe dalar, varınca patlar
 static func _bee_bomb(who: Node3D, from: Vector3, tg: Node3D, dmg: float, delay: float) -> void:
-	who.get_tree().create_timer(maxf(0.001, delay)).timeout.connect(Combat.if_alive([who], func():
+	who.get_tree().create_timer(maxf(0.001, delay)).timeout.connect(func():
 		if not is_instance_valid(who):
 			return
 		var f: Vector3 = who.face_dir() if who.has_method("face_dir") else Vector3.FORWARD
@@ -6515,22 +6585,26 @@ static func _bee_bomb(who: Node3D, from: Vector3, tg: Node3D, dmg: float, delay:
 		var side = f.cross(Vector3.UP).normalized() * randf_range(-1.5, 1.5)
 		var dur = clampf(from.distance_to(to) / 14.0, 0.45, 1.1)
 		var tw = b.create_tween()
-		tw.tween_method(Combat.if_alive([b], func(t: float):
-			if not is_instance_valid(b):
+		var tg_k := [tg]   # kutu: kişi ölüp silinirse motor her karede hata basmasın
+		var b_kutu := [b]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+		tw.tween_method(func(t: float):
+			var b_can = VFX.canli(b_kutu)
+			var tg_g: Node3D = VFX.canli(tg_k)
+			if not is_instance_valid(b_can):
 				return
-			var live_to = tg.global_position + Vector3.UP * 0.9 if tg and is_instance_valid(tg) else to
+			var live_to = tg_g.global_position + Vector3.UP * 0.9 if tg_g and is_instance_valid(tg_g) else to
 			var p = from.lerp(live_to, t) + Vector3.UP * sin(t * PI) * 2.2 + side * sin(t * PI)
 			var fl = live_to - p
 			fl.y = 0.0
 			if fl.length() > 0.05:
-				b.rotation.y = atan2(-fl.x, -fl.z)
-			b.global_position = p
-			q.rotation.z = sin(t * 30.0) * 0.4), 0.0, 1.0, dur)   # kâğıt arının altında sallanır
+				b_can.rotation.y = atan2(-fl.x, -fl.z)
+			b_can.global_position = p
+			q.rotation.z = sin(t * 30.0) * 0.4, 0.0, 1.0, dur)   # kâğıt arının altında sallanır
 		tw.tween_callback(func():
 			var at = b.global_position if is_instance_valid(b) else to
 			if is_instance_valid(b):
 				b.queue_free()
-			_boom(who, at, 0.55, dmg, 1.5, 0.0, 3.0))))
+			_boom(who, at, 0.55, dmg, 1.5, 0.0, 3.0)))
 
 
 ## Tarz açıkken çevresinde uçuşan birkaç arı (Kamizuru'nun yanında hep sürü olur); adım süresince
@@ -6542,11 +6616,13 @@ static func _bee_escort(who: Node3D, dur: float) -> void:
 		who.add_child(b)
 		var a0 = k * TAU / 3.0
 		var tw = b.create_tween()
-		tw.tween_method(Combat.if_alive([b], func(t: float):
-			if is_instance_valid(b):
+		var b_kutu := [b]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+		tw.tween_method(func(t: float):
+			var b_can = VFX.canli(b_kutu)
+			if is_instance_valid(b_can):
 				var a = a0 + t * TAU * 2.0
-				b.position = Vector3(cos(a) * 0.8, 1.5 + sin(t * 9.0 + k) * 0.15, sin(a) * 0.8)
-				b.rotation.y = -a), 0.0, 1.0, dur)
+				b_can.position = Vector3(cos(a) * 0.8, 1.5 + sin(t * 9.0 + k) * 0.15, sin(a) * 0.8)
+				b_can.rotation.y = -a, 0.0, 1.0, dur)
 		tw.tween_callback(b.queue_free)
 
 
@@ -6578,9 +6654,9 @@ static func _hakko_strike(who: Node3D, i: int, dmg: float, f: Vector3, side: Vec
 		5:   # Hakkō Zan: ağızdan ileri uzanan beyaz ışık hilali (orta menzil ~6 m)
 			var o = who.global_position + Vector3.UP * 1.1
 			for k in 4:
-				who.get_tree().create_timer(k * 0.04).timeout.connect(Combat.if_alive([who], func():
+				who.get_tree().create_timer(k * 0.04).timeout.connect(func():
 					if is_instance_valid(who) and pj:
-						pj._arc_cut(o + f * (1.2 + k * 1.4), f, -55.0, 55.0, HAKKO_WHITE, 1.4 + k * 0.25)))
+						pj._arc_cut(o + f * (1.2 + k * 1.4), f, -55.0, 55.0, HAKKO_WHITE, 1.4 + k * 0.25))
 			LazyFx.g("WindFX").streak(func(t: float) -> Vector3: return o + f * t * 6.5, 0.3, 0.08, HAKKO_WHITE, 0.0, 12)
 			for d in [2.5, 4.2, 5.8]:
 				Combat.hit_sphere(who, o + f * d, 1.3, _kinfo(dmg, 0.55, {"element": "", "knock": 9.0, "kind": "heavy", "melee": true, "blade": true, "bleed": 2.0}))
@@ -6600,7 +6676,7 @@ static func _hakko_dash(who: Node3D) -> void:
 		f = dn
 	else:
 		to = from + f * 4.5
-	to.y = Game.ground_height(to.x, to.z)
+	to.y = Game.ayak_yeri(to)
 	var pj = LazyFx.g("PathJutsu").get_pinst()
 	if pj:
 		pj._trail_ghost(who, 0.4, 0.3)
@@ -6643,17 +6719,17 @@ static func _mateki_strike(who: Node3D, i: int, dmg: float, f: Vector3, side: Ve
 		2:   # Onpa: keskin nota — önde ses halkaları, iter
 			var o = who.global_position + Vector3.UP * 1.5
 			for k in 3:
-				who.get_tree().create_timer(k * 0.06).timeout.connect(Combat.if_alive([who], func():
+				who.get_tree().create_timer(k * 0.06).timeout.connect(func():
 					if is_instance_valid(who):
-						VFX.shockwave(o + f * (0.8 + k * 1.1), Color(0.85, 0.8, 1.0), 1.4 + k * 0.9, 0.25, false, f)))
+						VFX.shockwave(o + f * (0.8 + k * 1.1), Color(0.85, 0.8, 1.0), 1.4 + k * 0.9, 0.25, false, f))
 			for d in [1.6, 3.2]:
 				Combat.hit_sphere(who, o + f * d, 1.4, _kinfo(dmg, 0.6, {"element": "", "knock": 9.0, "kind": "light", "melee": false}))
 		3:   # Mugen Onsa: kırmızı ses dalgaları, rakibi ses zincirleri bağlar
 			var o2 = who.global_position + Vector3.UP * 1.5
 			for k in 3:
-				who.get_tree().create_timer(k * 0.1).timeout.connect(Combat.if_alive([who], func():
+				who.get_tree().create_timer(k * 0.1).timeout.connect(func():
 					if is_instance_valid(who):
-						VFX.shockwave(o2, MATEKI_RED, 3.0 + k * 2.5, 0.35, false)))
+						VFX.shockwave(o2, MATEKI_RED, 3.0 + k * 2.5, 0.35, false))
 			if tg and is_instance_valid(tg):
 				var pj = LazyFx.g("PathJutsu").get_pinst()
 				if pj:
@@ -6676,29 +6752,29 @@ static func _mateki_strike(who: Node3D, i: int, dmg: float, f: Vector3, side: Ve
 		5:   # Doki no Tsuchi: Gürzlü Doki arkadan dumanla belirir, gürzünü rakibin üstüne indirir
 			var tp = tg.global_position if tg and is_instance_valid(tg) else who.global_position + f * 5.0
 			var dp = who.global_position - f * 2.2
-			dp.y = Game.ground_height(dp.x, dp.z)
+			dp.y = Game.ayak_yeri(dp)
 			FX.smoke_puff(dp + Vector3.UP * 2.0, 1.2, 12)
 			var dk = LazyFx.g("Doki").spawn(who.get_tree().current_scene, dp, 0.0, 0)
 			var fl = tp - dp
 			fl.y = 0
 			dk.rotation.y = atan2(-fl.x, -fl.z)
 			dk.set_pose("raise", 0.0)
-			who.get_tree().create_timer(0.35).timeout.connect(Combat.if_alive([dk], func():
+			who.get_tree().create_timer(0.35).timeout.connect(func():
 				if is_instance_valid(dk):
-					dk.set_pose("smash", 0.18)))
-			who.get_tree().create_timer(0.53).timeout.connect(Combat.if_alive([who, dk], func():
+					dk.set_pose("smash", 0.18))
+			who.get_tree().create_timer(0.53).timeout.connect(func():
 				if not is_instance_valid(who) or not is_instance_valid(dk):
 					return
 				var g = dk.weapon.to_global(Vector3(0, 4.5, 0)) if dk.weapon else tp
-				g.y = Game.ground_height(g.x, g.z)
+				g.y = Game.ayak_yeri(g)
 				VFX.cracks(g, 3.0)
 				VFX.shockwave(g + Vector3.UP * 0.1, Color(0.7, 0.62, 0.52), 5.0, 0.3, true)
 				_shake(who, 0.4)
-				Combat.hit_sphere(who, g + Vector3.UP * 0.8, 2.4, _kinfo(dmg, 2.2, {"element": "", "knock": 6.0, "launch": 6.0, "kind": "heavy"}))))
-			who.get_tree().create_timer(1.5).timeout.connect(Combat.if_alive([dk], func():
+				Combat.hit_sphere(who, g + Vector3.UP * 0.8, 2.4, _kinfo(dmg, 2.2, {"element": "", "knock": 6.0, "launch": 6.0, "kind": "heavy"})))
+			who.get_tree().create_timer(1.5).timeout.connect(func():
 				if is_instance_valid(dk):
 					FX.smoke_puff(dk.global_position + Vector3.UP * 2.5, 2.2, 20)
-					dk.queue_free()))
+					dk.queue_free())
 
 
 
@@ -6720,9 +6796,9 @@ static func _bone_fx(who: Node3D, bone: String, n: Node3D, dur: float, off := Ve
 		return
 	ba.add_child(n)
 	n.position = off
-	who.get_tree().create_timer(dur).timeout.connect(Combat.if_alive([ba], func():
+	who.get_tree().create_timer(dur).timeout.connect(func():
 		if is_instance_valid(ba):
-			ba.queue_free()))
+			ba.queue_free())
 
 
 ## Chakra bedeli (oyuncu ve AI aynı): ödenemezse false — teknik küçük/zayıf kalır. Nakil hücreli Mokuton daha çok yer.
@@ -6772,10 +6848,12 @@ static func _lime_stream(who: Node3D, from: Vector3, to: Vector3, r: float) -> v
 		var tw = mi.create_tween()
 		tw.tween_interval(k * 0.03)
 		tw.tween_callback(func(): mi.visible = true)
-		tw.tween_method(Combat.if_alive([mi], func(u: float):
-			if is_instance_valid(mi):
-				mi.global_position = from.lerp(mid, u).lerp(mid.lerp(to, u), u) + jit * u
-				mi.scale = Vector3(rr, rr, rr) * (0.4 + 0.6 * minf(1.0, u * 3.0))), 0.0, 1.0, 0.22)
+		var mi_kutu := [mi]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+		tw.tween_method(func(u: float):
+			var mi_can = VFX.canli(mi_kutu)
+			if is_instance_valid(mi_can):
+				mi_can.global_position = from.lerp(mid, u).lerp(mid.lerp(to, u), u) + jit * u
+				mi_can.scale = Vector3(rr, rr, rr) * (0.4 + 0.6 * minf(1.0, u * 3.0)), 0.0, 1.0, 0.22)
 		tw.tween_callback(mi.queue_free)
 	who.get_tree().create_timer(0.24).timeout.connect(func():
 		VFX.goo_drops(to, "lime", 6, 0.7, 3.0))
@@ -6896,7 +6974,7 @@ static func _kg_style_start(id: String, i: int, who: Node3D, ov) -> void:
 				_bone_fx(who, "LeftHand", VFX.element_core("", KG_BAKU, 0.12), 0.5 / sp)
 			if i == 5 and who is CharacterBody3D:   # Jiraiken: çömelip rakibe sıçrar
 				var tg5 = _near_foe(who, 8.0)
-				who.get_tree().create_timer(0.28 / sp).timeout.connect(Combat.if_alive([who], func():
+				who.get_tree().create_timer(0.28 / sp).timeout.connect(func():
 					if is_instance_valid(who):
 						var d5: Vector3 = (tg5.global_position - who.global_position) if tg5 and is_instance_valid(tg5) else (who.face_dir() if who.has_method("face_dir") else Vector3.FORWARD) * 3.0
 						d5.y = 0
@@ -6904,7 +6982,7 @@ static func _kg_style_start(id: String, i: int, who: Node3D, ov) -> void:
 						var dn = d5.normalized() if d5.length() > 0.01 else Vector3.FORWARD
 						who.velocity.x = dn.x * run * 3.2
 						who.velocity.z = dn.z * run * 3.2
-						who.velocity.y = 5.0))
+						who.velocity.y = 5.0)
 		"style_shakuton":   # yumuşak açık eller; küre avuçta doğar
 			ov.fist = {"Right": -0.6, "Left": -0.6}
 			if i in [0, 4]:
@@ -6926,11 +7004,11 @@ static func _kg_style_start(id: String, i: int, who: Node3D, ov) -> void:
 				_bone_fx(who, "RightHand", cube, hold, Vector3(0.12, 0.08, 0.0))
 			if i == 1 and who is CharacterBody3D:   # Keijūgan: beden hafifler, geriye süzülür
 				var fb: Vector3 = who.face_dir() if who.has_method("face_dir") else Vector3.FORWARD
-				who.get_tree().create_timer(0.12 / sp).timeout.connect(Combat.if_alive([who], func():
+				who.get_tree().create_timer(0.12 / sp).timeout.connect(func():
 					if is_instance_valid(who):
 						who.velocity.x = -fb.x * 7.5
 						who.velocity.z = -fb.z * 7.5
-						who.velocity.y = 4.5))
+						who.velocity.y = 4.5)
 		"style_mokuton":   # Yamato: açık avuç, mühürde iki el
 			ov.fist = {"Right": -0.8, "Left": -0.8} if i != 2 else {"Right": 1.0, "Left": 1.0}
 
@@ -6962,12 +7040,12 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 					var L = clampf(tg.global_position.distance_to(who.global_position) if tg else 4.0, 2.0, 5.5)
 					for k in 3:
 						var q = gpf.call(who.global_position + f * (1.2 + k * (L - 0.8) / 2.0))
-						who.get_tree().create_timer(0.04 + k * 0.07).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(0.04 + k * 0.07).timeout.connect(func():
 							if not is_instance_valid(who):
 								return
 							pj._steel_spike(q, 1.4 + k * 0.4, 0.3, 0.45, Vector3(randf_range(-10, 10), 0, randf_range(-10, 10)))
 							Sfx.play("clink", q, 1.0 + k * 0.1)
-							Combat.hit_sphere(who, q + Vector3.UP * 0.6, 1.1, _kinfo(dmg, 0.5, {"element": "koton", "knock": 2.0, "launch": 6.0, "kind": "heavy"}))))
+							Combat.hit_sphere(who, q + Vector3.UP * 0.6, 1.1, _kinfo(dmg, 0.5, {"element": "koton", "knock": 2.0, "launch": 6.0, "kind": "heavy"})))
 				4:   # Kōtai omuz hücumu: bir an çelik beden, savunmayı kırar
 					pj._steel_gleam(who, 0.4)
 					if who is CharacterBody3D:
@@ -7002,16 +7080,16 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 					Combat.hit_zone(who, who.global_position, f, 7.5, 16.0, 2.6, _kinfo(dmg, 0.85, {"element": "taiton", "knock": 5.0, "kind": "heavy", "bleed": 1.5}))
 				2:   # dönen tekme: bedenin çevresinde girdap, yakındakileri kaldırır
 					for q in 3:
-						who.get_tree().create_timer(q * 0.08).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(q * 0.08).timeout.connect(func():
 							if is_instance_valid(who):
-								pj._taifu_funnel(who.global_position, 1.6, 3.0, q * 3)))
+								pj._taifu_funnel(who.global_position, 1.6, 3.0, q * 3))
 					Combat.hit_sphere(who, who.global_position + Vector3.UP, 3.0, _kinfo(dmg, 0.9, {"element": "taiton", "knock": 6.0, "launch": 7.0, "kind": "heavy"}))
 				3:   # avuçtan salınan küçük hortum hedefe yürür
 					var s3: Vector3 = gpf.call(who.global_position + f * 1.5)
 					var e3: Vector3 = gpf.call(aim)
 					var hit3 = {}
 					for k in 10:
-						who.get_tree().create_timer(k * 0.07).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(k * 0.07).timeout.connect(func():
 							if not is_instance_valid(who):
 								return
 							var cen: Vector3 = s3.lerp(e3, k / 9.0)
@@ -7020,7 +7098,7 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 								if hit3.has(h.get_instance_id()):
 									continue
 								hit3[h.get_instance_id()] = true
-								h.take_hit(_kinfo(dmg, 1.0, {"element": "taiton", "knock": 2.0, "launch": 8.0, "kind": "heavy", "attacker": who, "dir": Vector3.UP}))))
+								h.take_hit(_kinfo(dmg, 1.0, {"element": "taiton", "knock": 2.0, "launch": 8.0, "kind": "heavy", "attacker": who, "dir": Vector3.UP})))
 				4:   # boşluk halkası: yere yakın yassı basınç dalgası dışa
 					var c4 = who.global_position + Vector3.UP * 0.9
 					for q in 14:
@@ -7032,7 +7110,7 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 				5:   # bitiriş: hedefin yerinde tayfun gözü — çevreyi içe çeker, göğe fırlatır
 					var g5: Vector3 = gpf.call(aim)
 					for k in 12:
-						who.get_tree().create_timer(k * 0.06).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(k * 0.06).timeout.connect(func():
 							if not is_instance_valid(who):
 								return
 							for arm in 3:
@@ -7045,15 +7123,15 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 								if h is CharacterBody3D:
 									var v: Vector3 = g5 - h.global_position
 									v.y = 0
-									h.velocity = v.normalized() * 8.0))
-					who.get_tree().create_timer(0.75).timeout.connect(Combat.if_alive([who], func():
+									h.velocity = v.normalized() * 8.0)
+					who.get_tree().create_timer(0.75).timeout.connect(func():
 						if not is_instance_valid(who):
 							return
 						pj._taifu_funnel(g5, 2.0, 9.0, 0)
 						pj._taifu_funnel(g5, 2.0, 9.0, 3)
 						LazyFx.g("WindFX").blast(g5 + Vector3.UP, 3.0, 16, LazyFx.g("PathJutsu").TAIFU_C, true)
 						Sfx.play("boom", g5, 0.9)
-						Combat.hit_sphere(who, g5 + Vector3.UP, 2.6, _kinfo(dmg, 2.0, {"element": "taiton", "knock": 1.0, "launch": 12.0, "kind": "heavy", "bleed": 2.0, "dir": Vector3.UP}))))
+						Combat.hit_sphere(who, g5 + Vector3.UP, 2.6, _kinfo(dmg, 2.0, {"element": "taiton", "knock": 1.0, "launch": 12.0, "kind": "heavy", "bleed": 2.0, "dir": Vector3.UP})))
 		"style_meiton":   # yakın-orta: işaretli avuçla emen darbeler, kara bağla çekiş, emen küre, emme duruşu; bitiriş biriken chakrayı salmak
 			var tg = _near_foe(who, 12.0)
 			var lh = who.global_position + Vector3.UP * 1.3 + f * 0.6
@@ -7122,13 +7200,13 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 					Combat.hit_zone(who, who.global_position, f2, 2.4, 45.0, 2.4, _kinfo(dmg, 0.9, {"knock": 3.0, "kind": "heavy", "melee": true, "element": ""}))
 				2:   # art arda dört yumruk (bulanık kol izleri)
 					for q in 4:
-						who.get_tree().create_timer(q * 0.05).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(q * 0.05).timeout.connect(func():
 							if not is_instance_valid(who):
 								return
 							var s0: Vector3 = who.global_position + Vector3.UP * randf_range(1.1, 1.5) + side * randf_range(-0.3, 0.3)
 							var s1: Vector3 = s0 + f2 * 1.3 + Vector3.UP * randf_range(-0.2, 0.2)
 							LazyFx.g("WindFX").streak(func(u: float) -> Vector3: return s0.lerp(s1, u), 0.08, 0.09, Color(1, 0.97, 0.92, 0.85), 0.0, 4)
-							Combat.hit_zone(who, who.global_position, f2, 2.4, 45.0, 2.4, _kinfo(dmg, 0.35, {"knock": 0.3, "kind": "light", "melee": true, "element": "", "hitstop": 0.0}))))
+							Combat.hit_zone(who, who.global_position, f2, 2.4, 45.0, 2.4, _kinfo(dmg, 0.35, {"knock": 0.3, "kind": "light", "melee": true, "element": "", "hitstop": 0.0})))
 				3:   # arkaya geçip dirsek
 					if tg:
 						var bk: Vector3 = tg.global_position + f2 * 1.2
@@ -7145,7 +7223,7 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 						if who is CharacterBody3D:
 							who.velocity = Vector3(0, -20.0, 0)
 					var g5: Vector3 = gpf.call((tg.global_position if tg else who.global_position + f2 * 1.2))
-					who.get_tree().create_timer(0.1).timeout.connect(Combat.if_alive([who], func():
+					who.get_tree().create_timer(0.1).timeout.connect(func():
 						if not is_instance_valid(who):
 							return
 						pj._sonic_ring(g5 + Vector3.UP * 1.6, Vector3.DOWN, 1.2)
@@ -7153,7 +7231,7 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 						VFX.shockwave(g5 + Vector3.UP * 0.1, Color(0.9, 0.86, 0.78), 4.0, 0.3, true)
 						Sfx.play("boom", g5, 1.0)
 						_shake(who, 0.4)
-						Combat.hit_sphere(who, g5 + Vector3.UP * 0.8, 2.0, _kinfo(dmg, 1.8, {"knock": 3.0, "launch": -8.0, "stun": 0.7, "kind": "heavy", "element": "", "pierce_guard": true}))))
+						Combat.hit_sphere(who, g5 + Vector3.UP * 0.8, 2.0, _kinfo(dmg, 1.8, {"knock": 3.0, "launch": -8.0, "stun": 0.7, "kind": "heavy", "element": "", "pierce_guard": true})))
 		"style_deiton":   # orta: avuçtan çamur atışı, çamur şaplağı, yerde çamur akıntısı, çamur elleri; bitiriş çamur kile döner
 			var tg = _near_foe(who, 14.0)
 			var hand = who.global_position + Vector3.UP * 1.3 + f * 0.6
@@ -7204,7 +7282,7 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 					VFX.goo_drops(g5 + Vector3.UP * 0.6, "mud", 18, 1.4, 7.0)
 					Sfx.play("water", g5, 0.4)
 					var hits5 = Combat.hit_sphere(who, g5 + Vector3.UP * 0.6, 2.6, _kinfo(dmg, 0.8, {"element": "deiton", "knock": 1.0, "kind": "heavy", "slow": 2.0}))
-					who.get_tree().create_timer(0.5).timeout.connect(Combat.if_alive([who], func():
+					who.get_tree().create_timer(0.5).timeout.connect(func():
 						if not is_instance_valid(who):
 							return
 						VFX.cracks(g5, 2.8, Color(0.45, 0.38, 0.3, 0.9), 2.0, false)
@@ -7215,7 +7293,7 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 								pj._clay_shell(h, 1.3)
 								if h.has_method("apply_status"):
 									h.apply_status("bind", 1.3)
-								h.take_hit(_kinfo(dmg, 1.3, {"element": "deiton", "knock": 2.0, "launch": 3.0, "kind": "heavy", "attacker": who}))))
+								h.take_hit(_kinfo(dmg, 1.3, {"element": "deiton", "knock": 2.0, "launch": 3.0, "kind": "heavy", "attacker": who})))
 		"style_ranton":
 			var tg = _near_foe(who, 22.0)
 			var hand = who.global_position + Vector3.UP * 1.35 + f * 0.6
@@ -7242,7 +7320,9 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 						func(p, _h): LazyFx.g("JutsuEngine").impact_for("ranton", p, KG_BLUE, 0.9))
 					if pr:
 						var st0 = {"t": 0.0, "off": 0.0}
+						var hound_kutu := [hound]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 						pr.on_tick = func(p, dt):
+							var hound_can = VFX.canli(hound_kutu)
 							st0["t"] += dt
 							var v: Vector3 = p.vel
 							v.y = 0.0
@@ -7251,8 +7331,8 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 							p.global_position += sd * (off - st0["off"])
 							st0["off"] = off
 							p.global_position.y = Game.jutsu_floor_at(p.global_position).y + 0.9
-							if is_instance_valid(hound):
-								hound.rotation.y = -atan2(cos(st0["t"] * 7.5) * 7.5, spd)
+							if is_instance_valid(hound_can):
+								hound_can.rotation.y = -atan2(cos(st0["t"] * 7.5) * 7.5, spd)
 				3:   # Kuroi Kaminari: avuçlar birleşik, düz kara şimşek hattı (siyah-beyaz)
 					VFX.black_bolt(hand, end, 0.32, 0.35, 3)
 					VFX.black_bolt(hand + Vector3.UP * 0.2, end + Vector3(randf_range(-0.6, 0.6), randf_range(-0.3, 0.5), randf_range(-0.6, 0.6)), 0.18, 0.3, 1)
@@ -7264,13 +7344,13 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 						var mid = hand.lerp(end, 0.45) + side * ((k - 2) * 1.5) + Vector3.UP * (0.8 + (k % 3) * 1.2)
 						var tt = tg
 						var e2 = aimp if tg else end   # hedef varsa ışınlar ona bükülür (dipteki rakibin arkasına düşüp ıskalıyordu)
-						who.get_tree().create_timer(k * 0.04).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(k * 0.04).timeout.connect(func():
 							if not is_instance_valid(who):
 								return
 							var hs = who.global_position + Vector3.UP * 1.35 + f * 0.6
 							LazyFx.g("LightRibbon").spawn(LazyFx.g("LightRibbon").curve(hs, e2, mid, 16), 0.32, 0.45, KG_BLUE)
 							if tt and is_instance_valid(tt) and not tt.is_dead():
-								Combat.hit_sphere(who, e2, 1.2, _kinfo(dmg, 0.26 * cm, {"element": "ranton", "knock": 2.0, "kind": "light", "stun": 0.2}))))
+								Combat.hit_sphere(who, e2, 1.2, _kinfo(dmg, 0.26 * cm, {"element": "ranton", "knock": 2.0, "kind": "light", "stun": 0.2})))
 					FX.light(hand, Color(0.8, 0.92, 1.0), 4.0, 8.0, 0.4)
 				5:   # Kuro Pansā: avuçtan kara şimşek panteri fırlar, dişleri kapanır (felç)
 					var pan = Node3D.new()
@@ -7309,14 +7389,14 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 				4:   # Shakugaryūgan: ağızdan üç erimiş kaya (yapışkan lav sıçrar)
 					for k in 3:
 						var tt = tg
-						who.get_tree().create_timer(k * 0.12).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(k * 0.12).timeout.connect(func():
 							if not is_instance_valid(who):
 								return
 							var m0 = who.global_position + Vector3.UP * 1.6 + f * 0.4
 							var aim4: Vector3 = (tt.global_position + Vector3.UP * 0.8) if tt and is_instance_valid(tt) else m0 + f * 10.0
 							var d4 = (aim4 - m0).normalized().rotated(Vector3.UP, (k - 1) * 0.08)
 							pj.shot(who, m0, d4, 24.0, VFX.lava_ball(0.22), _kinfo(dmg, 0.5, {"element": "yoton", "knock": 3.0, "kind": "heavy", "burn": 2.0}), tt, false, 1.1,
-								func(p, _h): VFX.lava_splash(p, 0.25))))
+								func(p, _h): VFX.lava_splash(p, 0.25)))
 				5:   # bitiriş: kireçle hapset -> atılıp lav yumruğuyla kabuğu kır
 					var to5: Vector3 = (tg.global_position + Vector3.UP) if tg and tg.global_position.distance_to(who.global_position) < 9.0 else mouth + f * 7.0
 					_lime_stream(who, mouth, to5, 0.4)
@@ -7324,7 +7404,7 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 					for h in caught:
 						_lime_shell(h, 0.9)
 					var tg5 = caught[0] if not caught.is_empty() else tg
-					who.get_tree().create_timer(0.36 / sp).timeout.connect(Combat.if_alive([who], func():
+					who.get_tree().create_timer(0.36 / sp).timeout.connect(func():
 						if not is_instance_valid(who):
 							return
 						if tg5 and is_instance_valid(tg5) and who is CharacterBody3D:
@@ -7333,7 +7413,7 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 							var run = clampf(dv.length() - 1.2, 0.0, 7.0)
 							who.velocity.x = dv.normalized().x * run * 5.0
 							who.velocity.z = dv.normalized().z * run * 5.0
-						who.get_tree().create_timer(0.16).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(0.16).timeout.connect(func():
 							if not is_instance_valid(who):
 								return
 							var fd: Vector3 = who.face_dir() if who.has_method("face_dir") else f
@@ -7343,7 +7423,7 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 							VFX.lava_splash(hp5, 0.6)
 							VFX.goo_drops(hp5, "lime", 10, 0.6, 6.0)   # kireç kütlesi kırılır
 							Combat.hit_sphere(who, hp5, 1.9, _kinfo(dmg, 1.9, {"element": "yoton", "knock": 14.0, "launch": 5.0, "kind": "heavy", "burn": 4.0}))
-							_shake(who, 0.6)))))
+							_shake(who, 0.6)))
 		"style_bakuton":
 			var tg = _near_foe(who, 12.0)
 			match i:
@@ -7358,12 +7438,12 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 					var L = clampf(tg.global_position.distance_to(who.global_position) if tg else 4.5, 2.0, 5.5)
 					for k in 4:
 						var q = gpf.call(who.global_position + f * (1.1 + k * (L - 0.6) / 3.0))
-						who.get_tree().create_timer(0.05 + k * 0.08).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(0.05 + k * 0.08).timeout.connect(func():
 							if not is_instance_valid(who):
 								return
 							VFX.clay_blast(q + Vector3.UP * 0.3, 0.45 + k * 0.08)
 							VFX.cracks(q + Vector3.UP * 0.04, 1.2, Color(0.1, 0.09, 0.08, 0.9), 4.0)
-							Combat.hit_sphere(who, q + Vector3.UP * 0.6, 1.1, _kinfo(dmg, 0.42, {"element": "bakuton", "knock": 3.0, "launch": 4.0, "kind": "heavy"}))))
+							Combat.hit_sphere(who, q + Vector3.UP * 0.6, 1.1, _kinfo(dmg, 0.42, {"element": "bakuton", "knock": 3.0, "launch": 4.0, "kind": "heavy"})))
 					_shake(who, 0.3)
 				3:   # avuç değer: patlayıcı chakra yapışır, bir an sonra patlar
 					for h in Combat.hit_sphere(who, at + f * 0.3, 1.2, _kinfo(dmg, 0.45, {"element": "bakuton", "knock": 0.5, "kind": "light", "melee": true})):
@@ -7452,7 +7532,7 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 						tw.tween_interval(0.12 + k * 0.05)
 						tw.tween_property(o5, "global_position", c5, 0.22).set_ease(Tween.EASE_IN)
 						tw.tween_callback(o5.queue_free)
-					who.get_tree().create_timer(0.42).timeout.connect(Combat.if_alive([who], func():
+					who.get_tree().create_timer(0.42).timeout.connect(func():
 						if not is_instance_valid(who):
 							return
 						var hits = Combat.hit_sphere(who, c5, 1.9, _kinfo(dmg, 2.2 * cm, {"element": "shakuton", "knock": 6.0, "launch": 3.0, "kind": "heavy", "burn": 4.0, "slow": 3.0}))
@@ -7461,7 +7541,7 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 							_dry_steam(h, 2.5)
 						if not hits.is_empty():
 							Combat.popup_text(c5 + Vector3.UP * 1.4, "Kavruldu!", Color(1.0, 0.55, 0.55))
-						_shake(who, 0.4)))
+						_shake(who, 0.4))
 		"style_shoton":
 			var tg = _near_foe(who, 16.0)
 			var pink = LazyFx.g("PathJutsu").PINKCRYSTAL
@@ -7486,11 +7566,11 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 					var L = clampf(tg.global_position.distance_to(who.global_position) if tg else 5.0, 2.0, 7.0)
 					for k in 5:
 						var q = gpf.call(who.global_position + f * (1.2 + k * (L - 0.8) / 4.0) + side * randf_range(-0.3, 0.3))
-						who.get_tree().create_timer(k * 0.06).timeout.connect(Combat.if_alive([who], func():
+						who.get_tree().create_timer(k * 0.06).timeout.connect(func():
 							if not is_instance_valid(who):
 								return
 							pj._grow_crystal(q, 0.3 + k * 0.05, 1.3, pink, Vector3(randf_range(-20, 20), 0, randf_range(-20, 20)))
-							Combat.hit_sphere(who, q + Vector3.UP * 0.7, 1.0, _kinfo(dmg, 0.34, {"element": "shoton", "knock": 3.0, "launch": 3.5, "kind": "heavy", "bleed": 1.0}))))
+							Combat.hit_sphere(who, q + Vector3.UP * 0.7, 1.0, _kinfo(dmg, 0.34, {"element": "shoton", "knock": 3.0, "launch": 3.5, "kind": "heavy", "bleed": 1.0})))
 				4:   # Suishō Hari: iki avuçtan kristal iğne yelpazesi
 					for k in 6:
 						var b = MB.new()
@@ -7506,7 +7586,7 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 					else:
 						pj._grow_crystal(gpf.call(who.global_position + f * 3.0), 0.7, 0.5, pink)
 					var tg5 = tg
-					who.get_tree().create_timer(0.4 / sp).timeout.connect(Combat.if_alive([who], func():
+					who.get_tree().create_timer(0.4 / sp).timeout.connect(func():
 						if not is_instance_valid(who):
 							return
 						var p5: Vector3 = who.global_position + Vector3.UP * 1.2 + f * 1.3
@@ -7521,7 +7601,7 @@ static func _kg_style_strike(id: String, i: int, who: Node3D, dmg: float, f: Vec
 						FX.burst(p5, {"amount": 40, "life": 0.7, "tex": FX.tex_spark, "add": true, "size": 0.3, "vmin": 3, "vmax": 9, "colors": [Color(1, 1, 1, 1), pink, Color(pink.r, pink.g, pink.b, 0)]})
 						Combat.hit_sphere(who, p5, 1.9, _kinfo(dmg, 2.0, {"element": "shoton", "knock": 14.0, "launch": 5.0, "kind": "heavy", "bleed": 3.0, "hitstop": 0.1}))
 						_shake(who, 0.5)
-						Sfx.play("clink", p5, 0.8, 0.9)))
+						Sfx.play("clink", p5, 0.8, 0.9))
 		"style_jinton":
 			var tg = _near_foe(who, 24.0)
 			var hand = who.global_position + Vector3.UP * 1.35 + f * 0.6
@@ -7657,13 +7737,13 @@ static func _chok_strike(who: Node3D, i: int, dmg: float, f: Vector3) -> void:
 			VFX.bolt(tip + Vector3.UP * 0.3, Vector3(tip.x, Game.ground_height(tip.x, tip.z) + 0.05, tip.z), CHOK_C, 0.2, 0.25, 3)
 			for k in 5:
 				var a: Vector3 = c + f * (1.6 + k * 1.5)
-				a.y = Game.ground_height(a.x, a.z) + 0.1
+				a.y = Game.ayak_yeri(a) + 0.1
 				var bnext: Vector3 = c + f * (3.1 + k * 1.5)
-				bnext.y = Game.ground_height(bnext.x, bnext.z) + 0.1
-				who.get_tree().create_timer(0.04 * k).timeout.connect(Combat.if_alive([who], func():
+				bnext.y = Game.ayak_yeri(bnext) + 0.1
+				who.get_tree().create_timer(0.04 * k).timeout.connect(func():
 					if not is_instance_valid(who):
 						return
 					VFX.bolt(a, bnext, CHOK_C, 0.18, 0.22, 2)
-					Combat.hit_sphere(who, a + Vector3.UP * 0.8, 1.4, {"dmg": dmg * 0.35, "knock": 2.0, "stun": 0.5, "kind": "light", "hitstop": 0.03, "melee": false})))
+					Combat.hit_sphere(who, a + Vector3.UP * 0.8, 1.4, {"dmg": dmg * 0.35, "knock": 2.0, "stun": 0.5, "kind": "light", "hitstop": 0.03, "melee": false}))
 			Sfx.play("zap", c + f * 3.0, 1.1, 0.8)
 			_shake(who, 0.45)

@@ -61,6 +61,11 @@ uniform float phase = 0.0;
 void vertex() {
 	VERTEX += sway_dir * sin(TIME * sway_f + UV.x * 5.0 + phase) * UV.x;
 }
+float ke_ad(float ke_a, float ke_b) {
+	float ke_d = ke_b - ke_a;
+	return clamp(ke_d / max(fwidth(ke_d), 0.00001) + 0.5, 0.0, 1.0);
+}
+
 void fragment() {
 	float v = UV.y;
 	float d = mix(abs(v - 0.5) * 2.0, 1.0 - v, asym);
@@ -70,7 +75,7 @@ void fragment() {
 	a *= 1.0 - smoothstep(1.0 - soft, 1.0, d);
 	a *= 1.0 - inner_fade * smoothstep(0.25, 1.0, v);
 	float x = UV.x;
-	a *= step(x, head) * smoothstep(tail, tail + 0.08, x);
+	a *= ke_ad(x, head) * smoothstep(tail, tail + 0.08, x);
 	a *= 1.0 - tip_fade * smoothstep(0.7, 1.0, x);
 	a *= smoothstep(near_a, near_b, -VERTEX.z);
 	ALBEDO = c * COLOR.rgb;
@@ -97,6 +102,11 @@ uniform float near_b = 2.5;
 varying vec3 lp;
 void vertex() { lp = VERTEX; }
 float band(float x, float w) { float f = abs(fract(x) - 0.5) * 2.0; return smoothstep(1.0 - w, 1.0, f); }
+float ke_ad(float ke_a, float ke_b) {
+	float ke_d = ke_b - ke_a;
+	return clamp(ke_d / max(fwidth(ke_d), 0.00001) + 0.5, 0.0, 1.0);
+}
+
 void fragment() {
 	vec3 p = normalize(lp + vec3(0.00001));
 	float lon = atan(p.z, p.x);
@@ -105,9 +115,9 @@ void fragment() {
 	float lon2 = atan(p.y, p.x);
 	float lat2 = asin(clamp(p.z, -1.0, 1.0));
 	float l2 = band(lon2 * max(arms - 1.0, 1.0) / 6.2831853 - lat2 * twist * 0.8 - TIME * spin * 1.3, lw * 0.7);
-	float lines = max(l1, l2 * 0.75) * step(0.001, lw);
+	float lines = max(l1, l2 * 0.75) * ke_ad(0.001, lw);
 	float fr = 1.0 - clamp(abs(dot(normalize(NORMAL), normalize(VIEW))), 0.0, 1.0);
-	float core = (1.0 - smoothstep(core_size * 0.5, core_size, fr)) * step(0.001, core_size);
+	float core = (1.0 - smoothstep(core_size * 0.5, core_size, fr)) * ke_ad(0.001, core_size);
 	vec3 c = mix(body_col.rgb, line_col.rgb, lines);
 	c = mix(c, core_col.rgb, core * core_col.a);
 	float rim = smoothstep(1.0 - rim_w, 1.0 - rim_w * 0.4, fr);
@@ -135,7 +145,9 @@ void vertex() {
 	float s = length(MODEL_MATRIX[0].xyz);
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0] * s, INV_VIEW_MATRIX[1] * s, INV_VIEW_MATRIX[2] * s, MODEL_MATRIX[3]);
 }
-float hsh(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+float hsh(float n) { uint krm_h = floatBitsToUint(n) * 1597334677u; krm_h = (krm_h ^ (krm_h >> 15u)) * 2246822519u; krm_h = (krm_h ^ (krm_h >> 13u)) * 3266489917u; krm_h ^= krm_h >> 16u; return float(krm_h >> 8u) / 16777216.0; }
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
+float hd_sm(float hd_a, float hd_b, float hd_x) { float hd_h = (hd_b - hd_a) * 0.5; return smoothstep(-1.0, 1.0, (hd_x - (hd_a + hd_b) * 0.5) * sign(hd_h) / max(abs(hd_h), fwidth(hd_x) * 0.7)); }
 void fragment() {
 	vec2 q = UV * 2.0 - 1.0;
 	float r = length(q);
@@ -145,7 +157,7 @@ void fragment() {
 	float ray = smoothstep(0.5, 0.15, abs(f - 0.5));
 	float len = mix(r0, r1, hsh(idx + floor(TIME * 12.0) * 0.37));
 	float a = ray * smoothstep(r0 * 0.8, r0, r) * (1.0 - smoothstep(len - 0.08, len, r));
-	float ring = smoothstep(0.04, 0.0, abs(r - r0)) * 0.6;
+	float ring = hd_sm(0.04, 0.0, abs(r - r0)) * 0.6;
 	a = max(a * 0.7, ring);
 	a *= smoothstep(near_a, near_b, -VERTEX.z);
 	ALBEDO = col.rgb;
@@ -203,7 +215,14 @@ uniform float seed = 0.0;
 uniform float fade = 1.0;
 uniform float spokes = 0.0;
 uniform float square = 0.0;
-float hsh(float n) { return fract(sin(n * 91.7 + seed * 13.3) * 43758.5453); }
+float hsh(float n) { uint krm_h = floatBitsToUint(n) * 1597334677u; krm_h ^= floatBitsToUint(seed) * 3266489917u; krm_h = (krm_h ^ (krm_h >> 15u)) * 2246822519u; krm_h = (krm_h ^ (krm_h >> 13u)) * 3266489917u; krm_h ^= krm_h >> 16u; return float(krm_h >> 8u) / 16777216.0; }
+float ke_ad(float ke_a, float ke_b) {
+	float ke_d = ke_b - ke_a;
+	return clamp(ke_d / max(fwidth(ke_d), 0.00001) + 0.5, 0.0, 1.0);
+}
+
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
+float hd_sm(float hd_a, float hd_b, float hd_x) { float hd_h = (hd_b - hd_a) * 0.5; return smoothstep(-1.0, 1.0, (hd_x - (hd_a + hd_b) * 0.5) * sign(hd_h) / max(abs(hd_h), fwidth(hd_x) * 0.7)); }
 void fragment() {
 	vec2 q = UV * 2.0 - 1.0;
 	float r = mix(length(q), max(abs(q.x), abs(q.y)), square);
@@ -222,11 +241,11 @@ void fragment() {
 		float f = abs(fract(s) - 0.5) / spokes * 6.2831853 * r;
 		float wid = 0.035 * (1.0 - r) + 0.006;
 		float lim = 0.45 + 0.5 * hsh(idx);
-		float sp = (1.0 - smoothstep(wid * 0.5, wid, f)) * step(r, lim);
+		float sp = (1.0 - smoothstep(wid * 0.5, wid, f)) * ke_ad(r, lim);
 		a = max(a, sp);
 		c = mix(c, col.rgb * 0.7, sp);
 	}
-	a *= 1.0 - smoothstep(0.97, 1.0, r);
+	a *= 1.0 - hd_sm(0.97, 1.0, r);
 	ALBEDO = c;
 	ALPHA = clamp(a * col.a * fade, 0.0, 1.0);
 }
@@ -819,12 +838,10 @@ static func _ras_ball(diam: float, heavy := false) -> Node3D:
 	var m_in = _orb(RAS_CORE, Color(RAS_BODY, 0.9), RAS_LINE, Color(RAS_RIM, 0.95),
 		{"arms": 7.0 if heavy else 5.0, "twist": 3.0, "spin": 1.1 if heavy else 1.8, "lw": 0.22, "core_size": 0.5, "rim_w": 0.1})
 	var inner = _mi(_sphere(r, 32), m_in)
-	var inner_w = Combat.weak(inner)
 	root.add_child(inner)
 	var m_sh = _orb(Color(1, 1, 1, 0), Color(RAS_BODY, 0.12), Color(0.92, 0.98, 1.0, 0.85), Color(0.7, 0.88, 1.0, 0.35),
 		{"arms": 9.0 if heavy else 6.0, "twist": -2.2, "spin": -2.6, "lw": 0.13, "core_size": 0.0, "rim_w": 0.25})
 	var shell = _mi(_sphere(r * 1.14, 28), m_sh)
-	var shell_w = Combat.weak(shell)
 	root.add_child(shell)
 	var q = QuadMesh.new()
 	q.size = Vector2(diam * 2.3, diam * 2.3)
@@ -838,13 +855,11 @@ static func _ras_ball(diam: float, heavy := false) -> Node3D:
 	root.add_child(l)
 	root.set_meta("mats", [m_in, m_sh, m_h])
 	var spin = func(_n, dt, _a) -> bool:
-		var shell_ = shell_w.get_ref()
-		var inner_ = inner_w.get_ref()
-		if not is_instance_valid(shell_) or not is_instance_valid(inner_):
+		if not is_instance_valid(shell) or not is_instance_valid(inner):
 			return false
-		shell_.rotate_x(dt * 3.1)
-		shell_.rotate_z(dt * 2.3)
-		inner_.rotate_y(dt * 1.7)
+		shell.rotate_x(dt * 3.1)
+		shell.rotate_z(dt * 2.3)
+		inner.rotate_y(dt * 1.7)
 		return true
 	_host(spin, Vector3.ZERO, root)
 	return root
@@ -975,68 +990,59 @@ static func _palm_dash(pj: PathJutsu, c: Node3D, t: Node3D, hand: Node3D, charge
 	var tw = pj.create_tween()
 	tw.tween_interval(charge)
 	var state = {"t": 0.0, "done": false, "fur": []}
-	var c_w = weakref(c)
-	var t_w = Combat.weak(t)
-	var hand_w = weakref(hand)
 	var start = func():
-		var c0 = c_w.get_ref()
-		if not is_instance_valid(c0):
+		if not is_instance_valid(c):
 			return
 		var timer = Timer.new()
 		timer.wait_time = 1.0 / 60.0
-		c0.add_child(timer)
-		var timer_w = weakref(timer)
+		c.add_child(timer)
 		var tickf = func():
-			var c_ = c_w.get_ref()
-			var t_ = t_w.get_ref()
-			var hand_ = hand_w.get_ref()
-			var timer_ = timer_w.get_ref()
 			state["t"] += 1.0 / 60.0
-			if state["done"] or not is_instance_valid(c_):
-				timer_.queue_free()
+			if state["done"] or not is_instance_valid(c):
+				timer.queue_free()
 				return
 			var d: Vector3
-			if c_ is Player:
-				d = Jutsu._aim_flat(c_, t_)
-				c_.facing = atan2(-d.x, -d.z)
-			elif t_ and is_instance_valid(t_) and not t_.is_dead():
-				d = (t_.global_position - c_.global_position)
+			if c is Player:
+				d = Jutsu._aim_flat(c, t)
+				c.facing = atan2(-d.x, -d.z)
+			elif t and is_instance_valid(t) and not t.is_dead():
+				d = (t.global_position - c.global_position)
 				d.y = 0
 				d = d.normalized()
 			else:
-				d = c_.face_dir()
-			c_.velocity = d * speed
-			if c_ is Player:
-				c_.combat.action = "cast"
-				c_.combat.t = -10.0
-			if run and c_.get("model"):
+				d = c.face_dir()
+			c.velocity = d * speed
+			if c is Player:
+				c.combat.action = "cast"
+				c.combat.t = -10.0
+			if run and c.get("model"):
 				state["ran"] = true
-				c_.model.play("run", 0.08, 1.9)
-			if not state.has("trail") and is_instance_valid(hand_):
+				c.model.play("run", 0.08, 1.9)
+			if not state.has("trail") and is_instance_valid(hand):
 				state["trail"] = true
-				_ras_trail(hand_, heavy)
-			if heavy and is_instance_valid(hand_):
-				_odama_drag(hand_, state)
-			var pt = c_.global_position + Vector3.UP * 1.1 + d * 1.0
-			var hits = Combat.hit_sphere(c_, pt, 1.0, info)
+				_ras_trail(hand, heavy)
+			if heavy and is_instance_valid(hand):
+				_odama_drag(hand, state)
+			var pt = c.global_position + Vector3.UP * 1.1 + d * 1.0
+			var hits = Combat.hit_sphere(c, pt, 1.0, info)
 			if not hits.is_empty() or state["t"] > 0.6:
 				state["done"] = true
-				Jutsu._palm_release(c_)
-				if run and is_instance_valid(c_) and c_.get("model") and c_.model.get("overlay"):
-					c_.model.overlay.set_pose("cast", 0.0)
-				if c_ is Player:
-					c_.combat.action = ""
-				c_.velocity = Vector3.ZERO
+				Jutsu._palm_release(c)
+				if run and is_instance_valid(c) and c.get("model") and c.model.get("overlay"):
+					c.model.overlay.set_pose("cast", 0.0)
+				if c is Player:
+					c.combat.action = ""
+				c.velocity = Vector3.ZERO
 				if heavy:
 					_odama_furrow(state["fur"])
 				if not hits.is_empty():
 					_ras_grind(pj, pt, d, heavy)
 					Sfx.play("boom", pt, 1.2)
-				if is_instance_valid(hand_):
-					var tw2 = hand_.create_tween()
-					tw2.tween_property(hand_, "scale", Vector3.ONE * 0.01, 0.2)
-					tw2.tween_callback(hand_.queue_free)
-				timer_.queue_free()
+				if is_instance_valid(hand):
+					var tw2 = hand.create_tween()
+					tw2.tween_property(hand, "scale", Vector3.ONE * 0.01, 0.2)
+					tw2.tween_callback(hand.queue_free)
+				timer.queue_free()
 		timer.timeout.connect(tickf)
 		timer.start()
 	tw.tween_callback(start)
@@ -1358,34 +1364,20 @@ static func barion_modo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	_decal(g, 10.0, Color(1.0, 0.45, 0.35, 0.85), 0.5, {"ring_r": 0.85, "ring_w": 0.05, "add": true, "grow": 0.5})
 	_decal(g, 3.0, Color(0.18, 0.1, 0.08, 0.7), 6.0, {"spokes": 10.0, "disc_r": 0.3, "jag": 0.3})
 	_light(c.global_position + Vector3.UP, BARYON_RED, 8.0, 12.0, 0.6)
-	var parts = []
-	var hb = pj.bone_attach(c, "Head")
-	if hb:
-		for sx in [-1.0, 1.0]:
-			_flame_petal(hb, Vector3(sx * 0.08, 0.11, -0.01), Vector3(sx * 0.3, 1.0, 0.05), 0.42, 0.09, Vector3(sx * 0.12, 0, 0))   # dip saçın içinde (eskisi tepenin üstünde havada duruyordu)
-		parts.append(hb)
-	var host: Node3D = c.model if c.get("model") else c
-	var cloak = Node3D.new()
-	host.add_child(cloak)
-	cloak.position = Vector3(0, 1.25, 0.15)
-	var specs = [
-		[Vector3(0.3, 1.0, 0.35), 1.9, 0.3, Vector3(0.5, 0, 0.1)],
-		[Vector3(0.8, 0.75, 0.4), 1.7, 0.28, Vector3(0.3, 0.45, 0)],
-		[Vector3(0.9, -0.3, 0.35), 1.6, 0.26, Vector3(0.15, -0.5, 0)],
-		[Vector3(0.45, -0.9, 0.3), 1.45, 0.22, Vector3(0.3, -0.15, 0.1)]]
-	for sx in [-1.0, 1.0]:
-		for sp in specs:
-			var dv: Vector3 = sp[0]
-			var bv: Vector3 = sp[3]
-			_flame_petal(cloak, Vector3(sx * 0.12, 0.0, 0.0), Vector3(dv.x * sx, dv.y, dv.z), sp[1], sp[2], Vector3(bv.x * sx, bv.y, bv.z))
-	cloak.scale = Vector3.ONE * 0.1
-	cloak.create_tween().tween_property(cloak, "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	parts.append(cloak)
-	parts.append(_embers(cloak, BARYON_RED))
+	var gor := {}   # kızıl pelerin (öbür Baryonlarla aynı sistem; kıyafet değişince geri gelir)
+	LazyFx.g("CloakLook").apply_mode(c.get("model"), gor, "kurama", 3)
+	var bit := {"on": false}
 	if c is Player:
-		Buffs.add("barion", LazyFx.g("Modes").mode_s("barion"), {"melee": 1.6, "speed": 1.2, "armor": 0.8, "_name": "Baryon Modu", "_desc": "yaşam gücü yanıyor: vuruşlar hedefin ömrünü yakar; can erir"})
+		c.add_look_hook("barion", func(nm, _om):
+			if not bit["on"]:
+				LazyFx.g("CloakLook").apply_mode(nm, gor, "kurama", 3))
+	var guc: Dictionary = LazyFx.g("BijuModes").BARYON.duplicate()
+	guc["armor"] = 0.8
+	if c is Player:
+		guc.merge({"_name": "Baryon Modu", "_desc": "yaşam gücü yanıyor: vuruşlar hedefin ömrünü yakar; can erir"})
+		Buffs.add("barion", LazyFx.g("Modes").mode_s("barion"), guc)
 	elif c.has_method("add_buff"):
-		c.add_buff("barion", LazyFx.g("Modes").mode_s("barion"), {"melee": 1.6, "speed": 1.2, "armor": 0.8})
+		c.add_buff("barion", LazyFx.g("Modes").mode_s("barion"), guc)
 	var tick = func(_i):
 		if not pj.live(c):
 			return
@@ -1397,14 +1389,10 @@ static func barion_modo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			_life_burn(e)
 			e.take_hit(pj.inf(c, "barion_modo", 0.2, {"knock": 0.0, "kind": "light", "burn": 2.0}))
 	var done = func():
-		for pp in parts:
-			if is_instance_valid(pp):
-				if pp is Node3D and not (pp is CPUParticles3D):
-					var tw = pp.create_tween()
-					tw.tween_property(pp, "scale", Vector3.ONE * 0.05, 0.25)
-					tw.tween_callback(pp.queue_free)
-				else:
-					pp.queue_free()
+		bit["on"] = true
+		LazyFx.g("CloakLook").clear(gor)
+		if is_instance_valid(c) and c is Player:
+			c.remove_look_hook("barion")
 	# Baryon bitince canavar bitkin (2026-12-08 kullanıcı: ölmesin, bekleme girsin) — oyuncuda Modes._baryon_watch, NPC'de burada
 	var done2 = func():
 		done.call()
@@ -1588,13 +1576,11 @@ static func _tag_blast(pj: PathJutsu, at: Vector3, tpos: Array) -> void:
 ## Tuzak (referans: dört yandan saplanan kunai): yere çapraz gerilmiş ince teller, uçlarında yere çakılı kunai kazıkları,
 ## yerde yatan patlayıcı etiketler; basan düşmana sekiz kunai tel parıltısıyla yağar, etiketler tutuşup patlar
 static func bubitorappu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
-	var c_w = weakref(c)
 	pj.busy(c, 0.5)
 	pj.anim(c, "crouch", 1.6)
 	var d = pj.fwd(c, t)
 	var at = pj.gp(c.global_position + d * 4.0)
 	var root = Node3D.new()
-	var root_w = Combat.weak(root)
 	_put(root, at)
 	var wire_m = _mat("cel", {"tint": Color(0.86, 0.88, 0.9), "glow": 0.4, "shade": 0.8})
 	var wire_mesh = CylinderMesh.new()
@@ -1625,34 +1611,33 @@ static func bubitorappu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		tpos.append(at + tg_mi.position)
 	_decal(at, 1.0, Color(0.25, 0.19, 0.13, 0.45), 20.0, {"jag": 0.35})
 	var fired := {"v": false}
+	var root_kutu := [root]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	var chk = func(_i, _k):
-		var root_ = root_w.get_ref()
-		var c_: Node3D = c_w.get_ref()
-		if fired["v"] or not is_instance_valid(root_):
+		var root_can = VFX.canli(root_kutu)
+		if fired["v"] or not is_instance_valid(root_can):
 			return
-		if not pj.enemies_near(c_, at, 2.0).is_empty():
+		if not pj.enemies_near(c, at, 2.0).is_empty():
 			fired["v"] = true
 			var glint = _mat("rib_add", {"core_col": Color(1, 1, 1, 0.8), "edge_col": Color(0.7, 0.75, 0.8, 0.3), "edge_w": 0.5})
 			for k in 8:
 				var a = k * TAU / 8.0
 				var q = at + Vector3(cos(a) * 4.5, 1.2, sin(a) * 4.5)
-				var pr = pj.shot(c_, q, (at + Vector3.UP - q).normalized(), 40.0, _solid(_kunai_mesh(), false, 0.01), pj.inf(c_, "bubitorappu", 0.2, {"knock": 1.0, "kind": "light", "bleed": 2.0}), null, false, 0.4)
+				var pr = pj.shot(c, q, (at + Vector3.UP - q).normalized(), 40.0, _solid(_kunai_mesh(), false, 0.01), pj.inf(c, "bubitorappu", 0.2, {"knock": 1.0, "kind": "light", "bleed": 2.0}), null, false, 0.4)
 				if pr:
 					_trail_fn(_follow(pr), 0.012, 0.12, 0.4, glint)
 			for tgm in tags:
 				_tag_fuse(tgm)
 			var boom = func():
-				var root__ = root_w.get_ref()
-				var c__: Node3D = c_w.get_ref()
 				_tag_blast(pj, at, tpos)
-				pj.hit(c__, at + Vector3.UP, 3.8, pj.inf(c__, "bubitorappu", 1.2, {"knock": 14.0, "launch": 9.0, "kind": "heavy", "element": "katon"}))
-				if is_instance_valid(root__):
-					root__.queue_free()
+				pj.hit(c, at + Vector3.UP, 3.8, pj.inf(c, "bubitorappu", 1.2, {"knock": 14.0, "launch": 9.0, "kind": "heavy", "element": "katon"}))
+				if is_instance_valid(root_can):
+					root_can.queue_free()
 			pj.after(0.25, boom)
+	var root_kutu2 := [root]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	var done = func():
-		var root_ = root_w.get_ref()
-		if is_instance_valid(root_):
-			root_.queue_free()
+		var root_can = VFX.canli(root_kutu2)
+		if is_instance_valid(root_can):
+			root_can.queue_free()
 	pj.every(20.0, 0.12, chk, done)
 
 
@@ -1915,19 +1900,17 @@ static func _biju_gather(src: Callable, dur: float, hold: float) -> void:
 	if not p0.is_finite():
 		return
 	var ball = _biju_ball(0.6)
-	var ball_w = Combat.weak(ball)
 	_put(ball, p0)
 	var f = func(_n, _dt, age) -> bool:
-		var ball_ = ball_w.get_ref()
-		if not is_instance_valid(ball_):
+		if not is_instance_valid(ball):
 			return false
 		var p: Vector3 = src.call()
 		if not p.is_finite() or age > hold:
-			ball_.queue_free()
+			ball.queue_free()
 			return false
-		ball_.global_position = p
+		ball.global_position = p
 		var k = minf(1.0, age / dur)
-		ball_.scale = Vector3.ONE * (0.2 + 0.8 * k) * (1.0 + 0.12 * sin(age * 30.0)) * (1.0 - smoothstep(hold - 0.2, hold, age))
+		ball.scale = Vector3.ONE * (0.2 + 0.8 * k) * (1.0 + 0.12 * sin(age * 30.0)) * (1.0 - smoothstep(hold - 0.2, hold, age))
 		return true
 	_host(f)
 
@@ -1960,33 +1943,27 @@ static func _biju_dome(p: Vector3) -> void:
 ## Ardışık Kuyruklu Canavar Topları: çakra ağızda toplanır, peş peşe beş kara-mor top koyu iz bırakarak fırlar,
 ## her biri kara içli, ak-mor kenarlı patlama kubbesi + yerde mor yanık bırakır (oynanış birebir)
 static func renzoku_bijudama(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
-	var c_w = weakref(c)
 	pj.busy(c, 1.8)
 	var tt = pj.tg(c, t, 36.0)
-	var tt_w = Combat.weak(tt)
 	var mouth = func() -> Vector3:
-		var c_: Node3D = c_w.get_ref()
-		if not is_instance_valid(c_):
+		if not is_instance_valid(c):
 			return Vector3.INF
-		return pj._mouth_pos(c_) + c_.face_dir() * 1.2
+		return pj._mouth_pos(c) + c.face_dir() * 1.2
 	_biju_gather(mouth, 0.55, 1.5)
 	var trail_m = _mat("rib", {"core_col": Color(0.15, 0.05, 0.25, 0.85), "edge_col": Color(0.7, 0.4, 1.0, 0.8), "edge_w": 0.35, "soft": 0.2})
 	var ring_m = _mat("rib_add", {"core_col": Color(0.85, 0.65, 1.0, 0.9), "edge_col": Color(0.5, 0.2, 0.8, 0.4), "edge_w": 0.5})
 	for k in 5:
 		var fire = func():
-			var tt_ = tt_w.get_ref()
-			var c_: Node3D = c_w.get_ref()
-			if not pj.live(c_):
+			if not pj.live(c):
 				return
-			var from = pj._mouth_pos(c_) + c_.face_dir() * 1.2
-			var d = pj.aim_at(c_, tt_, from)
-			d = (d + c_.face_dir().cross(Vector3.UP) * randf_range(-0.12, 0.12)).normalized()
+			var from = pj._mouth_pos(c) + c.face_dir() * 1.2
+			var d = pj.aim_at(c, tt, from)
+			d = (d + c.face_dir().cross(Vector3.UP) * randf_range(-0.12, 0.12)).normalized()
 			var on_hit = func(p, _h):
-				var c__: Node3D = c_w.get_ref()
 				_biju_dome(p)
-				pj.hit(c__, p, 5.0, pj.inf(c__, "renzoku_bijudama", 0.6, {"knock": 14.0, "kind": "heavy"}))
+				pj.hit(c, p, 5.0, pj.inf(c, "renzoku_bijudama", 0.6, {"knock": 14.0, "kind": "heavy"}))
 				pj.shake(0.6)
-			var pr = pj.shot(c_, from, d, 32.0, _biju_ball(1.4), pj.inf(c_, "renzoku_bijudama", 1.4, {"knock": 18.0, "launch": 6.0, "kind": "heavy"}), null, false, 1.6, on_hit)
+			var pr = pj.shot(c, from, d, 32.0, _biju_ball(1.4), pj.inf(c, "renzoku_bijudama", 1.4, {"knock": 18.0, "launch": 6.0, "kind": "heavy"}), null, false, 1.6, on_hit)
 			pr.radius = 0.8
 			_trail_fn(_follow(pr), 0.35, 0.25, 1.6, trail_m)
 			_ring_line(from, d, 0.4, 1.8, 0.22, 0.06, ring_m, -0.8)
@@ -2124,7 +2101,6 @@ static func _habaya_sweep(c: Node3D, d: Vector3) -> void:
 	var th = atan2(d.x, d.z)
 	var center = c.global_position + Vector3.UP * 1.3
 	var root = Node3D.new()
-	var root_w = Combat.weak(root)
 	_put(root, center)
 	var mb = _mat("rib", {"core_col": Color(VIOLET_CORE, 1.0), "edge_col": Color(VIOLET, 1.0), "edge_w": 0.45, "soft": 0.08})
 	var mg = _mat("rib_add", {"core_col": Color(VIOLET, 0.35), "edge_col": Color(VIOLET, 0.0), "edge_w": 0.6, "soft": 0.6})
@@ -2140,11 +2116,10 @@ static func _habaya_sweep(c: Node3D, d: Vector3) -> void:
 		var k = clampf(tm / 0.25, 0.0, 1.0)
 		return lerpf(a0, a1, 1.0 - pow(1.0 - k, 2.0))
 	var swing = func(_n, _dt, age) -> bool:
-		var root_ = root_w.get_ref()
-		if not is_instance_valid(root_):
+		if not is_instance_valid(root):
 			return false
-		root_.rotation.y = angf.call(age)
-		root_.scale = Vector3(1, 1, minf(1.0, 0.2 + age / 0.07))
+		root.rotation.y = angf.call(age)
+		root.scale = Vector3(1, 1, minf(1.0, 0.2 + age / 0.07))
 		return age < 0.3
 	_host(swing, Vector3.ZERO, root)
 	var mt = _mat("rib_add", {"core_col": Color(0.92, 0.8, 1.0, 0.9), "edge_col": Color(VIOLET, 0.5), "edge_w": 0.5})

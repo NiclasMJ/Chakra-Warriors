@@ -142,20 +142,16 @@ static func option(fid: String) -> Array:
 	if String(sc["kind"]) in ["coup", "kage_bid"] and int(f.get("rank", 0)) < 2:   # eski kayıtta genin darbe planı: düşer
 		f.erase("plot")
 		return []
-	return [{"label": "★ \"Seninle konuşmam gereken bir şey var...\"", "cb": func(): _pitch(fid, sc)}]
-
-
-static func _pitch(fid: String, sc: Dictionary) -> void:
-	var f: Dictionary = Friends.all()[fid]
-	var ch = [{"label": "Katılıyorum", "cb": func():
-			if String(sc["kind"]) == "defect" and not Orgs.is_rogue():   # köyden kaçış planı: kaçak olmadan önce sor
-				Orgs.defect_confirm(func(): _resolve(fid, "join"), func(): _pitch(fid, sc))
-			else:
-				_resolve(fid, "join")},
-		{"label": "Hayır, bana göre değil", "cb": func(): _resolve(fid, "refuse")}]
-	if not sc["good"]:
-		ch.append({"label": "(Bunu Kage'ye ihbar et)", "cb": func(): _resolve(fid, "report")})
-	Hud.dialog("%s — %s" % [f["name"], sc["title"]], String(sc["pitch"]), ch)
+	return [{"label": "★ \"Seninle konuşmam gereken bir şey var...\"", "cb": func():
+		var ch = [{"label": "Katılıyorum", "cb": func():
+				if String(sc["kind"]) in ["defect", "coup"]:
+					Orgs.ihanet_sor("Bu, köyüne ihanet demek. Ortaya çıkarsa ya da köyden kaçarsan kaçak ninja olursun ve geri dönüşü zordur.", "Evet, katılıyorum", func(): _resolve(fid, "join"))
+				else:
+					_resolve(fid, "join")},
+			{"label": "Hayır, bana göre değil", "cb": func(): _resolve(fid, "refuse")}]
+		if not sc["good"]:
+			ch.append({"label": "(Bunu Kage'ye ihbar et)", "cb": func(): _resolve(fid, "report")})
+		Hud.dialog("%s — %s" % [f["name"], sc["title"]], String(sc["pitch"]), ch)}]
 
 
 static func _resolve(fid: String, choice: String) -> void:

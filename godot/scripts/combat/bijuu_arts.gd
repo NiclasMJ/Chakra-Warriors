@@ -179,6 +179,15 @@ static func tech(id: String, key: String) -> Dictionary:
 	return {}
 
 
+const GIANT_REACH := 3.5   # dev canavar tekniğinin en uzak menzili (kendi boyunun katı)
+const ARM_REACH := 1.8     # uzanan kol / dokunaç (kendi boyunun katı)
+
+
+## Uzanan kolun en uzak boyu
+static func _arm_len(user: Node3D, rng: float) -> float:
+	return minf(rng, float(user.height) * ARM_REACH) if _is_giant(user) else rng
+
+
 static func use(user: Node3D, id: String, key: String, ctx: Dictionary) -> void:
 	if not is_instance_valid(user):
 		return
@@ -189,6 +198,14 @@ static func use(user: Node3D, id: String, key: String, ctx: Dictionary) -> void:
 		c["from"] = user.global_position + Vector3.UP * 1.4
 	if not c.has("aim"):
 		c["aim"] = c["from"] + _fwd(user) * 20.0
+	if _is_giant(user):   # dev canavarın tekniği de sınırlı uzağa varır (2026-12-30 oyuncu: Kurama 1700 m öteden yakaladı): hedef uzaktaysa
+		var lim: float = float(user.height) * GIANT_REACH   # teknik o yöne, menzilinin sonuna iner
+		var fr: Vector3 = c["from"]
+		if fr.distance_to(c["aim"]) > lim:
+			c["aim"] = fr + ((c["aim"] as Vector3) - fr).normalized() * lim
+		var t0 = c.get("tgt")
+		if is_instance_valid(t0) and t0 is Node3D and (t0 as Node3D).global_position.distance_to(user.global_position) > lim:
+			c.erase("tgt")
 	match key:
 		"renkudan": _renkudan(user, c)
 		"jubi_bijudama": _jubi_bijudama(user, c)
@@ -693,6 +710,7 @@ class Reach extends Node3D:
 	var claw_mat: Material
 	var tipnode: Node3D
 	var wiggle := 1.0
+	var max_len := 1e9   # kol bundan uzağa uzanmaz: kaçan hedefi sınırda ıskalar
 
 	func _ready() -> void:
 		for i in n:
@@ -720,7 +738,9 @@ class Reach extends Node3D:
 			return
 		t += dt
 		var base: Vector3 = base_fn.call()
-		var goal = _goal()
+		var goal: Vector3 = _goal()
+		if base.distance_to(goal) > max_len:
+			goal = base + (goal - base).normalized() * max_len
 		var e := 0.0
 		if t < out_t:
 			e = ease(t / out_t, 0.4)
@@ -765,8 +785,9 @@ class Reach extends Node3D:
 			tipnode.look_at(prev + (prev - base).normalized(), Vector3.UP)
 
 
-static func _reach(user: Node3D, base_fn: Callable, target: Node3D, tip_to: Vector3, radius: float, mat: Material, on_reach: Callable, on_back: Callable, claws := 0, claw_mat: Material = null) -> Reach:
+static func _reach(user: Node3D, base_fn: Callable, target: Node3D, tip_to: Vector3, radius: float, mat: Material, on_reach: Callable, on_back: Callable, claws := 0, claw_mat: Material = null, max_len := 1e9) -> Reach:
 	var r = Reach.new()
+	r.max_len = max_len if max_len < 1e8 else _arm_len(user, 1e9)
 	r.user = user
 	r.base_fn = base_fn
 	r.target = target
@@ -795,7 +816,6 @@ static func _pick(user: Node3D, c: Dictionary, rng: float) -> Node3D:
 
 # ================================================================== SHUKAKU — kum ve rüzgar
 static func _renkudan(user: Node3D, c: Dictionary) -> void:
-	var user_w = weakref(user)
 	var s: float = c["s"]
 	var from: Vector3 = c["from"]
 	var dir = (c["aim"] - from).normalized()
@@ -811,14 +831,13 @@ static func _renkudan(user: Node3D, c: Dictionary) -> void:
 	var dmg: float = c["dmg"]
 	var info = {"dmg": dmg, "element": "fuuton", "knock": 30.0, "launch": 7.0, "kind": "heavy", "hitstop": 0.08}
 	var boom = func(pos: Vector3, _t: Node3D) -> void:
-		var user_: Node3D = user_w.get_ref()
 		if bl:
 			_blx(pre + "impact", pos, dir, s)
 		else:
 			LazyFx.g("BijuShukakuFX").air_boom(pos, s)
 		# patlama doğrudan vurulanı ikinci kez vurmaz (eskiden mermi + patlama aynı hedefe x1.6)
 		var ex = st["pr"].hit_list if st.has("pr") and is_instance_valid(st["pr"]) else []
-		_hit(user_, pos, 6.0 * s, {"dmg": dmg * 0.5, "element": "fuuton", "knock": 42.0, "launch": 10.0, "kind": "heavy"}, ex)
+		_hit(user, pos, 6.0 * s, {"dmg": dmg * 0.5, "element": "fuuton", "knock": 42.0, "launch": 10.0, "kind": "heavy"}, ex)
 		Sfx.play("boom", pos, 0.8)
 		_shake(0.5 + s * 0.1)
 	var pr = _shot(user, from + dir * s, dir * 75.0, 0.7 * s, info, vis, boom)
@@ -858,7 +877,7 @@ static func _sabaku_taiso(user: Node3D, c: Dictionary) -> void:
 		var t_i: float = 0.05 * i
 		if bl:
 			t_i = maxf(0.0, ((2.0 * s + L * float(i) / n) / (_blk(s) * wk) - 8.0) / 150.0 * 2.5)
-		_tree().create_timer(t_i).timeout.connect(Combat.if_alive([user], func():
+		_tree().create_timer(t_i).timeout.connect(func():
 			if not is_instance_valid(user):
 				return
 			var p = _gp(o + dir * (2.0 * s + L * float(i) / n))
@@ -880,7 +899,7 @@ static func _sabaku_taiso(user: Node3D, c: Dictionary) -> void:
 			var hits = _hit(user, p + Vector3.UP * s, W, {"dmg": dmg / 3.0, "element": "doton", "knock": 4.0, "kind": "light"}, hitlist)
 			for f in hits:
 				hitlist.append(f)
-				_sand_coffin(f, 2.6, hitlist.size() <= 2)))
+				_sand_coffin(f, 2.6, hitlist.size() <= 2))
 	_shake(0.4 + 0.1 * s)
 
 
@@ -896,23 +915,20 @@ static func _sand_coffin(f: Node3D, t: float, label := true) -> void:
 	var tw = m.create_tween()
 	tw.tween_property(m, "scale", Vector3(0.75, 0.95, 0.75) * float(f.height), 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(t * (0.55 if f is Player else 1.0))
-	tw.tween_callback(Combat.if_alive([m], func():
+	tw.tween_callback(func():
 		if is_instance_valid(m):
 			LazyFx.g("BijuShukakuFX").sand_fall(m.global_position, 1.0)
-			m.queue_free()))
+			m.queue_free())
 	if label:
 		Combat.popup_text(f.global_position + Vector3.UP * (float(f.height) + 1.0), "KUMA GÖMÜLDÜ!", SAND)
 
 
 static func _suna_tate(user: Node3D, c: Dictionary) -> void:
-	var user_w = weakref(user)
 	var s: float = c["s"]
 	var r = maxf(2.4 * s, _body_h(user, c) * 0.55) if (c.has("base_h") or _is_giant(user)) else 2.4 * s
 	var dur = 7.0
 	var dome = _mi(_sph(0.5, 24, 12), _glass(SAND, 0.32, 0.15))
-	var dome_w = Combat.weak(dome)
 	var root = Node3D.new()
-	var root_w = Combat.weak(root)
 	_scene().add_child(root)
 	root.add_child(dome)
 	dome.scale = Vector3.ONE * 0.1
@@ -932,28 +948,24 @@ static func _suna_tate(user: Node3D, c: Dictionary) -> void:
 	Sfx.play("earth", user.global_position, 0.9)
 	var st = {"spin": 0.0}
 	var n = _ticker(user.global_position, dur, 0.05, func(_n: Node3D, el: float) -> void:
-		var user_: Node3D = user_w.get_ref()
-		var root_ = root_w.get_ref()
-		var dome_ = dome_w.get_ref()
-		if not is_instance_valid(user_) or user_.is_dead() or not is_instance_valid(root_):
+		if not is_instance_valid(user) or user.is_dead() or not is_instance_valid(root):
 			return
-		var cpos = user_.global_position + Vector3.UP * r * 0.55
-		root_.global_position = cpos
+		var cpos = user.global_position + Vector3.UP * r * 0.55
+		root.global_position = cpos
 		st["spin"] += 0.08
-		dome_.rotation.y = st["spin"]
+		dome.rotation.y = st["spin"]
 		# gelen düşman mermilerini kum yutar
 		for pr in _tree().get_nodes_in_group("projectiles"):
-			if pr is Projectile and not pr.dead and pr.shooter != user_ and is_instance_valid(pr.shooter) and Combat.hostile(user_, pr.shooter):
+			if pr is Projectile and not pr.dead and pr.shooter != user and is_instance_valid(pr.shooter) and Combat.hostile(user, pr.shooter):
 				if pr.global_position.distance_to(cpos) < r * 1.05:
 					LazyFx.g("BijuShukakuFX").sand_fall(pr.global_position, s, 10)
 					Sfx.play("block", pr.global_position, 0.7)
 					pr.queue_free()
 		if el >= dur - 0.1:
-			root_.queue_free())
+			root.queue_free())
 	n.tree_exited.connect(func():
-		var root_ = root_w.get_ref()
-		if is_instance_valid(root_):
-			root_.queue_free())
+		if is_instance_valid(root):
+			root.queue_free())
 
 
 # ================================================================== MATATABI — mavi alev kedisi
@@ -998,7 +1010,6 @@ static func _neko_pounce(user: Node3D, c: Dictionary) -> void:
 
 ## Yerde uzun süre yanan mavi alev öbeği
 static func _blue_patch(user: Node3D, pos: Vector3, s: float, dps: float, dur := 6.0, preset := "blue") -> void:
-	var user_w = weakref(user)
 	if _fields >= MAX_FIELDS:
 		return
 	var gp = _gp(pos)
@@ -1008,8 +1019,7 @@ static func _blue_patch(user: Node3D, pos: Vector3, s: float, dps: float, dur :=
 	else:
 		LazyFx.g("BijuMatatabiFX").burn_patch(gp, s, dur)
 	_ticker(gp, dur, 0.5, func(_n: Node3D, _e: float) -> void:
-		var user_: Node3D = user_w.get_ref()
-		_hit(user_, gp + Vector3.UP * s, 2.4 * s, {"dmg": dps * 0.5, "element": "katon", "burn": 2.0, "knock": 0.0, "kind": "light"}))
+		_hit(user, gp + Vector3.UP * s, 2.4 * s, {"dmg": dps * 0.5, "element": "katon", "burn": 2.0, "knock": 0.0, "kind": "light"}))
 
 
 static func _aobi_dama(user: Node3D, c: Dictionary) -> void:
@@ -1019,7 +1029,7 @@ static func _aobi_dama(user: Node3D, c: Dictionary) -> void:
 	var dmg: float = c["dmg"]
 	Sfx.play("fire", from, 0.8)
 	for i in 5:
-		_tree().create_timer(0.09 * i).timeout.connect(Combat.if_alive([user], func():
+		_tree().create_timer(0.09 * i).timeout.connect(func():
 			if not is_instance_valid(user):
 				return
 			var side = _flat(aim - from).cross(Vector3.UP)
@@ -1034,7 +1044,7 @@ static func _aobi_dama(user: Node3D, c: Dictionary) -> void:
 				_blue_patch(user, pos, s, dmg * 0.12)
 			var pr = _shot(user, from, vel, 0.7 * s, {"dmg": dmg * 0.45, "element": "katon", "burn": 3.0, "knock": 10.0, "launch": 3.0, "kind": "heavy"}, null if bl else LazyFx.g("BijuMatatabiFX").fireball(0.8 * s), oh, g, 3.0)
 			if bl and pr:
-				_mx("aobi_dama_ball", pr.global_position, vel.normalized(), s, 0.9 * s / (2.6 * _mk(s)), pr, true)))
+				_mx("aobi_dama_ball", pr.global_position, vel.normalized(), s, 0.9 * s / (2.6 * _mk(s)), pr, true))
 
 
 ## Byōen Hōka (kanon: Yugito, Matatabi'ye tam dönüşmüşken): dev canavarın ağzından tek, dev ateş topu; Gōkakyū'nün ateş topu
@@ -1048,38 +1058,18 @@ static func _byoen_hoka(user: Node3D, c: Dictionary) -> void:
 	var dir = (aim - from).normalized()
 	Sfx.play("roar", from, 1.0)
 	Sfx.play("fire", from, 0.6)
-	var host = user.get_tree().current_scene
-	if _mo("byoen_hoka_ball"):
-		# kendi ateş topu (r 9 m model) ve binayı eriten patlama (kubbe R 26 m model)
-		var oh2 = func(pos: Vector3, _t: Node3D) -> void:
-			_mx("byoen_hoka_impact", _gp(pos), dir, s, R * 1.6 / (26.0 * _mk(s)))
-			WorldDamage.impact(pos, R * 1.6, {"dmg": dmg, "element": "katon", "kind": "heavy"})
-			if Game.world:
-				Game.world.env.add_shake(0.9)
-		var pr2 = _shot(user, from + dir * R * 1.2, dir * 26.0 * maxf(0.6, sqrt(s)), R * 0.8, {"dmg": dmg * 1.1, "element": "katon", "burn": 3.0, "knock": 16.0, "launch": 6.0, "kind": "heavy"}, null, oh2, 0.0, 3.5)
-		if pr2:
-			_mx("byoen_hoka_ball", pr2.global_position, dir, s, R / (9.0 * _mk(s)), pr2, true)
-		return
-	LazyFx.g("KatonLib").flash_ball(user.get_tree().current_scene, from + dir * R, R * 1.2, LazyFx.g("KatonLib").PAL_FIRE)
-	var ball = LazyFx.g("KatonLib").fireball_node(R, LazyFx.g("KatonLib").PAL_FIRE, 1.0)
+	var G = preload("res://scripts/combat/fx/katon_g10.gd")
 	var oh = func(pos: Vector3, _t: Node3D) -> void:
-		LazyFx.g("KatonLib").fireball_impact(host, pos, R * 1.2, LazyFx.g("KatonLib").PAL_FIRE)
-		LazyFx.g("KatonLib").scorch(host, LazyFx.g("KatonLib").floor_at(pos), R * 2.2, 8.0)
+		G.byoen_patla(Game, pos, dir, R * 1.6)
 		WorldDamage.impact(pos, R * 1.6, {"dmg": dmg, "element": "katon", "kind": "heavy"})
 		if Game.world:
 			Game.world.env.add_shake(0.9)
-	var pr = _shot(user, from + dir * R * 1.2, dir * 26.0 * maxf(0.6, sqrt(s)), R * 0.8, {"dmg": dmg * 1.1, "element": "katon", "burn": 3.0, "knock": 16.0, "launch": 6.0, "kind": "heavy"}, ball, oh, 0.0, 3.5)
-	var tst = {}
-	if pr:
-		var old_tick = pr.on_tick
-		pr.on_tick = func(pp: Projectile, dt: float) -> void:
-			if old_tick.is_valid():
-				old_tick.call(pp, dt)
-			LazyFx.g("KatonLib").fireball_tick(host, ball, pp.global_position, pp.vel, R, tst, dt, LazyFx.g("KatonLib").PAL_FIRE)
+	var top: Node3D = G.byoen_top(R)
+	top.ready.connect(func(): top.look_at(top.global_position + dir, Vector3.UP if absf(dir.y) < 0.98 else Vector3.RIGHT), CONNECT_ONE_SHOT)
+	_shot(user, from + dir * R * 1.2, dir * 26.0 * maxf(0.6, sqrt(s)), R * 0.8, {"dmg": dmg * 1.1, "element": "katon", "burn": 3.0, "knock": 16.0, "launch": 6.0, "kind": "heavy"}, top, oh, 0.0, 3.5)
 
 
 static func _kaen_breath(user: Node3D, c: Dictionary) -> void:
-	var user_w = weakref(user)
 	var s: float = c["s"]
 	var dmg: float = c["dmg"]
 	var dur = 1.6
@@ -1093,23 +1083,18 @@ static func _kaen_breath(user: Node3D, c: Dictionary) -> void:
 	# kendi alev akışı (60 m koni model): 17 s boyuna uydurulur, her karede ağız ve hedef yönüne oturur
 	var kk := 17.0 * s / 60.0 if bl else 0.0
 	var fl = _mx("kaen_breath", fixed_from, (aim - fixed_from).normalized(), s, kk / _mk(s), null, true) if bl else null
-	var fl_w = Combat.weak(fl)
 	var jet = null if bl else _stream(LazyFx.g("BijuMatatabiFX").breath_mat(), 3.2 * s)
-	var jet_w = Combat.weak(jet)
 	var tk = _ticker(fixed_from, dur, 0.04, func(_n: Node3D, el: float) -> void:
-		var user_: Node3D = user_w.get_ref()
-		var jet_ = jet_w.get_ref()
-		var fl_ = fl_w.get_ref()
-		if not is_instance_valid(user_):
+		if not is_instance_valid(user):
 			return
-		var from = _live_from(user_, c, s)
+		var from = _live_from(user, c, s)
 		var dir = (aim - from).normalized()
 		if bl:
-			if is_instance_valid(fl_):
+			if is_instance_valid(fl):
 				var up := Vector3.UP if absf(dir.y) < 0.95 else Vector3.FORWARD
-				fl_.global_transform = Transform3D(Basis.looking_at(dir, up).scaled(Vector3.ONE * kk * minf(1.0, 0.3 + el / 0.25)), from)
+				fl.global_transform = Transform3D(Basis.looking_at(dir, up).scaled(Vector3.ONE * kk * minf(1.0, 0.3 + el / 0.25)), from)
 		else:
-			_aim_stream(jet_, from + dir * 0.6 * s, dir, 17.0 * s * minf(1.0, el / 0.2), clampf(minf(el / 0.15, (dur - el) / 0.2), 0.05, 1.0))
+			_aim_stream(jet, from + dir * 0.6 * s, dir, 17.0 * s * minf(1.0, el / 0.2), clampf(minf(el / 0.15, (dur - el) / 0.2), 0.05, 1.0))
 		if int(el / 0.04) % 2 == 1:
 			return
 		if not bl:
@@ -1118,14 +1103,12 @@ static func _kaen_breath(user: Node3D, c: Dictionary) -> void:
 		if int(hitc["n"]) % 2 == 0:
 			for k in 3:
 				var dd = (4.0 + k * 6.0) * s
-				_hit(user_, from + dir * dd, (1.5 + k * 1.0) * s, {"dmg": dmg * 0.06, "element": "katon", "burn": 3.0, "knock": 2.0, "kind": "light"}))
+				_hit(user, from + dir * dd, (1.5 + k * 1.0) * s, {"dmg": dmg * 0.06, "element": "katon", "burn": 3.0, "knock": 2.0, "kind": "light"}))
 	tk.tree_exited.connect(func():
-		var jet_ = jet_w.get_ref()
-		var fl_ = fl_w.get_ref()
-		if is_instance_valid(jet_):
-			jet_.queue_free()
-		if is_instance_valid(fl_):
-			fl_.queue_free())
+		if is_instance_valid(jet):
+			jet.queue_free()
+		if is_instance_valid(fl):
+			fl.queue_free())
 
 
 # ================================================================== ISOBU — mercan ve su
@@ -1279,7 +1262,6 @@ static func _shell_roll(user: Node3D, c: Dictionary) -> void:
 
 
 static func _kiri_genjutsu(user: Node3D, c: Dictionary) -> void:
-	var user_w = weakref(user)
 	var s: float = c["s"]
 	var center = _gp(c["aim"] if user is Player or not _is_giant(user) else user.global_position)
 	var R = 13.0 * s
@@ -1296,8 +1278,7 @@ static func _kiri_genjutsu(user: Node3D, c: Dictionary) -> void:
 		_fog(center, R, Color(0.75, 0.95, 0.95), 0.42, dur)
 		LazyFx.g("BijuIsobuFX").mist(center, R, s, dur)
 	_ticker(center, dur, 0.5, func(_n: Node3D, el: float) -> void:
-		var user_: Node3D = user_w.get_ref()
-		for f in _foes(user_, center + Vector3.UP * s, R):
+		for f in _foes(user, center + Vector3.UP * s, R):
 			f.apply_status("slow", 1.0)
 			if f is Player:
 				_tint(Color(0.55, 0.85, 0.85, 0.35), 0.6)
@@ -1316,7 +1297,6 @@ const LAVA := Color(1.0, 0.42, 0.08)
 
 ## Lav gölü: yerde parlayan lav + alev dilleri, içine basan yanar
 static func _lava_pool(user: Node3D, pos: Vector3, s: float, dps: float, dur := 7.0, show := true) -> void:
-	var user_w = weakref(user)
 	if _fields >= MAX_FIELDS:
 		return
 	var gp = _gp(pos)
@@ -1332,8 +1312,7 @@ static func _lava_pool(user: Node3D, pos: Vector3, s: float, dps: float, dur := 
 		tw.tween_property(disc, "scale", Vector3(5.0 * s, 0.12 * s, 5.0 * s), 0.3)
 		_fade_free(disc, dur, false)
 	_ticker(gp, dur, 0.5, func(_n: Node3D, _e: float) -> void:
-		var user_: Node3D = user_w.get_ref()
-		for f in _hit(user_, gp + Vector3.UP * 0.5 * s, 2.5 * s, {"dmg": dps * 0.5, "element": "yoton", "burn": 2.5, "knock": 0.0, "kind": "light"}):
+		for f in _hit(user, gp + Vector3.UP * 0.5 * s, 2.5 * s, {"dmg": dps * 0.5, "element": "yoton", "burn": 2.5, "knock": 0.0, "kind": "light"}):
 			f.apply_status("slow", 0.6))
 
 
@@ -1346,7 +1325,7 @@ static func _kakogan(user: Node3D, c: Dictionary) -> void:
 	var bl := _xo("son_goku", "kakogan_bullet")
 	var kk := _xk("son_goku", s)
 	for i in 5:
-		_tree().create_timer(0.12 * i).timeout.connect(Combat.if_alive([user], func():
+		_tree().create_timer(0.12 * i).timeout.connect(func():
 			if not is_instance_valid(user):
 				return
 			var tg = aim + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * 5.0 * s
@@ -1364,7 +1343,7 @@ static func _kakogan(user: Node3D, c: Dictionary) -> void:
 				_lava_pool(user, pos, s * 0.8, dmg * 0.14)
 			var pr = _shot(user, from, vel, 0.6 * s, {"dmg": dmg * 0.5, "element": "yoton", "burn": 3.0, "knock": 12.0, "launch": 4.0, "kind": "heavy"}, vis, oh, g, 3.5)
 			if bl and pr:
-				_xx("son_goku", "kakogan_bullet", pr.global_position, vel.normalized(), s, 1.1 * s / (4.5 * kk), pr, true)))
+				_xx("son_goku", "kakogan_bullet", pr.global_position, vel.normalized(), s, 1.1 * s / (4.5 * kk), pr, true))
 
 
 static func _funkatsu(user: Node3D, c: Dictionary) -> void:
@@ -1385,7 +1364,7 @@ static func _funkatsu(user: Node3D, c: Dictionary) -> void:
 		_tree().create_timer(0.14 * i).timeout.connect(func():
 			if not bl:
 				LazyFx.g("BijuSonGokuFX").fissure(p, 3.0 * s, 3.0))
-		_tree().create_timer(0.14 * i + 0.45).timeout.connect(Combat.if_alive([user], func():
+		_tree().create_timer(0.14 * i + 0.45).timeout.connect(func():
 			if not is_instance_valid(user):
 				return
 			# yerden fışkıran lav sütunu: koni mesh/alev yok — yapışkan lav seli yukarı fışkırır, lav parçaları ve kırık kaya saçılır
@@ -1393,16 +1372,14 @@ static func _funkatsu(user: Node3D, c: Dictionary) -> void:
 				LazyFx.g("BijuSonGokuFX").geyser(p, 11.0 * s, 1.4 * s)
 			_hit(user, p + Vector3.UP * 1.5 * s, 2.6 * s, {"dmg": dmg * 0.4, "element": "yoton", "burn": 4.0, "knock": 4.0, "launch": 18.0, "kind": "heavy"})
 			Sfx.play("boom", p, 1.1)
-			_shake(0.3)))
+			_shake(0.3))
 
 
 static func _yoton_yoroi(user: Node3D, c: Dictionary) -> void:
-	var user_w = weakref(user)
 	var s: float = c["s"]
 	var dur = 8.0
 	var dmg: float = c["dmg"]
 	var root = Node3D.new()
-	var root_w = Combat.weak(root)
 	user.add_child(root)
 	var h = _body_h(user, c)
 	var big = c.has("base_h") or _is_giant(user)
@@ -1417,10 +1394,10 @@ static func _yoton_yoroi(user: Node3D, c: Dictionary) -> void:
 		if ia >= 0:
 			arm.set_blend_shape_value(ia, 0.0)
 			var tw0 := arm.create_tween()
-			tw0.tween_method(Combat.if_alive([arm], func(v: float): if is_instance_valid(arm): arm.set_blend_shape_value(ia, v)), 0.0, 1.0, 0.9)
+			tw0.tween_method(func(v: float): if is_instance_valid(arm): arm.set_blend_shape_value(ia, v), 0.0, 1.0, 0.9)
 			tw0.tween_interval(maxf(0.1, dur - 1.8))
-			tw0.tween_method(Combat.if_alive([arm], func(v: float): if is_instance_valid(arm): arm.set_blend_shape_value(ia, v)), 1.0, 0.0, 0.9)
-			tw0.tween_callback(Combat.if_alive([arm], func(): if is_instance_valid(arm): arm.visible = false))
+			tw0.tween_method(func(v: float): if is_instance_valid(arm): arm.set_blend_shape_value(ia, v), 1.0, 0.0, 0.9)
+			tw0.tween_callback(func(): if is_instance_valid(arm): arm.visible = false)
 		_xx("son_goku", "yoton_yoroi_burst", _gp(user.global_position), _fwd(user), s)
 		_free_after(_xx("son_goku", "yoton_yoroi_drip", _gp(user.global_position), _fwd(user), s, 1.0, user, true), dur)
 	for k in nk:
@@ -1438,18 +1415,14 @@ static func _yoton_yoroi(user: Node3D, c: Dictionary) -> void:
 	Sfx.play("fire", user.global_position, 0.5)
 	if arm == null:
 		LazyFx.g("BijuSonGokuFX").heat_ring(user.global_position, 5.0 * s)
-	var arm_w = Combat.weak(arm)
 	_ticker(user.global_position, dur, 0.4, func(_n: Node3D, el: float) -> void:
-		var user_: Node3D = user_w.get_ref()
-		var root_ = root_w.get_ref()
-		var arm_: MeshInstance3D = arm_w.get_ref()
-		if not is_instance_valid(user_):
+		if not is_instance_valid(user):
 			return
-		if arm_ == null:
-			LazyFx.g("BijuSonGokuFX").drip(user_.global_position + Vector3.UP * h * 0.6, s * 0.8)   # zırhtan damlayan lav
-		_hit(user_, user_.global_position + Vector3.UP * h * 0.5, maxf(2.3 * s, h * 0.45 if big else 0.0), {"dmg": dmg * 0.05, "element": "yoton", "burn": 3.0, "knock": 3.0, "kind": "light"})
-		if el >= dur - 0.4 and is_instance_valid(root_):
-			root_.queue_free())
+		if arm == null:
+			LazyFx.g("BijuSonGokuFX").drip(user.global_position + Vector3.UP * h * 0.6, s * 0.8)   # zırhtan damlayan lav
+		_hit(user, user.global_position + Vector3.UP * h * 0.5, maxf(2.3 * s, h * 0.45 if big else 0.0), {"dmg": dmg * 0.05, "element": "yoton", "burn": 3.0, "knock": 3.0, "kind": "light"})
+		if el >= dur - 0.4 and is_instance_valid(root):
+			root.queue_free())
 
 
 # ================================================================== KOKUŌ — buhar (Futton)
@@ -1461,7 +1434,6 @@ static func _steam_cloud(pos: Vector3, s: float, R: float, life: float) -> void:
 
 
 static func _futton_boil(user: Node3D, c: Dictionary) -> void:
-	var user_w = weakref(user)
 	var s: float = c["s"]
 	var tgt = _pick(user, c, 45.0 * s)
 	var center = _gp(tgt.global_position if tgt else c["aim"])
@@ -1478,10 +1450,9 @@ static func _futton_boil(user: Node3D, c: Dictionary) -> void:
 		_fog(center, R, Color(1.0, 0.95, 0.93), 0.5, dur)
 		_steam_cloud(center + Vector3.UP * s, s, R, 1.8)
 	_ticker(center, dur, 0.5, func(_n: Node3D, el: float) -> void:
-		var user_: Node3D = user_w.get_ref()
 		if not bl and fmod(el, 1.0) < 0.25:
 			_steam_cloud(center + Vector3.UP * s, s, R, 1.8)
-		for f in _hit(user_, center + Vector3.UP * s, R, {"dmg": dmg * 0.07, "element": "futton", "knock": 0.0, "kind": "light"}):
+		for f in _hit(user, center + Vector3.UP * s, R, {"dmg": dmg * 0.07, "element": "futton", "knock": 0.0, "kind": "light"}):
 			f.apply_status("slow", 0.8)
 			_corrode(f, 4.0, dmg * 0.05, Color(1.0, 0.75, 0.6), "HAŞLANIYOR!"))
 
@@ -1544,7 +1515,6 @@ const SLIME := Color(0.62, 0.85, 1.0)
 
 
 static func _fukuso(user: Node3D, c: Dictionary) -> void:
-	var user_w = weakref(user)
 	var s: float = c["s"]
 	var from: Vector3 = c["from"]
 	var dmg: float = c["dmg"]
@@ -1554,16 +1524,14 @@ static func _fukuso(user: Node3D, c: Dictionary) -> void:
 	if bl and not c.has("nofx"):
 		_xx("saiken", "fukuso", _gp(user.global_position), _flat(c["aim"] - user.global_position), s)
 	for i in 8:
-		_tree().create_timer(0.07 * i).timeout.connect(Combat.if_alive([user], func():
+		_tree().create_timer(0.07 * i).timeout.connect(func():
 			if not is_instance_valid(user):
 				return
 			var dir = ((c["aim"] - from).normalized() + Vector3(randf_range(-0.35, 0.35), randf_range(0.0, 0.3), randf_range(-0.35, 0.35))).normalized()
 			var vis = Node3D.new()
-			var vis_w = Combat.weak(vis)
 			if bl:
 				var oh0 = func(pos: Vector3, _t: Node3D) -> void:
-					var user__: Node3D = user_w.get_ref()
-					for f in _hit(user__, pos, 2.6 * s, {"dmg": dmg * 0.2, "element": "suiton", "knock": 3.0, "kind": "light"}):
+					for f in _hit(user, pos, 2.6 * s, {"dmg": dmg * 0.2, "element": "suiton", "knock": 3.0, "kind": "light"}):
 						_corrode(f, 5.0, dmg * 0.06, ACID)
 				var pr0 = _shot(user, from, dir * 13.0 * sqrt(s), 0.6 * s, {"dmg": dmg * 0.3, "element": "suiton", "knock": 4.0, "kind": "light"}, vis, oh0, 0.0, 5.0)
 				pr0.homing = Combat.nearest_enemy(user, 50.0 * s)
@@ -1576,20 +1544,18 @@ static func _fukuso(user: Node3D, c: Dictionary) -> void:
 			core.scale = Vector3.ONE * 0.3 * s
 			vis.add_child(core)
 			var oh = func(pos: Vector3, _t: Node3D) -> void:
-				var user__: Node3D = user_w.get_ref()
 				LazyFx.g("BijuSaikenFX").acid_pop(pos, s)
 				Sfx.play("water", pos, 1.6, 0.6)
-				for f in _hit(user__, pos, 2.6 * s, {"dmg": dmg * 0.2, "element": "suiton", "knock": 3.0, "kind": "light"}):
+				for f in _hit(user, pos, 2.6 * s, {"dmg": dmg * 0.2, "element": "suiton", "knock": 3.0, "kind": "light"}):
 					_corrode(f, 5.0, dmg * 0.06, ACID)
 			var pr = _shot(user, from, dir * 13.0 * sqrt(s), 0.6 * s, {"dmg": dmg * 0.3, "element": "suiton", "knock": 4.0, "kind": "light"}, vis, oh, 0.0, 5.0)
 			pr.homing = Combat.nearest_enemy(user, 50.0 * s)
 			pr.homing_turn = 1.2
 			var st = {"t": randf() * 6.0}
 			pr.on_tick = func(p: Projectile, dt: float) -> void:
-				var vis__ = vis_w.get_ref()
 				st["t"] += dt
-				vis__.scale = Vector3(1.0 + sin(st["t"] * 7.0) * 0.08, 1.0 - sin(st["t"] * 7.0) * 0.08, 1.0)
-				p.vel.y += sin(st["t"] * 3.0) * 2.0 * dt))
+				vis.scale = Vector3(1.0 + sin(st["t"] * 7.0) * 0.08, 1.0 - sin(st["t"] * 7.0) * 0.08, 1.0)
+				p.vel.y += sin(st["t"] * 3.0) * 2.0 * dt)
 
 
 ## Parlak sümük gölü: içindekiler saplanır (çamur), Saiken'in izi
@@ -1620,7 +1586,6 @@ static func _draped_pool(center: Vector3, R: float, thick: float) -> ArrayMesh:
 
 
 static func _slime(user: Node3D, c: Dictionary) -> void:
-	var user_w = weakref(user)
 	var s: float = c["s"]
 	var center = _gp(c["aim"] if not _is_giant(user) else (user.global_position + _fwd(user) * float(user.height) * 0.6))
 	var R = 9.0 * s
@@ -1647,19 +1612,17 @@ static func _slime(user: Node3D, c: Dictionary) -> void:
 		LazyFx.g("BijuSaikenFX").splash(center, s)
 	Sfx.play("water", center, 0.4)
 	_ticker(center, dur, 0.4, func(_n: Node3D, el: float) -> void:
-		var user_: Node3D = user_w.get_ref()
 		if randf() < 0.5 and not bl:
 			var a = randf() * TAU
 			LazyFx.g("BijuSaikenFX").bubble(center + Vector3(cos(a), 0.3, sin(a)) * R * randf() * 0.8, s)
-		for f in _foes(user_, center + Vector3.UP * 0.5, R):
+		for f in _foes(user, center + Vector3.UP * 0.5, R):
 			f.apply_status("mud", 0.6)
 			f.apply_status("slow", 0.6)
 			if int(el / 0.4) % 4 == 0:
-				_hit(user_, f.global_position + Vector3.UP, 0.5, {"dmg": dmg * 0.04, "element": "suiton", "knock": 0.0, "kind": "light"}))
+				_hit(user, f.global_position + Vector3.UP, 0.5, {"dmg": dmg * 0.04, "element": "suiton", "knock": 0.0, "kind": "light"}))
 
 
 static func _acid_mist(user: Node3D, c: Dictionary) -> void:
-	var user_w = weakref(user)
 	var s: float = c["s"]
 	var center = _gp(c["aim"])
 	if _is_giant(user):
@@ -1676,8 +1639,7 @@ static func _acid_mist(user: Node3D, c: Dictionary) -> void:
 		R = 34.0 * kk
 		_xx("saiken", "acid_mist", _gp(user.global_position), dd, s)
 		_ticker(center, dur, 0.5, func(_n: Node3D, _el: float) -> void:
-			var user_: Node3D = user_w.get_ref()
-			for f in _hit(user_, center + Vector3.UP * s, R, {"dmg": dmg * 0.06, "element": "suiton", "knock": 0.0, "kind": "light"}):
+			for f in _hit(user, center + Vector3.UP * s, R, {"dmg": dmg * 0.06, "element": "suiton", "knock": 0.0, "kind": "light"}):
 				_corrode(f, 3.0, dmg * 0.05, ACID))
 		return
 	_fog(center, R, Color(0.65, 0.95, 0.4), 0.38, dur)
@@ -1685,8 +1647,7 @@ static func _acid_mist(user: Node3D, c: Dictionary) -> void:
 		"colors": [Color(0.8, 1, 0.6, 0.8), Color(0.7, 0.95, 0.45, 0.6), Color(0.5, 0.8, 0.3, 0.0)], "glow": 1.0, "outline_col": Color(0.2, 0.35, 0.1)}
 	LazyFx.g("BijuSaikenFX").acid_mist(center, R, s, dur)
 	_ticker(center, dur, 0.5, func(_n: Node3D, el: float) -> void:
-		var user_: Node3D = user_w.get_ref()
-		for f in _hit(user_, center + Vector3.UP * s, R, {"dmg": dmg * 0.06, "element": "suiton", "knock": 0.0, "kind": "light"}):
+		for f in _hit(user, center + Vector3.UP * s, R, {"dmg": dmg * 0.06, "element": "suiton", "knock": 0.0, "kind": "light"}):
 			_corrode(f, 3.0, dmg * 0.05, ACID))
 
 
@@ -1773,7 +1734,7 @@ static func _rinpun(user: Node3D, c: Dictionary) -> void:
 		_xx("chomei", "rinpun", _gp(user.global_position), _flat(dir), s)
 	else:
 		LazyFx.g("BijuChomeiFX").scale_spray(from, dir, s)
-	_tree().create_timer(0.35).timeout.connect(Combat.if_alive([user], func():
+	_tree().create_timer(0.35).timeout.connect(func():
 		if not is_instance_valid(user):
 			return
 		var ctr = from + dir * R * 0.6
@@ -1781,11 +1742,10 @@ static func _rinpun(user: Node3D, c: Dictionary) -> void:
 			LazyFx.g("BijuChomeiFX").blind_flash(ctr, s)
 		Sfx.play("chidori", ctr, 1.6, 0.6)
 		for f in _hit(user, ctr, R * 0.6, {"dmg": dmg * 0.4, "element": "fuuton", "knock": 4.0, "kind": "light"}):
-			_blind(f, 3.0)))
+			_blind(f, 3.0))
 
 
 static func _mushi_swarm(user: Node3D, c: Dictionary) -> void:
-	var user_w = weakref(user)
 	var s: float = c["s"]
 	var from: Vector3 = c["from"]
 	var dmg: float = c["dmg"]
@@ -1796,19 +1756,18 @@ static func _mushi_swarm(user: Node3D, c: Dictionary) -> void:
 	if bl and not c.has("nofx"):
 		_xx("chomei", "mushi_swarm_spew", from, _flat(c["aim"] - from), s)
 	for i in 14:
-		_tree().create_timer(0.04 * i).timeout.connect(Combat.if_alive([user], func():
+		_tree().create_timer(0.04 * i).timeout.connect(func():
 			if not is_instance_valid(user):
 				return
 			var dir = ((c["aim"] - from).normalized() + Vector3(randf_range(-0.6, 0.6), randf_range(-0.2, 0.5), randf_range(-0.6, 0.6))).normalized()
 			var vis = Node3D.new() if bl else LazyFx.g("BijuChomeiFX").bug(0.7 * sqrt(s))
 			var oh = func(pos: Vector3, t: Node3D) -> void:
-				var user__: Node3D = user_w.get_ref()
 				if bl:
 					_xx("chomei", "mushi_bite", pos, dir, s, 1.0 / maxf(0.01, kk))   # ısırık insan boyunda
 				else:
 					LazyFx.g("BijuChomeiFX").bite(pos)
-				if t and is_instance_valid(user__) and user__ is Player:
-					user__.chakra = minf(user__.max_chakra, user__.chakra + 1.5)   # böcekler chakra emip getirir
+				if t and is_instance_valid(user) and user is Player:
+					user.chakra = minf(user.max_chakra, user.chakra + 1.5)   # böcekler chakra emip getirir
 			var pr = _shot(user, from, dir * 28.0, 0.35 * s, {"dmg": dmg * 0.08, "element": "fuuton", "knock": 1.0, "kind": "light"}, vis, oh, 0.0, 3.5)
 			pr.homing = tgt if tgt else Combat.nearest_enemy(user, 50.0 * s)
 			pr.homing_turn = 4.0
@@ -1821,7 +1780,7 @@ static func _mushi_swarm(user: Node3D, c: Dictionary) -> void:
 			pr.on_tick = func(p: Projectile, dt: float) -> void:
 				st["t"] += dt
 				var side = p.vel.cross(Vector3.UP).normalized()
-				p.vel += side * sin(st["t"] * 14.0) * 40.0 * dt + Vector3.UP * cos(st["t"] * 11.0) * 20.0 * dt))
+				p.vel += side * sin(st["t"] * 14.0) * 40.0 * dt + Vector3.UP * cos(st["t"] * 11.0) * 20.0 * dt)
 
 
 # ================================================================== GYŪKI — mürekkep ve dokunaçlar
@@ -1838,7 +1797,6 @@ static func _ink_puddle(pos: Vector3, s: float, dur: float) -> void:
 
 
 static func _sumi(user: Node3D, c: Dictionary) -> void:
-	var user_w = weakref(user)
 	var s: float = c["s"]
 	var aim: Vector3 = c["aim"]
 	var dur = 1.2
@@ -1859,36 +1817,32 @@ static func _sumi(user: Node3D, c: Dictionary) -> void:
 			_later(0.2, user, func(): _xx("gyuki", "sumi_pool", _gp(fixed_from + d0 * 14.0 * s), d0, s, 7.0 * s / (18.0 * k0)))
 	else:
 		jet = _stream(LazyFx.g("BijuGyukiFX").ink_mat(), 2.4 * s)
-	var jet_w = Combat.weak(jet)
 	var tk = _ticker(fixed_from, dur, 0.08, func(_n: Node3D, el: float) -> void:
-		var user_: Node3D = user_w.get_ref()
-		var jet_ = jet_w.get_ref()
-		if not is_instance_valid(user_):
+		if not is_instance_valid(user):
 			return
-		var from = _live_from(user_, c, s)
+		var from = _live_from(user, c, s)
 		var dir = (aim - from).normalized()
 		if not bl:
-			_aim_stream(jet_, from + dir * 0.5 * s, dir, 20.0 * s * minf(1.0, el / 0.2), clampf(minf(el / 0.15, (dur - el) / 0.2), 0.05, 1.0))
+			_aim_stream(jet, from + dir * 0.5 * s, dir, 20.0 * s * minf(1.0, el / 0.2), clampf(minf(el / 0.15, (dur - el) / 0.2), 0.05, 1.0))
 			LazyFx.g("BijuGyukiFX").ink_spray(from + dir * s, dir, s)
 		if not bl and fmod(el, 0.4) < 0.08:
 			_ink_puddle(from + dir * randf_range(8.0, 18.0) * s, s * 0.8, 6.0)
 		for k in 3:
 			var dd = (5.0 + k * 6.0) * s
-			for f in _hit(user_, from + dir * dd, (1.4 + k * 0.9) * s, {"dmg": dmg * 0.04, "element": "suiton", "knock": 1.0, "kind": "light"}):
+			for f in _hit(user, from + dir * dd, (1.4 + k * 0.9) * s, {"dmg": dmg * 0.04, "element": "suiton", "knock": 1.0, "kind": "light"}):
 				f.apply_status("slow", 3.0)
 				if not blinded.has(f):
 					blinded[f] = true
 					_blind(f, 2.5, Color(0.02, 0.0, 0.05, 0.8)))
-	var jet_w2 = Combat.weak(jet)
 	tk.tree_exited.connect(func():
-		var jet_ = jet_w2.get_ref()
-		if jet_ != null and is_instance_valid(jet_):
-			jet_.queue_free())
+		if jet != null and is_instance_valid(jet):
+			jet.queue_free())
 
 
 static func _tako_ude(user: Node3D, c: Dictionary) -> void:
 	var s: float = c["s"]
-	var tgt = _pick(user, c, 32.0 * s)
+	var kol := _arm_len(user, 32.0 * s)
+	var tgt = _pick(user, c, kol)
 	var dmg: float = c["dmg"]
 	var base_fn = func() -> Vector3:
 		if not is_instance_valid(user):
@@ -1923,7 +1877,7 @@ static func _tako_ude(user: Node3D, c: Dictionary) -> void:
 			_hit(user, p + Vector3.UP * s, 3.5 * s, {"dmg": dmg * 0.5, "element": "raiton", "knock": 26.0, "launch": 14.0, "kind": "heavy", "hitstop": 0.12})
 			Sfx.play("hit_heavy", p, 0.7)
 			_shake(0.7)
-	_reach(user, base_fn, tgt, tip_to, 0.55 * s, _toon(TENTACLE), grab, slam, 0)
+	_reach(user, base_fn, tgt, tip_to, 0.55 * s, _toon(TENTACLE), grab, slam, 0, null, kol)
 
 
 static func _tako_bunshin(user: Node3D, c: Dictionary) -> void:
@@ -1968,7 +1922,8 @@ const FOX := Color(1.0, 0.5, 0.12)
 
 static func _chakra_kaina(user: Node3D, c: Dictionary) -> void:
 	var s: float = c["s"]
-	var tgt = _pick(user, c, 36.0 * s)
+	var kol := _arm_len(user, 36.0 * s)
+	var tgt = _pick(user, c, kol)
 	var dmg: float = c["dmg"]
 	var col: Color = c.get("col", FOX)
 	var mat = Projectile.energy_mesh(col.lightened(0.5), col, 1.0, 4.0, 0.0, 1.8).material_override
@@ -2010,7 +1965,7 @@ static func _chakra_kaina(user: Node3D, c: Dictionary) -> void:
 				_hit(user, p + Vector3.UP * s, 3.5 * s, {"dmg": dmg * 0.65, "element": "katon", "burn": 2.0, "knock": 20.0, "launch": 12.0, "kind": "heavy", "hitstop": 0.12})
 				Sfx.play("hit_heavy", p, 0.6)
 				_shake(0.7)
-	_reach(user, base_fn, tgt, tip_to, 0.6 * s, mat, grab, slam, 3, cmat)
+	_reach(user, base_fn, tgt, tip_to, 0.6 * s, mat, grab, slam, 3, cmat, kol)
 
 
 static func _biju_hoko(user: Node3D, c: Dictionary) -> void:
@@ -2030,7 +1985,7 @@ static func _biju_hoko(user: Node3D, c: Dictionary) -> void:
 		bk = true
 		_xx("jubi", "hoko_wave", from, _flat(dir), s, 1.0)
 	for k in 5:
-		_tree().create_timer(0.07 * k).timeout.connect(Combat.if_alive([user], func():
+		_tree().create_timer(0.07 * k).timeout.connect(func():
 			if not is_instance_valid(user):
 				return
 			var p = from + dir * (3.0 + k * 5.0) * s
@@ -2038,7 +1993,7 @@ static func _biju_hoko(user: Node3D, c: Dictionary) -> void:
 				LazyFx.g("BijuKuramaFX").roar_wave(p, col.lightened(0.3) if k % 2 == 0 else Color(1, 1, 1), (4.0 + k * 3.0) * s, dir)
 			for f in _hit(user, p, (2.0 + k * 1.6) * s, {"dmg": dmg * 0.3, "element": "fuuton", "knock": 40.0, "launch": 6.0, "kind": "heavy", "dir": dir}):
 				if not _is_giant(f):
-					f.apply_status("stun", 1.0 if not f is Player else 0.4)))
+					f.apply_status("stun", 1.0 if not f is Player else 0.4))
 	if user is Player:
 		_shake(0.6)
 
@@ -2067,9 +2022,9 @@ static func _bijudama_rasengan(user: Node3D, c: Dictionary) -> void:
 			var R = 9.0 * s
 			BijudamaFX.explode(pos, R)
 			for k in 3:
-				_tree().create_timer(0.15 * k).timeout.connect(Combat.if_alive([user], func():
+				_tree().create_timer(0.15 * k).timeout.connect(func():
 					if is_instance_valid(user):
-						_hit(user, pos, R, {"dmg": dmg * 0.35, "knock": 30.0 + k * 10.0, "launch": 10.0, "kind": "heavy"})))
+						_hit(user, pos, R, {"dmg": dmg * 0.35, "knock": 30.0 + k * 10.0, "launch": 10.0, "kind": "heavy"}))
 	var prb = _shot(user, from + dir * 1.5 * s, dir * 55.0, 1.0 * s, {"dmg": dmg * 0.5, "knock": 20.0, "kind": "heavy"}, vis, boom, 0.0, 4.0)
 	BijudamaFX.launch(from + dir * 1.5 * s, dir, 1.6 * s, prb)
 
@@ -2087,9 +2042,9 @@ static func _bijudama_rasengan_bl(user: Node3D, c: Dictionary, from: Vector3, di
 			if _xo("kurama", "bijudama_rasengan_dome"):
 				_xx("kurama", "bijudama_rasengan_dome", _gp(pos), _flat(dir), s, R / (48.0 * k0))
 			for k in 3:
-				_tree().create_timer(0.4 * k).timeout.connect(Combat.if_alive([user], func():
+				_tree().create_timer(0.4 * k).timeout.connect(func():
 					if is_instance_valid(user):
-						_hit(user, pos, R, {"dmg": dmg * 0.35, "knock": 30.0 + k * 10.0, "launch": 10.0, "kind": "heavy"})))
+						_hit(user, pos, R, {"dmg": dmg * 0.35, "knock": 30.0 + k * 10.0, "launch": 10.0, "kind": "heavy"}))
 	_shot(user, p0 + dir * 1.5 * s, dir * 55.0, 1.0 * s, {"dmg": dmg * 0.5, "knock": 20.0, "kind": "heavy"}, vis, boom, 0.0, 4.0)
 	_xx("kurama", "bijudama_rasengan_hand", vis.global_position if vis.is_inside_tree() else p0, dir, s, 1.6 * s / (6.0 * k0), vis, true)
 
@@ -2107,9 +2062,9 @@ static func _c2(c: Dictionary, s_mul: float, aim = null) -> Dictionary:
 
 
 static func _later(t: float, user: Node3D, fn: Callable) -> void:
-	_tree().create_timer(t).timeout.connect(Combat.if_alive([user], func():
+	_tree().create_timer(t).timeout.connect(func():
 		if is_instance_valid(user):
-			fn.call()))
+			fn.call())
 
 
 static func _center(user: Node3D, c: Dictionary, rng: float) -> Vector3:
@@ -2120,7 +2075,6 @@ static func _center(user: Node3D, c: Dictionary, rng: float) -> Vector3:
 
 ## --- Shukaku: Ryūsa Bakuryū + Sabaku Sōsō — yer kum seline döner, alandaki herkes kuma gömülür, sonra kum sıkışıp ezer
 static func _ryusa_soso(user: Node3D, c: Dictionary) -> void:
-	var user_w = weakref(user)
 	var s: float = c["s"]
 	var ctr = _center(user, c, 60.0 * s)
 	var R = 13.0 * s
@@ -2149,27 +2103,24 @@ static func _ryusa_soso(user: Node3D, c: Dictionary) -> void:
 			LazyFx.g("BijuShukakuFX").flood_ring(ctr, rr, s))
 	var caught: Array = []
 	_later(0.55, user, func():
-		var user_: Node3D = user_w.get_ref()
-		for f in _hit(user_, ctr + Vector3.UP * s, R, {"dmg": dmg * 0.5, "element": "doton", "knock": 2.0, "kind": "light"}):
+		for f in _hit(user, ctr + Vector3.UP * s, R, {"dmg": dmg * 0.5, "element": "doton", "knock": 2.0, "kind": "light"}):
 			_sand_coffin(f, 4.0, caught.size() < 2)
 			caught.append(f))
 	_later(2.3, user, func():
 		# Sabaku Sōsō: kum sıkışır — gömülenler ezilir
-		var user_: Node3D = user_w.get_ref()
 		if not bl:
 			LazyFx.g("BijuShukakuFX").crush(ctr, R, s)
 		Sfx.play("boom", ctr, 0.6)
 		_shake(1.0)
 		for f in caught:
 			if is_instance_valid(f) and not f.is_dead():
-				_hit(user_, f.global_position + Vector3.UP * float(f.height) * 0.5, 1.2, {"dmg": dmg * 1.4, "element": "doton", "knock": 6.0, "launch": 4.0, "kind": "heavy", "hitstop": 0.12})
+				_hit(user, f.global_position + Vector3.UP * float(f.height) * 0.5, 1.2, {"dmg": dmg * 1.4, "element": "doton", "knock": 6.0, "launch": 4.0, "kind": "heavy", "hitstop": 0.12})
 				LazyFx.g("BijuShukakuFX").sand_fall(f.global_position + Vector3.UP, s, 20)
 				Combat.popup_text(f.global_position + Vector3.UP * (float(f.height) + 1.0), "SABAKU SŌSŌ!", SAND))
 	# kum çölü: alan uzun süre gevşek kum — içindekiler yavaşlar
 	_later(0.7, user, func():
 		_ticker(ctr, 9.0, 0.5, func(_n: Node3D, _e: float) -> void:
-			var user__: Node3D = user_w.get_ref()
-			for f in _foes(user__, ctr + Vector3.UP * 0.5, R):
+			for f in _foes(user, ctr + Vector3.UP * 0.5, R):
 				f.apply_status("slow", 0.7)
 				f.apply_status("mud", 0.7)))
 
@@ -2189,7 +2140,6 @@ static func _renkudan_rensha(user: Node3D, c: Dictionary) -> void:
 
 ## --- Matatabi: Ao-bi Rinkaku — hedefin çevresine kaçış yolu bırakmayan mavi alev halkası, ortası patlar
 static func _aobi_rinkaku(user: Node3D, c: Dictionary) -> void:
-	var user_w = weakref(user)
 	var s: float = c["s"]
 	var ctr = _center(user, c, 60.0 * s)
 	var R = 10.0 * s
@@ -2208,16 +2158,14 @@ static func _aobi_rinkaku(user: Node3D, c: Dictionary) -> void:
 			LazyFx.g("BijuMatatabiFX").burn_patch(_gp(p), s, 9.0))
 	# halka: kenardan geçen yanar (alan sayacını tek tek doldurmasın diye tek ticker)
 	_ticker(ctr, 9.0, 0.5, func(_n: Node3D, _e: float) -> void:
-		var user_: Node3D = user_w.get_ref()
-		for f in _foes(user_, ctr + Vector3.UP * s, R + 2.0 * s):
+		for f in _foes(user, ctr + Vector3.UP * s, R + 2.0 * s):
 			var d = Vector2(f.global_position.x - ctr.x, f.global_position.z - ctr.z).length()
 			if absf(d - R) < 2.6 * s:
-				_hit(user_, f.global_position + Vector3.UP, 0.8, {"dmg": dmg * 0.12, "element": "katon", "burn": 2.5, "knock": 6.0, "kind": "light"}))
+				_hit(user, f.global_position + Vector3.UP, 0.8, {"dmg": dmg * 0.12, "element": "katon", "burn": 2.5, "knock": 6.0, "kind": "light"}))
 	_later(0.9, user, func():
-		var user_: Node3D = user_w.get_ref()
 		if not bl:
 			LazyFx.g("BijuMatatabiFX").blast(ctr, s, R)
-		_hit(user_, ctr + Vector3.UP * s, R * 0.8, {"dmg": dmg * 1.2, "element": "katon", "burn": 5.0, "knock": 10.0, "launch": 8.0, "kind": "heavy"})
+		_hit(user, ctr + Vector3.UP * s, R * 0.8, {"dmg": dmg * 1.2, "element": "katon", "burn": 5.0, "knock": 10.0, "launch": 8.0, "kind": "heavy"})
 		_shake(0.8))
 
 
@@ -2264,14 +2212,12 @@ static func _sango_mori(user: Node3D, c: Dictionary) -> void:
 
 ## --- Isobu: Suirō Kyūdan — hedef dev su küresine hapsolur (nefessiz kalır), sonra küre patlar
 static func _suiro_kyudan(user: Node3D, c: Dictionary) -> void:
-	var user_w = weakref(user)
 	var s: float = c["s"]
 	var ctr = _center(user, c, 60.0 * s)
 	var dmg: float = c["dmg"]
 	var R = 4.5 * s
 	var blp := _xo("isobu", "suiro_kyudan_prison")
 	var ball = _mi(_sph(0.5, 24, 12), _glass(Color(0.35, 0.65, 1.0), 0.45, 0.25))
-	var ball_w = Combat.weak(ball)
 	_scene().add_child(ball)
 	ball.global_position = ctr + Vector3.UP * R * 0.6
 	ball.scale = Vector3.ONE * 0.2
@@ -2288,18 +2234,15 @@ static func _suiro_kyudan(user: Node3D, c: Dictionary) -> void:
 		_bind(f, 3.5)
 		Combat.popup_text(f.global_position + Vector3.UP * (float(f.height) + 1.0), "SU HAPSİ!", Color(0.5, 0.8, 1))
 	_ticker(ctr, 3.2, 0.4, func(_n: Node3D, _e: float) -> void:
-		var user_: Node3D = user_w.get_ref()
 		for f in held:
 			if is_instance_valid(f) and not f.is_dead():
-				_hit(user_, f.global_position + Vector3.UP, 0.6, {"dmg": dmg * 0.07, "element": "suiton", "knock": 0.0, "kind": "light"}))
+				_hit(user, f.global_position + Vector3.UP, 0.6, {"dmg": dmg * 0.07, "element": "suiton", "knock": 0.0, "kind": "light"}))
 	_later(3.3, user, func():
-		var user_: Node3D = user_w.get_ref()
-		var ball_ = ball_w.get_ref()
-		if is_instance_valid(ball_):
+		if is_instance_valid(ball):
 			if not blp:
-				LazyFx.g("BijuIsobuFX").prison_burst(ball_.global_position, R, s)
-			_hit(user_, ball_.global_position, R * 1.3, {"dmg": dmg * 0.8, "element": "suiton", "knock": 30.0, "launch": 10.0, "kind": "heavy"})
-			ball_.queue_free()
+				LazyFx.g("BijuIsobuFX").prison_burst(ball.global_position, R, s)
+			_hit(user, ball.global_position, R * 1.3, {"dmg": dmg * 0.8, "element": "suiton", "knock": 30.0, "launch": 10.0, "kind": "heavy"})
+			ball.queue_free()
 		_shake(0.6))
 
 
@@ -2359,7 +2302,6 @@ static func _yoton_funka(user: Node3D, c: Dictionary) -> void:
 
 ## --- Kokuō: Futton Mōjō — bedenden dev kaynar buhar fırtınası: yakındakiler haşlanır, savrulur, alan uzun süre kaynar
 static func _futton_mojo(user: Node3D, c: Dictionary) -> void:
-	var user_w = weakref(user)
 	var s: float = c["s"]
 	var o = _gp(user.global_position)
 	var R = 15.0 * s
@@ -2371,7 +2313,7 @@ static func _futton_mojo(user: Node3D, c: Dictionary) -> void:
 		var k0 := _xk("kokuo", s)
 		_xx("kokuo", "futton_mojo", o, _fwd(user), s, R / (70.0 * k0))
 		if _xo("kokuo", "futton_mojo_field"):
-			_later(2.9, user, func(): _free_after(_xx("kokuo", "futton_mojo_field", o, _fwd(user_w.get_ref()), s, R / (60.0 * k0), null, true), 4.1))
+			_later(2.9, user, func(): _free_after(_xx("kokuo", "futton_mojo_field", o, _fwd(user), s, R / (60.0 * k0), null, true), 4.1))
 	else:
 		for k in 4:
 			_later(0.15 * k, user, func():
@@ -2380,10 +2322,9 @@ static func _futton_mojo(user: Node3D, c: Dictionary) -> void:
 	_hit(user, o + Vector3.UP * s, R * 0.7, {"dmg": dmg * 0.9, "element": "futton", "knock": 40.0, "launch": 10.0, "kind": "heavy", "hitstop": 0.1})
 	_shake(1.0)
 	_ticker(o, 7.0, 0.5, func(_n: Node3D, el: float) -> void:
-		var user_: Node3D = user_w.get_ref()
 		if not bl and int(el / 0.5) % 2 == 0:
 			_steam_cloud(o + Vector3(randf_range(-1, 1), 0.5, randf_range(-1, 1)) * R * 0.6, s * 0.8, 3.0 * s, 1.5)
-		for f in _hit(user_, o + Vector3.UP * s, R, {"dmg": dmg * 0.05, "element": "futton", "knock": 0.0, "kind": "light"}):
+		for f in _hit(user, o + Vector3.UP * s, R, {"dmg": dmg * 0.05, "element": "futton", "knock": 0.0, "kind": "light"}):
 			f.apply_status("slow", 0.6))
 
 
@@ -2606,7 +2547,6 @@ static func _bijudama_rendan(user: Node3D, c: Dictionary) -> void:
 # ================================================================== ON KUYRUK
 ## Jūbi Bijūdama: top ağızda uzun uzun toplanır (kaçmak için zaman), sonra hedefin o anki yerine atılır; düştüğü yeri siler.
 static func _jubi_bijudama(user: Node3D, c: Dictionary) -> void:
-	var user_w = weakref(user)
 	var s: float = c["s"]
 	var size = 3.4 * s
 	var charge = 1.8
@@ -2616,7 +2556,6 @@ static func _jubi_bijudama(user: Node3D, c: Dictionary) -> void:
 		return
 	BijudamaFX.gather(from0, size, charge)
 	var grow: Node3D = BijudamaFX.ball(size)
-	var grow_w = Combat.weak(grow)
 	_scene().add_child(grow)
 	grow.global_position = from0
 	grow.scale = Vector3.ONE * 0.08
@@ -2624,30 +2563,25 @@ static func _jubi_bijudama(user: Node3D, c: Dictionary) -> void:
 	tw.tween_property(grow, "scale", Vector3.ONE, charge).set_ease(Tween.EASE_OUT)
 	var st = {"n": 0}
 	_ticker(from0, charge, 0.05, func(_n: Node3D, _el: float) -> void:
-		var user_: Node3D = user_w.get_ref()
-		var grow_: Node3D = grow_w.get_ref()
-		if is_instance_valid(grow_) and is_instance_valid(user_):
-			grow_.global_position = _live_from(user_, c, s))
+		if is_instance_valid(grow) and is_instance_valid(user):
+			grow.global_position = _live_from(user, c, s))
 	Sfx.play("rasengan", from0, 0.3)
 	_later(charge, user, func():
-		var user_: Node3D = user_w.get_ref()
-		var grow_: Node3D = grow_w.get_ref()
-		if is_instance_valid(grow_):
-			grow_.queue_free()
-		var from = _live_from(user_, c, s)
-		var t = null if c.get("fixed", false) else _pick(user_, c, 160.0 * s)   # fixed: verilen noktaya (köy vuruşu)
+		if is_instance_valid(grow):
+			grow.queue_free()
+		var from = _live_from(user, c, s)
+		var t = null if c.get("fixed", false) else _pick(user, c, 160.0 * s)   # fixed: verilen noktaya (köy vuruşu)
 		var aim: Vector3 = (t.global_position + Vector3.UP * float(t.height) * 0.5) if t else c["aim"]
 		var dir = (aim - from).normalized()
 		var vis = BijudamaFX.ball(size)
 		var boom = func(pos: Vector3, _t: Node3D) -> void:
-			var user__: Node3D = user_w.get_ref()
 			var R = 17.0 * s
 			BijudamaFX.explode(pos, R)
-			_hit(user__, pos, R, {"dmg": float(c["dmg"]) * 2.4, "knock": 55.0, "launch": 16.0, "kind": "heavy", "attacker": user__})
+			_hit(user, pos, R, {"dmg": float(c["dmg"]) * 2.4, "knock": 55.0, "launch": 16.0, "kind": "heavy", "attacker": user})
 			var g = _gp(pos)
 			LazyFx.g("BijuJubiFX").crater(g, R)
 			_shake(2.2)
-		var prb = _shot(user_, from + dir * 2.0 * s, dir * float(c.get("speed", 75.0)), 2.2 * s, {"dmg": float(c["dmg"]) * 0.6, "knock": 30.0, "kind": "heavy"}, vis, boom, 0.0, 5.0)
+		var prb = _shot(user, from + dir * 2.0 * s, dir * float(c.get("speed", 75.0)), 2.2 * s, {"dmg": float(c["dmg"]) * 0.6, "knock": 30.0, "kind": "heavy"}, vis, boom, 0.0, 5.0)
 		BijudamaFX.launch(from + dir * 2.0 * s, dir, size, prb)
 		Sfx.play("roar", from, 0.6)
 		_shake(0.8))
@@ -2761,7 +2695,6 @@ static func _jubi_gowan(user: Node3D, c: Dictionary) -> void:
 ## Tenpenchii (kanon, ref refs/jubi/Ten-Tails__Tenpenchii_Anime_1): gök kararır, mavi-beyaz yıldırımlar art arda düşer, hortum
 ## sütunları gezer, yer sarsılıp yarılır, moloz uçuşur. Yıldırımın düşeceği yer kısa süre önce yerde parlar (kaçılabilir).
 static func _tenpenchii(user: Node3D, c: Dictionary) -> void:
-	var user_w = weakref(user)
 	var s: float = c["s"]
 	var tg = _pick(user, c, 200.0 * s)
 	var center = _gp(tg.global_position if tg else c["aim"])
@@ -2781,10 +2714,9 @@ static func _tenpenchii(user: Node3D, c: Dictionary) -> void:
 	for k in 3:
 		twisters.append({"a": TAU * k / 3.0 + randf(), "r": R * randf_range(0.35, 0.7), "w": randf_range(0.35, 0.6) * (1.0 if k % 2 == 0 else -1.0)})
 	_ticker(center, dur, 0.3, func(_n: Node3D, el: float) -> void:
-		var user_: Node3D = user_w.get_ref()
-		if not is_instance_valid(user_):
+		if not is_instance_valid(user):
 			return
-		var live = _pick(user_, c, 200.0 * s)
+		var live = _pick(user, c, 200.0 * s)
 		var near: Vector3 = _gp(live.global_position) if live else center
 		# yıldırım: yarısı hedefin dibine, yarısı alana rastgele; önce yerde parıltı, 0.45 sn sonra düşer
 		for q in 2:
@@ -2795,11 +2727,10 @@ static func _tenpenchii(user: Node3D, c: Dictionary) -> void:
 				_xx("jubi", "tenpenchii_bolt", at, Vector3.FORWARD, s, 3.2 * s / (16.0 * k0))
 			else:
 				LazyFx.g("BijuJubiFX").pre_strike(at + Vector3.UP * 0.3, s)
-			_later(0.45, user_, func():
-				var user__: Node3D = user_w.get_ref()
+			_later(0.45, user, func():
 				if not jb:
 					LazyFx.g("BijuJubiFX").bolt(at + Vector3(randf_range(-6, 6), 70.0, randf_range(-6, 6)), at, 0.9 * s)
-				_hit(user__, at + Vector3.UP * s, 3.2 * s, {"dmg": dmg * 0.9, "element": "raiton", "knock": 14.0, "launch": 6.0, "kind": "heavy", "stun": 0.5, "attacker": user__})
+				_hit(user, at + Vector3.UP * s, 3.2 * s, {"dmg": dmg * 0.9, "element": "raiton", "knock": 14.0, "launch": 6.0, "kind": "heavy", "stun": 0.5, "attacker": user})
 				Sfx.play("thunder", at, 0.5, 0.25)
 				_shake(0.5))
 		# hortumlar
@@ -2815,8 +2746,8 @@ static func _tenpenchii(user: Node3D, c: Dictionary) -> void:
 					(tw["n"] as Node3D).global_position = tp
 			else:
 				LazyFx.g("BijuJubiFX").tornado(tp, 3.2 * s, 16.0 * s, 0.55)
-			for f in _foes(user_, tp + Vector3.UP * 2.0 * s, 4.2 * s):
-				f.take_hit({"dmg": dmg * 0.25, "element": "fuuton", "knock": 6.0, "launch": 9.0, "kind": "heavy", "attacker": user_, "dir": Vector3.UP})
+			for f in _foes(user, tp + Vector3.UP * 2.0 * s, 4.2 * s):
+				f.take_hit({"dmg": dmg * 0.25, "element": "fuuton", "knock": 6.0, "launch": 9.0, "kind": "heavy", "attacker": user, "dir": Vector3.UP})
 		# deprem: 1.5 sn'de bir yer yarılır
 		if fmod(el, 1.5) < 0.3:
 			var a2 = randf() * TAU
@@ -2826,9 +2757,9 @@ static func _tenpenchii(user: Node3D, c: Dictionary) -> void:
 				_xx("jubi", "tenpenchii_quake", qp, Vector3.FORWARD.rotated(Vector3.UP, a2), s, 5.0 * s / (60.0 * k0) * 2.0)
 			else:
 				LazyFx.g("BijuJubiFX").quake(qp, s)
-			for f in _foes(user_, qp + Vector3.UP, 5.0 * s):
+			for f in _foes(user, qp + Vector3.UP, 5.0 * s):
 				if f.has_method("is_on_floor") and f.is_on_floor():
-					f.take_hit({"dmg": dmg * 0.4, "element": "doton", "knock": 4.0, "launch": 8.0, "kind": "heavy", "attacker": user_})
+					f.take_hit({"dmg": dmg * 0.4, "element": "doton", "knock": 4.0, "launch": 8.0, "kind": "heavy", "attacker": user})
 			_shake(0.9))
 
 

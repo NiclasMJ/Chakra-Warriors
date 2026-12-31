@@ -27,6 +27,8 @@ const WAVE_SH := """shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_add, shadows_disabled;
 instance uniform float prog = 0.0;
 instance uniform float seed_k = 0.0;
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
+float hd_sm(float hd_a, float hd_b, float hd_x) { float hd_h = (hd_b - hd_a) * 0.5; return smoothstep(-1.0, 1.0, (hd_x - (hd_a + hd_b) * 0.5) * sign(hd_h) / max(abs(hd_h), fwidth(hd_x) * 0.7)); }
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
 	float r = length(p);
@@ -43,7 +45,7 @@ void fragment() {
 	}
 	vec3 iri = 0.5 + 0.5 * cos(a * 2.0 + r * 9.0 + vec3(0.0, 2.1, 4.2));
 	ALBEDO = mix(vec3(0.86, 0.8, 1.0), iri, 0.28) * 1.5;
-	ALPHA = m * (1.0 - prog * prog) * (1.0 - smoothstep(0.96, 1.0, r));
+	ALPHA = m * (1.0 - prog * prog) * (1.0 - hd_sm(0.96, 1.0, r));
 }
 """
 
@@ -168,15 +170,13 @@ static func _ears(t: Node3D, dur: float) -> void:
 		return
 	var s = {"t": 0.0, "root": null}
 	var quads = []
-	var t_w = weakref(t)   # yakalanan düğüm silinince motor her karede uyarı basıyordu
 	var fn = func(dt: float) -> bool:
-		var t_ = t_w.get_ref()
 		s["t"] += dt
 		var tt: float = s["t"]
-		if not is_instance_valid(t_) or tt > dur:
+		if not is_instance_valid(t) or tt > dur:
 			return true
 		var r: Node3D = s["root"]
-		r.global_position = Kit.eye(t_) + Vector3.UP * 0.12
+		r.global_position = Kit.eye(t) + Vector3.UP * 0.12
 		for k in quads.size():
 			var q: MeshInstance3D = quads[k]
 			q.rotation = Vector3(-PI * 0.5 + sin(tt * 5.0 + k) * 0.35, tt * (5.0 + k), 0.0)
@@ -269,26 +269,24 @@ static func _aim_dir(who: Node3D, tg: Node3D) -> Vector3:
 ## Hibiki-uke: yakına gelen kunai / shuriken / iğne / ok kolçakta durur, titreşim olur (patlayıcı araçlar durmaz)
 static func _catch(who: Node3D, dur: float) -> void:
 	var s = {"t": 0.0}
-	var who_w = weakref(who)   # yakalanan düğüm silinince motor her karede uyarı basıyordu
 	var fn = func(dt: float) -> bool:
-		var who_ = who_w.get_ref()
 		s["t"] += dt
-		if not is_instance_valid(who_) or float(s["t"]) > dur:
+		if not is_instance_valid(who) or float(s["t"]) > dur:
 			return true
-		var c: Vector3 = _vent(who_)
+		var c: Vector3 = _vent(who)
 		for pr in Kit.tree().get_nodes_in_group("projectiles"):
 			if not is_instance_valid(pr) or pr.dead or pr.shooter == null or not is_instance_valid(pr.shooter):
 				continue
-			if not Combat.hostile(who_, pr.shooter) or (not pr.info.get("element", "") in [null, ""]) or float(pr.radius) > 0.3:
+			if not Combat.hostile(who, pr.shooter) or (not pr.info.get("element", "") in [null, ""]) or float(pr.radius) > 0.3:
 				continue
 			if str(pr.info.get("tool", "")) in ["kibaku_dama", "bakusaidama", "kibaku_fuda", "smoke", "hikaridama", "togarashi_dama", "makibishi"]:
 				continue
 			if pr.global_position.distance_to(c) < 1.5:
 				pr.dead = true
 				pr.queue_free()
-				_add(who_, 1)
+				_add(who, 1)
 				Sfx.play("clink", c, 0.7, 0.7)
-				_ring(c, (pr.global_position - c).normalized() if pr.global_position.distance_to(c) > 0.05 else who_.face_dir(), 1.5, 0.3)
+				_ring(c, (pr.global_position - c).normalized() if pr.global_position.distance_to(c) > 0.05 else who.face_dir(), 1.5, 0.3)
 		return false
 	Kit.ticker(who.global_position, fn)
 
@@ -347,12 +345,12 @@ static func strike(who: Node3D, i: int, dmg: float) -> void:
 			Sfx.play("genjutsu", o, 1.15, 0.7)
 			var pw = dmg * (0.9 + c * 0.22)
 			var sev = 0.75 + c * 0.14
-			Kit.tree().create_timer(0.22).timeout.connect(Combat.if_alive([who], func():
+			Kit.tree().create_timer(0.22).timeout.connect(func():
 				if not is_instance_valid(who):
 					return
 				if guided and U.alive(tg) and goal.distance_to(U.chest(tg)) < 3.0:
 					_hit_one(who, tg, pw, sev, dn)   # chakra hedefi bulur
 				else:
-					sound(who, o, dn, R, 0.9, pw * 0.8, sev * 0.7)))
+					sound(who, o, dn, R, 0.9, pw * 0.8, sev * 0.7))
 			if who is Player and Game.world:
 				Game.world.env.add_shake(0.3)

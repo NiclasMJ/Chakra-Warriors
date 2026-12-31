@@ -16,16 +16,25 @@ const CLAY := Color(0.72, 0.6, 0.44)
 const RING_SH := """shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_add, shadows_disabled;
 instance uniform float prog = 0.0;
+float ke_ad(float ke_a, float ke_b) {
+	float ke_d = ke_b - ke_a;
+	return clamp(ke_d / max(fwidth(ke_d), 0.00001) + 0.5, 0.0, 1.0);
+}
+
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
+float hd_sm(float hd_a, float hd_b, float hd_x) { float hd_h = (hd_b - hd_a) * 0.5; return smoothstep(-1.0, 1.0, (hd_x - (hd_a + hd_b) * 0.5) * sign(hd_h) / max(abs(hd_h), fwidth(hd_x) * 0.7)); }
 void fragment() {
+	float ke_k = 1.0;
 	vec2 p = UV * 2.0 - 1.0;
 	float r = length(p);
 	float a = atan(p.y, p.x);
 	float wave = 0.02 * sin(a * 8.0 + prog * 9.0);
-	float m = 1.0 - smoothstep(0.004, 0.016, abs(r + wave - prog * 0.95));
+	float m = 1.0 - hd_sm(0.004, 0.016, abs(r + wave - prog * 0.95));
 	m *= smoothstep(0.15, 0.55, 0.5 + 0.5 * sin(a * 5.0 - prog * 6.0));
-	if (m < 0.02) discard;
+	ke_k *= ke_ad(0.02, m); if (ke_k <= 0.004) { discard; }
 	ALBEDO = vec3(1.0, 0.9, 0.62) * 1.5;
 	ALPHA = m * (1.0 - prog);
+	ALPHA *= ke_k;
 }
 """
 
@@ -66,14 +75,14 @@ static func _pose(who: Node3D) -> void:
 		S._k(PLAY, 0.34, 0.0, -5.0, fw, S._a(r, l), W), S._k(PLAY + 0.2, 0.36, 0.0, 2.0, fw, S._a(r0, l0), W)]}, 1.0)
 	if m.has_method("hold_temp"):
 		m.hold_temp("okarina", PLAY + 0.05, "Left", 1.0, 0.0, false, true)
-	who.get_tree().create_timer(PLAY + 0.18).timeout.connect(Combat.if_alive([m], func():
+	who.get_tree().create_timer(PLAY + 0.18).timeout.connect(func():
 		if is_instance_valid(m) and m.overlay != null:
-			m.overlay.stop_keys()))
+			m.overlay.stop_keys())
 
 
 static func _notes(who: Node3D) -> void:
 	for k in 7:
-		who.get_tree().create_timer(k * 0.13).timeout.connect(Combat.if_alive([who], func():
+		who.get_tree().create_timer(k * 0.13).timeout.connect(func():
 			if not is_instance_valid(who):
 				return
 			var mi = MeshInstance3D.new()
@@ -82,14 +91,16 @@ static func _notes(who: Node3D) -> void:
 			Kit.scene().add_child(mi)
 			var p: Vector3 = Kit.eye(who) + who.face_dir() * 0.25
 			var side = randf_range(-0.5, 0.5)
+			var mi_kutu := [mi]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 			var fly = func(v: float) -> void:
-				if is_instance_valid(mi):
-					mi.global_position = p + Vector3(side * v + sin(v * 7.0) * 0.08, v * 1.1, side * 0.4 * v)
-					mi.scale = Vector3.ONE * (1.0 - smoothstep(0.65, 1.0, v))
+				var mi_can = VFX.canli(mi_kutu)
+				if is_instance_valid(mi_can):
+					mi_can.global_position = p + Vector3(side * v + sin(v * 7.0) * 0.08, v * 1.1, side * 0.4 * v)
+					mi_can.scale = Vector3.ONE * (1.0 - smoothstep(0.65, 1.0, v))
 			var tw = mi.create_tween()
 			tw.tween_method(fly, 0.0, 1.0, 0.8)
 			tw.tween_callback(mi.queue_free)
-			Sfx.play("genjutsu", p, 1.7 + [0.0, 0.2, 0.35, 0.2, 0.5, 0.35, 0.6][k], 0.16)))
+			Sfx.play("genjutsu", p, 1.7 + [0.0, 0.2, 0.35, 0.2, 0.5, 0.35, 0.6][k], 0.16))
 
 
 static func _bless(f: Node3D) -> void:
@@ -111,7 +122,7 @@ static func _bless(f: Node3D) -> void:
 static func use(who: Node3D) -> void:
 	_pose(who)
 	_notes(who)
-	who.get_tree().create_timer(PLAY).timeout.connect(Combat.if_alive([who], func():
+	who.get_tree().create_timer(PLAY).timeout.connect(func():
 		if not is_instance_valid(who) or who.is_dead():
 			return
 		var q = Kit.quad(Kit.scene(), R * 2.0, Kit.shader_mat("okarina_halka", RING_SH))
@@ -121,7 +132,7 @@ static func use(who: Node3D) -> void:
 			if f.is_dead() or f.get("statuses") == null or Combat.hostile(who, f):
 				continue
 			if f.global_position.distance_to(who.global_position) <= R:
-				_bless(f)))
+				_bless(f))
 
 
 static func launch(who: Node3D, _start: Vector3, _dir: Vector3, _target: Node3D) -> Projectile:

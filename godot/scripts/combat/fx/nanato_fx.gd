@@ -24,9 +24,14 @@ void fragment() {
 const DROP_SH := """shader_type spatial;
 render_mode unshaded, cull_back, blend_mix;
 instance uniform float fade_k = 1.0;
+float ke_ad(float ke_a, float ke_b) {
+	float ke_d = ke_b - ke_a;
+	return clamp(ke_d / max(fwidth(ke_d), 0.00001) + 0.5, 0.0, 1.0);
+}
+
 void fragment() {
 	float fr = 1.0 - abs(dot(normalize(NORMAL), normalize(VIEW)));
-	ALBEDO = mix(vec3(0.75, 0.04, 0.06), vec3(0.18, 0.0, 0.02), step(0.7, fr));
+	ALBEDO = mix(vec3(0.75, 0.04, 0.06), vec3(0.18, 0.0, 0.02), ke_ad(0.7, fr));
 	ALPHA = fade_k;
 }
 """
@@ -51,9 +56,11 @@ static func _root() -> Node:
 static func _fade(gi: GeometryInstance3D, delay: float, t: float) -> void:
 	var tw = gi.create_tween()
 	tw.tween_interval(delay)
-	tw.tween_method(Combat.if_alive([gi], func(v: float):
-		if is_instance_valid(gi):
-			gi.set_instance_shader_parameter("fade_k", v)), 1.0, 0.0, t)
+	var gi_kutu := [gi]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	tw.tween_method(func(v: float):
+		var gi_can = VFX.canli(gi_kutu)
+		if is_instance_valid(gi_can):
+			gi_can.set_instance_shader_parameter("fade_k", v), 1.0, 0.0, t)
 	tw.tween_callback(gi.queue_free)
 
 
@@ -149,10 +156,10 @@ static func strike(who: Node3D, i: int, dmg: float) -> void:
 			arc(p + Vector3.UP * h * 0.9, side, f, 1.3, -0.2, 2.6, 0.16)
 		1:   # dirsek saplamaları: göğüs hizasında iki öne kama
 			thrust(p + Vector3.UP * h * 0.7 - side * 0.3, p + Vector3.UP * h * 0.72 + f * 1.9 - side * 0.15, 0.09)
-			who.get_tree().create_timer(0.26).timeout.connect(Combat.if_alive([who], func():
+			who.get_tree().create_timer(0.26).timeout.connect(func():
 				if is_instance_valid(who):
 					var q = who.global_position
-					thrust(q + Vector3.UP * h * 0.7 + side * 0.3, q + Vector3.UP * h * 0.72 + f * 1.9 + side * 0.15, 0.09)))
+					thrust(q + Vector3.UP * h * 0.7 + side * 0.3, q + Vector3.UP * h * 0.72 + f * 1.9 + side * 0.15, 0.09))
 		2:   # diz kılıcı: yerden biçen tam halka
 			arc(p + Vector3.UP * 0.45, f, side, 1.8, 0.0, TAU, 0.2, 0.3)
 		3:   # breakdance dönüşü: üç seviyede çember

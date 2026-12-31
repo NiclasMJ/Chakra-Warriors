@@ -44,7 +44,7 @@ static func site() -> Dictionary:
 
 
 static func tick(dt: float) -> void:
-	if Game.player == null or Game.world == null or Game.profile.is_empty():
+	if Game.player == null or Game.world == null or Game.profile.is_empty() or not Game.KURULU.has("kusa"):
 		return
 	var d: float = Game.player.global_position.distance_to(pos())
 	if is_instance_valid(ext) and d > 2600.0:
@@ -60,12 +60,12 @@ static func tick(dt: float) -> void:
 	_t += dt
 	# girdaplar döner; arama ışıkları gece göl ve köprüyü tarar
 	for i in _swirls.size():
-		var s: Node3D = _swirls[i]
+		var s: Node3D = _swirls[i] if is_instance_valid(_swirls[i]) else null
 		if is_instance_valid(s):
 			s.rotation.y -= dt * (0.9 + 0.25 * i)
 	var night: bool = Game.world.env.time_of_day < 0.24 or Game.world.env.time_of_day > 0.76
 	for i in lights.size():
-		var l: SpotLight3D = lights[i]
+		var l: SpotLight3D = lights[i] if is_instance_valid(lights[i]) else null
 		if not is_instance_valid(l):
 			continue
 		l.visible = night or LazyFx.g("Capture").alarm_hozuki()
@@ -317,6 +317,7 @@ static func _make_gate(b, p: Vector3) -> void:
 	b.root.add_child(gate)
 	gate.global_position = b.w(p)
 	var mb := MB.new()
+	mb.dok = true
 	var iron := Color(0.2, 0.2, 0.22)
 	for s in [-1.0, 1.0]:
 		mb.add("box", Vector3(s * 2.0, 4.0, 0.0), Vector3(3.95, 8.0, 0.5), iron)

@@ -141,14 +141,14 @@ instance uniform float seed = 0.0;
 
 DNOISE
 
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
 void fragment() {
+	float hd_k = 1.0;   // kenar örtmesi: kesilen kenar pikselin kapladığı kadar çizilir (HD kenar)
 	vec2 p = UV * 2.0 - 1.0;
 	float r = length(p);
 	float ang = atan(p.y, p.x);
 	float edge = grow * (0.8 + 0.13 * dn(vec2(ang * 1.6 + seed, seed)) + 0.05 * sin(ang * 5.0 + seed * 2.0));
-	if (r > edge) {
-		discard;
-	}
+	{ hd_k *= (hd_ken((edge) - (r))); }
 	float k = r / max(edge, 0.001);
 	float sw = ang + 2.4 * log(max(r, 0.02)) + TIME * 0.32;
 	float bands = df(vec2(sw * 1.4, r * 2.2 - TIME * 0.12) + vec2(seed));
@@ -168,10 +168,9 @@ void fragment() {
 		col = vec3(0.74, 0.64, 0.44);
 	}
 	float hn = df(p * 4.0 + vec2(seed * 3.0));
-	if (fade > 0.0 && hn < fade) {
-		discard;
-	}
+	{ hd_k *= ((fade > 0.0) ? hd_ken((hn) - (fade)) : 1.0); }
 	ALBEDO = pow(clamp(col, 0.0, 1.0), vec3(2.2));
+	if (hd_k < 0.5) { discard; }
 }
 """
 
@@ -217,10 +216,8 @@ static func yomi(js, c: Node3D, t: Node3D) -> void:
 		tw.tween_callback(ck.queue_free)
 	var sink = Color(0.14, 0.05, 0.04)
 	var gt = mi.create_tween()
-	var c_w = weakref(c)
 	for i in 20:
 		gt.tween_callback(func():
-			var c_ = c_w.get_ref()
 			# ortadan ağır kara kabarcık: yavaş kabarır, sonra delinerek çöker
 			if i % 2 == 0:
 				var a = randf() * TAU
@@ -233,7 +230,7 @@ static func yomi(js, c: Node3D, t: Node3D) -> void:
 				bt.tween_method(DL.pf(b, "melt"), 0.0, 1.0, 0.35)
 				bt.tween_callback(b.queue_free)
 			for f in js.get_tree().get_nodes_in_group("fighters"):
-				if is_instance_valid(c_) and Combat.hostile(c_, f) and f.global_position.distance_to(pos) < 6.0 and f.has_method("apply_status"):
+				if is_instance_valid(c) and Combat.hostile(c, f) and f.global_position.distance_to(pos) < 6.0 and f.has_method("apply_status"):
 					f.apply_status("slow", 0.6)
 					if i % 2 == 1:
 						var fp = DL.floor_at(f.global_position)
@@ -246,8 +243,8 @@ static func yomi(js, c: Node3D, t: Node3D) -> void:
 
 
 # ================================================================== 2) Goremu: toprak golem (ref: Kitsuchi / Ōnoki taş devi)
-## Avuç yere iner, önde zemin tümsek gibi kabarır, tümseğin yüzü yarılır ve kırılıp dışa savrulur; golem toprağın içinden
-## omuzlarından toprak dökerek yükselir. Çağırma yerinde yarık zemin kalır.
+## Avuç yere iner; önde yer yarılır, golemin tabanları oturur, kalçası ve göğsü topraktan kalkarken elleri yerden destek alır
+## (beden, yürüyüş, yumruk ve dağılma GolemV2'de). Çağırma yerinde yarık zemin kalır.
 static func goremu_no_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	var fd = c.face_dir()
 	var p25 = pj.gp(c.global_position + fd * 2.5)
@@ -256,53 +253,18 @@ static func goremu_no_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	var gat = pj.gp(c.global_position + fd * 4.5)
 	var pl = DL.pal(gat)
 	pj.anim(c, "crouch", 1.3)
-	DL.crack(pj, p25, 2.4, 6.0, 0.2, 0.0, 6.0)
-	# tümsek: çimen örtülü, oluklu toprak kubbe
-	var prof = PackedVector2Array([Vector2(2.4, -0.4), Vector2(2.1, 0.5), Vector2(1.5, 1.25), Vector2(0.7, 1.7), Vector2(0.0, 1.8)])
-	var mound = DL.rock(DL.lathe_mesh(prof, 14, 6.0, 0.12, 0.05, randi() % 50), pl["body"], {"ow": 0.035, "top": pl["top"], "top_y": 1.0, "strata": 2.2})
-	DL.put(pj, mound, gat - Vector3.UP * 1.9)
-	mound.rotation.y = randf() * TAU
-	var mt = mound.create_tween()
-	mt.tween_property(mound, "global_position", gat - Vector3.UP * 0.2, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	mt.tween_interval(0.15)
-	mt.tween_property(mound, "global_position", gat - Vector3.UP * 2.2, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	mt.tween_callback(mound.queue_free)
-	DL.crack(pj, gat, 3.2, 6.0, 0.35, 0.0, 9.0)
-	pj.after(0.45, func():
-		# tümsek yarılır: parçalar yanlara ve geriye savrulur (kameraya doğru değil)
-		var cam = pj.get_viewport().get_camera_3d()
-		var toc = DL.flat(cam.global_position - gat) if cam else -fd
-		for i in 12:
-			var a = TAU * (i + randf_range(-0.3, 0.3)) / 12.0
-			var dv = Vector3(cos(a), 0, sin(a))
-			if dv.dot(toc) > 0.4:
-				dv = (dv - toc * 1.2).normalized()
-			var ck = DL.chunk(randf_range(0.25, 0.5), randi() % 3, pl["body"].darkened(randf_range(0.0, 0.15)), {"ow": 0.03, "top": pl["top"], "top_y": 0.5})
-			DL.toss(pj, ck, gat + dv * 1.4 + Vector3.UP * 1.0, dv * randf_range(4.0, 7.0) + Vector3.UP * randf_range(4.0, 7.0), 1.1)
-		DL.grit(pj, gat + Vector3.UP * 0.8, 30, pl["body"], {"dir": Vector3.UP, "spread": 70.0, "vmin": 3.0, "vmax": 8.0, "r": 1.2, "life": 0.9})
-		DL.dust_ring(pj, gat, 1.6, 4.0, 7, 1.2, 1.0, pl["dust"])
-		pj.shake(0.5))
-	var units = ClanConstruct.spawn(c, "golem", 1, Jutsu._jd("doton_goremu_no_jutsu"))
+	var GV = LazyFx.g("GolemV2")
+	GV.J.catlak(pj, p25, 2.0, 5.0, 0.0)
+	GV.J.catlak(pj, gat, 3.0, 6.0, 0.08)
+	GV.KP._dilim(pj, gat, 9, 1.7, 0.8, 1.3)
 	Sfx.play("earth", c.global_position, 0.5)
-	for u in units:
-		var v = u.get("vis")
-		if v is Node3D:
-			var y0 = v.position.y
-			v.position.y = y0 - 3.2
-			var vt = v.create_tween()
-			vt.tween_property(v, "position:y", y0, 0.85).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-		# omuzlardan dökülen toprak
-		var src = Node3D.new()
-		u.add_child(src)
-		src.position = Vector3(0, 3.0, 0)
-		_flow(src, Vector3.ZERO, 40, 0.9, pl["body"], {"dir": Vector3.DOWN, "spread": 60.0, "vmin": 0.5, "vmax": 2.0, "g": 14.0, "r": 1.1, "size": 0.07, "dur": 1.0})
-		DL.kill(pj, 2.1, src)
-		for j in 4:
-			pj.after(0.5 + j * 0.15, Combat.if_alive([u], func():
-				if is_instance_valid(u):
-					var a = randf() * TAU
-					var ck = DL.chunk(randf_range(0.15, 0.28), 0, pl["body"], {"ow": 0.025})
-					DL.toss(pj, ck, u.global_position + Vector3(cos(a) * 1.2, 2.8, sin(a) * 1.2), Vector3(cos(a) * 1.5, 1.0, sin(a) * 1.5), 1.0)))
+	for u in ClanConstruct.spawn(c, "golem", 1, Jutsu._jd("doton_goremu_no_jutsu"), true):
+		GV.gorunus(pj, u)
+	pj.after(0.45, func():
+		GV.KP._alcak_toz(pj, gat, 8, 2.4, 0.9)
+		GV.Y._tas(pj, gat + Vector3.UP * 0.4, 14, 6.5, 0.17)
+		DL.grit(pj, gat + Vector3.UP * 1.6, 30, pl["body"], {"dir": Vector3.DOWN, "spread": 60.0, "vmin": 0.5, "vmax": 2.5, "r": 1.3, "life": 0.9})   # omuzlardan dökülen toprak
+		pj.shake(0.5))
 
 
 # ================================================================== 3) Ressenga: yaran matkap dişi (ref: Kakashi, radyal toprak patlaması)
@@ -328,10 +290,12 @@ static func ressenga(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			piv.add_child(sh)
 		Game.safe_loops(piv.create_tween()).tween_property(piv, "rotation:z", TAU, 0.12).from(0.0)
 		pj.free_after(0.9, ba)
-	pj.every(0.6, 0.1, Combat.if_alive([c], func(_i, _k):
-		if pj.live(c):
-			DL.grit(pj, c.global_position + Vector3.UP * 1.0 + d * 1.2, 5, pl["body"], {"dir": -d + Vector3.UP * 0.3, "spread": 35.0, "vmin": 2.0, "vmax": 5.0, "r": 0.2, "life": 0.45, "size": 0.05})), Callable())
-	pj.after(0.35, Combat.if_alive([c], func():
+	var c_kutu := [c]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	pj.every(0.6, 0.1, func(_i, _k):
+		var c_can: Node3D = VFX.canli(c_kutu)
+		if pj.live(c_can):
+			DL.grit(pj, c_can.global_position + Vector3.UP * 1.0 + d * 1.2, 5, pl["body"], {"dir": -d + Vector3.UP * 0.3, "spread": 35.0, "vmin": 2.0, "vmax": 5.0, "r": 0.2, "life": 0.45, "size": 0.05}), Callable())
+	pj.after(0.35, func():
 		if not pj.live(c):
 			return
 		pj.anim(c, "cross", 1.6)
@@ -363,7 +327,7 @@ static func ressenga(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		DL.grit(pj, at + Vector3.UP * 0.3, 26, pl2["body"], {"dir": (d + Vector3.UP).normalized(), "spread": 55.0, "vmin": 4.0, "vmax": 10.0, "r": 0.5, "life": 0.8})
 		DL.dust(pj, at + d * 1.8 + Vector3.UP * 0.6, 1.6, 0.8, d * 2.0, pl2["dust"])
 		pj.hit(c, at + Vector3.UP, 2.2, pj.inf(c, "doton_ressenga", 1.8, {"knock": 14.0, "kind": "heavy", "element": "doton", "bleed": 2.0}))
-		Sfx.play("earth", at, 1.0)))
+		Sfx.play("earth", at, 1.0))
 
 
 # ================================================================== 4) Chōkajūgan: süper ağırlık (ref: Ōnoki — çokgen yarılan zemin, yaprak gibi kalkan levhalar)
@@ -371,11 +335,9 @@ static func ressenga(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 ## çokgen levhalara bölünüp dış kenarları yukarı kalkacak biçimde içe çöker (taç yaprağı gibi); her ağırlık vuruşunda levhalar
 ## biraz daha yatar, ayak altından çakıl fışkırır. Sonunda levhalar düşüp toprağa gömülür.
 static func chokajugan_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
-	var c_w = weakref(c)
 	var tt10 = pj.tg(c, t, 10.0)
 	# --- ana ağaçtaki c_doton_chokajugan_no_jutsu (oynanış birebir)
 	var tt = pj.tg(c, t, 6.0)
-	var tt_w = Combat.weak(tt)
 	if tt == null:
 		Hud.msg("Chōkajūgan: hedefe dokunmalısın (6 m)", Color(0.85, 0.8, 0.7))
 	else:
@@ -411,12 +373,12 @@ static func chokajugan_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			tw.tween_interval(0.05 + i * 0.02)
 			tw.tween_property(hinge, "rotation:x", -randf_range(0.45, 0.65), 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			plates.append(hinge)
+		var tt_kutu := [tt]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 		pj.every(4.0, 1.0, func(_i, _k):
-			var tt_ = tt_w.get_ref()
-			var c_: Node3D = c_w.get_ref()
-			if pj.live(tt_):
-				pj.hit(c_, tt_.global_position + Vector3.UP, 0.8, pj.inf(c_, "doton_chokajugan_no_jutsu", 0.3, {"knock": 0.0, "kind": "light"}))
-				DL.grit(pj, pj.gp(tt_.global_position) + Vector3.UP * 0.1, 12, pl["body"], {"dir": Vector3.UP, "spread": 85.0, "vmin": 2.0, "vmax": 4.0, "r": 0.5, "life": 0.5})
+			var tt_can = VFX.canli(tt_kutu)
+			if pj.live(tt_can):
+				pj.hit(c, tt_can.global_position + Vector3.UP, 0.8, pj.inf(c, "doton_chokajugan_no_jutsu", 0.3, {"knock": 0.0, "kind": "light"}))
+				DL.grit(pj, pj.gp(tt_can.global_position) + Vector3.UP * 0.1, 12, pl["body"], {"dir": Vector3.UP, "spread": 85.0, "vmin": 2.0, "vmax": 4.0, "r": 0.5, "life": 0.5})
 			for h in plates:
 				if is_instance_valid(h):
 					h.create_tween().tween_property(h, "rotation:x", h.rotation.x - 0.08, 0.12).set_trans(Tween.TRANS_BACK), func():
@@ -432,7 +394,7 @@ static func chokajugan_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		Sfx.play("earth", p, 0.5)
 	# --- p_ katmanı: 0.3 sn sonra geniş çökme
 	if tt10:
-		pj.after(0.3, Combat.if_alive([tt10], func():
+		pj.after(0.3, func():
 			if pj.live(tt10):
 				var g = pj.gp(tt10.global_position)
 				_zone(g, 9.0)
@@ -442,7 +404,7 @@ static func chokajugan_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				DL.dust_ring(pj, g, 1.5, 4.0, 6, 1.1, 0.9, pl3["dust"])
 				# çökmeyle dikine fışkıran toz sütunu yerine ince çakıl perdesi (ref'teki dikey toz çizgileri)
 				DL.grit(pj, g + Vector3.UP * 0.2, 30, pl3["dust"].darkened(0.1), {"dir": Vector3.UP, "spread": 18.0, "vmin": 6.0, "vmax": 11.0, "r": 1.2, "life": 0.9, "size": 0.05})
-				pj.shake(0.7)))
+				pj.shake(0.7))
 
 
 # ================================================================== 5) Ganbankyū: kaya tabut (iki levha kapanır)
@@ -538,7 +500,6 @@ static func daichi_dokaku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 ## Hedefin çevresinde gri taş panellerden bir halka duvar sırayla dikilir; içi kabarık toprak topakları ve toz yumaklarıyla dolar
 ## (ref). Her sıkıştırmada paneller içe kasılır ve içten çakıl fışkırır. Süre bitince paneller içe yıkılıp gömülür.
 static func tekkenro(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
-	var c_w = weakref(c)
 	pj.busy(c, 1.0)
 	var tt = pj.tg(c, t, 22.0)
 	var at = pj.gp(tt.global_position if tt else c.global_position + pj.fwd(c, t) * 9.0)
@@ -565,7 +526,6 @@ static func tekkenro(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	DL.crack(pj, at, 3.4, 4.0, 0.2, 0.0, 8.0)
 	DL.grit(pj, at + Vector3.UP * 0.4, 24, pl["body"], {"dir": Vector3.UP, "spread": 50.0, "vmin": 3.0, "vmax": 7.0, "r": R, "life": 0.7})
 	pj.after(0.4, func():
-		var c_: Node3D = c_w.get_ref()
 		_zone(at, 3.5)
 		# iç dolgu: kabarık toprak topakları (hacim) + üstte toz yumakları
 		var fill = Node3D.new()
@@ -583,14 +543,13 @@ static func tekkenro(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		ft.tween_interval(2.6)
 		ft.tween_property(fill, "position:y", fill.position.y - 2.6, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		ft.tween_callback(fill.queue_free)
-		for e in pj.enemies_near(c_, at, 2.4):
+		for e in pj.enemies_near(c, at, 2.4):
 			if pj.live(e) and e.has_method("apply_status"):
 				e.apply_status("bind", 2.4)
 		pj.every(2.4, 0.6, func(_i, _k):
-			var c__: Node3D = c_w.get_ref()
-			for e in pj.enemies_near(c__, at, 2.4):
+			for e in pj.enemies_near(c, at, 2.4):
 				if pj.live(e):
-					pj.hit(c__, e.global_position + Vector3.UP, e.radius + 0.3, pj.inf(c__, "doton_tekkenro", 0.45, {"knock": 0.0, "kind": "heavy", "element": "doton"}))
+					pj.hit(c, e.global_position + Vector3.UP, e.radius + 0.3, pj.inf(c, "doton_tekkenro", 0.45, {"knock": 0.0, "kind": "heavy", "element": "doton"}))
 			for pp in panels:
 				var pn2 = pp[0]
 				if is_instance_valid(pn2):
@@ -644,16 +603,14 @@ static func chokeijugan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		bt.tween_property(m, "position:y", y0, 0.5).set_trans(Tween.TRANS_SINE)
 	if c is Player:
 		Buffs.add("doton_chokeijugan", 8.0, {"speed": 1.4})
-	var c_w = weakref(c)
 	var tt_w = Combat.weak(pj.tg(c, t, 34.0))
 	var ahead = c.global_position + c.face_dir() * 18.0
 	var tw = boulder.create_tween()
 	tw.tween_property(boulder, "global_position", at + Vector3.UP * 8.0, 0.8).set_trans(Tween.TRANS_SINE)
 	tw.parallel().tween_property(boulder, "rotation:y", boulder.rotation.y + 0.6, 0.8)
 	tw.tween_callback(func():
-		var c_: Node3D = c_w.get_ref()
-		var tt: Node3D = tt_w.get_ref()
-		var dest = pj.gp(tt.global_position if tt else (c_.global_position + c_.face_dir() * 18.0 if c_ else ahead))
+		var tt = tt_w.get_ref()
+		var dest = pj.gp(tt.global_position if tt else (c.global_position + c.face_dir() * 18.0 if c else ahead))
 		var tw2 = boulder.create_tween()
 		tw2.tween_property(boulder, "global_position", dest + Vector3.UP * 1.8, 0.45).set_ease(Tween.EASE_IN)
 		tw2.parallel().tween_property(boulder, "rotation:x", boulder.rotation.x + 1.1, 0.45)
@@ -673,8 +630,7 @@ static func chokeijugan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				DL.toss(pj, ck, dest + dv * 1.5 + Vector3.UP * 0.6, dv * randf_range(6.0, 11.0) + Vector3.UP * randf_range(5.0, 9.0), 1.3)
 			DL.grit(pj, dest + Vector3.UP * 0.5, 40, pl2["body"], {"dir": Vector3.UP, "spread": 75.0, "vmin": 5.0, "vmax": 12.0, "r": 1.8, "life": 1.0})
 			DL.dust_ring(pj, dest, 2.0, 6.0, 8, 1.4, 1.1, pl2["dust"])
-			var c2: Node3D = c_w.get_ref()
-			pj.hit(c2, dest + Vector3.UP, 4.5, pj.inf(c2, "doton_chokeijugan", 2.2, {"knock": 14.0, "launch": 6.0, "kind": "heavy", "element": "doton"}))
+			pj.hit(c, dest + Vector3.UP, 4.5, pj.inf(c, "doton_chokeijugan", 2.2, {"knock": 14.0, "launch": 6.0, "kind": "heavy", "element": "doton"}))
 			pj.shake(1.4))
 		tw2.tween_interval(1.0)
 		tw2.tween_property(boulder, "global_position", dest - Vector3.UP * 2.6, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
@@ -720,7 +676,7 @@ static func doryuusou(js, c: Node3D, t: Node3D) -> void:
 	var side = DL.side_of(d)
 	Sfx.play("earth", c.global_position, 1.2)
 	for k in 8:
-		js.get_tree().create_timer(k * 0.06).timeout.connect(Combat.if_alive([c], func():
+		js.get_tree().create_timer(k * 0.06).timeout.connect(func():
 			if not is_instance_valid(c):
 				return
 			var p = c.global_position + d * (2.0 + k * 1.8)
@@ -743,7 +699,7 @@ static func doryuusou(js, c: Node3D, t: Node3D) -> void:
 			DL.grit(js, p + Vector3.UP * 0.3, 10, pl["body"], {"dir": (Vector3.UP + d * 0.4).normalized(), "spread": 45.0, "vmin": 4.0, "vmax": 9.0, "r": 0.6, "life": 0.6})
 			if k % 3 == 1:
 				DL.dust(js, p + Vector3.UP * 0.5 + side * 0.9, 1.1, 0.8, side * 1.5, pl["dust"])
-			Combat.hit_sphere(c, p + Vector3.UP, 1.6, {"dmg": 9.0 * m, "element": "doton", "knock": 4.0, "launch": 9.0, "kind": "heavy", "hitstop": 0.03})))
+			Combat.hit_sphere(c, p + Vector3.UP, 1.6, {"dmg": 9.0 * m, "element": "doton", "knock": 4.0, "launch": 9.0, "kind": "heavy", "hitstop": 0.03}))
 
 
 # ================================================================== 10) Nendo Bunshin: kil klon (ref: bembeyaz, çatlak çizgili kil beden)
@@ -807,7 +763,7 @@ static func nendo_bunshin(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		ov.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		ov.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		ov.albedo_color = Color(0.95, 0.94, 0.9, 0.95)
-		pj.after(0.05, Combat.if_alive([d], func():
+		pj.after(0.05, func():
 			if not is_instance_valid(d):
 				return
 			var meshes = d.find_children("*", "MeshInstance3D", true, false)
@@ -825,10 +781,12 @@ static func nendo_bunshin(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			d.add_child(drip)
 			drip.position = Vector3(0, 0.9, 0)
 			_flow(drip, Vector3.ZERO, 14, 0.6, clay, {"dir": Vector3.DOWN, "spread": 10.0, "vmin": 0.2, "vmax": 0.8, "g": 12.0, "r": 0.35, "size": 0.05, "dur": 0.7})
-			DL.kill(pj, 1.4, drip)))
-		pj.every(10.0, 0.2, Combat.if_alive([d], func(_i, _k):
-			if is_instance_valid(d) and not pj.enemies_near(c, d.global_position, 2.0).is_empty():
-				d.queue_free()), Callable())
+			DL.kill(pj, 1.4, drip))
+		var d_kutu := [d]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+		pj.every(10.0, 0.2, func(_i, _k):
+			var d_can = VFX.canli(d_kutu)
+			if is_instance_valid(d_can) and not pj.enemies_near(c, d_can.global_position, 2.0).is_empty():
+				d_can.queue_free(), Callable())
 	Sfx.play("poof", at, 1.0)
 
 
@@ -928,12 +886,12 @@ instance uniform float seed = 0.0;
 
 DNOISE
 
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
 void fragment() {
+	float hd_k = 1.0;   // kenar örtmesi: kesilen kenar pikselin kapladığı kadar çizilir (HD kenar)
 	float x = UV.x * 2.0 - 1.0;
 	float y = UV.y;
-	if (y > head) {
-		discard;
-	}
+	{ hd_k *= (hd_ken((head) - (y))); }
 	float cell = floor(y / 0.42);
 	float fy = fract(y / 0.42);
 	float g = dh(vec2(cell, seed));
@@ -954,10 +912,9 @@ void fragment() {
 	if (!ink) {
 		discard;
 	}
-	if (dh(vec2(floor(y * 7.0), floor(x * 5.0) + seed)) < fade) {
-		discard;
-	}
+	{ hd_k *= (hd_ken((dh(vec2(floor(y * 7.0), floor(x * 5.0) + seed))) - (fade))); }
 	ALBEDO = vec3(0.012, 0.008, 0.008);
+	if (hd_k < 0.5) { discard; }
 }
 """
 
@@ -1023,11 +980,11 @@ static func kuchiyose_doton_tsuiga_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D)
 			tw.tween_interval(2.5)
 			tw.tween_property(dog, "global_position", q - Vector3.UP * 1.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			tw.tween_callback(dog.queue_free))
-	pj.after(0.55, Combat.if_alive([tt], func():
+	pj.after(0.55, func():
 		if pj.live(tt):
 			pj.st(tt, "bind", 3.0)
 			DL.grit(pj, tt.global_position + Vector3.UP * 0.6, 14, pl["body"], {"dir": Vector3.UP, "spread": 120.0, "vmin": 2.0, "vmax": 5.0, "r": 0.4, "life": 0.5})
-			tt.take_hit(pj.inf(c, "kuchiyose_doton_tsuiga_no_jutsu", 1.0, {"knock": 0.0, "kind": "heavy", "bleed": 3.0}))))
+			tt.take_hit(pj.inf(c, "kuchiyose_doton_tsuiga_no_jutsu", 1.0, {"knock": 0.0, "kind": "heavy", "bleed": 3.0})))
 	Sfx.play("earth", at, 1.0)
 
 
@@ -1045,12 +1002,12 @@ instance uniform float seed = 0.0;
 
 DNOISE
 
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
 void fragment() {
+	float hd_k = 1.0;   // kenar örtmesi: kesilen kenar pikselin kapladığı kadar çizilir (HD kenar)
 	vec2 p = UV * 2.0 - 1.0;
 	float r = length(p);
-	if (r > 1.0 || r < 1.0 - grow) {
-		discard;
-	}
+	{ hd_k *= (hd_ken((1.0) - (r))); hd_k *= (hd_ken((r) - (1.0 - grow))); }
 	float ang = atan(p.y, p.x);
 	float br = 13.0;
 	float a = ang + (dn(vec2(r * 4.0, seed)) - 0.5) * 0.55;
@@ -1063,14 +1020,13 @@ void fragment() {
 	if (!halo) {
 		discard;
 	}
-	if (dh(floor(p * 40.0) + vec2(seed)) < fade) {
-		discard;
-	}
+	{ hd_k *= (hd_ken((dh(floor(p * 40.0) + vec2(seed))) - (fade))); }
 	vec3 col = vec3(0.95, 0.42, 0.1);
 	if (core) {
 		col = vec3(1.0, 0.93, 0.62);
 	}
 	ALBEDO = col;
+	if (hd_k < 0.5) { discard; }
 }
 """
 

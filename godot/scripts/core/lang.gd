@@ -7,16 +7,188 @@ extends Translation
 const PATH := "res://data/i18n/en.json"
 const NAMES := {"tr": "Türkçe", "en": "English"}
 const CODES := ["tr", "en"]
+## Oyunla gelen diller (2026-12-31, bir oyuncunun hazırladığı 18 dilli paket). data/i18n/dil/<kod>.json: Türkçe kaynak yazı -> çeviri.
+## Pakette olmayan (sonradan eklenen) yazı İngilizce görünür. Oyuncunun languages klasöründeki aynı kodlu dosyası bunun üstüne biner.
+const DAHIL_YOL := "res://data/i18n/dil/%s.json"
+const DAHIL := {"cs": "Čeština", "de": "Deutsch", "es_es": "Español (España)", "es_419": "Español (Latinoamérica)", "fa": "فارسی", "fr": "Français",
+	"hu": "Magyar", "it": "Italiano", "ja": "日本語", "ko": "한국어", "pl": "Polski", "pt_br": "Português (Brasil)",
+	"pt_pt": "Português (Portugal)", "ru": "Русский", "sv": "Svenska", "th": "ไทย", "uk": "Українська", "zh_cn": "简体中文", "zh_tw": "繁體中文"}
 
 static var inst: Lang = null
+static var paket_kod := ""     # seçili oyuncu çevirisi ("fr" gibi; "" = İngilizcenin kendisi)
+static var _paket := {}        # İngilizce yazı -> çeviri
+static var _kaynak := {}       # oyunla gelen dil: Türkçe kaynak -> çeviri
+static var _paketler := {}     # kod -> {ad, yol}
+static var _tarandi := false
+static var hatali: Array = []  # yer tutucusu (%s, %d) uymadığı için alınmayan satırlar
+
+
+## Oyuncu çevirileri (2026-12-30, oyuncu Crown'un isteği: "çevirmek isteyen kolay çevirsin"): oyunun yanındaki "languages" klasörüne
+## konan her <kod>.json yeni bir dildir. İçi: {"_name": "Français", "English text": "çevirisi", ...}. Boş / eksik satır İngilizce görünür.
+## "en.json" konursa oyunun İngilizcesini düzeltir. Türkçe -> İngilizce -> çeviri: bütün kalıp / parça eşleme aynı yoldan çalışır.
+static func klasor() -> String:
+	if OS.has_feature("editor") or OS.has_feature("android"):
+		return ProjectSettings.globalize_path("user://languages")
+	return OS.get_executable_path().get_base_dir().path_join("languages")
+
+
+static func tara() -> void:
+	_tarandi = true
+	_paketler = {}
+	for k in [ProjectSettings.globalize_path("user://languages"), klasor()]:
+		if not DirAccess.dir_exists_absolute(k):
+			continue
+		for f in DirAccess.get_files_at(k):
+			if f.get_extension().to_lower() != "json" or f.begins_with("_"):
+				continue
+			var d = JSON.parse_string(FileAccess.get_file_as_string(String(k).path_join(f)))
+			if d is Dictionary:
+				var kod := f.get_basename().to_lower()
+				_paketler[kod] = {"ad": String(d.get("_name", kod)), "yol": String(k).path_join(f)}
+			else:
+				push_warning("Dil dosyası okunamadı: %s" % f)
+
+
+static func kodlar() -> Array:
+	if not _tarandi:
+		tara()
+	return CODES + DAHIL.keys() + _paketler.keys().filter(func(k): return not k in CODES and not DAHIL.has(k))
+
+
+static func adi(kod: String) -> String:
+	if DAHIL.has(kod):
+		return String(DAHIL[kod])
+	return String(NAMES[kod]) if NAMES.has(kod) else String(_paketler.get(kod, {}).get("ad", kod))
+
+
+static func _tutucu(s: String) -> Array:
+	var rx := RegEx.create_from_string("%(?:%|[-+ 0#]*\\d*(?:\\.\\d+)?[sdfixXc])")
+	return rx.search_all(s).map(func(m): return m.get_string())
+
+
+static func _paket_oku(kod: String) -> void:
+	_paket = {}
+	hatali = []
+	paket_kod = kod
+	_kaynak = {}
+	if DAHIL.has(kod):
+		var dk = JSON.parse_string(FileAccess.get_file_as_string(DAHIL_YOL % kod))
+		if dk is Dictionary:
+			_kaynak = dk
+	if not _paketler.has(kod):
+		return
+	var d = JSON.parse_string(FileAccess.get_file_as_string(String(_paketler[kod]["yol"])))
+	if not d is Dictionary:
+		return
+	for k in d:
+		if String(k).begins_with("_") or not d[k] is String or String(d[k]).strip_edges() == "":
+			continue
+		if "%" in String(k) and _tutucu(String(k)) != _tutucu(String(d[k])):
+			hatali.append(String(k))   # yanlış yer tutucu oyunu bozar: o satır İngilizce kalır
+			continue
+		_paket[String(k)] = String(d[k])
+
+
+## Hazır İngilizce yazının seçili dildeki karşılığı (rehber kartları, jutsu anlamları)
+static func paket(s: String) -> String:
+	return String(_paket.get(s, s))
+
+
+## Çevirmenler için dosya: oyundaki bütün İngilizce yazılar, karşısı boş. Bir oyuncu çevirisi seçiliyken onun dolu satırları da gelir,
+## böylece yeni sürümde yalnız eksikler doldurulur. Dönen: yazılan dosyanın yolu ("" = yazılamadı)
+static func sablon_yaz() -> String:
+	var k := klasor()
+	if DirAccess.make_dir_recursive_absolute(k) != OK and not DirAccess.dir_exists_absolute(k):
+		k = ProjectSettings.globalize_path("user://languages")
+		DirAccess.make_dir_recursive_absolute(k)
+	var out := {"_name": adi(paket_kod) if paket_kod != "" else "Language name", "_author": ""}
+	var ekle := func(s: String):
+		if s.strip_edges() != "" and not out.has(s):
+			out[s] = String(_paket.get(s, ""))
+	var d = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	if d is Dictionary:
+		for q in d:
+			ekle.call(String(d[q]))
+	for id in Data.jutsu:
+		if Data.jutsu[id] is Dictionary:
+			ekle.call(String(Data.jutsu[id].get("name_en", "")))
+	var b = JSON.parse_string(FileAccess.get_file_as_string("res://data/howto/board_en.json"))
+	if b is Array:
+		for l in b:
+			ekle.call(String(l["list"]))
+			for c in l["cards"]:
+				ekle.call(String(c["t"]))
+				ekle.call(String(c["d"]))
+	var yol := k.path_join("_template.json" if paket_kod == "" else "_%s_update.json" % paket_kod)
+	var f := FileAccess.open(yol, FileAccess.WRITE)
+	if f == null:
+		return ""
+	var sat: PackedStringArray = []
+	for q in out:
+		sat.append(JSON.stringify(String(q)) + ": " + JSON.stringify(String(out[q])))
+	f.store_string("{\n" + ",\n".join(sat) + "\n}\n")
+	f.close()
+	var o := FileAccess.open(k.path_join("_HOW_TO_TRANSLATE.txt"), FileAccess.WRITE)
+	if o:
+		o.store_string(NASIL)
+	return yol
+
+
+const NASIL := """HOW TO TRANSLATE CHAKRA WARRIORS
+
+1. Copy _template.json and rename it to your language code, for example fr.json, es.json, de.json.
+2. Open it with a text editor (Notepad++, VS Code). Keep the encoding UTF-8.
+3. On the first line write your language's own name:   "_name": "Français"
+4. Every other line looks like this:   "English text": ""
+   Write your translation between the empty quotes on the right. Never change the left side.
+5. Lines you leave empty stay in English, so you can translate little by little.
+6. Keep %s, %d, %.1f and %% exactly as they are and in the same order. The game fills in names and numbers there.
+   A line with missing or extra ones is ignored. \\n is a new line. Write a quote inside the text as \\"
+7. Keep the file in this "languages" folder. In the game open Settings > General > Dil / Language and pick your language.
+   Edited the file while the game was open? Switch to another language and back.
+
+NEW VERSION OF THE GAME?
+Pick your language and press "Create translation file" again. You get _<code>_update.json with your finished lines
+kept and the new ones empty. Fill those in and save it over your old file.
+
+WANT TO IMPROVE THE ENGLISH?
+Do the same, but name the file en.json. Only the lines you fill in are replaced.
+
+SHARING
+Just send your .json file. Others put it in their "languages" folder.
+"""
 var exact := {}          # kaynak -> çeviri
+
+const DUZELT := preload("res://scripts/ui/ceviri/kayit.gd")
+static var _zorla := false     # düzeltme kaydedildi: aynı dil yeniden okunur
+static var _ing := {}          # Türkçe kaynak -> İngilizce (düzeltme penceresi)
+
+
+## Oyun içi çeviri düzeltme penceresi (Ayarlar > Dil). Türkçe oyunun asıl yazısıdır, orada açılmaz
+static func duzelt_ac(ust: Node) -> Window:
+	if not is_en() or _ing.is_empty():
+		return null
+	return load("res://scripts/ui/ceviri/editor.gd").open_editor(ust, paket_kod if paket_kod != "" else "en", _ing, DUZELT.taban, func(k):
+		_zorla = true
+		apply(k))
 var templates := []      # [RegEx, çeviri şablonu, kaynak şablonu]
 var _cache := {}         # biçimli yazı sonuçları (her karede değişen sayılar için sınırlı)
 
 
 ## Dili uygula (açılışta ve Ayarlar'dan)
 static func apply(code: String) -> void:
-	code = code if code in CODES else "tr"
+	tara()   # klasöre yeni konan / düzenlenen dil dosyası yeniden başlatmadan görünsün
+	code = code if code in kodlar() else "en"
+	var pk := code if _paketler.has(code) or DAHIL.has(code) else ""
+	if code != "tr" and (_zorla or pk != paket_kod or _paketler.has(pk)):
+		_zorla = false
+		if inst != null and TranslationServer.get_loaded_locales().has("en"):
+			TranslationServer.remove_translation(inst)
+		inst = null
+		_paket_oku(pk)
+		load("res://scripts/ui/howto.gd")._board.erase("en")
+	if code != "tr":
+		code = "en"   # oyuncu çevirisi İngilizcenin üstüne biner; oyunun geri kalanı için "İngilizce"dir
 	if inst == null:
 		inst = Lang.new()
 		inst.locale = "en"
@@ -28,6 +200,7 @@ static func apply(code: String) -> void:
 	elif code != "en" and has:
 		TranslationServer.remove_translation(inst)
 	TranslationServer.set_locale(code)
+	load("res://scripts/ui/sagdan_sola.gd").ayarla(paket_kod if code != "tr" else "")
 	var ml = Engine.get_main_loop()
 	var data = ml.root.get_node_or_null("Data") if ml is SceneTree else null
 	if data and not data.jutsu.is_empty():
@@ -86,11 +259,28 @@ func _load() -> void:
 	var fmt := RegEx.new()
 	fmt.compile("%(?:%|[-+ 0#]*\\d*(?:\\.\\d+)?[sdfixXc])")
 	_split_rx()
+	var ek := {}
+	_ing = d
+	var taban := {}
+	var duz: Dictionary = DUZELT.new().read(paket_kod if paket_kod != "" else "en")["rows"]
 	for k in d:
 		var v := String(d[k])
 		if v == "":
 			continue
 		var key := String(k)
+		if _paket.has(v):
+			v = String(_paket[v])
+		elif _kaynak.has(key):
+			var ce := String(_kaynak[key])
+			if ce != "" and (not "%" in key or _tutucu(key) == _tutucu(ce)):
+				ek[v] = ce   # rehber, jutsu anlamı ve çeviri dosyası İngilizceden arar
+				v = ce
+		taban[key] = v
+		if duz.has(key):
+			var dz := String(duz[key])
+			if dz.strip_edges() != "" and (not "%" in key or _tutucu(key) == _tutucu(dz)):
+				ek[String(d[k])] = dz
+				v = dz
 		exact[key] = v
 		if not "%" in key:
 			continue
@@ -144,6 +334,9 @@ func _load() -> void:
 				if pcs.length() > longest.length():
 					longest = pcs
 			templates.append([rx, v, key, tail != "" and tail.length() <= 3 and tail.lstrip(".!?…") == "", head, foot, longest])
+	_paket.merge(ek, true)
+	DUZELT.taban = taban
+	_kaynak = {}
 	for k in exact:
 		var key := String(k)
 		var v := String(exact[k])

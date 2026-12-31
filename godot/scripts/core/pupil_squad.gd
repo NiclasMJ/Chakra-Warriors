@@ -58,6 +58,60 @@ static func _check_grad() -> void:
 		form(true)
 
 
+## Şu an yanında öğrenci takımı var mı
+static func active_team() -> bool:
+	return not data().is_empty() and String(data().get("state", "")) == "active"
+
+
+## Takımı bırak: öğrenciler köyde kalır, göreve gelmez; Kage'den ya da mezuniyetten yeni takım alınabilir
+static func release() -> void:
+	var fs: Dictionary = LazyFx.g("Friends").all()
+	for id in ids():
+		var f: Dictionary = fs.get(id, {})
+		if f.get("pupil", false):
+			f["pupil"] = false
+			f["student"] = false
+			f["ex_pupil"] = true
+			f["title"] = "Eski öğrencin"
+	pr()["sensei"] = false
+	if not data().is_empty():
+		data()["state"] = "released"
+
+
+## Akademiden alınan mezunlar takımın olur (Friends._take_team): göreve gelen takım tek, eskisi ayrılır
+static func adopt(nids: Array) -> void:
+	if active_team():
+		release()
+	var fs: Dictionary = LazyFx.g("Friends").all()
+	for id in nids:
+		var f: Dictionary = fs[id]
+		f["pupil"] = true
+		f["role"] = "spar"
+		if not f.has("pupil_lv"):
+			f["pupil_lv"] = 6.0 + randf() * 2.0
+		if not f.has("taught"):
+			f["taught"] = []
+	pr()["pupils"] = {"state": "active", "follow": true, "missions": 0, "ids": nids.duplicate(), "gen": int(data().get("gen", 0))}
+	pr()["sensei"] = true
+
+
+## Eski kayıt: akademiden alınıp boşta kalan son üç öğrenci takıma bağlanır (yalnız tanıdık listesine giriyorlardı)
+static func _heal_old() -> void:
+	var d := data()
+	if d.is_empty() or d.has("bag") or not pr().get("sensei", false):
+		return
+	d["bag"] = true
+	var fs: Dictionary = LazyFx.g("Friends").all()
+	var bos := []
+	for id in fs:
+		var f: Dictionary = fs[id]
+		if f.get("student", false) and not f.get("pupil", false) and int(f.get("rank", 0)) < 1 and String(f.get("status", "")) == "" and String(f.get("title", "")) == "Öğrencin":
+			bos.append(id)
+	if bos.size() >= 3:
+		adopt(bos.slice(bos.size() - 3))
+		data()["bag"] = true
+
+
 ## Takımı kur (Jōnin olunca; eski kayıtta Jōnin ama takımı yoksa yüklemede sessizce)
 static func form(announce: bool) -> void:
 	var p = pr()
@@ -93,9 +147,9 @@ static func form(announce: bool) -> void:
 		names.append(nm.split(" ")[-1])
 	p["pupils"] = {"state": "active", "follow": bool(prev.get("follow", true)), "missions": 0, "ids": nids, "gen": gen}
 	if announce and gen > 0:
-		Hud.dialog(String(Progress.home_info()["kage"]), "Öğrencilerinin hepsi Chūnin yeleğini giydi; takımın dağıldı, artık kendi yollarındalar. Akademiden yeni mezun üç genini sana veriyorum: %s, %s ve %s." % names, [])
+		Hud.dialog(Kage.sozcu(), "Öğrencilerinin hepsi Chūnin yeleğini giydi; takımın dağıldı, artık kendi yollarındalar. Akademiden yeni mezun üç genini sana veriyorum: %s, %s ve %s." % names, [])
 	elif announce:
-		Hud.dialog(String(Progress.home_info()["kage"]), "Artık bir Jōnin'sin. Akademiden yeni mezun üç genini sana veriyorum: %s, %s ve %s. Onları D ve C görevlerinde yanına al, idman yaptır, bildiklerini öğret. Bir gün Chūnin yeleğini giyecekler — senin sayende." % names, [])
+		Hud.dialog(Kage.sozcu(), "Artık bir Jōnin'sin. Akademiden yeni mezun üç genini sana veriyorum: %s, %s ve %s. Onları D ve C görevlerinde yanına al, idman yaptır, bildiklerini öğret. Bir gün Chūnin yeleğini giyecekler — senin sayende." % names, [])
 	else:
 		Hud.msg("Genin takımın: %s, %s, %s. Onları görevlere götürebilir, idman yaptırabilir, teknik öğretebilirsin." % names, Color(0.7, 0.95, 0.7), 7.0)
 
@@ -111,6 +165,9 @@ static func options(id: String) -> Array:
 	opts.append({"label": "Takım: bundan sonra görevlere benimle gelin" if not fol else "Takım: görevlere tek başıma gideceğim, köyde kalın", "cb": func():
 		d["follow"] = not fol
 		Hud.msg("Öğrencilerin %s." % ("D/C/B görevlerinde seninle gelecek" if not fol else "köyde kalacak"), Color(0.7, 0.95, 0.7))})
+	opts.append({"label": "Takımı bırakıyorum", "cb": func():
+		release()
+		Hud.dialog(String(f["name"]), "Bize öğrettiklerini unutmayacağız, hocam. Köyde hep görüşürüz.", [])})
 	opts.append({"label": "Sana bir teknik öğreteyim...", "cb": func(): _teach_menu(id)})
 	opts.append({"label": "Gelişimin nasıl? (Güç %d, %d teknik)" % [int(f.get("pupil_lv", 6)), (f.get("taught", []) as Array).size()], "cb": func():
 		Hud.dialog(String(f["name"]), "Gücüm %d. %s Sizin sayenizde her görevde biraz daha güçleniyorum, hocam!" % [int(f.get("pupil_lv", 6)),
@@ -151,7 +208,7 @@ static func _teach_menu(id: String) -> void:
 ## İdman maçı bitti (Friends._spar_end): öğrenci gelişir
 static func on_spar(id: String, player_won: bool) -> void:
 	var f: Dictionary = LazyFx.g("Friends").all().get(id, {})
-	if not f.get("pupil", false) and not f.get("child", false):
+	if not f.get("pupil", false) and not f.get("child", false) and not f.get("ex_pupil", false):   # eski öğrencin de idmanla gelişir
 		return
 	_grow(f, SPAR_GAIN + (0.2 if not player_won else 0.0))
 
@@ -162,7 +219,15 @@ static func _grow(f: Dictionary, amt: float) -> void:
 	f["pupil_lv"] = nv
 	if int(nv) > int(before):
 		Hud.msg("%s gelişti — Güç %d" % [f["name"], int(nv)], Color(0.7, 0.95, 0.7))
-	if before < CHUNIN_LV and nv >= CHUNIN_LV and int(f.get("rank", 0)) < 1:
+	chunin_check(f)
+
+
+## Güç 22'yi NASIL geçtiyse geçsin Chūnin olur. Eskiden yalnız görev / idman anında bakılıyordu: teknik öğretirken geçen, ya da
+## akademiden 22 üstü mezun olan çocuk 70 Güç'te bile Genin kalıyordu (2026-12-23 Discord). Eski kayıtlar da düzelir.
+static func chunin_check(f: Dictionary) -> void:
+	if not f.get("pupil", false) and not f.get("child", false):
+		return
+	if float(f.get("pupil_lv", 6.0)) >= CHUNIN_LV and int(f.get("rank", 0)) < 1 and String(f.get("status", "")) == "":
 		f["rank"] = 1
 		f["title"] = "Öğrencin (Chūnin)" if not f.get("child", false) else String(f.get("title", "")) + " (Chūnin)"
 		Hud.banner("%s CHŪNİN OLDU" % String(f["name"]).to_upper(), "Senin öğrencin Chūnin yeleğini giydi." if not f.get("child", false) else "Çocuğun Chūnin yeleğini giydi.", Color(0.7, 0.95, 0.7))
@@ -236,6 +301,7 @@ func _process(dt: float) -> void:
 	t = 0.4
 	if int(pr().get("rank", 0)) >= 3 and not pr().has("pupils"):
 		form(false)
+	_heal_old()
 	_check_grad()
 	_mission_end_tick()
 	for m0 in members.duplicate():   # chūnin olan / takımdan ayrılan üye görevden çekilir
@@ -259,8 +325,10 @@ func _process(dt: float) -> void:
 		var n = m["node"]
 		if n != null and is_instance_valid(n) and not n.is_dead():
 			var off = Vector3(cos(i * 2.1 + 2.4), 0, sin(i * 2.1 + 2.4)) * 3.5
+			off = LazyFx.g("TakimDuzen").yer(i, off)
+			LazyFx.g("TakimDuzen").adim(n, i)
 			n.home = pp + off
-			if n.global_position.distance_to(pp) > 60.0:
+			if LazyFx.g("Friends").geride(n, pp):
 				var q = pp + off
 				q.y = Game.ground_height(q.x, q.z)
 				n.global_position = q

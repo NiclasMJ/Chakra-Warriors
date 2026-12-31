@@ -19,13 +19,17 @@ instance uniform float prog = 0.0;
 void vertex() {
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
 }
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
 void fragment() {
+	float hd_k = 1.0;   // kenar örtmesi: kesilen kenar pikselin kapladığı kadar çizilir (HD kenar)
 	vec2 p = UV * 2.0 - 1.0;
 	float a = atan(p.y, p.x);
 	float e = (0.3 + 0.55 * abs(sin(a * 6.0 + 0.7)) * abs(sin(a * 11.0))) * sin(min(prog * 3.0, 1.0) * 1.57);
-	if (length(p) > e) discard;
+	{ hd_k *= (hd_ken((e) - (length(p)))); }
 	ALBEDO = mix(vec3(1.0, 0.82, 0.42), vec3(0.8, 0.32, 0.1), prog) * 1.5;
 	ALPHA = 1.0 - prog;
+	if (hd_k < 0.01) { discard; }
+	ALPHA *= hd_k;
 }
 """
 
@@ -77,20 +81,18 @@ static func burst(who: Node3D, at: Vector3, mult: float) -> void:
 		sp.append({"p": at, "v": d * SPEED * randf_range(0.8, 1.15) + Vector3.UP * 1.0, "on": true, "fly": true})
 	var hits := {}
 	var s = {"t": 0.0}
-	var who_w = weakref(who)   # yakalanan düğüm silinince motor her karede uyarı basıyordu
 	var fn = func(dt: float) -> bool:
-		var who_ = who_w.get_ref()
 		s["t"] += dt
 		# adaylar karede bir kez: düşman, ayakta ve diken bulutuna erişebilir (eskiden her diken her karede herkesi tarıyordu:
 		# köyde ~130 kişi x diken sayısı -> 2 sn boyunca kare başı 20-60 ms). Sonuç aynı: elenenler zaten değemezdi.
 		var fs: Array = []
-		if is_instance_valid(who_):
+		if is_instance_valid(who):
 			var reach = SPEED * 1.2 * (s["t"] + 0.1) + 6.0
 			for f in Kit.fighters():
 				var fh = f.get("height")
 				if fh != null and not f.has_method("hit_test") and f.global_position.distance_to(at) > reach + float(fh):
 					continue
-				if Combat.hostile(who_, f) and not f.is_dead():
+				if Combat.hostile(who, f) and not f.is_dead():
 					fs.append(f)
 		for i in SPIKES:
 			var e: Dictionary = sp[i]
@@ -105,14 +107,14 @@ static func burst(who: Node3D, at: Vector3, mult: float) -> void:
 					p.y = Game.jutsu_floor_at(p).y + 0.02
 					e["fly"] = false
 				e["p"] = p
-				if is_instance_valid(who_):
+				if is_instance_valid(who):
 					for f in fs:
 						if is_instance_valid(f) and not f.is_dead() and Combat.capsule_hit(p, f, 0.1):
 							e["on"] = false
 							var id = f.get_instance_id()
 							if int(hits.get(id, 0)) < MAX_HITS:
 								hits[id] = int(hits.get(id, 0)) + 1
-								f.take_hit({"dmg": DMG * mult, "knock": 0.6, "kind": "light", "attacker": who_, "dir": v.normalized(), "hitstop": 0.0, "bleed": 1.0, "tool": "toge_dama"})
+								f.take_hit({"dmg": DMG * mult, "knock": 0.6, "kind": "light", "attacker": who, "dir": v.normalized(), "hitstop": 0.0, "bleed": 1.0, "tool": "toge_dama"})
 							break
 			var vd: Vector3 = e["v"]
 			var z = vd.normalized() if vd.length() > 0.01 and e["fly"] else Vector3.DOWN

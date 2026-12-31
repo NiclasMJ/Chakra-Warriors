@@ -10,11 +10,18 @@ const SNOW := [8, 15]
 const SPRAY_SH := """shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_mix;
 instance uniform float fade_k = 1.0;
+float ke_ad(float ke_a, float ke_b) {
+	float ke_d = ke_b - ke_a;
+	return clamp(ke_d / max(fwidth(ke_d), 0.00001) + 0.5, 0.0, 1.0);
+}
+
 void fragment() {
+	float ke_k = 1.0;
 	float v = 1.0 - abs(UV.y * 2.0 - 1.0);
-	if (v < 0.2 + 0.5 * UV.x) discard;
+	ke_k *= ke_ad(0.2 + 0.5 * UV.x, v); if (ke_k <= 0.004) { discard; }
 	ALBEDO = vec3(0.93, 0.96, 1.0);
 	ALPHA = fade_k;
+	ALPHA *= ke_k;
 }
 """
 
@@ -58,7 +65,7 @@ static func player_use(p: Node3D) -> void:
 		return
 	p.start_flight(SRC, {"speed": 23.0, "lift": 0.0, "drain": 0.0, "vis": _vis(), "name": "Yuki Ita", "hug": true})
 	var s = {"acc": 0.0}
-	Kit.ticker(p.global_position, Combat.if_alive([p], func(dt: float) -> bool:
+	Kit.ticker(p.global_position, func(dt: float) -> bool:
 		if not is_instance_valid(p) or p.flight_source() != SRC:
 			return true
 		if not on_snow(p.global_position):
@@ -69,7 +76,7 @@ static func player_use(p: Node3D) -> void:
 		if float(s["acc"]) >= 0.1 and Vector2(p.velocity.x, p.velocity.z).length() > 4.0:
 			s["acc"] = 0.0
 			_spray(p)
-		return false, true))
+		return false)
 
 
 static func _spray(w: Node3D) -> void:

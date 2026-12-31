@@ -5,7 +5,8 @@ extends RefCounted
 ## Oyuncu: Gōken Shōzoku giyiliyken [P]. Düşman: ağırlıklı tozluk giyen ninja sıkışınca aynı işlemi yapar.
 
 const S = preload("res://scripts/combat/samehada_anim.gd")
-const KEYED = preload("res://scripts/combat/keyed_combos.gd")
+static var KEYED:
+	get: return LazyFx.g("KeyedCombos")   # gerekince: açılış derlemesini uzatmasın
 
 const WORN_SPEED := 0.75     # giyiliyken hız (Progress._weights_tick ile aynı)
 const FREE_SPEED := 1.3      # çıkarılınca hız
@@ -22,13 +23,15 @@ static var _drops := {}      # kişi kimliği -> [düğümler]
 const CRATER_SH := """shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_mix;
 instance uniform float fade_k = 1.0;
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
+float hd_sm(float hd_a, float hd_b, float hd_x) { float hd_h = (hd_b - hd_a) * 0.5; return smoothstep(-1.0, 1.0, (hd_x - (hd_a + hd_b) * 0.5) * sign(hd_h) / max(abs(hd_h), fwidth(hd_x) * 0.7)); }
 void fragment() {
 	vec2 q = UV * 2.0 - 1.0;
 	float a = atan(q.y, q.x);
 	float r = length(q) + 0.07 * sin(a * 7.0) + 0.04 * sin(a * 17.0 + 1.3);
-	float pit = 1.0 - smoothstep(0.58, 0.68, r);
-	float rim = smoothstep(0.56, 0.68, r) * (1.0 - smoothstep(0.72, 0.9, r));
-	float crack = smoothstep(0.93, 1.0, abs(sin(a * 5.0 + 0.6))) * smoothstep(0.5, 0.65, r) * (1.0 - smoothstep(0.8, 0.98, r));
+	float pit = 1.0 - hd_sm(0.58, 0.68, r);
+	float rim = hd_sm(0.56, 0.68, r) * (1.0 - smoothstep(0.72, 0.9, r));
+	float crack = hd_sm(0.93, 1.0, abs(sin(a * 5.0 + 0.6))) * smoothstep(0.5, 0.65, r) * (1.0 - smoothstep(0.8, 0.98, r));
 	ALBEDO = mix(vec3(0.42, 0.35, 0.27), vec3(0.11, 0.09, 0.07), max(pit, crack));
 	ALPHA = clamp(pit * 0.85 + rim * 0.45 + crack * 0.8, 0.0, 1.0) * fade_k;
 	if (ALPHA < 0.01) discard;
@@ -88,9 +91,9 @@ static func _play_pose(who: Node3D) -> void:
 	if m == null or not (m is CharacterModel) or m.overlay == null:
 		return
 	m.overlay.play_keys(_pose(), 1.0)
-	who.get_tree().create_timer(POSE_LEN).timeout.connect(Combat.if_alive([m], func():
+	who.get_tree().create_timer(POSE_LEN).timeout.connect(func():
 		if is_instance_valid(m) and m.overlay != null:
-			m.overlay.stop_keys()))
+			m.overlay.stop_keys())
 
 
 static func _root() -> Node:
@@ -214,9 +217,9 @@ static func _drop_one(who: Node3D, bone: String, sx: float, idx: int) -> void:
 		if cr != null and _drops.has(id):
 			_drops[id].append(cr))
 	var tree = who.get_tree()
-	tree.create_timer(DROP_LIFE).timeout.connect(Combat.if_alive([mi], func():
+	tree.create_timer(DROP_LIFE).timeout.connect(func():
 		if is_instance_valid(mi):
-			mi.queue_free()))
+			mi.queue_free())
 
 
 ## Çıkar: eğilir, levhalar düşer, beden hafifler
@@ -229,7 +232,7 @@ static func release(who: Node3D) -> void:
 	if _is_player(who):
 		who.input_locked = maxf(float(who.input_locked), POSE_LEN)
 	var tree = who.get_tree()
-	tree.create_timer(DROP_AT).timeout.connect(Combat.if_alive([who], func():
+	tree.create_timer(DROP_AT).timeout.connect(func():
 		if not is_instance_valid(who):
 			return
 		_drop_one(who, "LeftFoot", 1.0, 0)
@@ -239,7 +242,7 @@ static func release(who: Node3D) -> void:
 		else:
 			var a = who.get("arch")
 			if a is Dictionary:
-				a["speed"] = float(a.get("speed", 8.5)) / WORN_SPEED * FREE_SPEED))
+				a["speed"] = float(a.get("speed", 8.5)) / WORN_SPEED * FREE_SPEED)
 
 
 ## Geri tak: yerdeki levhaların yanında (ya da kaybolmuşlarsa yedekle)

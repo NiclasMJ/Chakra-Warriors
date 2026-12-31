@@ -104,19 +104,25 @@ static func _throw(who: Node3D, dmg: float) -> void:
 		n.visible = false
 	var b = Basis.looking_at(-d, Vector3.UP if absf(d.y) < 0.95 else Vector3.RIGHT)
 	var tw = c.create_tween()
+	var c_kutu := [c]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	var go = func(u: float) -> void:
-		if is_instance_valid(c):
-			c.global_transform = Transform3D(b, a.lerp(end, u))
+		var c_can = VFX.canli(c_kutu)
+		if is_instance_valid(c_can):
+			c_can.global_transform = Transform3D(b, a.lerp(end, u))
+	var c_kutu2 := [c]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	var who_kutu := [who]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	var back = func(u: float) -> void:
-		if is_instance_valid(c) and is_instance_valid(who):
-			c.global_position = end.lerp(Yk.hand(who), u)   # sahibine döner
+		var c_can = VFX.canli(c_kutu2)
+		var who_can: Node3D = VFX.canli(who_kutu)
+		if is_instance_valid(c_can) and is_instance_valid(who_can):
+			c_can.global_position = end.lerp(Yk.hand(who_can), u)   # sahibine döner
 	tw.tween_method(go, 0.0, 1.0, 0.2)
-	tw.tween_callback(Combat.if_alive([who], func():
+	tw.tween_callback(func():
 		if is_instance_valid(who):
 			for k in 5:
 				var dir = Vector3.FORWARD.rotated(Vector3.UP, k * TAU / 5.0)
 				_wave(who, k, dmg * 0.34, end, dir, 2.4)
-			Sfx.play("boom", end, 1.5, 0.6)))
+			Sfx.play("boom", end, 1.5, 0.6))
 	tw.tween_interval(0.14)
 	tw.tween_method(back, 0.0, 1.0, 0.24)
 	tw.tween_callback(func():

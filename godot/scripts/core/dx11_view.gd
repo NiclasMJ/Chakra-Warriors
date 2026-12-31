@@ -57,7 +57,7 @@ func _ready() -> void:
 	add_child(sv)
 	_mat = ShaderMaterial.new()
 	_mat.shader = Shader.new()
-	_mat.shader.code = SHOW
+	_mat.shader.code = Game.sh(SHOW)
 	_mat.set_shader_parameter("view", sv.get_texture())
 	fxaa = fxaa
 	var r := ColorRect.new()

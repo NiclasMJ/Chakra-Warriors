@@ -77,9 +77,9 @@ static func _h(who: Node3D) -> float:
 
 
 static func _after(who: Node3D, t: float, fn: Callable) -> void:
-	who.get_tree().create_timer(t).timeout.connect(Combat.if_alive([who], func():
+	who.get_tree().create_timer(t).timeout.connect(func():
 		if is_instance_valid(who):
-			fn.call()))
+			fn.call())
 
 
 static func _foe(who: Node3D, r: float) -> Node3D:
@@ -135,15 +135,17 @@ static func _splinters(p: Vector3, d: Vector3, n: int) -> void:
 	mi.global_transform = Transform3D.IDENTITY
 	var T = 0.42
 	var tw = mi.create_tween()
-	tw.tween_method(Combat.if_alive([mi], func(t: float):
-		if not is_instance_valid(mi):
+	var mi_kutu := [mi]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	tw.tween_method(func(t: float):
+		var mi_can = VFX.canli(mi_kutu)
+		if not is_instance_valid(mi_can):
 			return
 		for i in n:
 			var e: Array = data[i]
 			var q = p + (e[0] as Vector3) * t + Vector3.DOWN * 9.0 * t * t
 			mm.set_instance_transform(i, Transform3D(Basis(Vector3(0.5, 0.7, 0.2).normalized(), float(e[1]) + float(e[2]) * t), q))
 			var c: Color = e[3]
-			mm.set_instance_color(i, Color(c.r, c.g, c.b, 1.0 - t / T))), 0.0, T, T)
+			mm.set_instance_color(i, Color(c.r, c.g, c.b, 1.0 - t / T)), 0.0, T, T)
 	tw.tween_callback(mi.queue_free)
 
 
@@ -181,7 +183,7 @@ static func block(who: Node3D, info: Dictionary) -> bool:
 		return false
 	var f = _face(who)
 	var atk = info.get("attacker")
-	var to: Vector3 = (atk.global_position - who.global_position) if atk is Node3D and is_instance_valid(atk) else -Vector3(info.get("dir", Vector3.ZERO))
+	var to: Vector3 = (atk.global_position - who.global_position) if is_instance_valid(atk) and atk is Node3D else -Vector3(info.get("dir", Vector3.ZERO))
 	to.y = 0.0
 	if to.length() < 0.05 or to.normalized().dot(f) < 0.2:
 		return false
@@ -208,7 +210,7 @@ static func block(who: Node3D, info: Dictionary) -> bool:
 	_splinters(c, to.normalized(), 7 if not perfect else 4)
 	if who is CharacterBody3D:
 		who.velocity += -to.normalized() * (0.8 if perfect else 2.0 + maxi(tier, 0) * 1.2)
-	if bool(info.get("melee", false)) and atk is Node3D and is_instance_valid(atk) and perfect:
+	if bool(info.get("melee", false)) and is_instance_valid(atk) and atk is Node3D and perfect:
 		Combat.popup_text(who.global_position + Vector3.UP * 2.3, "Kusursuz Blok!", Color(0.85, 0.95, 1.0))
 		if atk.has_method("stagger"):
 			atk.stagger(0.7)
@@ -242,11 +244,13 @@ static func _counter(who: Node3D) -> void:
 static func _drive(who: Node3D, dist: float, dur: float) -> void:
 	var last = {"k": 0.0}
 	var tw = who.create_tween()
+	var who_kutu := [who]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	tw.tween_method(func(k: float):
+		var who_can: Node3D = VFX.canli(who_kutu)
 		var dk = k - float(last["k"])
 		last["k"] = k
-		var p: Vector3 = who.global_position
-		who.global_position = PlayerCombat.safe_dest(who, p, p + _face(who) * dist * dk), 0.0, 1.0, dur)
+		var p: Vector3 = who_can.global_position
+		who_can.global_position = PlayerCombat.safe_dest(who_can, p, p + _face(who_can) * dist * dk), 0.0, 1.0, dur)
 
 
 # ------------------------------------------------------------------ Furi Tate: kalkan ipiyle savrulur
@@ -279,26 +283,32 @@ static func flail(who: Node3D, dmg: float) -> void:
 	var st = {"tick": -1, "slam": false}
 	var a0 = atan2(f0.x, f0.z) - PI * 0.5   # sol yandan başlar
 	var tw = disc.create_tween()
-	tw.tween_method(Combat.if_alive([disc, who], func(k: float):
-		if not is_instance_valid(disc) or not is_instance_valid(who):
+	var tg_k := [tg]   # kutu: kişi ölüp silinirse motor her karede hata basmasın
+	var who_k := [who]   # kutu: kişi ölüp silinirse motor her karede hata basmasın
+	var disc_kutu := [disc]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	tw.tween_method(func(k: float):
+		var disc_can = VFX.canli(disc_kutu)
+		var tg_g = VFX.canli(tg_k)
+		var who_g: Node3D = VFX.canli(who_k)
+		if not is_instance_valid(disc_can) or not is_instance_valid(who_g):
 			return
-		var c = who.global_position + Vector3.UP * 1.15
-		var f = _face(who)
+		var c = who_g.global_position + Vector3.UP * 1.15
+		var f = _face(who_g)
 		var p: Vector3
 		var u = k / 0.68
 		if k < 0.68:   # çevrede bir tur + çeyrek
 			var a = a0 - u * TAU * 1.25
 			p = c + Vector3(sin(a), 0.04 * sin(u * 9.0), cos(a)) * lerpf(1.2, 3.0, minf(u * 2.0, 1.0))
 		elif k < 0.82:   # öne çarpış
-			var tp = (tg.global_position + Vector3.UP * 1.0) if tg != null and is_instance_valid(tg) else c + f * 3.4
-			p = disc.global_position.lerp(tp, 0.5)
+			var tp = (tg_g.global_position + Vector3.UP * 1.0) if tg_g != null and is_instance_valid(tg_g) else c + f * 3.4
+			p = disc_can.global_position.lerp(tp, 0.5)
 		else:
 			var v = (k - 0.82) / 0.18
-			p = disc.global_position.lerp(hand.global_position, v)
+			p = disc_can.global_position.lerp(hand.global_position, v)
 		var out = (p - c)
 		out.y = 0.0
 		var nz = out.normalized() if out.length() > 0.05 else f
-		disc.global_transform = Transform3D(Basis(Vector3.UP.cross(nz).normalized(), Vector3.UP, Vector3.UP.cross(nz).normalized().cross(Vector3.UP)).rotated(nz, PI * 0.5), p)
+		disc_can.global_transform = Transform3D(Basis(Vector3.UP.cross(nz).normalized(), Vector3.UP, Vector3.UP.cross(nz).normalized().cross(Vector3.UP)).rotated(nz, PI * 0.5), p)
 		var h0: Vector3 = hand.global_position
 		var d = p - h0
 		var L = maxf(d.length(), 0.05)
@@ -308,12 +318,12 @@ static func flail(who: Node3D, dmg: float) -> void:
 		var tick = int(k * T / 0.07)
 		if tick != int(st["tick"]) and k < 0.66:
 			st["tick"] = tick
-			done.append_array(Combat.hit_sphere(who, p, 1.05, {"dmg": dmg * 0.5, "knock": 4.0, "kind": "light", "hitstop": 0.04, "melee": true}, done))
+			done.append_array(Combat.hit_sphere(who_g, p, 1.05, {"dmg": dmg * 0.5, "knock": 4.0, "kind": "light", "hitstop": 0.04, "melee": true}, done))
 		if k >= 0.76 and not bool(st["slam"]):
 			st["slam"] = true
-			Combat.hit_sphere(who, p, 1.5, {"dmg": dmg * 1.15, "knock": 11.0, "kind": "heavy", "hitstop": 0.09, "melee": true})
+			Combat.hit_sphere(who_g, p, 1.5, {"dmg": dmg * 1.15, "knock": 11.0, "kind": "heavy", "hitstop": 0.09, "melee": true})
 			Sfx.play("hit_heavy_weapon", p, 0.82, 1.0)
-			_splinters(p, f, 8)), 0.0, 1.0, T)
+			_splinters(p, f, 8), 0.0, 1.0, T)
 	tw.tween_callback(func():
 		if is_instance_valid(disc):
 			disc.queue_free()

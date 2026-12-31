@@ -95,14 +95,18 @@ FNOISE
 
 BILL_VERTEX
 
+float ke_ad(float ke_a, float ke_b) {
+	float ke_d = ke_b - ke_a;
+	return clamp(ke_d / max(fwidth(ke_d), 0.00001) + 0.5, 0.0, 1.0);
+}
+
 void fragment() {
+	float ke_k = 1.0;
 	vec2 p = UV * 2.0 - 1.0;
 	float r = length(p);
 	float ang = atan(p.y, p.x);
 	float edge = 0.78 + 0.1 * sin(ang * 2.0 + TIME * 9.0 + seed) + 0.06 * sin(ang * 3.0 - TIME * 7.0 + seed * 2.0);
-	if (r > edge) {
-		discard;
-	}
+	ke_k *= ke_ad(r, edge); if (ke_k <= 0.004) { discard; }
 	float k = r / edge;
 	vec2 off = p * (1.0 - k) * 0.09;
 	vec3 bg = textureLod(scr, SCREEN_UV + off, 0.0).rgb;
@@ -124,6 +128,7 @@ void fragment() {
 	}
 	ALBEDO = col;
 	ALPHA = a * fade * smoothstep(near * 0.35, near, length(VERTEX));
+	ALPHA *= ke_k;
 }
 """
 
@@ -141,17 +146,23 @@ FNOISE
 
 BILL_VERTEX
 
+float ke_ad(float ke_a, float ke_b) {
+	float ke_d = ke_b - ke_a;
+	return clamp(ke_d / max(fwidth(ke_d), 0.00001) + 0.5, 0.0, 1.0);
+}
+
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
+float hd_sm(float hd_a, float hd_b, float hd_x) { float hd_h = (hd_b - hd_a) * 0.5; return smoothstep(-1.0, 1.0, (hd_x - (hd_a + hd_b) * 0.5) * sign(hd_h) / max(abs(hd_h), fwidth(hd_x) * 0.7)); }
 void fragment() {
+	float ke_k = 1.0;
 	vec2 p = UV * 2.0 - 1.0;
 	float r = length(p);
-	if (r > 1.0) {
-		discard;
-	}
+	ke_k *= ke_ad(r, 1.0); if (ke_k <= 0.004) { discard; }
 	float ang = atan(p.y, p.x);
 	float twist = ang * 0.5 + r * 3.0 - TIME * 4.0;
 	float ring = r * 18.0 + (wn(vec2(ang * 2.0 + seed, r * 3.0)) - 0.5) * 2.0;
 	float f = fract(ring);
-	float stroke = 1.0 - smoothstep(0.0, 0.1, abs(f - 0.5));
+	float stroke = 1.0 - hd_sm(0.0, 0.1, abs(f - 0.5));
 	float gate = step(0.5, wn(vec2(floor(ring) * 1.7 + seed, twist * 2.0)));
 	float rim = smoothstep(1.0, 0.82, r);
 	vec2 off = vec2(-p.y, p.x) * (1.0 - r) * 0.06 + p * (1.0 - r) * 0.03;
@@ -167,6 +178,7 @@ void fragment() {
 	}
 	ALBEDO = col;
 	ALPHA = a * fade * smoothstep(near * 0.35, near, length(VERTEX));
+	ALPHA *= ke_k;
 }
 """
 
@@ -178,12 +190,12 @@ render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 instance uniform float fade = 1.0;
 instance uniform float near = 1.2;
 
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
 void fragment() {
+	float hd_k = 1.0;   // kenar örtmesi: kesilen kenar pikselin kapladığı kadar çizilir (HD kenar)
 	vec2 p = UV * 2.0 - 1.0;
 	float r = length(p);
-	if (r > 1.0 || r < 0.16) {
-		discard;
-	}
+	{ hd_k *= (hd_ken((1.0) - (r))); hd_k *= (hd_ken((r) - (0.16))); }
 	float ang = atan(p.y, p.x);
 	float s = fract((ang + r * 1.6) / 6.2831853 * 4.0);
 	float w = 0.34 * (1.0 - r) + 0.04;
@@ -212,6 +224,8 @@ void fragment() {
 	}
 	ALBEDO = col;
 	ALPHA = a * fade * smoothstep(near * 0.35, near, length(VERTEX));
+	if (hd_k < 0.01) { discard; }
+	ALPHA *= hd_k;
 }
 """
 
@@ -456,7 +470,9 @@ static func futon_kiryu_ranbu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	for k in 3:
 		var pos = {"p": pj.gp(c.global_position + Vector3(cos(k * TAU / 3.0), 0, sin(k * TAU / 3.0)) * 3.0)}
 		var tw_node = _kiryu_twister(pj, pos["p"], k)
+		var tw_node_kutu := [tw_node]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 		pj.every(4.0, 1.0 / 15.0, func(i, _kk):
+			var tw_node_can = VFX.canli(tw_node_kutu)
 			var target = null
 			var best = 20.0
 			for e in pj.enemies_near(c, pos["p"], 20.0):
@@ -467,8 +483,8 @@ static func futon_kiryu_ranbu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				var v = target.global_position - pos["p"]
 				v.y = 0
 				pos["p"] = pj.gp(pos["p"] + v.normalized() * minf(v.length(), 0.6))
-			if is_instance_valid(tw_node):
-				tw_node.create_tween().tween_property(tw_node, "global_position", pos["p"], 1.0 / 15.0)
+			if is_instance_valid(tw_node_can):
+				tw_node_can.create_tween().tween_property(tw_node_can, "global_position", pos["p"], 1.0 / 15.0)
 			if i % 6 == k * 2:
 				_kiryu_gust(pj, pos["p"], i % 12 == 0)
 			if i % 5 == 0:
@@ -537,7 +553,7 @@ static func rasengan_shunki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	if ba:
 		_rasengan(pj, ba, 0.24, 0.7)
 		pj.free_after(0.7, ba)
-	pj.after(0.25, Combat.if_alive([c], func():
+	pj.after(0.25, func():
 		if not pj.live(c):
 			return
 		var a = c.global_position
@@ -549,7 +565,7 @@ static func rasengan_shunki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		_shunki_arrive(pj, at, c.face_dir())
 		pj.shake(0.6)
 		_hit_shake(pj, c, at, 2.2, pj.inf(c, "rasengan_shunki", 2.0, {"knock": 20.0, "launch": 4.0, "kind": "heavy", "element": "fuuton"}))
-		Sfx.play("wind", at, 0.9)))
+		Sfx.play("wind", at, 0.9))
 	Sfx.play("rasengan", c.global_position, 1.4)
 
 
@@ -593,7 +609,7 @@ static func _shunki_arrive(pj: PathJutsu, at: Vector3, fd: Vector3) -> void:
 static func fuuton_shinkuu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var m = Jutsu._mult(c) * Jutsu._elem_bonus(c, "fuuton")
 	for i in 4:
-		pj.get_tree().create_timer(i * 0.12).timeout.connect(Combat.if_alive([c], func():
+		pj.get_tree().create_timer(i * 0.12).timeout.connect(func():
 			if not is_instance_valid(c):
 				return
 			Sfx.play("wind", c.global_position, 1.6, 0.6)
@@ -612,7 +628,7 @@ static func fuuton_shinkuu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			FutonLib.follow(pj, pr, 0.4, 10, SMOKE, {"kind": "sheet", "opacity": 0.28, "lines": 3.0, "near": 4.0})
 			for q in 2:
 				FutonLib.follow(pj, pr, 0.025, 12, AIR, {"offset": Vector3(0.5, 0, 0).rotated(Vector3.FORWARD, PI * q), "spin": 14.0, "flow": 9.0})
-			_breath_ring(pj, c, vd)))
+			_breath_ring(pj, c, vd))
 
 
 static func _blob(r: float) -> MeshInstance3D:
@@ -806,17 +822,19 @@ static func uchihagaeshi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	Sfx.play("wind", c.global_position, 0.7)
 	_gaeshi_raise(pj, center.call(), d)
 	var reflected = [0]
-	pj.every(dur, 1.0 / 30.0, Combat.if_alive([c], func(i, _k):
-		if not is_instance_valid(c):
+	var c_kutu := [c]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	pj.every(dur, 1.0 / 30.0, func(i, _k):
+		var c_can: Node3D = VFX.canli(c_kutu)
+		if not is_instance_valid(c_can):
 			return
 		var cp: Vector3 = center.call()
-		var fd: Vector3 = c.face_dir() if c.has_method("face_dir") else d
+		var fd: Vector3 = c_can.face_dir() if c_can.has_method("face_dir") else d
 		if i % 8 == 0:
 			_gaeshi_face(pj, cp, fd)
 		for n in pj.get_tree().current_scene.get_children():
-			if n is Projectile and not n.dead and n.shooter != c and Combat.hostile(c, n.shooter) and n.global_position.distance_to(cp) < 3.2:
+			if n is Projectile and not n.dead and n.shooter != c_can and Combat.hostile(c_can, n.shooter) and n.global_position.distance_to(cp) < 3.2:
 				var back = n.shooter
-				n.shooter = c
+				n.shooter = c_can
 				n.hit_list.clear()
 				n.vel = -n.vel * 1.3
 				if is_instance_valid(back):
@@ -829,9 +847,9 @@ static func uchihagaeshi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				Dangle.gust(cp + rd * 3.0, rd * 28.0, 3.6, 0.7)   # yoldaki saç/kumaş savrulur (eski hamlenin oyun etkisi)
 				pj.shake(0.15)
 				Sfx.play("guard", cp, 0.8)
-		for e in pj.enemies_near(c, cp, 2.2):
-			pj.hit(c, e.global_position + Vector3.UP, 0.8, pj.inf(c, "uchihagaeshi", 0.3, {"knock": 14.0, "launch": 3.0, "kind": "heavy"}))
-	), Combat.if_alive([c], func():
+		for e in pj.enemies_near(c_can, cp, 2.2):
+			pj.hit(c_can, e.global_position + Vector3.UP, 0.8, pj.inf(c_can, "uchihagaeshi", 0.3, {"knock": 14.0, "launch": 3.0, "kind": "heavy"}))
+	, func():
 		# kapanış: yelpaze savrulur — önde rüzgâr dalgası, emilen saldırı sayısıyla güçlenir
 		if not is_instance_valid(c):
 			return
@@ -848,7 +866,7 @@ static func uchihagaeshi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			if v.dot(fd) > 0.2:
 				pj.hit(c, e.global_position + Vector3.UP, 1.0, pj.inf(c, "uchihagaeshi", 0.9 + 0.25 * reflected[0], {"knock": 26.0, "launch": 6.0, "kind": "heavy", "dir": fd}))
 		pj.shake(0.45)
-		Sfx.play("wind", cp, 0.5)))
+		Sfx.play("wind", cp, 0.5))
 
 
 ## Gunbai kalkar: hava yelpaze yüzüne doğru sarmalla toplanır
@@ -985,16 +1003,13 @@ static func _shoheki_shred(pj: PathJutsu, p: Vector3) -> void:
 ## ince beyaz kıvrımlar. Görünüş: kunai etrafında ileri doğru büyüyen yeşil düz spiraller (döner) → savuruşta yeşil çapraz
 ## hilal + yankısı, kesikten ileri savrulan küçük yeşil spiraller, yerde kısa kesik yarıkları, isabet edenlerde çizik.
 static func futon_shinkujin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
-	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 6.0)
 	var d = pj._jump_at(c, tt, 0.0, 12.0 if tt else 3.0)
 	pj.busy(c, 0.6)
 	var ba = pj.bone_attach(c, "RightHand")
-	var ba_w = Combat.weak(ba)
 	if ba:
 		# kunai + girdaplar elin konumunu izler, yönü her karede bakış yönü (el kemiğinin ekseni beklemede geriye bakıyordu)
 		var blade = Node3D.new()
-		var blade_w = Combat.weak(blade)
 		ba.add_child(blade)
 		blade.top_level = true
 		var kb = MB.new()
@@ -1008,24 +1023,21 @@ static func futon_shinkujin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		var rtw = rings.create_tween().set_loops(12)
 		rtw.tween_property(rings, "rotation:z", TAU, 0.12).as_relative()
 		var follow = func():
-			var c_: Node3D = c_w.get_ref()
-			var blade_ = blade_w.get_ref()
-			var ba_ = ba_w.get_ref()
-			if is_instance_valid(blade_) and is_instance_valid(ba_) and pj.live(c_):
-				var fd = c_.face_dir()
-				blade_.global_transform = Transform3D(Basis.looking_at(-fd, Vector3.UP), ba_.global_position)
+			if is_instance_valid(blade) and is_instance_valid(ba) and pj.live(c):
+				var fd = c.face_dir()
+				blade.global_transform = Transform3D(Basis.looking_at(-fd, Vector3.UP), ba.global_position)
 		pj.get_tree().process_frame.connect(follow)
 		pj.after(0.75, func():
 			if pj.get_tree().process_frame.is_connected(follow):
 				pj.get_tree().process_frame.disconnect(follow))
 		pj.free_after(0.7, ba)
-	pj.after(0.25, Combat.if_alive([c], func():
+	pj.after(0.25, func():
 		if not pj.live(c):
 			return
 		pj.anim(c, "slash_a", 1.8)
 		_shinkujin_cut(pj, c, c.global_position + Vector3.UP * 1.2 + d * 0.6, d)
 		_hit_shake(pj, c, c.global_position + Vector3.UP + d * 1.4, 1.8, pj.inf(c, "futon_shinkujin", 1.2, {"knock": 6.0, "kind": "heavy", "element": "fuuton", "bleed": 4.0}))
-		Sfx.play("wind", c.global_position, 1.8, 0.5)))
+		Sfx.play("wind", c.global_position, 1.8, 0.5))
 
 
 ## Bıçak ekseni yerel +Z: bıçaktan ucun ötesine doğru büyüyen yeşil düz spiraller (çizgi + soluk dolgu)
@@ -1066,7 +1078,7 @@ static func futon_shinku_taigyoku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var cen = pj._mouth_pos(c) + c.face_dir() * 1.5
 	_taigyoku_inhale(pj, cen, c.face_dir())
 	var tt2 = pj.tg(c, t, 28.0)
-	pj.after(0.4, Combat.if_alive([c], func():
+	pj.after(0.4, func():
 		if not pj.live(c):
 			return
 		var from = pj._mouth_pos(c) + c.face_dir() * 1.2
@@ -1075,7 +1087,7 @@ static func futon_shinku_taigyoku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_taigyoku_blast(pj, p)
 			pj.shake(0.75))
 		pr.radius = 1.4
-		_taigyoku_body(pj, core, pr)))
+		_taigyoku_body(pj, core, pr))
 	Sfx.play("wind", c.global_position, 0.5)
 
 
@@ -1141,7 +1153,7 @@ static func futon_shinku_renpa(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.9)
 	var tt = pj.tg(c, t, 26.0)
 	for k in 5:
-		pj.after(k * 0.12, Combat.if_alive([c], func():
+		pj.after(k * 0.12, func():
 			if not pj.live(c):
 				return
 			var from = pj._mouth_pos(c)
@@ -1151,7 +1163,7 @@ static func futon_shinku_renpa(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			var pr = pj.shot(c, from, dk, 40.0, core, pj.inf(c, "futon_shinku_renpa", 0.6, {"knock": 6.0, "kind": "heavy", "element": "fuuton", "bleed": 1.0}), null, false, 1.0, func(pp, _h):
 				_renpa_cut(pj, pp, dk, roll)
 				pj.shake(0.4))
-			_renpa_body(pj, core, pr, roll)))
+			_renpa_body(pj, core, pr, roll))
 	Sfx.play("wind", c.global_position, 1.2)
 
 
@@ -1188,13 +1200,13 @@ static func futon_shinkuha(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var sd = d.cross(Vector3.UP).normalized()
 	_shinkuha_breath(pj, from, d)
 	for k in 3:
-		pj.after(k * 0.08, Combat.if_alive([c], func():
+		pj.after(k * 0.08, func():
 			if not pj.live(c):
 				return
 			var core = Node3D.new()
 			var pr = pj.shot(c, from, d, 42.0, core, pj.inf(c, "futon_shinkuha", 0.37, {"knock": 5.0, "kind": "heavy", "element": "fuuton", "bleed": 2.0}), null, true, 0.75)
 			pr.radius = 1.3
-			_shinkuha_wave(pj, core, c, from, d, sd, k)))
+			_shinkuha_wave(pj, core, c, from, d, sd, k))
 	Sfx.play("wind", from, 0.9)
 
 
@@ -1324,27 +1336,31 @@ static func _hitoe_wave(pj: PathJutsu, core: Node3D, from: Vector3, dd: Vector3,
 ## savrulan toz, ara ara kum / ot savruntusu.
 static func fuma_kaze_guruma(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	_guruma_ring(pj, c)
-	pj.every(3.0, 0.3, Combat.if_alive([c], func(_i, _k):
-		if pj.live(c):
-			_guruma_sand(pj, pj.gp(c.global_position) + Vector3.UP * 0.3, 7.0)), Callable())
+	var c_kutu := [c]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	pj.every(3.0, 0.3, func(_i, _k):
+		var c_can: Node3D = VFX.canli(c_kutu)
+		if pj.live(c_can):
+			_guruma_sand(pj, pj.gp(c_can.global_position) + Vector3.UP * 0.3, 7.0), Callable())
 	var sh = _fuma_body(2.2)
 	pj.get_tree().current_scene.add_child(sh)
 	sh.global_position = c.global_position + Vector3(8.0, 1.4, 0.0)   # ilk karedeki yörünge noktası (iz dünya merkezinden başlamasın)
 	_guruma_wrap(pj, sh)
 	var hit_t = {}
-	pj.every(3.0, 1.0 / 30.0, Combat.if_alive([c], func(i, _k):
-		if not is_instance_valid(c):
+	var c_kutu2 := [c]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	pj.every(3.0, 1.0 / 30.0, func(i, _k):
+		var c_can: Node3D = VFX.canli(c_kutu2)
+		if not is_instance_valid(c_can):
 			return
 		var a = i * 0.16
-		sh.global_position = c.global_position + Vector3(cos(a) * 8.0, 1.4, sin(a) * 8.0)
+		sh.global_position = c_can.global_position + Vector3(cos(a) * 8.0, 1.4, sin(a) * 8.0)
 		sh.rotation.y += 0.7
-		for e in pj.enemies_near(c, sh.global_position, 2.2):
+		for e in pj.enemies_near(c_can, sh.global_position, 2.2):
 			var key = e.get_instance_id()
 			if Time.get_ticks_msec() - int(hit_t.get(key, 0)) > 600:
 				hit_t[key] = Time.get_ticks_msec()
-				pj.hit(c, e.global_position + Vector3.UP, 1.0, pj.inf(c, "fuma_kaze_guruma", 0.6, {"knock": 9.0, "kind": "heavy", "element": "fuuton"}))
+				pj.hit(c_can, e.global_position + Vector3.UP, 1.0, pj.inf(c_can, "fuma_kaze_guruma", 0.6, {"knock": 9.0, "kind": "heavy", "element": "fuuton"}))
 		if i % 4 == 0:
-			_guruma_dust(pj, pj.gp(sh.global_position))), func():
+			_guruma_dust(pj, pj.gp(sh.global_position)), func():
 		sh.queue_free())
 	Sfx.play("wind", c.global_position, 0.8)
 
@@ -1433,7 +1449,7 @@ static func futon_shinkugyoku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		var mo = pj._mouth_pos(c)
 		FutonLib.warp(pj, mo + c.face_dir() * 0.4, 0.1, 1.1, 0.35, {"bill": false, "basis": _face_basis(c.face_dir()), "power": 1.3, "band": 0.2})
 	for k in 9:
-		pj.after(0.05 + k * 0.03, Combat.if_alive([c], func():
+		pj.after(0.05 + k * 0.03, func():
 			if not pj.live(c):
 				return
 			var from = pj._mouth_pos(c)
@@ -1445,7 +1461,7 @@ static func futon_shinkugyoku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			pr.radius = 0.55
 			FutonLib.orb(pj, Vector3.ZERO, 0.22, AIR, {"parent": core, "tear": 0.0, "near": 1.2})
 			FutonLib.follow(pj, pr, 0.022, 8, AIR, {"flow": 12.0, "near": 1.5})
-			FutonLib.line(pj, FutonLib.path_pts(func(u: float) -> Vector3: return from + dk * u * 1.6, 5), 0.02, 0.12, AIR, {"grow": 0.4, "flow": 14.0, "near": 1.0})))
+			FutonLib.line(pj, FutonLib.path_pts(func(u: float) -> Vector3: return from + dk * u * 1.6, 5), 0.02, 0.12, AIR, {"grow": 0.4, "flow": 14.0, "near": 1.0}))
 	Sfx.play("wind", c.global_position, 1.4)
 
 
@@ -1467,7 +1483,7 @@ static func mini_rasenshuriken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 26.0)
 	var from = pj.hand_pos(c, true)
 	_mini_gather(pj, from)
-	pj.after(0.35, Combat.if_alive([c], func():
+	pj.after(0.35, func():
 		if not pj.live(c):
 			return
 		var core = _mini_body(pj)
@@ -1479,7 +1495,7 @@ static func mini_rasenshuriken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		pr.homing_turn = 3.0
 		FutonLib.follow(pj, pr, 0.3, 10, CYAN, {"kind": "sheet", "opacity": 0.28, "lines": 3.0, "near": 3.0})
 		for q in 2:
-			FutonLib.follow(pj, pr, 0.025, 10, AIR, {"offset": Vector3(0.6, 0, 0).rotated(Vector3.FORWARD, PI * q), "spin": 22.0, "flow": 10.0, "near": 1.6})))
+			FutonLib.follow(pj, pr, 0.025, 10, AIR, {"offset": Vector3(0.6, 0, 0).rotated(Vector3.FORWARD, PI * q), "spin": 22.0, "flow": 10.0, "near": 1.6}))
 	Sfx.play("wind", from, 1.6, 0.5)
 
 

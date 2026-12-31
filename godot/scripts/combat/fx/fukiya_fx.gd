@@ -83,7 +83,7 @@ static func _drips(t: Node3D, n: int) -> void:
 	var m = _mesh("drop", func(b: MB): b.add("sphere", Vector3.ZERO, Vector3(0.022, 0.034, 0.022), Color(0.26, 0.42, 0.16), Vector3.ZERO, 6))
 	var base = U.chest(t)
 	for k in n:
-		t.get_tree().create_timer(k * 0.16).timeout.connect(Combat.if_alive([t], func():
+		t.get_tree().create_timer(k * 0.16).timeout.connect(func():
 			if not is_instance_valid(t):
 				return
 			var mi = MeshInstance3D.new()
@@ -93,10 +93,12 @@ static func _drips(t: Node3D, n: int) -> void:
 			var p: Vector3 = base + Vector3(randf_range(-0.16, 0.16), randf_range(-0.2, 0.2), randf_range(-0.16, 0.16))
 			mi.global_position = p
 			var tw = mi.create_tween()
-			tw.tween_method(Combat.if_alive([mi], func(v: float):
-				if is_instance_valid(mi):
-					mi.global_position = p + Vector3.DOWN * 3.6 * v * v), 0.0, 0.5, 0.5)
-			tw.tween_callback(mi.queue_free)))
+			var mi_kutu := [mi]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+			tw.tween_method(func(v: float):
+				var mi_can = VFX.canli(mi_kutu)
+				if is_instance_valid(mi_can):
+					mi_can.global_position = p + Vector3.DOWN * 3.6 * v * v, 0.0, 0.5, 0.5)
+			tw.tween_callback(mi.queue_free))
 
 
 static func _poison(t: Node3D, dur: float) -> void:
@@ -169,9 +171,9 @@ static func strike(who: Node3D, i: int, dmg: float) -> void:
 			_dart(who, aim, dmg * 0.3, sleep_hit, _sleep_mesh())
 		4:   # Sanren: bir nefeste üç iğne, biraz dağılır
 			for k in 3:
-				who.get_tree().create_timer(k * 0.1).timeout.connect(Combat.if_alive([who], func():
+				who.get_tree().create_timer(k * 0.1).timeout.connect(func():
 					if is_instance_valid(who):
-						_dart(who, U.aim_at(who, tg), dmg * 0.34, func(t: Node3D): _poison(t, POISON * 0.6), null, 0.12)))
+						_dart(who, U.aim_at(who, tg), dmg * 0.34, func(t: Node3D): _poison(t, POISON * 0.6), null, 0.12))
 		5:   # Hitofuki: fark etmemiş hedefe öldürücü iğne; görüldüyse sıradan bir iğne kadar kalır
 			var sure = unaware(who, tg)
 			var kill_hit = func(t: Node3D) -> void:

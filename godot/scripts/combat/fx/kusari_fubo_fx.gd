@@ -106,13 +106,10 @@ static func start(who: Node3D, i: int) -> void:
 
 ## Bumerang: sopa uçar, kendi çevresinde döner, ağırlıklar çark olur, ele döner
 static func _throw(who: Node3D, dmg: float, T: float, hold: float, armor: bool) -> void:
-	var who_w = weakref(who)
 	var n = U.weapon_node(who, "kusari_fubo")
-	var n_w = Combat.weak(n)
 	if n == null or not (n is MeshInstance3D):
 		return
 	var tg = U.target_of(who)
-	var tg_w = Combat.weak(tg)
 	var from: Vector3 = n.global_position
 	var aim = U.aim_at(who, tg)
 	var d = aim - from
@@ -120,7 +117,6 @@ static func _throw(who: Node3D, dmg: float, T: float, hold: float, armor: bool) 
 		aim = from + d.normalized() * 11.0
 	var body_mesh = CharacterModel.weapon_mesh("kusari_fubo")
 	var fly = MeshInstance3D.new()
-	var fly_w = Combat.weak(fly)
 	fly.mesh = body_mesh
 	Kit.scene().add_child(fly)
 	fly.global_position = from
@@ -131,33 +127,36 @@ static func _throw(who: Node3D, dmg: float, T: float, hold: float, armor: bool) 
 			c[k].anchor = fly
 			var ph = k * PI
 			var orbit = func(u: float, a: Vector3) -> Vector3:
-				var fly_ = fly_w.get_ref()
 				var e = ph + u * TAU * T * 3.2
-				var o: Vector3 = fly_.global_position if is_instance_valid(fly_) else a
+				var o: Vector3 = fly.global_position if is_instance_valid(fly) else a
 				return o + Vector3(cos(e), 0.12 * sin(e * 2.0), sin(e)) * 1.15
 			c[k].drive(T, orbit)
 	var st = {"n": 0, "seen": {}}
+	var fly_kutu := [fly]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	var n_kutu := [n]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	var tg_kutu := [tg]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
+	var who_kutu := [who]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	var step = func(u: float) -> void:
-		var who_: Node3D = who_w.get_ref()
-		var tg_ = tg_w.get_ref()
-		var n_ = n_w.get_ref()
-		var fly_ = fly_w.get_ref()
-		if not is_instance_valid(fly_) or not is_instance_valid(who_) or not is_instance_valid(n_):
+		var fly_can = VFX.canli(fly_kutu)
+		var n_can = VFX.canli(n_kutu)
+		var tg_can = VFX.canli(tg_kutu)
+		var who_can: Node3D = VFX.canli(who_kutu)
+		if not is_instance_valid(fly_can) or not is_instance_valid(who_can) or not is_instance_valid(n_can):
 			return
 		var out = 0.5 - hold * 0.5
-		var hand: Vector3 = n_.global_position
-		var c2: Vector3 = U.chest(tg_) if U.alive(tg_) else aim
+		var hand: Vector3 = n_can.global_position
+		var c2: Vector3 = U.chest(tg_can) if U.alive(tg_can) else aim
 		var p: Vector3 = c2
 		if u < out:
 			p = from.lerp(c2, sin(u / out * PI * 0.5))
 		elif u >= out + hold:
 			var v = (u - out - hold) / maxf(1.0 - out - hold, 0.01)
 			p = c2.lerp(hand, v * v)
-		fly_.global_position = p
-		fly_.rotation = Vector3(PI * 0.5, u * T * 24.0, 0.0)
+		fly_can.global_position = p
+		fly_can.rotation = Vector3(PI * 0.5, u * T * 24.0, 0.0)
 		st["n"] = int(st["n"]) + 1
 		if int(st["n"]) % 7 == 0:
-			var hits = Combat.hit_sphere(who_, p, 1.65, {"dmg": dmg * 0.34, "knock": 1.5, "kind": "light", "hitstop": 0.015, "melee": false})
+			var hits = Combat.hit_sphere(who_can, p, 1.65, {"dmg": dmg * 0.34, "knock": 1.5, "kind": "light", "hitstop": 0.015, "melee": false})
 			for h in hits:
 				if armor and h.has_method("apply_status"):
 					h.apply_status("armor_broken", 5.0)
@@ -165,15 +164,13 @@ static func _throw(who: Node3D, dmg: float, T: float, hold: float, armor: bool) 
 						st["seen"][h] = true
 						Combat.popup_text(h.global_position + Vector3.UP * 2.2, "Zırh kesildi!", GOLD)
 	var done = func() -> void:
-		var n_ = n_w.get_ref()
-		var fly_ = fly_w.get_ref()
-		if is_instance_valid(n_):
-			(n_ as MeshInstance3D).mesh = body_mesh
-			for ch in _chains(n_):
+		if is_instance_valid(n):
+			(n as MeshInstance3D).mesh = body_mesh
+			for ch in _chains(n):
 				if ch != null:
-					ch.anchor = n_
-		if is_instance_valid(fly_):
-			fly_.queue_free()
+					ch.anchor = n
+		if is_instance_valid(fly):
+			fly.queue_free()
 	var tw = fly.create_tween()
 	tw.tween_method(step, 0.0, 1.0, T)
 	tw.tween_callback(done)

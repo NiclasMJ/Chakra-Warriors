@@ -81,6 +81,11 @@ class LauncherForm : Form
     string latest = "";         // en yeni sürüm (v0.506.0)
     string assetUrl = "", assetName = "";
     long assetSize = 0;
+    string manifestUrl = "";    // büyük paket (2 GB üstü): blok dizini (.cwm) + parçaları (.cwp.001...), tools/make_pack.py
+    string manifestSha = "";    // GitHub'ın verdiği dizin özeti ("" = bilinmiyor)
+    List<string> partUrls = new List<string>();
+    List<long> partSizes = new List<long>();
+    string blocksFile, fullFile;
     string partsUrl = "";       // yeni sürümün parça listesi ("" = yok, tamamı iner)
     string errText = "";
     long done = 0, total = 0;
@@ -148,10 +153,13 @@ class LauncherForm : Form
         verFile = Path.Combine(dir, "version.txt");
         tmpDir = Path.Combine(dir, "_update");
         logFile = Path.Combine(dir, "launcher_log.txt");
+        blocksFile = Path.Combine(dir, "version_blocks.dat");
+        fullFile = Path.Combine(dir, "full_download_needed.txt");
         drv = DrvSelected();
         if (testDrv > 0) SwitchDriver(testDrv);
         tr = lang != "" ? lang == "tr" : GameLangTr();
         installed = File.Exists(gameExe) && File.Exists(verFile) ? File.ReadAllText(verFile).Trim() : "";
+        if (File.Exists(fullFile)) installed = "";   // büyük paketi bilmeyen eski launcher yalnız küçük köprü zip'ini kurdu: oyun daha inmedi
 
         Text = "Chakra Warriors";
         FormBorderStyle = FormBorderStyle.None;
@@ -303,7 +311,8 @@ class LauncherForm : Form
                 catch (Exception e2) { Log("Sürüm sayfası da olmadı: " + e2.Message); throw e; }
             }
             List<NoteLine> nl = new List<NoteLine>();
-            string lt = "", lu = "", ln = "", lp = ""; long ls = 0;
+            string lt = "", lu = "", ln = "", lp = "", lm = "", lms = ""; long ls = 0;
+            List<string> pu = new List<string>(); List<long> pz = new List<long>();
             int shown = 0;
             foreach (object o in rels)
             {
@@ -314,6 +323,8 @@ class LauncherForm : Form
                 {
                     object[] assets = r.ContainsKey("assets") ? r["assets"] as object[] : null;
                     lp = "";
+                    string man = "", msha = "";
+                    SortedDictionary<string, Dictionary<string, object>> packs = new SortedDictionary<string, Dictionary<string, object>>(StringComparer.Ordinal);
                     if (assets != null)
                         foreach (object ao in assets)
                         {
@@ -325,7 +336,20 @@ class LauncherForm : Form
                                 ls = Convert.ToInt64(a["size"]);
                             }
                             else if (n.StartsWith("ChakraWarriors_") && n.EndsWith(".parts")) lp = Str(a, "browser_download_url");
+                            else if (n.StartsWith("ChakraWarriors_") && n.EndsWith(".cwm")) { man = Str(a, "browser_download_url"); msha = Str(a, "digest"); }
+                            else if (System.Text.RegularExpressions.Regex.IsMatch(n, @"^ChakraWarriors_.*\.cwp\.\d{3}$")) packs[n] = a;
                         }
+                    if (man != "" && packs.Count > 0)   // yanındaki .zip yalnız eski launcher'lar içindir
+                    {
+                        bool full = true;
+                        foreach (string n in packs.Keys)
+                        {
+                            pu.Add(Str(packs[n], "browser_download_url")); pz.Add(Convert.ToInt64(packs[n]["size"]));
+                            if (!n.EndsWith("." + pu.Count.ToString("000"))) full = false;
+                        }
+                        if (full) { lt = tag; lm = man; lms = msha; lp = ""; ln = "ChakraWarriors_" + tag; ls = 0; foreach (long z in pz) ls += z; }
+                        else { pu.Clear(); pz.Clear(); lt = ""; }   // paket daha yükleniyor: bir önceki sürüme bakılır
+                    }
                 }
                 if (shown < 6) { AddNotes(nl, tag, Str(r, "published_at"), Str(r, "body")); shown++; }
             }
@@ -333,6 +357,7 @@ class LauncherForm : Form
             Ui(delegate
             {
                 latest = lt; assetUrl = lu; assetName = ln; assetSize = ls; partsUrl = lp;
+                manifestUrl = lm; manifestSha = lms; partUrls = pu; partSizes = pz;
                 notes = nl; noteLayout = null;
                 Log("En yeni sürüm " + lt + " (" + ln + ", " + ls + " bayt)");
                 if (installed != "" && CmpVer(installed, latest) >= 0) { st = St.Ready; Done(); }
@@ -404,6 +429,19 @@ class LauncherForm : Form
                     a["name"] = n; a["browser_download_url"] = u; a["size"] = size;
                     assets.Add(a);
                     found = true;
+                }
+                // büyük paket: dizin + numaralı parçalar
+                string kok = page + "/download/" + tag + "/", mn = "ChakraWarriors_" + tag + ".cwm";
+                long msz = RemoteSize(kok + mn);
+                for (int k = 0; msz > 0 && k <= 99; k++)
+                {
+                    string n = k == 0 ? mn : "ChakraWarriors_" + tag + ".cwp." + k.ToString("000");
+                    long size = k == 0 ? msz : RemoteSize(kok + n);
+                    if (size <= 0) break;
+                    Dictionary<string, object> a = new Dictionary<string, object>();
+                    a["name"] = n; a["browser_download_url"] = kok + n; a["size"] = size;
+                    assets.Add(a);
+                    if (k > 0) found = true;
                 }
                 d["assets"] = assets.ToArray();
             }
@@ -480,6 +518,7 @@ class LauncherForm : Form
         try
         {
             Directory.CreateDirectory(tmpDir);
+            if (manifestUrl != "") { if (UpdateBlocks()) Finish(); return; }
             if (DeltaInstall()) { Finish(); return; }
             if (cancel) return;
             done = 0; total = assetSize; speed = 0;   // sayaçlar burada yazılır: Ui() gecikip işçinin yazdığı toplamı eziyordu (%165596364800)
@@ -631,6 +670,7 @@ class LauncherForm : Form
     void Finish()
     {
         File.WriteAllText(verFile, latest);
+        try { File.Delete(fullFile); } catch { }
         try { Directory.Delete(tmpDir, true); } catch { }
         Log("Kuruldu " + latest);
         Ui(delegate
@@ -987,6 +1027,280 @@ class LauncherForm : Form
             }
         }
         Log("Parçalar indirildi " + bytes);
+    }
+
+    // ================================================================ blok blok güncelleme
+    class Blk { public string Sha; public int Size; public int CSize; public long Pack; }
+    class FileEnt { public string Name; public long Size; public string Sha; public List<Blk> Blocks = new List<Blk>(); }
+    class Src { public string File; public long Off; }
+    class Run { public long A, B, Cache; }   // paketin [A, B) aralığı, önbellek dosyasındaki yeri
+
+    static List<FileEnt> ParseManifest(byte[] raw)
+    {
+        List<FileEnt> o = new List<FileEnt>();
+        using (GZipStream g = new GZipStream(new MemoryStream(raw), CompressionMode.Decompress))
+        using (StreamReader r = new StreamReader(g, Encoding.UTF8))
+        {
+            if (r.ReadLine() != "CWM1") throw new InvalidDataException("manifest");
+            string l;
+            while ((l = r.ReadLine()) != null)
+            {
+                string[] p = l.Split(new char[] { ' ' }, l.StartsWith("f ") ? 4 : 5);
+                if (p[0] == "f") o.Add(new FileEnt { Size = long.Parse(p[1]), Sha = p[2], Name = p[3] });
+                else if (p[0] == "b") o[o.Count - 1].Blocks.Add(new Blk { Sha = p[1], Size = int.Parse(p[2]), CSize = int.Parse(p[3]), Pack = long.Parse(p[4]) });
+            }
+        }
+        foreach (FileEnt f in o)
+        {
+            long t = 0;
+            foreach (Blk b in f.Blocks) t += b.Size;
+            if (t != f.Size) throw new InvalidDataException("manifest");
+        }
+        return o;
+    }
+
+    static string Hex(byte[] h) { StringBuilder s = new StringBuilder(64); foreach (byte b in h) s.Append(b.ToString("x2")); return s.ToString(); }
+
+    static string BHash(string p)
+    {
+        using (SHA256 h = SHA256.Create())
+        using (FileStream f = new FileStream(p, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1 << 20)) return Hex(h.ComputeHash(f));
+    }
+
+    static void BRead(Stream s, byte[] b, int n)
+    {
+        int g = 0, k;
+        while (g < n) { if ((k = s.Read(b, g, n - g)) <= 0) throw new EndOfStreamException(); g += k; }
+    }
+
+    // Paketteki [a, b) aralığını out'a yazar; parça dosyası sınırını kendisi geçer. İptalde false
+    bool FetchRange(long a, long b, Stream dst)
+    {
+        byte[] buf = new byte[1 << 17];
+        int tries = 0;
+        while (a < b)
+        {
+            int pi = 0; long start = 0;
+            while (a >= start + partSizes[pi]) start += partSizes[pi++];
+            long end = Math.Min(b, start + partSizes[pi]);
+            long was = a;
+            try
+            {
+                HttpWebRequest h = (HttpWebRequest)Req(partUrls[pi]);
+                h.AddRange(a - start, end - start - 1);
+                using (HttpWebResponse resp = (HttpWebResponse)h.GetResponse())
+                using (Stream src = resp.GetResponseStream())
+                {
+                    if (resp.StatusCode != HttpStatusCode.PartialContent && !(a == start && end == start + partSizes[pi])) throw new IOException("HTTP " + (int)resp.StatusCode);
+                    int n;
+                    while (a < end && (n = src.Read(buf, 0, (int)Math.Min(buf.Length, end - a))) > 0)
+                    {
+                        if (cancel) return false;
+                        dst.Write(buf, 0, n);
+                        a += n;
+                        done += n;
+                        Hizla();
+                    }
+                }
+                if (a < end) throw new IOException(L("İndirme yarım kaldı", "Download was cut off"));
+            }
+            catch (Exception e)
+            {
+                if (cancel) return false;
+                if (a > was) tries = 0;
+                tries++;
+                Log("İndirme denemesi " + tries + ": " + e.Message);
+                if (tries >= 5) throw;
+                Thread.Sleep(1500 * tries);
+            }
+        }
+        return true;
+    }
+
+    Stopwatch hzS; long hzN; double hzT;
+    void Hizla()
+    {
+        if (hzS == null) { hzS = Stopwatch.StartNew(); hzN = done; hzT = 0; return; }
+        double el = hzS.Elapsed.TotalSeconds;
+        if (el - hzT < 0.5) return;
+        double sp = Math.Max(0, done - hzN) / (el - hzT);
+        speed = speed <= 0 ? sp : speed * 0.7 + sp * 0.3;
+        hzN = done; hzT = el;
+    }
+
+    // Sıkıştırılmış bloğu açar ve parmak izini doğrular; tutmazsa null
+    static byte[] Unpack(Blk b, byte[] c, SHA256 sha)
+    {
+        byte[] d = c;
+        if (b.CSize != b.Size)
+        {
+            d = new byte[b.Size];
+            try { using (DeflateStream z = new DeflateStream(new MemoryStream(c), CompressionMode.Decompress)) BRead(z, d, b.Size); }
+            catch { return null; }
+        }
+        return Hex(sha.ComputeHash(d)) == b.Sha ? d : null;
+    }
+
+    // Kurulursa true; duraklatılırsa false; hata fırlatılır
+    bool UpdateBlocks()
+    {
+        Directory.CreateDirectory(tmpDir);
+        done = 0; total = 1;
+        Ui(delegate { st = St.Planning; });
+        byte[] raw;
+        using (WebResponse resp = Req(manifestUrl).GetResponse())
+        using (Stream rs = resp.GetResponseStream())
+        using (MemoryStream ms = new MemoryStream()) { rs.CopyTo(ms); raw = ms.ToArray(); }
+        if (manifestSha.StartsWith("sha256:"))
+            using (SHA256 h = SHA256.Create()) if ("sha256:" + Hex(h.ComputeHash(raw)) != manifestSha.ToLowerInvariant()) throw new IOException(L("İndirme yarım kaldı", "Download was cut off"));
+        List<FileEnt> yeni = ParseManifest(raw);
+        string root = Path.GetFullPath(dir).TrimEnd('\\') + "\\";
+        foreach (FileEnt f in yeni)
+            if (!Path.GetFullPath(Path.Combine(dir, f.Name)).StartsWith(root, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("manifest");   // klasör dışına yazma
+        // elimizdeki bloklar: kurulu sürümün dizini (okurken yine doğrulanır, dosyaya güvenilmez)
+        Dictionary<string, Src> elde = new Dictionary<string, Src>();
+        Dictionary<string, string> eskiSha = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (File.Exists(blocksFile))
+        {
+            try
+            {
+                foreach (FileEnt f in ParseManifest(File.ReadAllBytes(blocksFile)))
+                {
+                    string p = Path.Combine(dir, f.Name);
+                    if (!File.Exists(p) || new FileInfo(p).Length != f.Size) continue;
+                    eskiSha[f.Name] = f.Sha;
+                    long off = 0;
+                    foreach (Blk b in f.Blocks) { if (!elde.ContainsKey(b.Sha)) elde[b.Sha] = new Src { File = p, Off = off }; off += b.Size; }
+                }
+            }
+            catch (Exception e) { Log("Kurulu blok dizini okunamadı: " + e.Message); elde.Clear(); eskiSha.Clear(); }
+        }
+        List<FileEnt> yap = new List<FileEnt>();
+        long yaz = 0;
+        foreach (FileEnt f in yeni)
+        {
+            string p = f.Name.Equals("ChakraWarriorsLauncher.exe", StringComparison.OrdinalIgnoreCase) ? Path.GetFullPath(selfExe) : Path.Combine(dir, f.Name);
+            bool ayni = File.Exists(p) && new FileInfo(p).Length == f.Size;
+            if (ayni) ayni = f.Size < 300L << 20 ? BHash(p) == f.Sha : (eskiSha.ContainsKey(f.Name) && eskiSha[f.Name] == f.Sha);
+            if (ayni) { Log(f.Name + " değişmemiş"); continue; }   // değişmeyen exe'ye hiç dokunulmaz
+            yap.Add(f);
+            yaz += f.Size;
+        }
+        // eksik blokların paketteki aralıkları; aradaki küçük boşluklar da çekilir (binlerce ayrı istek olmasın)
+        List<Blk> eksik = new List<Blk>();
+        HashSet<string> gor = new HashSet<string>();
+        foreach (FileEnt f in yap) foreach (Blk b in f.Blocks) if (!elde.ContainsKey(b.Sha) && gor.Add(b.Sha)) eksik.Add(b);
+        eksik.Sort(delegate (Blk x, Blk y) { return x.Pack.CompareTo(y.Pack); });
+        List<Run> runs = new List<Run>();
+        foreach (Blk b in eksik)
+        {
+            Run s = runs.Count > 0 ? runs[runs.Count - 1] : null;
+            if (s != null && b.Pack - s.B <= 512 << 10) s.B = Math.Max(s.B, b.Pack + b.CSize);
+            else runs.Add(new Run { A = b.Pack, B = b.Pack + b.CSize });
+        }
+        long ind = 0;
+        StringBuilder iz = new StringBuilder(latest);
+        foreach (Run s in runs) { s.Cache = ind; ind += s.B - s.A; iz.Append(' ').Append(s.A).Append('-').Append(s.B); }
+        string ad;
+        using (SHA256 h = SHA256.Create()) ad = "blocks_" + Hex(h.ComputeHash(Encoding.ASCII.GetBytes(iz.ToString()))).Substring(0, 16) + ".part";
+        string cache = Path.Combine(tmpDir, ad);
+        foreach (string f in Directory.GetFiles(tmpDir)) if (Path.GetFileName(f) != ad) { try { File.Delete(f); } catch { } }   // başka sürümden yarım kalan
+        long have = File.Exists(cache) ? new FileInfo(cache).Length : 0;
+        if (have > ind) { File.Delete(cache); have = 0; }
+        Log("Güncelleme: " + yap.Count + " dosya, " + eksik.Count + " blok, " + ind + " bayt inecek (paketin tamamı " + assetSize + "), " + runs.Count + " istek" + (have > 0 ? ", " + have + " bayt zaten inmiş" : ""));
+        long need = ind - have + yaz + (64L << 20);
+        if (new DriveInfo(Path.GetPathRoot(dir)).AvailableFreeSpace < need)
+            throw new Exception(string.Format(L("Diskte yer yok: {0} GB boş alan gerekiyor", "Not enough disk space: {0} GB free space needed"), (need / 1073741824.0).ToString("0.0", new CultureInfo(tr ? "tr-TR" : "en-US"))));
+        done = have; total = Math.Max(1, ind); speed = 0; hzS = null;
+        Ui(delegate { if (!cancel) st = St.Downloading; });
+        using (FileStream dst = new FileStream(cache, FileMode.OpenOrCreate, FileAccess.Write, FileShare.Read, 1 << 20))
+        {
+            dst.Seek(have, SeekOrigin.Begin);
+            foreach (Run s in runs)
+            {
+                long len = s.B - s.A, skip = Math.Max(0, Math.Min(len, have - s.Cache));
+                if (skip < len && !FetchRange(s.A + skip, s.B, dst)) return false;   // duraklatıldı: inen kısım durur
+            }
+        }
+        done = 0; total = Math.Max(1, yaz);
+        Ui(delegate { st = St.Extracting; });
+        List<string[]> staged = new List<string[]>();
+        Dictionary<string, FileStream> acik = new Dictionary<string, FileStream>();
+        long yazilan = 0; int onarilan = 0;
+        try
+        {
+            using (SHA256 sha = SHA256.Create())
+            using (FileStream ch = new FileStream(cache, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20))
+            {
+                foreach (FileEnt f in yap)
+                {
+                    string target = Path.GetFullPath(Path.Combine(dir, f.Name.Replace('/', '\\')));
+                    if (target.Equals(Path.GetFullPath(selfExe), StringComparison.OrdinalIgnoreCase) || f.Name.Equals("ChakraWarriorsLauncher.exe", StringComparison.OrdinalIgnoreCase))
+                    {
+                        target = Path.GetFullPath(selfExe) + ".new";
+                        selfUpdate = true;
+                    }
+                    Directory.CreateDirectory(Path.GetDirectoryName(target));
+                    string tmp = target + ".partial";
+                    staged.Add(new string[] { tmp, target });
+                    using (FileStream o = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20))
+                        foreach (Blk b in f.Blocks)
+                        {
+                            byte[] d = null;
+                            Src s;
+                            if (elde.TryGetValue(b.Sha, out s))
+                            {
+                                FileStream e;
+                                if (!acik.TryGetValue(s.File, out e)) acik[s.File] = e = new FileStream(s.File, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1 << 20);
+                                byte[] x = new byte[b.Size];
+                                try { e.Seek(s.Off, SeekOrigin.Begin); BRead(e, x, b.Size); if (Hex(sha.ComputeHash(x)) == b.Sha) d = x; } catch (IOException) { }
+                            }
+                            else
+                            {
+                                int lo = 0, hi = runs.Count - 1;
+                                while (lo < hi) { int mi = (lo + hi + 1) / 2; if (runs[mi].A <= b.Pack) lo = mi; else hi = mi - 1; }
+                                byte[] c = new byte[b.CSize];
+                                ch.Seek(runs[lo].Cache + b.Pack - runs[lo].A, SeekOrigin.Begin);
+                                BRead(ch, c, b.CSize);
+                                d = Unpack(b, c, sha);
+                            }
+                            for (int k = 0; d == null && k < 3; k++)   // diskte ya da yolda bozulmuş blok: yalnız o blok yeniden iner
+                            {
+                                onarilan++;
+                                using (MemoryStream mm = new MemoryStream())
+                                {
+                                    if (!FetchRange(b.Pack, b.Pack + b.CSize, mm)) throw new OperationCanceledException();
+                                    d = Unpack(b, mm.ToArray(), sha);
+                                }
+                            }
+                            if (d == null) throw new Exception(L("İndirilen paket bozuk çıktı, tekrar denersen yeniden indirilecek", "The downloaded package was corrupt; retrying will download it again"));
+                            o.Write(d, 0, d.Length);
+                            yazilan += d.Length;
+                            done = yazilan;
+                        }
+                }
+            }
+        }
+        catch
+        {
+            foreach (string[] s in staged) { try { File.Delete(s[0]); } catch { } }
+            selfUpdate = false;
+            throw;
+        }
+        finally { foreach (FileStream e in acik.Values) e.Dispose(); }
+        if (onarilan > 0) Log(onarilan + " bozuk blok yeniden indirildi");
+        byte[] eskiDizin = null;   // yerine koyma sırasında kapanırsa eski dizin yeni dosyayı anlatmasın
+        try { if (File.Exists(blocksFile)) { eskiDizin = File.ReadAllBytes(blocksFile); File.Delete(blocksFile); } } catch { }
+        try { Commit(staged); }
+        catch
+        {
+            // dosyalar eskisine döndü: dizin de döner, tekrar denemede yine yalnız değişenler iner
+            try { if (eskiDizin != null) File.WriteAllBytes(blocksFile, eskiDizin); } catch { }
+            selfUpdate = false;
+            throw;
+        }
+        File.WriteAllBytes(blocksFile, raw);
+        return true;
     }
 
     // Çalışan exe silinemez ama adı değiştirilebilir: eskisi .old olur, yenisi yerine konur ve doğrudan açılır.

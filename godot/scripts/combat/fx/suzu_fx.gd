@@ -17,10 +17,12 @@ const LIFE := 2.2
 const LINE_SH := """shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_mix;
 instance uniform float fade = 1.0;
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
+float hd_sm(float hd_a, float hd_b, float hd_x) { float hd_h = (hd_b - hd_a) * 0.5; return smoothstep(-1.0, 1.0, (hd_x - (hd_a + hd_b) * 0.5) * sign(hd_h) / max(abs(hd_h), fwidth(hd_x) * 0.7)); }
 void fragment() {
 	float e = 1.0 - abs(UV.y * 2.0 - 1.0);
 	ALBEDO = vec3(0.86, 0.87, 0.8);
-	ALPHA = smoothstep(0.0, 0.6, e) * smoothstep(0.0, 0.12, UV.x) * (1.0 - smoothstep(0.88, 1.0, UV.x)) * fade * 0.85;
+	ALPHA = smoothstep(0.0, 0.6, e) * hd_sm(0.0, 0.12, UV.x) * (1.0 - hd_sm(0.88, 1.0, UV.x)) * fade * 0.85;
 }
 """
 
@@ -146,10 +148,8 @@ static func _plant(field: Dictionary, pos: Vector3) -> void:
 static func _run(who: Node3D, field: Dictionary) -> void:
 	var nodes := {"bells": [], "strings": []}
 	var root_box := {}
-	var who_w = weakref(who)   # yakalanan düğüm silinince motor her karede uyarı basıyordu
 	var fn = func(dt: float) -> bool:
-		var who_ = who_w.get_ref()
-		if not is_instance_valid(who_) or who_.is_dead():
+		if not is_instance_valid(who) or who.is_dead():
 			return true
 		field["t"] += dt
 		var t: float = field["t"]
@@ -169,7 +169,7 @@ static func _run(who: Node3D, field: Dictionary) -> void:
 			st.extra_cull_margin = 30.0
 			root.add_child(st)
 			nodes["strings"].append(st)
-		var hand = _hand(who_)
+		var hand = _hand(who)
 		for i in bells.size():
 			var p: Vector3 = bells[i]
 			var sway = sin(t * 22.0 + i) * 0.03
@@ -182,7 +182,7 @@ static func _run(who: Node3D, field: Dictionary) -> void:
 		var r: int = field["ring"]
 		if r < RINGS.size() and t >= float(RINGS[r]):
 			field["ring"] = r + 1
-			_ring(who_, field, root)
+			_ring(who, field, root)
 		return false
 	root_box["n"] = Kit.ticker(who.global_position, fn)
 
@@ -242,6 +242,6 @@ static func _daze(who: Node3D, f: Node3D) -> void:
 		if k == 0:
 			pj.decoy(who, at, STUN + 0.3)
 		else:
-			who.get_tree().create_timer(0.035 * k).timeout.connect(Combat.if_alive([who], func():
+			who.get_tree().create_timer(0.035 * k).timeout.connect(func():
 				if is_instance_valid(who) and who.get("model") != null:
-					pj.decoy(who, at, STUN + 0.3 - 0.035 * k)))
+					pj.decoy(who, at, STUN + 0.3 - 0.035 * k))

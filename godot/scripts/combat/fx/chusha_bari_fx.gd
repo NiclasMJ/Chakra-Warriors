@@ -21,13 +21,17 @@ instance uniform float fade_k = 1.0;
 void vertex() {
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
 }
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
 void fragment() {
+	float hd_k = 1.0;   // kenar örtmesi: kesilen kenar pikselin kapladığı kadar çizilir (HD kenar)
 	vec2 p = UV * 2.0 - 1.0;
 	float wob = sin(p.x * 3.0 + TIME * 2.0) * 0.1;
 	float r = length(vec2(p.x, p.y + wob) * vec2(1.0, 1.6));
-	if (r > 0.9 || r < 0.62) discard;
+	{ hd_k *= (hd_ken((0.9) - (r))); hd_k *= (hd_ken((r) - (0.62))); }
 	ALBEDO = vec3(0.82, 0.84, 0.72);
 	ALPHA = fade_k * 0.8;
+	if (hd_k < 0.01) { discard; }
+	ALPHA *= hd_k;
 }
 """
 
@@ -72,19 +76,17 @@ static func _sleep(t: Node3D) -> void:
 	Combat.popup_text(t.global_position + Vector3.UP * 2.2, "Uyudu!", Color(0.8, 0.85, 0.7))
 	var s = {"t": 0.0, "hp": float(t.hp), "acc": 0.0}
 	var h = Yk.height_of(t)
-	var t_w = weakref(t)   # yakalanan düğüm silinince motor her karede uyarı basıyordu
 	var fn = func(dt: float) -> bool:
-		var t_ = t_w.get_ref()
-		if not U.alive(t_) or not t_.has_status("stun"):
+		if not U.alive(t) or not t.has_status("stun"):
 			return true
 		s["t"] += dt
-		if float(t_.hp) < float(s["hp"]) - 0.01:   # darbe uyandırır
-			t_.statuses.erase("stun")
-			if t_ is Player:
-				t_.input_locked = 0.0
-			Combat.popup_text(t_.global_position + Vector3.UP * 2.2, "Uyandı!", Color(1, 0.85, 0.6))
+		if float(t.hp) < float(s["hp"]) - 0.01:   # darbe uyandırır
+			t.statuses.erase("stun")
+			if t is Player:
+				t.input_locked = 0.0
+			Combat.popup_text(t.global_position + Vector3.UP * 2.2, "Uyandı!", Color(1, 0.85, 0.6))
 			return true
-		s["hp"] = maxf(float(s["hp"]), float(t_.hp))
+		s["hp"] = maxf(float(s["hp"]), float(t.hp))
 		s["acc"] += dt
 		if float(s["acc"]) >= 0.7:
 			s["acc"] = 0.0
@@ -92,7 +94,7 @@ static func _sleep(t: Node3D) -> void:
 			Kit.scene().add_child(holder)
 			var q = Kit.quad(holder, 0.22, Yk.mat("chusha_uyku", Z_SH))
 			holder.get_tree().create_timer(1.0).timeout.connect(holder.queue_free)
-			q.global_position = t_.global_position + Vector3.UP * (h + 0.1) + Vector3(randf_range(-0.15, 0.15), 0, randf_range(-0.15, 0.15))
+			q.global_position = t.global_position + Vector3.UP * (h + 0.1) + Vector3(randf_range(-0.15, 0.15), 0, randf_range(-0.15, 0.15))
 			var tw = q.create_tween()
 			tw.tween_property(q, "global_position:y", q.global_position.y + 0.55, 0.8)
 			Yk.fade(q, 0.45, 0.35)

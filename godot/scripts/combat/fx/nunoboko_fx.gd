@@ -14,10 +14,13 @@ const BUFFS := ["rikudo_sennin", "rikudo_senjutsu", "rikudo_no_jutsu"]
 const VOID_SH := """shader_type spatial;
 render_mode unshaded, cull_back;
 instance uniform float fade = 1.0;
+float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
 void fragment() {
+	float hd_k = 1.0;   // kenar örtmesi: kesilen kenar pikselin kapladığı kadar çizilir (HD kenar)
 	float rim = 1.0 - abs(dot(NORMAL, VIEW));
 	ALBEDO = mix(vec3(0.015, 0.015, 0.02), vec3(0.2, 0.2, 0.26), pow(rim, 3.0));
-	if (fade < 0.999 && fract(sin(dot(floor(FRAGCOORD.xy * 0.5), vec2(12.9898, 78.233))) * 43758.5453) > fade) discard;
+	{ hd_k *= ((fade < 0.999) ? clamp(fade, 0.0, 1.0) : 1.0); }
+	if (hd_k < 0.5) { discard; }
 }
 """
 
@@ -181,10 +184,8 @@ static func _creation(who: Node3D, dmg: float) -> void:
 	var s = {"t": 0.0, "i": 0}
 	var orbs: Array = []
 	var box := {}
-	var who_w = weakref(who)   # yakalanan düğüm silinince motor her karede uyarı basıyordu
 	var fn = func(dt: float) -> bool:
-		var who_ = who_w.get_ref()
-		if not is_instance_valid(who_):
+		if not is_instance_valid(who):
 			return true
 		s["t"] += dt
 		var t: float = s["t"]
@@ -200,7 +201,7 @@ static func _creation(who: Node3D, dmg: float) -> void:
 				orbs.append({"n": o, "t0": t, "base": q})
 			var c = from + f * (i * 0.72)
 			c.y = Game.jutsu_floor_at(c).y + 1.0
-			done.append_array(Combat.hit_sphere(who_, c, 1.6, {"dmg": dmg * 0.5, "knock": 1.5, "launch": 3.5, "kind": "heavy", "hitstop": 0.04, "melee": false}, done))
+			done.append_array(Combat.hit_sphere(who, c, 1.6, {"dmg": dmg * 0.5, "knock": 1.5, "launch": 3.5, "kind": "heavy", "hitstop": 0.04, "melee": false}, done))
 			_star(c + Vector3(randf_range(-1, 1), randf_range(0.5, 2.4), randf_range(-1, 1)), 1.4, 0.05)
 			Sfx.play("earth", c, 0.55 + i * 0.02, 0.3)
 		for e in orbs:

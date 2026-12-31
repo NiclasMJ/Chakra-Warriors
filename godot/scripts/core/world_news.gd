@@ -48,6 +48,8 @@ static func recent() -> Array:
 
 
 static func headline(text: String, col := Color(1, 0.85, 0.6)) -> void:
+	if LazyFx.g("HaberAgi").beklet("baslik", text, col):
+		return   # uzaktaki olay: haberi yoldan gelir
 	var nw: Array = D()["news"]
 	nw.append(text)
 	while nw.size() > 6:
@@ -116,6 +118,8 @@ static func _kin(p: Dictionary) -> Array:
 
 # ====================================================================== süre + başka takım
 static func tick(dt: float) -> void:
+	LazyFx.g("HaberAgi").tick(dt)
+	LazyFx.g("Tarih").tick(dt)
 	var mine = String(Missions.active().get("news", ""))
 	var lst: Array = D()["list"]
 	for inc in lst:

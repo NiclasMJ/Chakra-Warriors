@@ -91,11 +91,14 @@ static func warm_styles() -> void:
 	if _warmed or OS.has_feature("mobile") or OS.has_feature("android"):
 		return
 	_warmed = true
-	WorkerThreadPool.add_task(func():
-		for st in ["iwa", "suna", "snow", "kumo", "kiri", "ame", "kusa", "taki", "oto", "yu", "shimo", "tani", "nami"]:
-			var p := "res://scripts/world/%s_b/houses.gd" % st
-			if ResourceLoader.exists(p):
-				load(p).ensure())
+	WorkerThreadPool.add_task(_warm_is)   # adsız işlev değil: sonucu beklenmeyen iş kapanışta motoru çökertiyordu (2026-12-23 döküm)
+
+
+static func _warm_is() -> void:
+	for st in ["iwa", "suna", "snow", "kumo", "kiri", "ame", "kusa", "taki", "oto", "yu", "shimo", "tani", "nami"]:
+		var p := "res://scripts/world/%s_b/houses.gd" % st
+		if ResourceLoader.exists(p):
+			load(p).ensure()
 
 
 static func _all(count: int) -> Array:
