@@ -23,8 +23,8 @@ put it in an empty folder (for example `C:\Games\Chakra Warriors`) and run it. I
 itself and updates it automatically every time you open it. Press **Play** to start. Your saves are kept in a separate
 folder and are never touched by updates.
 
-**Manually:** download the latest `ChakraWarriors_vX.Y.Z.zip`, unzip it and run `ChakraWarriorsLauncher.exe` (or
-`ChakraWarriors.exe`) inside the `ChakraWarriors` folder (Windows, no install needed).
+**The game only works through the launcher.** Do not download the `.cwp`, `.cwm` or `.zip` files on the Releases page by hand:
+they are not the game itself, only data the launcher reads.
 
 The game starts in English; you can switch the language in the settings.
 

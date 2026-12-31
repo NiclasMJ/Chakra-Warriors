@@ -25,7 +25,7 @@ for f in os.listdir(cik):   # önceki yayından / yarım kalan denemeden kalan p
 oku = open(os.path.join('tools', 'oku_beni.txt'), encoding='utf-8').read().replace('{v}', tag[1:])
 files = make_pack.yap(make_pack.oyun_dosyalari('Oyun') + [(ln, 'ChakraWarriorsLauncher.exe')], cik, tag) + [make_pack.kopru(cik, tag, ln, oku)]
 body = {'tag_name': tag, 'target_commitish': 'main', 'name': 'Chakra Warriors ' + tag, 'draft': True,   # dosyaların hepsi yüklenince yayınlanır
-        'body': notes + '\n\nDownload: ChakraWarriorsLauncher.exe. Put it in its own folder and run it: it installs the game and keeps it updated. '
+        'body': notes + '\n\n**The game only works through the launcher.** Download: ChakraWarriorsLauncher.exe. Put it in its own folder and run it: it installs the game and keeps it updated. '
                 'The .cwp and .cwm files are the game data the launcher reads.'}
 
 
