@@ -912,7 +912,7 @@ static func _what(vid: String, ri: int) -> String:
 		var o: Dictionary = others[randi() % mini(3, others.size())]
 		var on = String(o.get("name", o["id"]))
 		_what_at = Vector2(float(o["x"]), float(o["y"]))
-		return ["$world_caravan_escort_road$", "$world_sealed_letter$", "$world_patrol_border$", "$world_pursuing_rogue_toward$"][clampi(ri + randi() % 2 - 1, 0, 3)] % on
+		return Lang.fmt(["$world_caravan_escort_road$", "$world_sealed_letter$", "$world_patrol_border$", "$world_pursuing_rogue_toward$"][clampi(ri + randi() % 2 - 1, 0, 3)], on)
 	return "$world_border_patrol$"
 
 
