@@ -191,6 +191,13 @@ func _active() -> bool:
 	return true
 
 
+## Bu öğrenci şu an seninle görevde mi (bedenini bu takım yürütür; Friends.on_duty)
+func holds(id: String) -> bool:
+	if members.any(func(m): return String(m["id"]) == id):
+		return true
+	return id in ids() and _active() and _in_team(LazyFx.g("Friends").all().get(id, {}))
+
+
 func _spawn(id: String) -> Node:
 	var f: Dictionary = LazyFx.g("Friends").all()[id]
 	var e = Enemy.new()
@@ -266,7 +273,7 @@ func _process(dt: float) -> void:
 			Hud.msg("%s yaralandı ve geri çekildi. Biraz sonra yanına döner." % String(LazyFx.g("Friends").all()[m["id"]]["name"]), Color(1, 0.75, 0.5))
 		elif float(m["down"]) > 0.0:
 			m["down"] = float(m["down"]) - 0.4
-		else:
+		elif LazyFx.g("Friends").make_room(String(m["id"])):
 			m["node"] = _spawn(m["id"])
 		i += 1
 

@@ -14,6 +14,8 @@ PROJ = os.path.join(ROOT, 'godot')
 mode = sys.argv[1] if len(sys.argv) > 1 else 'test'
 assert mode in ('test', 'main', 'arena')   # arena: bire bir dövüş arenası deneme exe'si (adı ARENA içerince arena kipi açılır)
 subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'loop_guard.py')], check=True)   # süre harcamayan tekrarlı Tween yayın motorunu kilitler
+if mode == 'main':   # İngilizcesi olmayan yazıyla yayın çıkmasın (Discord 2026-12-30: yarım çeviri)
+    subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'i18n_extract.py'), '--denetle'], check=True)
 
 ver_file = os.path.join(ROOT, 'VERSION')
 version = open(ver_file).read().strip() if os.path.exists(ver_file) else '0.2.0'
@@ -68,7 +70,7 @@ if mode != 'test':
     # build.json'da dünya anahtarı varken oyun kendi kayıt klasörüne (user://bake) pişirir; geliştirme koşusu _tmp/bake_dev'e
     _pj = open(os.path.join(PROJ, 'project.godot'), encoding='utf8').read()
     _cu = re.search(r'custom_user_dir_name="([^"]+)"', _pj)   # oyunun kayıt klasörü (project.godot'ta sabit; yeniden adlandırmada değişir)
-    _ud = os.path.join(os.environ.get('APPDATA', ''), *(_cu.group(1).split('/') if _cu else ['Godot', 'app_userdata', 'Shinobi Yolu']), 'bake')
+    _ud = os.path.join(os.environ.get('APPDATA', ''), *(_cu.group(1).split('/') if _cu else ['Godot', 'app_userdata', 'ChakraWarriors']), 'bake')
     def _find(vid):
         for d in (_bdir, _ud):
             c = [os.path.join(d, '%s_%s.%s' % (vid, _wk, e)) for e in ('scn', 'dat')]
@@ -106,7 +108,7 @@ if not (os.path.exists(_elstamp) and open(_elstamp).read().strip() == _elk):
     print('Kıyafetler pişiriliyor (~5-10 dk)...')
     _pj2 = open(os.path.join(PROJ, 'project.godot'), encoding='utf8').read()
     _cu2 = re.search(r'custom_user_dir_name="([^"]+)"', _pj2)
-    _src = os.path.join(os.environ.get('APPDATA', ''), *(_cu2.group(1).split('/') if _cu2 else ['Godot', 'app_userdata', 'Shinobi Yolu']), 'el_prebake')
+    _src = os.path.join(os.environ.get('APPDATA', ''), *(_cu2.group(1).split('/') if _cu2 else ['Godot', 'app_userdata', 'ChakraWarriors']), 'outfits_prebake')
     _psrc = os.path.join(os.path.dirname(_src), 'pb_prebake')
     shutil.rmtree(_src, ignore_errors=True)
     shutil.rmtree(_psrc, ignore_errors=True)

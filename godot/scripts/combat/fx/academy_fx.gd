@@ -80,9 +80,9 @@ static func feet_chakra(c: Node3D, bones: Array, dur: float) -> void:
 		var tw = Game.safe_loops(mi.create_tween(), int(dur / 0.5))
 		tw.tween_property(mat, "albedo_color:a", 0.3, 0.25)
 		tw.tween_property(mat, "albedo_color:a", 0.8, 0.25)
-		c.get_tree().create_timer(dur).timeout.connect(func():
+		c.get_tree().create_timer(dur).timeout.connect(Combat.if_alive([ba], func():
 			if is_instance_valid(ba):
-				ba.queue_free())
+				ba.queue_free()))
 
 
 ## Nawanuke: 6-9 kısa ip parçası (bükümlü iki tel), savrulur, düşer, yerde bir süre kalıp söner
@@ -103,10 +103,10 @@ static func rope_snap(at: Vector3) -> void:
 		var peak = (mi.global_position + land) * 0.5 + Vector3.UP * rng.randf_range(0.5, 1.0)
 		var p0 = mi.global_position
 		var tw = mi.create_tween()
-		tw.tween_method(func(u: float):
+		tw.tween_method(Combat.if_alive([mi], func(u: float):
 			if is_instance_valid(mi):
 				mi.global_position = p0.lerp(peak, u).lerp(peak.lerp(land, u), u)
-				mi.rotation.x += 0.25, 0.0, 1.0, 0.55)
+				mi.rotation.x += 0.25), 0.0, 1.0, 0.55)
 		tw.tween_property(mi, "rotation", Vector3(PI * 0.5, mi.rotation.y, 0), 0.05)
 		tw.tween_interval(2.0)
 		tw.tween_property(mat, "albedo_color:a", 0.0, 0.6)

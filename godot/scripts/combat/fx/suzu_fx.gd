@@ -146,8 +146,10 @@ static func _plant(field: Dictionary, pos: Vector3) -> void:
 static func _run(who: Node3D, field: Dictionary) -> void:
 	var nodes := {"bells": [], "strings": []}
 	var root_box := {}
+	var who_w = weakref(who)   # yakalanan düğüm silinince motor her karede uyarı basıyordu
 	var fn = func(dt: float) -> bool:
-		if not is_instance_valid(who) or who.is_dead():
+		var who_ = who_w.get_ref()
+		if not is_instance_valid(who_) or who_.is_dead():
 			return true
 		field["t"] += dt
 		var t: float = field["t"]
@@ -167,7 +169,7 @@ static func _run(who: Node3D, field: Dictionary) -> void:
 			st.extra_cull_margin = 30.0
 			root.add_child(st)
 			nodes["strings"].append(st)
-		var hand = _hand(who)
+		var hand = _hand(who_)
 		for i in bells.size():
 			var p: Vector3 = bells[i]
 			var sway = sin(t * 22.0 + i) * 0.03
@@ -180,7 +182,7 @@ static func _run(who: Node3D, field: Dictionary) -> void:
 		var r: int = field["ring"]
 		if r < RINGS.size() and t >= float(RINGS[r]):
 			field["ring"] = r + 1
-			_ring(who, field, root)
+			_ring(who_, field, root)
 		return false
 	root_box["n"] = Kit.ticker(who.global_position, fn)
 
@@ -240,6 +242,6 @@ static func _daze(who: Node3D, f: Node3D) -> void:
 		if k == 0:
 			pj.decoy(who, at, STUN + 0.3)
 		else:
-			who.get_tree().create_timer(0.035 * k).timeout.connect(func():
+			who.get_tree().create_timer(0.035 * k).timeout.connect(Combat.if_alive([who], func():
 				if is_instance_valid(who) and who.get("model") != null:
-					pj.decoy(who, at, STUN + 0.3 - 0.035 * k))
+					pj.decoy(who, at, STUN + 0.3 - 0.035 * k)))

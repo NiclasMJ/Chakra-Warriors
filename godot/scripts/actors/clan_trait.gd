@@ -259,10 +259,10 @@ func _shadow_bind(t: Node3D) -> void:
 	tw.tween_method(func(k: float):
 		strip.scale = Vector3(1, 1, maxf(0.01, L * k))
 		strip.global_position = Vector3(a.x, Game.ground_height(mid.x, mid.z) + 0.05, a.z).lerp(Vector3(mid.x, Game.ground_height(mid.x, mid.z) + 0.05, mid.z), k), 0.0, 1.0, 0.5)
-	tw.tween_callback(func():
+	tw.tween_callback(Combat.if_alive([t], func():
 		if is_instance_valid(t) and t.global_position.distance_to(b) < 4.0 and t.has_method("apply_status"):
 			t.apply_status("bind", 2.2)
-			Combat.popup_text(t.global_position + Vector3.UP * 2.0, "Gölgen bağlandı!", Color(0.6, 0.6, 0.7)))
+			Combat.popup_text(t.global_position + Vector3.UP * 2.0, "Gölgen bağlandı!", Color(0.6, 0.6, 0.7))))
 	tw.tween_interval(2.2)
 	tw.tween_callback(strip.queue_free)
 
@@ -275,7 +275,7 @@ func _body_slam(t: Node3D) -> void:
 	var base: Vector3 = m.scale
 	var tw := m.create_tween()
 	tw.tween_property(m, "scale", base * 2.6, 0.35).set_trans(Tween.TRANS_BACK)
-	tw.tween_callback(func():
+	tw.tween_callback(Combat.if_alive([t], func():
 		if not is_instance_valid(t):
 			return
 		var land := t.global_position
@@ -284,7 +284,7 @@ func _body_slam(t: Node3D) -> void:
 		VFX.cracks(land, 5.0)
 		if Game.world:
 			Game.world.env.add_shake(0.6)
-		Combat.hit_sphere(f, land + Vector3.UP, 3.2, {"dmg": 22.0 * f.power, "knock": 16.0, "launch": 4.0, "kind": "heavy", "hitstop": 0.1}))
+		Combat.hit_sphere(f, land + Vector3.UP, 3.2, {"dmg": 22.0 * f.power, "knock": 16.0, "launch": 4.0, "kind": "heavy", "hitstop": 0.1})))
 	tw.tween_interval(1.4)
 	tw.tween_property(m, "scale", base, 0.3)
 
@@ -296,15 +296,15 @@ func _swarm(t: Node3D) -> void:
 	var cloud := FX.burst(from, {"amount": 60, "life": 1.6, "add": false, "size": 0.12, "vmin": 1, "vmax": 3, "gravity": Vector3.ZERO,
 		"colors": [Color(0.05, 0.05, 0.04, 1), Color(0.1, 0.1, 0.08, 0)]})
 	var tw := create_tween()
-	tw.tween_method(func(k: float):
+	tw.tween_method(Combat.if_alive([cloud, t], func(k: float):
 		if is_instance_valid(cloud) and is_instance_valid(t):
-			cloud.global_position = from.lerp(t.global_position + Vector3.UP, k), 0.0, 1.0, 0.7)
-	tw.tween_callback(func():
+			cloud.global_position = from.lerp(t.global_position + Vector3.UP, k)), 0.0, 1.0, 0.7)
+	tw.tween_callback(Combat.if_alive([t], func():
 		if is_instance_valid(t):
 			Combat.hit_sphere(f, t.global_position + Vector3.UP, 1.6, {"dmg": 6.0 * f.power, "knock": 0.0, "kind": "light"})
 			_juken(t, 18.0)
 			if t.has_method("apply_status"):
-				t.apply_status("slow", 3.0))
+				t.apply_status("slow", 3.0)))
 
 
 # ------------------------------------------------------------------ düello

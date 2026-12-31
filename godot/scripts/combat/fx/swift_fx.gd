@@ -139,7 +139,7 @@ static var _gcache := {}
 # ================================================================== malzemeler / parçacık şekilleri (kendi)
 static func _shader_mat(code: String) -> ShaderMaterial:
 	var sh = Shader.new()
-	sh.code = code
+	sh.code = Game.sh(code)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	return m
@@ -684,9 +684,9 @@ static func _smear(pj: PathJutsu, s0: Vector3, s1: Vector3) -> void:
 	fm.set_instance_shader_parameter("seed", randf() * 30.0)
 	fm.set_instance_shader_parameter("drift", Vector3(0, 0, -0.2))
 	var tw = root.create_tween()
-	tw.tween_method(func(f: float):
+	tw.tween_method(Combat.if_alive([fm], func(f: float):
 		if is_instance_valid(fm):
-			fm.set_instance_shader_parameter("tear", f), 0.0, 1.0, 0.16)
+			fm.set_instance_shader_parameter("tear", f)), 0.0, 1.0, 0.16)
 	_life(root, 0.03, 0.12, 0.05)
 
 

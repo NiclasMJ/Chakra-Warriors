@@ -35,6 +35,7 @@ static func _hound() -> Node3D:
 		b.add("cone", Vector3(0.45 * sgn, 0.05, -0.45), Vector3(0.12, 0.35, 0.12), Color.WHITE, Vector3(70, 0, 60 * sgn), 5)
 		b.add("cone", Vector3(0.4 * sgn, 0.0, 0.5), Vector3(0.12, 0.3, 0.12), Color.WHITE, Vector3(80, 0, 55 * sgn), 5)
 	var body = L.mi_of(b.build(body_m), body_m)
+	var body_w = Combat.weak(body)
 	body.material_overlay = ol
 	root_n.add_child(body)
 	# kırmızı gözler ve ağız (kaynaktaki gibi)
@@ -63,6 +64,7 @@ static func _hound() -> Node3D:
 		legs.append([piv, q[2]])
 	# kuyruk
 	var tail = Node3D.new()
+	var tail_w = Combat.weak(tail)
 	tail.position = Vector3(0, 0.35, 1.0)
 	var tm = L.mi_of(cm, lm)
 	tm.material_overlay = ol
@@ -74,14 +76,16 @@ static func _hound() -> Node3D:
 	# dörtnala: bacaklar savrulur, gövde iner kalkar, kuyruk sallanır
 	var p = RaitonLib.Pulse.new()
 	p.fn = func(_node, _dt, age) -> bool:
-		if not is_instance_valid(body):
+		var tail_ = tail_w.get_ref()
+		var body_ = body_w.get_ref()
+		if not is_instance_valid(body_):
 			return false
 		for lg in legs:
 			var pv: Node3D = lg[0]
 			pv.rotation.x = sin(age * 15.0 + float(lg[1])) * 0.8
-		body.position.y = absf(sin(age * 15.0)) * 0.12
-		tail.rotation.x = -0.6 + sin(age * 15.0) * 0.25
-		tail.rotation.y = sin(age * 9.0) * 0.4
+		body_.position.y = absf(sin(age * 15.0)) * 0.12
+		tail_.rotation.x = -0.6 + sin(age * 15.0) * 0.25
+		tail_.rotation.y = sin(age * 9.0) * 0.4
 		return true
 	root_n.add_child(p)
 	root_n.scale = Vector3.ONE * 1.15
@@ -129,18 +133,20 @@ static func _hound_burst(p: Vector3) -> void:
 
 static func raiju_tsuiga(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 26.0)
+	var tt_w = Combat.weak(tt)
 	pj.busy(c, 0.6)
 	L.hand_charge(pj, c, 0.4, RAI, 1.2)
 	var hf = L.hand_fn(pj, c)
 	L.converge(hf, 1.4, 0.2, RAI, 12)
-	pj.after(0.2, func():
+	pj.after(0.2, Combat.if_alive([c], func():
+		var tt_ = tt_w.get_ref()
 		if not pj.live(c):
 			return
 		var from = pj.gp(c.global_position + c.face_dir() * 1.0) + Vector3.UP * 0.7
 		var hound = _hound()
-		var dir = pj.aim_at(c, tt, from)
+		var dir = pj.aim_at(c, tt_, from)
 		dir.y = 0
-		var pr = pj.shot(c, from, dir.normalized(), 24.0, hound, pj.inf(c, "raiton_raiju_tsuiga", 1.1, {"knock": 10.0, "kind": "heavy", "element": "raiton", "stun": 0.8}), tt, false, 2.0, func(p, _h):
+		var pr = pj.shot(c, from, dir.normalized(), 24.0, hound, pj.inf(c, "raiton_raiju_tsuiga", 1.1, {"knock": 10.0, "kind": "heavy", "element": "raiton", "stun": 0.8}), tt_, false, 2.0, func(p, _h):
 			_hound_burst(p))
 		pr.homing_turn = 4.0
 		pr.radius = 0.8
@@ -149,12 +155,14 @@ static func raiju_tsuiga(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		L.crackle(L.follow_fn(pr, Vector3.UP * 0.2), 1.0, 2.0, RAI, 5, 0.04, 0.06, pr)
 		_streamers(pr, RAI, 2.0)
 		# patiler yerde küçük yanık + kısa ark bırakır
+		var pr_w = Combat.weak(pr)
 		pj.every(2.0, 0.14, func(_i, _k):
-			if L.alive(pr):
-				var g = L.floor_at(pr.global_position)
-				if pr.global_position.y - g.y < 1.6:
+			var pr_ = pr_w.get_ref()
+			if L.alive(pr_):
+				var g = L.floor_at(pr_.global_position)
+				if pr_.global_position.y - g.y < 1.6:
 					L.scorch(g + L.hdir() * 0.25, 0.35, RAI, 2.5, 0.5)
-					L.bolt(g + Vector3.UP * 0.05, g + L.hdir() * 0.8 + Vector3.UP * 0.05, RAI, 0.03, 0.15, 0, 0.3, 0.05, 3), Callable()))
+					L.bolt(g + Vector3.UP * 0.05, g + L.hdir() * 0.8 + Vector3.UP * 0.05, RAI, 0.03, 0.15, 0, 0.3, 0.05, 3), Callable())))
 	Sfx.play("chidori", c.global_position, 1.2)
 
 
@@ -226,11 +234,11 @@ static func ikazuchi_unagi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.st(tt, "bind", 2.0)
 	_eel(pj, c, tt, 2.0)
 	L.body_arcs(tt, 2.0, GOLD, 3, 0.035)
-	pj.every(2.0, 0.4, func(_i, _k):
+	pj.every(2.0, 0.4, Combat.if_alive([tt], func(_i, _k):
 		if pj.live(tt):
 			L.flash(tt.global_position + Vector3.UP, 1.5, GOLD, 0.12, 7.0)
 			L.sparks(tt.global_position + Vector3.UP, 8, YEL, 6.0, 0.3)
-			tt.take_hit(pj.inf(c, "raiton_ikazuchi_unagi", 0.25, {"knock": 0.0, "kind": "light", "element": "raiton"})), Callable())
+			tt.take_hit(pj.inf(c, "raiton_ikazuchi_unagi", 0.25, {"knock": 0.0, "kind": "light", "element": "raiton"}))), Callable())
 	Sfx.play("thunder", tt.global_position, 1.5)
 
 
@@ -260,20 +268,22 @@ static func raikyu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	for k in 5:
 		L.bolt(from, from + Vector3(randf_range(-0.6, 0.6), randf_range(-0.4, 0.6), randf_range(-0.6, 0.6)), YEL, 0.04, 0.25, 1, 0.3)
 	var tt = pj.tg(c, t, 26.0)
+	var tt_w = Combat.weak(tt)
 	L.converge(from, 1.2, 0.2, GOLD, 10)
 	L.flash(from, 0.8, GOLD, 0.2, 10.0)
-	pj.after(0.2, func():
+	pj.after(0.2, Combat.if_alive([c], func():
+		var tt_ = tt_w.get_ref()
 		if not pj.live(c):
 			return
 		var ball = Node3D.new()
 		ball.add_child(L.orb(0.42, Color(1, 1, 0.92), Color(1.0, 0.82, 0.4), Color(1.0, 0.55, 0.15)))
 		var info = {"knock": 8.0 * 1.2, "kind": "heavy", "element": "raiton", "hitstop": 0.05}
 		info.merge({"stun": 0.6}, true)
-		var pr = pj.shot(c, from, pj.aim_at(c, tt, from), 34.0, ball, pj.inf(c, "raikyu", 0.9, info), null, false, 1.6, func(p, _h):
+		var pr = pj.shot(c, from, pj.aim_at(c, tt_, from), 34.0, ball, pj.inf(c, "raikyu", 0.9, info), null, false, 1.6, func(p, _h):
 			_raikyu_pop(p))
 		pr.radius = 0.35 + 1.0 * 0.4
 		L.crackle(L.follow_fn(pr), 0.7, 1.6, Color(1.0, 0.97, 0.85), 4, 0.025, 0.05, pr)
-		L.trail(pr, GOLD, 0.2, 0.15, 0.1))
+		L.trail(pr, GOLD, 0.2, 0.15, 0.1)))
 	Sfx.play("chidori", from, 1.4, 0.6)
 
 
@@ -300,14 +310,18 @@ static func _lance(a: Vector3, b: Vector3, col: Color, dur: float) -> void:
 
 
 static func raigeki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 6.0)
+	var tt_w = Combat.weak(tt)
 	L.hand_charge(pj, c, 0.5, RAI, 1.3)
 	var hf = L.hand_fn(pj, c)
 	L.converge(hf, 1.6, 0.3, RAI, 14)
 	pj.busy(c, 0.6)
 	pj.after(0.15, func():
-		pj._jump_at(c, tt, 0.0, 14.0 if tt else 3.0))
-	pj.after(0.3, func():
+		var tt_ = tt_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		pj._jump_at(c_, tt_, 0.0, 14.0 if tt_ else 3.0))
+	pj.after(0.3, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		pj.anim(c, "cross", 1.6)
@@ -324,7 +338,7 @@ static func raigeki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		for e in pj.hit(c, at, 1.8, pj.inf(c, "raigeki", 1.3, {"knock": 8.0, "kind": "heavy", "element": "raiton"})):
 			pj.st(e, "stun", 0.9)
 			L.body_arcs(e, 0.9, RAI, 4)
-		Sfx.play("thunder", at, 1.4))
+		Sfx.play("thunder", at, 1.4)))
 
 
 # ═════════════════════════════════════════ Raisen ═════════════════════════════════════════
@@ -382,8 +396,10 @@ static func _raisen_hit(p: Vector3) -> void:
 
 
 static func raisen(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 0.6)
 	var tt = pj.tg(c, t, 26.0)
+	var tt_w = Combat.weak(tt)
 	# elde şimşek yüklü shuriken belirir, fırlatma hareketinin bırakış anında elden çıkar (elle uyumlu)
 	if c.get("model") and c.model.has_method("hold_temp"):
 		c.model.hold_temp("el_shuriken", 0.32, "Right", 0.45)
@@ -392,19 +408,21 @@ static func raisen(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		ba.add_child(L.orb(0.1, Color(1, 1, 1), RAI, Color(0.4, 0.7, 1.0)))
 		L.crackle(L.follow_fn(ba), 0.3, 0.32, RAI, 3, 0.02, 0.05, ba)
 		pj.free_after(0.32, ba)
-	pj.after(0.3, func():
+	pj.after(0.3, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		var from = pj.hand_pos(c, true)
 		L.flash(from, 0.9, RAI, 0.08, 8.0)
 		for k in 4:
 			pj.after(k * 0.05, func():
+				var tt__ = tt_w.get_ref()
+				var c__: Node3D = c_w.get_ref()
 				var star = _shuriken(0.6)
-				var pr = pj.shot(c, from, pj.aim_at(c, tt, from).rotated(Vector3.UP, (k - 1.5) * 0.05), 40.0, star, pj.inf(c, "raisen", 0.3, {"knock": 2.0, "kind": "light", "element": "raiton", "stun": 0.3}), tt, false, 1.2, func(p, _h):
+				var pr = pj.shot(c__, from, pj.aim_at(c__, tt__, from).rotated(Vector3.UP, (k - 1.5) * 0.05), 40.0, star, pj.inf(c__, "raisen", 0.3, {"knock": 2.0, "kind": "light", "element": "raiton", "stun": 0.3}), tt__, false, 1.2, func(p, _h):
 					_raisen_hit(p))
 				pr.spin = Vector3(0, 28, 0)
 				_disc_ring(pr, RAI)
-				L.trail(pr, RAI, 0.06, 0.12, 0.04)))
+				L.trail(pr, RAI, 0.06, 0.12, 0.04))))
 	Sfx.play("chidori", c.global_position, 1.6, 0.5)
 
 
@@ -447,7 +465,7 @@ static func raigyaku_suihei_choppu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.6)
 	pj.after(0.12, func():
 		pj._jump_at(c, tt, 0.0, 10.0 if tt else 3.0))
-	pj.after(0.25, func():
+	pj.after(0.25, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		pj.anim(c, "slash_b", 1.8)
@@ -464,7 +482,7 @@ static func raigyaku_suihei_choppu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		L.light(at + d, RAI, 5.0, 8.0, 0.2)
 		Combat.hit_zone(c, c.global_position, d, 3.2, 75.0, 2.0, pj.inf(c, "raigyaku_suihei_choppu", 1.3, {"knock": 10.0, "kind": "heavy", "element": "raiton", "stun": 0.5}))
 		pj.shake(0.4)
-		Sfx.play("thunder", c.global_position, 1.7, 0.6))
+		Sfx.play("thunder", c.global_position, 1.7, 0.6)))
 
 
 # ═════════════════════════════════════════ Kaminarimon: Denkō Ken ═════════════════════════════════════════
@@ -502,7 +520,7 @@ static func denko_ken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	L.hand_charge(pj, c, 0.6, EMAG, 1.6)
 	L.converge(L.hand_fn(pj, c), 1.2, 0.25, EMAG, 10)
 	pj._jump_at(c, tt, 0.3, 8.0)
-	pj.after(0.25, func():
+	pj.after(0.25, Combat.if_alive([c], func():
 		if pj.live(c):
 			var d = c.face_dir()
 			var at = c.global_position + Vector3.UP * 1.1 + d * 1.2
@@ -515,7 +533,7 @@ static func denko_ken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			L.sparks(at, 18, EMAG, 10.0, 0.3, d, 0.6)
 			L.wet_shock(at, 1.4)
 			for e in pj.hit(c, at, 2.2, pj.inf(c, "kaminarimon_denko_ken", 1.4, {"knock": 12.0, "kind": "heavy", "element": "raiton", "stun": 0.8})):
-				L.body_arcs(e, 0.8, EMAG, 5))
+				L.body_arcs(e, 0.8, EMAG, 5)))
 	Sfx.play("chidori", c.global_position, 1.3)
 
 
@@ -680,7 +698,7 @@ static func jinraisen(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var from = pj.hand_pos(c, true)
 	L.converge(from, 1.0, 0.15, WHITE, 10)
 	L.crackle(from, 0.35, 0.15, WHITE, 3, 0.025)
-	pj.after(0.15, func():
+	pj.after(0.15, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		var ad = pj.aim_at(c, tt, from)
@@ -696,7 +714,7 @@ static func jinraisen(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			for k in 4:
 				L.bolt(ip, ip + (ad + L.rdir() * 0.6).normalized() * randf_range(1.5, 2.5), RAI, 0.06, 0.25, 1, 0.25, 0.04)
 			L.wet_shock(ip, 1.0)
-		Sfx.play("thunder", from, 1.8, 0.6))
+		Sfx.play("thunder", from, 1.8, 0.6)))
 
 
 # ═════════════════════════════════════════ Raitoningu Sutorēto ═════════════════════════════════════════
@@ -732,10 +750,10 @@ static func raitoningu_sutoreto(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var d = pj._jump_at(c, tt, 0.0, 20.0 if tt else 5.0)
 	pj.busy(c, 0.5)
 	L.speed_lines(c, d, 0.22, Color(0.7, 0.85, 1.0))
-	pj.every(0.18, 0.045, func(_i, _k):
+	pj.every(0.18, 0.045, Combat.if_alive([c], func(_i, _k):
 		if pj.live(c):
-			L.scorch(L.floor_at(c.global_position), 0.3, RAI, 2.0, 0.3), Callable())
-	pj.after(0.18, func():
+			L.scorch(L.floor_at(c.global_position), 0.3, RAI, 2.0, 0.3)), Callable())
+	pj.after(0.18, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		pj.anim(c, "cross", 2.0)
@@ -751,7 +769,7 @@ static func raitoningu_sutoreto(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		for e in pj.hit(c, at, 1.8, pj.inf(c, "raitoningu_sutoreto", 1.5, {"knock": 18.0, "kind": "heavy", "element": "raiton", "stun": 0.5})):
 			L.body_arcs(e, 0.5, RAI, 3)
 		pj.shake(0.25)
-		Sfx.play("thunder", at, 1.6, 0.6))
+		Sfx.play("thunder", at, 1.6, 0.6)))
 
 
 # ═════════════════════════════════════════ Hebi Ikazuchi ═════════════════════════════════════════
@@ -761,6 +779,7 @@ static func raitoningu_sutoreto(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 ## yönüne döner
 static func _snake_head(col: Color) -> Node3D:
 	var root_n = Node3D.new()
+	var root_n_w = Combat.weak(root_n)
 	var inner = Node3D.new()
 	inner.scale = Vector3.ONE * 1.2
 	root_n.add_child(inner)
@@ -777,6 +796,7 @@ static func _snake_head(col: Color) -> Node3D:
 	inner.add_child(skull)
 	# alt çene: mafsaldan aşağı açılır
 	var jaw = Node3D.new()
+	var jaw_w = Combat.weak(jaw)
 	jaw.position = Vector3(0, -0.05, 0.15)
 	inner.add_child(jaw)
 	var jb = MB.new()
@@ -811,14 +831,16 @@ static func _snake_head(col: Color) -> Node3D:
 	jaw.add_child(L.mi_of(lf.build(fang), fang))
 	var p = RaitonLib.Pulse.new()
 	p.fn = func(_node, _dt, age) -> bool:
-		if not is_instance_valid(jaw):
+		var root_n_ = root_n_w.get_ref()
+		var jaw_ = jaw_w.get_ref()
+		if not is_instance_valid(jaw_):
 			return false
-		jaw.rotation.x = -(0.3 + 0.2 * absf(sin(age * 9.0)))
-		var par = root_n.get_parent()
+		jaw_.rotation.x = -(0.3 + 0.2 * absf(sin(age * 9.0)))
+		var par = root_n_.get_parent()
 		if par != null and par.get("vel") != null:
 			var v: Vector3 = par.get("vel")
 			if v.length() > 0.1:
-				root_n.look_at(root_n.global_position + v, Vector3.UP if absf(v.normalized().y) < 0.95 else Vector3.RIGHT)
+				root_n_.look_at(root_n_.global_position + v, Vector3.UP if absf(v.normalized().y) < 0.95 else Vector3.RIGHT)
 		return true
 	root_n.add_child(p)
 	return root_n
@@ -934,14 +956,16 @@ static func _snake_bite(p: Vector3, col: Color) -> void:
 static func hebi_ikazuchi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.7)
 	var tt = pj.tg(c, t, 28.0)
+	var tt_w = Combat.weak(tt)
 	var from = pj.hand_pos(c, true)
 	L.converge(from, 1.4, 0.2, YEL, 12)
 	L.crackle(from, 0.5, 0.2, YEL, 4, 0.03)
-	pj.after(0.2, func():
+	pj.after(0.2, Combat.if_alive([c], func():
+		var tt_ = tt_w.get_ref()
 		if not pj.live(c):
 			return
 		var head = _snake_head(YEL)
-		var pr = pj.shot(c, from, pj.aim_at(c, tt, from), 22.0, head, pj.inf(c, "raiton_hebi_ikazuchi", 1.4, {"knock": 10.0, "kind": "heavy", "element": "raiton", "stun": 0.8}), tt, false, 2.4, func(p, _h):
+		var pr = pj.shot(c, from, pj.aim_at(c, tt_, from), 22.0, head, pj.inf(c, "raiton_hebi_ikazuchi", 1.4, {"knock": 10.0, "kind": "heavy", "element": "raiton", "stun": 0.8}), tt_, false, 2.4, func(p, _h):
 			_snake_bite(p, YEL))
 		pr.homing_turn = 5.0
 		var age = {"t": 0.0}
@@ -949,7 +973,7 @@ static func hebi_ikazuchi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			age["t"] += dt
 			p.vel = p.vel.rotated(Vector3.UP, sin(age["t"] * 14.0) * 0.08)
 		_snake_body(pr, YEL)
-		L.crackle(L.follow_fn(pr), 0.7, 2.4, YEL, 3, 0.03, 0.06, pr))
+		L.crackle(L.follow_fn(pr), 0.7, 2.4, YEL, 3, 0.03, 0.06, pr)))
 	Sfx.play("chidori", from, 1.2)
 
 
@@ -976,6 +1000,7 @@ static func _rod(col: Color) -> Node3D:
 ## Saplanan çubuk: hedefin gövdesinde (ya da çarpma noktasında) 1.5 sn kalır; tepesinden çevreye ve yere şimşek fışkırır,
 ## yere değen uçlar küçük yanık bırakır
 static func _rod_strike(pj: PathJutsu, p: Vector3, h: Node3D, d: Vector3) -> void:
+	var h_w = weakref(h)
 	var planted = _rod(RAI)
 	if h and pj.live(h):
 		h.add_child(planted)
@@ -987,7 +1012,8 @@ static func _rod_strike(pj: PathJutsu, p: Vector3, h: Node3D, d: Vector3) -> voi
 		planted.look_at(planted.global_position + d, Vector3.UP if absf(d.normalized().y) < 0.95 else Vector3.RIGHT)
 	pj.free_after(1.5, planted)
 	pj.every(1.5, 0.08, func(_i, _k):
-		var q = h.global_position + Vector3.UP if h and pj.live(h) else p
+		var h_: Node3D = h_w.get_ref()
+		var q = h_.global_position + Vector3.UP if h_ and pj.live(h_) else p
 		var e = q + Vector3(randf_range(-2.5, 2.5), randf_range(-1, 2.5), randf_range(-2.5, 2.5))
 		L.bolt(q, e, RAI, 0.1, 0.12, 2)
 		if randf() < 0.25:
@@ -1211,8 +1237,8 @@ static func kaminari_shibari(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.st(tt, "bind", 3.0)
 	_cage(pj, tt, 3.0, RAI)
 	L.body_arcs(tt, 3.0, RAI, 3, 0.03)
-	pj.every(3.0, 0.5, func(_i, _k):
+	pj.every(3.0, 0.5, Combat.if_alive([tt], func(_i, _k):
 		if pj.live(tt):
 			L.flash(tt.global_position + Vector3.UP * 1.1, 0.9, RAI, 0.08, 6.0)
-			tt.take_hit(pj.inf(c, "raiton_kaminari_shibari", 0.2, {"knock": 0.0, "kind": "light", "element": "raiton"})), Callable())
+			tt.take_hit(pj.inf(c, "raiton_kaminari_shibari", 0.2, {"knock": 0.0, "kind": "light", "element": "raiton"}))), Callable())
 	Sfx.play("thunder", tt.global_position, 1.3)

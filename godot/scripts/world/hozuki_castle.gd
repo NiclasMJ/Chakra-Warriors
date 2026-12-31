@@ -371,7 +371,7 @@ static var _swirl_mat: ShaderMaterial = null
 static func _swirl(r: float) -> MeshInstance3D:
 	if _swirl_mat == null:
 		var sh := Shader.new()
-		sh.code = """shader_type spatial;
+		sh.code = Game.sh("""shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled;
 uniform float arms = 4.0;
 void fragment() {
@@ -385,7 +385,7 @@ void fragment() {
 	vec3 col = mix(vec3(0.03, 0.08, 0.1), vec3(0.75, 0.85, 0.88), foam);
 	ALBEDO = col;
 	ALPHA = clamp(foam * 0.85 + core * 0.9 + (1.0 - r) * 0.15, 0.0, 1.0) * smoothstep(1.0, 0.8, r);
-}"""
+}""")
 		_swirl_mat = ShaderMaterial.new()
 		_swirl_mat.shader = sh
 	var pm := PlaneMesh.new()

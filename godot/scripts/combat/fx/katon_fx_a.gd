@@ -41,19 +41,21 @@ static func _bolt_marks(pj: PathJutsu, at: Vector3, s: float, ep: float) -> void
 ## Element mermisi (eski ortak atışın oynanışı birebir): delay sonra ağızdan nişana, info/yarıçap/ömür aynı.
 ## body: mermi görselini kuran Callable, tick: uçuş görseli (p, dt), boom: çarpma görseli (pos, ep)
 static func _bolt(pj: PathJutsu, c: Node3D, id: String, tt: Node3D, from: Vector3, size: float, speed: float, mul: float, extra: Dictionary, impact_s: float, delay: float, body: Callable, tick: Callable, boom: Callable) -> void:
-	pj.after(delay, func():
+	var tt_w = weakref(tt)
+	pj.after(delay, Combat.if_alive([c], func():
+		var tt_: Node3D = tt_w.get_ref()
 		if not pj.live(c):
 			return
 		var info = {"knock": 8.0 * impact_s, "kind": "heavy", "element": "katon", "hitstop": 0.05}
 		info.merge(extra, true)
-		var pr = pj.shot(c, from, pj.aim_at(c, tt, from), speed, body.call(), pj.inf(c, id, mul, info), null, false, 1.6)
+		var pr = pj.shot(c, from, pj.aim_at(c, tt_, from), speed, body.call(), pj.inf(c, id, mul, info), null, false, 1.6)
 		pr.radius = 0.35 + size * 0.4
 		var ep = pr.epic
 		pr.on_hit = func(p: Vector3, _h: Node3D) -> void:
 			boom.call(p, ep)
 			_bolt_marks(pj, p, impact_s, ep)
 		if tick.is_valid():
-			pr.on_tick = tick)
+			pr.on_tick = tick))
 
 
 ## Yakın dövüş isabetinde (eski isabet kıvılcımı yerine) kısa ateş parlaması: hale + dışa yalayan diller + kor
@@ -99,6 +101,7 @@ static func katon_housenka(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	for i in 5:
 		var d = dir.rotated(Vector3.UP, deg_to_rad(-24 + i * 12)) + Vector3.UP * randf_range(0.0, 0.15)
 		var pr = Projectile.new()
+		var pr_w = Combat.weak(pr)
 		pr.shooter = c
 		pr.vel = d.normalized() * 22.0
 		pr.radius = 0.6
@@ -107,15 +110,20 @@ static func katon_housenka(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		pr.homing_turn = 2.5
 		pr.info = {"dmg": 8.0 * m, "element": "katon", "knock": 3.0, "kind": "light", "hitstop": 0.02, "burn": 1.5}
 		var vis = _housenka_body()
+		var vis_w = Combat.weak(vis)
 		pr.add_child(vis)
 		var star: Node3D = vis.get_node("star")
+		var star_w = Combat.weak(star)
 		var tst = {}
 		pr.on_tick = func(p: Projectile, dt: float) -> void:
-			if is_instance_valid(star):
-				star.rotate_object_local(Vector3.FORWARD, dt * 28.0)
-			KatonLib.fireball_tick(pj, vis, p.global_position, p.vel, 0.42, tst, dt, KatonLib.PAL_FIRE)
+			var vis_ = vis_w.get_ref()
+			var star_: Node3D = star_w.get_ref()
+			if is_instance_valid(star_):
+				star_.rotate_object_local(Vector3.FORWARD, dt * 28.0)
+			KatonLib.fireball_tick(pj, vis_, p.global_position, p.vel, 0.42, tst, dt, KatonLib.PAL_FIRE)
 		pr.on_hit = func(pos: Vector3, _tg: Node3D) -> void:
-			_housenka_pop(pj, pos, pr.vel, pr.epic)
+			var pr_ = pr_w.get_ref()
+			_housenka_pop(pj, pos, pr_.vel, pr_.epic)
 		pj.get_tree().current_scene.add_child(pr)
 		pr.global_position = Jutsu._mouth(c) + d * 0.6
 
@@ -197,30 +205,37 @@ static func _endan_splash(pj: PathJutsu, p: Vector3, s: float) -> void:
 static func katon_enshodan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.7)
 	var tt = pj.tg(c, t, 26.0)
+	var tt_w = Combat.weak(tt)
 	# hazırlık: ağızda kızgın akkor parlar, yanaklarda ısı
 	KatonLib.glow(pj, pj._mouth_pos(c) + c.face_dir() * 0.3, 1.4, KatonLib.pal_col(KatonLib.PAL_FIRE, 1), 0.6)
 	for k in 4:
-		pj.after(0.2 + k * 0.1, func():
+		pj.after(0.2 + k * 0.1, Combat.if_alive([c], func():
+			var tt_ = tt_w.get_ref()
 			if not pj.live(c):
 				return
 			var from = pj._mouth_pos(c)
 			var b = KatonLib.fireball_node(0.32, KatonLib.PAL_FIRE, 0.6)   # Gōkakyū dili: akkor küçük ateş topu
-			var dir = (pj.aim_at(c, tt, from) + Vector3.UP * 0.9 + c.face_dir().cross(Vector3.UP) * (k - 1.5) * 0.3).normalized()
+			var b_w = Combat.weak(b)
+			var dir = (pj.aim_at(c, tt_, from) + Vector3.UP * 0.9 + c.face_dir().cross(Vector3.UP) * (k - 1.5) * 0.3).normalized()
 			# kıvrılan iz şeridi: son konumların sarmal kaydırılmış dizisi (her iki karede yeniden kurulur)
 			var rib = KatonLib.ribbon_mi(PackedVector3Array([from, from + Vector3.UP * 0.01]), 0.16, KatonLib.PAL_FIRE, {"flow": 4.0, "tiles": 3.0, "rag": 0.45})
+			var rib_w = Combat.weak(rib)
 			KatonLib.put(pj, rib, Vector3.ZERO)
 			var hist = {"pts": [], "n": 0}
-			var pr = pj.shot(c, from, dir, 22.0, b, pj.inf(c, "katon_enshodan", 0.4, {"knock": 6.0, "kind": "heavy", "element": "katon", "burn": 2.0}), tt, false, 2.0)
+			var pr = pj.shot(c, from, dir, 22.0, b, pj.inf(c, "katon_enshodan", 0.4, {"knock": 6.0, "kind": "heavy", "element": "katon", "burn": 2.0}), tt_, false, 2.0)
 			pr.homing_turn = 3.5
 			var ep = pr.epic
 			pr.on_hit = func(p: Vector3, _h: Node3D) -> void:
-				_enshodan_pop(pj, p, rib)
+				var rib__ = rib_w.get_ref()
+				_enshodan_pop(pj, p, rib__)
 				_blast_marks(p, 0.7 * ep)
 			pr.on_tick = func(p: Projectile, _dt: float) -> void:
+				var rib__ = rib_w.get_ref()
+				var b__ = b_w.get_ref()
 				hist["t"] = float(hist.get("t", 0.0)) + _dt
 				if hist["t"] > 0.22:
 					p.homing_turn = 10.0   # yükselişten sonra hedefin üstüne dalar (eskiden üstünden geçip ıskalıyordu)
-				KatonLib.fireball_tick(pj, b, p.global_position, p.vel, 0.32, hist, _dt, KatonLib.PAL_FIRE)
+				KatonLib.fireball_tick(pj, b__, p.global_position, p.vel, 0.32, hist, _dt, KatonLib.PAL_FIRE)
 				var arr: Array = hist["pts"]
 				hist["n"] += 1
 				var ph = hist["n"] * 0.45
@@ -229,11 +244,11 @@ static func katon_enshodan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				arr.push_front(p.global_position + (sd * cos(ph) + up * sin(ph)) * 0.18)
 				if arr.size() > 16:
 					arr.pop_back()
-				if hist["n"] % 2 == 0 and arr.size() > 2 and is_instance_valid(rib):
+				if hist["n"] % 2 == 0 and arr.size() > 2 and is_instance_valid(rib__):
 					var wid = PackedFloat32Array()
 					for i in arr.size():
 						wid.append(1.0 - float(i) / arr.size())
-					rib.mesh = KatonLib.strip(PackedVector3Array(arr), 0.16, Vector3.ZERO, true, wid))
+					rib__.mesh = KatonLib.strip(PackedVector3Array(arr), 0.16, Vector3.ZERO, true, wid)))
 	Sfx.play("fire", c.global_position, 1.1)
 
 
@@ -276,7 +291,7 @@ static func kumo_ryu_kaengiri(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			tg.position = Vector3(0, 0, 0.3 + i * 0.28)
 			ba.add_child(tg)
 		pj.free_after(0.8, ba)
-	pj.after(0.25, func():
+	pj.after(0.25, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		pj.anim(c, "slash_b", 1.6)
@@ -308,17 +323,19 @@ static func kumo_ryu_kaengiri(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		for e in hs:
 			if is_instance_valid(e):
 				_hit_flare(pj, e.global_position + Vector3.UP * 1.0, 1.1)
-		Sfx.play("fire", at, 1.0))
+		Sfx.play("fire", at, 1.0)))
 
 
 # ================================================================== 5) Gōryūka: göğe süzülüp dalan ejder başları
 ## Ağza sarmal akan ateş, ağızdan art arda üç alev ejderi (boynuzlu açık çeneli baş + yeleli gövde) göğe kıvrılıp hedef bölgeye dalar.
 static func katon_goryuka_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.4)
 	var tt = pj.tg(c, t, 34.0)
+	var tt_w = Combat.weak(tt)
 	KatonLib.spiral_in(pj, pj._mouth_pos(c), KatonLib.PAL_FIRE, 0.4, 12, 1.6)
 	for k in 3:
-		pj.after(0.25 + k * 0.18, func():
+		pj.after(0.25 + k * 0.18, Combat.if_alive([c], func():
 			if not pj.live(c):
 				return
 			pj.anim(c, "push", 1.4)
@@ -336,11 +353,12 @@ static func katon_goryuka_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			head.add_child(KatonLib.dragon_head(1.2, KatonLib.PAL_FIRE, 30.0 + k * 6.0, 2, 6))
 			var off = sd * (k - 1) * 3.0
 			var pr = pj.shot(c, from, up_dir, 22.0, head, pj.inf(c, "katon_goryuka_no_jutsu", 0.9, {"knock": 14.0, "launch": 5.0, "kind": "heavy", "element": "katon", "burn": 3.0}), null, false, 3.0, func(p, _h):
+				var c__: Node3D = c_w.get_ref()
 				_goryuka_impact(pj, p)
 				_blast_marks(p, 2.6)
 				_bolt_marks(pj, p, 2.2, 1.0)
 				_crack_zone(pj.gp(p), 6.0)
-				var hs = pj.hit(c, p, 5.0, pj.inf(c, "katon_goryuka_no_jutsu", 0.6, {"knock": 12.0, "launch": 4.0, "kind": "heavy", "element": "katon", "burn": 3.0}))
+				var hs = pj.hit(c__, p, 5.0, pj.inf(c__, "katon_goryuka_no_jutsu", 0.6, {"knock": 12.0, "launch": 4.0, "kind": "heavy", "element": "katon", "burn": 3.0}))
 				for e in hs:
 					if is_instance_valid(e):
 						_hit_flare(pj, e.global_position + Vector3.UP, 1.4)
@@ -349,14 +367,16 @@ static func katon_goryuka_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			KatonLib.serpent(pj, pr, 12, 1.15, 0.95, KatonLib.PAL_FIRE)
 			var age = {"t": 0.0, "n": 0}
 			pr.on_tick = func(p2, dt):
+				var tt__ = tt_w.get_ref()
+				var c__: Node3D = c_w.get_ref()
 				age["t"] += dt
 				if age["t"] > 0.5:
-					var goal = ((tt.global_position + Vector3.UP) if tt and pj.live(tt) else pj.gp(c.global_position + fd * 22.0)) + off * maxf(0.0, 1.0 - (age["t"] - 0.5) * 1.5)
+					var goal = ((tt__.global_position + Vector3.UP) if tt__ and pj.live(tt__) else pj.gp(c__.global_position + fd * 22.0)) + off * maxf(0.0, 1.0 - (age["t"] - 0.5) * 1.5)
 					p2.vel = p2.vel.lerp((goal - p2.global_position).normalized() * 30.0, minf(1.0, dt * 4.5))
 				age["n"] += 1
 				if age["n"] % 4 == 0:
 					var back = -p2.vel.normalized()
-					KatonLib.tongue(pj, p2.global_position + back * 1.2 + Vector3.UP * 0.4, randf_range(1.0, 1.6), 0.8, 0.35, (back + Vector3.UP).normalized(), Vector3.UP * 1.5, KatonLib.PAL_FIRE, 4, 1.0))
+					KatonLib.tongue(pj, p2.global_position + back * 1.2 + Vector3.UP * 0.4, randf_range(1.0, 1.6), 0.8, 0.35, (back + Vector3.UP).normalized(), Vector3.UP * 1.5, KatonLib.PAL_FIRE, 4, 1.0)))
 	Sfx.play("roar", c.global_position, 0.9)
 	Sfx.play("fire", c.global_position, 0.6)
 
@@ -415,7 +435,7 @@ static func _fur_mat() -> ShaderMaterial:
 	if _cache.has("fur"):
 		return _cache["fur"]
 	var sh = Shader.new()
-	sh.code = FUR_SHADER
+	sh.code = Game.sh(FUR_SHADER)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache["fur"] = m
@@ -426,18 +446,22 @@ static func _fur_mat() -> ShaderMaterial:
 static func nezumi_kedama(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.8)
 	var tt = pj.tg(c, t, 24.0)
+	var tt_w = Combat.weak(tt)
 	for k in 3:
-		pj.after(k * 0.14, func():
+		pj.after(k * 0.14, Combat.if_alive([c], func():
+			var tt_ = tt_w.get_ref()
 			if pj.live(c):
 				var from = pj._mouth_pos(c)
 				# hazırlık: dudakta mavi alev parlar (tükürük alevli kıl yumağına döner)
 				KatonLib.tongue(pj, from + c.face_dir() * 0.15, 0.5, 0.3, 0.2, (c.face_dir() + Vector3.UP * 0.3).normalized(), Vector3.ZERO, KatonLib.PAL_BLUE, 3)
-				_nezumi_rat(pj, c, tt, from, 0))
+				_nezumi_rat(pj, c, tt_, from, 0)))
 	Sfx.play("fire", c.global_position, 1.3)
 
 
 ## Kanon: alevli kıl yumağı fare hedefi kovalar ve yolda durmadan ikiye bölünür (gen 0 → 2 → 4); çarpınca patlar
 static func _nezumi_rat(pj: PathJutsu, c: Node3D, tt: Node3D, from: Vector3, gen: int) -> void:
+	var tt_w = weakref(tt)
+	var c_w = weakref(c)
 	var sc = [1.0, 0.75, 0.55][gen]
 	var cnt = {"n": 0, "split": false}
 	var body_fn = func() -> Node3D:
@@ -445,6 +469,8 @@ static func _nezumi_rat(pj: PathJutsu, c: Node3D, tt: Node3D, from: Vector3, gen
 		r.scale = Vector3.ONE * 1.6 * sc
 		return r
 	var tick_fn = func(p: Projectile, _dt: float) -> void:
+		var tt_: Node3D = tt_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
 		cnt["n"] += 1
 		var r: Node3D = p.get_child(0) if p.get_child_count() > 0 else null
 		if r and is_instance_valid(r):
@@ -457,7 +483,7 @@ static func _nezumi_rat(pj: PathJutsu, c: Node3D, tt: Node3D, from: Vector3, gen
 			cnt["split"] = true
 			KatonLib.tongue(pj, p.global_position, 0.8 * sc, 0.5 * sc, 0.25, Vector3.UP, Vector3.ZERO, KatonLib.PAL_BLUE, 3, 1.1)
 			for s2 in 2:
-				_nezumi_rat(pj, c, tt, p.global_position + p.vel.normalized().cross(Vector3.UP) * (s2 * 2 - 1) * 0.5, gen + 1)
+				_nezumi_rat(pj, c_, tt_, p.global_position + p.vel.normalized().cross(Vector3.UP) * (s2 * 2 - 1) * 0.5, gen + 1)
 		if cnt["n"] % 3 == 0:
 			var back = -p.vel.normalized()
 			KatonLib.tongue(pj, p.global_position + back * 0.6 * sc, randf_range(0.5, 0.8) * sc, 0.35 * sc, 0.25, (back + Vector3.UP * 0.3).normalized(), back * 1.5, KatonLib.PAL_BLUE, 3, 1.0)
@@ -551,7 +577,7 @@ static func katon_tenro(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		path.append(hp.lerp(chest, u) + Vector3.UP * sin(u * PI) * 0.8)
 	KatonLib.ribbon(pj, path, 0.12, 0.35, KatonLib.PAL_CRIMSON, {"flow": 7.0, "tiles": 5.0, "rag": 0.3})
 	# göğüste açılan kızıl alev çiçeği (anime: avuç değdiği an göğüste kızıl diller patlar)
-	pj.after(0.18, func():
+	pj.after(0.18, Combat.if_alive([tt], func():
 		if not pj.live(tt):
 			return
 		var cp = tt.global_position + Vector3.UP * hh * 0.68
@@ -583,7 +609,7 @@ static func katon_tenro(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		pj.attach(tt, seal, 3.7, Vector3.ZERO, 0)   # bantlar hedefin kendi boy / yarıçapından kuruldu: ayrıca büyütülmez
 		seal.scale = Vector3.ONE * 0.05
 		var tws = seal.create_tween()
-		tws.tween_property(seal, "scale", Vector3.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
+		tws.tween_property(seal, "scale", Vector3.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)))
 	# zemin: hedefin çevresinde yükselen alev parmaklıkları (hapis) + kavruk halka
 	var root = Node3D.new()
 	KatonLib.put(pj, root, at)
@@ -610,10 +636,10 @@ static func katon_tenro(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	KatonLib.light(pj, at + Vector3.UP * 1.5, CRIM_L, 4.0, 8.0, 4.0)
 	# --- oynanış
 	pj.st(tt, "bind", 3.8)
-	pj.every(3.8, 0.4, func(_i, _k):
+	pj.every(3.8, 0.4, Combat.if_alive([tt], func(_i, _k):
 		if pj.live(tt):
 			tt.take_hit(pj.inf(c, "katon_tenro", 0.2, {"knock": 0.0, "kind": "light", "element": "katon", "burn": 1.0}))
-			KatonLib.embers(pj, tt.global_position + Vector3.UP * hh * 0.6, 6, 0.4, KatonLib.PAL_CRIMSON, {"vmin": 0.8, "vmax": 2.0, "life": 0.8}), Callable())
+			KatonLib.embers(pj, tt.global_position + Vector3.UP * hh * 0.6, 6, 0.4, KatonLib.PAL_CRIMSON, {"vmin": 0.8, "vmax": 2.0, "life": 0.8})), Callable())
 	_crack_zone(at, 3.0, 6.0)
 	Sfx.play("fire", at, 0.6)
 
@@ -622,6 +648,7 @@ static func katon_tenro(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 ## Ağızdan fışkıran alev uzun gövdeli tek bir ejdere dönüşür, yılan gibi kıvrılıp hedefe dalar; çarpınca kubbe biçimli
 ## dev alev patlaması, zeminde dışa koşan ışık çizgileri, geniş kavruk iz.
 static func katon_karyuu(js, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var m = js._mult(c) * js._elem_bonus(c, "katon")
 	Sfx.play("fire", c.global_position, 0.8)
 	var mo = js._mouth(c)
@@ -634,6 +661,7 @@ static func katon_karyuu(js, c: Node3D, t: Node3D) -> void:
 	KatonLib.embers(js, mo, 20, 0.5, KatonLib.PAL_FIRE, {"dir": d, "vmin": 3.0, "vmax": 8.0, "spread": 40.0, "life": 0.6})
 	# --- oynanış (Jutsu.j_katon_karyuu'dan birebir)
 	var pr = Projectile.new()
+	var pr_w = Combat.weak(pr)
 	pr.shooter = c
 	pr.vel = (d + Vector3.UP * 0.35).normalized() * 14.0
 	pr.radius = 1.4
@@ -651,10 +679,12 @@ static func katon_karyuu(js, c: Node3D, t: Node3D) -> void:
 		if cnt["n"] % 5 == 0:
 			KatonLib.embers(js, p.global_position, 4, 0.8, KatonLib.PAL_FIRE, {"vmin": 0.5, "vmax": 2.0, "life": 0.8})
 	pr.on_hit = func(pos: Vector3, _tg: Node3D) -> void:
-		_karyuu_dome(js, pos, pr.epic)
-		_blast_marks(pos, 1.0 * pr.epic)
-		_crack_zone(js._ground(pos), 4.0 * pr.epic, 6.0)
-		Combat.hit_sphere(c, pos, 4.0, {"dmg": 10.0 * m, "element": "katon", "knock": 12.0, "launch": 4.0, "kind": "heavy"}, pr.hit_list)
+		var pr_ = pr_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		_karyuu_dome(js, pos, pr_.epic)
+		_blast_marks(pos, 1.0 * pr_.epic)
+		_crack_zone(js._ground(pos), 4.0 * pr_.epic, 6.0)
+		Combat.hit_sphere(c_, pos, 4.0, {"dmg": 10.0 * m, "element": "katon", "knock": 12.0, "launch": 4.0, "kind": "heavy"}, pr_.hit_list)
 		if Game.world: Game.world.env.add_shake(0.6)
 	js.get_tree().current_scene.add_child(pr)
 	pr.global_position = mo + d * 1.5
@@ -719,7 +749,7 @@ static func genjutsu_rinka(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tw = beast.create_tween()
 	tw.tween_property(beast, "scale", Vector3.ONE, 0.4).set_trans(Tween.TRANS_BACK)
 	tw.tween_interval(2.4)
-	tw.tween_callback(func():
+	tw.tween_callback(Combat.if_alive([beast], func():
 		# dağılış: canavar kabaran kütlelere ve kor zerrelerine çözülür
 		if not is_instance_valid(beast):
 			return
@@ -727,7 +757,7 @@ static func genjutsu_rinka(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		for k in 7:
 			var q = bp + Vector3(randf_range(-2, 2), randf_range(1.0, 5.5), randf_range(-1.5, 1.5))
 			KatonLib.mass(pj, q, 0.6, 1.4, 0.6, Vector3.UP * 2.0, KatonLib.PAL_FIRE, 1.0, 1.0)
-		KatonLib.embers(pj, bp + Vector3.UP * 3.0, 40, 2.5, KatonLib.PAL_FIRE, {"vmin": 1.0, "vmax": 4.0, "life": 1.6}))
+		KatonLib.embers(pj, bp + Vector3.UP * 3.0, 40, 2.5, KatonLib.PAL_FIRE, {"vmin": 1.0, "vmax": 4.0, "life": 1.6})))
 	tw.tween_property(beast, "scale", Vector3.ONE * 0.05, 0.4)
 	tw.tween_callback(beast.queue_free)
 	# zemin: canavarın yükseldiği alev göleti
@@ -821,6 +851,7 @@ static func _fire_beast() -> Node3D:
 ## alev kuyruğu, düştükleri yerde krater, sıçrayan kaya parçaları ve yükselen alev sütunu.
 static func katon_homuranagase(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.9)
+	var c_w = weakref(c)   # son alevler, atan silindikten sonra da düşer
 	var tt = pj.tg(c, t, 28.0)
 	var at = pj.gp(tt.global_position if tt else c.global_position + pj.fwd(c, t) * 14.0)
 	for k in 3:
@@ -843,18 +874,20 @@ static func katon_homuranagase(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			var st = {}
 			var lp = {"p": start}
 			var tw = fb.create_tween()
-			tw.tween_method(func(u: float) -> void:
+			tw.tween_method(Combat.if_alive([fb], func(u: float) -> void:
 				if not is_instance_valid(fb):
 					return
 				var p = start.lerp(end, u)
 				var dt = maxf(fb.get_process_delta_time(), 0.001)
 				KatonLib.fireball_tick(pj, fb, p, (p - lp["p"]) / dt, 0.95, st, dt, KatonLib.PAL_FIRE)
 				lp["p"] = p
-				fb.global_position = p, 0.0, 1.0, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+				fb.global_position = p), 0.0, 1.0, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			tw.tween_callback(func():
 				_meteor_crater(pj, pj.gp(q) + Vector3.UP * 0.5)
 				_bolt_marks(pj, pj.gp(q) + Vector3.UP * 0.5, 1.2, 1.0)
-				pj.hit(c, pj.gp(q) + Vector3.UP, 3.0, pj.inf(c, "katon_homuranagase", 0.45, {"knock": 8.0, "launch": 4.0, "kind": "heavy", "element": "katon", "burn": 2.0}))
+				var c_ = c_w.get_ref()
+				if c_ != null:
+					pj.hit(c_, pj.gp(q) + Vector3.UP, 3.0, pj.inf(c_, "katon_homuranagase", 0.45, {"knock": 8.0, "launch": 4.0, "kind": "heavy", "element": "katon", "burn": 2.0}))
 				fb.queue_free()))
 	Sfx.play("fire", c.global_position, 0.8)
 
@@ -899,16 +932,20 @@ static func _meteor_crater(pj: PathJutsu, p: Vector3) -> void:
 ## Ağızdan art arda sekiz iri, yuvarlak, benekli ateş topu; çevrelerinde parlak hale, yavaş dönen üst dilleri.
 ## Çarpınca yuvarlak alev çiçeği açılır, çevresine kısa diller halka olur.
 static func katon_goenka(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.0)
 	var tt = pj.tg(c, t, 26.0)
+	var tt_w = Combat.weak(tt)
 	# hazırlık: ağızda yuvarlak sıcak parlama + ısı dalgası
 	KatonLib.glow(pj, pj._mouth_pos(c) + c.face_dir() * 0.4, 2.0, KatonLib.pal_col(KatonLib.PAL_FIRE, 1), 0.7)
 	KatonLib.shimmer(pj, pj._mouth_pos(c) + c.face_dir() * 1.2, 1.8, 1.4, 0.9)
 	for k in 8:
 		pj.after(k * 0.08, func():
-			if pj.live(c):
-				var side = c.face_dir().cross(Vector3.UP) * ((k - 3.5) * 0.45)
-				var from = pj._mouth_pos(c) + side * 0.3 + Vector3.UP * (0.15 * (k % 2))
+			var tt_ = tt_w.get_ref()
+			var c_: Node3D = c_w.get_ref()
+			if pj.live(c_):
+				var side = c_.face_dir().cross(Vector3.UP) * ((k - 3.5) * 0.45)
+				var from = pj._mouth_pos(c_) + side * 0.3 + Vector3.UP * (0.15 * (k % 2))
 				var cnt = {"n": k}
 				var body_fn = func() -> Node3D:
 					var root = Node3D.new()
@@ -926,7 +963,7 @@ static func katon_goenka(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 						KatonLib.embers(pj, p.global_position, 3, 0.6, KatonLib.PAL_FIRE, {"vmin": 0.5, "vmax": 1.5, "life": 0.6})
 				var boom_fn = func(p: Vector3, ep: float) -> void:
 					_goenka_bloom(pj, p, 0.9 * ep)
-				_bolt(pj, c, "katon_goenka", tt, from, 1.1, 28.0, 0.35, {"burn": 2.0}, 0.9, 0.04, body_fn, tick_fn, boom_fn))
+				_bolt(pj, c_, "katon_goenka", tt_, from, 1.1, 28.0, 0.35, {"burn": 2.0}, 0.9, 0.04, body_fn, tick_fn, boom_fn))
 	Sfx.play("fire", c.global_position, 0.7)
 
 
@@ -951,10 +988,13 @@ static func _goenka_bloom(pj: PathJutsu, p: Vector3, s: float) -> void:
 ## Ağızdan çıkan ince dalgalı alev akımı (dipte mavi-beyaz) havada açık çeneli bir ejder başına dönüşür; ejder ağzından
 ## art arda dönerek uçan ince alev mermileri tükürür. Mermi çarpınca ileri delip saçılan dar alev demeti.
 static func katon_karyudan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.1)
 	var tt = pj.tg(c, t, 26.0)
+	var tt_w = Combat.weak(tt)
 	var head = c.global_position + Vector3.UP * 2.8 + c.face_dir() * 1.4
 	var dh = KatonLib.dragon_head(0.95, KatonLib.PAL_FIRE, 40.0, 2, 7)
+	var dh_w = Combat.weak(dh)
 	pj.get_tree().current_scene.add_child(dh)
 	dh.global_position = head
 	var aim0 = tt.global_position + Vector3.UP if tt else head + c.face_dir() * 10.0
@@ -969,11 +1009,14 @@ static func katon_karyudan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	# ağızdan başa uzanan ince dalgalı alev akımı (her karede dalgası kayar) + ağızda mavi-beyaz kök
 	var mo = pj._mouth_pos(c)
 	var rib = KatonLib.ribbon_mi(PackedVector3Array([mo, head]), 0.2, KatonLib.PAL_FIRE, {"flow": 6.0, "tiles": 4.0, "rag": 0.45})
+	var rib_w = Combat.weak(rib)
 	KatonLib.put(pj, rib, Vector3.ZERO)
 	var wave = func(i, _k):
-		if not is_instance_valid(rib) or not pj.live(c):
+		var rib_ = rib_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if not is_instance_valid(rib_) or not pj.live(c_):
 			return
-		var a = pj._mouth_pos(c)
+		var a = pj._mouth_pos(c_)
 		var bq = head
 		var sd = KatonLib.side_of(bq - a)
 		var pts = PackedVector3Array()
@@ -982,23 +1025,27 @@ static func katon_karyudan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			var u = float(j) / 12.0
 			pts.append(a.lerp(bq, u) + sd * sin(u * 7.0 - i * 0.9) * 0.3 * u + Vector3.UP * sin(u * PI) * 0.6)
 			wid.append(0.35 + u * 0.9)
-		rib.mesh = KatonLib.strip(pts, 0.2, Vector3.ZERO, true, wid)
+		rib_.mesh = KatonLib.strip(pts, 0.2, Vector3.ZERO, true, wid)
 		if i % 3 == 0:
-			KatonLib.tongue(pj, a + c.face_dir() * 0.1, 0.4, 0.22, 0.18, (bq - a).normalized(), Vector3.ZERO, KatonLib.PAL_BLUE, 2, 1.2)
+			KatonLib.tongue(pj, a + c_.face_dir() * 0.1, 0.4, 0.22, 0.18, (bq - a).normalized(), Vector3.ZERO, KatonLib.PAL_BLUE, 2, 1.2)
 	var wave_end = func():
-		if is_instance_valid(rib):
-			var twr = rib.create_tween()
-			twr.tween_method(KatonLib.pf(rib, "heat"), 1.1, 0.0, 0.3)
-			twr.tween_callback(rib.queue_free)
+		var rib_ = rib_w.get_ref()
+		if is_instance_valid(rib_):
+			var twr = rib_.create_tween()
+			twr.tween_method(KatonLib.pf(rib_, "heat"), 1.1, 0.0, 0.3)
+			twr.tween_callback(rib_.queue_free)
 	pj.every(0.8, 0.05, wave, wave_end)
 	KatonLib.light(pj, head, FIRE_L, 5.0, 10.0, 1.4)
-	pj.every(1.2, 0.12, func(_i, _k):
+	pj.every(1.2, 0.12, Combat.if_alive([dh], func(_i, _k):
 		if is_instance_valid(dh):
-			KatonLib.embers(pj, dh.global_position + Vector3.UP * 0.4, 4, 0.7, KatonLib.PAL_FIRE, {"vmin": 1.0, "vmax": 3.0, "life": 0.7}), Callable())
+			KatonLib.embers(pj, dh.global_position + Vector3.UP * 0.4, 4, 0.7, KatonLib.PAL_FIRE, {"vmin": 1.0, "vmax": 3.0, "life": 0.7})), Callable())
 	for k in 5:
 		pj.after(0.35 + k * 0.16, func():
-			if pj.live(c) and is_instance_valid(dh):
-				var mouth = dh.global_position - dh.global_transform.basis.z * 1.6
+			var tt_ = tt_w.get_ref()
+			var dh_ = dh_w.get_ref()
+			var c_: Node3D = c_w.get_ref()
+			if pj.live(c_) and is_instance_valid(dh_):
+				var mouth = dh_.global_position - dh_.global_transform.basis.z * 1.6
 				KatonLib.glow(pj, mouth, 1.6, KatonLib.pal_col(KatonLib.PAL_FIRE, 1), 0.2)
 				var body_fn = func() -> Node3D:
 					return _karyudan_dart()
@@ -1008,7 +1055,7 @@ static func katon_karyudan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 						r.rotate_object_local(Vector3.FORWARD, dt * 16.0)
 				var boom_fn = func(p: Vector3, ep: float) -> void:
 					_karyudan_pierce(pj, p, 1.1 * ep)
-				_bolt(pj, c, "katon_karyudan", tt, mouth, 1.2, 30.0, 0.5, {"burn": 2.0}, 1.1, 0.04, body_fn, tick_fn, boom_fn))
+				_bolt(pj, c_, "katon_karyudan", tt_, mouth, 1.2, 30.0, 0.5, {"burn": 2.0}, 1.1, 0.04, body_fn, tick_fn, boom_fn))
 	Sfx.play("roar", head, 1.1)
 
 
@@ -1115,7 +1162,7 @@ static func katon_kaen_senpu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 					tw2.tween_method(KatonLib.pf(rb, "heat"), 1.1, 0.0, 0.4)
 			tw2.chain().tween_callback(root.queue_free)
 	pj.every(dur, 0.05, tick, done)
-	pj.after(1.5, func():
+	pj.after(1.5, Combat.if_alive([c], func():
 		if pj.live(c):
 			var cp = c.global_position + Vector3.UP
 			for k in 14:
@@ -1124,7 +1171,7 @@ static func katon_kaen_senpu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				KatonLib.tongue(pj, cp + dv * 0.6, randf_range(1.6, 2.4), 1.0, 0.45, dv, dv * 8.0, KatonLib.PAL_FIRE, 5)
 			KatonLib.fire_burst(pj, cp, 0.8, 2.4, 0.8, 10, KatonLib.PAL_FIRE)
 			KatonLib.embers(pj, cp, 30, 1.0, KatonLib.PAL_FIRE, {"vmin": 6.0, "vmax": 11.0, "spread": 180.0, "life": 0.9})
-			pj.hit(c, c.global_position + Vector3.UP, 4.0, pj.inf(c, "katon_kaen_senpu", 0.9, {"knock": 14.0, "launch": 5.0, "kind": "heavy", "element": "katon", "burn": 2.0})))
+			pj.hit(c, c.global_position + Vector3.UP, 4.0, pj.inf(c, "katon_kaen_senpu", 0.9, {"knock": 14.0, "launch": 5.0, "kind": "heavy", "element": "katon", "burn": 2.0}))))
 	Sfx.play("fire", at, 0.6)
 
 
@@ -1199,7 +1246,7 @@ static func _suyaki_oven(pj: PathJutsu, c: Node3D, at: Vector3, r: float) -> voi
 	tw.tween_callback(kiln.queue_free)
 	KatonLib.scorch(pj, at, r * 1.2, 8.0)
 	KatonLib.light(pj, at + Vector3.UP * H * 0.6, FIRE_L, 7.0, r * 4.0, dur + 0.4)
-	pj.every(dur, 0.1, func(i, _k):
+	pj.every(dur, 0.1, Combat.if_alive([kiln], func(i, _k):
 		if not is_instance_valid(kiln) or kiln.scale.y < 0.5:
 			return
 		# yarıklardan taşan diller + tepe deliğinden duman
@@ -1214,7 +1261,7 @@ static func _suyaki_oven(pj: PathJutsu, c: Node3D, at: Vector3, r: float) -> voi
 				if pj.live(e):
 					if e.has_method("apply_status"):
 						e.apply_status("bind", 0.6 if not (e.has_method("has_status") and e.has_status("mud")) else 2.0)
-					pj.hit(c, e.global_position + Vector3.UP, e.radius + 0.3, pj.inf(c, "katon_suyaki", 0.3, {"knock": 0.0, "kind": "light", "element": "katon", "burn": 3.0})), Callable())
+					pj.hit(c, e.global_position + Vector3.UP, e.radius + 0.3, pj.inf(c, "katon_suyaki", 0.3, {"knock": 0.0, "kind": "light", "element": "katon", "burn": 3.0}))), Callable())
 	Sfx.play("fire", at, 0.6)
 
 # ================================================================== 14) Beni Jigumo: kızıl alev örümcek ağı

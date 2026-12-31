@@ -52,9 +52,9 @@ static func _pose(who: Node3D) -> void:
 		S._k(0.52, 0.34, 0.0, -14.0, fw, S._a(r, l1), W), S._k(0.75, 0.4, 0.0, 6.0, fw, S._a(r, l0), W)]}, 1.0)
 	if m.has_method("hold_temp"):
 		m.hold_temp("eiyu_mizu", 0.55, "Left", 1.0, 0.0, false, true)
-	who.get_tree().create_timer(0.72).timeout.connect(func():
+	who.get_tree().create_timer(0.72).timeout.connect(Combat.if_alive([m], func():
 		if is_instance_valid(m) and m.overlay != null:
-			m.overlay.stop_keys())
+			m.overlay.stop_keys()))
 
 
 static func _spiral(root: Node3D) -> MeshInstance3D:
@@ -83,7 +83,7 @@ static func use(who: Node3D) -> void:
 	_pose(who)
 	Sfx.play("water", who.global_position + Vector3.UP, 1.2, 0.5)
 	var mods = {"jutsu": 1.55, "melee": 1.3, "speed": 1.12}
-	who.get_tree().create_timer(0.42).timeout.connect(func():
+	who.get_tree().create_timer(0.42).timeout.connect(Combat.if_alive([who], func():
 		if not is_instance_valid(who):
 			return
 		if who is Player:
@@ -92,27 +92,29 @@ static func use(who: Node3D) -> void:
 			who.add_buff("eiyu_mizu", DUR, mods)
 		Sfx.play("charge", who.global_position, 0.8, 0.7)
 		Combat.popup_text(who.global_position + Vector3.UP * 2.3, "Kahraman Suyu", Color(0.7, 0.9, 1.0))
-		_run(who))
+		_run(who)))
 
 
 static func _run(who: Node3D) -> void:
 	var st = {"t": 0.0, "root": null, "mi": null}
+	var who_w = weakref(who)   # yakalanan düğüm silinince motor her karede uyarı basıyordu
 	var fn = func(dt: float) -> bool:
+		var who_ = who_w.get_ref()
 		st["t"] += dt
-		if not is_instance_valid(who) or who.is_dead():
+		if not is_instance_valid(who_) or who_.is_dead():
 			return true
 		var r: Node3D = st["root"]
-		r.global_position = who.global_position
+		r.global_position = who_.global_position
 		r.rotate_y(dt * 3.2)
-		if who.get("chakra") != null and who.get("max_chakra") != null:
-			who.chakra = float(who.max_chakra)   # kanon: on kat chakra; süre boyunca tükenmez
-		var c: Vector3 = who.global_position + Vector3.UP * 1.1
+		if who_.get("chakra") != null and who_.get("max_chakra") != null:
+			who_.chakra = float(who_.max_chakra)   # kanon: on kat chakra; süre boyunca tükenmez
+		var c: Vector3 = who_.global_position + Vector3.UP * 1.1
 		for pr in Kit.tree().get_nodes_in_group("projectiles"):   # Suien: chakra akışı kunaileri savurur
-			if is_instance_valid(pr) and not pr.dead and pr.shooter != null and is_instance_valid(pr.shooter) and Combat.hostile(who, pr.shooter) and float(pr.radius) < 0.3 and (pr.info.get("element", "") in [null, ""]) and pr.global_position.distance_to(c) < AURA_R:
+			if is_instance_valid(pr) and not pr.dead and pr.shooter != null and is_instance_valid(pr.shooter) and Combat.hostile(who_, pr.shooter) and float(pr.radius) < 0.3 and (pr.info.get("element", "") in [null, ""]) and pr.global_position.distance_to(c) < AURA_R:
 				pr.vel = (pr.global_position - c).normalized() * pr.vel.length() * 0.7 + Vector3.UP * 3.0
-				pr.hit_list.append(who)
+				pr.hit_list.append(who_)
 		if float(st["t"]) >= DUR:
-			_crash(who)
+			_crash(who_)
 			return true
 		return false
 	var root = Kit.ticker(who.global_position, fn)

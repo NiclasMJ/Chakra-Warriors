@@ -16,7 +16,7 @@ static var _mats := {}
 static func _mat(key: String, code: String) -> ShaderMaterial:
 	if not _mats.has(key):
 		var sh = Shader.new()
-		sh.code = code
+		sh.code = Game.sh(code)
 		var m = ShaderMaterial.new()
 		m.shader = sh
 		_mats[key] = m
@@ -66,9 +66,9 @@ static func _cards(n: int, fn: Callable) -> ArrayMesh:
 static func _param(mi: GeometryInstance3D, p: String, a: float, b: float, t: float, free_after := false) -> void:
 	mi.set_instance_shader_parameter(p, a)
 	var tw = mi.create_tween()
-	tw.tween_method(func(v: float):
+	tw.tween_method(Combat.if_alive([mi], func(v: float):
 		if is_instance_valid(mi):
-			mi.set_instance_shader_parameter(p, v), a, b, t)
+			mi.set_instance_shader_parameter(p, v)), a, b, t)
 	if free_after:
 		tw.tween_callback(mi.queue_free)
 
@@ -248,15 +248,15 @@ static func chikatsu_saisei(pj, c: Node3D, _t: Node3D) -> void:
 			if is_instance_valid(c) and c is Player and c.combat.action == "cast":
 				c.combat.action = ""
 			if is_instance_valid(root):
-				root.queue_free(), func():
+				root.queue_free(), Combat.if_alive([root], func():
 		if s["broke"] or not is_instance_valid(root):
 			return
 		_param(seal, "fade", 1.0, 0.0, 1.2, false)
 		for fl in flames:
 			_param(fl, "fade", 1.0, 0.0, 0.5)
-		root.get_tree().create_timer(1.3).timeout.connect(func():
+		root.get_tree().create_timer(1.3).timeout.connect(Combat.if_alive([root], func():
 			if is_instance_valid(root):
-				root.queue_free())
+				root.queue_free()))
 		if not pj.live(p):
 			return
 		if randf() < chance:
@@ -274,7 +274,7 @@ static func chikatsu_saisei(pj, c: Node3D, _t: Node3D) -> void:
 			_param(motes, "prog", 0.0, 1.0, 1.2)
 		else:
 			pj.heal(p, float(p.max_hp) * 0.1)
-			Combat.popup_text(p.global_position + Vector3.UP * 2.3, "Kurtarılamadı", Color(0.8, 0.8, 0.75)))
+			Combat.popup_text(p.global_position + Vector3.UP * 2.3, "Kurtarılamadı", Color(0.8, 0.8, 0.75))))
 
 
 # ------------------------------------------------------------------ 2 Saisei Kekkai: kat kat cam levha; çatlar ve kendini onarır (ref Thirty-Six_Layer_Barrier*.png)
@@ -392,7 +392,7 @@ static func saisei_kekkai(pj, c: Node3D, t: Node3D) -> void:
 		_shards(pj, root.global_position + Vector3.UP * 4.0, root.global_transform.basis, 40)
 		Sfx.play("clash", root.global_position + Vector3.UP * 3.0, 0.6, 1.0)
 		root.queue_free()
-	pj.every(dur, 0.05, func(_i, _k):
+	pj.every(dur, 0.05, Combat.if_alive([root], func(_i, _k):
 		if s["dead"] or not is_instance_valid(root):
 			return
 		if not pj.live(c) or c.global_position.distance_to(root.global_position) > 24.0:
@@ -432,14 +432,14 @@ static func saisei_kekkai(pj, c: Node3D, t: Node3D) -> void:
 			arr.append(Vector3(p2.x, p2.y, s["age"][i]))
 		m.set_shader_parameter("hits", arr)
 		for i in 6:
-			(panes[i] as GeometryInstance3D).set_instance_shader_parameter("on", 1.0 if float(s["L"]) > float(i) * 6.0 else 0.0), func():
+			(panes[i] as GeometryInstance3D).set_instance_shader_parameter("on", 1.0 if float(s["L"]) > float(i) * 6.0 else 0.0)), Combat.if_alive([root], func():
 		if s["dead"] or not is_instance_valid(root):
 			return
 		for q in panes:
 			_param(q, "on", 1.0, 0.0, 0.5)
-		root.get_tree().create_timer(0.55).timeout.connect(func():
+		root.get_tree().create_timer(0.55).timeout.connect(Combat.if_alive([root], func():
 			if is_instance_valid(root):
-				root.queue_free()))
+				root.queue_free()))))
 
 
 # ------------------------------------------------------------------ 3 Bijū Sōshingeki: dokuz canavar sırayla (ref Tailed_Beasts_vs_Madara.png)
@@ -564,15 +564,19 @@ static func _tail_mesh_make(col: Color) -> ArrayMesh:
 
 
 static func biju_soshingeki(pj, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var id = "biju_soshingeki"
 	var ids = _free_beasts()
 	var tt = pj.tg(c, t, 30.0)
+	var tt_w = Combat.weak(tt)
 	var d: Vector3 = pj._face(c, tt)
 	pj.busy(c, 1.0)
 	pj.anim(c, "cast", 1.2)
 	var cw = weakref(c)
 	var aim = func() -> Vector3:
-		return pj.gp(tt.global_position if pj.live(tt) else c.global_position + d * 12.0)
+		var tt_ = tt_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		return pj.gp(tt_.global_position if pj.live(tt_) else c_.global_position + d * 12.0)
 	var n = ids.size()
 	Sfx.play("roar", c.global_position, 0.8, 0.9)
 	for k in n:
@@ -614,13 +618,15 @@ static func biju_soshingeki(pj, c: Node3D, t: Node3D) -> void:
 			var a = k * TAU / n
 			var col: Color = BURST_COL[ids[k]][1]
 			var mi = MeshInstance3D.new()
+			var mi_w = Combat.weak(mi)
 			mi.mesh = _tail_mesh(col)
 			pj.scene_add(mi, at + Vector3(cos(a), 0, sin(a)) * 11.5)
 			mi.look_at(at, Vector3.UP)
 			var b0: Basis = mi.global_transform.basis
 			var sweep = func(v: float) -> void:
-				if is_instance_valid(mi):
-					mi.global_transform.basis = b0 * Basis(Vector3.RIGHT, lerpf(0.2, -1.5, v * v))
+				var mi__ = mi_w.get_ref()
+				if is_instance_valid(mi__):
+					mi__.global_transform.basis = b0 * Basis(Vector3.RIGHT, lerpf(0.2, -1.5, v * v))
 			var tw = mi.create_tween()
 			tw.tween_method(sweep, 0.0, 1.0, 0.34)
 			tw.tween_interval(0.16)
@@ -818,12 +824,12 @@ static func tenpenchii(pj, c: Node3D, _t: Node3D) -> void:
 	flood.position.y = 0.3
 	flood.visible = false
 	root.add_child(flood)
-	pj.after(2.0, func():
+	pj.after(2.0, Combat.if_alive([flood], func():
 		if not is_instance_valid(flood):
 			return
 		flood.visible = true
 		_param(flood, "prog", 0.02, 1.0, 2.2)
-		Sfx.play("water", at, 0.6, 1.0))
+		Sfx.play("water", at, 0.6, 1.0)))
 	pj.every(5.0, 0.5, func(_i, _k):
 		var cc = alive.call()
 		if cc == null:
@@ -915,9 +921,9 @@ static func tenpenchii(pj, c: Node3D, _t: Node3D) -> void:
 		Sfx.play("boom", at, 0.45, 1.0)
 		if cc != null:
 			pj.hit(cc, at + Vector3.UP, R * 0.8, pj.inf(cc, id, 1.0, {"knock": 20.0, "launch": 12.0, "kind": "heavy", "hitstop": 0.12})))
-	pj.after(12.5, func():
+	pj.after(12.5, Combat.if_alive([root], func():
 		if is_instance_valid(root):
-			root.queue_free())
+			root.queue_free()))
 
 
 # ------------------------------------------------------------------ 5 Yosakugiri: baltayla yere paralel alçak savuruş (ref Yosaku_Cut.PNG)
@@ -962,9 +968,9 @@ static func yosakugiri(pj, c: Node3D, t: Node3D) -> void:
 		m.overlay.play_keys({"len": 0.95, "hit": 0.42, "keys": [S._k(0.0, 0.4, 0.0, 2.0, Vector3(0.7, -0.3, 0.6).normalized(), w0, B),
 			S._k(0.32, 0.62, -42.0, 14.0, Vector3(0.9, -0.35, -0.3).normalized(), w0, B), S._k(0.5, 0.72, 48.0, 22.0, Vector3(-0.9, -0.4, 0.2).normalized(), w1, L),
 			S._k(0.74, 0.66, 56.0, 18.0, Vector3(-0.9, -0.4, 0.1).normalized(), w1, L), S._k(0.95, 0.4, 0.0, 2.0, Vector3(0.7, -0.3, 0.6).normalized(), w0, B)]}, 1.0)
-		c.get_tree().create_timer(0.93).timeout.connect(func():
+		c.get_tree().create_timer(0.93).timeout.connect(Combat.if_alive([m], func():
 			if is_instance_valid(m) and m.overlay != null:
-				m.overlay.stop_keys())
+				m.overlay.stop_keys()))
 	var cw = weakref(c)
 	pj.after(0.42, func():
 		var cc = cw.get_ref()
@@ -977,9 +983,9 @@ static func yosakugiri(pj, c: Node3D, t: Node3D) -> void:
 		_param(f, "prog", 0.0, 1.0, 0.16)
 		var ft = f.create_tween()
 		ft.tween_interval(1.7)
-		ft.tween_method(func(v: float):
+		ft.tween_method(Combat.if_alive([f], func(v: float):
 			if is_instance_valid(f):
-				f.set_instance_shader_parameter("fade", v), 1.0, 0.0, 0.6)
+				f.set_instance_shader_parameter("fade", v)), 1.0, 0.0, 0.6)
 		ft.tween_callback(f.queue_free)
 		Sfx.play("swing_blade", at, 0.8, 0.9)
 		var side: Vector3 = Vector3.UP.cross(d).normalized()

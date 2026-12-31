@@ -182,7 +182,7 @@ static func _mat(key: String) -> ShaderMaterial:
 	if _mats.has(key):
 		return _mats[key]
 	var sh := Shader.new()
-	sh.code = {"water": WATER, "ring": RING, "pulse": PULSE, "rainpool": RAINPOOL, "streak": STREAK, "drop": DROP}[key]
+	sh.code = Game.sh({"water": WATER, "ring": RING, "pulse": PULSE, "rainpool": RAINPOOL, "streak": STREAK, "drop": DROP}[key])
 	var m := ShaderMaterial.new()
 	m.shader = sh
 	_mats[key] = m
@@ -230,9 +230,9 @@ static func _follow(pj: PathJutsu, c: Node3D, n: Node3D, off: Vector3, dur: floa
 	rt.position = off
 	c.add_child(rt)
 	rt.remote_path = rt.get_path_to(n)
-	pj.after(dur, func():
+	pj.after(dur, Combat.if_alive([rt], func():
 		if is_instance_valid(rt):
-			rt.queue_free())
+			rt.queue_free()))
 
 
 static func _mi(mesh: Mesh, mat: Material) -> MeshInstance3D:
@@ -428,7 +428,7 @@ static func _spray(pj: PathJutsu, host: Node, at: Vector3, n: int, spd: float, u
 		pos.append(Vector3.ZERO)
 		sz.append(size * randf_range(0.6, 1.4))
 	var st := [0.0]
-	pj.every(life, 0.033, func(_i, k):
+	pj.every(life, 0.033, Combat.if_alive([mmi], func(_i, k):
 		if not is_instance_valid(mmi):
 			return
 		st[0] += 0.033
@@ -438,9 +438,9 @@ static func _spray(pj: PathJutsu, host: Node, at: Vector3, n: int, spd: float, u
 			var stretch: float = clampf(vel[i].length() * 0.06, 1.0, 2.6)
 			var b := Basis.looking_at(vel[i].normalized() if vel[i].length() > 0.1 else Vector3.FORWARD, Vector3.UP if absf(vel[i].normalized().y) < 0.95 else Vector3.RIGHT)
 			mm.set_instance_transform(i, Transform3D(b.scaled(Vector3(sz[i], sz[i], sz[i] * stretch)), pos[i]))
-			mm.set_instance_color(i, Color(1, 1, 1, 1.0 - k)), func():
+			mm.set_instance_color(i, Color(1, 1, 1, 1.0 - k))), Combat.if_alive([mmi], func():
 		if is_instance_valid(mmi):
-			mmi.queue_free())
+			mmi.queue_free()))
 
 
 ## Zeminde yayılan tek halka (uyarı / iz)
@@ -482,6 +482,7 @@ static func _big(e: Node3D) -> bool:
 # ================================================================== 1) Suihonryū — Yeşim Seli
 ## Kutsal yeşil sudan öne koşan dev dalga: yoluna çıkanı süpürür, ıslatır, savurur. Arkasında ıslak iz.
 static func suihonryu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 26.0)
 	var fw: Vector3 = pj.fwd(c, tt)
 	pj.busy(c, 0.9)
@@ -493,13 +494,16 @@ static func suihonryu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var wave := Node3D.new()
 	host.add_child(wave)
 	var outer := _mi(_wave_mesh(), _mat("water"))
+	var outer_w = Combat.weak(outer)
 	var inner := _mi(_wave_mesh(), _mat("water"))
+	var inner_w = Combat.weak(inner)
 	wave.add_child(outer)
 	wave.add_child(inner)
 	inner.scale = Vector3(0.82, 0.74, 0.9)
 	inner.position = Vector3(0, 0, 0.5)
 	inner.set_instance_shader_parameter("i_flow", 1.6)
 	var back := _mi(_wave_mesh(), _mat("water"))
+	var back_w = Combat.weak(back)
 	wave.add_child(back)
 	back.scale = Vector3(1.15, 0.55, 1.3)
 	back.position = Vector3(0, 0, 1.6)
@@ -513,6 +517,7 @@ static func suihonryu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	trail.scale = Vector3(1, 1, 0.1)
 	# dalganın sırtından yükselen su ejderi: açık ağızlı baş, iki boynuz, ensede yele
 	var drag := Node3D.new()
+	var drag_w = Combat.weak(drag)
 	wave.add_child(drag)
 	drag.position = Vector3(0, 2.55, -1.0)
 	var head := _mi(_dragon_mesh(), _mat("water"))
@@ -541,27 +546,32 @@ static func suihonryu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.shake(0.2)
 	var done: Array = []
 	var DIST := 32.0
-	pj.every(0.95, 0.03, func(i, k):
+	pj.every(0.95, 0.03, Combat.if_alive([wave], func(i, k):
+		var outer_: MeshInstance3D = outer_w.get_ref()
+		var inner_: MeshInstance3D = inner_w.get_ref()
+		var drag_: Node3D = drag_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		var back_: MeshInstance3D = back_w.get_ref()
 		if not is_instance_valid(wave):
 			return
 		var p: Vector3 = start + fw * DIST * k
 		var g: Vector3 = pj.gp(p)
 		_glide(wave, "global_position", g, 0.03)
-		_sp(outer, "i_t", k * 0.7)
-		_sp(inner, "i_t", k * 0.7)
-		_sp(back, "i_t", k * 0.7)
+		_sp(outer_, "i_t", k * 0.7)
+		_sp(inner_, "i_t", k * 0.7)
+		_sp(back_, "i_t", k * 0.7)
 		if is_instance_valid(trail):
 			trail.scale = Vector3(1, 1, maxf(0.1, DIST * k))
-		if is_instance_valid(drag):
-			drag.rotation.x = sin(k * TAU * 2.0) * 0.18   # baş dalgayla iner kalkar
-		var hits: Array = pj.hit(c, g + Vector3.UP * 2.0, 5.2, pj.inf(c, "suien_suihonryu", 0.9 * m, {"knock": 18.0, "launch": 5.0, "kind": "heavy", "element": "suiton", "dir": fw, "hitstop": 0.06}), done)
+		if is_instance_valid(drag_):
+			drag_.rotation.x = sin(k * TAU * 2.0) * 0.18   # baş dalgayla iner kalkar
+		var hits: Array = pj.hit(c_, g + Vector3.UP * 2.0, 5.2, pj.inf(c_, "suien_suihonryu", 0.9 * m, {"knock": 18.0, "launch": 5.0, "kind": "heavy", "element": "suiton", "dir": fw, "hitstop": 0.06}), done)
 		done.append_array(hits)
 		_wet(pj, hits)
 		if i % 2 == 0:
 			_spray(pj, host, g + Vector3.UP * 5.2 - fw * 1.0, 14, 4.5, 5.0, 0.26, 0.9, fw * 7.0)
 			_spray(pj, host, g + fw.cross(Vector3.UP) * randf_range(-5.0, 5.0) + Vector3.UP * 0.4, 6, 2.0, 3.0, 0.2, 0.6, fw * 3.0)
 		if i % 4 == 0:
-			_pulse(pj, host, g, 5.0, 0.9), func():
+			_pulse(pj, host, g, 5.0, 0.9)), Combat.if_alive([wave], func():
 		if not is_instance_valid(wave):
 			return
 		var tw2 := wave.create_tween()
@@ -573,12 +583,13 @@ static func suihonryu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			var tw3 := trail.create_tween()
 			tw3.tween_method(func(v: float): _sp(trail, "i_t", v), 0.0, 1.0, 1.4)
 			tw3.tween_callback(trail.queue_free)
-		_spray(pj, host, wave.global_position + Vector3.UP * 2.0, 45, 9.0, 8.0, 0.3, 1.3))
+		_spray(pj, host, wave.global_position + Vector3.UP * 2.0, 45, 9.0, 8.0, 0.3, 1.3)))
 
 
 # ================================================================== 2) Midori Uzu — Yeşil Girdap
 ## Hedefin altında dönen yeşil huni: içindekileri merkeze çeker, döndükçe aşındırır.
 static func midori_uzu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 22.0)
 	var at := _spot(pj, c, tt, 9.0)
 	pj.busy(c, 0.7)
@@ -591,7 +602,9 @@ static func midori_uzu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	host.add_child(root)
 	root.global_position = at + Vector3.UP * 0.08
 	var f1 := _mi(_funnel_mesh(), _mat("ring"))
+	var f1_w = Combat.weak(f1)
 	var f2 := _mi(_funnel_mesh(), _mat("ring"))
+	var f2_w = Combat.weak(f2)
 	root.add_child(f1)
 	root.add_child(f2)
 	f1.scale = Vector3(R, 3.5, R)
@@ -600,11 +613,13 @@ static func midori_uzu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	f2.set_instance_shader_parameter("i_arms", 4.0)
 	f2.set_instance_shader_parameter("i_spin", -1.4)
 	var wall := _mi(_vortex_mesh(), _mat("water"))
+	var wall_w = Combat.weak(wall)
 	wall.set_instance_shader_parameter("i_flow", -1.8)
 	wall.set_instance_shader_parameter("i_a", 0.8)
 	root.add_child(wall)
 	wall.scale = Vector3(R * 0.95, 4.5, R * 0.95)
 	var wall2 := _mi(_vortex_mesh(), _mat("water"))
+	var wall2_w = Combat.weak(wall2)
 	wall2.set_instance_shader_parameter("i_flow", -2.6)
 	wall2.set_instance_shader_parameter("i_a", 0.6)
 	root.add_child(wall2)
@@ -614,19 +629,24 @@ static func midori_uzu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	tw.tween_property(root, "scale", Vector3.ONE, 0.35).set_ease(Tween.EASE_OUT)
 	Sfx.play("water", at, 0.7, 0.9)
 	var DUR := 4.2
-	pj.every(DUR, 0.04, func(i, k):
+	pj.every(DUR, 0.04, Combat.if_alive([root], func(i, k):
+		var wall_: MeshInstance3D = wall_w.get_ref()
+		var wall2_: MeshInstance3D = wall2_w.get_ref()
+		var f2_: MeshInstance3D = f2_w.get_ref()
+		var f1_: MeshInstance3D = f1_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
 		if not is_instance_valid(root):
 			return
-		_glide(f1, "rotation:y", f1.rotation.y - 0.16, 0.04)
-		_glide(f2, "rotation:y", f2.rotation.y + 0.24, 0.04)
-		_glide(wall, "rotation:y", wall.rotation.y - 0.2, 0.04)
-		_glide(wall2, "rotation:y", wall2.rotation.y - 0.32, 0.04)
-		_sp(wall, "i_t", maxf(0.0, (k - 0.85) / 0.15) * 0.9)
-		_sp(wall2, "i_t", maxf(0.0, (k - 0.85) / 0.15) * 0.9)
-		_sp(f1, "i_t", maxf(0.0, (k - 0.85) / 0.15) * 0.9)
-		_sp(f2, "i_t", maxf(0.0, (k - 0.85) / 0.15) * 0.9)
+		_glide(f1_, "rotation:y", f1_.rotation.y - 0.16, 0.04)
+		_glide(f2_, "rotation:y", f2_.rotation.y + 0.24, 0.04)
+		_glide(wall_, "rotation:y", wall_.rotation.y - 0.2, 0.04)
+		_glide(wall2_, "rotation:y", wall2_.rotation.y - 0.32, 0.04)
+		_sp(wall_, "i_t", maxf(0.0, (k - 0.85) / 0.15) * 0.9)
+		_sp(wall2_, "i_t", maxf(0.0, (k - 0.85) / 0.15) * 0.9)
+		_sp(f1_, "i_t", maxf(0.0, (k - 0.85) / 0.15) * 0.9)
+		_sp(f2_, "i_t", maxf(0.0, (k - 0.85) / 0.15) * 0.9)
 		# çekim: merkeze doğru + teğet dönüş (dev gövdeler kıpırdamaz, yalnız aşınır)
-		for e in pj.enemies_near(c, at, R):
+		for e in pj.enemies_near(c_, at, R):
 			if _big(e):
 				continue
 			var to: Vector3 = at - e.global_position
@@ -637,21 +657,22 @@ static func midori_uzu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			var np: Vector3 = e.global_position + to.normalized() * minf(to.length(), 0.22) + tan * 0.12
 			e.global_position = Vector3(np.x, e.global_position.y, np.z)
 		if i % 6 == 0:
-			_wet(pj, pj.hit(c, at + Vector3.UP * 0.9, R, pj.inf(c, "suien_midori_uzu", 0.075 * m, {"knock": 0.0, "kind": "light", "element": "suiton"})), 3.0)
+			_wet(pj, pj.hit(c_, at + Vector3.UP * 0.9, R, pj.inf(c_, "suien_midori_uzu", 0.075 * m, {"knock": 0.0, "kind": "light", "element": "suiton"})), 3.0)
 		if i % 4 == 0:
 			var a := randf() * TAU
-			_spray(pj, host, at + Vector3(cos(a), 0.0, sin(a)) * R * 0.9 + Vector3.UP * 3.5, 10, 1.5, 3.5, 0.22, 0.8, Vector3(-sin(a), 0, cos(a)) * 6.0), func():
+			_spray(pj, host, at + Vector3(cos(a), 0.0, sin(a)) * R * 0.9 + Vector3.UP * 3.5, 10, 1.5, 3.5, 0.22, 0.8, Vector3(-sin(a), 0, cos(a)) * 6.0)), Combat.if_alive([root], func():
 		if not is_instance_valid(root):
 			return
 		var tw2 := root.create_tween()
 		tw2.tween_property(root, "scale", Vector3(0.05, 1.0, 0.05), 0.3)
-		tw2.tween_callback(root.queue_free))
+		tw2.tween_callback(root.queue_free)))
 
 
 # ================================================================== 3) Mikazuki Suijin — Hilal Su Bıçakları
 ## Sıkıştırılmış kutsal sudan üç hilal: kol savuruşuyla yelpaze gibi fırlar (gerçek mermi), çarpınca dağılır.
 static func mikazuki_suijin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 30.0)
+	var tt_w = Combat.weak(tt)
 	var fw: Vector3 = pj.fwd(c, tt)
 	pj.busy(c, 0.55)
 	_face(c, c.global_position + fw)
@@ -659,12 +680,13 @@ static func mikazuki_suijin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var host := _host(c)
 	var m := _mult(c)
 	for k in 5:
-		pj.after(0.08 + k * 0.08, func():
+		pj.after(0.08 + k * 0.08, Combat.if_alive([c], func():
+			var tt_ = tt_w.get_ref()
 			if not pj.live(c):
 				return
 			var dir: Vector3 = fw.rotated(Vector3.UP, (k - 2) * 0.14)
-			if tt != null and pj.live(tt):
-				var aim: Vector3 = (tt.global_position + Vector3.UP * 1.1) - (c.global_position + Vector3.UP * 1.3)
+			if tt_ != null and pj.live(tt_):
+				var aim: Vector3 = (tt_.global_position + Vector3.UP * 1.1) - (c.global_position + Vector3.UP * 1.3)
 				dir = aim.normalized().rotated(Vector3.UP, (k - 2) * 0.1)
 			var pr := Projectile.new()
 			pr.shooter = c
@@ -691,7 +713,7 @@ static func mikazuki_suijin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 					pj.st(tgt, "wet", 4.0)
 			host.add_child(pr)
 			pr.global_transform = Transform3D(Basis.looking_at(dir, Vector3.UP), c.global_position + Vector3.UP * 1.3 + dir * 0.9)
-			Sfx.play("swing", c.global_position, 1.3, 0.6))
+			Sfx.play("swing", c.global_position, 1.3, 0.6)))
 
 
 # ================================================================== 4) Wakimizu Hashira — Yükselen Pınarlar
@@ -714,7 +736,7 @@ static func wakimizu_hashira(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		pj.after(0.15 + k * 0.16, func():
 			_pulse(pj, host, p, 3.2, 0.4)
 			_spray(pj, host, p + Vector3.UP * 0.1, 4, 0.5, 1.5, 0.08, 0.4))
-		pj.after(0.55 + k * 0.16, func():
+		pj.after(0.55 + k * 0.16, Combat.if_alive([c], func():
 			if not pj.live(c):
 				return
 			var col := _mi(_column_mesh(), _mat("water"))
@@ -734,13 +756,14 @@ static func wakimizu_hashira(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_spray(pj, host, p + Vector3.UP * 10.5, 24, 4.5, 3.0, 0.26, 1.4)
 			_spray(pj, host, p + Vector3.UP * 0.3, 12, 4.0, 2.0, 0.2, 0.7)
 			_light(host, p + Vector3.UP * 4.0, 2.5, 10.0, 0.6)
-			Sfx.play("water", p, randf_range(1.0, 1.25), 0.7))
+			Sfx.play("water", p, randf_range(1.0, 1.25), 0.7)))
 
 
 # ================================================================== 5) Kiyome no Ike — Arındıran Havuz
 ## Ayağının altında küçük kutsal havuz: içindeyken can + chakra yavaşça döner, yavaşlık / zehir / yanık / donma / çamur silinir.
 ## Müttefikler de yararlanır. (Rinne Tensei bedeli olan iyileşemez.)
 static func kiyome_no_ike(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 0.6)
 	pj.anim(c, "seal", 1.1)
 	var host := _host(c)
@@ -754,12 +777,14 @@ static func kiyome_no_ike(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	var tw := pool.create_tween()
 	tw.tween_property(pool, "scale", Vector3(R, 1.0, R), 0.4).set_ease(Tween.EASE_OUT)
 	var rim := _mi(_vortex_mesh(), _mat("water"))
+	var rim_w = Combat.weak(rim)
 	rim.set_instance_shader_parameter("i_flow", -1.2)
 	rim.set_instance_shader_parameter("i_a", 0.55)
 	pool.add_child(rim)
 	rim.scale = Vector3(1.0, 0.22, 1.0)
 	# ortada kutsal pınar: ince, yükselip taşan su sütunu
 	var spring := _mi(_column_mesh(), _mat("water"))
+	var spring_w = Combat.weak(spring)
 	spring.set_instance_shader_parameter("i_flow", -2.0)
 	host.add_child(spring)
 	spring.global_position = at
@@ -769,22 +794,25 @@ static func kiyome_no_ike(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	Sfx.play("water", at, 1.2, 0.6)
 	_light(host, at + Vector3.UP * 1.5, 2.2, 9.0, 7.0)
 	var DUR := 7.0
-	pj.every(DUR, 0.25, func(i, k):
+	pj.every(DUR, 0.25, Combat.if_alive([pool], func(i, k):
+		var spring_: MeshInstance3D = spring_w.get_ref()
+		var rim_: MeshInstance3D = rim_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
 		if not is_instance_valid(pool):
 			return
 		_sp(pool, "i_t", maxf(0.0, (k - 0.88) / 0.12) * 0.95)
 		# kabarcıklar: dipten yükselen damlalar (yerçekimine karşı yavaş)
 		var a := randf() * TAU
 		_spray(pj, host, at + Vector3(cos(a), 0.05, sin(a)) * randf_range(0.3, R * 0.8), 3, 0.2, 3.0, 0.08, 0.45)
-		_sp(rim, "i_t", maxf(0.0, (k - 0.88) / 0.12) * 0.95)
-		_sp(spring, "i_t", maxf(0.0, (k - 0.88) / 0.12) * 0.95)
-		_glide(rim, "rotation:y", rim.rotation.y + 0.1, 0.25)
+		_sp(rim_, "i_t", maxf(0.0, (k - 0.88) / 0.12) * 0.95)
+		_sp(spring_, "i_t", maxf(0.0, (k - 0.88) / 0.12) * 0.95)
+		_glide(rim_, "rotation:y", rim_.rotation.y + 0.1, 0.25)
 		if i % 2 == 0:
 			_spray(pj, host, at + Vector3.UP * 3.9, 8, 1.6, 1.5, 0.16, 0.9)
 		if i % 2 != 0:
 			return
-		for f in c.get_tree().get_nodes_in_group("fighters"):
-			if not pj.live(f) or (f != c and Combat.hostile(c, f)) or f.global_position.distance_to(at) > R + 0.4:
+		for f in c_.get_tree().get_nodes_in_group("fighters"):
+			if not pj.live(f) or (f != c_ and Combat.hostile(c_, f)) or f.global_position.distance_to(at) > R + 0.4:
 				continue
 			for s in ["slow", "poison", "burn", "chilled", "mud"]:
 				if f.get("statuses") is Dictionary:
@@ -794,19 +822,21 @@ static func kiyome_no_ike(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			if f.get("chakra") != null and f.get("max_chakra") != null:
 				f.chakra = minf(f.max_chakra, f.chakra + f.max_chakra * 0.03)
 			if i % 4 == 0:
-				Combat.popup_text(f.global_position + Vector3.UP * 2.3, LazyFx.g("Lang").t("Arınma"), JADE_LIGHT), func():
+				Combat.popup_text(f.global_position + Vector3.UP * 2.3, LazyFx.g("Lang").t("Arınma"), JADE_LIGHT)), Combat.if_alive([pool], func():
+		var spring_: MeshInstance3D = spring_w.get_ref()
 		if not is_instance_valid(pool):
 			return
 		var tw2 := pool.create_tween()
 		tw2.tween_property(pool, "scale", Vector3(0.05, 1.0, 0.05), 0.4)
 		tw2.tween_callback(pool.queue_free)
-		if is_instance_valid(spring):
-			spring.queue_free())
+		if is_instance_valid(spring_):
+			spring_.queue_free()))
 
 
 # ================================================================== 6) Ryokuu — Yeşil Yağmur
 ## Hedef alana süreklı yeşil yağmur: içindekiler aşınır, ıslanır, görüşü bulanır (NPC hedefini kaybeder, oyuncunun ekranı yeşil perdeyle kapanır).
 static func ryokuu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 28.0)
 	var at := _spot(pj, c, tt, 12.0)
 	pj.busy(c, 0.8)
@@ -817,6 +847,7 @@ static func ryokuu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var R := 14.0
 	var DUR := 7.0
 	var floor_mi := _mi(_disc_mesh(), _mat("rainpool"))
+	var floor_mi_w = Combat.weak(floor_mi)
 	# zemin: UV'si kare olsun diye dörtgen
 	var q := QuadMesh.new()
 	q.size = Vector2(R * 2.0, R * 2.0)
@@ -834,6 +865,7 @@ static func ryokuu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	mm.mesh = sq
 	mm.instance_count = N
 	var mmi := MultiMeshInstance3D.new()
+	var mmi_w = Combat.weak(mmi)
 	mmi.multimesh = mm
 	mmi.material_override = _mat("streak")
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -846,12 +878,14 @@ static func ryokuu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		var r := sqrt(randf()) * R
 		drops.append(Vector3(cos(a) * r, randf_range(0.0, 19.0), sin(a) * r))
 	var cloud := _mi(_disc_mesh(), _mat("ring"))
+	var cloud_w = Combat.weak(cloud)
 	cloud.set_instance_shader_parameter("i_arms", 5.0)
 	cloud.set_instance_shader_parameter("i_spin", 0.6)
 	host.add_child(cloud)
 	cloud.global_position = at + Vector3.UP * 19.0
 	cloud.scale = Vector3(R * 1.15, 1.0, R * 1.15)
 	var cloud2 := _mi(_funnel_mesh(), _mat("ring"))
+	var cloud2_w = Combat.weak(cloud2)
 	cloud2.set_instance_shader_parameter("i_arms", 3.0)
 	cloud2.set_instance_shader_parameter("i_spin", -0.8)
 	host.add_child(cloud2)
@@ -860,16 +894,20 @@ static func ryokuu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	Sfx.play("water", at, 0.6, 0.8)
 	# oyuncunun görüşü (oyuncuya düşman biri atınca)
 	var veil := {"layer": null, "rect": null, "k": 0.0}
-	pj.every(DUR, 0.033, func(i, k):
+	pj.every(DUR, 0.033, Combat.if_alive([mmi], func(i, k):
+		var floor_mi_: MeshInstance3D = floor_mi_w.get_ref()
+		var cloud_: MeshInstance3D = cloud_w.get_ref()
+		var cloud2_: MeshInstance3D = cloud2_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
 		if not is_instance_valid(mmi):
 			return
 		var fade: float = minf(1.0, k * 8.0) * (1.0 - smoothstep(0.85, 1.0, k))
-		_sp(floor_mi, "i_t", k)
-		if is_instance_valid(cloud):
-			_glide(cloud, "rotation:y", cloud.rotation.y + 0.01, 0.033)
-			_glide(cloud2, "rotation:y", cloud2.rotation.y - 0.015, 0.033)
-			_sp(cloud, "i_t", maxf(0.0, (k - 0.85) / 0.15) * 0.95)
-			_sp(cloud2, "i_t", maxf(0.0, (k - 0.85) / 0.15) * 0.95)
+		_sp(floor_mi_, "i_t", k)
+		if is_instance_valid(cloud_):
+			_glide(cloud_, "rotation:y", cloud_.rotation.y + 0.01, 0.033)
+			_glide(cloud2_, "rotation:y", cloud2_.rotation.y - 0.015, 0.033)
+			_sp(cloud_, "i_t", maxf(0.0, (k - 0.85) / 0.15) * 0.95)
+			_sp(cloud2_, "i_t", maxf(0.0, (k - 0.85) / 0.15) * 0.95)
 		for j in N:
 			var d: Vector3 = drops[j]
 			d.y -= 22.0 * 0.033
@@ -882,7 +920,7 @@ static func ryokuu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			mm.set_instance_color(j, Color(1, 1, 1, fade))
 		# görüş perdesi
 		var pl = Game.player
-		var inside: bool = pl != null and is_instance_valid(pl) and pl != c and Combat.hostile(c, pl) and Vector2(pl.global_position.x - at.x, pl.global_position.z - at.z).length() < R
+		var inside: bool = pl != null and is_instance_valid(pl) and pl != c_ and Combat.hostile(c_, pl) and Vector2(pl.global_position.x - at.x, pl.global_position.z - at.z).length() < R
 		veil["k"] = move_toward(float(veil["k"]), (0.85 * fade) if inside else 0.0, 0.05)
 		if float(veil["k"]) > 0.01 and veil["layer"] == null:
 			var cl := CanvasLayer.new()
@@ -893,7 +931,7 @@ static func ryokuu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			var sm := ShaderMaterial.new()
 			var sh := Shader.new()
-			sh.code = VEIL
+			sh.code = Game.sh(VEIL)
 			sm.shader = sh
 			rect.material = sm
 			cl.add_child(rect)
@@ -902,19 +940,23 @@ static func ryokuu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		if veil["rect"] != null and is_instance_valid(veil["rect"]):
 			(veil["rect"].material as ShaderMaterial).set_shader_parameter("k", float(veil["k"]))
 		if i % 15 == 0:
-			var hits: Array = pj.hit(c, at + Vector3.UP * 1.0, R, pj.inf(c, "suien_ryokuu", 0.045 * m, {"knock": 0.0, "kind": "light", "element": "suiton"}))
+			var hits: Array = pj.hit(c_, at + Vector3.UP * 1.0, R, pj.inf(c_, "suien_ryokuu", 0.045 * m, {"knock": 0.0, "kind": "light", "element": "suiton"}))
 			_wet(pj, hits, 3.0)
 			for e in hits:
 				if e is Enemy and randf() < 0.4:
 					e.lose_target(0.8)   # yağmur perdesinde hedefi kaybeder
-		, func():
-		if is_instance_valid(mmi):
-			mmi.queue_free()
-		if is_instance_valid(floor_mi):
-			floor_mi.queue_free()
-		if is_instance_valid(cloud):
-			cloud.queue_free()
-			cloud2.queue_free()
+		), func():
+		var mmi_: MultiMeshInstance3D = mmi_w.get_ref()
+		var floor_mi_: MeshInstance3D = floor_mi_w.get_ref()
+		var cloud_: MeshInstance3D = cloud_w.get_ref()
+		var cloud2_: MeshInstance3D = cloud2_w.get_ref()
+		if is_instance_valid(mmi_):
+			mmi_.queue_free()
+		if is_instance_valid(floor_mi_):
+			floor_mi_.queue_free()
+		if is_instance_valid(cloud_):
+			cloud_.queue_free()
+			cloud2_.queue_free()
 		if veil["layer"] != null and is_instance_valid(veil["layer"]):
 			veil["layer"].queue_free())
 
@@ -939,6 +981,7 @@ static func ryuso(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		return Vector3((u - 0.5) * (3.2 - v * 1.2), sin(u * PI) * 0.6 * (1.0 - v * 0.5), -v)), _mat("water"))
 	wake.set_instance_shader_parameter("i_flow", 3.0)
 	var rider := _mi(_wave_mesh(), _mat("water"))   # seni taşıyan dalga: hemen arkanda kabaran sırt
+	var rider_w = Combat.weak(rider)
 	rider.set_instance_shader_parameter("i_flow", 2.2)
 	host.add_child(rider)
 	rider.scale = Vector3(0.55, 0.7, 0.5)
@@ -948,7 +991,8 @@ static func ryuso(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	Sfx.play("water", start, 1.3, 0.8)
 	_spray(pj, host, start, 14, 3.0, 3.0, 0.13, 0.7, -fw * 3.0)
 	var done: Array = []
-	pj.every(0.32, 0.02, func(i, k):
+	pj.every(0.32, 0.02, Combat.if_alive([c], func(i, k):
+		var rider_: MeshInstance3D = rider_w.get_ref()
 		if not pj.live(c):
 			return
 		var p: Vector3 = start + fw * dist * k
@@ -956,18 +1000,19 @@ static func ryuso(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		c.global_position = Vector3(p.x, maxf(g.y, c.global_position.y - 0.4), p.z)
 		if is_instance_valid(wake):
 			wake.scale = Vector3(1, 1, maxf(0.1, dist * k))
-		if is_instance_valid(rider):
-			rider.global_transform = Transform3D(Basis.looking_at(fw, Vector3.UP).scaled(Vector3(0.55, 0.7, 0.5)), pj.gp(c.global_position - fw * 1.6))
+		if is_instance_valid(rider_):
+			rider_.global_transform = Transform3D(Basis.looking_at(fw, Vector3.UP).scaled(Vector3(0.55, 0.7, 0.5)), pj.gp(c.global_position - fw * 1.6))
 		var hits: Array = pj.hit(c, c.global_position + Vector3.UP * 1.0 + fw * 0.6, 1.6, pj.inf(c, "suien_ryuso", 0.4 * m, {"knock": 11.0, "launch": 3.0, "kind": "heavy", "element": "suiton", "dir": fw}), done)
 		done.append_array(hits)
 		_wet(pj, hits)
 		if i % 2 == 0:
-			_spray(pj, host, c.global_position + Vector3.UP * 0.4 - fw * 1.0, 8, 2.5, 3.5, 0.18, 0.6, -fw * 3.0), func():
-		if is_instance_valid(rider):
-			var trd := rider.create_tween()
-			trd.tween_property(rider, "scale", Vector3(0.9, 0.05, 0.7), 0.3)
-			trd.tween_callback(rider.queue_free)
-			_spray(pj, host, rider.global_position + Vector3.UP, 20, 4.0, 4.0, 0.22, 0.9)
+			_spray(pj, host, c.global_position + Vector3.UP * 0.4 - fw * 1.0, 8, 2.5, 3.5, 0.18, 0.6, -fw * 3.0)), func():
+		var rider_: MeshInstance3D = rider_w.get_ref()
+		if is_instance_valid(rider_):
+			var trd := rider_.create_tween()
+			trd.tween_property(rider_, "scale", Vector3(0.9, 0.05, 0.7), 0.3)
+			trd.tween_callback(rider_.queue_free)
+			_spray(pj, host, rider_.global_position + Vector3.UP, 20, 4.0, 4.0, 0.22, 0.9)
 		if is_instance_valid(wake):
 			var tw := wake.create_tween()
 			tw.tween_method(func(v: float): _sp(wake, "i_t", v), 0.0, 1.0, 0.6)
@@ -991,24 +1036,28 @@ static func shugo_izumi(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	var tw := dome.create_tween()
 	tw.tween_property(dome, "scale", Vector3(R, R * 0.95, R), 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var shell := _mi(_dome_mesh(), _mat("water"))   # dış kabuk: ters akan ikinci katman (kalın, katmanlı su)
+	var shell_w = Combat.weak(shell)
 	shell.set_instance_shader_parameter("i_flow", 1.1)
 	shell.set_instance_shader_parameter("i_a", 0.45)
 	dome.add_child(shell)
 	shell.scale = Vector3.ONE * 1.08
 	var base := _mi(_vortex_mesh(), _mat("water"))   # dipte dönen su halkası
+	var base_w = Combat.weak(base)
 	base.set_instance_shader_parameter("i_flow", -2.0)
 	dome.add_child(base)
 	base.scale = Vector3(1.05, 0.12, 1.05)
 	Sfx.play("water", c.global_position, 0.9, 0.7)
 	var blocked := [0]
 	_follow(pj, c, dome, Vector3.ZERO, 5.3)
-	pj.every(5.0, 0.03, func(i, k):
+	pj.every(5.0, 0.03, Combat.if_alive([dome, c], func(i, k):
+		var shell_: MeshInstance3D = shell_w.get_ref()
+		var base_: MeshInstance3D = base_w.get_ref()
 		if not is_instance_valid(dome) or not pj.live(c):
 			return
 		_sp(dome, "i_t", maxf(0.0, (k - 0.9) / 0.1) * 0.95)
-		_sp(shell, "i_t", maxf(0.0, (k - 0.9) / 0.1) * 0.95)
-		_sp(base, "i_t", maxf(0.0, (k - 0.9) / 0.1) * 0.95)
-		_glide(base, "rotation:y", base.rotation.y + 0.12, 0.03)
+		_sp(shell_, "i_t", maxf(0.0, (k - 0.9) / 0.1) * 0.95)
+		_sp(base_, "i_t", maxf(0.0, (k - 0.9) / 0.1) * 0.95)
+		_glide(base_, "rotation:y", base_.rotation.y + 0.12, 0.03)
 		if i % 8 == 0:
 			_spray(pj, host, dome.global_position + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized() * R + Vector3.UP * 0.2, 3, 0.6, 1.0, 0.09, 0.4)
 		var cen: Vector3 = dome.global_position + Vector3.UP * 0.6
@@ -1025,12 +1074,12 @@ static func shugo_izumi(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			_spray(pj, host, hit_at, 6, 1.5, 1.0, 0.1, 0.5, d.normalized() * 1.5)
 			pr.apply_clash(false, 0.0)   # su yuttu: mermi patlamadan söner
 			blocked[0] += 1
-			Sfx.play("water", hit_at, 1.5, 0.4), func():
+			Sfx.play("water", hit_at, 1.5, 0.4)), Combat.if_alive([dome], func():
 		if is_instance_valid(dome):
 			var tw2 := dome.create_tween()
 			tw2.tween_property(dome, "scale", Vector3(R * 1.15, 0.05, R * 1.15), 0.35).set_ease(Tween.EASE_IN)
 			tw2.tween_callback(dome.queue_free)
-			_spray(pj, host, dome.global_position + Vector3.UP * 1.5, 24, 3.5, 1.0, 0.13, 0.8))
+			_spray(pj, host, dome.global_position + Vector3.UP * 1.5, 24, 3.5, 1.0, 0.13, 0.8)))
 
 
 # ================================================================== 9) Chakra Junkan — Akan Döngü
@@ -1063,7 +1112,7 @@ static func chakra_junkan(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	_spray(pj, host, c.global_position + Vector3.UP * 0.2, 30, 5.0, 6.0, 0.22, 1.1)
 	Sfx.play("charge", c.global_position, 1.1, 0.6)
 	_follow(pj, c, root, Vector3.UP * 0.1, DUR + 0.3)
-	pj.every(DUR, 0.03, func(i, k):
+	pj.every(DUR, 0.03, Combat.if_alive([root, c], func(i, k):
 		if not is_instance_valid(root) or not pj.live(c):
 			return
 		for j in bands.size():
@@ -1072,9 +1121,9 @@ static func chakra_junkan(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		if i % 8 == 0 and c.get("chakra") != null and c.get("max_chakra") != null:
 			c.chakra = minf(c.max_chakra, c.chakra + c.max_chakra * 0.02)   # ~2.5%/sn
 		if i % 20 == 0:
-			_spray(pj, host, c.global_position + Vector3.UP * 1.9, 3, 0.8, 0.5, 0.08, 0.5), func():
+			_spray(pj, host, c.global_position + Vector3.UP * 1.9, 3, 0.8, 0.5, 0.08, 0.5)), Combat.if_alive([root], func():
 		if is_instance_valid(root):
-			root.queue_free())
+			root.queue_free()))
 
 
 # ================================================================== 10) Eiyū no Hana — Kahramanın Çiçeği
@@ -1127,7 +1176,7 @@ static func eiyu_no_hana(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				t2.tween_property(pp[0], "rotation:x", [0.3, 0.75, -0.08][int(pp[1])], 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		_light(host, at + Vector3.UP * 2.5, 3.5, 14.0, 1.3))
 	# patlama (0.95 sn)
-	pj.after(0.95, func():
+	pj.after(0.95, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		var R := 13.0 if hero else 10.0   # görünüş büyük, isabet alanı ayrı (denge)
@@ -1156,10 +1205,10 @@ static func eiyu_no_hana(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			if is_instance_valid(pp[0]):
 				var t3 := (pp[0] as Node3D).create_tween()
 				t3.tween_property(pp[0], "rotation:x", -0.35, 0.5).set_ease(Tween.EASE_IN)
-				t3.parallel().tween_method(func(v: float): _sp(pp[0], "i_t", v), 0.0, 1.0, 0.8))
-	pj.after(2.0, func():
+				t3.parallel().tween_method(func(v: float): _sp(pp[0], "i_t", v), 0.0, 1.0, 0.8)))
+	pj.after(2.0, Combat.if_alive([root], func():
 		if is_instance_valid(root):
-			root.queue_free())
+			root.queue_free()))
 
 # ================================================================== 11) S RÜTBE — Seisui Ryūjin no Taki (Kutsal Su Ejder Tanrısı Şelalesi)
 ## Gökten hedefin üstüne ışıyan kutsal su şelalesi iner, yerde parlayan havuz açılır; havuzdan iki dev su ejderi
@@ -1190,6 +1239,7 @@ static func _rj_seg_mesh(k: int, a0: float) -> ArrayMesh:
 
 
 static func seisui_ryujin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 30.0)
 	var at := _spot(pj, c, tt, 14.0)
 	pj.busy(c, 2.4)
@@ -1208,6 +1258,7 @@ static func seisui_ryujin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	root.scale = Vector3.ONE * S
 	# 1) gökten inen şelale (0 - 0.7 sn)
 	var fall := _mi(_column_mesh(), _mat("water"))
+	var fall_w = Combat.weak(fall)
 	fall.set_instance_shader_parameter("i_flow", 3.5)
 	root.add_child(fall)
 	fall.position = Vector3.UP * 45.0
@@ -1215,6 +1266,7 @@ static func seisui_ryujin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tf := fall.create_tween()
 	tf.tween_property(fall, "scale", Vector3(3.2, -8.0, 3.2), 0.6).set_ease(Tween.EASE_IN)
 	var fall2 := _mi(_column_mesh(), _mat("water"))
+	var fall2_w = Combat.weak(fall2)
 	fall2.set_instance_shader_parameter("i_flow", 5.0)
 	fall2.set_instance_shader_parameter("i_a", 0.55)
 	root.add_child(fall2)
@@ -1232,7 +1284,8 @@ static func seisui_ryujin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	root.add_child(pool)
 	pool.position = Vector3.UP * 0.08
 	pool.scale = Vector3(0.1, 1.0, 0.1)
-	pj.after(0.55, func():
+	pj.after(0.55, Combat.if_alive([pool], func():
+		var c_: Node3D = c_w.get_ref()
 		if not is_instance_valid(pool):
 			return
 		var tp := pool.create_tween()
@@ -1240,10 +1293,10 @@ static func seisui_ryujin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		_pulse(pj, host, at, 16.0 * S, 0.7)
 		_spray(pj, host, at + Vector3.UP * 0.5, 60, 14.0, 6.0, 0.3, 1.2)
 		pj.shake(0.3)
-		var hits: Array = pj.hit(c, at + Vector3.UP * 1.5, 11.0 * S, pj.inf(c, "seisui_ryujin_no_taki", 0.5 * m, {"knock": 0.0, "kind": "heavy", "element": "suiton"}))
+		var hits: Array = pj.hit(c_, at + Vector3.UP * 1.5, 11.0 * S, pj.inf(c_, "seisui_ryujin_no_taki", 0.5 * m, {"knock": 0.0, "kind": "heavy", "element": "suiton"}))
 		_wet(pj, hits, 8.0)
 		for e in hits:
-			pj.st(e, "slow", 2.5))
+			pj.st(e, "slow", 2.5)))
 	# 2) iki ejder havuzdan sarmal çizerek yükselir (0.75 - 2.05 sn)
 	var dragons: Array = []
 	for d in 2:
@@ -1283,20 +1336,20 @@ static func seisui_ryujin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			var p := _rj_path(s, a0)
 			var tn := (_rj_path(minf(1.0, s + 0.02), a0) - _rj_path(maxf(0.0, s - 0.02), a0)).normalized()
 			head.transform = Transform3D(Basis.looking_at(tn, Vector3.UP if absf(tn.y) < 0.98 else Vector3.FORWARD), p)
-	pj.after(0.75, func():
+	pj.after(0.75, Combat.if_alive([root], func():
 		if not is_instance_valid(root):
 			return
 		Sfx.play("water", at, 0.6, 1.0)
-		root.create_tween().tween_method(rise, 0.02, 1.0, 1.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT))
-	pj.every(1.3, 0.1, func(i, _k):
+		root.create_tween().tween_method(rise, 0.02, 1.0, 1.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)))
+	pj.every(1.3, 0.1, Combat.if_alive([root], func(i, _k):
 		if not is_instance_valid(root) or i == 0:
 			return
 		for dr in dragons:
 			var head: Node3D = dr[1]
 			if is_instance_valid(head) and head.visible:
-				_spray(pj, host, head.global_position, 8, 3.5, 2.0, 0.3, 0.8))
+				_spray(pj, host, head.global_position, 8, 3.5, 2.0, 0.3, 0.8)))
 	# 3) tepede buluşup ortaya çakılış (2.1 - 2.55 sn)
-	pj.after(2.1, func():
+	pj.after(2.1, Combat.if_alive([root], func():
 		if not is_instance_valid(root):
 			return
 		Sfx.play("charge", at, 0.6, 0.8)
@@ -1311,11 +1364,14 @@ static func seisui_ryujin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			dive.tween_property(head, "position", Vector3(0, 0.5, 0), 0.25).set_ease(Tween.EASE_IN)
 			var segs: Array = dr[0]
 			for sg in segs:
+				var sg_w = Combat.weak(sg)
 				if is_instance_valid(sg):
 					var ts := (sg as Node3D).create_tween()
 					ts.tween_interval(0.2)
-					ts.tween_method(func(v: float): _sp(sg, "i_t", v), 0.0, 1.0, 0.45))
-	pj.after(2.55, func():
+					ts.tween_method(func(v: float): _sp(sg_w.get_ref(), "i_t", v), 0.0, 1.0, 0.45)))
+	pj.after(2.55, Combat.if_alive([c], func():
+		var fall_: MeshInstance3D = fall_w.get_ref()
+		var fall2_: MeshInstance3D = fall2_w.get_ref()
 		if not pj.live(c):
 			return
 		var R := 14.0 * S
@@ -1341,13 +1397,14 @@ static func seisui_ryujin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		tg.tween_interval(0.3)
 		tg.tween_property(gey, "scale", Vector3(8.0 * S, 0.05, 8.0 * S), 0.8).set_ease(Tween.EASE_IN)
 		tg.tween_callback(gey.queue_free)
-		for n in [fall, fall2]:
+		for n in [fall_, fall2_]:
+			var n_w = Combat.weak(n)
 			if is_instance_valid(n):
 				var tq := (n as Node3D).create_tween()
-				tq.tween_method(func(v: float): _sp(n, "i_t", v), 0.0, 1.0, 0.5)
+				tq.tween_method(func(v: float): _sp(n_w.get_ref(), "i_t", v), 0.0, 1.0, 0.5)
 		for dr in dragons:
 			if is_instance_valid(dr[1]):
-				(dr[1] as Node3D).visible = false)
-	pj.after(3.6, func():
+				(dr[1] as Node3D).visible = false))
+	pj.after(3.6, Combat.if_alive([root], func():
 		if is_instance_valid(root):
-			root.queue_free())
+			root.queue_free()))

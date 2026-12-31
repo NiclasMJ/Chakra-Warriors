@@ -101,7 +101,7 @@ func _ready() -> void:
 	_sv.use_debanding = mv.use_debanding
 	_sv.use_hdr_2d = mv.use_hdr_2d
 	_sv.scaling_3d_mode = mv.scaling_3d_mode
-	_sv.scaling_3d_scale = mv.scaling_3d_scale
+	_sv.scaling_3d_scale = 1.0 if Game.dx11 else mv.scaling_3d_scale
 	_sv.positional_shadow_atlas_size = mv.positional_shadow_atlas_size
 	add_child(_sv)
 	var cam := Camera3D.new()
@@ -270,7 +270,7 @@ static func material_from(d: Dictionary) -> Material:
 			return sm
 		"code":
 			var sh2 := Shader.new()
-			sh2.code = String(d["c"])
+			sh2.code = Game.sh(String(d["c"]))
 			var sm2 := ShaderMaterial.new()
 			sm2.shader = sh2
 			return sm2

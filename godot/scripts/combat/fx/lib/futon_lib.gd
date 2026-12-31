@@ -384,7 +384,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = code.replace("FNOISE", FNOISE)
+	sh.code = Game.sh(code.replace("FNOISE", FNOISE))
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[key] = m
@@ -718,7 +718,7 @@ static func blade(host: Node, pos: Vector3, bas: Basis, size: float, life: float
 	if dl > 0.0:
 		tw.tween_interval(dl)
 	tw.tween_callback(func(): mi.visible = true)
-	tw.tween_method(func(k: float):
+	tw.tween_method(Combat.if_alive([mi], func(k: float):
 		if not is_instance_valid(mi):
 			return
 		var s = size * lerpf(0.25, 1.0, minf(1.0, k / maxf(gr, 0.01)))
@@ -728,7 +728,7 @@ static func blade(host: Node, pos: Vector3, bas: Basis, size: float, life: float
 		mi.basis = bb * Basis.from_scale(Vector3(s, s, 1.0))
 		if vel != Vector3.ZERO:
 			mi.position = p0 + vel * k * life
-		mi.set_instance_shader_parameter("fade", 1.0 - smoothstep(0.6, 1.0, k)), 0.0, 1.0, life)
+		mi.set_instance_shader_parameter("fade", 1.0 - smoothstep(0.6, 1.0, k))), 0.0, 1.0, life)
 	tw.tween_callback(mi.queue_free)
 	return mi
 
@@ -1012,13 +1012,13 @@ static func chunks(host: Node, p: Vector3, n: int, speed: float, col: Color, siz
 		var life = randf_range(0.8, 1.3)
 		var gy = Game.jutsu_floor_at(p0).y
 		var tw = mi.create_tween()
-		tw.tween_method(func(t: float):
+		tw.tween_method(Combat.if_alive([mi], func(t: float):
 			if not is_instance_valid(mi):
 				return
 			var q = p0 + v * t + Vector3.DOWN * 9.0 * t * t
 			q.y = maxf(q.y, gy + s * 0.3)
 			mi.global_position = q
-			mi.rotation = spin * t, 0.0, life, life)
+			mi.rotation = spin * t), 0.0, life, life)
 		tw.tween_interval(0.6)
 		tw.tween_property(mi, "scale", Vector3.ONE * 0.05, 0.35)
 		tw.tween_callback(mi.queue_free)

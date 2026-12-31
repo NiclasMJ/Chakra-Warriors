@@ -103,7 +103,7 @@ void fragment() {
 static func _mat(key: String, code: String) -> ShaderMaterial:
 	if not _mats.has(key):
 		var sh = Shader.new()
-		sh.code = code
+		sh.code = Game.sh(code)
 		var m = ShaderMaterial.new()
 		m.shader = sh
 		_mats[key] = m
@@ -333,6 +333,7 @@ static func gyoraishin(pj, c: Node3D, t: Node3D) -> void:
 	pj.anim(c, "cast", 1.3)
 	var at: Vector3 = pj.gp(tt.global_position if tt else c.global_position + d * 8.0)
 	var root = Node3D.new()
+	var root_w = Combat.weak(root)
 	pj.scene_add(root, at)
 	root.get_tree().create_timer(12.0).timeout.connect(root.queue_free)
 	var n = 42
@@ -356,10 +357,12 @@ static func gyoraishin(pj, c: Node3D, t: Node3D) -> void:
 	var cw = weakref(c)
 	var s = {"sprung": false}
 	pj.after(0.6, func():
+		var root_ = root_w.get_ref()
 		Sfx.play("earth", at, 1.6, 0.4)
 		pj.every(8.0, 0.1, func(_i, _k):
+			var root__ = root_w.get_ref()
 			var cc = cw.get_ref()
-			if bool(s["sprung"]) or cc == null or not pj.live(cc) or not is_instance_valid(root):
+			if bool(s["sprung"]) or cc == null or not pj.live(cc) or not is_instance_valid(root__):
 				return
 			var pinned = []
 			for e in pj.enemies_near(cc, at, 2.8):
@@ -372,9 +375,9 @@ static func gyoraishin(pj, c: Node3D, t: Node3D) -> void:
 				pj.st(e, "bind", 1.5)
 				e.take_hit(pj.inf(cc, id, 0.2, {"knock": 0.0, "kind": "light", "hitstop": 0.0, "bleed": 2.0}))
 			Sfx.play("seal", at, 1.2, 0.6)
-			pj.after(0.45, func(): _erupt(pj, cw, root, at, id)), func():
+			pj.after(0.45, func(): _erupt(pj, cw, root_w.get_ref(), at, id)), Combat.if_alive([root_], func():
 			if not bool(s["sprung"]) and is_instance_valid(root):
-				root.queue_free()))
+				root.queue_free())))
 
 
 static func _erupt(pj, cw: WeakRef, root: Node3D, at: Vector3, id: String) -> void:
@@ -598,6 +601,7 @@ static func _coil(pj, cw: WeakRef, e: Node3D, id: String) -> void:
 			var r = R * (1.28 - 0.3 * abs(sin(y / h * PI * 1.1 + 0.3))) + (1.0 - u) * 0.34
 			pts.append(Vector3(cos(a) * r, y, sin(a) * r))
 		var mi = MeshInstance3D.new()
+		var mi_w = Combat.weak(mi)
 		mi.mesh = _tube(pts, 0.052 * clampf(h / 1.72, 0.8, 4.0))
 		mi.material_override = _mat("sumi_yilan", COIL_SH)
 		mi.custom_aabb = AABB(Vector3(-4, -1, -4), Vector3(8, h + 2.0, 8))
@@ -606,7 +610,7 @@ static func _coil(pj, cw: WeakRef, e: Node3D, id: String) -> void:
 		_param(mi, "k", 0.0, 1.0, 0.42 + s * 0.05)
 		var tw = mi.create_tween()
 		tw.tween_interval(T - 0.4)
-		tw.tween_method(func(v: float): mi.set_instance_shader_parameter("fade", v), 1.0, 0.0, 0.4)
+		tw.tween_method(func(v: float): mi_w.get_ref().set_instance_shader_parameter("fade", v), 1.0, 0.0, 0.4)
 		tw.tween_callback(mi.queue_free)
 	var ew = weakref(e)
 	pj.every(T - 0.3, 0.65, func(_i, _k):

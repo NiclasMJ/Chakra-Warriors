@@ -523,7 +523,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = code.replace("CLAY_INST", CLAY_INST).replace("BNOISE", BNOISE).replace("BPAL", BPAL).replace("BILL_VERTEX", BILL_VERTEX)
+	sh.code = Game.sh(code.replace("CLAY_INST", CLAY_INST).replace("BNOISE", BNOISE).replace("BPAL", BPAL).replace("BILL_VERTEX", BILL_VERTEX))
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[key] = m
@@ -565,7 +565,7 @@ static func flake_mat(ember := false) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = FLAKE_SHADER.replace("BNOISE", BNOISE)
+	sh.code = Game.sh(FLAKE_SHADER.replace("BNOISE", BNOISE))
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	m.set_shader_parameter("ember", 1.0 if ember else 0.0)
@@ -1278,9 +1278,9 @@ static func fireball(host: Node, p: Vector3, r0: float, r1: float, life: float, 
 	mi.basis = bas * Basis.from_scale(sq * ra)
 	var vel: Vector3 = o.get("vel", Vector3.ZERO) + Vector3.UP * float(o.get("rise", 0.8))
 	var tw = mi.create_tween().set_parallel()
-	tw.tween_method(func(r: float) -> void:
+	tw.tween_method(Combat.if_alive([mi], func(r: float) -> void:
 		if is_instance_valid(mi):
-			mi.basis = bas * Basis.from_scale(sq * r), ra, rb, life * float(o.get("grow", 0.35))).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+			mi.basis = bas * Basis.from_scale(sq * r)), ra, rb, life * float(o.get("grow", 0.35))).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	tw.tween_method(pf(mi, "heat"), heat0, 0.0, life * float(o.get("cool", 0.7))).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_method(pf(mi, "fade"), 1.0, 0.0, life * 0.45).set_delay(life * 0.55)
 	if vel.length() > 0.001:
@@ -1327,9 +1327,9 @@ static func ring(host: Node, p: Vector3, r0: float, r1: float, life: float, nrm 
 	mi.basis = bas * Basis.from_scale(Vector3(ra * 2.0, ra * 2.0, 1.0))
 	var w0 = float(o.get("w", 0.25))
 	var tw = mi.create_tween().set_parallel()
-	tw.tween_method(func(r: float) -> void:
+	tw.tween_method(Combat.if_alive([mi], func(r: float) -> void:
 		if is_instance_valid(mi):
-			mi.basis = bas * Basis.from_scale(Vector3(r * 2.0, r * 2.0, 1.0)), ra, rb, life * 0.75).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+			mi.basis = bas * Basis.from_scale(Vector3(r * 2.0, r * 2.0, 1.0))), ra, rb, life * 0.75).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	tw.tween_method(pf(mi, "w"), w0, w0 * 0.3, life)
 	tw.tween_method(pf(mi, "fade"), 1.0, 0.0, life * 0.5).set_delay(life * 0.5)
 	tw.chain().tween_callback(mi.queue_free)
@@ -1349,9 +1349,9 @@ static func soot(host: Node, p: Vector3, r: float, life: float, o := {}) -> Mesh
 	put(host, mi, floor_at(p) + Vector3.UP * 0.05)
 	mi.basis = bas * Basis.from_scale(Vector3(rr * 0.8, rr * 0.8, 1.0))
 	var tw = mi.create_tween().set_parallel()
-	tw.tween_method(func(v: float) -> void:
+	tw.tween_method(Combat.if_alive([mi], func(v: float) -> void:
 		if is_instance_valid(mi):
-			mi.basis = bas * Basis.from_scale(Vector3(v * 2.0, v * 2.0, 1.0)), rr * 0.4, rr, float(o.get("grow", 0.25))).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+			mi.basis = bas * Basis.from_scale(Vector3(v * 2.0, v * 2.0, 1.0))), rr * 0.4, rr, float(o.get("grow", 0.25))).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	if h0 > 0.0:
 		tw.tween_method(pf(mi, "heat"), h0, 0.0, life * 0.5)
 	tw.tween_method(pf(mi, "fade"), 1.0, 0.0, life * 0.35).set_delay(life * 0.65)
@@ -1365,7 +1365,7 @@ static func toss(host: Node, n: Node3D, p0: Vector3, v: Vector3, life: float, g 
 	var spin = Vector3(randf_range(-10, 10), randf_range(-10, 10), randf_range(-10, 10))
 	var stt = {"land": false}
 	var tw = n.create_tween()
-	tw.tween_method(func(tm: float) -> void:
+	tw.tween_method(Combat.if_alive([n], func(tm: float) -> void:
 		if not is_instance_valid(n) or stt["land"]:
 			return
 		var pos = p0 + v * tm + Vector3.DOWN * 0.5 * g * tm * tm
@@ -1374,7 +1374,7 @@ static func toss(host: Node, n: Node3D, p0: Vector3, v: Vector3, life: float, g 
 			pos.y = fy
 			stt["land"] = true
 		n.global_position = pos
-		n.rotation = spin * tm, 0.0, life, life)
+		n.rotation = spin * tm), 0.0, life, life)
 	tw.tween_property(n, "scale", Vector3.ONE * 0.01, 0.35)
 	tw.tween_callback(n.queue_free)
 
@@ -1524,12 +1524,12 @@ static func converge(host: Node, to: Vector3, t: float, n := 10, r := 1.2, o := 
 		var dly = randf() * t * 0.3
 		var tw = mi.create_tween()
 		tw.tween_interval(dly)
-		tw.tween_method(func(u: float) -> void:
+		tw.tween_method(Combat.if_alive([mi], func(u: float) -> void:
 			if not is_instance_valid(mi):
 				return
 			var a = a0 + u * 3.2
 			var rr = r * (1.0 - u)
-			mi.global_position = to + Vector3(cos(a) * rr, y0 * (1.0 - u), sin(a) * rr), 0.0, 1.0, maxf(0.05, t - dly)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			mi.global_position = to + Vector3(cos(a) * rr, y0 * (1.0 - u), sin(a) * rr)), 0.0, 1.0, maxf(0.05, t - dly)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_callback(mi.queue_free)
 	var core = orb_mi(0.1, float(o.get("warm", 0.3)), 7.0)
 	put(host, core, to)

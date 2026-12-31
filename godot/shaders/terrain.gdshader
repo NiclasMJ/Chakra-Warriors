@@ -13,6 +13,20 @@ uniform vec4 villages[16];                                      // x, z, yarıç
 uniform int village_count = 0;
 uniform vec4 hokage_rock = vec4(0.0);   // x0, x1, yüz hattı (dünya z), tepe yüksekliği: altın-toprak kaya dağı
 uniform float level_eps = 0.0;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+// DirectX 11 doku yuvası sınırı: sekiz gri zemin dokusu iki dokunun kanallarında (Terrain._ground_pack)
+uniform sampler2D tex_pack0 : filter_linear_mipmap_anisotropic, repeat_enable;   // parke, iri taş, kaya, kum
+uniform sampler2D tex_pack1 : filter_linear_mipmap_anisotropic, repeat_enable;   // orman, toprak, çimen, kar
+#define TEX_COBBLE(p) texture(tex_pack0, p).r
+#define TEX_STONE(p) texture(tex_pack0, p).g
+#define TEX_ROCK(p) texture(tex_pack0, p).b
+#define TEX_SAND(p) texture(tex_pack0, p).a
+#define TEX_FOREST(p) texture(tex_pack1, p).r
+#define TEX_DIRT(p) texture(tex_pack1, p).g
+#define TEX_GRASS(p) texture(tex_pack1, p).b
+#define TEX_SNOW(p) texture(tex_pack1, p).a
+#define TEX_DIRT_G(p, dx, dy) textureGrad(tex_pack1, p, dx, dy).g
+#else
 uniform sampler2D tex_cobble : filter_linear_mipmap_anisotropic, repeat_enable;   // köy döşemesi (parke taşı)
 uniform sampler2D tex_stone : filter_linear_mipmap_anisotropic, repeat_enable;    // cadde iri taş
 uniform sampler2D tex_rock : filter_linear_mipmap_anisotropic, repeat_enable;     // yarlar / kayalıklar
@@ -21,6 +35,16 @@ uniform sampler2D tex_forest : filter_linear_mipmap_anisotropic, repeat_enable; 
 uniform sampler2D tex_dirt : filter_linear_mipmap_anisotropic, repeat_enable;     // köy dışı toprak yollar
 uniform sampler2D tex_grass : filter_linear_mipmap_anisotropic, repeat_enable;    // çimenli zemin
 uniform sampler2D tex_snow : filter_linear_mipmap_anisotropic, repeat_enable;     // kar: rüzgârla dalgalanmış kar yüzeyi
+#define TEX_COBBLE(p) texture(tex_cobble, p).r
+#define TEX_STONE(p) texture(tex_stone, p).r
+#define TEX_ROCK(p) texture(tex_rock, p).r
+#define TEX_SAND(p) texture(tex_sand, p).r
+#define TEX_FOREST(p) texture(tex_forest, p).r
+#define TEX_DIRT(p) texture(tex_dirt, p).r
+#define TEX_GRASS(p) texture(tex_grass, p).r
+#define TEX_SNOW(p) texture(tex_snow, p).r
+#define TEX_DIRT_G(p, dx, dy) textureGrad(tex_dirt, p, dx, dy).r
+#endif
 uniform float texel = 4.0;
 uniform int normal_taps = 5;   // yumuşak normal örnek sayısı: yakın halkalar 5, uzak halkalar 1 (aralık >= 16 m, fark görünmez; köşe başına 20 yükseklik hesabı GPU'yu yiyordu)
 uniform float grass_tex_amt = 0.28;   // çimen zemin dokusunun gücü
@@ -33,6 +57,29 @@ varying float vgrass;   // çimen zemini: gölge tonu gri-mor yerine mavi-yeşil
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float e = max(texel, 1.5);
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// DirectX 11: alttaki döngüyle aynı örnekler, world_height tek yerden çağrılır (derleyici her çağrıyı kopyalıyor)
+	float h = 0.0;
+	vec2 g = vec2(0.0);
+	int cnt = normal_taps * 4 + 1;
+	for (int j = 0; j < cnt; j++) {
+		vec2 at = w.xz;
+		int i = (j - 1) / 4;
+		int k = (j - 1) - i * 4;
+		if (j > 0) {
+			vec2 o = (i == 0) ? vec2(0.0) : vec2((i == 1 || i == 2) ? e : -e, (i == 1 || i == 3) ? e : -e) * 0.75;
+			float ee = (k == 0 || k == 2) ? e * 1.5 : -e * 1.5;
+			at += o + (k < 2 ? vec2(ee, 0.0) : vec2(0.0, ee));
+		}
+		float v = world_height(at);
+		if (j == 0) {
+			h = v;
+		} else {
+			float dv = ((k == 0 || k == 2) ? v : -v);
+			g += k < 2 ? vec2(dv, 0.0) : vec2(0.0, dv);
+		}
+	}
+#else
 	float h = world_height(w.xz);
 	// yumuşak normal (kullanıcı: yol "köşeli köşeli"): yükseklik haritası iki doğrusal örneklendiği için tek ölçekli farkta
 	// eğim her hücre sınırında sıçrıyor -> düz toprakta köşeli ışık yamaları. Çapraz komşularda ve iki ölçekte ortalama.
@@ -43,6 +90,7 @@ void vertex() {
 		g.x += world_height(w.xz + o + vec2(ee, 0.0)) - world_height(w.xz + o - vec2(ee, 0.0));
 		g.y += world_height(w.xz + o + vec2(0.0, ee)) - world_height(w.xz + o - vec2(0.0, ee));
 	}
+#endif
 	g /= float(normal_taps);
 	vec3 n = normalize(vec3(-g.x, 3.0 * e, -g.y));
 	VERTEX.y = h - level_eps;
@@ -146,7 +194,7 @@ void fragment() {
 			base *= 1.0 + (0.05 - ao * 0.3) * gk;   // tutam dibi koyu, aralar biraz açık (ortalama parlaklık korunur)
 		}
 		// gerçek çimen zemini: yakında ince yaprak dokusu, uzakta iri lekeler (iki ölçek: tekrar deseni görünmesin)
-		float gt = texture(tex_grass, wpos.xz * 0.16).r * 0.6 + texture(tex_grass, wpos.xz * 0.023 + 0.37).r * 0.4;
+		float gt = TEX_GRASS(wpos.xz * 0.16) * 0.6 + TEX_GRASS(wpos.xz * 0.023 + 0.37) * 0.4;
 		base *= 1.0 + (gt - 0.5) * grass_tex_amt;   // doku gri toprak fotoğrafı: güçlüyken (0.75) yeşili kirli çamur lekesine çeviriyordu
 		// koyulaşan yer kahveye değil derin yeşile gitsin: parlaklık düştükçe doygunluk artar, ton mavi-yeşile kayar
 		float glum = dot(base, vec3(0.299, 0.587, 0.114));
@@ -163,7 +211,7 @@ void fragment() {
 		float tone = hash(floor(tt));
 		vec3 pave = mix(vec3(0.8, 0.68, 0.49), vec3(0.88, 0.77, 0.58), tone);
 		pave *= (1.0 - joint * 0.25) * (0.94 + n3 * 0.08);
-		pave *= 1.0 + (texture(tex_cobble, wpos.xz * 0.45).r - 0.5) * 0.8;
+		pave *= 1.0 + (TEX_COBBLE(wpos.xz * 0.45) - 0.5) * 0.8;
 		pave = mix(pave, pave * vec3(0.82, 0.8, 0.74), smoothstep(0.55, 0.8, fbm(wpos.xz * 0.05 + 3.0)) * 0.5);
 		float bed = smoothstep(0.49, 0.53, fbm(wpos.xz * 0.045 + 11.0));
 		float dirt = smoothstep(0.46, 0.49, fbm(wpos.xz * 0.045 + 11.0)) * (1.0 - bed);
@@ -178,12 +226,12 @@ void fragment() {
 		float yard = smoothstep(0.53, 0.58, yd);
 		vec3 earth = mix(vec3(0.4, 0.35, 0.28), vec3(0.5, 0.45, 0.36), smoothstep(0.42, 0.47, fbm(wpos.xz * 0.2 + 5.0)));   // gri-kahve (ref), turuncu değil
 		earth = mix(earth, earth * vec3(0.8, 0.82, 0.72), smoothstep(0.6, 0.64, fbm(wpos.xz * 0.6 + 2.0)) * 0.6);   // zeytin-koyu lekeler
-		earth *= 1.0 + (texture(tex_dirt, wpos.xz * 0.35).r - 0.5) * 0.7;
+		earth *= 1.0 + (TEX_DIRT(wpos.xz * 0.35) - 0.5) * 0.7;
 		earth = pow(earth, vec3(2.2));
 		base = mix(base, earth, yard * 0.94);
 	}
-	if (b == 2) base *= 1.0 + (texture(tex_forest, wpos.xz * 0.12).r - 0.5) * 0.7;   // orman zemini: yaprak, dal, toprak
-	if (b == 3 || b == 1 || b == 13) base *= 1.0 + (texture(tex_sand, wpos.xz * 0.15).r - 0.5) * 0.7;   // kum dokusu
+	if (b == 2) base *= 1.0 + (TEX_FOREST(wpos.xz * 0.12) - 0.5) * 0.7;   // orman zemini: yaprak, dal, toprak
+	if (b == 3 || b == 1 || b == 13) base *= 1.0 + (TEX_SAND(wpos.xz * 0.15) - 0.5) * 0.7;   // kum dokusu
 	if (b == 3 || b == 1) {
 		float rip = sin(wpos.x * 1.6 + wpos.z * 0.7 + n1 * 6.0) * 0.5 + 0.5;
 		base *= 0.92 + rip * 0.1 + n2 * 0.06;
@@ -198,12 +246,12 @@ void fragment() {
 		vec2 f = abs(fract(tt) - 0.5);
 		float joint = smoothstep(0.45, 0.49, max(f.x, f.y));
 		base *= (0.9 + hash(floor(tt)) * 0.18) * (1.0 - joint * 0.3);
-		base *= 1.0 + (texture(tex_stone, wpos.xz * 0.35).r - 0.5) * 0.8;   // taş köy döşemesi
+		base *= 1.0 + (TEX_STONE(wpos.xz * 0.35) - 0.5) * 0.8;   // taş köy döşemesi
 	}
 	if (b == 15 || b == 8) {
 		base = mix(base, vec3(1.0), 0.12) + step(0.985, n3) * 0.22;
 		// kar dokusu iki ölçekte (tekrar görünmesin) + rüzgâr sırtları + mavimsi çukurlar
-		float sn = texture(tex_snow, wpos.xz * 0.12).r * 0.6 + texture(tex_snow, wpos.xz * 0.021 + 0.41).r * 0.4;
+		float sn = TEX_SNOW(wpos.xz * 0.12) * 0.6 + TEX_SNOW(wpos.xz * 0.021 + 0.41) * 0.4;
 		base *= 0.86 * (1.0 + (sn - 0.5) * 1.2);   // beyaza patlamasın: doku görünsün
 		float drift = sin(wpos.x * 0.35 + wpos.z * 0.18 + n1 * 5.0) * 0.5 + 0.5;
 		base = mix(base, base * vec3(0.84, 0.9, 1.0), smoothstep(0.55, 0.95, drift) * 0.35);
@@ -252,8 +300,8 @@ void fragment() {
 		if (b == 16) { float dl0 = dot(dirt, vec3(0.299, 0.587, 0.114)); dirt = mix(vec3(dl0), dirt, 0.55) * vec3(0.98, 0.97, 0.92); }   // Kusa: gri-kahve toprak yol (ref ep 431), turuncu değil
 		if (b == 8 || b == 9) dirt = vec3(0.52, 0.47, 0.42) * (0.88 + n3 * 0.18);  // karlı/dağ yolu: ıslak çakıl
 		// toprak dokusu her yerde iki ölçekte (kullanıcı: "aşırı bulanık"; köy içinde hiç ince doku yoktu) + küçük çakıl benekleri
-		float td = textureGrad(tex_dirt, wpos.xz * 0.35, tx_dx * 0.35, tx_dy * 0.35).r * 0.6
-			+ textureGrad(tex_dirt, wpos.xz * 0.09 + 0.31, tx_dx * 0.09, tx_dy * 0.09).r * 0.4;
+		float td = TEX_DIRT_G(wpos.xz * 0.35, tx_dx * 0.35, tx_dy * 0.35) * 0.6
+			+ TEX_DIRT_G(wpos.xz * 0.09 + 0.31, tx_dx * 0.09, tx_dy * 0.09) * 0.4;
 		dirt *= 1.0 + (td - 0.5) * (b != 11 ? 0.9 : 0.75);
 		if (fk > 0.0) {   // çakıl benekleri yakında; uzakta piksel altı titreşim olmasın
 			float peb = vnoise(wpos.xz * 6.0);
@@ -280,7 +328,7 @@ void fragment() {
 	if (b == 3 || b == 5) rockc = mix(vec3(0.62, 0.42, 0.3), vec3(0.8, 0.6, 0.42), strata);
 	rockc *= 0.85 + strata2 * 0.2;
 	rockc *= mix(0.75, 1.0, smoothstep(0.0, 0.15, abs(fract(wpos.y * 0.25 + n1) - 0.5)));
-	rockc *= 1.0 + (texture(tex_rock, vec2(wpos.x + wpos.z, wpos.y) * 0.06).r - 0.5) * 1.1;   // gerçek kaya yüzeyi dokusu
+	rockc *= 1.0 + (TEX_ROCK(vec2(wpos.x + wpos.z, wpos.y) * 0.06) - 0.5) * 1.1;   // gerçek kaya yüzeyi dokusu
 	// tüm yarlar: dikey çatlaklar + kaya blokları (düz bant bant duvar gibi durmasın)
 	float blk = vnoise(vec2(wpos.x * 0.045 + wpos.z * 0.045, wpos.y * 0.09));
 	float crk = smoothstep(0.86, 0.95, vnoise(vec2((wpos.x + wpos.z) * 0.11, wpos.y * 0.018)));
@@ -297,7 +345,7 @@ void fragment() {
 		gold *= 0.85 + blk * 0.3;
 		float moss = smoothstep(0.62, 0.72, fbm(wpos.xz * 0.02 + vec2(7.0, wpos.y * 0.03))) * smoothstep(0.75, 0.45, slope);
 		gold = mix(gold, vec3(0.22, 0.42, 0.36), moss * 0.85);                                // yeşil çalı kümeleri
-		rockc = gold * 0.86 * (1.0 + (texture(tex_rock, vec2(wpos.x + wpos.z, wpos.y) * 0.05).r - 0.5) * 1.4);   // kaya dokusu altın tonda da
+		rockc = gold * 0.86 * (1.0 + (TEX_ROCK(vec2(wpos.x + wpos.z, wpos.y) * 0.05) - 0.5) * 1.4);   // kaya dokusu altın tonda da
 	}
 	base = mix(base, rockc, rock);
 	// nehir kıyısı ıslaklığı + sahil

@@ -99,7 +99,7 @@ static func _sh(key: String, code: String) -> Shader:
 	var k = "sh:" + key
 	if not _c.has(k):
 		var s = Shader.new()
-		s.code = code
+		s.code = Game.sh(code)
 		_c[k] = s
 	return _c[k]
 
@@ -156,9 +156,9 @@ static func _fade(gi: GeometryInstance3D, delay: float, t: float) -> void:
 		return
 	var tw = gi.create_tween()
 	tw.tween_interval(delay)
-	tw.tween_method(func(v: float):
+	tw.tween_method(Combat.if_alive([gi], func(v: float):
 		if is_instance_valid(gi):
-			gi.set_instance_shader_parameter("fade_k", v), 1.0, 0.0, t)
+			gi.set_instance_shader_parameter("fade_k", v)), 1.0, 0.0, t)
 	tw.tween_callback(gi.queue_free)
 
 
@@ -449,8 +449,7 @@ static func genjutsu_ketsuryugan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	if weak:
 		# beyin yıkama: kısa süre senin safına geçer, en yakın dostuna saldırır
 		var dur = 4.0 * gm
-		var old = tt.team
-		tt.team = c.team
+		Combat.sway(tt, String(c.team), dur, func(): pj.st(tw.get_ref(), "stun", 1.0))
 		var jl: Array = tt.arch.get("jutsu", []) if tt.get("arch") else []
 		if jl.is_empty():
 			pj.hit(tt, others[0].global_position + Vector3.UP, 1.5, pj.inf(c, id, 1.0, {"knock": 6.0, "kind": "heavy"}))
@@ -458,11 +457,6 @@ static func genjutsu_ketsuryugan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			Jutsu.execute(tt, jl.pick_random(), others[0])
 		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Beyni yıkandı!", Color(1.0, 0.35, 0.35))
 		_dream_ring(pj, tt, dur, true)
-		pj.after(dur, func():
-			var y = tw.get_ref()
-			if y != null and is_instance_valid(y):
-				y.team = old
-				pj.st(y, "stun", 1.0))
 		return
 	var d2 = 3.0 * gm
 	pj.st(tt, "stun", d2)

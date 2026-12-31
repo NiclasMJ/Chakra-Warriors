@@ -239,9 +239,9 @@ static func _vis(mesh: Mesh, spin_ok := true) -> Node3D:
 	if spin_ok:
 		var sp = Vector3(randf_range(-16, 16), randf_range(-16, 16), randf_range(-16, 16))
 		var tw = Game.safe_loops(mi.create_tween())
-		tw.tween_method(func(k: float):
+		tw.tween_method(Combat.if_alive([mi], func(k: float):
 			if is_instance_valid(mi):
-				mi.rotation = sp * k, 0.0, 2.0, 2.0)
+				mi.rotation = sp * k), 0.0, 2.0, 2.0)
 	return root
 
 
@@ -261,11 +261,11 @@ static func _specks(p: Vector3, n: int, mesh: Mesh, spd: float, rise: float, gra
 		var vel = Vector3(cos(a) * r, randf_range(0.1, 1.0) * rise, sin(a) * r) * spd * randf_range(0.5, 1.0)
 		var l = life * randf_range(0.65, 1.0)
 		var tw = mi.create_tween()
-		tw.tween_method(func(t: float):
+		tw.tween_method(Combat.if_alive([mi], func(t: float):
 			if is_instance_valid(mi):
 				var dr = (1.0 - exp(-t * 3.0)) / 3.0   # hava frenler: tanecik yavaşlar, süzülür
 				mi.global_position = p + vel * dr + Vector3.DOWN * grav * t * t
-				mi.scale = Vector3.ONE * (1.0 - smoothstep(0.6, 1.0, t / l)), 0.0, l, l)
+				mi.scale = Vector3.ONE * (1.0 - smoothstep(0.6, 1.0, t / l))), 0.0, l, l)
 		tw.tween_callback(mi.queue_free)
 
 

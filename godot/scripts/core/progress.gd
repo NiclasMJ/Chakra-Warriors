@@ -311,6 +311,18 @@ func has_eye(kind: String) -> bool:
 	return false
 
 
+## Mangekyō tarzı şartı ("" = sorun yok). _prune_ms'in sileceği her teknik burada da engellenir: öğretilip sonra silinen teknik olmaz
+func ms_block(jid: String) -> String:
+	if not Eyes.ms_tracked(jid) or Eyes.ms_allowed(p(), jid):
+		return ""
+	for st in Eyes.MS_STYLES:
+		if jid in Eyes.MS_STYLES[st]["eyes"]:
+			return "Göz tekniği (%s, sağ/sol göz yuvası)" % Eyes.MS_STYLES[st]["name"]
+		if jid in Eyes.MS_STYLES[st]["jutsu"]:
+			return "%s Mangekyō'su gerekir" % Eyes.MS_STYLES[st]["name"]
+	return ""
+
+
 ## Bir jutsuyu şu an öğrenebilir mi? "" = evet, değilse sebep
 ## Göz kimliğinin oyuncuya görünen adı (jutsu şartlarında)
 func eye_name(id: String) -> String:
@@ -328,12 +340,9 @@ func can_learn(jid: String) -> String:
 	var creq = LegendPaths.canon_req(jid)   # kanon şartı (jinchūriki vb.) — hocalar da öğretemez
 	if creq != "":
 		return creq.left(1).to_upper() + creq.substr(1)
-	if Eyes.ms_tracked(jid) and not Eyes.ms_allowed(pr, jid):
-		for st in Eyes.MS_STYLES:
-			if jid in Eyes.MS_STYLES[st]["eyes"]:
-				return "Göz tekniği (%s, sağ/sol göz yuvası)" % Eyes.MS_STYLES[st]["name"]
-			if jid in Eyes.MS_STYLES[st]["jutsu"]:
-				return "%s Mangekyō'su gerekir" % Eyes.MS_STYLES[st]["name"]
+	var mb = ms_block(jid)
+	if mb != "":
+		return mb
 	# başka klanın hiden tekniği: seviyeden önce (Sharingan "Ustalık" eksikliğini aşar, klanı aşamaz)
 	var jc = String(j.get("clan", ""))
 	if jc != "" and jc != String(pr.get("clan", "")) and (String(j.get("learn", "")) == "clan" or String(j.get("category", "")) == "hiden"):
@@ -515,7 +524,7 @@ func add_ryo(amount: int) -> void:
 func _prune_ms(pr: Dictionary) -> void:
 	var rm = []
 	for jid in pr.get("learned", []):
-		if Eyes.ms_tracked(jid) and not Eyes.ms_allowed(pr, jid):
+		if ms_block(jid) != "":
 			rm.append(jid)
 	for jid in rm:
 		pr["learned"].erase(jid)
@@ -530,6 +539,8 @@ func learn(jid: String, announce := true) -> bool:
 	if jid in pr["learned"]:
 		return false
 	var eb = element_block(jid)
+	if eb == "":
+		eb = ms_block(jid)
 	if eb != "":
 		if announce:
 			Hud.msg(eb, Color(1, 0.6, 0.4))
@@ -688,16 +699,21 @@ func promote(rank: int) -> void:
 
 
 # ------------------------------------------------------------------ olay kancaları
-func on_enemy_killed(e: Node) -> void:
+## yielded: ölmedi, savaşı kalıcı bıraktı (Combat.give_up): yenilgi sayılır, öldürme sayılmaz
+func on_enemy_killed(e: Node, yielded := false) -> void:
+	if e.has_meta("gave_up") and not yielded:
+		return   # savaşı bıraktığında sayılmıştı (süren yanma sonradan öldürdüyse ikinci kez sayılmaz)
 	add_xp(kill_xp(e))
 	if not e.has_meta("loot"):
 		add_ryo(int(e.ryo))   # cesedi aranabilen düşmanın parası cesette (F: üstünü ara)
-	p()["stats"]["kills"] = int(p()["stats"].get("kills", 0)) + 1
+	if not yielded:
+		p()["stats"]["kills"] = int(p()["stats"].get("kills", 0)) + 1
 	Missions.on_kill(e)
 	Orgs.on_enemy_killed(e)
 	LazyFx.g("Friends").on_kill()
 	LazyFx.g("Journal").on_enemy_killed(e)
-	TailedBeasts.on_kill(e)
+	if not yielded:
+		TailedBeasts.on_kill(e)
 
 
 ## Öldürme XP'si: düşmanın seviyesiyle büyür ama oyuncunun seviyesine göre sınırlıdır.
@@ -1715,10 +1731,10 @@ func _uzumaki_shrine() -> void:
 				var pl = Game.player
 				var sg = LazyFx.g("Shinigami").spawn(pl.get_tree().current_scene, pl.global_position - pl.face_dir() * 1.4, atan2(-pl.face_dir().x, -pl.face_dir().z))
 				sg.fade(0.6, 0.8)
-				pl.get_tree().create_timer(3.0).timeout.connect(func():
+				pl.get_tree().create_timer(3.0).timeout.connect(Combat.if_alive([sg], func():
 					if is_instance_valid(sg):
 						sg.fade(0.0, 0.6)
-						pl.get_tree().create_timer(0.7).timeout.connect(func(): if is_instance_valid(sg): sg.queue_free()))
+						pl.get_tree().create_timer(0.7).timeout.connect(Combat.if_alive([sg], func(): if is_instance_valid(sg): sg.queue_free()))))
 			learn("shiki_fujin")
 			Hud.banner("SHİKİ FŪJİN", "Ölüm Tanrısı arkanda belirdi. Bedeli biliyorsun: kullandığın gün ruhun da yutulacak.", Color(0.7, 0.6, 0.85))
 			LazyFx.g("Journal").add("Uzumaki tapınağında Shinigami maskesini taktım: Shiki Fūjin.", "milestone")},

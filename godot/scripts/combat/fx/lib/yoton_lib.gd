@@ -430,7 +430,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = code.replace("YNOISE", YNOISE)
+	sh.code = Game.sh(code.replace("YNOISE", YNOISE))
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[key] = m
@@ -786,7 +786,7 @@ static func drop(host: Node, mi: MeshInstance3D, p: Vector3, v: Vector3, r: floa
 	mi.scale = Vector3.ONE * r
 	var stt = {"land": false}
 	var tw = mi.create_tween()
-	tw.tween_method(func(tm: float) -> void:
+	tw.tween_method(Combat.if_alive([mi], func(tm: float) -> void:
 		if not is_instance_valid(mi) or stt["land"]:
 			return
 		var vel = v + Vector3.DOWN * g * tm
@@ -805,7 +805,7 @@ static func drop(host: Node, mi: MeshInstance3D, p: Vector3, v: Vector3, r: floa
 		if sp > 0.5:
 			var f = vel / sp
 			var b = Basis.looking_at(f, Vector3.UP if absf(f.y) < 0.97 else Vector3.RIGHT)
-			mi.global_basis = b * Basis.from_scale(Vector3(r, r, r * (1.0 + minf(sp * 0.07, 1.3) * stretch))), 0.0, life, life)
+			mi.global_basis = b * Basis.from_scale(Vector3(r, r, r * (1.0 + minf(sp * 0.07, 1.3) * stretch)))), 0.0, life, life)
 	tw.tween_method(pf(mi, "fade"), 1.0, 0.0, 0.45)
 	tw.tween_callback(mi.queue_free)
 
@@ -841,7 +841,7 @@ static func crust_rock(host: Node, p: Vector3, v: Vector3, s: float, life := 1.8
 	var spin = Vector3(randf_range(-8, 8), randf_range(-8, 8), randf_range(-8, 8))
 	var stt = {"land": false}
 	var tw = mi.create_tween()
-	tw.tween_method(func(tm: float) -> void:
+	tw.tween_method(Combat.if_alive([mi], func(tm: float) -> void:
 		if not is_instance_valid(mi) or stt["land"]:
 			return
 		var pos = p + v * tm + Vector3.DOWN * 0.5 * 20.0 * tm * tm
@@ -850,7 +850,7 @@ static func crust_rock(host: Node, p: Vector3, v: Vector3, s: float, life := 1.8
 			pos.y = fy
 			stt["land"] = true
 		mi.global_position = pos
-		mi.rotation = spin * tm, 0.0, life, life)
+		mi.rotation = spin * tm), 0.0, life, life)
 	tw.tween_method(pf(mi, "fade"), 1.0, 0.0, 0.4)
 	tw.tween_callback(mi.queue_free)
 
@@ -900,7 +900,7 @@ static func lava_pool(host: Node, p: Vector3, r: float, dur: float, heat0 := 1.0
 	var bt = mi.create_tween()
 	for i in nb:
 		bt.tween_interval(0.4)
-		bt.tween_callback(func():
+		bt.tween_callback(Combat.if_alive([mi], func():
 			if not is_instance_valid(mi) or float(i) / nb > 0.6:
 				return
 			var a = randf() * TAU
@@ -909,10 +909,10 @@ static func lava_pool(host: Node, p: Vector3, r: float, dur: float, heat0 := 1.0
 			put(host, bb, q)
 			var bw = bb.create_tween()
 			bw.tween_property(bb, "scale", Vector3(0.22, 0.16, 0.22) * minf(r, 2.0) * 0.6, 0.35).set_ease(Tween.EASE_OUT)
-			bw.tween_callback(func():
+			bw.tween_callback(Combat.if_alive([bb], func():
 				if is_instance_valid(bb):
-					lava_drops(host, bb.global_position + Vector3.UP * 0.05, 3, 2.5, Vector3.UP, 0.6, 0.04, 1.0, 0.8))
-			bw.tween_callback(bb.queue_free))
+					lava_drops(host, bb.global_position + Vector3.UP * 0.05, 3, 2.5, Vector3.UP, 0.6, 0.04, 1.0, 0.8)))
+			bw.tween_callback(bb.queue_free)))
 	return mi
 
 
@@ -933,10 +933,10 @@ static func goo_pool(host: Node, p: Vector3, r: float, dur: float, hgt := 0.1) -
 	var vt = mi.create_tween()
 	for i in nv:
 		vt.tween_interval(0.5)
-		vt.tween_callback(func():
+		vt.tween_callback(Combat.if_alive([mi], func():
 			if not is_instance_valid(mi):
 				return
 			var a = randf() * TAU
 			var q = g + Vector3(cos(a), 0.15, sin(a)) * randf_range(0.0, 0.8) * r
-			vapor(host, q, randf_range(0.6, 1.1), randf_range(1.0, 1.5), Vector3(randf_range(-0.2, 0.2), 1.1, randf_range(-0.2, 0.2)), Color(0.96, 0.94, 0.86, 0.45)))
+			vapor(host, q, randf_range(0.6, 1.1), randf_range(1.0, 1.5), Vector3(randf_range(-0.2, 0.2), 1.1, randf_range(-0.2, 0.2)), Color(0.96, 0.94, 0.86, 0.45))))
 	return mi

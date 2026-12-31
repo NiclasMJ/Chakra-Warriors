@@ -441,9 +441,9 @@ static func _portrait(look: Dictionary, size: Vector2) -> Control:
 	frame.add_child(pv)
 	var sv: SubViewport = pv.get_child(0)
 	frame.ready.connect(func():
-		frame.get_tree().create_timer(1.5, true).timeout.connect(func():
+		frame.get_tree().create_timer(1.5, true).timeout.connect(Combat.if_alive([sv], func():
 			if is_instance_valid(sv):
-				sv.render_target_update_mode = SubViewport.UPDATE_DISABLED))
+				sv.render_target_update_mode = SubViewport.UPDATE_DISABLED)))
 	return frame
 
 

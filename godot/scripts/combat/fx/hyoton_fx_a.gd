@@ -130,25 +130,27 @@ static func hissatsu_hyoso(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 static func hyoton_mangehyo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 1.0)
 	var tt = pj.tg(c, t, 22.0)
+	var tt_w = Combat.weak(tt)
 	var d = pj.fwd(c, tt)
 	L.glints(pj, pj.hand_pos(c, true), {"n": 10, "r": 0.35, "life": 0.5})
 	L.glints(pj, pj.hand_pos(c, false), {"n": 10, "r": 0.35, "life": 0.5})
 	L.frost(pj, c.global_position, 2.2, 1.0, {"t": 0.2})
 	var leaf_mesh = L.leaf_mesh(0.46, 0.1)
 	for k in 30:
-		pj.after(0.15 + k * 0.025, func():
+		pj.after(0.15 + k * 0.025, Combat.if_alive([c], func():
+			var tt_ = tt_w.get_ref()
 			if not pj.live(c):
 				return
 			var holder = Node3D.new()
 			holder.add_child(L.imi(leaf_mesh, {"alpha": 0.85, "near": 1.2}))
 			var from = c.global_position + Vector3.UP * 1.3 + d.cross(Vector3.UP) * randf_range(-1.5, 1.5)
-			var pr = pj.shot(c, from, (pj.aim_at(c, tt, from) + Vector3(randf_range(-0.2, 0.2), randf_range(-0.1, 0.15), randf_range(-0.2, 0.2))).normalized(), 40.0, holder, pj.inf(c, "hyoton_mangehyo", 0.08, {"knock": 0.8, "kind": "light", "element": "hyoton", "bleed": 1.0}), null, false, 0.9)
+			var pr = pj.shot(c, from, (pj.aim_at(c, tt_, from) + Vector3(randf_range(-0.2, 0.2), randf_range(-0.1, 0.15), randf_range(-0.2, 0.2))).normalized(), 40.0, holder, pj.inf(c, "hyoton_mangehyo", 0.08, {"knock": 0.8, "kind": "light", "element": "hyoton", "bleed": 1.0}), null, false, 0.9)
 			pr.spin = Vector3(14, 8, 0)
 			if k % 4 == 0:
 				L.trail(pr, {"n": 16, "life": 0.35, "smin": 0.08, "smax": 0.16, "dir": Vector3.UP, "spread": 180.0, "vmin": 0.1, "vmax": 0.4})
 			pr.on_hit = func(p, _h):
 				if k % 3 == 0:
-					L.glints(pj, p, {"n": 4, "r": 0.2, "life": 0.35, "smin": 0.12, "smax": 0.22}))
+					L.glints(pj, p, {"n": 4, "r": 0.2, "life": 0.35, "smin": 0.12, "smax": 0.22})))
 	var cone_at = c.global_position + Vector3.UP * 1.3 + d * 1.2
 	L.snow(pj, cone_at, {"n": 60, "dir": d, "spread": 22.0, "vmin": 9.0, "vmax": 18.0, "g": Vector3(0, -1.0, 0), "damp": 2.0, "life": 0.9, "r": 0.5})
 	for k in 4:
@@ -203,34 +205,34 @@ static func hyoton_suishoheki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	for k in 4:
 		L.mist(pj, at + side * ((k - 1.5) * 2.0) + d * 1.0 + Vector3.UP * 0.5, 3.0, 1.6, {"alpha": 0.45, "drift": d * 1.2 + Vector3.UP * 0.3})
 	pj.shake(0.4)
-	pj.after(6.5, func():
+	pj.after(6.5, Combat.if_alive([wall], func():
 		if is_instance_valid(wall):
 			for k in 3:
 				var bp = at + side * ((k - 1) * 2.4) + Vector3.UP * 1.6
 				L.debris(pj, bp, {"n": 7, "s": 0.5, "r": 1.0, "v": 4.0, "up": 3.0, "life": 1.2})
 				L.chips(pj, bp, {"n": 12, "r": 1.0})
-			wall.queue_free())
-	pj.every(6.5, 0.1, func(_i, _k):
+			wall.queue_free()))
+	pj.every(6.5, 0.1, Combat.if_alive([wall], func(_i, _k):
 		if not is_instance_valid(wall):
 			return
 		for p in pj.get_tree().get_nodes_in_group("projectiles"):
 			if p.get("shooter") != c and absf((p.global_position - at).dot(d)) < 1.0 and absf((p.global_position - at).dot(side)) < 3.8 and p.global_position.y < at.y + 4.5:
 				L.chips(pj, p.global_position, {"n": 8, "r": 0.15, "vmin": 2.0, "vmax": 4.0, "smin": 0.4, "smax": 0.8})
 				L.glints(pj, p.global_position, {"n": 5, "r": 0.2, "life": 0.4})
-				p.queue_free(), Callable())
+				p.queue_free()), Callable())
 	Sfx.play("clink", at, 0.8)
 
 
 ## Duvarın çarpışma kutusu (fışkırma başladıktan 0.15 sn sonra)
 static func after_coll(pj: PathJutsu, wall: StaticBody3D) -> void:
-	pj.after(0.15, func():
+	pj.after(0.15, Combat.if_alive([wall], func():
 		if is_instance_valid(wall):
 			var cs = CollisionShape3D.new()
 			var sh = BoxShape3D.new()
 			sh.size = Vector3(7.2, 4.0, 1.4)
 			cs.shape = sh
 			cs.position = Vector3.UP * 2.0
-			wall.add_child(cs))
+			wall.add_child(cs)))
 
 
 # ================================================================== Hyōton: Kokuryū Bōfūsetsu (Kara Ejder Tipisi)
@@ -241,14 +243,16 @@ static func after_coll(pj: PathJutsu, wall: StaticBody3D) -> void:
 static func hyoton_kokuryu_bofusetsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.9)
 	var tt = pj.tg(c, t, 32.0)
+	var tt_w = Combat.weak(tt)
 	L.frost(pj, c.global_position, 3.2, 2.0, {"pal": 1.0, "t": 0.25})
 	L.snow(pj, c.global_position + Vector3.UP * 0.4, {"dark": true, "n": 30, "r": 1.4, "dir": Vector3.UP, "spread": 35.0, "vmin": 2.0, "vmax": 5.0, "g": Vector3(0, -1.0, 0)})
-	pj.after(0.35, func():
+	pj.after(0.35, Combat.if_alive([c], func():
+		var tt_ = tt_w.get_ref()
 		if not pj.live(c):
 			return
-		var d0 = pj.fwd(c, tt)
+		var d0 = pj.fwd(c, tt_)
 		var from = pj.hand_pos(c, true) + d0 * 1.0
-		var pr = pj.shot(c, from, pj.aim_at(c, tt, from), 23.0, _koku_head(), pj.inf(c, "hyoton_kokuryu_bofusetsu", 2.3, {"knock": 3.0, "launch": 17.0, "kind": "heavy", "element": "hyoton", "slow": 2.0, "hitstop": 0.12}), tt, false, 2.4,
+		var pr = pj.shot(c, from, pj.aim_at(c, tt_, from), 23.0, _koku_head(), pj.inf(c, "hyoton_kokuryu_bofusetsu", 2.3, {"knock": 3.0, "launch": 17.0, "kind": "heavy", "element": "hyoton", "slow": 2.0, "hitstop": 0.12}), tt_, false, 2.4,
 			func(p, _h):
 				L.snow(pj, p, {"dark": true, "n": 50, "r": 1.2, "vmin": 3.0, "vmax": 9.0, "smin": 0.15, "smax": 0.34})
 				L.debris(pj, p, {"n": 10, "s": 0.4, "pal": L.BLACK, "v": 6.0, "up": 4.0})
@@ -273,7 +277,7 @@ static func hyoton_kokuryu_bofusetsu(pj: PathJutsu, c: Node3D, t: Node3D) -> voi
 				p.global_position.y = fl
 		L.snow(pj, from, {"dark": true, "n": 30, "r": 0.6, "dir": d0, "spread": 50.0, "vmin": 3.0, "vmax": 8.0})
 		L.mist(pj, from, 2.6, 0.9, {"tone": 1.0, "alpha": 0.5, "drift": d0 * 3.0})
-		Sfx.play("wind", from, 0.7))
+		Sfx.play("wind", from, 0.7)))
 	Sfx.play("clink", c.global_position, 0.6)
 
 
@@ -427,26 +431,30 @@ static func _koku_body(pj: PathJutsu, pr: Projectile) -> void:
 ## koşar, kuyruğu savrulur) yere basarak hedeflere koşar, patilerinden kar savrulur; ardından yuvarlanan çığ cephesi kalın
 ## kar buğusu ve uçuşan kar tanesiyle ilerler, geçtiği yer kar örtüsüyle kalır. Raiton değen kurt kar olup dağılır.
 static func hyoton_roga_nadare(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.1)
 	var tt = pj.tg(c, t, 34.0)
+	var tt_w = Combat.weak(tt)
 	L.frost(pj, c.global_position, 4.5, 2.0, {"mode": 1.0, "t": 0.3})
 	L.snow(pj, c.global_position + Vector3.UP * 0.3, {"n": 40, "r": 2.5, "dir": Vector3.UP, "spread": 25.0, "vmin": 3.0, "vmax": 7.0, "smin": 0.14, "smax": 0.32, "life": 1.0})
 	var d = pj.fwd(c, tt)
 	var side = d.cross(Vector3.UP)
-	pj.after(0.4, func():
+	pj.after(0.4, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		var foes = pj.enemies_near(c, c.global_position + d * 16.0, 24.0)
 		for k in 6:
-			pj.after(k * 0.08, func():
+			pj.after(k * 0.08, Combat.if_alive([c], func():
+				var tt__ = tt_w.get_ref()
 				if not pj.live(c):
 					return
 				var w = Node3D.new()
 				var wolf = _wolf()
+				var wolf_w = Combat.weak(wolf)
 				wolf.position.y = -0.85
 				w.add_child(wolf)
-				var target: Node3D = tt
-				if not foes.is_empty():
+				var target: Node3D = tt__
+				if not foes.is_empty() and is_instance_valid(foes[k % foes.size()]):
 					target = foes[k % foes.size()]
 				var from = pj.gp(c.global_position + d * 1.8 + side * (k - 2.5) * 1.4) + Vector3.UP * 0.85
 				var pr = pj.shot(c, from, (d + side * (k - 2.5) * 0.12).normalized(), 19.0 + (k % 3) * 1.5, w, pj.inf(c, "hyoton_roga_nadare", 0.9, {"knock": 5.0, "kind": "heavy", "element": "hyoton", "bleed": 3.0, "slow": 2.5}), target, false, 2.6,
@@ -459,20 +467,22 @@ static func hyoton_roga_nadare(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				kick.position = Vector3(0, -0.8, 0.3)
 				var ph = {"v": randf() * TAU}
 				pr.on_tick = func(p, dt):
+					var wolf___ = wolf_w.get_ref()
 					p.global_position.y = Game.jutsu_floor_at(p.global_position).y + 0.85
 					ph["v"] += dt * 15.0
-					_run(wolf, ph["v"], 0.7)
+					_run(wolf___, ph["v"], 0.7)
 					for q in pj.get_tree().get_nodes_in_group("projectiles"):
 						if q != p and is_instance_valid(q) and q.get("info") is Dictionary and String(q.info.get("element", "")) == "raiton" and q.global_position.distance_to(p.global_position) < 2.8:
 							L.snow(pj, p.global_position, {"n": 36, "r": 0.8, "vmin": 2.0, "vmax": 6.0})
 							L.mist(pj, p.global_position, 2.0, 0.8, {"alpha": 0.6})
 							Combat.popup_text(p.global_position + Vector3.UP, "Şimşek kurdu dağıttı", RAI_C)
 							p.queue_free()
-							return)
+							return))
 		# çığ: kurtların ardından yuvarlanan kar dalgası (iter, yavaşlatır)
 		var hits = []
 		pj.every(1.1, 0.07, func(i, k):
-			var front = pj.gp(c.global_position + d * (2.0 + k * 22.0))
+			var c__: Node3D = c_w.get_ref()
+			var front = pj.gp(c__.global_position + d * (2.0 + k * 22.0))
 			for q in 2:
 				L.mist(pj, front + side * randf_range(-4.5, 4.5) + Vector3.UP * randf_range(0.6, 1.6), randf_range(3.0, 4.2), 0.9,
 					{"alpha": 0.8, "drift": d * 4.0 + Vector3.UP * 0.6, "s0": 0.5, "grow": 0.5, "fin": 0.1, "near": 5.0})
@@ -481,9 +491,9 @@ static func hyoton_roga_nadare(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			if i % 3 == 0:
 				L.frost(pj, front, 3.4, 2.4, {"mode": 1.0, "t": 0.15})
 			for sx in [-1.0, 0.0, 1.0]:
-				hits.append_array(pj.hit(c, front + side * sx * 3.2 + Vector3.UP, 2.2, pj.inf(c, "hyoton_roga_nadare", 0.8, {"knock": 9.0, "kind": "heavy", "element": "hyoton", "slow": 3.0}), hits)), Callable())
+				hits.append_array(pj.hit(c__, front + side * sx * 3.2 + Vector3.UP, 2.2, pj.inf(c__, "hyoton_roga_nadare", 0.8, {"knock": 9.0, "kind": "heavy", "element": "hyoton", "slow": 3.0}), hits)), Callable())
 		pj.shake(0.5)
-		Sfx.play("wind", c.global_position, 0.6))
+		Sfx.play("wind", c.global_position, 0.6)))
 	Sfx.play("clink", c.global_position, 0.6)
 
 
@@ -569,6 +579,7 @@ static func _wolf() -> Node3D:
 ## balina kar izi bırakarak yay çizer, gövdesinden buz yongaları dökülür. Çöktüğü yerde yer kırık çizgileriyle yarılır,
 ## kar patlar, katı buz kütleleri dikilir (yolu keser, 6 sn sonra kırılır); balina iri bloklara ayrılır.
 static func hyoton_ikkaku_hakugei(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.3)
 	var tt = pj.tg(c, t, 30.0)
 	L.frost(pj, c.global_position, 4.0, 2.0, {"t": 0.3})
@@ -578,7 +589,7 @@ static func hyoton_ikkaku_hakugei(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var back = clampf(Vector3(land.x - c.global_position.x, 0, land.z - c.global_position.z).length() - 4.0, 5.0, 13.0)
 	var start = pj.gp(land - d * back)
 	L.frost(pj, land, 7.0, 5.7, {"t": 0.45, "out": 0.8})   # düşeceği yer önceden donar: kaçmak için zaman
-	pj.after(0.5, func():
+	pj.after(0.5, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		# çıkış: yer yarılır, buz sivrileri ve kar sütunları
@@ -598,6 +609,7 @@ static func hyoton_ikkaku_hakugei(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		pj.shake(0.6)
 		Sfx.play("boom", start, 0.6)
 		var wh = _whale()
+		var wh_w = Combat.weak(wh)
 		pj.scene_add(wh, start - Vector3.UP * 4.0)
 		var wtr = L.trail(wh, {"n": 50, "life": 0.9, "r": 1.6, "smin": 0.16, "smax": 0.34, "vmin": 0.5, "vmax": 2.0, "spread": 70.0, "g": Vector3(0, -4.0, 0)})
 		wtr.position = Vector3(0, 0, 4.0)
@@ -606,18 +618,20 @@ static func hyoton_ikkaku_hakugei(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		var arc = func(k: float) -> Vector3:
 			return start.lerp(land, k) + Vector3.UP * (sin(k * PI) * 11.0 - 4.0)
 		var w_tick = func(_i, k):
-			if not is_instance_valid(wh):
+			var wh__ = wh_w.get_ref()
+			var c__: Node3D = c_w.get_ref()
+			if not is_instance_valid(wh__):
 				return
 			var p: Vector3 = arc.call(k)
 			var nx: Vector3 = arc.call(minf(1.0, k + 0.02))
-			wh.global_position = p
+			wh__.global_position = p
 			if nx.distance_to(p) > 0.01:
-				wh.look_at(nx, Vector3.UP)
+				wh__.look_at(nx, Vector3.UP)
 			if randf() < 0.12:
 				L.chips(pj, p + Vector3(randf_range(-3, 3), randf_range(-1.5, 1.5), randf_range(-3, 3)), {"n": 5, "r": 0.5, "vmin": 1.0, "vmax": 3.0, "smin": 0.8, "smax": 1.4})
 			if k > 0.86 and not hit_done["v"]:
 				hit_done["v"] = true
-				pj.hit(c, land + Vector3.UP, 6.5, pj.inf(c, "hyoton_ikkaku_hakugei", 4.6, {"knock": 16.0, "launch": 7.0, "kind": "heavy", "element": "hyoton", "slow": 3.0, "hitstop": 0.16}))
+				pj.hit(c__, land + Vector3.UP, 6.5, pj.inf(c__, "hyoton_ikkaku_hakugei", 4.6, {"knock": 16.0, "launch": 7.0, "kind": "heavy", "element": "hyoton", "slow": 3.0, "hitstop": 0.16}))
 				L.frost(pj, land, 9.0, 4.5, {"mode": 2.0, "t": 0.18, "out": 1.0})
 				L.snow(pj, land + Vector3.UP, {"n": 80, "r": 3.5, "dir": Vector3.UP, "spread": 75.0, "vmin": 4.0, "vmax": 12.0, "smin": 0.18, "smax": 0.4, "g": Vector3(0, -7.0, 0), "life": 1.4})
 				for q in 8:
@@ -644,17 +658,18 @@ static func hyoton_ikkaku_hakugei(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 					cs.position = Vector3.UP * hgt * 0.4
 					blk.add_child(cs)
 					L.reveal(sp, hgt + 0.1, 0.18)
-					pj.after(6.0, func():
+					pj.after(6.0, Combat.if_alive([blk], func():
 						if is_instance_valid(blk):
 							L.debris(pj, bp + Vector3.UP, {"n": 6, "s": 0.45, "r": 0.8, "v": 3.0, "up": 3.0})
 							L.chips(pj, bp + Vector3.UP * 1.5, {"n": 10, "r": 0.8})
-							blk.queue_free())
+							blk.queue_free()))
 		var w_done = func():
-				if is_instance_valid(wh):
+				var wh__ = wh_w.get_ref()
+				if is_instance_valid(wh__):
 					L.debris(pj, land + Vector3.UP * 1.5, {"n": 16, "s": 0.8, "r": 3.0, "v": 6.0, "up": 5.0, "life": 1.4})
 					L.chips(pj, land + Vector3.UP * 2.0, {"n": 30, "r": 3.0, "vmin": 3.0, "vmax": 9.0, "smin": 1.0, "smax": 1.8})
-					wh.queue_free()
-		pj.every(dur, 1.0 / 60.0, w_tick, w_done))
+					wh__.queue_free()
+		pj.every(dur, 1.0 / 60.0, w_tick, w_done)))
 	Sfx.play("clink", c.global_position, 0.6)
 
 
@@ -720,19 +735,23 @@ static func _whale() -> Node3D:
 ## koşar (çapraz bacak fazı), kuyruğu savrulur; geçtiği yer kırağı izi olarak kalır. Yolundaki Suiton tekniği donup kırılır.
 ## Vurduğu kişi yüzlü buz kılıfına hapsolur, süre sonunda kılıf parçalanır.
 static func hyoton_haryu_moko(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.0)
 	var tt = pj.tg(c, t, 30.0)
+	var tt_w = Combat.weak(tt)
 	L.frost(pj, c.global_position, 3.6, 2.0, {"t": 0.3, "pal": 0.0})
 	L.mist(pj, c.global_position + Vector3.UP * 1.0 + c.face_dir() * 1.2, 2.6, 1.0, {"alpha": 0.55, "drift": c.face_dir() * 2.0})
-	pj.after(0.4, func():
+	pj.after(0.4, Combat.if_alive([c], func():
+		var tt_ = tt_w.get_ref()
 		if not pj.live(c):
 			return
-		var d = pj.fwd(c, tt)
+		var d = pj.fwd(c, tt_)
 		var h = Node3D.new()
 		var tiger = _tiger()
+		var tiger_w = Combat.weak(tiger)
 		tiger.position.y = -1.3
 		h.add_child(tiger)
-		var pr = pj.shot(c, pj.gp(c.global_position + d * 2.2) + Vector3.UP * 1.3, d, 26.0, h, pj.inf(c, "hyoton_haryu_moko", 3.2, {"knock": 10.0, "kind": "heavy", "element": "hyoton", "slow": 3.0, "hitstop": 0.1}), tt, true, 1.7,
+		var pr = pj.shot(c, pj.gp(c.global_position + d * 2.2) + Vector3.UP * 1.3, d, 26.0, h, pj.inf(c, "hyoton_haryu_moko", 3.2, {"knock": 10.0, "kind": "heavy", "element": "hyoton", "slow": 3.0, "hitstop": 0.1}), tt_, true, 1.7,
 			func(p, e):
 				L.debris(pj, p, {"n": 7, "s": 0.35, "r": 0.6, "v": 4.0, "up": 3.0})
 				if pj.live(e):
@@ -742,11 +761,11 @@ static func hyoton_haryu_moko(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 					ice.rotation.y = randf() * TAU
 					L.reveal(ice, 2.7, 0.18)
 					L.free_later(pj, ice, 2.2)
-					pj.after(1.6, func():
+					pj.after(1.6, Combat.if_alive([ice], func():
 						if is_instance_valid(ice):
 							L.debris(pj, ice.global_position + Vector3.UP, {"n": 10, "s": 0.4, "r": 0.8, "v": 4.0, "up": 3.5})
 							L.chips(pj, ice.global_position + Vector3.UP * 1.2, {"n": 14, "r": 0.7})
-							ice.queue_free())
+							ice.queue_free()))
 					Combat.popup_text(e.global_position + Vector3.UP * 2.6, "Dondu!", ICE_C))
 		pr.radius = 2.0
 		pr.homing_turn = 1.2
@@ -754,21 +773,23 @@ static func hyoton_haryu_moko(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		ttr.position = Vector3(0, -1.1, 1.0)
 		var s0 = {"d": 0.0, "ph": 0.0}
 		pr.on_tick = func(p, dt):
+			var tiger__ = tiger_w.get_ref()
+			var c__: Node3D = c_w.get_ref()
 			p.global_position.y = Game.jutsu_floor_at(p.global_position).y + 1.3
 			s0["d"] += p.vel.length() * dt
 			s0["ph"] += dt * 10.0
-			_run(tiger, s0["ph"], 0.55)
+			_run(tiger__, s0["ph"], 0.55)
 			if s0["d"] > 2.4:   # geçtiği yer donar
 				s0["d"] = 0.0
 				L.frost(pj, p.global_position - Vector3.UP * 1.26, 2.2, 2.4, {"t": 0.12, "out": 0.5})
 			for q in pj.get_tree().get_nodes_in_group("projectiles"):
-				if q != p and is_instance_valid(q) and q.get("shooter") != c and q.get("info") is Dictionary and String(q.info.get("element", "")) == "suiton" and q.global_position.distance_to(p.global_position) < 3.6:
+				if q != p and is_instance_valid(q) and q.get("shooter") != c__ and q.get("info") is Dictionary and String(q.info.get("element", "")) == "suiton" and q.global_position.distance_to(p.global_position) < 3.6:
 					L.debris(pj, q.global_position, {"n": 8, "s": 0.3, "r": 0.5, "v": 3.0, "up": 2.0})
 					L.glints(pj, q.global_position, {"n": 8, "r": 0.5})
 					Combat.popup_text(q.global_position + Vector3.UP, "Su dondu", ICE_C)
 					q.queue_free()
 		pj.shake(0.4)
-		Sfx.play("wind", c.global_position, 0.8))
+		Sfx.play("wind", c.global_position, 0.8)))
 	Sfx.play("clink", c.global_position, 0.6)
 
 
@@ -835,19 +856,22 @@ static func _tiger() -> Node3D:
 ## yavaşça üstüne yağar (süre boyunca), uzuvlarında küçük buz kristalleri dipten uca büyür. Hedef chakra yoğurursa
 ## bedeni yüzlü buz kılıfına kapanır, ardından kılıf parçalanır.
 static func hyoton_jisarenhyo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 0.7)
 	var tt = pj.tg(c, t, 18.0)
+	var tt_w = Combat.weak(tt)
 	if tt == null:
 		if c == Game.player:
 			Hud.msg("Buz zincirini bağlayacak hedef yok", Color(1, 0.7, 0.5))
 		return
 	var from = pj.hand_pos(c, true)
 	for k in 8:
-		pj.after(k * 0.03, func():
+		pj.after(k * 0.03, Combat.if_alive([tt], func():
 			if pj.live(tt):
 				var q = from.lerp(tt.global_position + Vector3.UP * 1.0, (k + 1) / 8.0)
-				L.glints(pj, q, {"n": 5, "r": 0.25, "life": 0.4, "vmin": 0.2, "vmax": 0.8}))
-	pj.after(0.3, func():
+				L.glints(pj, q, {"n": 5, "r": 0.25, "life": 0.4, "vmin": 0.2, "vmax": 0.8})))
+	pj.after(0.3, Combat.if_alive([tt], func():
+		var c_: Node3D = c_w.get_ref()
 		if not pj.live(tt):
 			return
 		var dur = 10.0
@@ -859,6 +883,7 @@ static func hyoton_jisarenhyo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		var hh = float(tt.get("height")) if tt.get("height") != null else 1.8
 		var motes = L.particles({"n": 10, "life": 1.4, "r": 0.45, "dir": Vector3.DOWN, "spread": 20.0, "vmin": 0.2, "vmax": 0.6, "g": Vector3(0, -0.6, 0),
 			"smin": 0.12, "smax": 0.24, "kind": 1.0, "one_shot": false, "burst": 0.0, "cols": [Color(1, 1, 1, 0.0), Color(1, 1, 1, 1), Color(0.8, 0.94, 1.0, 0.0)]})
+		var motes_w = Combat.weak(motes)
 		tt.add_child(motes)
 		motes.position = Vector3.UP * (hh + 0.35)
 		motes.emitting = true
@@ -879,44 +904,47 @@ static func hyoton_jisarenhyo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			bits.append(ba)
 		var s0 = {"cd": 0.0}
 		var surge = func(who: Node, jid: String):
-			if who != tt or not pj.live(tt) or Game.now() > until or Game.now() < s0["cd"]:
+			var tt__ = tt_w.get_ref()
+			var c__: Node3D = c_w.get_ref()
+			if who != tt__ or not pj.live(tt__) or Game.now() > until or Game.now() < s0["cd"]:
 				return
 			if String(Data.jutsu.get(jid, {}).get("category", "")) == "taijutsu":
 				return   # chakra yoğurmayan hareket buzu azdırmaz
 			s0["cd"] = Game.now() + 2.5
-			pj.st(tt, "bind", 1.8)
+			pj.st(tt__, "bind", 1.8)
 			var ice = L.imi(L.encase_mesh(1.2, 2.6), {"alpha": 0.62, "frost": 0.35, "outline": true, "ow": 0.03, "near": 2.0})
-			pj.scene_add(ice, pj.gp(tt.global_position))
+			pj.scene_add(ice, pj.gp(tt__.global_position))
 			ice.rotation.y = randf() * TAU
 			L.reveal(ice, 2.7, 0.2)
-			L.glints(pj, tt.global_position + Vector3.UP * 1.2, {"n": 12, "r": 0.9})
+			L.glints(pj, tt__.global_position + Vector3.UP * 1.2, {"n": 12, "r": 0.9})
 			L.free_later(pj, ice, 2.4)
-			pj.after(1.8, func():
+			pj.after(1.8, Combat.if_alive([ice], func():
 				if is_instance_valid(ice):
 					L.debris(pj, ice.global_position + Vector3.UP, {"n": 10, "s": 0.4, "r": 0.8, "v": 4.0, "up": 3.5})
 					L.chips(pj, ice.global_position + Vector3.UP * 1.2, {"n": 12, "r": 0.7})
-					ice.queue_free())
-			if pj.live(c):
-				tt.take_hit(pj.inf(c, "hyoton_jisarenhyo", 1.6, {"knock": 0.0, "kind": "light", "element": "hyoton", "pierce_guard": true}))
-			Combat.popup_text(tt.global_position + Vector3.UP * 2.8, "Chakra yoğurdu: dondu!", ICE_C)
-			Sfx.play("clink", tt.global_position, 0.7)
+					ice.queue_free()))
+			if pj.live(c__):
+				tt__.take_hit(pj.inf(c__, "hyoton_jisarenhyo", 1.6, {"knock": 0.0, "kind": "light", "element": "hyoton", "pierce_guard": true}))
+			Combat.popup_text(tt__.global_position + Vector3.UP * 2.8, "Chakra yoğurdu: dondu!", ICE_C)
+			Sfx.play("clink", tt__.global_position, 0.7)
 		Jutsu.jutsu_cast.connect(surge)
 		var wt = weakref(tt)
-		var wc = weakref(c)
+		var wc = weakref(c_)
 		var j_tick = func(_i, _k):
 			var e = wt.get_ref()
 			var cc = wc.get_ref()
 			if e != null and cc != null and pj.live(e) and pj.live(cc):
 				e.take_hit(pj.inf(cc, "hyoton_jisarenhyo", 0.1, {"knock": 0.0, "kind": "light", "element": "hyoton", "pierce_guard": true}))
 		var j_done = func():
+				var motes__ = motes_w.get_ref()
 				if Jutsu.jutsu_cast.is_connected(surge):
 					Jutsu.jutsu_cast.disconnect(surge)
 				for ba in bits:
 					if is_instance_valid(ba):
 						ba.queue_free()
-				if is_instance_valid(motes):
-					motes.queue_free()
-		pj.every(dur, 1.0, j_tick, j_done))
+				if is_instance_valid(motes__):
+					motes__.queue_free()
+		pj.every(dur, 1.0, j_tick, j_done)))
 	Sfx.play("clink", c.global_position, 0.8)
 
 
@@ -925,8 +953,10 @@ static func hyoton_jisarenhyo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 ## geriye kıvrık kanatlar) halka olup çevresinde döner, kanat çırpar; sonra tek tek hedefe dalar, ardında ince kar izi.
 ## Çarptığı yerde küçük buz yongaları.
 static func hyoton_tsubame_fubuki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.0)
 	var tt = pj.tg(c, t, 28.0)
+	var tt_w = Combat.weak(tt)
 	var d = pj.fwd(c, tt)
 	for k in 6:
 		var a = k * TAU / 6.0
@@ -945,7 +975,7 @@ static func hyoton_tsubame_fubuki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		var st0 = {"a": a0}
 		# sürü: atanın çevresinde dönen halka (kırlangıçlar dönüş yönüne bakar, kanatlar çırpar, gövde hafif yatar)
 		var tw = bird.create_tween()
-		tw.tween_method(func(u: float):
+		tw.tween_method(Combat.if_alive([bird, c], func(u: float):
 			if not is_instance_valid(bird) or not pj.live(c):
 				return
 			st0["a"] = a0 + u * 5.0
@@ -953,19 +983,21 @@ static func hyoton_tsubame_fubuki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			bird.global_position = c.global_position + o * r * minf(1.0, u * 4.0 + 0.2) + Vector3.UP * h
 			bird.look_at(bird.global_position + Vector3(-sin(st0["a"]), 0, cos(st0["a"])), Vector3.UP)
 			sw.rotation.z = sin(u * 40.0 + k) * 0.35
-			_flap(sw, u * 60.0 + k), 0.0, 1.0, 0.35 + k * 0.035)
-		tw.tween_callback(func():
+			_flap(sw, u * 60.0 + k)), 0.0, 1.0, 0.35 + k * 0.035)
+		tw.tween_callback(Combat.if_alive([bird], func():
+			var tt_ = tt_w.get_ref()
+			var c_: Node3D = c_w.get_ref()
 			if not is_instance_valid(bird):
 				return
 			var from = bird.global_position
 			bird.queue_free()
-			if not pj.live(c):
+			if not pj.live(c_):
 				return
 			var holder = Node3D.new()
 			var sw2 = _swallow()
 			holder.add_child(sw2)
-			var pr = pj.shot(c, from, pj.aim_at(c, tt, from) if tt else (d + Vector3(randf_range(-0.2, 0.2), 0, randf_range(-0.2, 0.2))).normalized(), 34.0, holder,
-				pj.inf(c, "hyoton_tsubame_fubuki", 0.22, {"knock": 2.0, "kind": "light", "element": "hyoton", "slow": 1.5, "bleed": 0.5}), tt, false, 1.4, func(p, _h):
+			var pr = pj.shot(c_, from, pj.aim_at(c_, tt_, from) if tt_ else (d + Vector3(randf_range(-0.2, 0.2), 0, randf_range(-0.2, 0.2))).normalized(), 34.0, holder,
+				pj.inf(c_, "hyoton_tsubame_fubuki", 0.22, {"knock": 2.0, "kind": "light", "element": "hyoton", "slow": 1.5, "bleed": 0.5}), tt_, false, 1.4, func(p, _h):
 					L.chips(pj, p - Vector3.UP * 0.2, {"n": 7, "r": 0.25, "vmin": 2.0, "vmax": 5.0, "smin": 0.5, "smax": 0.9})
 					L.glints(pj, p, {"n": 4, "r": 0.2, "life": 0.35}))
 			pr.homing_turn = 4.0
@@ -974,7 +1006,7 @@ static func hyoton_tsubame_fubuki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				ph["v"] += dt * 26.0
 				_flap(sw2, ph["v"])
 			L.trail(pr, {"n": 20, "life": 0.4, "r": 0.08, "smin": 0.06, "smax": 0.12, "vmin": 0.1, "vmax": 0.4, "spread": 15.0, "g": Vector3.ZERO,
-				"cols": [Color(1, 1, 1, 0.9), Color(0.8, 0.94, 1.0, 0.6), Color(0.75, 0.9, 1.0, 0.0)]}))
+				"cols": [Color(1, 1, 1, 0.9), Color(0.8, 0.94, 1.0, 0.6), Color(0.75, 0.9, 1.0, 0.0)]})))
 	Sfx.play("wind", c.global_position, 1.6)
 
 

@@ -11,6 +11,7 @@ signal player_defected()
 signal player_pardoned()
 
 ## Akatsuki: iki kişilik takımlar (özgün üyeler; kanon karakter yok)
+const SiteFit := preload("res://scripts/world/site_fit.gd")
 const AKATSUKI := [
 	{"name": "Kuroshio Ren", "style": "kenjutsu", "alias": "Derinlerin Dişi", "v": "kiri", "el": "suiton", "j": ["suiton_suiryuudan", "suiton_suikoudan"], "weapon": "nodachi", "hair": "dağınık", "hp": 3200.0, "pair": 0},
 	{"name": "Hibana Seiji", "style": "bakuton", "alias": "Kül Yağmuru", "v": "iwa", "el": "katon", "j": ["katon_goukakyuu", "katon_housenka"], "weapon": "", "hair": "uzun", "hp": 2900.0, "pair": 0},
@@ -350,6 +351,11 @@ func defect_prompt() -> void:
 		{"label": "Hayır, köyüme sadığım", "cb": func(): pass}])
 
 
+## Konuşma / olay içinden köyden kaçış: önce sorulur (vazgeçince back penceresi yeniden açılır)
+func defect_confirm(cb: Callable, back := Callable()) -> void:
+	Hud.confirm("Köyü Terk Et", "Bunu yaparsan kaçak ninja olursun: av-ninjaları peşine düşer, köyünde düşman sayılırsın ve adın Bingo Kitabı'na yazılır. Emin misin?", "Evet, köyü terk et", cb, back)
+
+
 func defect() -> void:
 	# sakin bir andaysan ve alnında bant varsa: çözüp sembolün üstüne kunaiyle çizik atarsın (kovalanırken / dövüşte sahnesiz)
 	var lk: Dictionary = p().get("look", {})
@@ -467,7 +473,8 @@ func hideout_pos() -> Vector3:
 			po["hq"] = f["hideout"] if f.has("hideout") else null
 		if po["hq"] != null:
 			f["hideout"] = po["hq"]
-	if not f.has("hideout"):
+	var fresh: bool = not f.has("hideout")
+	if fresh:
 		var vid = String(f.get("rogue_from", Progress.home()))
 		var v = Game.village(vid)
 		var c = [float(v.get("x", 0)), float(v.get("y", 0))]
@@ -478,6 +485,17 @@ func hideout_pos() -> Vector3:
 	if not po.is_empty() and po.get("hq") == null:
 		po["hq"] = f["hideout"]
 	var h: Array = f["hideout"]
+	if h.size() < 3 and SiteFit.ready():
+		# yer kayaya / harabeye / yola değmeden tüm ayak iziyle bir kez kesinleşir (üçüncü değer = kesinleşti)
+		# mağara ağzı kayıtlı noktanın 10 m kuzeyinde, her yöne dönebilir
+		# kayıttan gelen eski yer ancak gerçekten kayanın içindeyse taşınır
+		var hq := Vector2(float(h[0]), float(h[1]))
+		if fresh or SiteFit.rock_hit(hq + Vector2(0, 10), 10.0):
+			hq = Game.to_map(SiteFit.place(Game.from_map(Vector2(h[0], h[1])), Rect2(-14, -24, 28, 28), 0.0, 240.0, {"road": 8.0, "avoid": SiteFit.forests()}))
+		h = [hq.x, hq.y, 1]
+		f["hideout"] = h
+		if not po.is_empty():
+			po["hq"] = h
 	var w = Game.from_map(Vector2(h[0], h[1]))
 	w.y = Game.ground_height(w.x, w.z)
 	return w
@@ -1556,7 +1574,7 @@ func _invasion_tick(dt: float) -> void:
 	_invasion["t"] = float(_invasion["t"]) + dt
 	var alive = 0
 	for e in _invasion["enemies"]:
-		if is_instance_valid(e) and not e.is_dead():
+		if not Combat.out(e):
 			alive += 1
 	Hud.objective_progress("İstilacılar: %d kaldı" % alive)
 	if alive == 0 or float(_invasion["t"]) > 300.0:

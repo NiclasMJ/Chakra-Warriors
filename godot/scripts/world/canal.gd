@@ -232,7 +232,7 @@ static func _water() -> ShaderMaterial:
 	if _mat == null:
 		_mat = ShaderMaterial.new()
 		var sh = Shader.new()
-		sh.code = """
+		sh.code = Game.sh("""
 shader_type spatial;
 render_mode cull_disabled, specular_schlick_ggx;
 // kanal suyu: akış yönünde kayan dalga çizgileri, kenarlarda açık köpük, hafif saydam
@@ -267,6 +267,6 @@ void fragment() {
 	SPECULAR = 0.35;
 	ALPHA = 0.88;
 }
-"""
+""")
 		_mat.shader = sh
 	return _mat

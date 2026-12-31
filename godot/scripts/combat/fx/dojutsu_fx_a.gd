@@ -54,7 +54,7 @@ static func _streak(pj: PathJutsu, target: Node3D, life: float, w: float, col: C
 	var pts: Array = []
 	var wt = weakref(target)
 	var tw = mi.create_tween()
-	tw.tween_method(func(_u: float):
+	tw.tween_method(Combat.if_alive([mi], func(_u: float):
 		if not is_instance_valid(mi):
 			return
 		var tn = wt.get_ref()
@@ -85,7 +85,7 @@ static func _streak(pj: PathJutsu, target: Node3D, life: float, w: float, col: C
 			im.surface_add_vertex(p + side * ww)
 			im.surface_set_color(cc)
 			im.surface_add_vertex(p - side * ww)
-		im.surface_end(), 0.0, 1.0, life)
+		im.surface_end()), 0.0, 1.0, life)
 	tw.tween_callback(mi.queue_free)
 
 
@@ -144,9 +144,9 @@ static func amenotejikara(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		Combat.popup_text(a + Vector3.UP * 2.6, "Yerine bağlandı!", Color(0.85, 0.75, 1.0))
 	if c is Player:
 		c.combat.face_to(tt)
-	pj.after(0.08, func():
+	pj.after(0.08, Combat.if_alive([c], func():
 		if pj.live(c):
-			pj._kick_pose(c, 0.25))
+			pj._kick_pose(c, 0.25)))
 	Sfx.play("seal", b, 2.0, 0.6)
 
 
@@ -200,7 +200,7 @@ static func chikushodo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		c.set_meta("rin_dogs", 1)
 	for i in specs.size():
 		var sp: Dictionary = specs[i]
-		pj.after(0.15 + i * 0.9, func():   # sırayla çıkarlar (aynı anda değil)
+		pj.after(0.15 + i * 0.9, Combat.if_alive([c], func():   # sırayla çıkarlar (aynı anda değil)
 			if not pj.live(c):
 				return
 			var pos = pj.gp(c.global_position + sp["off"])
@@ -245,7 +245,7 @@ static func chikushodo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				c.set_meta("rin_dogs", 1)
 			_rin_mark(s, h)
 			if sp.get("hide", false):
-				pj._chameleon_hide(c, s))
+				pj._chameleon_hide(c, s)))
 	Sfx.play("summon", c.global_position, 0.8)
 
 
@@ -303,7 +303,7 @@ static func shurado(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	elif c.has_method("add_buff"):
 		c.add_buff("shurado", DUR, {"melee": 1.35, "armor": 0.8, "speed": 1.15})
 	var wa = weakref(arms) if arms else null
-	pj.every(DUR, 1.4, func(_i, _k):
+	pj.every(DUR, 1.4, Combat.if_alive([c], func(_i, _k):
 		if not pj.live(c):
 			return
 		for e in pj.enemies_near(c, c.global_position, 3.2).slice(0, 2):
@@ -315,7 +315,7 @@ static func shurado(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		if am != null and is_instance_valid(am):   # ek kollar ileri seğirtir
 			var ptw = am.create_tween()
 			ptw.tween_property(am, "scale", Vector3(1.1, 1.0, 1.35), 0.06)
-			ptw.tween_property(am, "scale", Vector3.ONE, 0.18), func():
+			ptw.tween_property(am, "scale", Vector3.ONE, 0.18)), func():
 		for pp in parts:
 			if is_instance_valid(pp):
 				pp.queue_free())
@@ -369,8 +369,10 @@ static func _pierce(pj: PathJutsu, c: Node3D, h: Node3D, dur: float) -> void:
 ## Kuroki Jūshinki (kanon, Pain / Obito / Madara): avucun içinden kara alıcılar uzar (referans: çubuk avuçtan büyür), dört çubuk
 ## art arda fırlatılır; ardında ince koyu-mor çakra şeridi. Saplandığı hedefin çakrası bozulur.
 static func kuroki_jushinki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 0.6)
 	var tt = pj.tg(c, t, 26.0)
+	var tt_w = Combat.weak(tt)
 	pj.anim(c, "throw", 1.4)
 	L.eye_glint(pj, c, 1, 0.9, 0.3)
 	# tezahür: avuçtan çıkan çubuk (bir an elde uzar, sonra fırlatılır)
@@ -386,16 +388,18 @@ static func kuroki_jushinki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		L.burst(pj, pj.hand_pos(c, true), {"amount": 8, "life": 0.35, "radius": 0.1, "vmin": 0.3, "vmax": 1.0, "size": 0.12, "add": false,
 			"colors": [Color(0.3, 0.22, 0.45, 0.0), Color(0.18, 0.12, 0.28, 0.8), Color(0.05, 0.03, 0.08, 0.0)]})
 	for k in 4:
-		pj.after(0.12 + k * 0.07, func():
+		pj.after(0.12 + k * 0.07, Combat.if_alive([c], func():
+			var tt_ = tt_w.get_ref()
 			if not pj.live(c):
 				return
 			var from = pj.hand_pos(c, true)
-			var dir = pj.aim_at(c, tt, from).rotated(Vector3.UP, randf_range(-0.04, 0.04))
-			var pr = pj.shot(c, from, dir, 46.0, _rod(1.2), pj.inf(c, "kuroki_jushinki", 0.3, {"knock": 1.0, "launch": 0.0, "kind": "light", "weapon": true}), tt, false, 1.2, func(_p, h):
+			var dir = pj.aim_at(c, tt_, from).rotated(Vector3.UP, randf_range(-0.04, 0.04))
+			var pr = pj.shot(c, from, dir, 46.0, _rod(1.2), pj.inf(c, "kuroki_jushinki", 0.3, {"knock": 1.0, "launch": 0.0, "kind": "light", "weapon": true}), tt_, false, 1.2, func(_p, h):
+				var c__: Node3D = c_w.get_ref()
 				if h and pj.live(h):
-					_pierce(pj, c, h, 4.0))
+					_pierce(pj, c__, h, 4.0))
 			if pr:
-				_streak(pj, pr, 1.2, 0.035, Color(0.32, 0.24, 0.48, 0.75), 8))
+				_streak(pj, pr, 1.2, 0.035, Color(0.32, 0.24, 0.48, 0.75), 8)))
 	Sfx.play("throw_kunai", c.global_position, 1.2)
 
 
@@ -438,7 +442,7 @@ static func fujutsu_kyuin(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	bub.position = Vector3.UP * 1.0
 	bub.scale = Vector3.ONE * 0.1
 	bub.create_tween().tween_property(bub, "scale", Vector3(0.85, 1.15, 0.85), 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	pj.every(DUR, 0.08, func(_i, _k):
+	pj.every(DUR, 0.08, Combat.if_alive([bub], func(_i, _k):
 		if not is_instance_valid(bub) or bub.has_meta("off"):
 			return
 		if not pj.live(c) or not Jutsu.kyuin_on(c):
@@ -451,10 +455,10 @@ static func fujutsu_kyuin(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			if nin and p.get("shooter") != c and p.global_position.distance_to(bub.global_position) < 1.9:
 				_absorb(pj, c, bub, p.global_position)
 				p.queue_free()
-				pj.chakra_gain(c, 8.0), func():
+				pj.chakra_gain(c, 8.0)), Combat.if_alive([bub], func():
 		if is_instance_valid(bub) and not bub.has_meta("off"):
 			bub.set_meta("off", true)
-			L.dissolve(bub, 0.0, 0.3))
+			L.dissolve(bub, 0.0, 0.3)))
 	Sfx.play("seal", c.global_position, 0.6)
 
 
@@ -463,6 +467,7 @@ static func fujutsu_kyuin(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 ## referans), çevredeki her şeyi çekip dev uyduya gömer. Kara küre dünyayı içe büker; zemin çatlar, toz içe kıvrılarak yükselir,
 ## kayalar sarmal çizip kabuğa oturur. Gömülen yalnız canavar gücüyle kurtulabilir. Tendō 15 sn dolar.
 static func chibaku_tensei(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	if not Jutsu.tendo_gate(c):
 		return
 	Jutsu.tendo_spend(c, 15.0)
@@ -508,6 +513,7 @@ static func chibaku_tensei(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var rocks: Array = []
 	var shell := [4.0]
 	pj.after(0.75, func():
+		var c_: Node3D = c_w.get_ref()
 		var ck = L.disc(pj, ground + Vector3.UP * 0.06, 70.0, L.disc_mat(4, Color(0.09, 0.07, 0.05), Color(0.26, 0.2, 0.15), Color.BLACK, {"count": 22.0, "alpha": 0.9, "prog": 0.0}))
 		L.disc_life(ck, 2.4, 6.5, 1.5)
 		for k in 6:   # yerden sökülen toz halkaları: içe kıvrılarak yükselir (itme değil, çekim)
@@ -534,7 +540,7 @@ static func chibaku_tensei(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				var dir = Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)).normalized()
 				var start = rk.global_position
 				var spin = randf_range(1.5, 3.0) * (1.0 if randf() < 0.5 else -1.0)
-				rk.create_tween().tween_method(func(u: float):
+				rk.create_tween().tween_method(Combat.if_alive([rk], func(u: float):
 					if not is_instance_valid(rk):
 						return
 					var dest = at + dir * (shell[0] + sz * 0.35)
@@ -542,25 +548,25 @@ static func chibaku_tensei(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 					var off = (pth - at)
 					off = off.rotated(Vector3.UP, spin * (1.0 - u) * 1.2)
 					rk.global_position = at + off + Vector3.UP * sin(u * PI) * 3.0
-					rk.rotation += Vector3(0.03, 0.05, 0.02), 0.0, 1.0, randf_range(1.0, 1.6)).set_trans(Tween.TRANS_SINE)
+					rk.rotation += Vector3(0.03, 0.05, 0.02)), 0.0, 1.0, randf_range(1.0, 1.6)).set_trans(Tween.TRANS_SINE)
 				shell[0] = minf(16.0, shell[0] + 0.17))
 		# hedefler havaya çekilip kürenin içine gömülür
-		for e in pj.enemies_near(c, ground, 24.0):
+		for e in pj.enemies_near(c_, ground, 24.0):
 			if not (is_instance_valid(e) and not e.is_dead()):
 				continue
 			e.set_meta("chibaku_hold", true)
 			var hold = 4.0 if (e.has_meta("boss") or e is TailedBeast) else 7.0
 			pj.st(e, "bind", hold)
-			pj.after(hold, func():
+			pj.after(hold, Combat.if_alive([e], func():
 				if is_instance_valid(e):
-					e.remove_meta("chibaku_hold"))
+					e.remove_meta("chibaku_hold")))
 			if e is Player:
-				pj.after(1.8, func():   # kanon: yalnız canavar gücü (Naruto'nun altı kuyruklu hali) uydudan kurtarır
+				pj.after(1.8, Combat.if_alive([e], func():   # kanon: yalnız canavar gücü (Naruto'nun altı kuyruklu hali) uydudan kurtarır
 					if is_instance_valid(e) and e.has_status("bind") and Buffs.has("beast"):
 						e.statuses.erase("bind")
 						e.remove_meta("chibaku_hold")
 						L.chips(pj, e.global_position + Vector3.UP, 20, 0.8, 12.0, Vector3.UP, 180.0)
-						Combat.popup_text(e.global_position + Vector3.UP * 2.6, "Canavar gücüyle kayaları parçaladı!", Color(1, 0.6, 0.3)))
+						Combat.popup_text(e.global_position + Vector3.UP * 2.6, "Canavar gücüyle kayaları parçaladı!", Color(1, 0.6, 0.3))))
 			# 2026-12-08 Discord: "düşman kara küreye yapışmıyor, çekilip sekiyor" — tween konumu çekip bırakıyordu, kendi fiziği
 			# (yerçekimi + biriken düşüş hızı) her karede geri çekiyordu. Fizik karesinde konumu kürenin içine sabitler, hızı sıfırlar;
 			# tutma süresi bitince ya da canavar gücüyle kurtulunca (chibaku_hold kalkar) bırakır.
@@ -568,7 +574,7 @@ static func chibaku_tensei(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			var p0: Vector3 = e.global_position
 			var etw = e.create_tween()
 			etw.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-			etw.tween_method(func(u: float):
+			etw.tween_method(Combat.if_alive([e], func(u: float):
 				if not is_instance_valid(e) or e.is_dead() or not e.has_meta("chibaku_hold"):
 					return
 				if u > 1.6 and not e.has_status("bind"):   # bağ çözüldü (güçlü hedef: ortak güç oranı kuralı): kayaları kırıp düşer
@@ -579,7 +585,7 @@ static func chibaku_tensei(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				var k = clampf(u / 1.6, 0.0, 1.0)
 				e.global_position = p0.lerp(spot, k * k)
 				if "velocity" in e:
-					e.velocity = Vector3.ZERO, 0.0, hold, hold)
+					e.velocity = Vector3.ZERO), 0.0, hold, hold)
 		pass)
 	# 3) dev kaya ay: kabuk tamamlanınca yavaşça döner, içindekiler ezilir
 	pj.after(3.6, func():
@@ -596,6 +602,7 @@ static func chibaku_tensei(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			if is_instance_valid(rk):
 				rk.visible = false
 		var moon = _mesh(mb, L.cel("chibaku_moon", Color.WHITE, {"ow": 0.22, "ocol": Color(0.1, 0.08, 0.07)}))
+		var moon_w = Combat.weak(moon)
 		pj.get_tree().current_scene.add_child(moon)
 		moon.global_position = at
 		moon.scale = Vector3.ONE * 0.6
@@ -605,12 +612,15 @@ static func chibaku_tensei(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			"colors": [Color(0.55, 0.5, 0.45, 0.0), Color(0.55, 0.5, 0.45, 0.85), Color(0.5, 0.46, 0.42, 0.0)]})
 		pj.shake(1.6)
 		pj.every(5.0, 1.0, func(_i, _k):
-			for e in pj.enemies_near(c, at, 22.0):
+			var c__: Node3D = c_w.get_ref()
+			for e in pj.enemies_near(c__, at, 22.0):
 				if is_instance_valid(e) and not e.is_dead():
-					e.take_hit(pj.inf(c, "chibaku_tensei", 0.8, {"knock": 0.0, "kind": "light"}))
+					e.take_hit(pj.inf(c__, "chibaku_tensei", 0.8, {"knock": 0.0, "kind": "light"}))
 			L.chips(pj, at + Vector3(randf_range(-8, 8), -10.0, randf_range(-8, 8)), 4, 0.8, 3.0, Vector3.DOWN, 30.0), Callable())
 		# 4) çöküş: ay parçalanır, kayalar yağar
 		pj.after(5.2, func():
+			var moon__ = moon_w.get_ref()
+			var c__: Node3D = c_w.get_ref()
 			L.light(pj, at, Color(0.7, 0.6, 0.5), 8.0, 50.0, 0.6)
 			for rk in rocks:
 				if not is_instance_valid(rk):
@@ -627,13 +637,13 @@ static func chibaku_tensei(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				rtw.tween_interval(4.0)
 				rtw.tween_property(rk, "scale", Vector3.ONE * 0.05, 0.6)
 				rtw.tween_callback(rk.queue_free)
-			if is_instance_valid(moon):
-				var mtw = moon.create_tween()
-				mtw.tween_property(moon, "scale", Vector3.ONE * 0.05, 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-				mtw.tween_callback(moon.queue_free)
-			for e in pj.enemies_near(c, at, 20.0):
+			if is_instance_valid(moon__):
+				var mtw = moon__.create_tween()
+				mtw.tween_property(moon__, "scale", Vector3.ONE * 0.05, 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+				mtw.tween_callback(moon__.queue_free)
+			for e in pj.enemies_near(c__, at, 20.0):
 				if is_instance_valid(e) and not e.is_dead():
-					e.take_hit(pj.inf(c, "chibaku_tensei", 3.0, {"knock": 6.0, "launch": 2.0, "kind": "heavy"}))
+					e.take_hit(pj.inf(c__, "chibaku_tensei", 3.0, {"knock": 6.0, "launch": 2.0, "kind": "heavy"}))
 			pj.shake(1.8)
 			Sfx.play("boom", ground, 0.6)))
 	tw.tween_interval(8.5)
@@ -664,7 +674,7 @@ static func iatsu_sharingan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	for k in 3:
 		pj.after(k * 0.08, func():
 			L.ripple(pj, from.lerp(to, 0.35 + k * 0.3), 2.0 + k * 1.2, 0.3, true, Color(0.8, 0.04, 0.05), 0.045, 0.85))
-	pj.after(0.2, func():
+	pj.after(0.2, Combat.if_alive([tt], func():
 		if not pj.live(tt):
 			return
 		if tt.get("model"):
@@ -681,7 +691,7 @@ static func iatsu_sharingan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		L.burst(pj, tt.global_position + Vector3.UP * h * 1.25, {"amount": 18, "life": 0.6, "size": 0.9 * h / 1.8, "radius": 0.6, "vmin": 2.0, "vmax": 4.0, "dir": Vector3.DOWN, "spread": 40.0,
 			"tex": "mote", "colors": [Color(0.3, 0.0, 0.03, 0.0), Color(0.14, 0.0, 0.02, 0.9), Color(0.03, 0.0, 0.01, 0.0)]})
 		L.tint_layer(pj, tt, dur, Color(0.7, 0.0, 0.03))
-		pj.shake(0.35))
+		pj.shake(0.35)))
 	pj.hit(c, tt.global_position + Vector3.UP, 0.8, pj.inf(c, "iatsu_sharingan", 0.5, {"knock": 0.0}))
 	if Game.world and c is Player:
 		Game.world.env.flash_tint(Color(0.6, 0.0, 0.0, 0.14), 0.6)
@@ -692,8 +702,10 @@ static func iatsu_sharingan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 ## savunmasız bırakır. Kargalar tırtıklı kara siluetler (referans), kurbanın altında pembe-kızıl girdap döner; sonunda kargalar
 ## dağılıp kara tüylere dönüşür.
 static func magen_shinkarasu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	L.eye_glint(pj, c, 0, 2.0, 0.4)
 	var tt = pj.tg(c, t, 26.0)
+	var tt_w = Combat.weak(tt)
 	if tt == null:
 		return
 	pj.busy(c, 0.5)
@@ -703,17 +715,21 @@ static func magen_shinkarasu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var N = 34
 	for k in N:
 		pj.after(k * 0.025, func():
-			if not (is_instance_valid(c) and pj.live(tt)):
+			var tt_ = tt_w.get_ref()
+			var c_: Node3D = c_w.get_ref()
+			if not (is_instance_valid(c_) and pj.live(tt_)):
 				return
 			var cr = L.crow()
 			pj.get_tree().current_scene.add_child(cr)
-			var from = c.global_position + Vector3.UP * 1.3 + Vector3(randf_range(-0.4, 0.4), randf_range(-0.3, 0.4), randf_range(-0.4, 0.4))
+			var from = c_.global_position + Vector3.UP * 1.3 + Vector3(randf_range(-0.4, 0.4), randf_range(-0.3, 0.4), randf_range(-0.4, 0.4))
 			cr.global_position = from
 			cr.scale = Vector3.ONE * randf_range(0.8, 1.2) * 1.6
 			crows.append({"n": cr, "a": randf() * TAU, "r": randf_range(0.5, 1.6), "y": randf_range(0.3, 2.3), "w": randf_range(3.0, 6.0) * (1.0 if randf() < 0.5 else -1.0), "t": 0.0, "from": from}))
 	var dur = 3.2
 	pj.every(dur, 1.0 / 30.0, func(i, _k):
-		var cen = tt.global_position if pj.live(tt) else c.global_position
+		var tt_ = tt_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		var cen = tt_.global_position if pj.live(tt_) else c_.global_position
 		for cr in crows:
 			var b = cr["n"]
 			if not is_instance_valid(b):
@@ -728,15 +744,15 @@ static func magen_shinkarasu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			if dv.length() > 0.01 and absf(dv.normalized().y) < 0.97:   # büyük dünya koordinatında küçük fark kaybolmasın: birim yön
 				b.look_at(b.global_position + dv.normalized() * 3.0, Vector3.UP)
 			L.flap(b, cr["t"] * 2.2)
-		if i == 12 and gm > 0.0 and pj.live(tt):
+		if i == 12 and gm > 0.0 and pj.live(tt_):
 			# karga seli kurbanı yuttu: savunmasız
-			pj.st(tt, "stun", 2.4 * gm)
-			pj.st(tt, "fear", 3.0 * gm)
-			if tt.has_method("lose_target"):
-				tt.lose_target(3.0 * gm)
-			L.tint_layer(pj, tt, 2.4 * gm, Color(0.3, 0.05, 0.08), 1)
-		if i % 10 == 5 and gm > 0.0 and pj.live(tt):
-			pj.hit(c, tt.global_position + Vector3.UP, 0.8, pj.inf(c, "magen_shinkarasu", 0.1, {"knock": 0.0}))
+			pj.st(tt_, "stun", 2.4 * gm)
+			pj.st(tt_, "fear", 3.0 * gm)
+			if tt_.has_method("lose_target"):
+				tt_.lose_target(3.0 * gm)
+			L.tint_layer(pj, tt_, 2.4 * gm, Color(0.3, 0.05, 0.08), 1)
+		if i % 10 == 5 and gm > 0.0 and pj.live(tt_):
+			pj.hit(c_, tt_.global_position + Vector3.UP, 0.8, pj.inf(c_, "magen_shinkarasu", 0.1, {"knock": 0.0}))
 	, func():
 		var sum = Vector3.ZERO
 		var cnt = 0
@@ -770,7 +786,7 @@ static func magen_kasegui_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var mat = L.cel("kasegui", Color(0.07, 0.02, 0.03), {"vcol": false, "ow": 0.035, "ocol": Color(0.78, 0.03, 0.06), "rim": Color(0.62, 0.02, 0.05), "rim_amt": 0.8})
 	var stakes = []
 	for k in 6:
-		pj.after(0.12 + k * 0.11, func():
+		pj.after(0.12 + k * 0.11, Combat.if_alive([tt], func():
 			if not pj.live(tt):
 				return
 			var a = k * TAU / 6.0 + randf_range(-0.3, 0.3)
@@ -796,13 +812,13 @@ static func magen_kasegui_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				L.disc_life(sp, 0.08, maxf(0.2, dur - 0.5), 0.5)
 				pj.shake(0.12)
 				Sfx.play("throw_kunai", through, 0.6))
-			stakes.append(mi))
+			stakes.append(mi)))
 	# işkence: acı gerçek — süre boyunca tik hasarı, kurban kıvranır
-	pj.every(dur, 0.5, func(i, _k):
+	pj.every(dur, 0.5, Combat.if_alive([tt], func(i, _k):
 		if pj.live(tt):
 			pj.hit(c, tt.global_position + Vector3.UP, 0.8, pj.inf(c, "magen_kasegui_no_jutsu", 0.12, {"knock": 0.0, "kind": "light"}))
 			if i % 2 == 0 and tt.get("model"):
-				tt.model.play("hit", 0.05, 0.8, true), func():
+				tt.model.play("hit", 0.05, 0.8, true)), func():
 		for mi in stakes:
 			if is_instance_valid(mi):
 				L.dissolve(mi, 0.0, 0.35))
@@ -851,9 +867,9 @@ static func _chain(parent: Node3D, a: Vector3, b: Vector3, sc: float, mat: Mater
 		link.global_transform = Transform3D(basis * Basis.from_scale(Vector3.ONE * 0.01), p)
 		var tw = link.create_tween()
 		tw.tween_interval(maxf(0.001, u * grow))
-		tw.tween_method(func(x: float):
+		tw.tween_method(Combat.if_alive([link], func(x: float):
 			if is_instance_valid(link):
-				link.global_transform = Transform3D(basis * Basis.from_scale(Vector3.ONE * x), p), 0.01, 1.0, 0.05 if grow > 0.0 else 0.01)
+				link.global_transform = Transform3D(basis * Basis.from_scale(Vector3.ONE * x), p)), 0.01, 1.0, 0.05 if grow > 0.0 else 0.01)
 	if not dragon_head:   # Obito'nun alıcı zincirleri: düz uç
 		return
 	# ejder başı (uç; Madara'nın heykel zincirleri): yassı, uzun burunlu, zikzak çeneli, pembe göz
@@ -974,12 +990,12 @@ static func mazo_no_kusari(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 					if pull > 0.5:
 						var tw = tt.create_tween()
 						tw.tween_property(tt, "global_position", pj.gp(tt.global_position + dd.normalized() * pull), 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-						tw.tween_callback(func():   # zincir gergin kalır: yeni konuma yeniden kurulur
+						tw.tween_callback(Combat.if_alive([cn, tt], func():   # zincir gergin kalır: yeni konuma yeniden kurulur
 							if is_instance_valid(cn) and pj.live(tt):
 								for ch in cn.get_children():
 									ch.queue_free()
 								var src: Vector3 = (statue.mouth_pos() if is_instance_valid(statue) else pj.hand_pos(c, true)) if pj.live(c) else from
-								_chain(cn, src, tt.global_position + Vector3.UP * 1.45, sc, mat, 0.0, statue != null))))
+								_chain(cn, src, tt.global_position + Vector3.UP * 1.45, sc, mat, 0.0, statue != null)))))
 	pj.after(4.0, func():
 		if is_instance_valid(root):
 			var tw = root.create_tween()
@@ -1073,15 +1089,15 @@ static func tendo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	L.gather(pj, sky + Vector3.UP, 7.0, 40, 1.1, [Color(0.85, 0.97, 0.9, 0.0), Color(0.9, 1.0, 0.95, 0.7), Color(1, 1, 1, 0)], "mote", true, 0.16)
 	L.burst(pj, base + Vector3.UP * 0.2, {"amount": 20, "life": 1.0, "ring": true, "radius": 3.0, "vmin": 2.0, "vmax": 5.0, "dir": Vector3.UP, "spread": 20.0, "radial": -2.0,
 		"size": 1.0, "tex": "dust", "colors": [Color(0.66, 0.58, 0.48, 0.0), Color(0.66, 0.58, 0.48, 0.8), Color(0.6, 0.53, 0.44, 0.0)]})
-	pj.after(1.1, func():
+	pj.after(1.1, Combat.if_alive([c], func():
 		if pj.live(c):
 			Combat.popup_text(c.global_position + Vector3.UP * 2.6, "Shinra Tensei...", Color(0.85, 0.97, 0.9))
 			for k in 3:
-				pj.after(k * 0.25, func():
+				pj.after(k * 0.25, Combat.if_alive([c], func():
 					if pj.live(c):
-						L.ripple(pj, c.global_position + Vector3.UP, 7.0, 0.35, true, Color(0.85, 0.97, 0.9), 0.04, 0.35))
-			L.force_sphere(pj, c.global_position + Vector3.UP, 3.0, 0.6, 0.9, -0.05, Color(0.85, 0.97, 0.9), 0.0))
-	pj.after(2.0, func():
+						L.ripple(pj, c.global_position + Vector3.UP, 7.0, 0.35, true, Color(0.85, 0.97, 0.9), 0.04, 0.35)))
+			L.force_sphere(pj, c.global_position + Vector3.UP, 3.0, 0.6, 0.9, -0.05, Color(0.85, 0.97, 0.9), 0.0)))
+	pj.after(2.0, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		_shinra(pj, c, pj.gp(c.global_position) + Vector3.UP * 2.0, 42.0, 2.0)
@@ -1090,7 +1106,7 @@ static func tendo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		c.hp = maxf(1.0, c.hp - c.max_hp * 0.08)
 		Combat.popup_text(c.global_position + Vector3.UP * 3.0, "Ömür bedeli", Color(0.75, 0.4, 0.45))
 		if c is Player:
-			Buffs.add("tendo_bitkin", 8.0, {"speed": 0.8, "_name": "Bitkin", "_desc": "Chō Shinra Tensei: chakra ve beden tükendi"}))
+			Buffs.add("tendo_bitkin", 8.0, {"speed": 0.8, "_name": "Bitkin", "_desc": "Chō Shinra Tensei: chakra ve beden tükendi"})))
 	Sfx.play("wind", c.global_position, 0.5)
 
 
@@ -1123,7 +1139,7 @@ static func kaiwan_no_hiya(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 1.2)
 	var tt = pj.tg(c, t, 34.0)
 	pj.anim(c, "cross", 1.2)
-	pj.after(0.18, func():
+	pj.after(0.18, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		var from = pj.hand_pos(c, true)
@@ -1145,10 +1161,10 @@ static func kaiwan_no_hiya(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			pj.get_tree().current_scene.add_child(back)
 			back.global_position = pp
 			var btw = back.create_tween()
-			btw.tween_method(func(u: float):
+			btw.tween_method(Combat.if_alive([back, c], func(u: float):
 				if is_instance_valid(back) and pj.live(c):
 					back.global_position = pp.lerp(pj.hand_pos(c, true), u * u)
-					back.look_at(pj.hand_pos(c, true) + Vector3(0.001, 0, 0), Vector3.UP), 0.0, 1.0, 0.35)
+					back.look_at(pj.hand_pos(c, true) + Vector3(0.001, 0, 0), Vector3.UP)), 0.0, 1.0, 0.35)
 			btw.tween_callback(func():
 				back.queue_free()
 				if pj.live(c):
@@ -1157,9 +1173,9 @@ static func kaiwan_no_hiya(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_exhaust(pj, pr, 1.0)
 		else:
 			pj._asura_hand(c, false)
-		pj.after(1.6, func():   # güvence: el her durumda geri gelir
+		pj.after(1.6, Combat.if_alive([c], func():   # güvence: el her durumda geri gelir
 			if pj.live(c):
-				pj._asura_hand(c, false)))
+				pj._asura_hand(c, false)))))
 	Sfx.play("boom", c.global_position, 1.3)
 
 
@@ -1292,7 +1308,7 @@ static func izanagi(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		var n = wc.get_ref()
 		if n != null and is_instance_valid(n) and not n.is_dead():
 			L.ripple(pj, n.global_position + Vector3.UP * h * 0.55, h * 1.6, 0.4, true, Color(0.85, 0.1, 0.15), 0.025, 0.3), Callable())
-	pj.after(dur, func():
+	pj.after(dur, Combat.if_alive([c], func():
 		if not is_instance_valid(c):
 			return
 		c.remove_meta("izanagi_hp")
@@ -1313,7 +1329,7 @@ static func izanagi(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 				c.combat.modes.eyes.izanagi_cost()
 		elif c.has_meta("eyes"):
 			c.set_meta("eyes", {"kind": 0, "lvl": 0})
-			Combat.popup_text(c.global_position + Vector3.UP * 2.6, "Gözü karardı", Color(0.7, 0.2, 0.25)))
+			Combat.popup_text(c.global_position + Vector3.UP * 2.6, "Gözü karardı", Color(0.7, 0.2, 0.25))))
 	Sfx.play("genjutsu", c.global_position, 0.8)
 
 
@@ -1327,9 +1343,9 @@ static func kotoamatsukami(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var eye = L.eye_world(c)
 	var tt = pj.tg(c, t, 22.0)
 	if not (c is Player):
-		# düşman: oyuncunun yanındaki müttefiki çevirir
+		# NPC: yakınındaki bir hasmını çevirir (oyuncunun iradesi alınmaz); dost ninja kendi arkadaşını seçmez
 		for f in pj.get_tree().get_nodes_in_group("fighters"):
-			if f != Game.player and f.get("team") == "player" and pj.live(f) and f.global_position.distance_to(c.global_position) < 22.0:
+			if f != Game.player and Combat.hostile(c, f) and pj.live(f) and f.global_position.distance_to(c.global_position) < 22.0:
 				tt = f
 				break
 	if tt == null:
@@ -1351,7 +1367,7 @@ static func kotoamatsukami(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		var n = wt.get_ref()
 		return (n.global_position + Vector3.UP * 1.6) if n != null and is_instance_valid(n) else to
 	L.beam(pj, from_fn, to_fn, 0.025, 0.35, bm)
-	pj.after(0.2, func():
+	pj.after(0.2, Combat.if_alive([tt], func():
 		if not pj.live(tt):
 			return
 		var at = tt.global_position + Vector3.UP * 1.6
@@ -1375,10 +1391,6 @@ static func kotoamatsukami(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "İradesi sarsıldı", red.lightened(0.3))
 			return
 		# irade değişti: yeni tarafının dostu olur, eski dostlarına saldırır; süre bitince eski hâline döner
-		var old_team = String(tt.team)
-		tt.team = c.team
-		tt.set("target", null)
-		tt.set_meta("koto_mark", true)
 		var mark = Node3D.new()
 		var mq = QuadMesh.new()
 		mq.size = Vector2.ONE * 0.36
@@ -1387,10 +1399,8 @@ static func kotoamatsukami(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		ClanJutsu.fit_body(tt, mark)   # hedef boyunda (kuyruklu/dev hedefte küçük kalmasın)
 		mark.position = Vector3.UP * (float(tt.get("height")) + 0.5 if tt.get("height") != null else 2.3)
 		var dur = 45.0 * gm
-		pj.after(dur, func():
-			if is_instance_valid(mark):
-				mark.queue_free()
-			if pj.live(tt) and tt.has_meta("koto_mark"):
-				tt.remove_meta("koto_mark")
-				tt.team = old_team
-				tt.set("target", null)))
+		var mw = weakref(mark)
+		Combat.sway(tt, String(c.team), dur, func():
+			var m = mw.get_ref()
+			if m != null:
+				m.queue_free())))

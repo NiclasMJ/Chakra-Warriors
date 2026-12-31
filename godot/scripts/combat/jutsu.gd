@@ -316,7 +316,7 @@ func _stream(c: Node3D, t: Node3D, dur: float, col: Color, el: String, tick_dmg:
 	var tw = create_tween()
 	var ticks = int(dur / 0.15)
 	for i in ticks:
-		tw.tween_callback(func():
+		tw.tween_callback(Combat.if_alive([c], func():
 			if not is_instance_valid(c):
 				return
 			if e.get_meta("stopped", false):
@@ -339,7 +339,7 @@ func _stream(c: Node3D, t: Node3D, dur: float, col: Color, el: String, tick_dmg:
 					return
 			for k in 4:
 				Combat.hit_sphere(c, c.global_position + Vector3.UP * 1.2 + d * (2.0 + k * 2.2), 1.2 + k * 0.4,
-					{"dmg": tick_dmg, "element": el, "knock": 3.0, "kind": "light", "burn": 1.0 if el == "katon" else 0.0}))
+					{"dmg": tick_dmg, "element": el, "knock": 3.0, "kind": "light", "burn": 1.0 if el == "katon" else 0.0})))
 		tw.tween_interval(0.15)
 	tw.tween_callback(func():
 		e.emitting = false
@@ -379,12 +379,12 @@ func _wind_cone(from: Vector3, d: Vector3, length: float, width: float, dur: flo
 	var b = Basis(Quaternion(Vector3.UP, -d))
 	mi.global_transform = Transform3D(b * Basis.from_scale(Vector3(0.3, 0.2, 0.3)), from)
 	var tw = mi.create_tween()
-	tw.tween_method(func(k: float):
+	tw.tween_method(Combat.if_alive([mi], func(k: float):
 		if not is_instance_valid(mi):
 			return
 		var L = length * k
 		var w = lerpf(0.4, width, k)
-		mi.global_transform = Transform3D(b * Basis.from_scale(Vector3(w, L, w)), from + d * L * 0.5), 0.05, 1.0, dur * 0.55).set_ease(Tween.EASE_OUT)
+		mi.global_transform = Transform3D(b * Basis.from_scale(Vector3(w, L, w)), from + d * L * 0.5)), 0.05, 1.0, dur * 0.55).set_ease(Tween.EASE_OUT)
 	tw.tween_property(mi, "scale", Vector3(0.01, 0.01, 0.01), dur * 0.45)
 	tw.tween_callback(mi.queue_free)
 
@@ -392,7 +392,7 @@ func _wind_cone(from: Vector3, d: Vector3, length: float, width: float, dur: flo
 func j_fuuton_shinkuu(c: Node3D, t: Node3D) -> void:
 	var m = _mult(c) * _elem_bonus(c, "fuuton")
 	for i in 4:
-		get_tree().create_timer(i * 0.12).timeout.connect(func():
+		get_tree().create_timer(i * 0.12).timeout.connect(Combat.if_alive([c], func():
 			if not is_instance_valid(c):
 				return
 			Sfx.play("wind", c.global_position, 1.6, 0.6)
@@ -406,7 +406,7 @@ func j_fuuton_shinkuu(c: Node3D, t: Node3D) -> void:
 				LazyFx.g("WindFX").blast(pos, 2.2, 10, LazyFx.g("WindFX").LINE, false)
 			get_tree().current_scene.add_child(pr)
 			pr.global_position = _mouth(c)
-			VFX.element_trail(pr, "fuuton", Color(0.8, 1, 0.9), 0.9))
+			VFX.element_trail(pr, "fuuton", Color(0.8, 1, 0.9), 0.9)))
 
 
 ## Rasenshuriken gövdesi (anime ref refs/rasenshuriken): mavi Rasengan çekirdek + dört kıvrık beyaz rüzgâr bıçağı (iki
@@ -616,7 +616,7 @@ func _hand_dash(c: Node3D, t: Node3D, hand: Node3D, charge: float, speed: float,
 	var tw = c.create_tween()
 	tw.tween_interval(charge)
 	var state = {"t": 0.0, "done": false}
-	tw.tween_callback(func():
+	tw.tween_callback(Combat.if_alive([c], func():
 		if not is_instance_valid(c):
 			return
 		var timer = Timer.new()
@@ -698,7 +698,7 @@ func _hand_dash(c: Node3D, t: Node3D, hand: Node3D, charge: float, speed: float,
 				tw2.tween_property(h, "scale", Vector3.ONE * 0.01, 0.2)
 				tw2.tween_callback(h.queue_free)
 				timer.queue_free())
-		timer.start())
+		timer.start()))
 
 
 func j_raiton_nagashi(c: Node3D, _t: Node3D) -> void:
@@ -811,20 +811,28 @@ func j_shunshin(c: Node3D, t: Node3D) -> void:
 
 
 func j_shousen(c: Node3D, _t: Node3D) -> void:
+	var c_w = weakref(c)
 	var a = FX.aura(c, Color(0.4, 1.0, 0.5), 1.0, Vector3(0, 0.9, 0), 0.0)
+	var a_w = Combat.weak(a)
 	Sfx.play("heal", c.global_position)
 	var tw = create_tween()
 	for i in 10:
 		tw.tween_callback(func():
-			if c is Player:
-				c.hp = minf(c.max_hp, c.hp + 4.0 * LazyFx.g("Stats").jutsu_mult(Game.profile, "iryo"))
+			var c_: Node3D = c_w.get_ref()
+			if c_ == null:   # iyileştiren silindi
+				return
+			if c_ is Player:
+				c_.hp = minf(c_.max_hp, c_.hp + 4.0 * LazyFx.g("Stats").jutsu_mult(Game.profile, "iryo"))
 			for f in get_tree().get_nodes_in_group("fighters"):
-				if f != c and not Combat.hostile(c, f) and f.global_position.distance_to(c.global_position) < 5 and f.get("hp") != null:
+				if f != c_ and not Combat.hostile(c_, f) and f.global_position.distance_to(c_.global_position) < 5 and f.get("hp") != null:
 					f.hp = minf(f.max_hp, f.hp + 4.0))
 		tw.tween_interval(0.2)
 	tw.tween_callback(func():
-		a.emitting = false
-		get_tree().create_timer(1.0).timeout.connect(a.queue_free))
+		var a_ = a_w.get_ref()
+		if a_ == null:   # parıltı iyileştirenle birlikte silindi
+			return
+		a_.emitting = false
+		get_tree().create_timer(1.0).timeout.connect(a_.queue_free))
 
 
 func j_narakumi(c: Node3D, t: Node3D) -> void:
@@ -883,38 +891,42 @@ func _ticks(n: int, interval: float, fn: Callable, done := Callable()) -> void:
 
 ## Genel hücum: dur saniye boyunca hedefe/ileri koş, her karede on_tick(nokta) çağır
 func _dash(c: Node3D, t: Node3D, dur: float, speed: float, on_tick: Callable, on_end := Callable()) -> void:
+	var c_w = weakref(c)
 	var tid: int = t.get_instance_id() if is_instance_valid(t) else 0   # silinen hedefi yakalamasın
 	var st = {"t": 0.0}
 	var timer = Timer.new()
+	var timer_w = Combat.weak(timer)
 	timer.wait_time = 1.0 / 60.0
 	c.add_child(timer)
 	timer.timeout.connect(func():
+		var timer_ = timer_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
 		var tt = instance_from_id(tid) if tid != 0 and is_instance_id_valid(tid) else null
 		st["t"] += 1.0 / 60.0
-		if not is_instance_valid(c):
-			timer.queue_free()
+		if not is_instance_valid(c_):
+			timer_.queue_free()
 			return
-		var d: Vector3 = c.face_dir()
-		if c is Player:
-			d = _aim_flat(c, tt)
+		var d: Vector3 = c_.face_dir()
+		if c_ is Player:
+			d = _aim_flat(c_, tt)
 		elif tt and is_instance_valid(tt) and not tt.is_dead():
-			d = tt.global_position - c.global_position
+			d = tt.global_position - c_.global_position
 			d.y = 0
 			d = d.normalized()
-			if c is Player:
-				c.facing = atan2(-d.x, -d.z)
-		c.velocity = Vector3(d.x * speed, c.velocity.y, d.z * speed)
-		if c is Player:
-			c.combat.action = "cast"
-			c.combat.t = -10.0
-		on_tick.call(c.global_position + Vector3.UP * 1.0 + d * 1.0)
+			if c_ is Player:
+				c_.facing = atan2(-d.x, -d.z)
+		c_.velocity = Vector3(d.x * speed, c_.velocity.y, d.z * speed)
+		if c_ is Player:
+			c_.combat.action = "cast"
+			c_.combat.t = -10.0
+		on_tick.call(c_.global_position + Vector3.UP * 1.0 + d * 1.0)
 		if st["t"] >= dur:
-			if c is Player:
-				c.combat.action = ""
-			c.velocity = Vector3.ZERO
+			if c_ is Player:
+				c_.combat.action = ""
+			c_.velocity = Vector3.ZERO
 			if on_end.is_valid():
 				on_end.call()
-			timer.queue_free())
+			timer_.queue_free())
 	timer.start()
 
 
@@ -924,6 +936,8 @@ func _ground(p: Vector3) -> Vector3:
 
 # ---------------------------------------------------------------- Hyuga
 func j_juuken_64(c: Node3D, t: Node3D) -> void:
+	var t_w = weakref(t)
+	var c_w = weakref(c)
 	var m = _mult(c)
 	if t == null or c.global_position.distance_to(t.global_position) > 9.0:
 		Hud.msg("Hakke 64: hedef çok uzak (en fazla 9 metre)", Color(0.8, 0.9, 1))
@@ -940,20 +954,24 @@ func j_juuken_64(c: Node3D, t: Node3D) -> void:
 	if t.has_method("apply_status"):
 		t.apply_status("stun", 1.6)
 	_ticks(16, 0.08, func(i):
-		if not is_instance_valid(t) or t.is_dead():
+		var t_: Node3D = t_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if not is_instance_valid(t_) or t_.is_dead():
 			return
-		c.model.play(["jab", "cross"][i % 2], 0.02, 3.0, true)
-		var pt = t.global_position + Vector3.UP * randf_range(0.8, 1.6)
+		c_.model.play(["jab", "cross"][i % 2], 0.02, 3.0, true)
+		var pt = t_.global_position + Vector3.UP * randf_range(0.8, 1.6)
 		FX.burst(pt, {"amount": 6, "life": 0.25, "tex": FX.tex_spark, "size": 0.8, "vmin": 3, "vmax": 7, "colors": [Color(1, 1, 1, 1), Color(0.6, 0.8, 1, 0)]})
-		Combat.hit_sphere(c, pt, 1.2, {"dmg": 2.6 * m, "knock": 0.3, "kind": "light", "hitstop": 0.0})
+		Combat.hit_sphere(c_, pt, 1.2, {"dmg": 2.6 * m, "knock": 0.3, "kind": "light", "hitstop": 0.0})
 		if i % 3 == 0:
 			Combat.popup_text(pt + Vector3.UP * 0.8, "%d" % counts[mini(5, i / 3)], Color(0.8, 0.9, 1))
 			Sfx.play("punch", pt, 1.3), func():
-		if c is Player:
-			c.combat.action = ""
-		if is_instance_valid(t) and not t.is_dead():
-			Combat.hit_sphere(c, t.global_position + Vector3.UP, 1.6, {"dmg": 14.0 * m, "knock": 18.0, "launch": 4.0, "kind": "heavy", "hitstop": 0.12})
-			FX.ring(t.global_position + Vector3.UP, Color(0.7, 0.85, 1), 6.0, 0.3, false))
+		var t_: Node3D = t_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if c_ is Player:
+			c_.combat.action = ""
+		if is_instance_valid(t_) and not t_.is_dead():
+			Combat.hit_sphere(c_, t_.global_position + Vector3.UP, 1.6, {"dmg": 14.0 * m, "knock": 18.0, "launch": 4.0, "kind": "heavy", "hitstop": 0.12})
+			FX.ring(t_.global_position + Vector3.UP, Color(0.7, 0.85, 1), 6.0, 0.3, false))
 
 
 func j_kaiten(c: Node3D, _t: Node3D) -> void:
@@ -965,6 +983,8 @@ func _shadow_line(c: Node3D, t: Node3D, dur: float) -> void:
 	# referans (Kagemane / Kagemane Kage Shibari anime kareleri): yere yapışık, KENARSIZ ve PARLAMASIZ düz gölge şeridi —
 	# doğal gölge tonunda, eni sabit (omuz genişliği), yumuşak S kıvrımı atışta bir kez seçilir (zamanla dalgalanmaz);
 	# kullanıcının ayağından akıp hedefin altındaki yuvarlak gölge göletine bağlanır
+	var t_w = Combat.weak(t)
+	var c_w = Combat.weak(c)
 	var mat = StandardMaterial3D.new()
 	mat.albedo_color = Color(0.05, 0.045, 0.06, 0.86)
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -972,11 +992,13 @@ func _shadow_line(c: Node3D, t: Node3D, dur: float) -> void:
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var im = ImmediateMesh.new()
 	var mi = MeshInstance3D.new()
+	var mi_w = Combat.weak(mi)
 	mi.mesh = im
 	mi.top_level = true
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	get_tree().current_scene.add_child(mi)
 	var pool = MeshInstance3D.new()
+	var pool_w = Combat.weak(pool)
 	var cm = CylinderMesh.new()
 	cm.top_radius = 1.0; cm.bottom_radius = 1.0; cm.height = 0.02; cm.radial_segments = 32
 	pool.mesh = cm
@@ -986,10 +1008,13 @@ func _shadow_line(c: Node3D, t: Node3D, dur: float) -> void:
 	var bend = randf_range(0.5, 1.0) * (1.0 if randf() < 0.5 else -1.0)   # S kıvrımının yönü/genliği (sabit)
 	var half_w = 0.38
 	var upd = func(_i):
-		if not is_instance_valid(c) or not is_instance_valid(t):
+		var t_: Node3D = t_w.get_ref()
+		var pool_ = pool_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if not is_instance_valid(c_) or not is_instance_valid(t_):
 			return
-		var a = _ground(c.global_position)
-		var b = _ground(t.global_position)
+		var a = _ground(c_.global_position)
+		var b = _ground(t_.global_position)
 		var grow = ease(clampf(_i * 0.05 / 0.45, 0.0, 1.0), 0.5)
 		var full = maxf(0.2, Vector2(b.x - a.x, b.z - a.z).length())
 		var fwd = Vector3(b.x - a.x, 0, b.z - a.z).normalized() if full > 0.3 else Vector3.FORWARD
@@ -1010,13 +1035,15 @@ func _shadow_line(c: Node3D, t: Node3D, dur: float) -> void:
 			im.surface_add_vertex(p + sd * half_w)
 			im.surface_add_vertex(p - sd * half_w)
 		im.surface_end()
-		pool.visible = grow > 0.95
-		pool.global_position = b + Vector3.UP * 0.05
-		pool.scale = Vector3(0.75, 1, 0.75)
+		pool_.visible = grow > 0.95
+		pool_.global_position = b + Vector3.UP * 0.05
+		pool_.scale = Vector3(0.75, 1, 0.75)
 	upd.call(0)
 	_ticks(int(dur / 0.05), 0.05, upd, func():
-		mi.queue_free()
-		pool.queue_free())
+		var pool_ = pool_w.get_ref()
+		var mi_ = mi_w.get_ref()
+		mi_.queue_free()
+		pool_.queue_free())
 
 
 ## Yerde serbest gölge şeridi (uçlar fonksiyonla): _shadow_line ile aynı görünüş — kenarsız, parlamasız, sabit en, sabit S kıvrımı
@@ -1024,11 +1051,13 @@ func _shadow_path(a_fn: Callable, b_fn: Callable, dur: float, half_w := 0.38, po
 	var mat = _shadow_mat(0.86)
 	var im = ImmediateMesh.new()
 	var mi = MeshInstance3D.new()
+	var mi_w = Combat.weak(mi)
 	mi.mesh = im
 	mi.top_level = true
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	get_tree().current_scene.add_child(mi)
 	var pm = MeshInstance3D.new()
+	var pm_w = Combat.weak(pm)
 	var cm = CylinderMesh.new()
 	cm.top_radius = 1.0; cm.bottom_radius = 1.0; cm.height = 0.02; cm.radial_segments = 32
 	pm.mesh = cm
@@ -1037,6 +1066,7 @@ func _shadow_path(a_fn: Callable, b_fn: Callable, dur: float, half_w := 0.38, po
 	get_tree().current_scene.add_child(pm)
 	var bend = randf_range(0.5, 1.0) * (1.0 if randf() < 0.5 else -1.0)
 	var upd = func(_i):
+		var pm_ = pm_w.get_ref()
 		var a: Vector3 = a_fn.call()
 		var b: Vector3 = b_fn.call()
 		if a == Vector3.ZERO or b == Vector3.ZERO:
@@ -1063,13 +1093,15 @@ func _shadow_path(a_fn: Callable, b_fn: Callable, dur: float, half_w := 0.38, po
 			im.surface_add_vertex(p + sd * half_w)
 			im.surface_add_vertex(p - sd * half_w)
 		im.surface_end()
-		pm.visible = pool and grow > 0.95
-		pm.global_position = b + Vector3.UP * 0.05
-		pm.scale = Vector3(0.75, 1, 0.75)
+		pm_.visible = pool and grow > 0.95
+		pm_.global_position = b + Vector3.UP * 0.05
+		pm_.scale = Vector3(0.75, 1, 0.75)
 	upd.call(0)
 	_ticks(int(dur / 0.05), 0.05, upd, func():
-		mi.queue_free()
-		pm.queue_free())
+		var pm_ = pm_w.get_ref()
+		var mi_ = mi_w.get_ref()
+		mi_.queue_free()
+		pm_.queue_free())
 
 
 ## Gölge malzemesi (referans: doğal gölge tonu, parlamasız)
@@ -1085,12 +1117,14 @@ func _shadow_mat(alpha := 0.86) -> StandardMaterial3D:
 ## Gölge kamçısı (referans: Kagezukami / Kageyose kareleri): hedefin altındaki gölgeden kalkan, pürüzsüz, kapkara, sabit enli
 ## tek parça kol; hedefin bedenine sarmal dolanıp yükselir, ucu sivrilir. hand=true: ucu boğazı kavrayan kara el (Kubishibari).
 func _shadow_coil(t: Node3D, dur: float, turns := 1.2, top := 0.8, hand := false, a0 := -1.0, col := Color(0.03, 0.025, 0.04)) -> void:
+	var t_w = weakref(t)
 	if t == null or not is_instance_valid(t):
 		return
 	var mat = StandardMaterial3D.new()
 	mat.albedo_color = col
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var mi = MeshInstance3D.new()
+	var mi_w = Combat.weak(mi)
 	mi.top_level = true
 	mi.material_override = mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1098,15 +1132,17 @@ func _shadow_coil(t: Node3D, dur: float, turns := 1.2, top := 0.8, hand := false
 	var start = a0 if a0 >= 0.0 else randf() * TAU
 	var spin = 1.0 if randf() < 0.5 else -1.0
 	var upd = func(_i):
-		if not is_instance_valid(t):
+		var t_: Node3D = t_w.get_ref()
+		var mi_ = mi_w.get_ref()
+		if not is_instance_valid(t_):
 			return
 		var grow = ease(clampf(_i * 0.05 / 0.5, 0.02, 1.0), 0.6)
-		var o = t.global_position
+		var o = t_.global_position
 		var R = 0.3   # bedene yapışık (kapsül yarıçapı geniş kalıyordu: kol bedenden uzakta yay gibi duruyordu)
-		var H = minf(float(t.get("height") if t.get("height") != null else 1.7), 1.75) * top   # kapsül boyu büyük olabiliyor: insan boyuyla sınırla
+		var H = minf(float(t_.get("height") if t_.get("height") != null else 1.7), 1.75) * top   # kapsül boyu büyük olabiliyor: insan boyuyla sınırla
 		if hand:
 			# kol tam hedefin önünde (boğazda) bitsin: başlangıç açısını bitişe göre seç
-			var fr = t.face_dir() if t.has_method("face_dir") else Vector3.FORWARD
+			var fr = t_.face_dir() if t_.has_method("face_dir") else Vector3.FORWARD
 			start = atan2(fr.z, fr.x) - spin * turns * TAU
 		var pts = []
 		var rad = []
@@ -1122,7 +1158,7 @@ func _shadow_coil(t: Node3D, dur: float, turns := 1.2, top := 0.8, hand := false
 		LazyFx.g("Loft").tube(b, pts, rad, Color.WHITE, 8, 2, true, true)
 		if hand and grow >= 0.99:
 			# kara el (referans: Kubishibari karesi): iri yassı avuç boğazın önüne yapışık, parmaklar boynun iki yanına sarılır
-			var fr2 = t.face_dir() if t.has_method("face_dir") else Vector3.FORWARD
+			var fr2 = t_.face_dir() if t_.has_method("face_dir") else Vector3.FORWARD
 			fr2.y = 0.0
 			fr2 = fr2.normalized()
 			var palm = o + Vector3.UP * (H - 0.06) + fr2 * 0.15
@@ -1136,10 +1172,11 @@ func _shadow_coil(t: Node3D, dur: float, turns := 1.2, top := 0.8, hand := false
 				var fp = [base, base + sd * 0.1 + fwd * 0.02, base + sd * 0.17 + fwd * 0.1, base + sd * 0.17 + fwd * 0.2]
 				LazyFx.g("Loft").tube(b, fp, [Vector2(0.042, 0.03), Vector2(0.04, 0.028), Vector2(0.034, 0.024), Vector2(0.016, 0.012)], Color.WHITE, 6, 2, true, true)
 			LazyFx.g("Loft").tube(b, [palm - Vector3.UP * 0.06, palm - Vector3.UP * 0.04 - sd * 0.12 + fwd * 0.04, palm - Vector3.UP * 0.02 - sd * 0.17 + fwd * 0.14], [Vector2(0.04, 0.03), Vector2(0.034, 0.026), Vector2(0.016, 0.012)], Color.WHITE, 6, 2, true, true)   # başparmak öbür yandan
-		mi.mesh = b.build(null)
+		mi_.mesh = b.build(null)
 	upd.call(0)
 	_ticks(int(dur / 0.05), 0.05, upd, func():
-		mi.queue_free())
+		var mi_ = mi_w.get_ref()
+		mi_.queue_free())
 
 
 func after_t(t: float, fn: Callable) -> void:
@@ -1367,6 +1404,8 @@ func j_kagemane(c: Node3D, t: Node3D) -> void:
 
 
 func j_kage_kubi(c: Node3D, t: Node3D) -> void:
+	var t_w = weakref(t)
+	var c_w = weakref(c)
 	var m = _mult(c)
 	if t == null or c.global_position.distance_to(t.global_position) > shadow_reach():
 		Hud.msg("Kage Kubi Shibari: gölgen şu ışıkta oraya uzanmıyor", Color(0.8, 0.8, 0.9))
@@ -1378,12 +1417,15 @@ func j_kage_kubi(c: Node3D, t: Node3D) -> void:
 	# referans (Kubishibari karesi): gölgeden kalkan kara kol bedene dolanıp tırmanır, ucundaki kara el boğazı kavrar
 	var hold = 4.0 * shadow_k()
 	after_t(0.45, func():
-		if is_instance_valid(t):
-			_shadow_coil(t, hold - 0.45, 1.1, 0.8, true, 0.0)
-			_shadow_coil(t, hold - 0.45, 0.8, 0.6, false, PI))
+		var t_: Node3D = t_w.get_ref()
+		if is_instance_valid(t_):
+			_shadow_coil(t_, hold - 0.45, 1.1, 0.8, true, 0.0)
+			_shadow_coil(t_, hold - 0.45, 0.8, 0.6, false, PI))
 	_ticks(8, 0.5, func(_i):
-		if is_instance_valid(t) and not t.is_dead():
-			Combat.hit_sphere(c, t.global_position + Vector3.UP, 1.0, {"dmg": 6.0 * m, "knock": 0.0, "kind": "light"}))
+		var t_: Node3D = t_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if is_instance_valid(t_) and not t_.is_dead():
+			Combat.hit_sphere(c_, t_.global_position + Vector3.UP, 1.0, {"dmg": 6.0 * m, "knock": 0.0, "kind": "light"}))
 
 
 # ---------------------------------------------------------------- Akimichi
@@ -1402,9 +1444,12 @@ func j_nikudan(c: Node3D, t: Node3D) -> void:
 
 # ---------------------------------------------------------------- Aburame
 func j_mushi_swarm(c: Node3D, t: Node3D) -> void:
+	var t_w = weakref(t)
+	var c_w = weakref(c)
 	var m = _mult(c)
 	var st = {"pos": _aim_ground(c, t, 10.0)}
 	var cloud = GPUParticles3D.new()
+	var cloud_w = Combat.weak(cloud)
 	cloud.amount = 520
 	cloud.lifetime = 1.1
 	var pm = ParticleProcessMaterial.new()
@@ -1442,15 +1487,19 @@ func j_mushi_swarm(c: Node3D, t: Node3D) -> void:
 	hw.tween_property(haze, "scale", Vector3(3.0, 3.4, 3.1), 0.3)
 	Sfx.play("wind", c.global_position, 2.0, 0.5)
 	_ticks(30, 0.15, func(i):
-		if t and is_instance_valid(t) and not t.is_dead():
-			st["pos"] = t.global_position
-		cloud.global_position = cloud.global_position.lerp(st["pos"] + Vector3.UP * 1.2, 0.25)
+		var t_: Node3D = t_w.get_ref()
+		var cloud_ = cloud_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if t_ and is_instance_valid(t_) and not t_.is_dead():
+			st["pos"] = t_.global_position
+		cloud_.global_position = cloud_.global_position.lerp(st["pos"] + Vector3.UP * 1.2, 0.25)
 		if i > 3 and i % 2 == 0:
-			for h in Combat.hit_sphere(c, cloud.global_position, 2.0, {"dmg": 2.4 * m, "knock": 0.0, "kind": "light"}):
+			for h in Combat.hit_sphere(c_, cloud_.global_position, 2.0, {"dmg": 2.4 * m, "knock": 0.0, "kind": "light"}):
 				if h.has_method("apply_status"):
 					h.apply_status("slow", 1.0), func():
-		cloud.emitting = false
-		get_tree().create_timer(1.0).timeout.connect(cloud.queue_free))
+		var cloud_ = cloud_w.get_ref()
+		cloud_.emitting = false
+		get_tree().create_timer(1.0).timeout.connect(cloud_.queue_free))
 
 
 # ---------------------------------------------------------------- Inuzuka
@@ -1505,9 +1554,9 @@ func gatsuga_run(node: Node3D, p: Vector3, side: float, size: float, jid: String
 			dm.set_shader_parameter("fade", u)
 		if is_instance_valid(vis):
 			vis.rotation.y += 0.9, 0.0, 1.0, form)
-	tw0.tween_callback(func():
+	tw0.tween_callback(Combat.if_alive([vis], func():
 		if is_instance_valid(vis):
-			vis.visible = false)
+			vis.visible = false))
 	var d0: Vector3 = (p - start)
 	d0.y = 0
 	d0 = d0.normalized() if d0.length() > 0.1 else Vector3.FORWARD
@@ -1523,7 +1572,7 @@ func gatsuga_run(node: Node3D, p: Vector3, side: float, size: float, jid: String
 	var dur = 0.95
 	var tw = node.create_tween()
 	tw.tween_interval(form)
-	tw.tween_method(func(u: float):
+	tw.tween_method(Combat.if_alive([node, drill], func(u: float):
 		if not is_instance_valid(node) or not is_instance_valid(drill):
 			return
 		var dist = u * total
@@ -1549,7 +1598,7 @@ func gatsuga_run(node: Node3D, p: Vector3, side: float, size: float, jid: String
 				var key = "%d_%d" % [f.get_instance_id(), i]   # her geçişte bir kez çarpar
 				if not hitd.has(key):
 					hitd[key] = true
-					f.take_hit(_inf(c, jid, 0.55 * mul, {"knock": 8.0, "launch": 3.0, "kind": "heavy", "hitstop": 0.04, "dir": dv.normalized() if dv.length() > 0.01 else Vector3.FORWARD, "attacker": c})), 0.0, 1.0, dur)
+					f.take_hit(_inf(c, jid, 0.55 * mul, {"knock": 8.0, "launch": 3.0, "kind": "heavy", "hitstop": 0.04, "dir": dv.normalized() if dv.length() > 0.01 else Vector3.FORWARD, "attacker": c}))), 0.0, 1.0, dur)
 	tw.tween_callback(func():
 		if is_instance_valid(drill):
 			drill.queue_free()
@@ -1655,23 +1704,43 @@ func j_shintenshin(c: Node3D, t: Node3D) -> void:
 		c.model.play("sit", 0.2)
 	# ruh bedenden çıktı: Yamanaka'nın bedeni yerde savunmasız (hareket edemez); bedene darbe gelirse ruh geri çekilir
 	var dur = 12.0
+	possess(t, c, dur)
 	if c is Player:
 		c.input_locked = dur
 		c.set_meta("shintenshin_t", t)
 		t.set_meta("possessed_by", c)
-	t.team = "player"
-	t.target = null
 	t.state = "chase"
-	var a = null   # referans: ele geçirilen bedende görünür aura yok (yalnız isim etiketi mora döner)
-	t.nameplate.modulate = Color(0.75, 0.6, 1.0)
 	Combat.popup_text(t.global_position + Vector3.UP * 2.6, "Zihin ele geçirildi!", Color(0.8, 0.65, 1))
-	get_tree().create_timer(dur).timeout.connect(func(): shintenshin_release(c, t, a))
+
+
+## Beden ele geçirildi: süre bitince (yapan ölse de) ruh geri döner. Oyuncu ve NPC aynı yol.
+func possess(t: Node3D, c: Node3D, dur: float) -> void:
+	var col: Color = t.nameplate.modulate if t.nameplate else Color.WHITE
+	if t.has_meta("possess_id"):   # zaten ele geçirilmiş: önceki ruh çıkar
+		Combat.unsway(t, int(t.get_meta("possess_id")))
+		col = t.nameplate.modulate if t.nameplate else col
+	var tw = weakref(t)
+	var cw = weakref(c)
+	t.set_meta("possess_id", Combat.sway(t, String(c.team), dur, func():
+		var x = tw.get_ref()
+		x.remove_meta("possess_id")
+		if x.nameplate:
+			x.nameplate.modulate = col
+		Combat.popup_text(x.global_position + Vector3.UP * 2.6, "Kendine geldi", Color(1, 0.7, 0.6))
+		shintenshin_release(cw.get_ref(), x)))
+	var pid := int(t.get_meta("possess_id"))
+	if c is Player:
+		c.set_meta("shintenshin_id", pid)
+		get_tree().create_timer(dur).timeout.connect(func():   # ele geçirilen beden öldü / silindi: ruh yine süresinde bedene döner
+			var o = cw.get_ref()
+			if o != null and int(o.get_meta("shintenshin_id", 0)) == pid:
+				shintenshin_release(o, tw.get_ref()))
+	if t.nameplate:
+		t.nameplate.modulate = Color(0.75, 0.6, 1.0)
 
 
 ## Ruh bedene döner (süre bitti ya da Yamanaka'nın bedenine darbe geldi)
-func shintenshin_release(c: Node3D, t: Node3D, a = null) -> void:
-	if a == null and is_instance_valid(t) and t.has_meta("possess_aura"):
-		a = t.get_meta("possess_aura")
+func shintenshin_release(c, t) -> void:
 	if is_instance_valid(c) and c.has_meta("shintenshin_t"):
 		c.remove_meta("shintenshin_t")
 		if c is Player:
@@ -1680,18 +1749,13 @@ func shintenshin_release(c: Node3D, t: Node3D, a = null) -> void:
 				c.model.play("idle", 0.2)
 	if is_instance_valid(t) and t.has_meta("possessed_by"):
 		t.remove_meta("possessed_by")
-		if not t.dead:
-			t.team = "enemy"
-			t.target = null
-			t.nameplate.modulate = Color(1, 0.6, 0.55)
-			Combat.popup_text(t.global_position + Vector3.UP * 2.6, "Kendine geldi", Color(1, 0.7, 0.6))
-		if is_instance_valid(a):
-			a.emitting = false
-			get_tree().create_timer(1.0).timeout.connect(a.queue_free)
+	if is_instance_valid(t) and t.has_meta("possess_id"):
+		Combat.unsway(t, int(t.get_meta("possess_id")))
 
 
 # ---------------------------------------------------------------- Senju (Mokuton)
 func j_mokuton_spikes(c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var m = _mult(c)
 	var d = _aim(c, t)
 	d.y = 0
@@ -1699,6 +1763,7 @@ func j_mokuton_spikes(c: Node3D, t: Node3D) -> void:
 	var origin = c.global_position
 	Sfx.play("earth", c.global_position, 0.9)
 	_ticks(9, 0.05, func(k):
+		var c_: Node3D = c_w.get_ref()
 		var p = _ground(origin + d * (2.0 + k * 1.9))
 		var sp = MeshInstance3D.new()
 		var b = MB.new()
@@ -1713,7 +1778,7 @@ func j_mokuton_spikes(c: Node3D, t: Node3D) -> void:
 		tw.tween_property(sp, "global_position:y", p.y - 4.5, 0.5)
 		tw.tween_callback(sp.queue_free)
 		FX.dust(p, 0.8)
-		for h in Combat.hit_sphere(c, p + Vector3.UP, 1.7, {"dmg": 10.0 * m, "element": "mokuton", "knock": 3.0, "launch": 8.0, "kind": "heavy", "hitstop": 0.03}):
+		for h in Combat.hit_sphere(c_, p + Vector3.UP, 1.7, {"dmg": 10.0 * m, "element": "mokuton", "knock": 3.0, "launch": 8.0, "kind": "heavy", "hitstop": 0.03}):
 			if h.has_method("apply_status"):
 				h.apply_status("bind", 1.0))
 
@@ -1804,9 +1869,9 @@ func j_bone_armor(c: Node3D, _t: Node3D) -> void:
 	Sfx.play("clink", c.global_position, 0.5)
 	if c is Player:
 		Buffs.add("bone_armor", 20.0, {"armor": 0.75, "melee": 1.07})
-	get_tree().create_timer(20.0).timeout.connect(func():
+	get_tree().create_timer(20.0).timeout.connect(Combat.if_alive([spikes], func():
 		if is_instance_valid(spikes):
-			spikes.queue_free())
+			spikes.queue_free()))
 
 
 # ---------------------------------------------------------------- Uzumaki
@@ -1864,9 +1929,9 @@ func _chain_line(parent: Node3D, a: Vector3, b: Vector3, sag := 0.4, grow := 0.2
 		link.global_transform = Transform3D(basis * Basis.from_scale(Vector3.ONE * 0.01), p)
 		var tw = link.create_tween()
 		tw.tween_interval(u * grow)
-		tw.tween_method(func(x: float):
+		tw.tween_method(Combat.if_alive([link], func(x: float):
 			if is_instance_valid(link):
-				link.global_transform = Transform3D(basis * Basis.from_scale(Vector3.ONE * x), p), 0.01, 1.0, 0.06)
+				link.global_transform = Transform3D(basis * Basis.from_scale(Vector3.ONE * x), p)), 0.01, 1.0, 0.06)
 
 
 func j_chakra_chains(c: Node3D, t: Node3D) -> void:
@@ -1877,6 +1942,7 @@ func j_chakra_chains(c: Node3D, t: Node3D) -> void:
 ## Hōzuki su bedeni görünüşü: tenin üstünde yarı saydam akan su (kapsül değil) + süzülen damlalar. dur sn sonra çözülür.
 ## Kendiliğinden sıvılaşmada kısa (darbe yeri suya döner), Suika no Jutsu'da uzun. Oyuncu ve düşman aynı.
 func water_body(c: Node3D, dur: float, drops := true) -> void:
+	var c_w = weakref(c)
 	var mm = c.get("model")
 	if mm == null or not is_instance_valid(mm):
 		return
@@ -1886,8 +1952,9 @@ func water_body(c: Node3D, dur: float, drops := true) -> void:
 		(mi as MeshInstance3D).material_overlay = wm
 	var n = maxi(1, int(dur / 0.5))
 	_ticks(n, minf(0.5, dur), func(_i):
-		if drops and is_instance_valid(c):
-			LazyFx.g("WaterArt").drops(c.global_position + Vector3(randf_range(-0.25, 0.25), randf_range(0.8, 1.7), randf_range(-0.25, 0.25)), 2, 0.4, 1.0, Vector3.DOWN, 0.3), func():
+		var c_: Node3D = c_w.get_ref()
+		if drops and is_instance_valid(c_):
+			LazyFx.g("WaterArt").drops(c_.global_position + Vector3(randf_range(-0.25, 0.25), randf_range(0.8, 1.7), randf_range(-0.25, 0.25)), 2, 0.4, 1.0, Vector3.DOWN, 0.3), func():
 		for mi in meshes:
 			if is_instance_valid(mi) and (mi as MeshInstance3D).material_overlay == wm:
 				(mi as MeshInstance3D).material_overlay = null)
@@ -1954,11 +2021,11 @@ func j_katon_goryuka_no_jutsu(c: Node3D, t: Node3D) -> void:
 	VFX.puffs(_mouth(c) + dir, {"amount": 30, "life": 0.5, "size": 1.6, "vmin": 8, "vmax": 16, "dir": dir, "spread": 30.0, "glow": 1.1, "hot": 0.3,
 		"outline_col": Color(0.3, 0.04, 0.02), "colors": [Color(1, 0.82, 0.22, 1), Color(1, 0.55, 0.08, 1), Color(0.95, 0.3, 0.04, 0.9), Color(0.7, 0.1, 0.03, 0)]})
 	for i in 4:
-		get_tree().create_timer(i * 0.22).timeout.connect(func():
+		get_tree().create_timer(i * 0.22).timeout.connect(Combat.if_alive([c], func():
 			if not is_instance_valid(c):
 				return
 			var dd = (dir + Vector3(randf_range(-0.25, 0.25), 0.35 + randf_range(0, 0.3), randf_range(-0.25, 0.25))).normalized()
-			LazyFx.g("JutsuEngine").spawn_projectile(c, d, _mouth(c) + dir, dd, "dragon", 2.2, 20.0, _inf(c, "katon_goryuka_no_jutsu", 0.45), t))
+			LazyFx.g("JutsuEngine").spawn_projectile(c, d, _mouth(c) + dir, dd, "dragon", 2.2, 20.0, _inf(c, "katon_goryuka_no_jutsu", 0.45), t)))
 	if c is Player:
 		VFX.screen_lines(0.5, 0.5, Color(1, 0.8, 0.5))
 
@@ -2204,14 +2271,14 @@ func bansho_core(c: Node3D, t: Node3D, rng := 26.0) -> void:
 		f.apply_status("stun", 0.9)
 		var tw = f.create_tween()
 		tw.tween_property(f, "global_position", to + Vector3.UP * 0.3, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tw.tween_callback(func():
+		tw.tween_callback(Combat.if_alive([f], func():
 			if not is_instance_valid(f) or f.is_dead():
 				return
 			if group.size() > 1:   # çekilenler birbirine çarpar
 				VFX.star(f.global_position + Vector3.UP, Color(1, 1, 0.95), 2.5, 0.15)
 				f.take_hit(_inf(c, "bansho_ten_in", 0.9, {"knock": 4.0, "launch": 0.0, "kind": "heavy", "attacker": c}))
 			else:
-				f.take_hit(_inf(c, "bansho_ten_in", 0.5, {"knock": 0.0, "launch": 0.0, "kind": "light", "attacker": c})))
+				f.take_hit(_inf(c, "bansho_ten_in", 0.5, {"knock": 0.0, "launch": 0.0, "kind": "light", "attacker": c}))))
 	Sfx.play("wind", c.global_position, 1.4, 0.5)
 
 
@@ -2258,13 +2325,14 @@ func _ignite(tg: Node3D, dur: float) -> void:
 	var fl = VFX.black_flames(maxf(1.0, float(tg.height) * 0.6) if "height" in tg else 1.2)
 	tg.add_child(fl)
 	fl.position = Vector3(0, 0.1, 0)
-	get_tree().create_timer(dur).timeout.connect(func(): if is_instance_valid(fl): fl.queue_free())
+	get_tree().create_timer(dur).timeout.connect(Combat.if_alive([fl], func(): if is_instance_valid(fl): fl.queue_free()))
 
 
 ## Enton: Kagutsuchi (kanon, Sasuke): Amaterasu'nun kara alevlerine şekil verme (sol göz yakar, sağ göz şekillendirir).
 ## Sahada yanan kendi Amaterasu alevlerin varsa onlar mızraklara dönüşüp en yakın düşmanlara fırlar (alev böylece söner:
 ## yalnız sahibi söndürebilir). Yoksa önünde kara alevden dikenli bariyer biçimlenir: mermileri yakar, değeni deler ve tutuşturur.
 func j_enton_kagutsuchi(c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var tg = _tg(c, t, 45.0)
 	Sfx.play("genjutsu", c.global_position, 0.5)
 	var inf = _inf(c, "enton_kagutsuchi", 0.45, {"knock": 10.0, "launch": 2.0, "kind": "heavy", "hitstop": 0.05, "element": "katon"})
@@ -2293,6 +2361,7 @@ func j_enton_kagutsuchi(c: Node3D, t: Node3D) -> void:
 	var d = _aim_flat(c, t)
 	var center = _ground(c.global_position + d * 2.2)
 	var root = Node3D.new()
+	var root_w = Combat.weak(root)
 	get_tree().current_scene.add_child(root)
 	root.global_transform = Transform3D(Basis.looking_at(-d, Vector3.UP), center)
 	var base = VFX.black_flames(1.4)
@@ -2319,19 +2388,22 @@ func j_enton_kagutsuchi(c: Node3D, t: Node3D) -> void:
 		tw.tween_property(sp, "basis", Basis(Quaternion(Vector3.UP, dirl)) * Basis.from_scale(Vector3(1.0, L, 1.0)), 0.18).set_trans(Tween.TRANS_BACK)
 	var DUR = 4.0
 	_ticks(int(DUR / 0.1), 0.1, func(i):
-		if not is_instance_valid(root):
+		var root_ = root_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if not is_instance_valid(root_):
 			return
 		for n in get_tree().current_scene.get_children():
-			if n is Projectile and not n.dead and n.shooter != c and Combat.hostile(c, n.shooter) and n.global_position.distance_to(center + Vector3.UP * 1.2) < 3.0:
+			if n is Projectile and not n.dead and n.shooter != c_ and Combat.hostile(c_, n.shooter) and n.global_position.distance_to(center + Vector3.UP * 1.2) < 3.0:
 				LazyFx.g("KatonLib").embers(get_tree().current_scene if is_inside_tree() else Game.world, n.global_position, 10, 0.4, LazyFx.g("KatonLib").PAL_BLACK, {"vmin": 4.0 * 0.4, "vmax": 4.0, "life": 0.6})
 				n.block()
 		if i % 3 == 0:
-			for h in Combat.hit_sphere(c, center + Vector3.UP * 1.0 + d * 0.8, 2.6, inf):
-				Amaterasu.ignite(c, h, h.global_position, 6.0, tick_inf), func():
-		if is_instance_valid(root):
-			var tw = root.create_tween()
-			tw.tween_property(root, "scale", Vector3(1, 0.05, 1), 0.35)
-			tw.tween_callback(root.queue_free))
+			for h in Combat.hit_sphere(c_, center + Vector3.UP * 1.0 + d * 0.8, 2.6, inf):
+				Amaterasu.ignite(c_, h, h.global_position, 6.0, tick_inf), func():
+		var root_ = root_w.get_ref()
+		if is_instance_valid(root_):
+			var tw = root_.create_tween()
+			tw.tween_property(root_, "scale", Vector3(1, 0.05, 1), 0.35)
+			tw.tween_callback(root_.queue_free))
 
 
 ## Kara alev mızrağı: alevden biçimlenir, kısa bekler, hedefe fırlar; değdiği yerde Amaterasu tutuşur
@@ -2359,13 +2431,13 @@ func _kagutsuchi_spear(c: Node3D, from: Vector3, aim: Vector3, delay: float, inf
 	var tw = sp.create_tween()
 	tw.tween_property(sp, "scale", Vector3.ONE, 0.2).set_trans(Tween.TRANS_BACK)
 	tw.tween_interval(delay)
-	tw.tween_method(func(u: float) -> void:
+	tw.tween_method(Combat.if_alive([sp], func(u: float) -> void:
 		if not is_instance_valid(sp):
 			return
 		var e: Vector3 = live_end.call()
 		sp.global_position = from.lerp(e, u)
 		if from.distance_to(e) > 0.2:
-			sp.look_at(e, Vector3.UP if absf((e - from).normalized().y) < 0.95 else Vector3.RIGHT), 0.0, 1.0, clampf(from.distance_to(aim) / 55.0, 0.08, 0.9))
+			sp.look_at(e, Vector3.UP if absf((e - from).normalized().y) < 0.95 else Vector3.RIGHT)), 0.0, 1.0, clampf(from.distance_to(aim) / 55.0, 0.08, 0.9))
 	tw.tween_callback(func():
 		var end: Vector3 = st["end"]
 		if is_instance_valid(c):
@@ -2413,10 +2485,10 @@ func j_enton_yasaka_no_magatama(c: Node3D, t: Node3D) -> void:
 			var mid = (from + tgt) * 0.5 + Vector3.UP * (3.0 + k) + (from - tgt).cross(Vector3.UP).normalized() * (k - 1) * 4.0
 			var dur = clampf(from.distance_to(tgt) / 40.0, 0.25, 1.2)
 			var tw = mi.create_tween()
-			tw.tween_method(func(x: float):
+			tw.tween_method(Combat.if_alive([mi], func(x: float):
 				if is_instance_valid(mi):
 					mi.global_position = from.lerp(mid, x).lerp(mid.lerp(tgt, x), x)
-					mi.rotation.y += 0.5, 0.0, 1.0, dur)
+					mi.rotation.y += 0.5), 0.0, 1.0, dur)
 			tw.tween_callback(func():
 				for h in Combat.hit_sphere(c, tgt, 2.6, inf):
 					_ignite(h, 7.0)
@@ -2431,6 +2503,7 @@ func j_enton_yasaka_no_magatama(c: Node3D, t: Node3D) -> void:
 ## kollarına sarılır — kara alev kalkanı. Yakın dövüşe gelen tutuşup geri savrulur (kanonda yakın saldırganı caydırır),
 ## gelen hasar azalır. Susanoo olmadan yapılamaz (Susanoo.of).
 func j_amaterasu_entenka(c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var sn = Susanoo.of(c, "amaterasu_entenka")
 	if sn == null:
 		return
@@ -2460,10 +2533,11 @@ func j_amaterasu_entenka(c: Node3D, t: Node3D) -> void:
 	var tick_inf = _inf(c, "amaterasu_entenka", 0.08, {"knock": 0.0, "kind": "light", "hitstop": 0.0, "element": "katon"})
 	var reach = 2.2 + sn.h() * 0.12
 	_ticks(int(DUR / 0.4), 0.4, func(_i):
-		if not is_instance_valid(c):
+		var c_: Node3D = c_w.get_ref()
+		if not is_instance_valid(c_):
 			return
-		for h in Combat.hit_sphere(c, c.global_position + Vector3.UP, reach, inf):
-			Amaterasu.ignite(c, h, h.global_position, 5.0, tick_inf), func():
+		for h in Combat.hit_sphere(c_, c_.global_position + Vector3.UP, reach, inf):
+			Amaterasu.ignite(c_, h, h.global_position, 5.0, tick_inf), func():
 		for fl in flames:
 			if is_instance_valid(fl):
 				var tw = fl.create_tween()
@@ -2498,7 +2572,7 @@ func j_kamui(c: Node3D, t: Node3D) -> void:
 	if tg:
 		tg.apply_status("slow", FOCUS)
 	var wr = weakref(tg) if tg else null
-	get_tree().create_timer(FOCUS).timeout.connect(func():
+	get_tree().create_timer(FOCUS).timeout.connect(Combat.if_alive([c], func():
 		if not is_instance_valid(c):
 			return
 		var n = wr.get_ref() if wr else null
@@ -2511,7 +2585,7 @@ func j_kamui(c: Node3D, t: Node3D) -> void:
 		for h in caught:
 			LazyFx.g("MsArts").kamui_warp(c, h, inf, pos)
 		if Game.world:
-			Game.world.env.add_shake(0.3))
+			Game.world.env.add_shake(0.3)))
 
 
 ## Hiraishin: sarı flaşla hedefin arkasına ışınlan ve kes
@@ -2545,7 +2619,9 @@ func _teleport_fallback(c: Node3D, t: Node3D) -> void:
 
 ## Sabaku Kyū: kum hedefi sarar, sıkıştırır ve ezer
 func j_sabaku_kyu(c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var tg = _tg(c, t, 22.0)
+	var tg_w = Combat.weak(tg)
 	if tg == null:
 		if c is Player: Hud.msg("Hedef yok.", Color(0.8, 0.8, 0.8))
 		return
@@ -2553,24 +2629,29 @@ func j_sabaku_kyu(c: Node3D, t: Node3D) -> void:
 	Sfx.play("earth", tg.global_position, 1.3)
 	tg.apply_status("bind", 2.4)
 	var shell = VFX._mi(VFX._sphere(0.5, 20, 10), LazyFx.g("Props").toon_color(sand))
+	var shell_w = Combat.weak(shell)
 	tg.add_child(shell)
 	shell.position = Vector3(0, tg.height * 0.5, 0)
 	shell.scale = Vector3(3.5, 0.1, 3.5)
 	_ticks(8, 0.15, func(_i):
-		if is_instance_valid(tg):
-			VFX.puffs(tg.global_position, {"amount": 10, "life": 0.6, "size": 1.0, "radius": 2.0, "vmin": 3, "vmax": 6, "dir": Vector3.UP, "spread": 20.0, "tangent": 8.0,
+		var tg_ = tg_w.get_ref()
+		if is_instance_valid(tg_):
+			VFX.puffs(tg_.global_position, {"amount": 10, "life": 0.6, "size": 1.0, "radius": 2.0, "vmin": 3, "vmax": 6, "dir": Vector3.UP, "spread": 20.0, "tangent": 8.0,
 				"outline_col": Color(0.4, 0.3, 0.18), "colors": [Color(0.9, 0.78, 0.55, 1), sand, Color(sand.r, sand.g, sand.b, 0)]}))
 	var tw = shell.create_tween()
 	tw.tween_property(shell, "scale", Vector3(2.4, tg.height * 1.3, 2.4), 0.9).set_ease(Tween.EASE_OUT)
 	tw.tween_property(shell, "scale", Vector3(1.6, tg.height * 1.15, 1.6), 0.25)  # sıkıştır
 	tw.tween_callback(func():
-		if is_instance_valid(tg):
-			VFX.puffs(tg.global_position + Vector3.UP, {"amount": 40, "life": 0.9, "size": 1.6, "radius": 1.2, "vmin": 6, "vmax": 14,
+		var tg_ = tg_w.get_ref()
+		var shell_ = shell_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if is_instance_valid(tg_):
+			VFX.puffs(tg_.global_position + Vector3.UP, {"amount": 40, "life": 0.9, "size": 1.6, "radius": 1.2, "vmin": 6, "vmax": 14,
 				"outline_col": Color(0.4, 0.3, 0.18), "colors": [Color(0.92, 0.8, 0.58, 1), sand, Color(sand.r, sand.g, sand.b, 0)]})
-			VFX.star(tg.global_position + Vector3.UP, sand.lightened(0.3), 4.0, 0.2)
-			tg.take_hit(_inf(c, "sabaku_kyu", 2.0, {"knock": 4.0, "attacker": c, "dir": Vector3.ZERO, "hitstop": 0.15}))
+			VFX.star(tg_.global_position + Vector3.UP, sand.lightened(0.3), 4.0, 0.2)
+			tg_.take_hit(_inf(c_, "sabaku_kyu", 2.0, {"knock": 4.0, "attacker": c_, "dir": Vector3.ZERO, "hitstop": 0.15}))
 			if Game.world: Game.world.env.add_shake(0.8)
-		shell.queue_free())
+		shell_.queue_free())
 
 
 ## Kibaku Nendo: beyaz kil kuşları hedefe uçar ve patlar
@@ -2579,7 +2660,7 @@ func j_kibaku_nendo(c: Node3D, t: Node3D) -> void:
 	d["element"] = "bakuton"
 	var dir = _aim(c, t)
 	for i in 3:
-		get_tree().create_timer(i * 0.18).timeout.connect(func():
+		get_tree().create_timer(i * 0.18).timeout.connect(Combat.if_alive([c], func():
 			if not is_instance_valid(c):
 				return
 			var dd = (dir + Vector3(randf_range(-0.3, 0.3), 0.25, randf_range(-0.3, 0.3))).normalized()
@@ -2598,7 +2679,7 @@ func j_kibaku_nendo(c: Node3D, t: Node3D) -> void:
 				Combat.hit_sphere(c, pos, 4.0, _inf(c, "kibaku_nendo", 0.6, {"element": "bakuton"}), pr.hit_list)
 			get_tree().current_scene.add_child(pr)
 			pr.global_position = _hand(c) + Vector3.UP * 0.5
-			FX.smoke_puff(pr.global_position, 0.5, 6))
+			FX.smoke_puff(pr.global_position, 0.5, 6)))
 
 
 ## Jinton: hedefi saran beyaz küp — içindekini molekül düzeyinde parçalar

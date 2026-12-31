@@ -735,10 +735,10 @@ func start_drill(pid: String, jid: String) -> void:
 			var ph = randf() * TAU
 			var rr = randf_range(1.5, 3.0)
 			var mt = Game.safe_loops(bf.create_tween())
-			mt.tween_method(func(v: float):
+			mt.tween_method(Combat.if_alive([bf], func(v: float):
 				if is_instance_valid(bf):
 					bf.global_position = q + Vector3(cos(v + ph) * rr, sin(v * 2.0) * 0.4, sin(v + ph) * rr)
-					bf.rotation.y = -(v + ph), 0.0, TAU, randf_range(5.0, 8.0))
+					bf.rotation.y = -(v + ph)), 0.0, TAU, randf_range(5.0, 8.0))
 			drill["dummies"].append(bf)
 	elif D["type"] == "collect":
 		# in çevresine dağılmış zehir keseleri (mor parlayan küçük keseler): yaklaşınca toplanır

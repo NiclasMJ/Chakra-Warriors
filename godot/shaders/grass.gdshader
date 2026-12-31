@@ -1,6 +1,9 @@
 // Oyuncu çevresinde çimen: yükseklik/renk araziden, biyoma göre gizlenir, rüzgarla sallanır.
 shader_type spatial;
 render_mode cull_disabled, world_vertex_coords, diffuse_toon, specular_disabled;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+stencil_mode write, compare_always, 1;   // DirectX 11: çizgi katmanı bu pikselleri atlar (outline_lines_dx11)
+#endif
 
 #include "res://shaders/world_height.gdshaderinc"
 global uniform float g_shade;   // güneş gölgesinin koyuluğu: gündüz < 1 (gölge tabanı kısılır), akşam / gece 1
@@ -89,8 +92,17 @@ void vertex() {
 		wnrm = vec3(0.0, 1.0, 0.0);
 	} else {
 	// uçurum yüzü / dik yamaç: çimen yok (2026-11-27, kullanıcı: "şu duvarda artık çimen çıkmasın"; Hokage Kayası yüzü)
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	vec4 sh = vec4(0.0);   // DirectX 11: aynı dört örnek, world_height tek yerden çağrılır
+	int sn = 4 + min(village_count, 0);
+	for (int i = 0; i < sn; i++) {
+		sh[i] = world_height(root.xz + (i < 2 ? vec2(i == 0 ? 1.5 : -1.5, 0.0) : vec2(0.0, i == 2 ? 1.5 : -1.5)));
+	}
+	float slp = max(abs(sh.x - sh.y), abs(sh.z - sh.w)) / 3.0;
+#else
 	float slp = max(abs(world_height(root.xz + vec2(1.5, 0.0)) - world_height(root.xz - vec2(1.5, 0.0))),
 		abs(world_height(root.xz + vec2(0.0, 1.5)) - world_height(root.xz - vec2(0.0, 1.5)))) / 3.0;
+#endif
 	ok *= 1.0 - smoothstep(0.75, 1.0, slp);
 	float rnd = hash(floor(root.xz * 3.0));
 	ok *= step(rnd, 0.985);   // seyrek boşluk (kesik kesik görünmesin)

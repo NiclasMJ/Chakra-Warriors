@@ -271,9 +271,9 @@ static func _rat(who: Node3D) -> void:
 	who.set_meta("kf_rat", Game.now() + 0.5)
 	m.overlay.set_pose("seal", 1.0)
 	Sfx.play("seal", who.global_position, 1.25, 0.6)
-	who.get_tree().create_timer(0.42).timeout.connect(func():
+	who.get_tree().create_timer(0.42).timeout.connect(Combat.if_alive([m], func():
 		if is_instance_valid(m) and m.overlay != null:
-			m.overlay.set_pose("seal", 0.0))
+			m.overlay.set_pose("seal", 0.0)))
 
 
 ## Etiketler konma sırasıyla patlar (kanon: sıralı tuzak)
@@ -388,7 +388,7 @@ static func _explode(s: Dictionary) -> void:
 		sc.global_transform = Transform3D(Basis(xx, nr, xx.cross(nr)).rotated(nr, randf() * TAU), at + nr * 0.03)
 		var tw = sc.create_tween()
 		tw.tween_interval(5.0)
-		tw.tween_method(func(v: float):
+		tw.tween_method(Combat.if_alive([sc], func(v: float):
 			if is_instance_valid(sc):
-				sc.set_instance_shader_parameter("fade_k", v), 1.0, 0.0, 1.6)
+				sc.set_instance_shader_parameter("fade_k", v)), 1.0, 0.0, 1.6)
 		tw.tween_callback(sc.queue_free)

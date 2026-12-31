@@ -282,10 +282,10 @@ static func _bits(p: Vector3, n: int, cols: Array, spd: float, life: float) -> v
 		var v = Vector3(randf_range(-1, 1), randf_range(0.2, 1.3), randf_range(-1, 1)) * spd * randf_range(0.5, 1.0)
 		var sp = Vector3(randf_range(-16, 16), randf_range(-16, 16), randf_range(-16, 16))
 		var tw = mi.create_tween()
-		tw.tween_method(func(t: float):
+		tw.tween_method(Combat.if_alive([mi], func(t: float):
 			if is_instance_valid(mi):
 				mi.global_position = p + v * t + Vector3.DOWN * 6.0 * t * t
-				mi.rotation = sp * t, 0.0, life, life)
+				mi.rotation = sp * t), 0.0, life, life)
 		tw.tween_callback(mi.queue_free)
 
 
@@ -300,7 +300,7 @@ static func blast(who: Node3D, p: Vector3, dmg: float) -> void:
 		_c["mesh:quad"] = q
 	if not _c.has("mat:blast"):
 		var s = Shader.new()
-		s.code = BLAST_SH
+		s.code = Game.sh(BLAST_SH)
 		var m = ShaderMaterial.new()
 		m.shader = s
 		_c["mat:blast"] = m
@@ -315,9 +315,9 @@ static func blast(who: Node3D, p: Vector3, dmg: float) -> void:
 		mi.set_instance_shader_parameter("seed_k", randf())
 		var tw = mi.create_tween()
 		tw.tween_interval(k * 0.05)
-		tw.tween_method(func(v: float):
+		tw.tween_method(Combat.if_alive([mi], func(v: float):
 			if is_instance_valid(mi):
-				mi.set_instance_shader_parameter("prog", v), 0.0, 1.0, 0.34)
+				mi.set_instance_shader_parameter("prog", v)), 0.0, 1.0, 0.34)
 		tw.tween_callback(mi.queue_free)
 	_bits(p, 12, [Color(0.93, 0.89, 0.76), Color(0.76, 0.2, 0.17), Color(0.12, 0.1, 0.1), Color(1.0, 0.6, 0.15)], 5.0, 0.6)
 	Sfx.play("boom", p, randf_range(1.1, 1.25), 0.75)
@@ -366,9 +366,9 @@ static func _rope_shot(who: Node3D, from: Vector3, to: Vector3, dmg: float) -> v
 		if is_instance_valid(who):
 			stretch.call(_muzzle(who), pr.global_position)
 	var end_rope = func(delay: float) -> void:
-		who.get_tree().create_timer(delay).timeout.connect(func():
+		who.get_tree().create_timer(delay).timeout.connect(Combat.if_alive([line], func():
 			if is_instance_valid(line):
-				line.queue_free())
+				line.queue_free()))
 	var on = func(pos: Vector3, tgt: Node3D) -> void:
 		if not is_instance_valid(who):
 			if is_instance_valid(line):
@@ -396,7 +396,7 @@ static func _rope_shot(who: Node3D, from: Vector3, to: Vector3, dmg: float) -> v
 		var dur = clampf(dist / 26.0, 0.2, 0.75)
 		var ex = [who.get_rid()] if who is CollisionObject3D else []
 		var tw = who.create_tween()
-		tw.tween_method(func(k: float):
+		tw.tween_method(Combat.if_alive([who], func(k: float):
 			if not is_instance_valid(who):
 				return
 			var q = a.lerp(goal, k * k * (3.0 - 2.0 * k))
@@ -406,10 +406,10 @@ static func _rope_shot(who: Node3D, from: Vector3, to: Vector3, dmg: float) -> v
 				who.global_position = q
 			if who is CharacterBody3D:
 				who.velocity = Vector3.ZERO
-			stretch.call(_muzzle(who), pos), 0.0, 1.0, dur)
-		tw.tween_callback(func():
+			stretch.call(_muzzle(who), pos)), 0.0, 1.0, dur)
+		tw.tween_callback(Combat.if_alive([line], func():
 			if is_instance_valid(line):
-				line.queue_free())
+				line.queue_free()))
 		Sfx.play("chain", a, 0.8, 0.5)
 	holder[0] = _bolt(who, from, to, dmg, _rope_mesh(), {"hit": on, "tick": tick, "life": ROPE_RANGE / SPEED, "knock": 1.0})
 
@@ -438,9 +438,9 @@ static func start(who: Node3D, i: int) -> void:
 
 static func _recock(who: Node3D, rig: Rig, dur: float, delay: float) -> void:
 	who.set_meta("arb_ready", Game.now() + delay + dur)
-	who.get_tree().create_timer(delay).timeout.connect(func():
+	who.get_tree().create_timer(delay).timeout.connect(Combat.if_alive([rig], func():
 		if is_instance_valid(rig):
-			rig.cock(dur))
+			rig.cock(dur)))
 
 
 static func strike(who: Node3D, i: int, dmg: float) -> void:

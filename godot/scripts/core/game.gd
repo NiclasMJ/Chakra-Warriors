@@ -1,8 +1,8 @@
 extends Node
 ## Global oyun durumu (autoload "Game"): dünya verisi, arazi sorguları, ayarlar, profil, kayıt.
 
-const SAVE_DIR := "user://kayitlar"
-const SETTINGS_PATH := "user://ayarlar.cfg"
+const SAVE_DIR := "user://saves"
+const SETTINGS_PATH := "user://settings.cfg"
 
 var world_info: Dictionary = {}
 var heights: PackedFloat32Array
@@ -17,18 +17,19 @@ var biome_img: Image
 
 var settings := {
 	"sens": 1.0, "ui_scale": 1.0, "fov": 70.0, "music": 0.5, "sfx": 0.8, "view": 1.0, "fullscreen": false, "display": "", "win_mode": "", "resolution": "",
-	"shadows": true, "outline": false, "dreamy": false, "dark_night": false, "atmosphere_quality": 1, "blood": true, "invert_y": false, "show_fps": false, "quality": 2,
+	"shadows": true, "outline": false, "dreamy": false, "dark_night": false, "brightness": 1.0, "night_light": 1.0, "atmosphere_quality": 1, "blood": true, "invert_y": false, "show_fps": false, "quality": 2,
 	"vsync": true, "max_fps": 60, "frame_v": 1,   # dikey eşitleme, FPS sınırı (0: sınırsız; 2026-12-02 varsayılan 60: kart boşuna 144 çizip ısınıyordu)
 	"master": 1.0,   # ana ses düzeyi (müzik ve efektlerin üstünde)
 	"ui_vol": 1.0, "bg_mute": false,   # arayüz tık sesleri; pencere arka plandayken sessiz
 	"save_dir": "",   # 2026-12-04: kayıt klasörü (boş = AppData; C dolu oyuncu için başka sürücü seçilebilir)
 	"autosave": 10, "shake": 2,   # otomatik kayıt (dakika, 0: kapalı); kamera sarsıntısı (0 kapalı, 1 az, 2 normal)
+	"discord": true,   # Discord etkinliğinde göster
 	"lang": "",   # arayüz dili: "tr" / "en" ("": bilgisayarın diline göre)
 	# ayrıntılı grafik (kalite ön ayarı bunları birlikte kurar; tek tek de değişir)
 	"look": 2,   # görünüm sürümü: 2 = yumuşak filtre kapalı + hafif doygun renk (eski kayıtlarda bir kez uygulanır)
 	"aa": 2, "ssao": true, "res_scale": 1.0, "upscale": 0, "up_mode": 2, "grass": 3, "crowd": 2, "potato": false,
 	"render_thread": false,   # çok çekirdekli çizim (override.cfg); listede olmazsa açılışta okunmuyor, ilk kayıtta ayar kendini kapatıyordu
-	"render_driver": "vulkan",   # Windows çizim sürücüsü: vulkan / d3d12 (override.cfg, yeniden başlatınca)
+	"render_driver": "vulkan",   # Windows çizim sürücüsü: vulkan / d3d12 / d3d11 (override.cfg, yeniden başlatınca)
 	"drv_fallback": 0,   # DirectX 12 açılışta kapanınca Vulkan denemesi (_d3d12_fallback)
 	"auto_q_616": false,         # ekran kartına göre kademe önerisi bir kez yapıldı mı
 	"drv_fix_616": false,        # eski çökme korumasının DX12'ye attığı oyuncu bir kez Vulkan'a döndürüldü mü
@@ -108,6 +109,18 @@ func _thr_blocker_gone(cid: int, wm: WeakRef) -> void:
 ## İş parçacığındaki modellerin silah yerleştirmesi (görünürlük, kın-el geçişi, zincir / ip, efekt) her kare burada, ana iş
 ## parçacığında çalışır: motor bu işleri iş parçacığından yaptırmaz. Model grupları ana gruptan ÖNCE işlendiği için o an boştalar.
 var thr_models: Array = []
+## Uzak kişinin sade ağı (far_mesh.gd): bekleyen parça varsa model ~1 sn sonra yeniden ister
+func far_mesh(m: Node, on: bool) -> void:
+	if is_instance_valid(m) and m.is_inside_tree():
+		m._far_ok = CharacterModel.FarMesh.swap(m, on)
+
+
+## Çok uzaktaki kişinin parçalarını gizler / geri açar (CharacterModel._far_cull ister). Arada karar değiştiyse eski istek düşer.
+func far_cull(m: Node, on: bool) -> void:
+	if is_instance_valid(m) and m.is_inside_tree() and m._culled == on:
+		m._far_cull_apply(on)
+
+
 func thr_tick(dt: float) -> void:
 	var i := thr_models.size() - 1
 	while i >= 0:
@@ -229,6 +242,7 @@ func _process(dt: float) -> void:
 	if not paused and not get_tree().paused:
 		clock += dt
 		thr_tick(dt)
+		CharacterModel.FarMesh.pump()
 		if player != null:
 			LazyFx.warm_bg()
 			HouseKit.warm_styles()
@@ -289,6 +303,7 @@ func rescale_view(old_v: float, new_v: float) -> void:
 			stack.append_array(n.get_children())
 		if not stack.is_empty():
 			await get_tree().process_frame
+	preload("res://scripts/world/mm_sleep.gd").rev += 1
 
 
 ## Pencere arka plana geçince sesi kapat (ayar açıksa), öne gelince geri aç
@@ -319,6 +334,10 @@ func _ready() -> void:
 	load_settings()
 	if _driver_guard():
 		return
+	if dx11:
+		Dx11Fix.fix_files()
+		dx11_view = load("res://scripts/core/dx11_view.gd").new()
+		add_child(dx11_view)
 	if "--test=res://tests/test_gdcheck.gd" in OS.get_cmdline_user_args():
 		return   # sözdizimi denetimi: dünya verisi gerekmez (~4 sn)
 	_load_world()
@@ -354,15 +373,24 @@ func _driver_guard() -> bool:
 		return false
 	var drv := RenderingServer.get_current_rendering_driver_name()
 	# seçici o an çalışan sürücüyü göstersin
-	settings["render_driver"] = "d3d12" if drv == "d3d12" else "vulkan"
+	settings["render_driver"] = "d3d12" if drv == "d3d12" else ("d3d11" if dx11 else "vulkan")
 	var path := OS.get_executable_path().get_base_dir().path_join("override.cfg")
+	if drv == "opengl3":
+		# Vulkan da DirectX 12 de açılamadı, motor kendiliğinden OpenGL'e düştü: DirectX 11 eski kartlarda daha sağlam (bir kez denenir)
+		var gc := ConfigFile.new()
+		gc.load(path)
+		if String(gc.get_value("rendering", "gl_compatibility/driver.windows", "")) != "opengl3_angle":
+			push_warning("Vulkan ve DirectX 12 açılamadı: DirectX 11 ile yeniden başlatılıyor")
+			return _restart_with_driver(path, "d3d11")
 	if not bool(settings.get(DRV_FIX_KEY, false)):
 		settings[DRV_FIX_KEY] = true
 		if drv == "d3d12":
 			return _restart_with_driver(path, "vulkan")
 		_save_settings_now()
 	var cf := ConfigFile.new()
-	var crashed := cf.load(BOOT_GUARD) == OK and String(cf.get_value("boot", "driver", "")) == "vulkan" and drv == "vulkan" \
+	# önceki kayıt, oyun açıkken başlatılıp kapanan kopyanınsa çökme hakkında bir şey söylemez: sürücü değiştirme
+	var unknown := _prev_log_text().contains(preload("res://scripts/core/one_copy.gd").MARK)
+	var crashed := not unknown and cf.load(BOOT_GUARD) == OK and String(cf.get_value("boot", "driver", "")) == "vulkan" and drv == "vulkan" \
 		and _prev_log_vulkan_crash()
 	if crashed:
 		var oc := ConfigFile.new()
@@ -370,7 +398,7 @@ func _driver_guard() -> bool:
 		if String(oc.get_value("rendering", "rendering_device/driver.windows", "")) != "d3d12":
 			push_warning("Önceki açılış Vulkan'da çöktü: DirectX 12 ile yeniden başlatılıyor")
 			return _restart_with_driver(path, "d3d12")
-	var other := _d3d12_fallback(drv, String(cf.get_value("boot", "driver", "")))
+	var other := "" if unknown else _d3d12_fallback(drv, String(cf.get_value("boot", "driver", "")))
 	if other != "":
 		push_warning("Önceki açılış yüklemede kapandı: %s ile yeniden başlatılıyor" % other)
 		return _restart_with_driver(path, other)
@@ -381,7 +409,7 @@ func _driver_guard() -> bool:
 
 
 ## Ters yön (2026-12-29 kaydı: RX 470, DirectX 12, "20% Arazi"den sonra hata satırı olmadan kapanıyor): DirectX 12 menüye varmadan
-## kapandıysa bir kez Vulkan denenir; Vulkan da açılışı bitiremezse DirectX 12'ye dönülür ve bir daha karışılmaz.
+## kapandıysa bir kez Vulkan denenir; Vulkan da açılışı bitiremezse DirectX 11'e geçilir ve bir daha karışılmaz.
 ## DRV_FALLBACK_KEY: 0 denenmedi, 1 Vulkan'a geçiliyor, 2 Vulkan ilk açılışta, 3 bitti. left: silinmemiş açılış işaretinin sürücüsü.
 const DRV_FALLBACK_KEY := "drv_fallback"
 
@@ -393,11 +421,14 @@ static func launcher_dx() -> bool:
 
 func _d3d12_fallback(drv: String, left: String) -> String:
 	if launcher_dx():
+		if left == "d3d12" and _prev_log_text().find("| d3d12 |") >= 0 and _prev_log_text().find("menü açıldı") < 0:
+			return "d3d11"   # Vulkan hiç açılmıyor, DirectX 12 de menüye varamadı
 		return ""   # Vulkan'da hiç açılamadığı için launcher DirectX 12'ye geçirdi: geri çevirme
 	var st := int(settings.get(DRV_FALLBACK_KEY, 0))
 	# tümleşik kart + az bellek: DirectX 12 aynı sahnede Vulkan'ın iki katından çok bellek ayırıyor (ölçüm 3762 / 1674 MB), yükleme %85'te
+	# (gpu_tier: ada da bakar; motor DirectX 12'de kendine bellek ayrılmış tümleşik AMD'yi "ayrı kart" bildiriyor, 3020e kaydı)
 	# kapanıyordu. Çökmeyi beklemeden bir kez Vulkan denenir; o da açılmazsa aşağıdaki kol DirectX 12'ye döner.
-	if drv == "d3d12" and st == 0 and low_mem() and RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU:
+	if drv == "d3d12" and st == 0 and low_mem() and gpu_tier() == 0:
 		settings[DRV_FALLBACK_KEY] = 1
 		return "vulkan"
 	if drv == "d3d12" and st == 0 and left == "d3d12":
@@ -411,19 +442,36 @@ func _d3d12_fallback(drv: String, left: String) -> String:
 	elif drv == "vulkan" and st == 2:
 		settings[DRV_FALLBACK_KEY] = 3
 		if left == "vulkan" and _prev_log_text().find("menü açıldı") < 0:
-			return "d3d12"
+			return "d3d11"   # ikisi de açılışı bitiremedi
 		_save_settings_now()
 	return ""
+
+
+## Sürücü seçiminin override.cfg anahtarları. DirectX 11: motorun uyumluluk çizicisi + ANGLE (dışa aktarma şablonunun içinde).
+static func _drv_cfg(oc: ConfigFile, want: String) -> void:
+	for kv in [["rendering_device/driver.windows", "d3d12" if want == "d3d12" else ""],
+			["renderer/rendering_method", "gl_compatibility" if want == "d3d11" else ""],
+			["gl_compatibility/driver.windows", "opengl3_angle" if want == "d3d11" else ""]]:
+		if kv[1] != "":
+			oc.set_value("rendering", kv[0], kv[1])
+		elif oc.has_section_key("rendering", kv[0]):
+			oc.erase_section_key("rendering", kv[0])
+
+
+## override.cfg şu an hangi sürücüyü seçiyor
+static func _drv_in_cfg(oc: ConfigFile) -> String:
+	if String(oc.get_value("rendering", "renderer/rendering_method", "")) == "gl_compatibility":
+		return "d3d11"
+	return "d3d12" if String(oc.get_value("rendering", "rendering_device/driver.windows", "")) == "d3d12" else "vulkan"
 
 
 ## exe'nin yanındaki override.cfg'ye sürücüyü yazar (vulkan = anahtarı siler), ayarları kaydeder, oyunu yeniden başlatır.
 func _restart_with_driver(path: String, want: String) -> bool:
 	var oc := ConfigFile.new()
 	oc.load(path)
-	if want == "d3d12":
-		oc.set_value("rendering", "rendering_device/driver.windows", "d3d12")
-	elif oc.has_section_key("rendering", "rendering_device/driver.windows"):
-		oc.erase_section_key("rendering", "rendering_device/driver.windows")
+	_drv_cfg(oc, want)
+	if want == "d3d11" and oc.has_section_key("rendering", "driver/threads/thread_model"):
+		oc.erase_section_key("rendering", "driver/threads/thread_model")
 	var ok: bool
 	if oc.get_sections().is_empty() or (oc.get_sections().size() == 1 and oc.get_section_keys(oc.get_sections()[0]).is_empty()):
 		ok = not FileAccess.file_exists(path) or DirAccess.remove_absolute(path) == OK
@@ -441,6 +489,7 @@ func _restart_with_driver(path: String, want: String) -> bool:
 		bc.save(BOOT_GUARD)
 	else:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(BOOT_GUARD))
+	preload("res://scripts/core/one_copy.gd").release()
 	OS.create_process(OS.get_executable_path(), OS.get_cmdline_args())
 	get_tree().quit()
 	return true
@@ -449,7 +498,7 @@ func _restart_with_driver(path: String, want: String) -> bool:
 func _save_settings_now() -> void:
 	var sc := ConfigFile.new()
 	for k in settings.keys():
-		sc.set_value("ayarlar", k, settings[k])
+		sc.set_value("settings", k, settings[k])
 	sc.save(SETTINGS_PATH)
 
 
@@ -467,17 +516,14 @@ func _prev_log_vulkan_crash() -> bool:
 
 
 func _prev_log_text() -> String:
-	var dir := "user://logs"
-	var best := ""
-	for f in DirAccess.get_files_at(dir):
-		if f.begins_with("godot") and f.ends_with(".log") and f != "godot.log" and f > best:
-			best = f
-	return "" if best == "" else FileAccess.get_file_as_string(dir.path_join(best))
+	var best: String = preload("res://scripts/core/one_copy.gd").prev_log
+	return "" if best == "" else FileAccess.get_file_as_string("user://logs".path_join(best))
 
 
 ## Menü açıldı: 90 sn daha ayakta kalırsa açılış işareti silinir. Süre açılıştan sayılınca yavaş bilgisayarda (Vega 11, yükleme
 ## 90 sn'yi aşıyor) işaret yükleme sürerken siliniyor, ardından gelen Vulkan çökmesi hiç yakalanmıyordu.
 func boot_menu_reached() -> void:
+	preload("res://scripts/core/one_copy.gd").loaded = true
 	get_tree().create_timer(90.0).timeout.connect(_boot_ok)
 
 
@@ -1308,6 +1354,36 @@ func road_walk(from: Vector3, away: Vector3, max_d := 140.0, length := 320.0) ->
 	return out
 
 
+## DirectX 11 ile mi çiziliyor: Godot'nun uyumluluk çizicisi (Windows'ta ANGLE üzerinden DirectX 11). Özellik farkları buna bakar.
+static var dx11 := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+const Dx11Fix = preload("res://scripts/core/dx11.gd")
+var dx11_view: CanvasLayer = null   # DirectX 11: 3B görüntünün çizildiği ara katman (scripts/core/dx11_view.gd)
+
+
+## Kodla kurulan her gölgelendirici buradan geçer (sh.code = Game.sh(...)): DirectX 11'de renk uzayı uyarlanır, ötekilerde kod aynen döner
+func sh(code: String) -> String:
+	return Dx11Fix.fix(code) if dx11 else code
+
+
+var _patch_atlas: ImageTexture
+## DirectX 11: arazi yamaları alt alta tek dokuda (doku yuvası sınırı 16). patch_info.z = yamanın ilk satırı.
+func _patch_atlas_tex() -> ImageTexture:
+	if _patch_atlas == null:
+		var w := 2
+		var h := 0
+		for k in mini(8, patches.size()):
+			w = maxi(w, int(patches[k]["n"]))
+			h += int(patches[k]["n"])
+		var im := Image.create_empty(w, maxi(h, 2), false, Image.FORMAT_RF)
+		var y := 0
+		for k in mini(8, patches.size()):
+			var n := int(patches[k]["n"])
+			im.blit_rect(Image.create_from_data(n, n, false, Image.FORMAT_RF, (patches[k]["data"] as PackedFloat32Array).to_byte_array()), Rect2i(0, 0, n, n), Vector2i(0, y))
+			y += n
+		_patch_atlas = ImageTexture.create_from_image(im)
+	return _patch_atlas
+
+
 ## Arazi shader'larına ortak yükseklik parametrelerini verir (terrain, grass)
 func setup_height_material(mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter("heightmap", height_tex)
@@ -1319,12 +1395,17 @@ func setup_height_material(mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter("detail_max", detail_max)
 	var rects := []
 	var infos := []
+	var row := 0
+	if dx11:
+		mat.set_shader_parameter("patch_atlas", _patch_atlas_tex())
 	for k in 8:
 		if k < patches.size():
 			var pt: Dictionary = patches[k]
-			mat.set_shader_parameter("patch%d" % k, pt["tex"])
+			if not dx11:
+				mat.set_shader_parameter("patch%d" % k, pt["tex"])
 			rects.append(Vector4(pt["x0"], pt["z0"], pt["size"], pt["fade"]))
-			infos.append(Vector3(pt["n"], pt["res"], 0))
+			infos.append(Vector3(pt["n"], pt["res"], row))
+			row += int(pt["n"])
 		else:
 			rects.append(Vector4.ZERO)
 			infos.append(Vector3(2, 1, 0))
@@ -1786,17 +1867,22 @@ func load_settings() -> void:
 		settings_defaults = settings.duplicate(true)
 	var cf := ConfigFile.new()
 	if cf.load(SETTINGS_PATH) == OK:
+		var sec := "settings" if cf.has_section("settings") else "ayarlar"   # eski sürümün başlığı
 		for k in settings.keys():
-			settings[k] = cf.get_value("ayarlar", k, settings[k])
-		if int(cf.get_value("ayarlar", "look", 0)) < 2:
+			settings[k] = cf.get_value(sec, k, settings[k])
+		if int(cf.get_value(sec, "look", 0)) < 2:
 			settings["dreamy"] = false   # yeni varsayılan görünüm bir kez uygulanır; sonra ayarlardan açılabilir
 			settings["look"] = 2
-		if int(cf.get_value("ayarlar", "frame_v", 0)) < 1:   # bir kez: "Sınırsız" kalmış FPS sınırı 60'a (isteyen ayardan açar)
+		if int(cf.get_value(sec, "frame_v", 0)) < 1:   # bir kez: "Sınırsız" kalmış FPS sınırı 60'a (isteyen ayardan açar)
 			if int(settings["max_fps"]) == 0:
 				settings["max_fps"] = 60
 			settings["frame_v"] = 1
-		if not cf.has_section_key("ayarlar", "aa"):   # ayrıntılı grafik öncesi kayıt: ayrıntılar kalite ön ayarından
+		if not cf.has_section_key(sec, "aa"):   # ayrıntılı grafik öncesi kayıt: ayrıntılar kalite ön ayarından
 			_quality_details(int(settings["quality"]))
+		var sd: String = preload("res://scripts/core/one_copy.gd").move_custom_saves(str(settings.get("save_dir", "")))
+		if sd != str(settings.get("save_dir", "")):
+			settings["save_dir"] = sd
+			_save_settings_now()
 	else:
 		settings["lang"] = "en"   # ilk kurulum (ayar dosyası yok): oyun İngilizce açılır; Ayarlar > Dil'den değişir
 	# Launcher, Vulkan'da açılamayan oyunu DirectX 12 ile başlattıysa seçim korunur (eski ayar / bir kerelik Vulkan dönüşü ezmesin)
@@ -1822,21 +1908,23 @@ func _auto_quality() -> void:
 		auto_q_note = tier
 	var cf := ConfigFile.new()
 	for k in settings.keys():
-		cf.set_value("ayarlar", k, settings[k])
+		cf.set_value("settings", k, settings[k])
 	cf.save(SETTINGS_PATH)
 
 
 ## Ekran kartı adı / türü + işlemci çekirdeğine göre önerilen kademe: 0 Patates, 1 Düşük, 2 Orta, 3 Yüksek
 static func gpu_tier() -> int:
 	var t := RenderingServer.get_video_adapter_type()
-	var n := RenderingServer.get_video_adapter_name().to_upper()
+	var n := RenderingServer.get_video_adapter_name().to_upper().replace("(TM)", "").replace("(R)", "")   # "Intel(R) Arc(TM) A380" -> "INTEL ARC A380"
 	var tier := 3
+	# masaüstü Vega 56 / 64 / Frontier (GTX 1070 düzeyi) tümleşik "Vega 8 / 11 Graphics" ile karışmasın
+	var vega_dgpu := RegEx.create_from_string("VEGA (56|64|FRONTIER)|RX VEGA$").search(n.strip_edges()) != null
 	if t == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU or t == RenderingDevice.DEVICE_TYPE_CPU or t == RenderingDevice.DEVICE_TYPE_VIRTUAL_GPU \
-			or n.contains("UHD GRAPHICS") or n.contains("IRIS") or n.contains("HD GRAPHICS") or n.contains("RADEON(TM) GRAPHICS") or n.contains("RADEON GRAPHICS") or n.contains("VEGA"):
+			or n.contains("UHD GRAPHICS") or n.contains("IRIS") or n.contains("HD GRAPHICS") or n.contains("INTEL GRAPHICS") or RegEx.create_from_string("ARC (GRAPHICS|1\\d\\d[VTU])").search(n) != null or n.contains("RADEON GRAPHICS") or (n.contains("VEGA") and not vega_dgpu):
 		tier = 0
 	elif RegEx.create_from_string("GT \\d|MX ?\\d|GTX (6|7|9)\\d\\d|GTX 10(3|5)0|GTX 1650|QUADRO (K|P[0-9]{3}\\b|T[0-9]{3,4}\\b)|RX (4[0-9]0|5[0-7]0|550|560|640|6400|6500)\\b|R[579] |HD [5-8][0-9]{3}|ARC A3").search(n):
 		tier = 1
-	elif RegEx.create_from_string("GTX 10(6|7|8)0|GTX 16(6|5)0|RTX 20(5|6)0|RTX 3050|RX (580|590|5500|5600)|ARC A(5|7)").search(n):
+	elif RegEx.create_from_string("GTX 10(6|7|8)0|GTX 16(6|5)0|RTX 20(5|6)0|RTX 3050|RX (580|590|5500|5600)|ARC A(5|7)").search(n) or vega_dgpu:
 		tier = 2
 	var cores := OS.get_processor_count()
 	if cores <= 4:
@@ -1916,6 +2004,7 @@ func apply_graphics() -> void:
 			if RenderingServer.get_current_rendering_method() != "forward_plus" and env.post_mat and env.post_mat.shader and not env.post_mat.shader.resource_path.ends_with("_mobile.gdshader"):
 				env.post_mat.shader = load("res://shaders/outline_post_mobile.gdshader")
 		env.set_dreamy(bool(settings.get("dreamy", true)))
+		env.refresh_look()   # parlaklık ayarları duraklatmada da hemen görünsün
 		# dolgu yükü (yaprak kartları üst üste biner: ormanda kare hızını çözünürlük + kenar yumuşatma + ortam gölgesi belirler):
 		# Yüksek aynen; Orta'da kenar yumuşatma hafif yönteme geçer, ortam gölgesi kapanır; Düşük'te ayrıca %75 çözünürlük
 		# ayrıntılar ayarlardan (kalite ön ayarı bunları birlikte kurar): kenar yumuşatma 0 kapalı, 1 FXAA, 2 MSAA 2x, 3 MSAA 4x
@@ -1937,6 +2026,12 @@ func apply_graphics() -> void:
 				up = 1
 			vp.scaling_3d_mode = [Viewport.SCALING_3D_MODE_BILINEAR, Viewport.SCALING_3D_MODE_FSR, Viewport.SCALING_3D_MODE_FSR2][up]
 			vp.fsr_sharpness = 0.2
+			if dx11_view:   # DirectX 11: MSAA / FSR yok; ölçeği ve FXAA'yı ara katman uygular
+				vp.scaling_3d_scale = clampf(float(settings.get("res_scale", 1.0)) * display_render_scale(), 0.25, 1.0)
+				vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+				vp.msaa_3d = Viewport.MSAA_DISABLED
+				vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+				dx11_view.fxaa = aa > 0
 			if up == 2:
 				vp.msaa_3d = Viewport.MSAA_DISABLED
 				vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
@@ -1960,7 +2055,7 @@ var npc_scale := 1.0
 func save_settings() -> void:
 	var cf := ConfigFile.new()
 	for k in settings.keys():
-		cf.set_value("ayarlar", k, settings[k])
+		cf.set_value("settings", k, settings[k])
 	cf.save(SETTINGS_PATH)
 	_render_thread_cfg()
 	_splash_lang_cfg()
@@ -1995,12 +2090,12 @@ func _render_thread_cfg() -> void:
 	if not OS.has_feature("template") or OS.has_feature("mobile"):
 		return
 	var path := OS.get_executable_path().get_base_dir().path_join("override.cfg")
-	var want := bool(settings.get("render_thread", false))
+	var want := bool(settings.get("render_thread", false)) and String(settings.get("render_driver", "vulkan")) != "d3d11"   # DirectX 11: tek çekirdek
 	var cf := ConfigFile.new()
 	cf.load(path)
 	var has := int(cf.get_value("rendering", "driver/threads/thread_model", 1)) == 2
 	var drv := String(settings.get("render_driver", "vulkan"))
-	var has_drv := String(cf.get_value("rendering", "rendering_device/driver.windows", "vulkan"))
+	var has_drv := _drv_in_cfg(cf)
 	if want == has and (drv == has_drv or OS.get_name() != "Windows"):
 		return
 	if want:
@@ -2008,10 +2103,7 @@ func _render_thread_cfg() -> void:
 	elif cf.has_section_key("rendering", "driver/threads/thread_model"):
 		cf.erase_section_key("rendering", "driver/threads/thread_model")
 	if OS.get_name() == "Windows":
-		if drv == "d3d12":
-			cf.set_value("rendering", "rendering_device/driver.windows", "d3d12")
-		elif cf.has_section_key("rendering", "rendering_device/driver.windows"):
-			cf.erase_section_key("rendering", "rendering_device/driver.windows")
+		_drv_cfg(cf, drv)
 	if cf.get_sections().is_empty():
 		DirAccess.remove_absolute(path)
 	else:
@@ -2094,7 +2186,7 @@ func apply_settings() -> void:
 		var tscr = DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen())
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
-		DisplayServer.window_set_size(tscr.size)
+		DisplayServer.window_set_size(Vector2i(960, 540) if "--ts-hizli" in OS.get_cmdline_user_args() else tscr.size)   # hızlı test sunucusu: küçük pencere
 		DisplayServer.window_set_position(tscr.position + Vector2i(tscr.size.x * 3 + 400, 0))
 	else:
 		# ekran kipi yalnız değiştiyse yeniden kurulur: her "Kaydet"te pencere -> tam ekran geçişi Windows'ta fare imlecini gizliyordu
@@ -2150,7 +2242,7 @@ func apply_audio() -> void:
 ## Dikey eşitleme ve FPS sınırı (ayarlardan; hemen uygulanır)
 const FPS_LIMITS := [0, 30, 40, 45, 60, 75, 90, 120, 144, 165, 240]
 func apply_frame() -> void:
-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if bool(settings.get("vsync", true)) else DisplayServer.VSYNC_DISABLED)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if bool(settings.get("vsync", true)) and not ("--ts-hizli" in OS.get_cmdline_user_args()) else DisplayServer.VSYNC_DISABLED)
 	_fps_eff = -1
 	_fps_tick()
 
@@ -2174,7 +2266,7 @@ func _fps_tick() -> void:
 
 
 # ------------------------------------------------------------------ kayıt
-## Kayıt klasörü: ayardaki yer (yoksa oluşturulur), olmazsa varsayılan user://kayitlar
+## Kayıt klasörü: ayardaki yer (yoksa oluşturulur), olmazsa varsayılan user://saves
 func save_dir() -> String:
 	var d := str(settings.get("save_dir", ""))
 	if d != "" and (DirAccess.dir_exists_absolute(d) or DirAccess.make_dir_recursive_absolute(d) == OK):
@@ -2186,13 +2278,13 @@ func save_dir() -> String:
 func save_dir_options() -> Array:
 	var out: Array = [["", Lang.t("Varsayılan (AppData)")]]
 	if not OS.has_feature("editor"):
-		out.append([OS.get_executable_path().get_base_dir().path_join("ChakraWarriors_Kayitlar"), Lang.t("Oyunun klasörü")])
+		out.append([OS.get_executable_path().get_base_dir().path_join("ChakraWarriors_Saves"), Lang.t("Oyunun klasörü")])
 	if OS.get_name() == "Windows":
 		for i in DirAccess.get_drive_count():
 			var dn := DirAccess.get_drive_name(i)
 			if dn.to_upper().begins_with("C"):
 				continue
-			out.append([dn + "/ChakraWarriors_Kayitlar", Lang.t("%s sürücüsü") % dn])
+			out.append([dn + "/ChakraWarriors_Saves", Lang.t("%s sürücüsü") % dn])
 	var cur := str(settings.get("save_dir", ""))
 	var found := false
 	for o in out:
@@ -2209,7 +2301,7 @@ func set_save_dir(path: String) -> bool:
 	var nd := SAVE_DIR if path == "" else path
 	if DirAccess.make_dir_recursive_absolute(nd) != OK and not DirAccess.dir_exists_absolute(nd):
 		return false
-	var probe := nd.path_join(".yazma_denemesi")
+	var probe := nd.path_join(".write_test")
 	var f := FileAccess.open(probe, FileAccess.WRITE)
 	if f == null:
 		return false
@@ -2221,7 +2313,7 @@ func set_save_dir(path: String) -> bool:
 		# dosya kopyalanıyordu, iki klasörün farklı geçmişleri karışıyordu (ana dosya bir klasörden, yedek öbüründen)
 		_flush_saves()
 		for s in [1, 2, 3]:
-			var fns := ["kayit_%d.json" % s, "kayit_%d.json.bak" % s]
+			var fns := ["save_%d.json" % s, "save_%d.json.bak" % s]
 			var src := fns.filter(func(fn): return FileAccess.file_exists(old.path_join(fn)))
 			if src.is_empty() or fns.any(func(fn): return FileAccess.file_exists(nd.path_join(fn)) or DirAccess.dir_exists_absolute(nd.path_join(fn))):
 				continue
@@ -2236,7 +2328,7 @@ func set_save_dir(path: String) -> bool:
 
 
 func save_path(slot: int) -> String:
-	return "%s/kayit_%d.json" % [save_dir(), slot]
+	return "%s/save_%d.json" % [save_dir(), slot]
 
 
 ## Kayıt yuvasını kalıcı olarak sil

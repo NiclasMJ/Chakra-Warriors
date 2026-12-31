@@ -167,9 +167,9 @@ static func _foe(who: Node3D, r: float) -> Node3D:
 
 
 static func _after(who: Node3D, t: float, fn: Callable) -> void:
-	who.get_tree().create_timer(t).timeout.connect(func():
+	who.get_tree().create_timer(t).timeout.connect(Combat.if_alive([who], func():
 		if is_instance_valid(who):
-			fn.call())
+			fn.call()))
 
 
 ## Şemsiyenin biçimi: "" kapalı, "amagasa_y" yarım, "amagasa_a" açık, "amagasa_kilic" yalnız sap + gizli kılıç
@@ -212,7 +212,7 @@ static func _needle_mesh() -> Mesh:
 static func _needle_mat() -> ShaderMaterial:
 	if not _c.has("mat"):
 		var s = Shader.new()
-		s.code = NEEDLE_SH
+		s.code = Game.sh(NEEDLE_SH)
 		var m = ShaderMaterial.new()
 		m.shader = s
 		_c["mat"] = m
@@ -251,7 +251,7 @@ static func _needles(list: Array, length: float, stick: float) -> void:
 	mi.global_transform = Transform3D.IDENTITY
 	var end = total + stick
 	var tw = mi.create_tween()
-	tw.tween_method(func(now: float):
+	tw.tween_method(Combat.if_alive([mi], func(now: float):
 		if not is_instance_valid(mi):
 			return
 		for i in list.size():
@@ -267,7 +267,7 @@ static func _needles(list: Array, length: float, stick: float) -> void:
 			var sc = Vector3(1, 1, length if fly else 0.34)   # uçarken uzun ışık çizgisi, saplanınca kısa iğne
 			mm.set_instance_transform(i, Transform3D(_look(d, sc), a.lerp(b, minf(u, 1.0))))
 			var al = 1.0 if fly else clampf(1.0 - (now - float(e["t0"]) - float(e["fly"])) / maxf(stick, 0.01), 0.0, 1.0)
-			mm.set_instance_color(i, Color(NEEDLE_COL.r, NEEDLE_COL.g, NEEDLE_COL.b, NEEDLE_COL.a * al)), 0.0, end, end)
+			mm.set_instance_color(i, Color(NEEDLE_COL.r, NEEDLE_COL.g, NEEDLE_COL.b, NEEDLE_COL.a * al))), 0.0, end, end)
 	tw.tween_callback(mi.queue_free)
 
 
@@ -312,7 +312,7 @@ static func _swirl_mesh() -> ArrayMesh:
 static func _swirl_mat() -> ShaderMaterial:
 	if not _c.has("swirl_m"):
 		var s = Shader.new()
-		s.code = SWIRL_SH
+		s.code = Game.sh(SWIRL_SH)
 		var m = ShaderMaterial.new()
 		m.shader = s
 		_c["swirl_m"] = m
@@ -361,9 +361,9 @@ static func draw_sword(who: Node3D, dur: float) -> void:
 	_after(who, dur, func():
 		_shape(who, "")
 		Sfx.play("clink", who.global_position, 1.3, 0.35))
-	who.get_tree().create_timer(dur).timeout.connect(func():
+	who.get_tree().create_timer(dur).timeout.connect(Combat.if_alive([ba], func():
 		if is_instance_valid(ba):
-			ba.queue_free())
+			ba.queue_free()))
 
 
 ## 6. adım: şemsiye elden fırlar, başın üstünde döner; iğneler hedefe yönetilerek iner, sonra ele süzülür
@@ -393,7 +393,7 @@ static func shower(who: Node3D, dmg: float) -> void:
 	var UP_B = Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP)   # sap aşağı, tepe göğe
 	var T = 1.24
 	var tw = copy.create_tween()
-	tw.tween_method(func(t: float):
+	tw.tween_method(Combat.if_alive([copy], func(t: float):
 		if not is_instance_valid(copy):
 			return
 		var spin = Basis(Vector3.UP, t * 26.0) * UP_B
@@ -410,7 +410,7 @@ static func shower(who: Node3D, dmg: float) -> void:
 			var hand = n.global_position if is_instance_valid(n) else top
 			p = top.lerp(hand, k * k)
 			copy.mesh = CharacterModel.weapon_mesh("amagasa_y" if k < 0.5 else ID)
-		copy.global_transform = Transform3D(spin, p), 0.0, T, T)
+		copy.global_transform = Transform3D(spin, p)), 0.0, T, T)
 	tw.tween_callback(func():
 		if is_instance_valid(copy):
 			copy.queue_free()

@@ -172,11 +172,12 @@ static func _resolve(inc: Dictionary) -> void:
 		"robbed", "fire":
 			if p.is_empty() or not WorldPeople.alive(p):
 				return
-			var what = "soyulan kervanın mallarını geri aldı" if String(inc["kind"]) == "robbed" else "yangını söndürdü"
+			# olay cümlenin içinde sabit: "%s %s" yan yana iki yer tutucu olunca çeviride ad ile olay ayrılamıyordu
+			var what = "%s: %s soyulan kervanın mallarını geri aldı; «%s» izini kaybettirdi." if String(inc["kind"]) == "robbed" else "%s: %s yangını söndürdü; «%s» izini kaybettirdi."
 			if team.is_empty() or randf() < 0.7:
 				for t in team:
 					WorldPeople.log_event(t, "%s yakınında «%s» adlı kaçağın peşine düştü" % [vn, String(p.get("alias", p["name"]))])
-				headline("%s: %s %s; «%s» izini kaybettirdi." % [vn, _team_text(team), what, String(p.get("alias", p["name"]))])
+				headline(what % [vn, _team_text(team), String(p.get("alias", p["name"]))])
 			else:
 				var lost: Dictionary = team[team.size() - 1]
 				WorldPeople._die(lost, "«%s» adlı kaçağın pususunda öldü" % String(p.get("alias", p["name"])))
@@ -558,7 +559,7 @@ static func _rel_mission(inc: Dictionary, p: Dictionary, vid: String, vn: String
 		"envoy":
 			if p.is_empty() or not WorldPeople.alive(p):
 				return {}
-			var start = M._spot(vid, 10, 40)
+			var start = M._start_spot(vid, 10, 40)
 			var dest = M._poi(["inn", "hamlet", "town", "settlement"], start, 2500.0)
 			if dest == null or Vector2(dest[0], dest[1]).distance_to(Vector2(start[0], start[1])) < 300:
 				dest = M._near_spot(start, 700, 1200, true)

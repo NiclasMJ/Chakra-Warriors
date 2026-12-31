@@ -10,7 +10,7 @@ var _epic_mats := {}
 func _ready() -> void:
 	mat = ShaderMaterial.new()
 	var sh = Shader.new()
-	sh.code = """
+	sh.code = Game.sh("""
 shader_type spatial;
 render_mode unshaded, cull_disabled;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -24,7 +24,7 @@ void fragment() {
 	ALBEDO = c;
 	ALPHA = 0.85;
 }
-"""
+""")
 	mat.shader = sh
 
 
@@ -173,7 +173,7 @@ func _epic_mat(key: String, code: String) -> ShaderMaterial:
 	if _epic_mats.has(key):
 		return _epic_mats[key]
 	var sh = Shader.new()
-	sh.code = code
+	sh.code = Game.sh(code)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_epic_mats[key] = m

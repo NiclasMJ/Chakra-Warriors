@@ -79,8 +79,10 @@ static func _flow_arm(pj: PathJutsu, a: Vector3, b: Vector3, r0: float, r1: floa
 ## Kollardan göğe kıvrılan üç ince akış kolu yükselir → hedefin üstünde dönen yassı kara kütle + topak bulutu toplanır →
 ## 80 iğne yağar (bir kısmı yere saplanıp kalır) → yerde demir kumu serpintisi, kütle taneli dağılır.
 static func satetsu_shigure(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 0.9)
 	var tt = pj.tg(c, t, 24.0)
+	var tt_w = Combat.weak(tt)
 	var at = pj.gp(tt.global_position if tt else c.global_position + pj.fwd(c, t) * 10.0)
 	var sky = at + Vector3.UP * 8.0
 	var hp = pj.hand_pos(c, true)
@@ -101,8 +103,10 @@ static func satetsu_shigure(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var needle = JitonLib.spike_mesh(1.4, 0.07, 4, 0.15, 1, 0.5)
 	for k in 80:
 		pj.after(0.4 + randf() * 1.0, func():
+			var tt_ = tt_w.get_ref()
+			var c_: Node3D = c_w.get_ref()
 			var r = 1.2 if k % 2 == 0 else 3.5
-			var base = tt.global_position if (tt and pj.live(tt) and k % 2 == 0) else at
+			var base = tt_.global_position if (tt_ and pj.live(tt_) and k % 2 == 0) else at
 			var q = Vector3(base.x, at.y + 8.0, base.z) + Vector3(randf_range(-r, r), 0, randf_range(-r, r))
 			var nd = Node3D.new()
 			var mi = JitonLib.gi(needle, JitonLib.iron_mat(0.012))
@@ -110,7 +114,7 @@ static func satetsu_shigure(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			mi.position = Vector3(0, 0, 0.7)
 			nd.add_child(mi)
 			var stuck = k % 3 == 0
-			pj.shot(c, q, (pj.gp(q) + Vector3.UP * 0.8 - q).normalized(), 36.0, nd, pj.inf(c, "satetsu_shigure", 0.08, {"knock": 0.4, "kind": "light", "element": "jiton", "poison": 1.0}), null, false, 0.5,
+			pj.shot(c_, q, (pj.gp(q) + Vector3.UP * 0.8 - q).normalized(), 36.0, nd, pj.inf(c_, "satetsu_shigure", 0.08, {"knock": 0.4, "kind": "light", "element": "jiton", "poison": 1.0}), null, false, 0.5,
 				func(pos, e):
 					if stuck and e == null:
 						_plant_needle(pj, pos, needle)))
@@ -133,6 +137,7 @@ static func _plant_needle(pj: PathJutsu, pos: Vector3, mesh: Mesh) -> void:
 ## toplanır; ters (ucu aşağı) kristal piramit yukarıdan aşağı belirerek oluşur, kenarlarından dört yassı üçgen levha açılır;
 ## piramit dalıp ucuyla yere çakılır → dikenli darbe izi, serpinti, fırlayan topaklar; iki saniye saplı kalır, taneli dağılır.
 static func satetsu_kesshu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.1)
 	var tt = pj.tg(c, t, 24.0)
 	var at = pj.gp(tt.global_position if tt else c.global_position + pj.fwd(c, t) * 10.0)
@@ -163,7 +168,8 @@ static func satetsu_kesshu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	tw.tween_property(root, "scale", Vector3.ONE * 1.8, 0.5)
 	tw.tween_property(root, "global_position", at + Vector3.UP * 3.4, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_callback(func():
-		pj.hit(c, at + Vector3.UP, 4.5, pj.inf(c, "satetsu_kesshu", 2.2, {"knock": 14.0, "kind": "heavy", "element": "jiton", "bleed": 3.0, "hitstop": 0.1}))
+		var c_: Node3D = c_w.get_ref()
+		pj.hit(c_, at + Vector3.UP, 4.5, pj.inf(c_, "satetsu_kesshu", 2.2, {"knock": 14.0, "kind": "heavy", "element": "jiton", "bleed": 3.0, "hitstop": 0.1}))
 		pj.shake(1.0)
 		JitonLib.patch(pj, at, 4.8, 2, 3.6, 0.12)
 		JitonLib.patch(pj, at, 6.5, 0, 4.0, 0.35)
@@ -223,32 +229,37 @@ static func jiton_sakin_taiso(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 ## halkaları açılır; beş plaka yelpaze halinde dönerek uçar, her biri soluk iz şeridi bırakır; sıyırdığı hedef mıknatıslanır
 ## (göğsünü saran dönen akış çizgileri, çevresinde kısa akış kıvrımları).
 static func jiton_jakuho_no_sojin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 0.8)
 	pj.anim(c, "throw", 1.3)
 	var tt = pj.tg(c, t, 30.0)
+	var tt_w = Combat.weak(tt)
 	var d = pj.fwd(c, tt)
 	JitonLib.field_loops(pj, pj.hand_pos(c, true), d, 0.7, 4, 0.5, JitonLib.FIELD, 0.05)
-	pj.after(0.25, func():
+	pj.after(0.25, Combat.if_alive([c], func():
+		var tt_ = tt_w.get_ref()
 		if not pj.live(c):
 			return
 		var from = c.global_position + Vector3.UP * 1.3 + d * 0.8
-		var aim = pj.aim_at(c, tt, from)
+		var aim = pj.aim_at(c, tt_, from)
 		JitonLib.field_loops(pj, from, aim, 1.1, 5, 0.4, JitonLib.FIELD, 0.06)
 		for k in 5:
 			var pr = pj.shot(c, from, aim.rotated(Vector3.UP, (k - 2) * 0.17), 30.0, _plate(1.3), pj.inf(c, "jiton_jakuho_no_sojin", 1.1, {"knock": 2.0, "kind": "light", "element": "jiton", "bleed": 2.0}), null, false, 2.4,
 				func(_p, e):
+					var c__: Node3D = c_w.get_ref()
 					if pj.live(e):
-						JitonLib.magnetize(pj, c, e, 10.0, "Mıknatıslandı!", 0))
+						JitonLib.magnetize(pj, c__, e, 10.0, "Mıknatıslandı!", 0))
 			pr.spin = Vector3(0, 30.0, 0)
 			pr.radius = 0.5
 			JitonLib.trail(pj, pr, 2.7, 0.32, Color(0.86, 0.9, 1.0), 9)
 			pr.on_tick = func(p, _dt):
+				var c__: Node3D = c_w.get_ref()
 				if p.homing != null:
 					return
-				for e in pj.enemies_near(c, p.global_position, 2.2):
-					JitonLib.magnetize(pj, c, e, 10.0, "Mıknatıslandı!", 0)   # sıyırması bile yeter
+				for e in pj.enemies_near(c__, p.global_position, 2.2):
+					JitonLib.magnetize(pj, c__, e, 10.0, "Mıknatıslandı!", 0)   # sıyırması bile yeter
 					break
-		Sfx.play("throw", from, 0.9))
+		Sfx.play("throw", from, 0.9)))
 
 
 ## Yassı kare çelik plaka (XZ düzleminde, Y'ye dik döner), ortasında kara delik
@@ -357,7 +368,7 @@ static func sakin_kaihodama(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.9)
 	var tt = pj.tg(c, t, 26.0)
 	JitonLib.gather(pj, c.global_position + Vector3.UP * 1.4 + pj.fwd(c, tt) * 1.0, 2.0, 70, 0.3, true)
-	pj.after(0.3, func():
+	pj.after(0.3, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		var from = c.global_position + Vector3.UP * 1.4 + pj.fwd(c, tt) * 1.0
@@ -378,7 +389,7 @@ static func sakin_kaihodama(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		pr.tree_exiting.connect(func():
 			var p = pr.global_position
 			var fn = func(): _world_ball_burst(pj, c, p)
-			fn.call_deferred()))
+			fn.call_deferred())))
 	Sfx.play("earth", c.global_position, 1.0)
 
 
@@ -417,8 +428,10 @@ static func _world_ball_burst(pj: PathJutsu, c: Node3D, p: Vector3) -> void:
 ## arklar. İki el kumdan kabarıp açılır; sağ el yumruk olup hedefe iner (dikenli darbe izi, serpinti, fırlayan topaklar),
 ## sol el önünde kalkan olur, gelen fırlatılanları tanelere çevirerek yutar; bitince el taneli dağılır.
 static func kurogane_no_kobushi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.2)
 	var tt = pj.tg(c, t, 28.0)
+	var tt_w = Combat.weak(tt)
 	var d = pj.fwd(c, tt)
 	var side = d.cross(Vector3.UP)
 	var hands = []
@@ -434,25 +447,30 @@ static func kurogane_no_kobushi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		JitonLib.grains(pj, h.global_position, 16, {"kind": 1, "r": 1.0, "spread": 180.0, "vmin": 1.5, "vmax": 4.0, "g": 4.0, "life": 0.5, "size": 0.5})
 		hands.append(h)
 	pj.every(1.0, 0.07, func(_i, _k):
+		var c_: Node3D = c_w.get_ref()
 		for h in hands:
-			if is_instance_valid(h) and pj.live(c) and randf() < 0.7:
-				JitonLib.arc(pj, c.global_position + Vector3.UP * 1.2, h.global_position + Vector3(randf_range(-0.6, 0.6), randf_range(-0.8, 0.8), randf_range(-0.6, 0.6)), 0.13, 0.12), Callable())
+			if is_instance_valid(h) and pj.live(c_) and randf() < 0.7:
+				JitonLib.arc(pj, c_.global_position + Vector3.UP * 1.2, h.global_position + Vector3(randf_range(-0.6, 0.6), randf_range(-0.8, 0.8), randf_range(-0.6, 0.6)), 0.13, 0.12), Callable())
 	# sağ el: yumruk olur, hedefe iner
 	var fist: Node3D = hands[1]
-	pj.after(0.45, func():
+	var fist_w = Combat.weak(fist)
+	pj.after(0.45, Combat.if_alive([fist], func():
+		var tt_ = tt_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
 		if not is_instance_valid(fist):
 			return
-		var P = (tt.global_position if pj.live(tt) else pj.gp(c.global_position + d * 12.0)) + Vector3.UP * 1.3
+		var P = (tt_.global_position if pj.live(tt_) else pj.gp(c_.global_position + d * 12.0)) + Vector3.UP * 1.3
 		var dd = (P - fist.global_position).normalized()
 		var sd2 = Vector3.UP.cross(dd).normalized()
 		fist.global_basis = Basis(sd2, dd.cross(sd2), dd)   # parmak kökleri öne
 		var trail = JitonLib.grains(pj, Vector3.ZERO, 60, {"loop": true, "parent": fist, "r": 1.0, "spread": 180.0, "vmin": 0.2, "vmax": 1.0, "g": 3.0, "life": 0.4, "size": 0.1})
 		_stop(pj, trail, 0.4)
 		var tw = fist.create_tween()
-		tw.tween_method(func(k: float): _curl(fist, k), 0.25, 1.5, 0.12)
+		tw.tween_method(func(k: float): _curl(fist_w.get_ref(), k), 0.25, 1.5, 0.12)
 		tw.tween_property(fist, "global_position", P - dd * 2.4, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_callback(func():
-			pj.hit(c, P, 4.4, pj.inf(c, "kurogane_no_kobushi", 3.6, {"knock": 18.0, "kind": "heavy", "element": "jiton", "hitstop": 0.14}))
+			var c__: Node3D = c_w.get_ref()
+			pj.hit(c__, P, 4.4, pj.inf(c__, "kurogane_no_kobushi", 3.6, {"knock": 18.0, "kind": "heavy", "element": "jiton", "hitstop": 0.14}))
 			var g0 = pj.gp(P)
 			JitonLib.patch(pj, g0, 4.5, 2, 3.4, 0.12)
 			JitonLib.patch(pj, g0, 6.0, 0, 3.8, 0.3)
@@ -463,26 +481,30 @@ static func kurogane_no_kobushi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			Sfx.play("boom", P, 0.7))
 		tw.tween_interval(0.35)
 		tw.tween_method(_melt_fn(fist), 0.0, 1.0, 0.25)
-		tw.tween_callback(fist.queue_free))
+		tw.tween_callback(fist.queue_free)))
 	# sol el: önünde kalkan (3 sn) — gelen fırlatılanları durdurur
 	var guard: Node3D = hands[0]
+	var guard_w = Combat.weak(guard)
 	var g_tick = func(_i, _k):
-		if not is_instance_valid(guard) or not pj.live(c):
+		var guard_: Node3D = guard_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if not is_instance_valid(guard_) or not pj.live(c_):
 			return
-		var gp0 = c.global_position + c.face_dir() * 2.4 + Vector3.UP * 0.9
-		guard.global_position = guard.global_position.lerp(gp0, 0.3)
-		var fd = c.face_dir()
-		guard.global_basis = Basis((-fd).cross(Vector3.UP), -fd, Vector3.UP).scaled(guard.scale)
+		var gp0 = c_.global_position + c_.face_dir() * 2.4 + Vector3.UP * 0.9
+		guard_.global_position = guard_.global_position.lerp(gp0, 0.3)
+		var fd = c_.face_dir()
+		guard_.global_basis = Basis((-fd).cross(Vector3.UP), -fd, Vector3.UP).scaled(guard_.scale)
 		for p in pj.get_tree().get_nodes_in_group("projectiles"):
-			if is_instance_valid(p) and p.get("shooter") != c and p.global_position.distance_to(guard.global_position + Vector3.UP * 2.2) < 3.4:
+			if is_instance_valid(p) and p.get("shooter") != c_ and p.global_position.distance_to(guard_.global_position + Vector3.UP * 2.2) < 3.4:
 				JitonLib.grains(pj, p.global_position, 18, {"r": 0.3, "spread": 180.0, "vmin": 1.0, "vmax": 3.0, "g": 8.0, "life": 0.5, "size": 0.08})
 				p.queue_free()
 	var g_done = func():
-		if is_instance_valid(guard):
-			JitonLib.grains(pj, guard.global_position + Vector3.UP * 1.5, 80, {"r": 1.4, "dir": Vector3.DOWN, "spread": 50.0, "vmin": 0.5, "vmax": 2.0, "g": 9.0, "life": 0.8, "size": 0.1})
-			var gt = guard.create_tween()
-			gt.tween_method(_melt_fn(guard), 0.0, 1.0, 0.3)
-			gt.tween_callback(guard.queue_free)
+		var guard_: Node3D = guard_w.get_ref()
+		if is_instance_valid(guard_):
+			JitonLib.grains(pj, guard_.global_position + Vector3.UP * 1.5, 80, {"r": 1.4, "dir": Vector3.DOWN, "spread": 50.0, "vmin": 0.5, "vmax": 2.0, "g": 9.0, "life": 0.8, "size": 0.1})
+			var gt = guard_.create_tween()
+			gt.tween_method(_melt_fn(guard_), 0.0, 1.0, 0.3)
+			gt.tween_callback(guard_.queue_free)
 	pj.after(0.4, func(): pj.every(3.0, 1.0 / 30.0, g_tick, g_done))
 	Sfx.play("earth", c.global_position, 0.8)
 
@@ -553,14 +575,14 @@ static func satetsu_renzan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	tw.tween_callback(wall.queue_free)
 	JitonLib.patch(pj, at, 4.0, 0, 3.8, 0.2)
 	JitonLib.grains(pj, at + Vector3.UP * 0.5, 120, {"r": 2.5, "dir": Vector3.UP, "spread": 30.0, "vmin": 4.0, "vmax": 9.0, "g": 14.0, "life": 0.7, "size": 0.1})
-	pj.every(3.2, 0.1, func(_i, _k):
+	pj.every(3.2, 0.1, Combat.if_alive([wall], func(_i, _k):
 		if not is_instance_valid(wall):
 			return
 		for p in pj.get_tree().get_nodes_in_group("projectiles"):
 			if is_instance_valid(p) and p.get("shooter") != c and absf((p.global_position - at).dot(d)) < 1.0 and absf((p.global_position - at).dot(side)) < 3.2 and p.global_position.y < at.y + 4.0:
 				JitonLib.grains(pj, p.global_position, 16, {"r": 0.3, "spread": 180.0, "vmin": 1.0, "vmax": 3.0, "g": 9.0, "life": 0.5, "size": 0.08})
-				p.queue_free(), Callable())
-	pj.after(0.4, func():
+				p.queue_free()), Callable())
+	pj.after(0.4, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		for k in 11:   # sıradağ: ortası uzun, kenarları kısa, aralarında düzensiz boylar
@@ -569,7 +591,7 @@ static func satetsu_renzan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_thrust(pj, at + side * x + d * 0.3 + Vector3.UP * randf_range(0.5, 2.4), (d + side * x * 0.05 + Vector3.UP * randf_range(-0.06, 0.12)).normalized(), L, 0.2 + L * 0.02, 0.8, k)
 		Combat.hit_zone(c, at + Vector3.UP * 0.2, d, 9.0, 32.0, 3.2, pj.inf(c, "satetsu_renzan", 3.4, {"knock": 14.0, "kind": "heavy", "element": "jiton", "bleed": 4.0, "hitstop": 0.1}))
 		pj.shake(0.7)
-		Sfx.play("clink", at, 0.6))
+		Sfx.play("clink", at, 0.6)))
 	Sfx.play("earth", at, 0.8)
 
 
@@ -610,7 +632,7 @@ static func satetsu_soso(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			lm.scale = Vector3.ONE * randf_range(0.6, 0.9)
 			grip.add_child(lm)
 		pj.free_after(1.9, grip)
-	pj.every(1.8, 1.0 / 40.0, func(_i, k):
+	pj.every(1.8, 1.0 / 40.0, Combat.if_alive([tt], func(_i, k):
 		if pj.live(tt):
 			var p = tt.global_position
 			p.y = base_y + 3.4 * minf(1.0, k * 4.0)
@@ -620,10 +642,10 @@ static func satetsu_soso(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				col_m.scale = Vector3(1, hgt, 1)
 				col_m.global_position = Vector3(p.x, base_y, p.z)
 				if randf() < 0.25:
-					JitonLib.grains(pj, Vector3(p.x, base_y + 0.2, p.z), 8, {"r": 0.8, "dir": Vector3.UP, "spread": 40.0, "vmin": 1.5, "vmax": 4.0, "g": 8.0, "life": 0.5, "size": 0.08}), Callable())
+					JitonLib.grains(pj, Vector3(p.x, base_y + 0.2, p.z), 8, {"r": 0.8, "dir": Vector3.UP, "spread": 40.0, "vmin": 1.5, "vmax": 4.0, "g": 8.0, "life": 0.5, "size": 0.08})), Callable())
 	var nd = JitonLib.spike_mesh(1.0, 0.5, 4, 0.15, 2, 0.5)
 	for k in 8:
-		pj.after(0.55 + k * 0.13, func():
+		pj.after(0.55 + k * 0.13, Combat.if_alive([tt, c], func():
 			if not pj.live(tt) or not pj.live(c):
 				return
 			var o = tt.global_position + Vector3.UP * 1.0
@@ -635,8 +657,8 @@ static func satetsu_soso(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			JitonLib.crumble(sp, 0.33, 0.2)
 			JitonLib.grains(pj, o + dir * 0.4, 10, {"r": 0.15, "dir": dir, "spread": 30.0, "vmin": 2.0, "vmax": 4.0, "g": 6.0, "life": 0.35, "size": 0.06})
 			tt.take_hit(pj.inf(c, "satetsu_soso", 0.24, {"knock": 0.0, "kind": "light", "element": "jiton", "bleed": 1.5}))
-			Sfx.play("clink", o, 1.2))
-	pj.after(1.8, func():
+			Sfx.play("clink", o, 1.2)))
+	pj.after(1.8, Combat.if_alive([tt], func():
 		if not is_instance_valid(tt):
 			return
 		var o = tt.global_position + Vector3.UP * 1.0
@@ -656,7 +678,7 @@ static func satetsu_soso(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		if pj.live(c):
 			pj.hit(c, o, 3.6, pj.inf(c, "satetsu_soso", 1.5, {"knock": 16.0, "launch": 4.0, "kind": "heavy", "element": "jiton", "hitstop": 0.12}))
 		pj.shake(0.8)
-		Sfx.play("boom", o, 0.8))
+		Sfx.play("boom", o, 0.8)))
 	Sfx.play("earth", c.global_position, 0.9)
 
 
@@ -665,6 +687,7 @@ static func satetsu_soso(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 ## arkada kara küreler. Çarpınca mühür yazısı bantları çevredeki düşmanlardan merkeze akar, hepsi merkeze çekilip birbirine yapışır.
 static func senpo_jiton_rasengan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 10.0)
+	var tt_w = Combat.weak(tt)
 	pj.busy(c, 1.1)
 	var hp = pj.hand_pos(c, true)
 	JitonLib.gather(pj, hp, 1.4, 50, 0.45)
@@ -693,11 +716,12 @@ static func senpo_jiton_rasengan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			ring.add_child(o)
 		ring.create_tween().tween_property(ring, "rotation:y", TAU * 3.0, 1.0)
 		pj.free_after(1.0, ba)
-	pj.after(0.45, func():
+	pj.after(0.45, Combat.if_alive([c], func():
+		var tt_ = tt_w.get_ref()
 		if not pj.live(c):
 			return
-		var d = pj._jump_at(c, tt, 0.8, 10.0)
-		pj.after(0.18, func():
+		var d = pj._jump_at(c, tt_, 0.8, 10.0)
+		pj.after(0.18, Combat.if_alive([c], func():
 			if not pj.live(c):
 				return
 			var at = c.global_position + Vector3.UP * 1.1 + d * 1.3
@@ -712,7 +736,7 @@ static func senpo_jiton_rasengan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 					var u = s / 9.0
 					pts.append(a0.lerp(at, u) + Vector3.UP * sin(u * PI) * 0.8)
 				JitonLib.ribbon(pj, pts, 0.55, Color(0.2, 0.22, 0.45), 1.0, 0.65, {"reps": maxf(3.0, a0.distance_to(at) / 0.6), "speed": 3.0})
-			pj.hit(c, at, 3.0, pj.inf(c, "senpo_jiton_rasengan", 2.4, {"knock": 6.0, "kind": "heavy", "element": "jiton", "hitstop": 0.1}))))
+			pj.hit(c, at, 3.0, pj.inf(c, "senpo_jiton_rasengan", 2.4, {"knock": 6.0, "kind": "heavy", "element": "jiton", "hitstop": 0.1}))))))
 	Sfx.play("wind", c.global_position, 1.0)
 
 
@@ -771,7 +795,7 @@ static func jitetsu_ryufusho(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		return
 	var to = tt.global_position + Vector3.UP
 	_flow_arm(pj, hp, to, 0.2, 0.42, 0.8, randf_range(-0.6, 0.6), 0.3, 0.05, false, 7)
-	pj.after(0.35, func():
+	pj.after(0.35, Combat.if_alive([tt], func():
 		if not pj.live(tt):
 			return
 		var shell = Node3D.new()
@@ -793,14 +817,14 @@ static func jitetsu_ryufusho(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		tw.tween_property(shell, "scale", Vector3.ONE, 0.3)
 		tw.parallel().tween_method(mf, 0.7, 0.0, 0.3)
 		tw.tween_interval(3.1)
-		tw.tween_callback(func():
+		tw.tween_callback(Combat.if_alive([shell], func():
 			if is_instance_valid(shell):
-				JitonLib.grains(pj, shell.global_position, 120, {"r": 1.2, "dir": Vector3.DOWN, "spread": 70.0, "vmin": 0.5, "vmax": 2.5, "g": 12.0, "life": 0.8, "size": 0.1}))
+				JitonLib.grains(pj, shell.global_position, 120, {"r": 1.2, "dir": Vector3.DOWN, "spread": 70.0, "vmin": 0.5, "vmax": 2.5, "g": 12.0, "life": 0.8, "size": 0.1})))
 		tw.tween_method(mf, 0.0, 1.0, 0.4)
 		tw.tween_callback(shell.queue_free)
 		JitonLib.gather(pj, to, 2.2, 90, 0.35)
 		pj.st(tt, "bind", 3.8)
-		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Demir kumuyla kilitlendi!", Color(0.6, 0.6, 0.7)))
+		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Demir kumuyla kilitlendi!", Color(0.6, 0.6, 0.7))))
 	Sfx.play("earth", c.global_position, 1.3)
 
 

@@ -151,7 +151,7 @@ static func _smat(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = code.replace("FNOISE", FutonLib.FNOISE)
+	sh.code = Game.sh(code.replace("FNOISE", FutonLib.FNOISE))
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[key] = m
@@ -196,13 +196,13 @@ static func shinkuken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var kat = pj.jutsu_weapon(c, "katana", 0.8)
 	_vacuum_edge(pj, kat, 0.8)
 	pj.anim(c, "slash_a", 1.6)
-	pj.after(0.18, func():
+	pj.after(0.18, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		var o = c.global_position + Vector3.UP * 1.2 + d * 0.6
 		_vacuum_arc(pj, c, o, d)
 		Combat.hit_zone(c, c.global_position, d, 11.0, 14.0, 2.0, pj.inf(c, "shinkuken", 1.4, {"knock": 6.0, "kind": "heavy", "element": "fuuton", "bleed": 5.0, "dir": d}))
-		Sfx.play("wind", o, 2.0, 0.5))
+		Sfx.play("wind", o, 2.0, 0.5)))
 
 
 static func _vacuum_edge(pj: PathJutsu, kat: Node3D, dur: float) -> void:
@@ -261,7 +261,7 @@ static func futon_rasen_kyudan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	if ba:
 		_kyudan_form(pj, ba, 0.45)
 		pj.free_after(0.45, ba)
-	pj.after(0.45, func():
+	pj.after(0.45, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		var ball = Node3D.new()
@@ -270,9 +270,9 @@ static func futon_rasen_kyudan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_kyudan_pop(pj, p))
 		pr.radius = 0.9
 		_kyudan_ball(pj, ball, 0.55)
-		pj.every(1.4, 0.1, func(_i, k):
+		pj.every(1.4, 0.1, Combat.if_alive([ball], func(_i, k):
 			if is_instance_valid(ball):
-				ball.scale = Vector3.ONE * (1.0 + k * 1.2), Callable()))
+				ball.scale = Vector3.ONE * (1.0 + k * 1.2)), Callable())))
 	Sfx.play("rasengan", c.global_position, 1.5)
 
 
@@ -478,17 +478,19 @@ static func _feather(pj: PathJutsu, o: Vector3, dd: Vector3, col: Color, dl: flo
 static func futon_sasandan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.8)
 	var tt = pj.tg(c, t, 28.0)
+	var tt_w = Combat.weak(tt)
 	var sand = Color(0.88, 0.76, 0.52)
 	for k in 14:
-		pj.after(0.2 + k * 0.035, func():
+		pj.after(0.2 + k * 0.035, Combat.if_alive([c], func():
+			var tt_ = tt_w.get_ref()
 			if not pj.live(c):
 				return
 			var from = pj._mouth_pos(c) + c.face_dir() * 0.6
 			var b = _pellet(sand)
-			var dir = pj.aim_at(c, tt, from).rotated(Vector3.UP, deg_to_rad(randf_range(-14.0, 14.0))).rotated(c.face_dir().cross(Vector3.UP).normalized(), deg_to_rad(randf_range(-4.0, 6.0)))
+			var dir = pj.aim_at(c, tt_, from).rotated(Vector3.UP, deg_to_rad(randf_range(-14.0, 14.0))).rotated(c.face_dir().cross(Vector3.UP).normalized(), deg_to_rad(randf_range(-4.0, 6.0)))
 			var pr = pj.shot(c, from, dir, 42.0, b, pj.inf(c, "futon_sasandan", 0.12, {"knock": 1.5, "kind": "light", "element": "fuuton"}), null, false, 1.0, func(p, _h):
 				_pellet_hit(pj, p, sand))
-			FutonLib.follow(pj, pr, 0.05, 7, Color(sand.r, sand.g, sand.b, 0.8), {"flow": 10.0}))
+			FutonLib.follow(pj, pr, 0.05, 7, Color(sand.r, sand.g, sand.b, 0.8), {"flow": 10.0})))
 	var mo = pj._mouth_pos(c)
 	var fd = c.face_dir()
 	Dangle.gust(mo + fd * 5.0, fd * 28.0, 6.0, 0.7)   # yoldaki saç/kumaş savrulur (eski hamlenin oyun etkisi)
@@ -594,7 +596,7 @@ static func kaze_no_yaiba(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 16.0)
 	var d = pj._face(c, tt)
 	_two_finger(pj, c)
-	pj.after(0.2, func():
+	pj.after(0.2, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		var from = pj.hand_pos(c, true)
@@ -603,7 +605,7 @@ static func kaze_no_yaiba(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		if tt:
 			_unseen_cut(pj, tt.global_position + Vector3.UP, d)
 			_melee_hit(pj, c, tt.global_position + Vector3.UP, 1.6, pj.inf(c, "kaze_no_yaiba", 1.6, {"knock": 4.0, "kind": "heavy", "element": "fuuton", "bleed": 5.0}))
-		Sfx.play("wind", from, 2.0, 0.5))
+		Sfx.play("wind", from, 2.0, 0.5)))
 
 
 static func _two_finger(pj: PathJutsu, c: Node3D) -> void:
@@ -649,24 +651,26 @@ static func _unseen_cut(pj: PathJutsu, p: Vector3, d: Vector3) -> void:
 ## dışa saçılan küçük kesik hilalleri, ileri savrulan rüzgâr çizgileri, toz.
 static func futon_rasengan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 7.0)
+	var tt_w = Combat.weak(tt)
 	pj.busy(c, 1.0)
 	var ba = pj.bone_attach(c, "RightHand")
 	if ba:
 		_rasen_hold(pj, ba, 1.0)
 		pj.free_after(1.0, ba)
-	pj.after(0.45, func():
+	pj.after(0.45, Combat.if_alive([c], func():
+		var tt_ = tt_w.get_ref()
 		if not pj.live(c):
 			return
-		var d = pj._jump_at(c, tt, 0.0, 16.0 if tt else 4.0)
+		var d = pj._jump_at(c, tt_, 0.0, 16.0 if tt_ else 4.0)
 		_rasen_rush(pj, c, d)
-		pj.after(0.15, func():
+		pj.after(0.15, Combat.if_alive([c], func():
 			if not pj.live(c):
 				return
 			var at = c.global_position + Vector3.UP * 1.2 + d * 1.2
 			Dangle.gust(at + d * 4.5, d * 28.0, 5.4, 0.7)   # yoldaki saç/kumaş savrulur (eski hamlenin oyun etkisi)
 			_rasen_grind(pj, at, d)
 			_melee_hit(pj, c, at, 2.4, pj.inf(c, "futon_rasengan", 2.0, {"knock": 22.0, "launch": 4.0, "kind": "heavy", "element": "fuuton", "bleed": 3.0}))
-			Sfx.play("wind", at, 0.9)))
+			Sfx.play("wind", at, 0.9)))))
 	Sfx.play("wind", c.global_position, 1.6, 0.5)
 
 
@@ -737,10 +741,10 @@ static func _rasen_grind(pj: PathJutsu, at: Vector3, d: Vector3) -> void:
 ## Görünüş: 8 sn, merkez çevresinde dairesel dönen alçak geniş kum perdeleri ve yörüngede uçan çakıl, yerde ışınsal kum izi,
 ## başta yassı basınç halkası; kullanıcının etrafında rüzgârla teğet savrulan kum çizgisi ve toz (hızlanır).
 static func kazahana_sabaku_arashi(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
-	pj.every(8.0, 0.2, func(_i, _k):
+	pj.every(8.0, 0.2, Combat.if_alive([c], func(_i, _k):
 		if pj.live(c):
 			var a = randf() * TAU
-			_dune_gust(pj, c.global_position + Vector3(cos(a) * 5.0, 1.0, sin(a) * 5.0), Vector3(-sin(a), 0.1, cos(a))), Callable())
+			_dune_gust(pj, c.global_position + Vector3(cos(a) * 5.0, 1.0, sin(a) * 5.0), Vector3(-sin(a), 0.1, cos(a)))), Callable())
 	# c_kazahana_sabaku_arashi'nin oynanışı (görseli yukarıdaki / aşağıdaki kendi efekt)
 	var center = c.global_position
 	_sand_veil(pj, center, 8.0)
@@ -793,7 +797,7 @@ static func _sand_veil(pj: PathJutsu, center: Vector3, dur: float) -> void:
 static func kazahana_tatsumaki_kabe(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	pj.busy(c, 0.6)
 	_whirl_wall(pj, c, 6.0)
-	pj.every(6.0, 0.1, func(i, _k):
+	pj.every(6.0, 0.1, Combat.if_alive([c], func(i, _k):
 		if not pj.live(c):
 			return
 		for p in pj.get_tree().get_nodes_in_group("projectiles"):
@@ -803,7 +807,7 @@ static func kazahana_tatsumaki_kabe(pj: PathJutsu, c: Node3D, _t: Node3D) -> voi
 		if i % 4 == 0:
 			for e in pj.enemies_near(c, c.global_position, 4.5):
 				if pj.live(e):
-					e.take_hit(pj.inf(c, "kazahana_tatsumaki_kabe", 0.2, {"knock": 8.0, "kind": "light", "element": "fuuton", "bleed": 1.0})), Callable())
+					e.take_hit(pj.inf(c, "kazahana_tatsumaki_kabe", 0.2, {"knock": 8.0, "kind": "light", "element": "fuuton", "bleed": 1.0}))), Callable())
 	if c is Player:
 		Buffs.add("tatsumaki_kabe", 6.0, {"armor": 0.5, "_name": "Hortum Duvarı", "_desc": "mermiler savrulur"})
 	Sfx.play("wind", c.global_position, 0.8)
@@ -820,7 +824,7 @@ static func _whirl_wall(pj: PathJutsu, c: Node3D, dur: float) -> void:
 	tw.tween_property(anchor, "scale", Vector3(1.6, 1.0, 1.6), 0.3)
 	tw.tween_callback(anchor.queue_free)
 	FutonLib.scour(pj, c.global_position, Vector3.FORWARD, 10.0, 10.0, dur, 1, Color(SAND_D.r, SAND_D.g, SAND_D.b, 0.6))
-	pj.every(dur - 0.3, 0.25, func(i, _k):
+	pj.every(dur - 0.3, 0.25, Combat.if_alive([anchor], func(i, _k):
 		if not is_instance_valid(anchor):
 			return
 		for k in 3:
@@ -831,9 +835,9 @@ static func _whirl_wall(pj: PathJutsu, c: Node3D, dur: float) -> void:
 			FutonLib.sheet(pj, sp, 0.7, 1.1, SAND, {"parent": anchor, "opacity": 0.4, "lines": 4.0, "grow": 0.5, "flow": 5.0, "near": 8.0})
 		if i % 4 == 0 and pj.live(c):
 			FutonLib.bits(pj, c.global_position + Vector3.UP * 1.5, 24, "grit", {"life": 1.2, "size": 0.11, "vmin": 1.0, "vmax": 2.5, "radius": 4.0, "tang": 30.0, "radial": -3.0,
-				"g": Vector3(0, 2.5, 0), "burst": 0.3, "cols": [SAND_L, SAND, Color(SAND.r, SAND.g, SAND.b, 0.0)]}), Callable())
+				"g": Vector3(0, 2.5, 0), "burst": 0.3, "cols": [SAND_L, SAND, Color(SAND.r, SAND.g, SAND.b, 0.0)]})), Callable())
 	# sonunda duvar dışa dağılır
-	pj.after(dur - 0.3, func():
+	pj.after(dur - 0.3, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		var o = c.global_position
@@ -842,7 +846,7 @@ static func _whirl_wall(pj: PathJutsu, c: Node3D, dur: float) -> void:
 			var dir = Vector3(cos(a), 0.0, sin(a))
 			var y = randf_range(0.8, 5.0)
 			var pts2 = FutonLib.path_pts(func(u: float) -> Vector3: return o + dir * (4.0 + u * 4.0) + Vector3(-dir.z, 0.0, dir.x) * u * 1.5 + Vector3.UP * y, 10)
-			FutonLib.line(pj, pts2, 0.05, 0.45, SAND_L, {"grow": 0.5, "flow": 8.0, "near": 7.0}))
+			FutonLib.line(pj, pts2, 0.05, 0.45, SAND_L, {"grow": 0.5, "flow": 8.0, "near": 7.0})))
 
 
 static func _flick(pj: PathJutsu, p: Vector3, center: Vector3) -> void:
@@ -872,18 +876,21 @@ static func futon_okakeami(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 
 ## Ana ağaçtaki _wind_net(..., from_sky = true) oynanışı satır satır; görseli bu dosyada
 static func _great_net(pj: PathJutsu, c: Node3D, at: Vector3, r: float, hold: float, id: String) -> void:
+	var c_w = weakref(c)
 	var g = pj.gp(at)
 	_net_drop(pj, g, r, hold)
 	pj.after(0.3, func():
-		for e in pj.enemies_near(c, g, r):
+		var c_: Node3D = c_w.get_ref()
+		for e in pj.enemies_near(c_, g, r):
 			if pj.live(e) and e.has_method("apply_status"):
 				e.apply_status("bind", hold)
-				pj.hit(c, e.global_position + Vector3.UP, e.radius + 0.4, pj.inf(c, id, 0.6, {"knock": 0.0, "kind": "light", "element": "fuuton"}))
+				pj.hit(c_, e.global_position + Vector3.UP, e.radius + 0.4, pj.inf(c_, id, 0.6, {"knock": 0.0, "kind": "light", "element": "fuuton"}))
 				_pin_lines(pj, e.global_position)
 		pj.every(hold, 0.4, func(_i, _k):
-			for e in pj.enemies_near(c, g, r):
+			var c__: Node3D = c_w.get_ref()
+			for e in pj.enemies_near(c__, g, r):
 				if pj.live(e):
-					pj.hit(c, e.global_position + Vector3.UP, e.radius + 0.3, pj.inf(c, id, 0.15, {"knock": 0.0, "kind": "light", "element": "fuuton"})), Callable()))
+					pj.hit(c__, e.global_position + Vector3.UP, e.radius + 0.3, pj.inf(c__, id, 0.15, {"knock": 0.0, "kind": "light", "element": "fuuton"})), Callable()))
 
 
 static func _sky_gather(pj: PathJutsu, top: Vector3, r: float) -> void:
@@ -1009,7 +1016,7 @@ static func futon_ryu_no_oshigoto(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 34.0)
 	var from = c.global_position + Vector3.UP * 2.0 + c.face_dir()
 	_dragon_rise(pj, c)
-	pj.after(0.3, func():
+	pj.after(0.3, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		var head = Node3D.new()
@@ -1019,7 +1026,7 @@ static func futon_ryu_no_oshigoto(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		pr.homing_turn = 2.0
 		pr.radius = 1.3
 		_dragon_head(pj, head)
-		_dragon_body(pj, pr))
+		_dragon_body(pj, pr)))
 	Sfx.play("wind", c.global_position, 0.9)
 
 

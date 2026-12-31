@@ -162,6 +162,7 @@ static func _puff_mesh() -> Mesh:
 
 
 static func launch(who: Node3D, start: Vector3, dir: Vector3, _target: Node3D) -> Projectile:
+	var who_w = weakref(who)
 	var pr = Kit.launch(who, start, dir, "smoke", 30.0, 3.0, _ball_mesh(), 1.0)
 	var rm = Kit.shader_mat("kemuri_serit", RIBBON_SH)
 	for i in 2:   # uçuşan kâğıt şeritleri (kendi rüzgârında çırpınır)
@@ -174,7 +175,8 @@ static func launch(who: Node3D, start: Vector3, dir: Vector3, _target: Node3D) -
 		r.rotation.z = float(i) * 1.1
 		pr.add_child(r)
 	pr.on_hit = func(pos: Vector3, _t: Node3D) -> void:
-		burst(who, pos)
+		var who_: Node3D = who_w.get_ref()
+		burst(who_, pos)
 	return pr
 
 

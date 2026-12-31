@@ -296,7 +296,7 @@ static func tick(dt: float) -> void:
 
 static func _transport(dt: float) -> void:
 	var pl = Game.player
-	guards = guards.filter(func(g): return is_instance_valid(g) and not g.dead)
+	guards = guards.filter(func(g): return not Combat.out(g))
 	if guards.is_empty():
 		_to_fight_end()
 		return
@@ -410,7 +410,7 @@ static func _break_free() -> void:
 
 
 static func _fight(_dt: float) -> void:
-	guards = guards.filter(func(g): return is_instance_valid(g) and not g.dead)
+	guards = guards.filter(func(g): return not Combat.out(g))
 	if guards.is_empty():
 		_to_fight_end()
 
@@ -595,9 +595,9 @@ static func build_cell(I) -> void:
 		I.act(1.8, 5.6, 1.1, "prison_yard", L().t("[F] Avlu saatine çık (gündüz)"))
 	if Game.player:   # hücrenin içinde (girişin parmaklıkların dışına düşmesin)
 		var pl = Game.player
-		pl.get_tree().create_timer(0.6).timeout.connect(func():
+		pl.get_tree().create_timer(0.6).timeout.connect(Combat.if_alive([pl], func():
 			if is_instance_valid(pl) and Interiors.inst and Interiors.inst.inside == "prison_cell":
-				pl.global_position = Interiors.inst.L(0, 0.1, 6.8))
+				pl.global_position = Interiors.inst.L(0, 0.1, 6.8)))
 		var mates := npc_inmates(String(D().get("vid", "")))
 		if not mates.is_empty():   # aynı hapishanede yatan gerçek dünya kaçağı (AI eşitliği: onlar da yakalanıyor)
 			var q: Dictionary = mates.pick_random()

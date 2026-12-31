@@ -182,7 +182,7 @@ static func mud_mat() -> ShaderMaterial:
 	if _cache.has("mat"):
 		return _cache["mat"]
 	var sh = Shader.new()
-	sh.code = MUD_SHADER
+	sh.code = Game.sh(MUD_SHADER)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache["mat"] = m
@@ -193,7 +193,7 @@ static func skin_mat() -> ShaderMaterial:
 	if _cache.has("skin"):
 		return _cache["skin"]
 	var sh = Shader.new()
-	sh.code = SKIN_SHADER
+	sh.code = Game.sh(SKIN_SHADER)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache["skin"] = m
@@ -313,12 +313,12 @@ static func sink_free(n: Node3D, delay: float, t := 0.6) -> void:
 		return
 	var tw = n.create_tween()
 	tw.tween_interval(delay)
-	tw.tween_callback(func():
+	tw.tween_callback(Combat.if_alive([n], func():
 		if not is_instance_valid(n):
 			return
 		var t2 = n.create_tween()
 		t2.tween_property(n, "scale", Vector3(n.scale.x * 1.05, n.scale.y * 0.03, n.scale.z * 1.05), t).set_ease(Tween.EASE_IN)
-		t2.tween_callback(n.queue_free))
+		t2.tween_callback(n.queue_free)))
 
 
 ## Yerel +Z = d olacak yatay yön tabanı
@@ -620,9 +620,9 @@ static func _fly(mi: MeshInstance3D, p0: Vector3, v0: Vector3, g: float, size: f
 				mi.global_basis = Basis.looking_at(f, Vector3.UP if absf(f.y) < 0.95 else Vector3.RIGHT) * Basis.from_scale(Vector3(size / sqrt(k), size / sqrt(k), size * k))
 	var tw = mi.create_tween()
 	tw.tween_method(step, 0.0, max_t, max_t)
-	tw.tween_callback(func():
+	tw.tween_callback(Combat.if_alive([mi], func():
 		if not stt["done"] and is_instance_valid(mi):
-			mi.queue_free())
+			mi.queue_free()))
 
 
 ## Düşen topak yere yapışır: ezilip yırtık kenarlı küçük lekeye döner, yavaşça matlaşır, sonra yere çöker
@@ -761,10 +761,10 @@ static func bubble(pj: PathJutsu, pos: Vector3, s: float) -> void:
 	var tw = mi.create_tween()
 	tw.tween_property(mi, "scale", Vector3(s, s * 0.8, s), randf_range(0.35, 0.6)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw.tween_property(mi, "scale", Vector3(s * 1.5, s * 0.08, s * 1.5), 0.07)
-	tw.tween_callback(func():
+	tw.tween_callback(Combat.if_alive([mi], func():
 		if is_instance_valid(mi):
 			ripple(pj, mi.global_position, s * 0.6, s * 2.6, 0.5, 1.0, 0.0)
-			mi.queue_free())
+			mi.queue_free()))
 
 
 ## Halka dalgacık: r0'dan r1'e yayılıp söner
@@ -995,12 +995,14 @@ static func kodei_kasen(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.7)
 	var id = "deiton_kodei_kasen"
 	var tt = pj.tg(c, t, 26.0)
+	var tt_w = Combat.weak(tt)
 	var d = pj._face(c, tt)
 	pj.anim(c, "throw", 1.6)
 	var cw = weakref(c)
 	gather(pj, pj.hand_pos(c), c.global_position, 7, 0.28)   # hazırlık: çamur ele toplanır
 	for k in 3:
 		var fire = func():
+			var tt_ = tt_w.get_ref()
 			var cc = cw.get_ref()
 			if cc == null or not pj.live(cc):
 				return
@@ -1018,7 +1020,7 @@ static func kodei_kasen(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				if h and is_instance_valid(h) and pj.live(h):
 					clay_shell(pj, h, 1.8)
 					pj.st(h, "bind", 1.8)
-			var pr = pj.shot(cc, from, pj.aim_at(cc, tt, from).rotated(Vector3.UP, (k - 1) * 0.08), 30.0, holder, pj.inf(cc, id, 0.8, {"knock": 2.0, "kind": "heavy", "element": "deiton"}), tt, false, 1.4, on_hit)
+			var pr = pj.shot(cc, from, pj.aim_at(cc, tt_, from).rotated(Vector3.UP, (k - 1) * 0.08), 30.0, holder, pj.inf(cc, id, 0.8, {"knock": 2.0, "kind": "heavy", "element": "deiton"}), tt_, false, 1.4, on_hit)
 			pr.gravity = 4.0
 			pr.radius = 0.45
 			var dt_s = {"t": 0.0}
@@ -1441,9 +1443,9 @@ static func _slide_drip(pj: PathJutsu, p: Vector3) -> void:
 	tw.set_parallel(true)
 	tw.tween_property(mi, "global_position", g + Vector3.UP * 0.05, randf_range(0.9, 1.4)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_property(mi, "scale", Vector3(0.1, 0.34, 0.09), 0.9)
-	tw.chain().tween_callback(func():
+	tw.chain().tween_callback(Combat.if_alive([mi], func():
 		if is_instance_valid(mi):
-			_stick(mi, g, 0.25, 1.5, 0.3))
+			_stick(mi, g, 0.25, 1.5, 0.3)))
 
 
 ## Duvar bir atışı yutar: yüzeyde kabarıp kapanan çamur + aşağı düşen topaklar
@@ -1596,12 +1598,12 @@ static func nendo_kyoken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	at2.tween_interval(0.15)
 	at2.tween_property(arm, "rotation:x", deg_to_rad(-95.0), 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)   # yumruk iner
 	at2.tween_interval(0.6)
-	at2.tween_callback(func():   # parça parça dağılır
+	at2.tween_callback(Combat.if_alive([arm], func():   # parça parça dağılır
 		if not is_instance_valid(arm):
 			return
 		for q in 12:
 			var lp = Vector3(randf_range(-0.6, 0.6), randf_range(0.2, 4.8), randf_range(-0.6, 0.6))
-			chunk(pj, arm.global_transform * lp, Vector3(randf_range(-1.5, 1.5), randf_range(0.5, 2.5), randf_range(-1.5, 1.5)), randf_range(0.25, 0.5)))
+			chunk(pj, arm.global_transform * lp, Vector3(randf_range(-1.5, 1.5), randf_range(0.5, 2.5), randf_range(-1.5, 1.5)), randf_range(0.25, 0.5))))
 	at2.tween_property(arm, "scale", Vector3(0.8, 0.02, 0.8), 0.3).set_ease(Tween.EASE_IN)
 	at2.tween_callback(arm.queue_free)
 	splat(pj, base, 2.2, 2.0, 0.4, 0.4)

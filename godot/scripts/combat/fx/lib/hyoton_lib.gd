@@ -332,6 +332,9 @@ void fragment() {
 	float vz = -VERTEX.z;
 	a *= smoothstep(near_d * 0.3, near_d, vz);
 	float zd = texture(depth_tex, SCREEN_UV).r;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	zd = zd * 2.0 - 1.0;
+#endif
 	vec4 vp = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, zd, 1.0);
 	float sz = -vp.z / vp.w;
 	a *= clamp((sz - vz) / 1.0, 0.0, 1.0);
@@ -383,7 +386,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = code
+	sh.code = Game.sh(code)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[key] = m
@@ -858,11 +861,11 @@ static func mist(h: Node, pos: Vector3, size: float, life: float, o := {}) -> Me
 	tw.tween_property(mi, "scale", Vector3.ONE * size * (s0 + grow), life).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tw.tween_property(mi, "position", mi.position + drift * life, life)
 	var fin = float(o.get("fin", 0.15))
-	tw.tween_method(func(v: float):
+	tw.tween_method(Combat.if_alive([mi], func(v: float):
 		if is_instance_valid(mi):
 			var k = v / life
 			var e = minf(1.0, k / maxf(0.01, fin)) * minf(1.0, (1.0 - k) / 0.45)
-			mi.set_instance_shader_parameter("fade", clampf(e, 0.0, 1.0)), 0.0, life, life)
+			mi.set_instance_shader_parameter("fade", clampf(e, 0.0, 1.0))), 0.0, life, life)
 	tw.chain().tween_callback(mi.queue_free)
 	return mi
 
@@ -909,13 +912,13 @@ static func debris(h: Node, pos: Vector3, o := {}) -> void:
 		var spin = Vector3(randf_range(-9, 9), randf_range(-9, 9), randf_range(-9, 9))
 		var r0 = mi.rotation
 		var tw = mi.create_tween()
-		tw.tween_method(func(t: float):
+		tw.tween_method(Combat.if_alive([mi], func(t: float):
 			if not is_instance_valid(mi):
 				return
 			var p = p0 + v * t + Vector3.DOWN * 9.0 * t * t
 			if p.y < flo + 0.05:
 				p.y = flo + 0.05
 			mi.global_position = p
-			mi.rotation = r0 + spin * minf(t, 0.6), 0.0, life, life)
+			mi.rotation = r0 + spin * minf(t, 0.6)), 0.0, life, life)
 		tw.parallel().tween_method(func(f: float): mi.set_instance_shader_parameter("fade", f), 1.0, 0.0, life * 0.35).set_delay(life * 0.65)
 		tw.tween_callback(mi.queue_free)

@@ -122,12 +122,12 @@ static func _dive(who: Node3D) -> void:
 	var m = who.get("model")
 	_spray(Yk.gp(from + f * 0.8), Vector3.UP, 10)
 	Sfx.play("earth", from, 0.8, 0.8)
-	Yk.after(who, 0.16, func():
+	Yk.after(who, 0.16, Combat.if_alive([m], func():
 		if m != null and is_instance_valid(m):
-			m.visible = false)
+			m.visible = false))
 	var tw = who.create_tween()
 	tw.tween_interval(0.16)
-	tw.tween_method(func(u: float):
+	tw.tween_method(Combat.if_alive([who], func(u: float):
 		if not is_instance_valid(who):
 			return
 		if who is Player:
@@ -139,7 +139,7 @@ static func _dive(who: Node3D) -> void:
 		p.y = Game.ground_height(p.x, p.z)
 		who.global_position = p
 		if who is CharacterBody3D:
-			who.velocity = Vector3.ZERO, 0.0, 1.0, DIVE_T)
+			who.velocity = Vector3.ZERO), 0.0, 1.0, DIVE_T)
 	tw.tween_callback(func():
 		if m != null and is_instance_valid(m):
 			m.visible = true
@@ -165,9 +165,9 @@ static func _fire_hand(who: Node3D, dmg: float) -> void:
 	var cable = Yk.chain(scene, _cable(), func(): return (h as Node3D).global_position if is_instance_valid(h) else a, func(): return c.global_position if is_instance_valid(c) else a, 0.62, 80, 0.14, 0.05)
 	var b = Basis.looking_at(-(end - a).normalized(), Vector3.UP)
 	var tw = c.create_tween()
-	tw.tween_method(func(u: float):
+	tw.tween_method(Combat.if_alive([c], func(u: float):
 		if is_instance_valid(c):
-			c.global_transform = Transform3D(b * Basis(Vector3.BACK, u * 40.0), a.lerp(end, u)), 0.0, 1.0, 0.2)
+			c.global_transform = Transform3D(b * Basis(Vector3.BACK, u * 40.0), a.lerp(end, u))), 0.0, 1.0, 0.2)
 	tw.tween_callback(func():
 		if is_instance_valid(who):
 			for x in Combat.hit_sphere(who, end, 1.4, {"dmg": dmg, "knock": 2.0, "kind": "heavy", "hitstop": 0.06, "melee": false}):
@@ -175,9 +175,9 @@ static func _fire_hand(who: Node3D, dmg: float) -> void:
 					x.velocity = (who.global_position - x.global_position).normalized() * 12.0 + Vector3.UP * 2.0
 		_spray(end, Vector3.UP, 5))
 	tw.tween_interval(0.08)
-	tw.tween_method(func(u: float):
+	tw.tween_method(Combat.if_alive([c, h], func(u: float):
 		if is_instance_valid(c) and is_instance_valid(h):
-			c.global_position = end.lerp((h as Node3D).global_position, u), 0.0, 1.0, 0.26)
+			c.global_position = end.lerp((h as Node3D).global_position, u)), 0.0, 1.0, 0.26)
 	tw.tween_callback(func():
 		if is_instance_valid(h):
 			(h as Node3D).visible = true

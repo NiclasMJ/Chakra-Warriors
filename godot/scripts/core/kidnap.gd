@@ -314,7 +314,7 @@ static func _trackers(rec: Dictionary) -> void:
 static func _team_tick() -> void:
 	if team.is_empty():
 		return
-	var alive: Array = team.filter(func(e): return is_instance_valid(e) and not e.is_dead())
+	var alive: Array = team.filter(func(e): return not Combat.out(e))
 	if alive.is_empty():
 		team.clear()
 		Hud.msg(L().t("Takımı durdurdun; %s hâlâ elinde.") % String(team_rec.get("name", "")), Color(0.9, 0.7, 0.4), 5.0)

@@ -268,7 +268,7 @@ const SETS := {
 	"set_kiri_kunoichi": {"name": "Kiri Kunoichi Shōzoku", "slot": "set", "price": 1200, "rank": 2, "village": "kiri", "sex": "f", "desc": "Kiri kunoichilerinin dikey çizgili zeytin tuniği, krem yaka ve bol siyah pantolon.",
 		"stats": {"def": 9, "speed": 0.04, "melee": 0.04}, "c1": Color(0.42, 0.38, 0.22), "c2": Color(0.42, 0.38, 0.22),
 		"parts": [["sandalet", Color(0.1, 0.1, 0.12), Color(0.92, 0.92, 0.9)]]},
-	"set_kiri_atki": {"name": "Kiri Atki Shōzoku", "slot": "set", "price": 1500, "rank": 3, "village": "kiri", "desc": "Sade açık üst ve boyna sarılı kalın atkı. Kiri'nin genç ustalarının giysisi.",
+	"set_kiri_atki": {"name": "Kiri Erimaki Shōzoku", "slot": "set", "price": 1500, "rank": 3, "village": "kiri", "desc": "Sade açık üst ve boyna sarılı kalın atkı. Kiri'nin genç ustalarının giysisi.",
 		"stats": {"def": 11, "chakra": 35, "hp": 20}, "c1": Color(0.5, 0.54, 0.6), "c2": Color(0.5, 0.54, 0.6),
 		"parts": [["sandalet", Color(0.1, 0.1, 0.12), Color(0.92, 0.92, 0.9)]]},
 	"set_suna_rojo": {"name": "Suna Rōjo Shōzoku", "slot": "set", "price": 1500, "rank": 3, "village": "suna", "sex": "f", "desc": "Suna'nın yaşlı ustalarının uzun gri giysisi ve boynu saran kalın krem örtü.",

@@ -5,6 +5,7 @@ extends Control
 ## mürekkep can / chakra / stamina çubukları, mon sikkesi yığını, kütükler, EXP, klan kaynağı. Hud her karede set_state çağırır;
 ## yalnız görünür değer değişince yeniden çizilir.
 
+const UIMesh = preload("res://scripts/ui/ui_mesh.gd")   # çokgenleri tek çizim çağrısında toplar
 const W := 720.0
 const H := 239.0
 const C := Vector2(72, 80)      # portre merkezi
@@ -64,6 +65,7 @@ var _hash_s := 0     # sabit katman (portre, parşömen, çubuk çerçeveleri): 
 var dyn: Control
 var _fills := {}     # hp / ck / xp / kr -> ColorRect (GPU gölgelendirici dolgu: akan enerji dokusu)
 static var _fill_shader: Shader
+static var _log_meshes := {}   # yanan kütük sayısı -> UIMesh
 var portrait_tex: Texture2D = null
 var el_col: Color = LazyFx.g("UI").GOLD
 
@@ -96,7 +98,7 @@ func _init() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # çerçeve 0.72 ölçekte: dokular küçülünce tırtıklanmasın
 	if _fill_shader == null:
 		_fill_shader = Shader.new()
-		_fill_shader.code = FILL_SHADER
+		_fill_shader.code = Game.sh(FILL_SHADER)
 	for kv in [["hp", HP_R], ["ck", CK_R], ["st", ST_R], ["xp", XP_R], ["kr", KR_R]]:
 		var cr := ColorRect.new()
 		var rr: Rect2 = kv[1]
@@ -191,10 +193,10 @@ func _metal(pts: PackedVector2Array, c: Vector2, r: float, light: Color, dark: C
 	draw_polygon(pts, cols)
 
 
-func _outline(pts: PackedVector2Array, col: Color, w: float) -> void:
+static func _outline(m: UIMesh, pts: PackedVector2Array, col: Color, w: float) -> void:
 	var p := pts.duplicate()
 	p.append(pts[0])
-	draw_polyline(p, col, w, true)
+	m.polyline(p, col, w, true)
 
 
 func _t(c: Control, f: Font, p: Vector2, s: String, fs: int, col: Color, ow := 4, ol := Color(0, 0, 0, 0.85)) -> void:
@@ -228,8 +230,10 @@ func _draw() -> void:
 	_bar_frame(CK_R)
 	_bar_frame(ST_R)
 	_bar_frame(XP_R)
-	_ticks(XP_R)
-	_leaf(Vector2(COL_X + 11, XP_R.get_center().y), 22.0)
+	var m := UIMesh.new()
+	_ticks(m, XP_R)
+	_leaf(m, Vector2(COL_X + 11, XP_R.get_center().y), 22.0)
+	m.draw(self)
 	_t(self, cf, Vector2(COL_X + 28, XP_R.get_center().y + 6), LazyFx.g("Lang").t("GÜÇ"), 17, Color(0.98, 0.7, 0.38), 4)
 	# Ryō + kütük satırı: kısa mürekkep oluk üstünde
 	draw_style_box(LazyFx.g("UI").brush(Color(0.02, 0.018, 0.016, 0.72), "a", 0), Rect2(BX - 10, 182, 250, 32))
@@ -238,8 +242,10 @@ func _draw() -> void:
 	var cl: Dictionary = st["clan"]
 	if not cl.is_empty():
 		_bar_frame(KR_R)
-		_ticks(KR_R)
-		_gem(Vector2(COL_X + 11, KR_R.get_center().y), cl["c"])
+		m.clear()
+		_ticks(m, KR_R)
+		_gem(m, Vector2(COL_X + 11, KR_R.get_center().y), cl["c"])
+		m.draw(self)
 
 
 ## Hareketli katman: değerler, stamina, Ryō, kawarimi hakları (dolgular GPU gölgelendiricide)
@@ -255,8 +261,14 @@ func _draw_dyn() -> void:
 	_t(dyn, f, Vector2(COL_X, CK_R.position.y + 15), "%d / %d" % [st["ck"], st["ck_max"]], 16, Color(0.72, 0.86, 1.0), 4)
 	_t(dyn, f, Vector2(COL_X, ST_R.position.y + 12), "%d / %d" % [st["sta"], st["sta_max"]], 14, ST_COL.lerp(Color.WHITE, 0.45), 4)
 	_t(dyn, f, Vector2(BX + 66, 205), "%s Ryō" % _num(st["ryo"]), 18, Color(1.0, 0.86, 0.5), 4, Color(0.12, 0.06, 0.0, 0.9))
-	for i in 4:
-		_log(dyn, Vector2(432 + i * 24, 198), i < st["subs"])
+	# kütükler: hak sayısı başına bir kez kurulan tek ağ (bu katman can / chakra değiştikçe yeniden çizilir)
+	var lit := clampi(int(st["subs"]), 0, 4)
+	if not _log_meshes.has(lit):
+		var lm := UIMesh.new()
+		for i in 4:
+			_log(lm, Vector2(432 + i * 24, 198), i < lit)
+		_log_meshes[lit] = lm
+	_log_meshes[lit].draw(dyn)
 	var cl: Dictionary = st["clan"]
 	if not cl.is_empty():
 		var lt := String(cl["l"])
@@ -291,10 +303,10 @@ func _bar_frame(r: Rect2) -> void:
 
 
 ## Ölçek çentikleri (ince çubuk boşken delik gibi görünmesin)
-func _ticks(r: Rect2) -> void:
+func _ticks(m: UIMesh, r: Rect2) -> void:
 	for i in range(1, 10):
 		var x := r.position.x + r.size.x * float(i) / 10.0
-		draw_line(Vector2(x, r.position.y + 1.0), Vector2(x, r.end.y - 1.0), Color(1, 1, 1, 0.1), 1.0)
+		m.line(Vector2(x, r.position.y + 1.0), Vector2(x, r.end.y - 1.0), Color(1, 1, 1, 0.1), 1.0)
 
 
 ## İsim plakası: yırtık kenarlı washi şerit, mürekkep isim, sağ uçta kırmızı hanko
@@ -339,8 +351,11 @@ func _draw_portrait() -> void:
 		var fb = LazyFx.g("UI").title_font()
 		var w = fb.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
 		draw_string(fb, C + Vector2(-w * 0.5, 14), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, LazyFx.g("UI").CREAM)
-	draw_arc(C, 43.0, 0.0, TAU, 64, Color(0, 0, 0, 0.75), 2.5, true)
-	draw_arc(C, 45.0, 0.0, TAU, 64, Color(LazyFx.g("UI").CREAM, 0.18), 1.0, true)
+	var m := UIMesh.new()
+	m.arc(C, 43.0, 0.0, TAU, 64, Color(0, 0, 0, 0.75), 2.5, true)
+	m.arc(C, 45.0, 0.0, TAU, 64, Color(LazyFx.g("UI").CREAM, 0.18), 1.0, true)
+	m.draw(self)
+	m.clear()
 	# ensō: önce gölgesi, sonra kırmızı fırça halkası
 	var er := Rect2(C - Vector2(78, 78), Vector2(156, 156))
 	draw_texture_rect(LazyFx.g("UI")._t("enso"), Rect2(er.position + Vector2(2, 3), er.size), false, Color(0, 0, 0, 0.55))
@@ -353,60 +368,57 @@ func _draw_portrait() -> void:
 		var dsh := PackedVector2Array()
 		for q in d:
 			dsh.append(q + Vector2(1, 1.5))
-		draw_colored_polygon(dsh, Color(0, 0, 0, 0.6))
+		m.fill(dsh, Color(0, 0, 0, 0.6))
 		if i < int(st["rk"]):
-			draw_colored_polygon(d, LazyFx.g("UI").CREAM)
-			_outline(d, Color(0.08, 0.05, 0.03, 0.9), 1.2)
-			draw_circle(sp, 1.6, LazyFx.g("UI").ACCENT)
+			m.fill(d, LazyFx.g("UI").CREAM)
+			_outline(m, d, Color(0.08, 0.05, 0.03, 0.9), 1.2)
+			m.circle(sp, 1.6, LazyFx.g("UI").ACCENT)
 		else:
-			draw_colored_polygon(d, Color(0.06, 0.055, 0.05, 0.92))
-			_outline(d, Color(LazyFx.g("UI").CREAM, 0.45), 1.0)
+			m.fill(d, Color(0.06, 0.055, 0.05, 0.92))
+			_outline(m, d, Color(LazyFx.g("UI").CREAM, 0.45), 1.0)
+	m.draw(self)
 
 
 ## Ryō: ipe dizili mon sikkeleri (yan yana üç yığın), soluk altın, kare delik, mürekkep kenar
 func _coins(base: Vector2) -> void:
+	var m := UIMesh.new()
 	var stacks := [[0.0, 3], [17.0, 4], [34.0, 2]]
 	for s in stacks:
 		var x: float = base.x + s[0]
 		for k in int(s[1]):
 			var cy := base.y + 4.0 - float(k) * 3.6
 			var rim := _ell(Vector2(x, cy + 2.2), 8.5, 3.6, 20)
-			draw_colored_polygon(rim, Color(0.42, 0.28, 0.08))
-			draw_rect(Rect2(x - 8.5, cy, 17.0, 2.2), Color(0.5, 0.34, 0.1))
+			m.fill(rim, Color(0.42, 0.28, 0.08))
+			m.rect(Rect2(x - 8.5, cy, 17.0, 2.2), Color(0.5, 0.34, 0.1))
 			var top := _ell(Vector2(x, cy), 8.5, 3.6, 20)
 			var cols := PackedColorArray()
 			for q in top:
 				cols.append(Color(1.0, 0.86, 0.48).lerp(Color(0.78, 0.56, 0.2), clampf((q.x - x + 8.5) / 17.0, 0.0, 1.0)))
-			draw_polygon(top, cols)
-			_outline(top, Color(0.12, 0.07, 0.02, 0.85), 1.0)
-			draw_rect(Rect2(x - 2.0, cy - 1.0, 4.0, 2.0), Color(0.1, 0.06, 0.02))
+			m.poly(top, cols)
+			_outline(m, top, Color(0.12, 0.07, 0.02, 0.85), 1.0)
+			m.rect(Rect2(x - 2.0, cy - 1.0, 4.0, 2.0), Color(0.1, 0.06, 0.02))
 	# ip: sikkelerin ortasından geçen kırmızı bağ
-	draw_line(base + Vector2(-6, -6), base + Vector2(40, -4), Color(LazyFx.g("UI").ACCENT, 0.9), 1.5, true)
+	m.line(base + Vector2(-6, -6), base + Vector2(40, -4), Color(LazyFx.g("UI").ACCENT, 0.9), 1.5, true)
+	m.draw(self)
 
 
 ## Kawarimi kütüğü: yuvarlak ahşap kesit + gövde, mürekkep kontur ve halkalar; hak yoksa sönük
-func _log(c: Control, p: Vector2, lit: bool) -> void:
+func _log(m: UIMesh, p: Vector2, lit: bool) -> void:
 	var a := 1.0 if lit else 0.3
 	var ink := Color(0.06, 0.035, 0.02, 0.95 * a)
 	var body := PackedVector2Array([p + Vector2(-7, -6.5), p + Vector2(10, -6.5), p + Vector2(10, 6.5), p + Vector2(-7, 6.5)])
-	c.draw_polygon(body, PackedColorArray([Color(0.72, 0.48, 0.25, a), Color(0.62, 0.4, 0.2, a), Color(0.36, 0.21, 0.09, a), Color(0.42, 0.25, 0.11, a)]))
-	c.draw_line(p + Vector2(-4, -2), p + Vector2(9, -2.5), Color(0.3, 0.16, 0.06, 0.6 * a), 1.0, true)   # kabuk çizgisi
-	c.draw_line(p + Vector2(-3, 2.5), p + Vector2(9, 3), Color(0.3, 0.16, 0.06, 0.6 * a), 1.0, true)
-	c.draw_polyline(PackedVector2Array([p + Vector2(-7, -6.5), p + Vector2(10, -6.5), p + Vector2(10, 6.5), p + Vector2(-7, 6.5)]), ink, 1.4, true)
+	m.poly(body, PackedColorArray([Color(0.72, 0.48, 0.25, a), Color(0.62, 0.4, 0.2, a), Color(0.36, 0.21, 0.09, a), Color(0.42, 0.25, 0.11, a)]))
+	m.line(p + Vector2(-4, -2), p + Vector2(9, -2.5), Color(0.3, 0.16, 0.06, 0.6 * a), 1.0, true)   # kabuk çizgisi
+	m.line(p + Vector2(-3, 2.5), p + Vector2(9, 3), Color(0.3, 0.16, 0.06, 0.6 * a), 1.0, true)
+	m.polyline(PackedVector2Array([p + Vector2(-7, -6.5), p + Vector2(10, -6.5), p + Vector2(10, 6.5), p + Vector2(-7, 6.5)]), ink, 1.4, true)
 	var cap := _ell(p + Vector2(-7, 0), 4.2, 6.5, 18)
-	c.draw_colored_polygon(cap, Color(0.93, 0.76, 0.5, a))
-	_poly_line(c, cap, ink, 1.4)
-	c.draw_arc(p + Vector2(-7, 0), 2.2, 0.0, TAU, 12, Color(0.5, 0.3, 0.12, 0.8 * a), 1.0, true)
-
-
-static func _poly_line(c: Control, pts: PackedVector2Array, col: Color, w: float) -> void:
-	var q := pts.duplicate()
-	q.append(pts[0])
-	c.draw_polyline(q, col, w, true)
+	m.fill(cap, Color(0.93, 0.76, 0.5, a))
+	_outline(m, cap, ink, 1.4)
+	m.arc(p + Vector2(-7, 0), 2.2, 0.0, TAU, 12, Color(0.5, 0.3, 0.12, 0.8 * a), 1.0, true)
 
 
 ## Yaprak simgesi (Güç çubuğu: sıradaki Güç puanına ilerleme)
-func _leaf(c: Vector2, s: float) -> void:
+func _leaf(m: UIMesh, c: Vector2, s: float) -> void:
 	var pts := PackedVector2Array()
 	var rot := -0.65
 	var n := 10
@@ -425,21 +437,21 @@ func _leaf(c: Vector2, s: float) -> void:
 	var sh := PackedVector2Array()
 	for q in clean:
 		sh.append(q + Vector2(1, 1.5))
-	draw_colored_polygon(sh, Color(0, 0, 0, 0.5))
+	m.fill(sh, Color(0, 0, 0, 0.5))
 	var lc := PackedColorArray()
 	for q in clean:
 		lc.append(Color(1.0, 0.76, 0.4).lerp(Color(0.85, 0.42, 0.14), clampf((q.y - c.y + s * 0.5) / s, 0.0, 1.0)))
-	draw_polygon(clean, lc)
-	_outline(clean, Color(0.12, 0.05, 0.02, 0.95), 1.3)
-	draw_line(c + Vector2(-s * 0.6, 0).rotated(rot), c + Vector2(s * 0.35, 0).rotated(rot), Color(0.25, 0.12, 0.04, 0.8), 1.2, true)
+	m.poly(clean, lc)
+	_outline(m, clean, Color(0.12, 0.05, 0.02, 0.95), 1.3)
+	m.line(c + Vector2(-s * 0.6, 0).rotated(rot), c + Vector2(s * 0.35, 0).rotated(rot), Color(0.25, 0.12, 0.04, 0.8), 1.2, true)
 
 
 ## Elmas simge (klan kaynağı): gümüş çerçeve + renkli taş
-func _gem(c: Vector2, col: Color) -> void:
+func _gem(m: UIMesh, c: Vector2, col: Color) -> void:
 	var outer := PackedVector2Array([c + Vector2(0, -11), c + Vector2(9, 0), c + Vector2(0, 11), c + Vector2(-9, 0)])
 	var inner := PackedVector2Array([c + Vector2(0, -7), c + Vector2(5.5, 0), c + Vector2(0, 7), c + Vector2(-5.5, 0)])
-	draw_colored_polygon(PackedVector2Array([outer[0] + Vector2(0, 2), outer[1] + Vector2(0, 2), outer[2] + Vector2(0, 2), outer[3] + Vector2(0, 2)]), Color(0, 0, 0, 0.45))
-	draw_colored_polygon(outer, Color(0.05, 0.045, 0.04))
-	_outline(outer, Color(LazyFx.g("UI").TEXT, 0.45), 1.0)
-	draw_colored_polygon(inner, col)
-	draw_line(c + Vector2(-2, -3), c + Vector2(1, -5), Color(1, 1, 1, 0.7), 1.2, true)
+	m.fill(PackedVector2Array([outer[0] + Vector2(0, 2), outer[1] + Vector2(0, 2), outer[2] + Vector2(0, 2), outer[3] + Vector2(0, 2)]), Color(0, 0, 0, 0.45))
+	m.fill(outer, Color(0.05, 0.045, 0.04))
+	_outline(m, outer, Color(LazyFx.g("UI").TEXT, 0.45), 1.0)
+	m.fill(inner, col)
+	m.line(c + Vector2(-2, -3), c + Vector2(1, -5), Color(1, 1, 1, 0.7), 1.2, true)

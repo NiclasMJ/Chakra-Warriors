@@ -46,6 +46,7 @@ static func build_all(parent: Node3D) -> void:
 ## Akışla köy kuran düğüm: yaklaşınca kur (eşzamansız, kare kare), uzaklaşınca sil
 class VillageStream extends Node3D:
 	var built := {}   # id -> {node, inter, done}
+	var hold_until := 0   # bu ana dek (msn) uzak köy silinmez: yükleme ekranında beklenen köy, oyuncu inmeden "uzak" diye siliniyordu
 	var _t := 0.0
 
 	func _build(node: Node3D, v: Dictionary, rec: Dictionary) -> void:
@@ -54,7 +55,7 @@ class VillageStream extends Node3D:
 		if not is_instance_valid(node):
 			return
 		if cached != null:
-			rec["done"] = true
+			_ready_village(rec)
 			return
 		var snap = LazyFx.g("VillageBake").snapshot(id)
 		await BuildSites.build_village(node, v, rec)
@@ -69,7 +70,18 @@ class VillageStream extends Node3D:
 			node.add_child(bake_root)
 			LazyFx.g("VillageBake").split_bodies(bake_root)
 			LazyFx.g("VillageBake").save(bake_root, id, snap)
+		_ready_village(rec)
+
+	## Köy tamam. Oyuncu kurulum bitmeden buraya geldiyse kaya dağı üstüne kurulmuş olabilir: içeride kaldıysa dışarı alınır
+	func _ready_village(rec: Dictionary) -> void:
 		rec["done"] = true
+		for i in 2:   # yeni çarpışmalar aramaya görünsün
+			await get_tree().physics_frame
+			if not is_inside_tree():
+				return
+		var main = get_tree().current_scene
+		if main != null and main.has_method("free_from_rock"):
+			main.free_from_rock()
 
 	## Hızlı seyahat: hedef köyü hemen kurmaya başla (yükleme ekranı bunu bekler)
 	func request(id: String) -> Dictionary:
@@ -102,7 +114,7 @@ class VillageStream extends Node3D:
 				add_child(node)
 				built[id] = {"node": node, "inter": [], "before": Interact.items.size(), "done": false}
 				_build(node, v, built[id])
-			elif d > VILLAGE_FREE_R and built.has(id) and built[id]["done"]:
+			elif d > VILLAGE_FREE_R and built.has(id) and built[id]["done"] and Time.get_ticks_msec() > hold_until:
 				unload(id)
 
 	## Köyü sil (noktaları dahil)
@@ -295,7 +307,7 @@ static func frame_busy() -> bool:
 		return false
 	return Time.get_ticks_usec() - _bf_t > int((100.0 if boost else minf(budget_ms, FRAME_BUDGET_MS)) * 1000.0)
 static func _yield() -> void:
-	if Time.get_ticks_msec() - _ylast < budget_ms:
+	if Time.get_ticks_msec() - _ylast < (maxf(budget_ms, 100.0) if boost else budget_ms):
 		return   # bütçe dolmadı: aynı karede devam (her 12 evde bir kare beklemek binlerce evde dakikalar sürüyordu)
 	await Engine.get_main_loop().process_frame
 	_ylast = Time.get_ticks_msec()

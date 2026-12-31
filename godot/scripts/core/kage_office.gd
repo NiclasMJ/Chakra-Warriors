@@ -222,7 +222,7 @@ static func squad_talk(i: int) -> void:
 				if n.has_meta("squad_i") and int(n.get_meta("squad_i")) == i and n.has_method("vanish"):
 					n.going_home = true
 					n.goal = (Interiors.inst.office_door if Interiors.inst.office_door != Vector3.INF else Interiors.inst.origin + Vector3(0, 0, 0.5)) if Interiors.inst else n.global_position
-					n.get_tree().create_timer(3.0).timeout.connect(func(): if is_instance_valid(n): n.vanish())})
+					n.get_tree().create_timer(3.0).timeout.connect(Combat.if_alive([n], func(): if is_instance_valid(n): n.vanish()))})
 	if opts.is_empty():
 		txt += "\n" + L().t("Şu an verilecek bir görev talebi yok; emrinizi bekliyoruz.")
 	Hud.dialog(who, txt, opts)

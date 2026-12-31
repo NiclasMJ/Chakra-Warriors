@@ -204,7 +204,7 @@ void fragment() {
 static func _shader(key: String, code: String) -> Shader:
 	if not _sh.has(key):
 		var s := Shader.new()
-		s.code = code
+		s.code = Game.sh(code)
 		_sh[key] = s
 	return _sh[key]
 
@@ -655,17 +655,17 @@ static func karasu_bunshin_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void
 		tw.tween_callback(cr.queue_free)
 	pj.decoy(c, c.global_position, 6.0)
 	if tt:
-		pj.after(0.8, func():
+		pj.after(0.8, Combat.if_alive([tt], func():
 			if not is_instance_valid(tt):
 				return
 			for e in pj.enemies_near(c, tt.global_position, 3.0):
 				if is_instance_valid(e) and not e.is_dead():
 					pj.st(e, "stun", 1.5)
 					e.take_hit(pj.inf(c, "karasu_bunshin_no_jutsu", 0.4, {"knock": 2.0, "kind": "light"}))
-			pj.after(0.6, func():
+			pj.after(0.6, Combat.if_alive([tt], func():
 				if is_instance_valid(tt):
 					burst(pj, tt.global_position + Vector3.UP * 1.6, _m_feather(), cel(Color.WHITE, 0.005), 46, 2.0, {"r": 1.4, "vmin": 0.5, "vmax": 2.5, "g": Vector3(0, -1.4, 0), "damp": 1.5, "spin": 260.0, "smin": 0.9, "smax": 1.5})
-					_feather_litter(pj, tt.global_position, 16, 1.8)))
+					_feather_litter(pj, tt.global_position, 16, 1.8)))))
 	Sfx.play("whoosh", c.global_position, 1.3)
 
 
@@ -804,10 +804,10 @@ static func mikazuki_no_mai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		Sfx.play("clink", hit_at, 0.9)
 		for n in range(1, 3):
 			var cl2 = actors[n]
-			pj.after(0.35, func():
+			pj.after(0.35, Combat.if_alive([cl2], func():
 				if is_instance_valid(cl2):
 					_moon_glint(pj, cl2.global_position + Vector3.UP * 1.0, d0, 0.8)
-					cl2.queue_free())
+					cl2.queue_free()))
 	pj.every(0.42, 1.0 / 60.0, step, finish)
 
 
@@ -944,6 +944,8 @@ static func _paper_litter(pj: PathJutsu, pos: Vector3, n: int, r: float) -> void
 ## 36 katlanmış kâğıt şuriken ve kâğıt kelebekler bedenin çevresinde döner (kalkan), sonra şurikenler hedefe yağar;
 ## kâğıtlar süzülüp yere serilir.
 static func shikigami_no_mai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var t_w = weakref(t)
+	var c_w = weakref(c)
 	pj.busy(c, 1.4)
 	pj.anim(c, "cast", 1.0)
 	var sheet_m := cel(PAPER, 0.006, PAPER_INK)
@@ -951,6 +953,7 @@ static func shikigami_no_mai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		_paper_stream(pj, pj.hand_pos(c, k == 0), c.global_position + Vector3.UP * 1.2 + c.face_dir().cross(Vector3.UP) * (k * 2 - 1) * 2.0, 22, sheet_m)
 	_paper_wings(pj, c, 1.4, cel(PAPER, 0.008, PAPER_INK))
 	var ring = Node3D.new()
+	var ring_w = Combat.weak(ring)
 	pj.get_tree().current_scene.add_child(ring)
 	var star_mesh := _m_origami_star()
 	var star_m := cel(PAPER, 0.008, PAPER_INK)
@@ -966,8 +969,10 @@ static func shikigami_no_mai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	if c is Player:
 		Buffs.add("shikigami", 1.2, {"armor": 0.3, "_name": "Kâğıt Kalkan"})
 	var orbit = func(_i, k):
-		if pj.live(c) and is_instance_valid(ring):
-			ring.global_position = c.global_position + Vector3.UP * 1.1
+		var ring_ = ring_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if pj.live(c_) and is_instance_valid(ring_):
+			ring_.global_position = c_.global_position + Vector3.UP * 1.1
 			for n in stars.size():
 				var a = TAU * n / stars.size() + k * 9.0
 				stars[n].position = Vector3(cos(a) * (1.5 + sin(n) * 0.35), sin(n * 1.7) * 0.9, sin(a) * (1.5 + sin(n) * 0.35))
@@ -977,22 +982,25 @@ static func shikigami_no_mai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				flies[n].position = Vector3(cos(b) * 2.3, 0.6 + sin(k * 12.0 + n) * 0.5, sin(b) * 2.3)
 				flies[n].rotation.y = -b
 	var release = func():
-		if not is_instance_valid(ring):
+		var t_: Node3D = t_w.get_ref()
+		var ring_ = ring_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if not is_instance_valid(ring_):
 			return
-		if not is_instance_valid(c):
-			ring.queue_free()
+		if not is_instance_valid(c_):
+			ring_.queue_free()
 			return
-		var tt = pj.tg(c, t, 30.0)
+		var tt = pj.tg(c_, t_, 30.0)
 		for n in stars.size():
 			var from = stars[n].global_position
-			var pr = pj.shot(c, from, pj.aim_at(c, tt, from).rotated(Vector3.UP, randf_range(-0.1, 0.1)), 45.0, mi(star_mesh, star_m), pj.inf(c, "shikigami_no_mai", 0.08, {"knock": 1.0, "kind": "light", "bleed": 1.0}), null, false, 1.2)
+			var pr = pj.shot(c_, from, pj.aim_at(c_, tt, from).rotated(Vector3.UP, randf_range(-0.1, 0.1)), 45.0, mi(star_mesh, star_m), pj.inf(c_, "shikigami_no_mai", 0.08, {"knock": 1.0, "kind": "light", "bleed": 1.0}), null, false, 1.2)
 			pr.spin = Vector3(0, 40, 0)
 			if n % 3 == 0:
 				_paper_tail(pj, pr, sheet_m)
-		burst(pj, ring.global_position, _m_sheet(), cel(PAPER, 0.006, PAPER_INK), 34, 2.2, {"r": 1.6, "vmin": 0.3, "vmax": 1.6, "g": Vector3(0, -1.3, 0), "damp": 1.0, "spin": 240.0})
-		_paper_litter(pj, c.global_position, 18, 2.2)
-		ring.queue_free()
-		Sfx.play("whoosh", c.global_position, 1.3)
+		burst(pj, ring_.global_position, _m_sheet(), cel(PAPER, 0.006, PAPER_INK), 34, 2.2, {"r": 1.6, "vmin": 0.3, "vmax": 1.6, "g": Vector3(0, -1.3, 0), "damp": 1.0, "spin": 240.0})
+		_paper_litter(pj, c_.global_position, 18, 2.2)
+		ring_.queue_free()
+		Sfx.play("whoosh", c_.global_position, 1.3)
 	pj.every(1.1, 1.0 / 30.0, orbit, release)
 
 
@@ -1066,7 +1074,7 @@ static func zankuha(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 22.0)
 	_air_suck(pj, pj.hand_pos(c, true), 0.5)
 	for k in 3:
-		pj.after(0.15 + k * 0.12, func():
+		pj.after(0.15 + k * 0.12, Combat.if_alive([c], func():
 			if not pj.live(c):
 				return
 			var from = pj.hand_pos(c, k % 2 == 0)
@@ -1076,10 +1084,10 @@ static func zankuha(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			pr.radius = 1.0
 			rm.create_tween().tween_property(rm, "scale", Vector3.ONE * 2.8, 0.75)
 			_palm_pop(pj, from, dir)
-			pj.every(0.75, 0.1, func(_i, _k):
+			pj.every(0.75, 0.1, Combat.if_alive([pr], func(_i, _k):
 				if is_instance_valid(pr):
-					_scour(pj, pj.gp(pr.global_position), dir), Callable())
-			Sfx.play("wind", from, 1.3, 0.5))
+					_scour(pj, pj.gp(pr.global_position), dir)), Callable())
+			Sfx.play("wind", from, 1.3, 0.5)))
 
 
 ## Büyük basınç yelpazesi: avuçlardan ışınsal açılan, birbirine eğik beş dilim akım çizgisi (çizgiler dışa akar)
@@ -1175,9 +1183,9 @@ static func daihoko(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 1.0)
 	var d = pj.fwd(c, t)
 	for k in 2:
-		pj.after(k * 0.1, func():
+		pj.after(k * 0.1, Combat.if_alive([c], func():
 			if pj.live(c):
-				_roar_ring(pj, pj._mouth_pos(c) + d * 1.2, d, 2.2, 0.3, 0.16))
+				_roar_ring(pj, pj._mouth_pos(c) + d * 1.2, d, 2.2, 0.3, 0.16)))
 	pj.after(0.25, func():
 		for k in 8:
 			pj.after(k * 0.05, func():
@@ -1319,7 +1327,9 @@ static func _doki_sink(pj: PathJutsu, dk: Node3D) -> void:
 ## yeri ışınsal yarar, pençe üç kemik kesiği bırakır, sargılının ruh solucanları mor topakçıklara dağılır; sonunda Doki'ler
 ## yere gömülür. Gerçek modeller: Doki (scripts/actors/doki.gd).
 static func mateki_genbu_sokyoku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 26.0)
+	var tt_w = Combat.weak(tt)
 	var dur = 8.0
 	pj.busy(c, 1.0)
 	var m = c.get("model")
@@ -1328,9 +1338,9 @@ static func mateki_genbu_sokyoku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var d = pj.fwd(c, t)
 	var side = d.cross(Vector3.UP)
 	for k in 3:
-		pj.after(k * 0.15, func():
+		pj.after(k * 0.15, Combat.if_alive([c], func():
 			if pj.live(c):
-				_melody(pj, pj._mouth_pos(c), d))
+				_melody(pj, pj._mouth_pos(c), d)))
 	var dokis = []
 	for k in 3:
 		var at = pj.gp(c.global_position - d * 1.5 + side * (k - 1) * 4.2)
@@ -1342,10 +1352,11 @@ static func mateki_genbu_sokyoku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	Sfx.play("poof", c.global_position, 0.6)
 	# ezgi sürerken her Doki sırayla saldırır (ritim: 1.1 sn); hedefe doğru ağır adımlarla yürür
 	var beat = {"n": 0}
-	pj.every(dur, 0.1, func(_i, _k):
+	pj.every(dur, 0.1, Combat.if_alive([c], func(_i, _k):
+		var tt_ = tt_w.get_ref()
 		if not pj.live(c):
 			return
-		var cur = tt if pj.live(tt) else pj.tg(c, null, 26.0)
+		var cur = tt_ if pj.live(tt_) else pj.tg(c, null, 26.0)
 		for j in dokis.size():
 			var dk: Doki = dokis[j]
 			if not is_instance_valid(dk) or cur == null:
@@ -1359,11 +1370,14 @@ static func mateki_genbu_sokyoku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			var fl = cur.global_position - dk.global_position
 			fl.y = 0
 			if fl.length() > 0.1:
-				dk.rotation.y = lerp_angle(dk.rotation.y, atan2(-fl.x, -fl.z), 0.3), Callable())
+				dk.rotation.y = lerp_angle(dk.rotation.y, atan2(-fl.x, -fl.z), 0.3)), Callable())
 	pj.every(dur - 0.6, 1.1, func(_i, _k):
-		if not pj.live(c):
+		var tt_ = tt_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if not pj.live(c_):
 			return
-		var cur = tt if pj.live(tt) else pj.tg(c, null, 26.0)
+		var cur = tt_ if pj.live(tt_) else pj.tg(c_, null, 26.0)
+		var cur_w = Combat.weak(cur)
 		if cur == null:
 			return
 		var j = beat["n"] % 3
@@ -1371,43 +1385,46 @@ static func mateki_genbu_sokyoku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		var dk: Doki = dokis[j]
 		if not is_instance_valid(dk):
 			return
-		if pj.live(c) and j == 0:
-			_melody(pj, pj._mouth_pos(c), d)
+		if pj.live(c_) and j == 0:
+			_melody(pj, pj._mouth_pos(c_), d)
 		match j:
 			0:   # Gürzlü: kaldır, indir
 				dk.set_pose("raise", 0.25)
-				pj.after(0.3, func():
+				pj.after(0.3, Combat.if_alive([dk], func():
 					if is_instance_valid(dk):
-						dk.set_pose("smash", 0.16))
-				pj.after(0.46, func():
+						dk.set_pose("smash", 0.16)))
+				pj.after(0.46, Combat.if_alive([dk, c_], func():
+					var cur__ = cur_w.get_ref()
 					if not is_instance_valid(dk) or not pj.live(c):
 						return
-					var g = pj.gp(dk.weapon.to_global(Vector3(0, 4.5, 0)) if dk.weapon else cur.global_position)
+					var g = pj.gp(dk.weapon.to_global(Vector3(0, 4.5, 0)) if dk.weapon else cur__.global_position)
 					_club_crater(pj, g)
 					GroundFX.add(g, "cracked", 1.8, 5.0)   # yarık zemin: üstünden geçen yavaşlar (eski çatlak izinin oyun etkisi)
 					pj.shake(0.4)
-					pj.hit(c, g + Vector3.UP * 0.8, 2.4, pj.inf(c, "mateki_genbu_sokyoku", 0.7, {"knock": 8.0, "launch": 5.0, "kind": "heavy"})))
+					pj.hit(c, g + Vector3.UP * 0.8, 2.4, pj.inf(c, "mateki_genbu_sokyoku", 0.7, {"knock": 8.0, "launch": 5.0, "kind": "heavy"}))))
 			1:   # Pençeli: kemik bıçaklarla tırmık
 				dk.set_pose("swipe", 0.2)
-				pj.after(0.22, func():
+				pj.after(0.22, Combat.if_alive([dk, c_], func():
+					var cur__ = cur_w.get_ref()
 					if not is_instance_valid(dk) or not pj.live(c):
 						return
 					var hpos = dk.hand_pos(true)
-					_claw_rake(pj, hpos, (cur.global_position - dk.global_position).normalized() if pj.live(cur) else d)
-					pj.hit(c, hpos, 2.6, pj.inf(c, "mateki_genbu_sokyoku", 0.6, {"knock": 10.0, "kind": "heavy", "bleed": 3.0})))
+					_claw_rake(pj, hpos, (cur__.global_position - dk.global_position).normalized() if pj.live(cur__) else d)
+					pj.hit(c, hpos, 2.6, pj.inf(c, "mateki_genbu_sokyoku", 0.6, {"knock": 10.0, "kind": "heavy", "bleed": 3.0}))))
 			2:   # Sargılı: ağzını açıp ruh solucanları salar (ref "Doki Attack")
 				dk.set_pose("roar", 0.25)
 				for q in 3:
-					pj.after(0.2 + q * 0.12, func():
+					pj.after(0.2 + q * 0.12, Combat.if_alive([dk, cur, c_], func():
 						if not is_instance_valid(dk) or not pj.live(cur) or not pj.live(c):
 							return
 						Doki.spirit_worm(pj.get_tree().current_scene, dk.mouth_pos(), cur.global_position + Vector3.UP * 1.0, 0.6, func(p: Vector3):
+							var c___: Node3D = c_w.get_ref()
 							_soul_pop(pj, p)
-							if pj.live(c):
-								pj.hit(c, p, 1.6, pj.inf(c, "mateki_genbu_sokyoku", 0.35, {"knock": 3.0, "kind": "light", "chakra_drain": 6.0}))))
-		pj.after(0.8, func():
+							if pj.live(c___):
+								pj.hit(c___, p, 1.6, pj.inf(c___, "mateki_genbu_sokyoku", 0.35, {"knock": 3.0, "kind": "light", "chakra_drain": 6.0})))))
+		pj.after(0.8, Combat.if_alive([dk], func():
 			if is_instance_valid(dk):
-				dk.set_pose("stand", 0.3)), Callable())
+				dk.set_pose("stand", 0.3))), Callable())
 	pj.after(dur, func():
 		for dk in dokis:
 			if is_instance_valid(dk):
@@ -1510,9 +1527,9 @@ static func tanuki_neiri_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var th := head.create_tween()
 	th.tween_property(head, "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	th.tween_interval(1.65)
-	th.tween_callback(func():
+	th.tween_callback(Combat.if_alive([head], func():
 		if is_instance_valid(head):
-			burst(pj, head.global_position, _m_blob(), cel(SAND, 0.008, SAND_INK), 40, 1.2, {"r": 0.8, "vmin": 0.5, "vmax": 2.0, "g": Vector3(0, -9, 0), "smin": 0.25, "smax": 0.5}))
+			burst(pj, head.global_position, _m_blob(), cel(SAND, 0.008, SAND_INK), 40, 1.2, {"r": 0.8, "vmin": 0.5, "vmax": 2.0, "g": Vector3(0, -9, 0), "smin": 0.25, "smax": 0.5})))
 	th.tween_property(head, "scale", Vector3(1.1, 0.05, 1.1), 0.3).set_ease(Tween.EASE_IN)
 	fade_free(head, head_m, 2.3, 0.1)
 	# baştan aşağı kum akıntısı (uyurken dökülen kum)
@@ -1652,7 +1669,7 @@ static func gofu_kekkai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				tag.global_position = hand.lerp(p1, u).lerp(p1.lerp(dest, u), u)
 		var ttw := tag.create_tween()
 		ttw.tween_method(fly, 0.0, 1.0, 0.22 + k * 0.03)
-		ttw.tween_callback(func():
+		ttw.tween_callback(Combat.if_alive([tag], func():
 			if is_instance_valid(tag):
 				_aim(tag, Vector3(at.x, tag.global_position.y, at.z))   # -Z merkeze → yazılı yüz (+Z) dışa bakar
 				var fm := cel(Color(1, 1, 1, 0.9), 0.0)
@@ -1660,7 +1677,7 @@ static func gofu_kekkai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				tag.add_child(fl)
 				fl.position = Vector3(0, 0, 0.03)
 				fl.create_tween().tween_property(fl, "scale", Vector3.ONE * 1.8, 0.15)
-				fade_free(fl, fm, 0.0, 0.18))
+				fade_free(fl, fm, 0.0, 0.18)))
 		ttw.tween_property(tag, "scale", Vector3(1.25, 1.25, 1.25), 0.06)
 		ttw.tween_property(tag, "scale", Vector3.ONE, 0.08)
 	var trw := troot.create_tween()
@@ -1937,10 +1954,10 @@ static func meisaigakure_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	_shimmer(pj, c, 0.8, false)
 	if c.get("model"):
 		c.model.visible = false
-		pj.get_tree().create_timer(minf(dur, 4.0)).timeout.connect(func():
+		pj.get_tree().create_timer(minf(dur, 4.0)).timeout.connect(Combat.if_alive([c], func():
 			if is_instance_valid(c) and c.get("model"):
 				c.model.visible = true
-				_shimmer(pj, c, 0.7, true))
+				_shimmer(pj, c, 0.7, true)))
 	Sfx.play("poof", c.global_position)
 
 

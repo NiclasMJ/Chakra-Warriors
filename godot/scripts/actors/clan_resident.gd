@@ -104,6 +104,10 @@ func _lesson() -> void:
 		var j: Dictionary = Data.jutsu.get(id, {})
 		if id in learned or int(j.get("level", 1)) > plv:
 			continue
+		# doğan / gözün yetmeyen teknik derste hiç seçilmez (sıradakine geçilir)
+		var lp := String(j.get("learn", ""))
+		if Progress.element_block(id) != "" or Progress.ms_block(id) != "" or (lp.begins_with("eye:") and not Progress.has_eye(lp.substr(4))):
+			continue
 		if Progress.learn(id):
 			Hud.dialog(display, "Klanımızın tekniği: %s. Ellerini böyle tut... evet, işte böyle." % j.get("name", id), [])
 			return

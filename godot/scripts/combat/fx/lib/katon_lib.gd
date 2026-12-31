@@ -617,9 +617,9 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = code.replace("KNOISE", KNOISE).replace("KPAL", KPAL)
+	sh.code = Game.sh(code.replace("KNOISE", KNOISE).replace("KPAL", KPAL))
 	if STYLE >= 2:
-		sh.code = sh.code.replace("shader_type spatial;", "shader_type spatial;" + char(10) + "#define KV2" + (char(10) + "#define KV3" if STYLE == 3 else "") + (char(10) + "#define KV4" if STYLE == 4 else ""))
+		sh.code = Game.sh(sh.code.replace("shader_type spatial;", "shader_type spatial;" + char(10) + "#define KV2" + (char(10) + "#define KV3" if STYLE == 3 else "") + (char(10) + "#define KV4" if STYLE == 4 else "")))
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[key] = m
@@ -632,7 +632,7 @@ static func _mat_opq(key: String, code: String) -> ShaderMaterial:
 		return _cache[key]
 	var m: ShaderMaterial = _mat(key + "_src", code).duplicate()
 	var sh = Shader.new()
-	sh.code = m.shader.code.replace("depth_draw_never", "depth_draw_opaque").replace("shader_type spatial;", "shader_type spatial;" + char(10) + "#define KOPQ")
+	sh.code = Game.sh(m.shader.code.replace("depth_draw_never", "depth_draw_opaque").replace("shader_type spatial;", "shader_type spatial;" + char(10) + "#define KOPQ"))
 	m.shader = sh
 	_cache[key] = m
 	return m
@@ -1187,7 +1187,7 @@ static func ribbon(host: Node, pts: PackedVector3Array, w: float, life: float, p
 					if h == null:
 						return
 					fire_puff(h, at, wi * 0.3, wi * 0.6, life * 0.8, dir * 6.0 + Vector3.UP * 0.6, pal, 1.15))
-			host.get_tree().create_timer(life + dl0 + 0.5).timeout.connect(func(): if is_instance_valid(holder): holder.queue_free())
+			host.get_tree().create_timer(life + dl0 + 0.5).timeout.connect(Combat.if_alive([holder], func(): if is_instance_valid(holder): holder.queue_free()))
 			return holder
 	var mi = ribbon_mi(pts, w, pal, o)
 	put(host, mi, Vector3.ZERO)
@@ -1618,13 +1618,13 @@ static func spiral_in(host: Node, to: Vector3, pal: float, t: float, n := 10, r 
 		var tw = mi.create_tween()
 		var dly = randf() * t * 0.3
 		tw.tween_interval(dly)
-		tw.tween_method(func(u: float) -> void:
+		tw.tween_method(Combat.if_alive([mi], func(u: float) -> void:
 			if not is_instance_valid(mi):
 				return
 			var a = a0 + u * 3.5
 			var rr = r * (1.0 - u)
 			mi.global_position = to + Vector3(cos(a) * rr, y0 * (1.0 - u), sin(a) * rr)
-			mi.basis = axis_basis(Vector3(-sin(a), 0.6, cos(a))) * Basis.from_scale(Vector3(0.22, 0.45, 0.22) * (0.4 + 0.8 * (1.0 - u))), 0.0, 1.0, maxf(0.05, t - dly)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			mi.basis = axis_basis(Vector3(-sin(a), 0.6, cos(a))) * Basis.from_scale(Vector3(0.22, 0.45, 0.22) * (0.4 + 0.8 * (1.0 - u)))), 0.0, 1.0, maxf(0.05, t - dly)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_callback(mi.queue_free)
 	glow(host, to, 1.2, pal_col(pal, 1), t + 0.15)
 
@@ -1635,7 +1635,7 @@ static func toss(host: Node, mi: Node3D, p0: Vector3, v: Vector3, life: float, g
 	var spin = Vector3(randf_range(-9, 9), randf_range(-9, 9), randf_range(-9, 9))
 	var stt = {"land": false}
 	var tw = mi.create_tween()
-	tw.tween_method(func(tm: float) -> void:
+	tw.tween_method(Combat.if_alive([mi], func(tm: float) -> void:
 		if not is_instance_valid(mi) or stt["land"]:
 			return
 		var pos = p0 + v * tm + Vector3.DOWN * 0.5 * g * tm * tm
@@ -1644,7 +1644,7 @@ static func toss(host: Node, mi: Node3D, p0: Vector3, v: Vector3, life: float, g
 			pos.y = fy
 			stt["land"] = true
 		mi.global_position = pos
-		mi.rotation = spin * tm, 0.0, life, life)
+		mi.rotation = spin * tm), 0.0, life, life)
 	tw.tween_property(mi, "scale", Vector3.ONE * 0.01, 0.3)
 	tw.tween_callback(mi.queue_free)
 

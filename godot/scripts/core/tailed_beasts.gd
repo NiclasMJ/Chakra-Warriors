@@ -983,6 +983,7 @@ func enter_mindscape() -> void:
 		mind.set_meta("arrived", true)   # güvenlik ağı ancak oyuncu vardıktan sonra (kararma süresince oyuncu hâlâ yerde)
 		if pl.cam:
 			pl.cam.environment = LazyFx.g("Mindscape").env()   # göksüz karanlık kanalizasyon (kanon)
+			Game.world.env.refresh_look()   # parlaklık ayarı burada da geçerli
 		_rain(false))
 	Hud.banner("ZİHİN DÜNYASI", "Kafese yaklaş ve [F] ile konuş. Çıkmak için arkadaki ışığa git.", Color(0.6, 0.8, 0.9))
 
@@ -1068,6 +1069,22 @@ func _mind_dialog() -> void:
 	Hud.dialog(nm, "Kafesin ardından devasa gözler sana bakıyor." + ("" if bound_ok else "\n\nChakrasını kontrol etmek için onu yenmelisin."), opts)
 
 
+## Menüye dönüş: dünyadaki canavarlar ve taşıyıcı bedenleri o oyuna aitti. Serbest kalmış canavar sonraki oyunda da ortalıkta
+## kalıyor, yenilen taşıyıcının cesedi yüzünden aynı jinchūriki yeni oyunda "dövüşüyor" sanılıp köyde çıkmıyordu.
+func clear_session() -> void:
+	for n in get_tree().get_nodes_in_group("fighters"):
+		if n is TailedBeast or n.has_meta("host_beast"):
+			n.queue_free()
+	for d in [spawned, host_npcs]:
+		for id in d:
+			if is_instance_valid(d[id]):
+				d[id].queue_free()
+		d.clear()
+	host_fights.clear()
+	warned.clear()
+	_lair_hold.clear()
+
+
 ## Köydeki jinchūriki'ler köylerinde yaşar: köye yaklaşınca antrenman alanının yanında durur (adı + canavarı başında).
 ## Gidip bulunabilir; liste dünya haritasında (Menus) — "kim nerede".
 func _host_npcs() -> void:
@@ -1078,7 +1095,25 @@ func _host_npcs() -> void:
 			continue   # 2026-12-09 kullanıcı: "jinchūriki ile dövüştüm, yedi tane çıktı" — dövüşen taşıyıcının yerine 0.5 sn'de yenisi doğuyor, vuruş ona da değip yeni bir jinchūriki daha açıyordu
 		var npc = host_npcs.get(id)
 		var vid = String(h.get("village", ""))
-		var ok = not h.is_empty() and not h.get("rogue", false) and vid != "" and not h.has("friend") and not LazyFx.g("BeastTransfer").folk_dead(h)   # ölmüş klan üyesi taşıyıcı doğmaz (#69); dost taşıyıcı kendi dost kaydıyla dünyada (ikinci kopya yok)
+		var ok = not h.is_empty() and not h.get("rogue", false) and vid != "" and not LazyFx.g("BeastTransfer").folk_dead(h)   # ölmüş klan üyesi taşıyıcı doğmaz (#69)
+		var F = LazyFx.g("Friends")
+		var fid := String(h.get("friend", ""))
+		if ok and fid != "" and F.all().has(fid):
+			# 2026-12-30 Discord: "jinchūriki ile konuşunca kayboluyor" — tanışma dost bağını yazar yazmaz köydeki bedeni siliniyordu.
+			# Köyünde tanıştığın taşıyıcı yerinde kalır; yalnız gerçekten başka yerdeyken çekilir (ikinci kopya yok)
+			var ps: String = F.post_state(fid) if F.host_beast(F.all()[fid]) != "" else "gone"   # sonradan mühürlenen dost: kendi dost hayatında
+			var standing: bool = npc != null and is_instance_valid(npc)
+			if ps == "act":
+				continue   # seninle etkinlikte: yerindeki bedeni o sahne gizler, bitince geri getirir
+			if ps == "away" and standing and (Hud.dialog_open() or npc.global_position.distance_to(pp) < 40.0):
+				ps = ""   # gözünün önünde yok olmaz: sen uzaklaşınca yola çıkar
+			if ps == "gone" and standing:
+				npc.vanish()
+				host_npcs.erase(id)
+				continue
+			ok = ps == "" and (standing or not F._on_stage(fid))
+		else:
+			fid = ""
 		var v = Game.village(vid) if ok else {}
 		var near = ok and not v.is_empty() and Game.to_map(pp).distance_to(Vector2(float(v["x"]), float(v["y"]))) < float(v.get("r", 300)) * 1.2
 		if near and (npc == null or not is_instance_valid(npc)):
@@ -1092,7 +1127,7 @@ func _host_npcs() -> void:
 				"Bana bakan gözlerden korku okuyorum. Alıştım."]
 			# tanışılmış taşıyıcı: yeniden kurulunca da aynı dost (yeniden tanışma istemez). Yalnız doğrulanabilir tek eşleşme: aynı adlı
 			# başka bir dost bu taşıyıcıya dönüşmez (#77)
-			var known_fid: String = LazyFx.g("BeastTransfer").unique_name_match(id, h)
+			var known_fid: String = fid if fid != "" else LazyFx.g("BeastTransfer").unique_name_match(id, h)
 			# 2026-12-09 Discord (Cottos): "jinchūriki yemeğe davet edince görünüşü değişiyor" — kıyafet her doğuşta zarla seçiliyordu.
 			# Tanışılmışsa kayıtlı görünüşü (yemek / ziyaret ile aynı), değilse adına bağlı sabit görünüş (her gelişte aynı kişi)
 			if known_fid != "":
@@ -1103,14 +1138,14 @@ func _host_npcs() -> void:
 				var jl = LazyFx.g("Outfits").roll("jonin", vid)
 				jl.merge({"gender": String(h.get("gender", "m")), "age": "adult", "village": vid, "npc": true}, true)
 				vg.look_extra = jl
+			if known_fid != "":
+				vg.set_meta("friend_id", known_fid)   # sahneye girmeden: isim etiketi de dostunki
 			get_tree().current_scene.add_child(vg)
 			randomize()
 			vg.global_position = at
 			vg.home = at
 			vg.goal = at
 			vg.set_meta("jinchuriki_of", id)
-			if known_fid != "":
-				vg.set_meta("friend_id", known_fid)
 			host_npcs[id] = vg
 		elif not near and npc != null and is_instance_valid(npc):
 			npc.queue_free()
@@ -1119,7 +1154,7 @@ func _host_npcs() -> void:
 
 ## Köydeki jinchūriki'ye saldırı: köylü NPC gerçek jinchūriki düşmanına döner (canavarının teknikleri, pelerin aşamaları —
 ## Bingo kaçak jinchūriki'siyle aynı kurulum). Yenilince release_from_host: canavar fışkırır, mühürle ya da salıver [F].
-func attack_host(vg: Node3D) -> Enemy:
+func attack_host(vg: Node3D, alarm := false) -> Enemy:   # alarm: köy alarmıyla kendisi saldırdı (dostluk cezası yok)
 	if vg == null or not is_instance_valid(vg) or vg.is_queued_for_deletion():
 		return null
 	var id = String(vg.get_meta("jinchuriki_of", ""))
@@ -1153,6 +1188,15 @@ func attack_host(vg: Node3D) -> Enemy:
 	e.target = Game.player
 	e.state = "chase"
 	e.set_meta("host_beast", id)
+	var fid := String(vg.get_meta("friend_id", ""))
+	var F = LazyFx.g("Friends")
+	if fid != "" and F.all().has(fid):   # tanıdığın jinchūriki: öteki dostlara saldırmakla aynı sonuç
+		e.set_meta("slain_fid", fid)
+		if not alarm:
+			F.keep_peak(F.all()[fid])
+			F.all()[fid]["bond"] = -100
+			F.all()[fid]["party"] = false
+			F.log_event(F.all()[fid], "Ona saldırdın")
 	host_fights[id] = e
 	host_npcs.erase(id)
 	vg.queue_free()

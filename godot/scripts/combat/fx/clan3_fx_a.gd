@@ -553,7 +553,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(mk):
 		return _cache[mk]
 	var sh = Shader.new()
-	sh.code = code.replace("COMMON", COMMON)
+	sh.code = Game.sh(code.replace("COMMON", COMMON))
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[mk] = m
@@ -946,13 +946,15 @@ static func _mesh(surfaces: Array) -> ArrayMesh:
 static func _live_strand(pj: PathJutsu, mat: Material, prm: Dictionary, pts_fn: Callable, dur: float, o := {}) -> MeshInstance3D:
 	var am = ArrayMesh.new()
 	var mi = _mi(am, mat)
+	var mi_w = Combat.weak(mi)
 	_prm(mi, prm)
 	pj.scene_add(mi, Vector3.ZERO)
 	mi.global_transform = Transform3D.IDENTITY
 	var tube: bool = o.get("tube", false)
 	var flat: bool = o.get("flat", false)
 	var upd = func(_v: float):
-		if not is_instance_valid(mi):
+		var mi_ = mi_w.get_ref()
+		if not is_instance_valid(mi_):
 			return
 		var pts: Array = pts_fn.call()
 		am.clear_surfaces()
@@ -1140,6 +1142,7 @@ static func fuma_shuriken_roheki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		return pts
 	var cage = _live_strand(pj, _glow_mat(), {"c1": Color(1, 1, 1), "c2": Color(0.7, 0.8, 0.95), "c3": Color(0.25, 0.28, 0.4), "pat": 1.0, "spd": 4.0, "alpha": 0.8, "nf": 2.0},
 		cage_fn, 1.8, {"w": 0.07})
+	var cage_w = Combat.weak(cage)
 	var tick = func(i, k):
 		var cc = cw.get_ref()
 		var r = lerpf(3.0, 0.4, k * k)
@@ -1155,12 +1158,13 @@ static func fuma_shuriken_roheki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				e.take_hit(pj.inf(cc, id, 0.25, {"knock": 0.0, "kind": "light", "bleed": 1.0, "hitstop": 0.0}))
 				pj.st(e, "slow", 0.4)
 	var done = func():
+		var cage_ = cage_w.get_ref()
 		var cc = cw.get_ref()
 		for s in shs:
 			if is_instance_valid(s):
 				s.queue_free()
-		if is_instance_valid(cage):
-			cage.queue_free()
+		if is_instance_valid(cage_):
+			cage_.queue_free()
 		_pop(pj, at, 2.6, {"kind": 13.0, "c1": Color(1, 1, 1), "c2": Color(0.72, 0.78, 0.92), "c3": INK, "seed": randf() * 9.0, "nf": 1.2}, 0.28)
 		_burst(pj, at, {"n": 16, "mesh": "chip", "v0": 4.0, "v1": 8.0, "g": 14.0, "life": 0.8, "spread": 180.0, "s0": 0.05, "s1": 0.11,
 			"cols": [STEEL_L, Color(0.5, 0.52, 0.56), Color(0.3, 0.3, 0.33, 0)]})
@@ -1238,6 +1242,7 @@ static func fuma_tenrai_shuriken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	Sfx.play("whoosh", start, 0.9)
 	var hold = {"at": pj.gp(tt.global_position if tt else c.global_position + d * 8.0), "glint": false}
 	var mark = _decal(pj, hold["at"], 3.6, {"kind": 14.0, "c2": Color(0.85, 0.88, 0.95), "c3": Color(0.05, 0.05, 0.08), "reveal": 0.0, "nf": 1.5})
+	var mark_w = Combat.weak(mark)
 	var trail: Array = []
 	var trail_fn = func() -> Array:
 		if is_instance_valid(sh):
@@ -1250,6 +1255,7 @@ static func fuma_tenrai_shuriken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	_live_strand(pj, _glow_mat(), {"c1": Color(1, 1, 1), "c2": Color(0.75, 0.8, 0.92), "c3": Color(0.3, 0.32, 0.45), "alpha": 0.7, "fade": 1.0, "nf": 2.0},
 		trail_fn, 1.0, {"w": trail_w})
 	var tick = func(_i, k):
+		var mark_ = mark_w.get_ref()
 		if not is_instance_valid(sh):
 			return
 		var x = tw.get_ref() if tw else null
@@ -1259,17 +1265,18 @@ static func fuma_tenrai_shuriken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		var top = at + Vector3.UP * 16.0
 		sh.global_position = start.lerp(top, k / 0.6) if k < 0.6 else top.lerp(at + Vector3.UP * 0.6, (k - 0.6) / 0.4)
 		sh.rotate_object_local(Vector3.UP, 0.8)
-		if is_instance_valid(mark):
-			mark.global_position = at + Vector3.UP * 0.05
-			mark.set_instance_shader_parameter("reveal", clampf(k * 1.3, 0.0, 1.0))
+		if is_instance_valid(mark_):
+			mark_.global_position = at + Vector3.UP * 0.05
+			mark_.set_instance_shader_parameter("reveal", clampf(k * 1.3, 0.0, 1.0))
 		if k >= 0.6 and not hold["glint"]:
 			hold["glint"] = true
 			_pop(pj, top, 2.2, {"kind": 13.0, "c1": Color(1, 1, 1), "c2": Color(0.8, 0.88, 1.0), "c3": Color(0.3, 0.35, 0.5), "seed": 3.0, "nf": 2.0}, 0.3)
 	var done = func():
+		var mark_ = mark_w.get_ref()
 		var cc = cw.get_ref()
 		var at: Vector3 = hold["at"]
-		if is_instance_valid(mark):
-			mark.queue_free()
+		if is_instance_valid(mark_):
+			mark_.queue_free()
 		var cr = _decal(pj, at, 5.0, {"kind": 8.0, "c3": Color(0.12, 0.09, 0.07), "seed": randf() * 6.0, "reveal": 0.0})
 		_tp(cr, "reveal", 0.0, 1.0, 0.12)
 		_fade_free(cr, 3.0, 0.8)
@@ -1316,6 +1323,7 @@ static func fuma_ito_fusha(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		pts.append(sh.global_position)
 		return pts
 	var wire = _live_strand(pj, _cel_mat(), {"tint": STEEL_L, "metal": 1.0, "nf": 1.0}, wire_fn, 1.05, {"tube": true, "w": 0.014, "sides": 4})
+	var wire_w = Combat.weak(wire)
 	var tick = func(i, k):
 		var cc = cw.get_ref()
 		var x = tw.get_ref()
@@ -1329,12 +1337,13 @@ static func fuma_ito_fusha(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		if k > 0.25 and i % 3 == 0:
 			coil.append(sh.global_position)
 	var done = func():
+		var wire_ = wire_w.get_ref()
 		var cc = cw.get_ref()
 		var x = tw.get_ref()
 		if is_instance_valid(sh):
 			sh.queue_free()
-		if is_instance_valid(wire):
-			wire.queue_free()
+		if is_instance_valid(wire_):
+			wire_.queue_free()
 		if cc == null or x == null or not pj.live(cc) or not pj.live(x):
 			return
 		# rakibe dolanmış sarmal tel: üç tur, sıkışarak daralır
@@ -1521,6 +1530,7 @@ static func fuma_kaeshi_fusha(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		Sfx.play("whoosh", foe.global_position, 1.3)
 		for s in spots:
 			var sh: Node3D = s[0]
+			var sh_w = Combat.weak(sh)
 			if not is_instance_valid(sh):
 				continue
 			_clods(pj, s[1] + Vector3.UP * 0.1, 10, 6.0, 0.8)
@@ -1529,10 +1539,11 @@ static func fuma_kaeshi_fusha(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			var p0: Vector3 = sh.global_position
 			var fw = weakref(foe)
 			var mv = func(u: float):
+				var sh__: Node3D = sh_w.get_ref()
 				var x = fw.get_ref()
-				if is_instance_valid(sh) and x != null and is_instance_valid(x):
-					sh.global_position = p0.lerp(x.global_position + Vector3.UP, u) + Vector3.UP * sin(u * PI) * 1.2
-					sh.rotate_y(0.6)
+				if is_instance_valid(sh__) and x != null and is_instance_valid(x):
+					sh__.global_position = p0.lerp(x.global_position + Vector3.UP, u) + Vector3.UP * sin(u * PI) * 1.2
+					sh__.rotate_y(0.6)
 			var tw2 = sh.create_tween()
 			tw2.tween_method(mv, 0.0, 1.0, 0.25)
 			tw2.tween_callback(sh.queue_free)
@@ -1658,6 +1669,7 @@ static func _silk_prm() -> Dictionary:
 ## altın doğa enerjisi zerreleri kullanıcıya akar, yerdeki taş kırıntıları havalanır. Bozulursa çember kararır; başarıda
 ## yerde genişleyen altın halka + yukarı fışkıran zerreler, çember yavaşça söner.
 static func tsuchigumo_tenchi_kaibyaku(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 4.0)
 	pj.anim(c, "seal", 0.6)
 	var hp0 = float(c.get("hp"))
@@ -1666,6 +1678,7 @@ static func tsuchigumo_tenchi_kaibyaku(pj: PathJutsu, c: Node3D, _t: Node3D) -> 
 	_tp(circ, "reveal", 0.0, 1.0, 0.8)
 	# kenardan yükselen ışık çizgileri (ref: dikey turuncu ışınlar)
 	var rays = Node3D.new()
+	var rays_w = Combat.weak(rays)
 	pj.scene_add(rays, at)
 	for q in 16:
 		var a = q * TAU / 16.0 + randf() * 0.2
@@ -1678,50 +1691,58 @@ static func tsuchigumo_tenchi_kaibyaku(pj: PathJutsu, c: Node3D, _t: Node3D) -> 
 		_tp(ray, "reveal", 0.0, 1.0, 0.6, 0.3 + q * 0.03)
 	# sırt mührü: kullanıcının gerçek sırtında
 	var back = _seal_quad(Vector2(0.42, 0.42), {"kind": 17.0, "c1": Color(1.0, 0.7, 0.3), "c2": Color(1.0, 0.4, 0.1), "c3": INK, "reveal": 0.0, "glow": 0.0, "nf": 1.0})
+	var back_w = Combat.weak(back)
 	_stick(pj, c, back, 4.6, "Chest", 0.17, true, 0.05)
 	_tp(back, "reveal", 0.0, 1.0, 0.4)
 	_tp(back, "glow", 0.0, 1.0, 3.6, 0.4)
 	# havalanan taş kırıntıları
 	var pebbles = _burst(pj, at, {"one": false, "n": 22, "life": 2.2, "mesh": "chip", "ring": 2.6, "ring_in": 0.6, "v0": 0.4, "v1": 1.0, "g": -0.6,
 		"spread": 15.0, "s0": 0.06, "s1": 0.14, "cols": [EARTH_C.lightened(0.1), EARTH_C, Color(EARTH_C.r, EARTH_C.g, EARTH_C.b, 0)]})
+	var pebbles_w = Combat.weak(pebbles)
 	pj.free_after(4.8, pebbles)
 	var cw = weakref(c)
 	var chest_fn = func() -> Vector3:
 		var cc = cw.get_ref()
 		return cc.global_position + Vector3.UP * 1.1 if cc != null and is_instance_valid(cc) else at + Vector3.UP
 	var tick = func(i, _k):
-		if not pj.live(c):
+		var pebbles_ = pebbles_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if not pj.live(c_):
 			return
 		for q in 2:
 			var a = randf() * TAU
 			var p = at + Vector3(cos(a), 0.1, sin(a)) * randf_range(2.0, 5.0)
 			_mote_to(pj, p, chest_fn, randf_range(0.6, 0.9), Color(1.0, 0.75, 0.3) if q == 0 else Color(1.0, 0.92, 0.55))
-		if i % 6 == 0 and pebbles != null and is_instance_valid(pebbles):
-			pebbles.emitting = pj.live(c)
+		if i % 6 == 0 and pebbles_ != null and is_instance_valid(pebbles_):
+			pebbles_.emitting = pj.live(c_)
 	var done = func():
-		if is_instance_valid(pebbles):
-			pebbles.emitting = false
-		if not pj.live(c):
+		var rays_ = rays_w.get_ref()
+		var pebbles_ = pebbles_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		var back_ = back_w.get_ref()
+		if is_instance_valid(pebbles_):
+			pebbles_.emitting = false
+		if not pj.live(c_):
 			_fade_free(circ, 0.0, 0.3)
-			_fade_free(rays, 0.0, 0.3)
+			_fade_free(rays_, 0.0, 0.3)
 			return
-		if float(c.get("hp")) < hp0 - 1.0:
-			if c is Player:
+		if float(c_.get("hp")) < hp0 - 1.0:
+			if c_ is Player:
 				Hud.msg("Toplama bozuldu — vuruldun.", Color(1, 0.6, 0.45))
 			# bozulan çember: kararır, hızla söner
 			_all(circ, "c1", Color(0.35, 0.1, 0.06))
 			_fade_free(circ, 0.1, 0.4)
-			_fade_free(rays, 0.0, 0.25)
-			_fade_free(back, 0.0, 0.3)
+			_fade_free(rays_, 0.0, 0.25)
+			_fade_free(back_, 0.0, 0.3)
 			return
-		c.set_meta("dohatsuten_until", Time.get_ticks_msec() / 1000.0 + 60.0)
+		c_.set_meta("dohatsuten_until", Time.get_ticks_msec() / 1000.0 + 60.0)
 		_ground_ring(pj, at, 6.0, Color(1.0, 0.95, 0.65), Color(1.0, 0.7, 0.25), Color(0.6, 0.25, 0.05), 0.5)
 		_burst(pj, at + Vector3.UP * 0.3, {"n": 36, "ring": 1.2, "ring_in": 0.2, "dir": Vector3.UP, "spread": 12.0, "v0": 5.0, "v1": 10.0, "g": -1.0,
 			"damp": 2.0, "life": 1.1, "mesh": "streak", "align": true, "add": true, "s0": 0.3, "s1": 0.6,
 			"cols": [Color(1.0, 0.95, 0.7), Color(1.0, 0.7, 0.25), Color(1.0, 0.4, 0.1, 0)]})
 		_fade_free(circ, 0.8, 1.2)
-		_fade_free(rays, 0.3, 0.8)
-		if c is Player:
+		_fade_free(rays_, 0.3, 0.8)
+		if c_ is Player:
 			Hud.msg("Doğa enerjisi toplandı: Dohatsuten 60 sn hazır.", Color(1.0, 0.85, 0.5), 5.0)
 	pj.every(4.0, 0.12, tick, done)
 	Sfx.play("wind", c.global_position, 0.6)
@@ -2368,6 +2389,7 @@ static func hakke_no_fuin_shiki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		for f in ["ThumbDistal", "IndexDistal", "MiddleDistal", "RingDistal", "LittleDistal"]:
 			_finger_flame(pj, c, side + f, 0.9, 1.0, f == "IndexDistal")
 	var tt = pj.tg(c, t, 6.0)
+	var tt_w = Combat.weak(tt)
 	if tt == null:
 		Hud.msg("Sekiz Trigram Mühürü: hedefe 6 metre içinde dokunmalısın", Color(0.9, 0.8, 0.6))
 		return
@@ -2376,27 +2398,29 @@ static func hakke_no_fuin_shiki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	_fade_free(altar, 0.9, 0.3)
 	pj.anim(c, "cross", 1.2)
 	var press = func():
-		if not pj.live(tt):
+		var tt_ = tt_w.get_ref()
+		if not pj.live(tt_):
 			return
 		var seal = _seal_quad(Vector2(0.62, 0.62), {"kind": 3.0, "c1": Color(0.55, 0.78, 1.0), "c3": Color(0.1, 0.1, 0.16), "reveal": 0.0, "glow": 1.0,
 			"seed": randf() * 4.0, "nf": 0.8})
-		_stick(pj, tt, seal, 15.0, "Spine", 0.2)
+		_stick(pj, tt_, seal, 15.0, "Spine", 0.2)
 		_tp(seal, "reveal", 0.0, 1.0, 0.35)
 		_tp(seal, "glow", 1.0, 0.0, 1.2, 0.4)
 		_tp(seal, "alpha", 1.0, 0.0, 0.6, 14.3)
-		_seal_points(pj, tt, 15.0, Color(0.9, 0.9, 1.0))
-		if tt.get("power") != null:
-			tt.power = float(tt.power) * 0.5
+		_seal_points(pj, tt_, 15.0, Color(0.9, 0.9, 1.0))
+		if tt_.get("power") != null:
+			tt_.power = float(tt_.power) * 0.5
 			var restore = func():
-				if is_instance_valid(tt):
-					tt.power = float(tt.power) * 2.0
+				var tt__ = tt_w.get_ref()
+				if is_instance_valid(tt__):
+					tt__.power = float(tt__.power) * 2.0
 			pj.after(15.0, restore)
-		var bp: Vector3 = _bone(tt, "Spine", tt.global_position + Vector3.UP) + _front(tt) * 0.25
+		var bp: Vector3 = _bone(tt_, "Spine", tt_.global_position + Vector3.UP) + _front(tt_) * 0.25
 		_pop(pj, bp, 1.6, {"kind": 16.0, "c1": Color(0.85, 0.93, 1.0), "c2": SEAL_BLUE, "c3": Color(0.15, 0.25, 0.6), "nf": 1.0}, 0.3, 2.2)
 		_burst(pj, bp, {"n": 14, "v0": 1.5, "v1": 3.5, "g": 0.0, "damp": 3.0, "life": 0.45, "spread": 180.0, "add": true, "mesh": "streak", "align": true,
 			"s0": 0.1, "s1": 0.2, "cols": [Color(0.9, 0.95, 1.0), SEAL_BLUE, Color(0.2, 0.4, 1.0, 0)]})
-		Combat.popup_text(tt.global_position + Vector3.UP * 2.8, "Mühürlendi: güç yarıya indi", Color(0.9, 0.9, 1))
-		Sfx.play("seal", tt.global_position, 0.7)
+		Combat.popup_text(tt_.global_position + Vector3.UP * 2.8, "Mühürlendi: güç yarıya indi", Color(0.9, 0.9, 1))
+		Sfx.play("seal", tt_.global_position, 0.7)
 	pj.after(0.25, press)
 
 
@@ -2442,13 +2466,17 @@ static func shikoku_fuin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 ## çektikçe döner; emilen her ateşte turuncu sarmal dil ortaya akar. Salınımda ortadan konturlu cel alev topları sarmal
 ## bir akıntı hâlinde hedefe döker
 static func fuka_hoin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var t_w = weakref(t)
+	var c_w = weakref(c)
 	var fd = c.face_dir() if c.has_method("face_dir") else Vector3.FORWARD
 	var scroll = Node3D.new()
+	var scroll_w = Combat.weak(scroll)
 	pj.get_tree().current_scene.add_child(scroll)
 	scroll.global_position = c.global_position + Vector3.UP * 1.25 + fd * 0.65
 	scroll.look_at(scroll.global_position + fd, Vector3.UP)
 	var paper = _seal_quad(Vector2(1.5, 0.42), {"kind": 5.0, "c1": PAPER, "c2": Color(0.2, 0.22, 0.42), "c3": INK, "aspect": 1.5 / 0.42, "reveal": 0.0,
 		"glow": 0.0, "seed": randf() * 7.0, "nf": 0.8})
+	var paper_w = Combat.weak(paper)
 	scroll.add_child(paper)
 	paper.rotation.y = PI
 	var rb = MB.new()
@@ -2465,27 +2493,34 @@ static func fuka_hoin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var store = {"fire": 0, "spin": 0.0}
 	pj.busy(c, 3.0)
 	var tick = func(_i, _k):
-		if not is_instance_valid(scroll):
+		var scroll_ = scroll_w.get_ref()
+		var paper_ = paper_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if not is_instance_valid(scroll_):
 			return
 		store["spin"] = float(store["spin"]) + 0.08 + 0.12 * minf(3.0, float(store["fire"]))
-		paper.set_instance_shader_parameter("reveal", store["spin"])
+		paper_.set_instance_shader_parameter("reveal", store["spin"])
 		for n in pj.get_tree().current_scene.get_children():
-			if n is Projectile and not n.dead and n.shooter != c and Combat.hostile(c, n.shooter) and String(n.info.get("element", "")) in ["katon", "yoton", "enton"]:
-				var v = scroll.global_position - n.global_position
+			if n is Projectile and not n.dead and n.shooter != c_ and Combat.hostile(c_, n.shooter) and String(n.info.get("element", "")) in ["katon", "yoton", "enton"]:
+				var v = scroll_.global_position - n.global_position
 				if v.length() < 1.0:
 					store["fire"] += 1
-					_swirl_in(pj, scroll, n.global_position)
+					_swirl_in(pj, scroll_, n.global_position)
 					n.queue_free()
 				elif v.length() < 14.0:
 					n.vel = v.normalized() * maxf(n.vel.length(), 18.0)   # ateş parşömene çekilir
 		# Amaterasu dahil: yakındaki yanan hedefin/yerin ateşi de çekilir
 		for e in pj.get_tree().get_nodes_in_group("fighters"):
-			if e != c and e.has_method("has_status") and e.has_status("burn") and e.global_position.distance_to(c.global_position) < 8.0:
+			if e != c_ and e.has_method("has_status") and e.has_status("burn") and e.global_position.distance_to(c_.global_position) < 8.0:
 				e.statuses.erase("burn")
 				store["fire"] += 1
-				_swirl_in(pj, scroll, e.global_position + Vector3.UP)
+				_swirl_in(pj, scroll_, e.global_position + Vector3.UP)
 	var done = func():
-		if is_instance_valid(scroll) and store["fire"] > 0:
+		var t_: Node3D = t_w.get_ref()
+		var scroll_ = scroll_w.get_ref()
+		var paper_ = paper_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if is_instance_valid(scroll_) and store["fire"] > 0:
 			var mark = Label3D.new()
 			mark.text = "火"
 			mark.font_size = 140
@@ -2494,17 +2529,17 @@ static func fuka_hoin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			mark.outline_modulate = Color(0.35, 0.02, 0.02)
 			mark.outline_size = 18
 			mark.shaded = false
-			scroll.add_child(mark)
+			scroll_.add_child(mark)
 			mark.position = Vector3(0, 0, 0.012)
 			var mark2 = mark.duplicate()
-			scroll.add_child(mark2)
+			scroll_.add_child(mark2)
 			mark2.position = Vector3(0, 0, -0.012)
 			mark2.rotation.y = PI
-			_tp(paper, "glow", 0.0, 1.0, 0.25)
-			Combat.popup_text(scroll.global_position + Vector3.UP * 0.6, "Ateş mühürlendi", Color(1, 0.8, 0.5))
-			_fire_release(pj, c, t, scroll, 1.0 + store["fire"] * 0.3, 4.0 * pj.mult(c) * store["fire"])
-		if is_instance_valid(scroll):
-			var sw = weakref(scroll)
+			_tp(paper_, "glow", 0.0, 1.0, 0.25)
+			Combat.popup_text(scroll_.global_position + Vector3.UP * 0.6, "Ateş mühürlendi", Color(1, 0.8, 0.5))
+			_fire_release(pj, c_, t_, scroll_, 1.0 + store["fire"] * 0.3, 4.0 * pj.mult(c_) * store["fire"])
+		if is_instance_valid(scroll_):
+			var sw = weakref(scroll_)
 			var fold = func():
 				var s2 = sw.get_ref()
 				if s2 == null or not is_instance_valid(s2):
@@ -2682,6 +2717,7 @@ static func uzumaki_fuinjutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 ## ısırık yerinden hastanın göğsüne yeşil-beyaz chakra akıntısı (çapraz şerit, akan nabız; kendini iyileştirirken bedeni
 ## saran yükselen sarmal); her iyileşmede hastanın üstünde yeşil zerreler, kullanıcıdan kola mavi chakra zerreleri çekilir
 static func chiyu_kosho(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.2)
 	# yanında yaralı bir dost varsa o ısırır; yoksa kendi kolunu ısırır
 	var who: Node3D = c
@@ -2726,13 +2762,14 @@ static func chiyu_kosho(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	_live_strand(pj, _glow_mat(), {"c1": Color(0.95, 1.0, 0.95), "c2": HEAL_G, "c3": Color(0.1, 0.5, 0.25), "pat": 1.0, "spd": 3.0, "alpha": 0.85, "nf": 1.0},
 		flow_fn, 1.0, {"w": 0.12})
 	var flow = func(i, _k):
+		var c_: Node3D = c_w.get_ref()
 		var x = wr.get_ref()
-		if x == null or not pj.live(x) or not pj.live(c):
+		if x == null or not pj.live(x) or not pj.live(c_):
 			return
 		if i % 3 == 0:
 			pj.heal(x, x.max_hp * 0.055)
-			if "chakra" in c:
-				c.chakra = maxf(0.0, c.chakra - c.max_chakra * 0.03)   # chakrası hızla erir
+			if "chakra" in c_:
+				c_.chakra = maxf(0.0, c_.chakra - c_.max_chakra * 0.03)   # chakrası hızla erir
 			_burst(pj, x.global_position + Vector3.UP * 1.0, {"n": 8, "r": 0.5, "dir": Vector3.UP, "spread": 25.0, "v0": 0.6, "v1": 1.8, "g": -0.5, "life": 0.8,
 				"add": true, "mesh": "streak", "align": true, "s0": 0.1, "s1": 0.18, "cols": [Color(0.85, 1.0, 0.88), HEAL_G, Color(0.4, 1.0, 0.5, 0.0)]})
 			var cc = cw.get_ref()

@@ -118,11 +118,11 @@ static func _twin_fists(pj: PathJutsu, c: Node3D, t: float) -> void:
 		var tw = orb.create_tween()
 		tw.tween_property(orb, "scale", Vector3.ONE * 0.6, t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		L.kill(pj, t + 0.04, ba)
-	pj.every(t, 0.09, func(_i, _k):
+	pj.every(t, 0.09, Combat.if_alive([c], func(_i, _k):
 		if not is_instance_valid(c):
 			return
 		for r in [true, false]:
-			L.sparks(pj, pj.hand_pos(c, r), 3 if has_bone else 6, 0.06, {"dir": Vector3.DOWN, "spread": 40.0, "vmin": 0.6, "vmax": 2.0, "g": Vector3(0, -6, 0), "life": 0.35, "size": 0.07}))
+			L.sparks(pj, pj.hand_pos(c, r), 3 if has_bone else 6, 0.06, {"dir": Vector3.DOWN, "spread": 40.0, "vmin": 0.6, "vmax": 2.0, "g": Vector3(0, -6, 0), "life": 0.35, "size": 0.07})))
 
 
 ## Merkez çarpma: alçak parlama, yuvarlak top, kenarı kalkan kaya plakaları, kurum
@@ -167,7 +167,7 @@ static func kibaku_nendo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	L.palm_mouth(pj, c, true, 0.6, 0.06)
 	var dir = Jutsu._aim(c, t)
 	for i in 3:
-		pj.get_tree().create_timer(i * 0.18).timeout.connect(func():
+		pj.get_tree().create_timer(i * 0.18).timeout.connect(Combat.if_alive([c], func():
 			if not is_instance_valid(c):
 				return
 			var dd = (dir + Vector3(randf_range(-0.3, 0.3), 0.25, randf_range(-0.3, 0.3))).normalized()
@@ -189,9 +189,9 @@ static func kibaku_nendo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			pr.global_position = Jutsu._hand(c) + Vector3.UP * 0.5
 			L.pop_in(bird, 0.22, 1.0)
 			L.shrapnel(pj, pr.global_position, 3, 2.0, 0.04, {"up": 0.8, "life": 0.6})
-			pj.get_tree().create_timer(0.5).timeout.connect(func():
+			pj.get_tree().create_timer(0.5).timeout.connect(Combat.if_alive([bird], func():
 				if is_instance_valid(bird):
-					L.fuse(bird, 1.2, 0.45)))
+					L.fuse(bird, 1.2, 0.45)))))
 
 
 ## Kuş patlaması: kanat açıklığında yassı top + süzülen kil tüyleri + birkaç kıvılcım
@@ -284,7 +284,7 @@ static func _rays_mat() -> ShaderMaterial:
 	if _cache.has("rays"):
 		return _cache["rays"]
 	var sh = Shader.new()
-	sh.code = RAYS_SHADER
+	sh.code = Game.sh(RAYS_SHADER)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache["rays"] = m
@@ -328,7 +328,7 @@ static func bakuton_shogeki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj._jump_at(c, tt, 0.0, 14.0 if tt else 3.0)
 	pj.busy(c, 0.6)
 	L.converge(pj, pj.hand_pos(c, true), 0.22, 8, 0.7, {"warm": 0.5, "core": 0.35})
-	pj.after(0.22, func():
+	pj.after(0.22, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		pj.anim(c, "cross", 1.6)
@@ -336,7 +336,7 @@ static func bakuton_shogeki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		_ground_dome(pj, at, c.face_dir())
 		_impact_side(pj, at, 1.3)
 		pj.hit(c, at, 2.6, pj.inf(c, "bakuton_shogeki", 1.6, {"knock": 18.0, "launch": 4.0, "kind": "heavy", "element": "bakuton"}))
-		Sfx.play("boom", at, 1.0))
+		Sfx.play("boom", at, 1.0)))
 
 
 static func _ground_dome(pj: PathJutsu, at: Vector3, fd: Vector3) -> void:
@@ -361,12 +361,14 @@ static func _ground_dome(pj: PathJutsu, at: Vector3, fd: Vector3) -> void:
 static func ningyo_kibaku_nendo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.7)
 	var tt = pj.tg(c, t, 24.0)
+	var tt_w = Combat.weak(tt)
 	for k in 3:
-		pj.after(0.2 + k * 0.15, func():
+		pj.after(0.2 + k * 0.15, Combat.if_alive([c], func():
+			var tt_ = tt_w.get_ref()
 			if not pj.live(c):
 				return
 			var from = pj.gp(c.global_position + c.face_dir() * 1.0 + c.face_dir().cross(Vector3.UP) * (k - 1) * 0.8) + Vector3.UP * 0.4
-			var dir = pj.aim_at(c, tt, from)
+			var dir = pj.aim_at(c, tt_, from)
 			dir.y = 0
 			var rig = Node3D.new()
 			var doll = L.runner_doll(1.3, 1.4)
@@ -374,7 +376,7 @@ static func ningyo_kibaku_nendo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			rig.add_child(doll)
 			L.run_cycle(doll, 0.3)
 			L.pop_in(doll, 0.2, 1.0)
-			var pr = pj.shot(c, from, dir.normalized(), 14.0, rig, pj.inf(c, "ningyo_kibaku_nendo", 0.9, {"knock": 12.0, "launch": 5.0, "kind": "heavy", "element": "bakuton"}), tt, false, 2.5, func(p, _h):
+			var pr = pj.shot(c, from, dir.normalized(), 14.0, rig, pj.inf(c, "ningyo_kibaku_nendo", 0.9, {"knock": 12.0, "launch": 5.0, "kind": "heavy", "element": "bakuton"}), tt_, false, 2.5, func(p, _h):
 				_doll_pop(pj, p)
 				_blast_side(pj, p, 1.3))
 			pr.homing_turn = 4.0
@@ -382,7 +384,7 @@ static func ningyo_kibaku_nendo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			pr.on_tick = func(p: Projectile, dt: float) -> void:
 				age["t"] += dt
 				p.get_child(0).position.y = absf(sin(age["t"] * 12.0)) * 0.5
-			L.shrapnel(pj, from - Vector3.UP * 0.3, 4, 2.5, 0.06, {"up": 0.6, "life": 0.6}))
+			L.shrapnel(pj, from - Vector3.UP * 0.3, 4, 2.5, 0.06, {"up": 0.6, "life": 0.6})))
 	L.palm_mouth(pj, c, false, 0.6, 0.06)
 	Sfx.play("poof", c.global_position, 1.3)
 
@@ -415,40 +417,49 @@ static func _doll_pop(pj: PathJutsu, p: Vector3) -> void:
 ## ve kurulu kaldıkça içten yavaşça nabız gibi ışıldar. Üstüne basılınca: yerden dikey dar sütun halinde fışkıran top, dikine
 ## uzun çakma, tam yukarı savrulan kil kırıntıları, küçük zemin halkası.
 static func bakuha_jirai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	L.converge(pj, pj._mouth_pos(c), 0.35, 6, 0.6, {"warm": 0.2, "core": 0.3})
 	var d = pj.fwd(c, t)
 	for k in 6:
 		var p = pj.gp(c.global_position + d.rotated(Vector3.UP, (k - 2.5) * 0.35) * (6.0 + (k % 2) * 3.0))
 		var mine = L.lump(0.5, 1.2)
+		var mine_w2 = Combat.weak(mine)
+		var mine_w = Combat.weak(mine)
 		var p0 = c.global_position + Vector3.UP
 		L.put(pj, mine, p0)
 		var p1 = p + Vector3.UP * 0.12
 		var tw = mine.create_tween()
-		tw.tween_method(func(u: float) -> void:
+		tw.tween_method(Combat.if_alive([mine], func(u: float) -> void:
 			if is_instance_valid(mine):
-				mine.global_position = p0.lerp(p1, u) + Vector3.UP * sin(u * PI) * 1.4, 0.0, 1.0, 0.35)
+				mine.global_position = p0.lerp(p1, u) + Vector3.UP * sin(u * PI) * 1.4), 0.0, 1.0, 0.35)
 		tw.tween_property(mine, "scale", Vector3(1.25, 0.45, 1.25), 0.08).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tw.tween_callback(func():
+		tw.tween_callback(Combat.if_alive([mine], func():
 			if is_instance_valid(mine):
 				var pulse = Game.safe_loops(mine.create_tween())
 				pulse.tween_method(func(v: float) -> void:
-					L.sp(mine, "glow", v), 0.0, 0.3, 0.7).set_trans(Tween.TRANS_SINE)
+					var mine__ = mine_w.get_ref()
+					L.sp(mine__, "glow", v), 0.0, 0.3, 0.7).set_trans(Tween.TRANS_SINE)
 				pulse.tween_method(func(v: float) -> void:
-					L.sp(mine, "glow", v), 0.3, 0.0, 0.7).set_trans(Tween.TRANS_SINE))
+					var mine__ = mine_w.get_ref()
+					L.sp(mine__, "glow", v), 0.3, 0.0, 0.7).set_trans(Tween.TRANS_SINE)))
 		var armed = {"on": true}
 		pj.after(0.4, func():
-			pj.every(15.0, 0.1, func(_i, _k):
-				if not armed["on"] or not is_instance_valid(mine):
+			var mine_ = mine_w.get_ref()
+			pj.every(15.0, 0.1, Combat.if_alive([mine_], func(_i, _k):
+				var mine__r = mine_w2.get_ref()
+				var c__: Node3D = c_w.get_ref()
+				if not armed["on"] or not is_instance_valid(mine__r):
 					return
-				if not pj.enemies_near(c, p, 1.6).is_empty():
+				if not pj.enemies_near(c__, p, 1.6).is_empty():
 					armed["on"] = false
-					mine.queue_free()
+					mine__r.queue_free()
 					_jet_column(pj, p)
 					_blast_side(pj, p + Vector3.UP * 0.5, 1.3)
-					pj.hit(c, p + Vector3.UP, 3.0, pj.inf(c, "bakuha_jirai", 0.8, {"knock": 12.0, "launch": 7.0, "kind": "heavy", "element": "bakuton"}))
-					pj.shake(0.5), func():
-				if is_instance_valid(mine):
-					mine.queue_free()))
+					pj.hit(c__, p + Vector3.UP, 3.0, pj.inf(c__, "bakuha_jirai", 0.8, {"knock": 12.0, "launch": 7.0, "kind": "heavy", "element": "bakuton"}))
+					pj.shake(0.5)), Combat.if_alive([mine_], func():
+				var mine__r = mine_w2.get_ref()
+				if is_instance_valid(mine__r):
+					mine__r.queue_free())))
 	Sfx.play("poof", c.global_position, 1.3)
 
 
@@ -486,11 +497,11 @@ static func bakuha_kibaku_te(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			Combat.popup_text(p + Vector3.UP * 1.4, "Katsu!", Color(1, 0.9, 0.5))
 			pj.shake(0.8))
 	if tt10:
-		pj.after(2.0, func():
+		pj.after(2.0, Combat.if_alive([tt10], func():
 			if pj.live(tt10):
 				var q = tt10.global_position + Vector3.UP
 				_crackle(pj, q)
-				_blast_side(pj, q, 1.2))
+				_blast_side(pj, q, 1.2)))
 
 
 static func _inner_burst(pj: PathJutsu, p: Vector3) -> void:
@@ -525,11 +536,11 @@ static func bakuha_rensa(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			pj.shake(0.25 + k * 0.05))
 	Sfx.play("boom", c.global_position, 0.9)
 	for k in 5:
-		pj.after(0.2 + k * 0.15, func():
+		pj.after(0.2 + k * 0.15, Combat.if_alive([c], func():
 			if pj.live(c):
 				var q = pj.gp(c.global_position + d * (3.0 + k * 3.0)) + Vector3.UP
 				_crackle(pj, q)
-				_blast_side(pj, q, 0.6 + k * 0.15))
+				_blast_side(pj, q, 0.6 + k * 0.15)))
 
 
 ## Zeminde koşan parlak fitil tohumu (arkasında soğuyan çizgi kıvılcımları)
@@ -538,13 +549,13 @@ static func _fuse_runner(pj: PathJutsu, from: Vector3, d: Vector3, length: float
 	var p0 = L.floor_at(from + d * 1.0) + Vector3.UP * 0.2
 	L.put(pj, seed_mi, p0)
 	var tw = seed_mi.create_tween()
-	tw.tween_method(func(u: float) -> void:
+	tw.tween_method(Combat.if_alive([seed_mi], func(u: float) -> void:
 		if is_instance_valid(seed_mi):
-			seed_mi.global_position = L.floor_at(from + d * (1.0 + u * length)) + Vector3.UP * 0.2, 0.0, 1.0, dur)
+			seed_mi.global_position = L.floor_at(from + d * (1.0 + u * length)) + Vector3.UP * 0.2), 0.0, 1.0, dur)
 	tw.tween_callback(seed_mi.queue_free)
-	pj.every(dur, 0.06, func(_i, _k):
+	pj.every(dur, 0.06, Combat.if_alive([seed_mi], func(_i, _k):
 		if is_instance_valid(seed_mi):
-			L.sparks(pj, seed_mi.global_position, 3, 0.05, {"dir": Vector3.UP, "spread": 50.0, "vmin": 0.5, "vmax": 2.0, "g": Vector3(0, -4, 0), "life": 0.35, "size": 0.08}))
+			L.sparks(pj, seed_mi.global_position, 3, 0.05, {"dir": Vector3.UP, "spread": 50.0, "vmin": 0.5, "vmax": 2.0, "g": Vector3(0, -4, 0), "life": 0.35, "size": 0.08})))
 
 
 static func _lean_blast(pj: PathJutsu, p: Vector3, d: Vector3, s: float, k: int) -> void:
@@ -564,7 +575,7 @@ static func _lean_blast(pj: PathJutsu, p: Vector3, d: Vector3, s: float, k: int)
 static func bakuton_bogyo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	pj.busy(c, 0.4)
 	_seed_orbit(pj, c, 5.0)
-	pj.every(5.0, 0.15, func(_i, _k):
+	pj.every(5.0, 0.15, Combat.if_alive([c], func(_i, _k):
 		if not pj.live(c):
 			return
 		for e in pj.enemies_near(c, c.global_position, 1.8):
@@ -573,7 +584,7 @@ static func bakuton_bogyo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 				v.y = 0
 				_counter_pop(pj, e.global_position + Vector3.UP, v.normalized())
 				_explosion_side(pj, e.global_position + Vector3.UP, 0.6)
-				pj.hit(c, e.global_position + Vector3.UP, e.radius + 0.4, pj.inf(c, "bakuton_bogyo", 0.6, {"knock": 14.0, "launch": 3.0, "kind": "heavy", "element": "bakuton", "dir": v.normalized()})), Callable())
+				pj.hit(c, e.global_position + Vector3.UP, e.radius + 0.4, pj.inf(c, "bakuton_bogyo", 0.6, {"knock": 14.0, "launch": 3.0, "kind": "heavy", "element": "bakuton", "dir": v.normalized()}))), Callable())
 	Sfx.play("boom", c.global_position, 1.4)
 
 
@@ -630,13 +641,13 @@ static func kibaku_jirai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		var th = (head as Node3D).create_tween().set_loops(5)
 		th.tween_property(head, "rotation:x", -0.35, 0.12)
 		th.tween_property(head, "rotation:x", 0.1, 0.16)
-	pj.get_tree().create_timer(1.5).timeout.connect(func():
+	pj.get_tree().create_timer(1.5).timeout.connect(Combat.if_alive([dragon], func():
 		if is_instance_valid(dragon):
 			L.tp(dragon, "crack", 0.0, 0.7, 0.3)
-			pj.get_tree().create_timer(0.2).timeout.connect(func():
+			pj.get_tree().create_timer(0.2).timeout.connect(Combat.if_alive([dragon], func():
 				if is_instance_valid(dragon):
-					L.tp(dragon, "melt", 0.0, 1.0, 0.7))
-			L.flakes(pj, dragon.global_position, 40, 2.5, {"col0": L.CLAY, "col1": L.CLAY_SHADE, "vmin": 0.5, "vmax": 2.0, "g": Vector3(0, -3.0, 0), "life": 1.8, "size": 0.25}))
+					L.tp(dragon, "melt", 0.0, 1.0, 0.7)))
+			L.flakes(pj, dragon.global_position, 40, 2.5, {"col0": L.CLAY, "col1": L.CLAY_SHADE, "vmin": 0.5, "vmax": 2.0, "g": Vector3(0, -3.0, 0), "life": 1.8, "size": 0.25})))
 	L.kill(pj, 2.5, dragon)
 	var mines = []
 	for k in 12:
@@ -700,9 +711,9 @@ static func shi_tsu_bakuretsu_hiryu(pj: PathJutsu, c: Node3D, t: Node3D) -> void
 	var mid = from.lerp(dest, 0.5) + Vector3.UP * 8.0
 	dragon.look_at(mid, Vector3.UP)
 	L.fuse(dragon, 0.9, 0.7)
-	pj.every(0.9, 0.08, func(_i, _k):
+	pj.every(0.9, 0.08, Combat.if_alive([dragon], func(_i, _k):
 		if is_instance_valid(dragon):
-			L.sparks(pj, dragon.global_position + dragon.global_basis.z * 2.0, 5, 0.4, {"dir": dragon.global_basis.z, "spread": 40.0, "vmin": 1.0, "vmax": 3.0, "g": Vector3(0, -5, 0), "life": 0.5, "size": 0.12}))
+			L.sparks(pj, dragon.global_position + dragon.global_basis.z * 2.0, 5, 0.4, {"dir": dragon.global_basis.z, "spread": 40.0, "vmin": 1.0, "vmax": 3.0, "g": Vector3(0, -5, 0), "life": 0.5, "size": 0.12})))
 	var tw = dragon.create_tween()
 	tw.tween_property(dragon, "global_position", mid, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(func(): dragon.look_at(dest, Vector3.UP))
@@ -752,13 +763,13 @@ static func nendo_kawarimi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	Buffs.add("nendo_kawarimi", 0.6, {"armor": 0.0, "_desc": "kil kopya"})
 	L.fuse(twin, 0.5, 0.9)
 	L.kill(pj, 1.0, twin)
-	pj.after(0.5, func():
+	pj.after(0.5, Combat.if_alive([twin], func():
 		if is_instance_valid(twin):
 			var q = twin.global_position + Vector3.UP * 0.9
 			_shell_burst(pj, q)
 			_blast_side(pj, q, 1.2)
 			_mhit(pj, c, q, 3.0, pj.inf(c, "nendo_kawarimi", 1.3, {"knock": 14.0, "launch": 3.0, "kind": "heavy"}))
-			twin.queue_free())
+			twin.queue_free()))
 	Sfx.play("pop", at, 1.2)
 
 
@@ -800,7 +811,7 @@ static func _soft(key: String, base: ShaderMaterial, cut_old: String, cut_new: S
 	code = code.replace(alb, "ALPHA = " + alpha_expr + ";" + String.chr(10) + String.chr(9) + alb)
 	code = code.replace("depth_draw_opaque", "depth_draw_never")
 	var sh = Shader.new()
-	sh.code = code
+	sh.code = Game.sh(code)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[key] = m

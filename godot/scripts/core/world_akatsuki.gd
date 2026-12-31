@@ -1469,7 +1469,7 @@ static func _raid_tick() -> void:
 	if raid.is_empty() or _inside() != "akatsuki_cave":
 		raid = []
 		return
-	raid = raid.filter(func(e): return is_instance_valid(e) and not e.is_dead())
+	raid = raid.filter(func(e): return not Combat.out(e))
 	if raid.is_empty():
 		_break_seal()
 
@@ -1741,7 +1741,7 @@ static func ritual() -> void:
 ## Oyuncu jinchūriki ise (ya da hainse) bir takım onun için yola çıkar: önce haber, sonra gerçek üyeler gelir
 static func _come_tick() -> void:
 	var d = D()
-	hunters = hunters.filter(func(e): return is_instance_valid(e) and not e.is_dead())
+	hunters = hunters.filter(func(e): return not Combat.out(e))
 	var want = d.get("traitor", false) or (String(d["phase"]) == "biju" and not player_in() and not TailedBeasts.held().is_empty())
 	if not want:
 		d.erase("come")
@@ -1818,14 +1818,15 @@ static func _duel_tick() -> void:
 	if Game.player != null and Game.player.is_dead():
 		_end_duel()
 		return
-	if duel.is_dead():
+	if Combat.out(duel):
+		var slain: bool = duel.is_dead()
 		duel = null
 		var ctx := _duel_ctx
 		_duel_ctx = {}
 		# sonuç ancak bağlam aynıysa: aynı kayıt, oyuncu hâlâ aynı yüzükle üye, hain değil, lider hâlâ düellodaki rakip
 		if not ctx.is_empty() and is_same(Game.profile, ctx["pr"]) and player_in() and slot_of("player") == int(ctx["slot"]) \
 				and not D().get("traitor", false) and String(D()["leader"]) == String(ctx["lid"]):
-			_take_lead(String(ctx["lid"]))
+			_take_lead(String(ctx["lid"]), slain)
 
 
 ## Süren liderlik düellosunu sonuçsuz bitirir (ayrılınca / kovulunca)
@@ -1836,10 +1837,10 @@ static func _end_duel() -> void:
 	_duel_ctx = {}
 
 
-static func _take_lead(lid: String) -> void:
+static func _take_lead(lid: String, slain := true) -> void:
 	var d = D()
 	var l = WorldPeople.get_p(lid)   # düellodaki rakip (o arada başa geçen yeni lider değil)
-	if not l.is_empty() and WorldPeople.alive(l):
+	if slain and not l.is_empty() and WorldPeople.alive(l):
 		WorldPeople._die(l, "Akatsuki'nin liderliği için %s ile düelloda öldü" % String(Game.profile.get("name", "")))
 	var sl: Array = d["slots"]
 	var i := slot_of("player")
@@ -1850,7 +1851,7 @@ static func _take_lead(lid: String) -> void:
 	d["leader"] = "player"
 	d["me"] = {"ring": 0}
 	Hud.banner("AKATSUKI'NİN LİDERİ", "Rei yüzüğü artık senin. Örgütü sen yönetiyorsun: heykelin önünde [F] Lidere seslen yerine emir verirsin.", Color(0.85, 0.15, 0.18))
-	_news("%s, Akatsuki'nin liderini öldürüp örgütün başına geçti." % String(Game.profile.get("name", "")), true)
+	_news(("%s, Akatsuki'nin liderini öldürüp örgütün başına geçti." if slain else "%s, Akatsuki'nin liderini yenip örgütün başına geçti.") % String(Game.profile.get("name", "")), true)
 	Game.save_game()
 
 

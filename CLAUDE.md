@@ -64,7 +64,7 @@ TAG=X PROFV=1 bash _tmp/run_ht.sh       # 16 / 70 / 300 m/sn; 10 dakikayı aşar
 20. Hazır model / doku eklenince exe paketine girdiğini doğrula (editör görür, exe görmeyebilir); arkadaşın kartı 4 GB — doku bütçesine dikkat.
 21. Oyun iki dilli (Türkçe + İngilizce): oyuncuya görünen her yeni / değişen yazı (pencere, konuşma, afiş, menü, ipucu) aynı işte
    `godot/data/i18n/en.json`'a İngilizcesiyle eklenir (dosya biçimi: satır başına bir kayıt). Teslimden ve "güncelle"den önce
-   `python tools/i18n_extract.py <değişen .gd dosyaları>` ile eksik yok denetlenir; oyunu İngilizce açıp yarım çeviri ("Bu is now...") kalmadığına bakılır.
+   `python tools/i18n_extract.py --denetle` TEMİZ olmalı (ana derleme de bunu koşar; romaji / iç yazıysa tek tek `--ic "yazı" "gerekçe"`), çeviri eşleştiricisi değiştiyse `test_lang_compose.gd`; oyunu İngilizce açıp yarım çeviri ("Bu is now...") kalmadığına bakılır.
 
 ## Tuzaklar
 - Dosyalar CRLF; betikle yamalarken satır sonunu koru.

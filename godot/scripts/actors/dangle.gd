@@ -69,6 +69,7 @@ static func build(mesh: ArrayMesh, chain_defs: Array, assign: Callable, arrays: 
 	if out["chains"].is_empty():
 		return {}
 	var am = ArrayMesh.new()
+	var far_src := []
 	for si in (arrays.size() if not arrays.is_empty() else mesh.get_surface_count()):
 		var arr = arrays[si] if not arrays.is_empty() else MeshArr.get_arrays(mesh, si)
 		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
@@ -108,8 +109,10 @@ static func build(mesh: ArrayMesh, chain_defs: Array, assign: Callable, arrays: 
 		for c in 4:
 			cmask |= Mesh.ARRAY_FORMAT_CUSTOM_MASK << (Mesh.ARRAY_FORMAT_CUSTOM_BASE + c * Mesh.ARRAY_FORMAT_CUSTOM_BITS)
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, fmt & cmask)
+		far_src.append(arr)
 		if arrays.is_empty():
 			am.surface_set_material(si, mesh.surface_get_material(si))
+	am.set_meta("_far_src", far_src)   # uzaktaki sade ağ buradan hesaplanır (far_mesh.gd)
 	out["mesh"] = am
 	var skin = Skin.new()
 	skin.add_bind(0, Transform3D.IDENTITY)

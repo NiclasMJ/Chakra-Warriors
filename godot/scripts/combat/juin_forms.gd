@@ -172,16 +172,16 @@ static func build(c: Node3D, form: String, skin: Color) -> Dictionary:
 			if ov != null:
 				var o = {"b_arm": ov.b_arm, "b_leg": ov.b_leg, "b_chest": ov.b_chest, "b_rib": ov.b_rib, "b_neck": ov.b_neck}
 				var k = {"b_arm": 1.6, "b_leg": 1.3, "b_chest": 1.3, "b_rib": 1.22, "b_neck": 1.35}
-				m.create_tween().tween_method(func(u: float):
+				m.create_tween().tween_method(Combat.if_alive([ov], func(u: float):
 					if is_instance_valid(ov):
 						for key in o:
-							ov.set(key, float(o[key]) * lerpf(1.0, float(k[key]), u)), 0.0, 1.0, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+							ov.set(key, float(o[key]) * lerpf(1.0, float(k[key]), u))), 0.0, 1.0, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 				res["undo"] = func():
 					if is_instance_valid(ov) and is_instance_valid(m):
-						m.create_tween().tween_method(func(u: float):
+						m.create_tween().tween_method(Combat.if_alive([ov], func(u: float):
 							if is_instance_valid(ov):
 								for key in o:
-									ov.set(key, float(o[key]) * lerpf(float(k[key]), 1.0, u)), 0.0, 1.0, 0.35)
+									ov.set(key, float(o[key]) * lerpf(float(k[key]), 1.0, u))), 0.0, 1.0, 0.35)
 			# deri yumruları: omuz ve kolun üstünde, alında (ten rengi kubbeler, yarısı derinin içinde)
 			var rng = RandomNumberGenerator.new()
 			rng.seed = 77

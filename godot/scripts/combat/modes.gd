@@ -305,9 +305,9 @@ static func fx_kill(nodes: Array) -> void:
 			continue
 		if n is GPUParticles3D or n is CPUParticles3D:
 			n.emitting = false
-			n.get_tree().create_timer(1.0).timeout.connect(func():
+			n.get_tree().create_timer(1.0).timeout.connect(Combat.if_alive([n], func():
 				if is_instance_valid(n):
-					n.queue_free())
+					n.queue_free()))
 		else:
 			n.queue_free()
 

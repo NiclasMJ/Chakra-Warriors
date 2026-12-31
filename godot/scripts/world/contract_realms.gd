@@ -274,9 +274,184 @@ static func _keepers(parent: Node3D) -> void:
 		var hall = _hall_node()
 		parent.add_child(hall)
 		hall.global_position = wp
-		# fizik hazır olunca (oyuncu köye gelince) açık zemine taşınır
+		# köy kurulunca tabanı ve kapı önü boş, kapısı yola bakan yere oturtulur (settle; VillageLife._relocate çağırır)
 		Interact.add({"pos": wp + Vector3(0, 0.2, -5.2), "radius": 3.0, "kind": "enter", "room": "contract_hall", "vid": vid, "village": vid,
 			"label": "[F] Gir: Sözleşme Ustası (kuchiyose sözleşmeleri)", "relocate": true, "node": hall, "node_off": Vector3(0, -0.2, 5.2)})
+
+
+const HALL_SEARCH := 170.0   # yer aramasının en uzak halkası (m)
+const HALL_SLICE := 3000     # aramanın bir karede harcayabileceği süre (µs): Kumo'da tek karede 270 ms takılıyordu
+static var slice_max := 0    # en uzun kare payı (µs; test okur)
+
+
+## Salonu yerine oturt: TABANIN TAMAMI (saçak dahil) + kapı önü boş, düz, yol / başka kapı üstünde değil; kapı en yakın yola bakar
+## ve yola engelsiz çıkar. 2026-12-30 Discord: tek nokta denetleniyordu, Iwa'da salon taş kulenin içine girmişti.
+## Halkalar asıl yerden sabit sırayla, karelere yayılarak taranır (await ile çağrılır). false = oyuncu / yer uygun değil, sonra yeniden dene.
+static func settle(it: Dictionary, v: Dictionary) -> bool:
+	var hall = it.get("node")
+	if hall == null or not is_instance_valid(hall) or not hall.is_inside_tree():
+		return true
+	var space = hall.get_world_3d().direct_space_state
+	var own: Array[RID] = []
+	for b in hall.find_children("*", "StaticBody3D", true, false):
+		own.append(b.get_rid())
+	if not it.has("home"):
+		it["home"] = hall.global_position
+	var home: Vector3 = it["home"]
+	# köyün boş alanları (arena, akademi...) ve kapılar: salon üstlerine konmaz
+	var avoid := []
+	var sts: Dictionary = BuildVillageStory._sites(v)
+	for sk in sts:
+		avoid.append([sts[sk], float(BuildVillageStory.CLEAR.get(sk, 40.0)) + 22.0])
+	var pts: Array[Vector2] = []
+	for o in Interact.items:
+		if not is_same(o, it) and not o.get("interior", false):
+			pts.append(Vector2(o["pos"].x, o["pos"].z))
+	for d in load("res://scripts/world/village_life.gd").doors.get(String(v["id"]), []):
+		pts.append(Vector2(d.x, d.z))
+	pts = pts.filter(func(q): return q.distance_to(Vector2(home.x, home.z)) < HALL_SEARCH + 30.0)
+	if it.has("settled") and _hall_fits(space, hall.global_transform, own, avoid, pts, it["settled"]):
+		return true
+	var pl = Game.player
+	if pl != null and pl.global_position.distance_to(hall.global_position) < 14.0:
+		return false   # oyuncunun dibindeyken yerinden oynamaz
+	# [yola bakmalı, izin verilen su derinliği]: önce kuru yer; Ame'nin bütün sokakları 45 cm sığ suyla kaplı, orada ıslak zemin de olur
+	var t0 := Time.get_ticks_usec()
+	for pass_d in [[true, -0.05], [true, 0.5], [false, -0.05], [false, 0.5]]:
+		var need_road: bool = pass_d[0]
+		var wet: float = pass_d[1]
+		var r := 0.0
+		while r <= HALL_SEARCH:
+			var n := 1 if r == 0.0 else maxi(8, int(TAU * r / 4.0))
+			for i in n:
+				if Time.get_ticks_usec() - t0 > HALL_SLICE:
+					slice_max = maxi(slice_max, Time.get_ticks_usec() - t0)
+					await hall.get_tree().process_frame
+					if not is_instance_valid(hall) or not hall.is_inside_tree():
+						return true
+					pl = Game.player
+					t0 = Time.get_ticks_usec()
+				var a := TAU * i / n
+				var q := home + Vector3(cos(a) * r, 0, sin(a) * r)
+				if _hall_edge(q.x, q.z) < 6.0 or Missions._in_avoid(q, avoid):
+					continue
+				q.y = Game.terrain_height(q.x, q.z)
+				if Game.water_level(q.x, q.z, q.y) > q.y + wet:
+					continue
+				if absf(Game.terrain_height(q.x + 5, q.z) - q.y) > 0.6 or absf(Game.terrain_height(q.x, q.z + 5) - q.y) > 0.6:
+					continue
+				var road := _road_point(q, 45.0)
+				if need_road and road == Vector3.INF:
+					continue
+				var yaws := []
+				if road != Vector3.INF:
+					yaws.append(atan2(q.x - road.x, q.z - road.z))
+				if not need_road:
+					for k in 8:
+						yaws.append(TAU * k / 8.0)
+				for yaw in yaws:
+					var xf := Transform3D(Basis(Vector3.UP, yaw), q)
+					if not _hall_fits(space, xf, own, avoid, pts, wet) or (need_road and not _way_clear(space, xf, road, own)):
+						continue
+					if pl != null and minf(pl.global_position.distance_to(q), pl.global_position.distance_to(hall.global_position)) < 14.0:
+						return false
+					hall.global_transform = xf
+					it["pos"] = xf * -(it.get("node_off", Vector3.ZERO) as Vector3)
+					it["settled"] = wet
+					return true
+			r += 3.0
+	push_warning("Sözleşme salonu için boş yer bulunamadı: %s" % String(v["id"]))
+	return true
+
+
+static func _hall_edge(x: float, z: float) -> float:
+	return Game.road_edge_dist(x, z)
+
+
+## max_d içindeki en yakın yol noktası (dünya); yoksa INF
+static func _road_point(q: Vector3, max_d: float) -> Vector3:
+	var m := Vector2(q.x, -q.z)
+	var best := Vector3.INF
+	var bd := max_d
+	for e in Game.road_segments_near(m, max_d):
+		var rp: PackedVector2Array = Game.roads[e.x]["pts"]
+		var c := Geometry2D.get_closest_point_to_segment(m, rp[e.y], rp[e.y + 1])
+		if c.distance_to(m) < bd:
+			bd = c.distance_to(m)
+			best = Vector3(c.x, 0, -c.y)
+	return best
+
+
+## Salon xf'te durabilir mi: zemin düz ve kuru, ağaç / sur yok, taban + saçak + kapı önü hiçbir katıya değmiyor, üstü açık
+static func _hall_fits(space, xf: Transform3D, own: Array[RID], avoid: Array, pts: Array[Vector2], wet := -0.05) -> bool:
+	if Missions._in_avoid(xf.origin, avoid):
+		return false
+	var lo := INF
+	var hi := -INF
+	for x in [-5.4, -2.7, 0.0, 2.7, 5.4]:
+		for z in [-9.0, -7.0, -5.0, -2.5, 0.0, 2.5, 5.0]:
+			var g: Vector3 = xf * Vector3(x, 0, z)
+			var h: float = Game.terrain_height(g.x, g.z)
+			lo = minf(lo, h)
+			hi = maxf(hi, h)
+			if hi - lo > 0.8 or Game.water_level(g.x, g.z, h) > h + wet or Game.in_village_wall(g.x, g.z):
+				return false
+			if z >= -5.0 and _hall_edge(g.x, g.z) < 0.5:
+				return false
+	if Game.world.vegetation and Game.world.vegetation.trunk_near(xf.origin.x, xf.origin.z, 7.5):
+		return false
+	var y := hi - xf.origin.y + 0.15
+	if _solid_in(space, xf * Transform3D(Basis.IDENTITY, Vector3(0, y + 4.5, 0)), Vector3(11.6, 9.0, 10.8), own) \
+			or _solid_in(space, xf * Transform3D(Basis.IDENTITY, Vector3(0, y + 1.3, -8.2)), Vector3(5.0, 2.6, 6.0), own):
+		return false
+	# içi boş kabuk binalar (tek yüzlü çarpışma) kutu denetimine görünmez: aşağı ve yukarı ışın
+	for x in [-5.2, -2.6, 0.0, 2.6, 5.2]:
+		for z in [-9.0, -4.8, 0.0, 4.8]:
+			var g: Vector3 = xf * Vector3(x, 0, z)
+			var a := Vector3(g.x, hi + 0.3, g.z)
+			var b := Vector3(g.x, hi + 60.0, g.z)
+			if not space.intersect_ray(PhysicsRayQueryParameters3D.create(b, a, 1, own)).is_empty() \
+					or not space.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 1, own)).is_empty():
+				return false
+	var inv := xf.affine_inverse()
+	for p in pts:
+		if absf(p.x - xf.origin.x) < 14.0 and absf(p.y - xf.origin.z) < 14.0:
+			var l := inv * Vector3(p.x, xf.origin.y, p.y)
+			if absf(l.x) < 7.0 and l.z > -11.0 and l.z < 6.5:
+				return false
+	return true
+
+
+static func _solid_in(space, xf: Transform3D, size: Vector3, own: Array[RID]) -> bool:
+	var sq := PhysicsShapeQueryParameters3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = size
+	sq.shape = bs
+	sq.transform = xf
+	sq.collision_mask = 1
+	sq.exclude = own
+	for h in space.intersect_shape(sq, 32):
+		if not h["collider"] is CharacterBody3D:
+			return true
+	return false
+
+
+## Kapı önünden yolun kenarına dümdüz yürünüyor mu
+static func _way_clear(space, xf: Transform3D, road: Vector3, own: Array[RID]) -> bool:
+	var p: Vector3 = xf * Vector3(0, 0, -7.0)
+	var to := Vector3(road.x - p.x, 0, road.z - p.z)
+	var d := 0.0
+	var ph: float = Game.terrain_height(p.x, p.z)
+	while d < to.length():
+		var c := p + to.normalized() * d
+		if _hall_edge(c.x, c.z) < 0.0:
+			return true
+		var h: float = Game.terrain_height(c.x, c.z)
+		if absf(h - ph) > 0.8 or _solid_in(space, Transform3D(xf.basis, Vector3(c.x, h + 1.4, c.z)), Vector3(1.6, 1.6, 1.2), own):
+			return false
+		ph = h
+		d += 1.0
+	return true
 
 
 ## Sözleşme salonu dış görünüşü: koyu ahşap, kırmızı çatı, "契" noren, iki yanda hayvan sancakları + çarpışma
@@ -285,7 +460,7 @@ static func _hall_node() -> Node3D:
 	var b = MB.new()
 	var wood = Color(0.3, 0.2, 0.14)
 	var red = Color(0.62, 0.14, 0.12)
-	b.add("box", Vector3(0, 0.2, 0), Vector3(10.0, 0.4, 9.0), Color(0.55, 0.52, 0.48))   # taş taban
+	b.add("box", Vector3(0, -0.3, 0), Vector3(10.0, 1.4, 9.0), Color(0.55, 0.52, 0.48))   # taş taban (hafif eğimde altı boş kalmasın: zemine gömülü)
 	b.add("box", Vector3(0, 2.6, 0), Vector3(9.0, 4.4, 8.0), wood)
 	for sx in [-1.0, 1.0]:
 		b.add("box", Vector3(sx * 2.25, 6.0, 0), Vector3(5.6, 0.35, 9.4), red, Vector3(0, 0, -sx * 28))   # kırma çatı

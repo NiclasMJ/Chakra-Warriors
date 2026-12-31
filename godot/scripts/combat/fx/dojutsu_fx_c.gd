@@ -409,7 +409,7 @@ static func _sh(key: String, code: String) -> Shader:
 	var k = "sh:" + key
 	if not _cache.has(k):
 		var s = Shader.new()
-		s.code = code.replace("NOISE", NOISE).replace("BILL", BILL)
+		s.code = Game.sh(code.replace("NOISE", NOISE).replace("BILL", BILL))
 		_cache[k] = s
 	return _cache[k]
 
@@ -811,12 +811,13 @@ static func _fade_tree(n: Node, x: float) -> void:
 
 
 static func _dissolve(n: Node3D, delay: float, dur: float) -> void:
+	var n_w = weakref(n)
 	if n == null or not is_instance_valid(n):
 		return
 	var tw = n.create_tween()
 	if delay > 0.0:
 		tw.tween_interval(delay)
-	tw.tween_method(func(x: float): _fade_tree(n, x), 0.0, 1.0, maxf(0.02, dur))
+	tw.tween_method(func(x: float): _fade_tree(n_w.get_ref(), x), 0.0, 1.0, maxf(0.02, dur))
 	tw.tween_callback(n.queue_free)
 
 
@@ -847,12 +848,13 @@ static func _light(at: Vector3, col: Color, energy: float, rng: float, life: flo
 ## Tırtıklı parlama yıldızı (kameraya bakar)
 static func _flash(at: Vector3, size: float, core: Color, mid: Color, life := 0.16, spikes := 8, line := INK) -> MeshInstance3D:
 	var mi = _mi(_star_mesh(spikes, randi() % 3), _glow(core, mid, line, 1.0, 0.15, 0.0, 0.0, true, true))
+	var mi_w = Combat.weak(mi)
 	mi.global_position = at
 	var s = minf(size, 9.0)
 	mi.scale = Vector3.ONE * s * 0.3
 	var tw = mi.create_tween()
 	tw.tween_property(mi, "scale", Vector3.ONE * s * 0.5, life * 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_method(func(x: float): _fade_tree(mi, x), 0.0, 1.0, life * 0.65)
+	tw.tween_method(func(x: float): _fade_tree(mi_w.get_ref(), x), 0.0, 1.0, life * 0.65)
 	tw.tween_callback(mi.queue_free)
 	return mi
 
@@ -860,6 +862,7 @@ static func _flash(at: Vector3, size: float, core: Color, mid: Color, life := 0.
 ## Genişleyen halka dalgası: normal'e dik düzlemde ya da (bill) kameraya bakan
 static func _ring(at: Vector3, normal: Vector3, r0: float, r1: float, life: float, core: Color, mid: Color, bill := false, w := 0.22, alpha := 0.85, line := INK) -> MeshInstance3D:
 	var mi = _mi(_annulus(w, bill), _glow(core, mid, line, alpha, 0.25, 1.0, 0.0, false, bill))
+	var mi_w = Combat.weak(mi)
 	if bill:
 		mi.global_position = at
 	else:
@@ -868,7 +871,7 @@ static func _ring(at: Vector3, normal: Vector3, r0: float, r1: float, life: floa
 	var tw = mi.create_tween()
 	tw.set_parallel(true)
 	tw.tween_property(mi, "scale", Vector3.ONE * minf(r1, 40.0), life).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
-	tw.tween_method(func(x: float): _fade_tree(mi, x), 0.0, 1.0, life).set_ease(Tween.EASE_IN)
+	tw.tween_method(func(x: float): _fade_tree(mi_w.get_ref(), x), 0.0, 1.0, life).set_ease(Tween.EASE_IN)
 	tw.chain().tween_callback(mi.queue_free)
 	return mi
 
@@ -1159,9 +1162,9 @@ static func _chain(a: Vector3, b: Vector3, life: float, sag := 0.25, grow := 0.1
 	if grow > 0.02:
 		mm.visible_instance_count = 0
 		var tw = mmi.create_tween()
-		tw.tween_method(func(x: float):
+		tw.tween_method(Combat.if_alive([mmi], func(x: float):
 			if is_instance_valid(mmi):
-				mm.visible_instance_count = clampi(int(x * n), 0, n), 0.0, 1.0, grow)
+				mm.visible_instance_count = clampi(int(x * n), 0, n)), 0.0, 1.0, grow)
 		tw.tween_callback(func(): mm.visible_instance_count = -1)
 	_dissolve(mmi, maxf(0.0, life - 0.12), 0.12)
 	return mmi
@@ -1691,9 +1694,9 @@ static func _seal_ring(at: Vector3, normal: Vector3, r: float, liq: Color, dark:
 	var tw = h.create_tween()
 	tw.set_parallel(true)
 	tw.tween_property(h, "scale", Vector3.ONE * 0.15, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_method(func(_x: float):
+	tw.tween_method(Combat.if_alive([h], func(_x: float):
 		if is_instance_valid(h):
-			h.rotate_object_local(Vector3.UP, 0.25), 0.0, 1.0, 0.35)
+			h.rotate_object_local(Vector3.UP, 0.25)), 0.0, 1.0, 0.35)
 	tw.chain().tween_method(func(x: float): _fade_tree(h, x), 0.0, 1.0, 0.12)
 	tw.chain().tween_callback(h.queue_free)
 
@@ -1935,9 +1938,9 @@ static func sain(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		var sm = _mi(_crescent(1.0, TAU * 0.85, 0.3, 36), _glow(Color(1, 1, 1), OBI_PALE, OBI_INK, 0.85, 0.3, 4.0), spin)
 		sm.scale = Vector3.ONE * 1.1
 		var stw = spin.create_tween()
-		stw.tween_method(func(x: float):
+		stw.tween_method(Combat.if_alive([spin], func(x: float):
 			if is_instance_valid(spin):
-				spin.rotation.y = -x * TAU * 2.0, 0.0, 1.0, 0.3)
+				spin.rotation.y = -x * TAU * 2.0), 0.0, 1.0, 0.3)
 		_dissolve(spin, 0.12, 0.2)
 		var tw = MsArts._tw()
 		var p0 = c.global_position
@@ -2169,10 +2172,10 @@ static func _fly_tag(who: Node3D, from: Vector3, to: Vector3, dur: float) -> voi
 	q.global_position = from
 	var spin = randf_range(6.0, 11.0)
 	var tw = q.create_tween()
-	tw.tween_method(func(x: float):
+	tw.tween_method(Combat.if_alive([q], func(x: float):
 		if is_instance_valid(q):
 			q.global_position = from.lerp(to, x) + Vector3.UP * sin(x * PI) * 1.4
-			q.rotation = Vector3(x * spin, x * spin * 0.6, 0.0) if x < 0.95 else Vector3(-PI * 0.5, 0, 0), 0.0, 1.0, dur)
+			q.rotation = Vector3(x * spin, x * spin * 0.6, 0.0) if x < 0.95 else Vector3(-PI * 0.5, 0, 0)), 0.0, 1.0, dur)
 	tw.tween_method(func(x: float): _fade_tree(q, x * 0.5), 0.0, 1.0, 0.35)   # yere yapışık bekler, kenarından tutuşur
 	tw.tween_callback(func():
 		if is_instance_valid(q):
@@ -2358,23 +2361,27 @@ static func kotoamatsukami_kobo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	halo.global_position = top + Vector3.UP * 0.05
 	halo.scale = Vector3.ONE * 5.4
 	var ht = halo.create_tween()
-	ht.tween_method(func(x: float) -> void:
+	ht.tween_method(Combat.if_alive([halo], func(x: float) -> void:
 		if is_instance_valid(halo):
 			halo.rotation.y = x * TAU
-	, 0.0, 1.0, 2.1)
+	), 0.0, 1.0, 2.1)
 	_dissolve(halo, 1.8, 0.3)
 	if tg == Game.player and Game.world:
 		Game.world.env.flash_tint(Color(0.85, 0.05, 0.05, 0.2), 1.6)
 	var wr = weakref(tg)
+	var c_w = weakref(c)
+	var eye_w = weakref(eye)
 	var inf = MsArts._inf(c, "kotoamatsukami_kobo", 0.2, {"knock": 0.5, "kind": "light", "hitstop": 0.02})
 	for k in 5:
 		MsArts._later(0.45 + k * 0.28, func():
 			var n = wr.get_ref()
-			if n == null or n.is_dead() or not is_instance_valid(eye):
+			var eye_ = eye_w.get_ref()
+			var c_ = c_w.get_ref()
+			if n == null or n.is_dead() or eye_ == null:
 				return
 			var off = Vector3(cos(k * 2.4), 0, sin(k * 2.4)) * (1.6 if k < 4 else 0.0)
 			var hitp: Vector3 = n.global_position + off
-			var src: Vector3 = eye.global_position + off * 1.4
+			var src: Vector3 = eye_.global_position + off * 1.4
 			var wide = 0.4 if k < 4 else 1.1
 			var beam = _mi(_beam_mesh(), _glow(Color(1, 1, 1), Color(1.0, 0.9, 0.6), Color(0.7, 0.35, 0.1), 0.95, 0.2, -3.0, 6.0))
 			var place = func(w: float) -> void:
@@ -2398,13 +2405,14 @@ static func kotoamatsukami_kobo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_motes(hitp + Vector3.UP * 0.5, 4 + k, Color(1, 1, 1), GOLD, 0.8 + wide, 1.6, 0.6, 0.09, Color(0.45, 0.25, 0.05), 0.95)
 			_light(hitp + Vector3.UP, GOLD, 4.0 + wide * 4.0, 8.0, 0.3)
 			Sfx.play("chakra", hitp, 1.5, 0.6)
-			if MsArts._alive(c):
-				n.take_hit(inf.merged({"dir": Vector3.DOWN, "attacker": c}, true)))
+			if c_ != null and MsArts._alive(c_):
+				n.take_hit(inf.merged({"dir": Vector3.DOWN, "attacker": c_}, true)))
 	MsArts._later(2.1, func():
-		if is_instance_valid(eye):
-			var ft = eye.create_tween()
+		var eye2 = eye_w.get_ref()
+		if eye2 != null:
+			var ft = eye2.create_tween()
 			ft.tween_method(func(x: float): em.set_shader_parameter("fade", x), 1.0, 0.0, 0.3)
-			ft.tween_callback(eye.queue_free))
+			ft.tween_callback(eye2.queue_free))
 
 
 ## Kotoamatsukami: Zankō (別天神・残光, Shinobi Striker): gözden kızıl parlama; yere yakın, ince kızıl bir ışık halkası 28 m'ye
@@ -2441,14 +2449,16 @@ static func kotoamatsukami_zanko(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		_dissolve(th, 0.25, 0.3)
 		# art ışıltı: kurbanın gözünün önünde sahibinin Mangekyō'su yanar, etki sürdükçe başının üstünde soluk durur
 		var mark = _eye_disc(c, 0.7, true)
+		var mark_w = Combat.weak(mark)
 		f.add_child(mark)
 		mark.position = Vector3.UP * (H * 0.9)
 		var mm: ShaderMaterial = mark.material_override
 		var mt = mark.create_tween()
 		mt.tween_method(func(x: float):
+			var mark_ = mark_w.get_ref()
 			mm.set_shader_parameter("fade", minf(1.0, x * 3.0))
-			mark.scale = Vector3.ONE * (2.2 - 1.6 * minf(1.0, x * 2.0))
-			mark.position = Vector3.UP * (H * 0.9 + x * (H * 0.25 + 0.25)), 0.0, 1.0, 0.6)
+			mark_.scale = Vector3.ONE * (2.2 - 1.6 * minf(1.0, x * 2.0))
+			mark_.position = Vector3.UP * (H * 0.9 + x * (H * 0.25 + 0.25)), 0.0, 1.0, 0.6)
 		mt.tween_method(func(x: float): mm.set_shader_parameter("fade", x), 1.0, 0.45, 0.4)
 		mt.tween_interval(maxf(0.1, dur - 1.4))
 		mt.tween_method(func(x: float): mm.set_shader_parameter("fade", x), 0.45, 0.0, 0.4)

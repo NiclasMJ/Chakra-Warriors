@@ -448,7 +448,9 @@ func _raid_watch(dt: float) -> void:
 		return
 	raid["t"] = float(raid["t"]) + dt
 	_raid_rally()
-	var alive = (raid["nodes"] as Array).filter(func(e): return is_instance_valid(e) and not e.is_dead())
+	# savaşı kalıcı bırakan akıncı (Izanami, teslim) artık akıncı sayılmaz; geçici ele geçirilen sayılır (kendine gelince sürer)
+	var standing = (raid["nodes"] as Array).filter(func(e): return is_instance_valid(e) and not e.is_dead())
+	var alive = standing.filter(func(e): return Combat.true_team(e) == "enemy")
 	for e in alive:
 		if e.target == null and Game.player and e.global_position.distance_to(Game.player.global_position) < 200.0:
 			e.wander_to = Game.player.global_position
@@ -460,6 +462,8 @@ func _raid_watch(dt: float) -> void:
 			var best: Node3D = null
 			var bd = 1e9
 			for e in alive:
+				if not Combat.hostile(d, e):
+					continue   # o an bizden (ele geçirilmiş): başına yığılınmaz
 				var dd = d.global_position.distance_to(e.global_position)
 				if dd < bd:
 					bd = dd
@@ -475,7 +479,7 @@ func _raid_watch(dt: float) -> void:
 	if alive.is_empty() or float(raid["t"]) > 600.0:
 		var won = alive.is_empty()
 		var from = String(raid["from"])
-		for e in alive + raid["allies"]:
+		for e in standing + raid["allies"]:
 			if is_instance_valid(e):
 				FX.smoke_puff(e.global_position + Vector3.UP, 0.8, 10)
 				e.queue_free()

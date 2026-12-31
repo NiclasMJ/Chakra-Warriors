@@ -419,7 +419,7 @@ static func _shader_mat(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = code.replace("DNOISE", DNOISE)
+	sh.code = Game.sh(code.replace("DNOISE", DNOISE))
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[key] = m
@@ -984,9 +984,9 @@ static func rise(host: Node, mi: Node3D, p: Vector3, depth: float, t_up: float, 
 	put(host, mi, p - Vector3.UP * depth)
 	if not is_nan(WaterWaves.surface_at(p, 1.5)):   # sudan (dipten) yükselen toprak: yüzeyi yarar, üstünden su dökülür
 		var aabb_r = clampf(depth * 0.6, 0.6, 12.0)
-		host.get_tree().create_timer(delay + t_up * 0.3).timeout.connect(func():
+		host.get_tree().create_timer(delay + t_up * 0.3).timeout.connect(Combat.if_alive([mi], func():
 			if is_instance_valid(mi):
-				WaterWaves.ground_on_water(mi.global_position, aabb_r, "rock"))
+				WaterWaves.ground_on_water(mi.global_position, aabb_r, "rock")))
 	var tw = mi.create_tween()
 	if delay > 0.0:
 		tw.tween_interval(delay)
@@ -1003,7 +1003,7 @@ static func toss(host: Node, mi: Node3D, p0: Vector3, v: Vector3, life: float, g
 	var r0 = mi.rotation
 	var stt = {"land": false}
 	var tw = mi.create_tween()
-	tw.tween_method(func(tm: float) -> void:
+	tw.tween_method(Combat.if_alive([mi], func(tm: float) -> void:
 		if not is_instance_valid(mi) or stt["land"]:
 			return
 		var pos = p0 + v * tm + Vector3.DOWN * 0.5 * g * tm * tm
@@ -1013,12 +1013,12 @@ static func toss(host: Node, mi: Node3D, p0: Vector3, v: Vector3, life: float, g
 			stt["land"] = true
 			WaterWaves.ground_on_water(pos, 0.8 + mi.scale.x, "rock")   # suya düşen taş sıçratır
 		mi.global_position = pos
-		mi.rotation = r0 + spin * tm, 0.0, life, life)
-	tw.tween_callback(func():
+		mi.rotation = r0 + spin * tm), 0.0, life, life)
+	tw.tween_callback(Combat.if_alive([mi], func():
 		if is_instance_valid(mi):
 			var t2 = mi.create_tween()
 			t2.tween_property(mi, "position", mi.position + Vector3.DOWN * 0.5, sink).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			t2.tween_callback(mi.queue_free))
+			t2.tween_callback(mi.queue_free)))
 
 
 ## Halka halinde dışa savrulan parçalar: n adet, s boy, hız aralığı, up dikey pay

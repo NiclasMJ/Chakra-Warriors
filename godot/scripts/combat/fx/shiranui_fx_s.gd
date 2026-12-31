@@ -50,7 +50,7 @@ static func _needle_mesh() -> Mesh:
 static func _material() -> ShaderMaterial:
 	if _mat == null:
 		var sh := Shader.new()
-		sh.code = SH
+		sh.code = Game.sh(SH)
 		_mat = ShaderMaterial.new()
 		_mat.shader = sh
 	return _mat

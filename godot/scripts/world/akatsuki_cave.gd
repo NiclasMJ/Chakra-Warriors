@@ -290,7 +290,7 @@ class CopyWatch extends Node:
 	var tag_at := Vector3.ZERO
 	var foe: Enemy
 	func _process(_dt: float) -> void:
-		if not is_instance_valid(foe) or foe.dead or foe.hp <= 0.0 or foe.is_queued_for_deletion():
+		if Combat.out(foe) or foe.hp <= 0.0 or foe.is_queued_for_deletion():
 			AkatsukiCave._copy_down(k)
 			queue_free()
 			return
@@ -489,11 +489,11 @@ static func summon(I: Interiors) -> void:
 	WorldAkatsuki.found_by_player()
 	_statue(I, true)
 	# heykel yükselip yerine oturunca: parmak uçlarındaki yüzükler, lider panosu
-	I.get_tree().create_timer(6.3).timeout.connect(func():
+	I.get_tree().create_timer(6.3).timeout.connect(Combat.if_alive([I], func():
 		if is_instance_valid(I) and I.inside == "akatsuki_cave":
 			_dress(I)
 			WorldAkatsuki.inside_built(I)
-			Hud.banner(LazyFx.g("Lang").t("AKATSUKI"), LazyFx.g("Lang").t("Gedō Mazō uyandı. Kızıl bulutlar artık senin: heykelden üye aday et, kasayı doldur, sonra kuyruklu canavarları topla."), Color(0.85, 0.15, 0.18)))
+			Hud.banner(LazyFx.g("Lang").t("AKATSUKI"), LazyFx.g("Lang").t("Gedō Mazō uyandı. Kızıl bulutlar artık senin: heykelden üye aday et, kasayı doldur, sonra kuyruklu canavarları topla."), Color(0.85, 0.15, 0.18))))
 
 
 static func _dress(I: Interiors) -> void:

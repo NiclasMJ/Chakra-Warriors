@@ -341,7 +341,7 @@ static func _shader(kind: String) -> Shader:
 		"disc_add":
 			src = SRC_DISC.replace("%BLEND%", "blend_add")
 	var s = Shader.new()
-	s.code = src
+	s.code = Game.sh(src)
 	_sh[kind] = s
 	return s
 
@@ -819,10 +819,12 @@ static func _ras_ball(diam: float, heavy := false) -> Node3D:
 	var m_in = _orb(RAS_CORE, Color(RAS_BODY, 0.9), RAS_LINE, Color(RAS_RIM, 0.95),
 		{"arms": 7.0 if heavy else 5.0, "twist": 3.0, "spin": 1.1 if heavy else 1.8, "lw": 0.22, "core_size": 0.5, "rim_w": 0.1})
 	var inner = _mi(_sphere(r, 32), m_in)
+	var inner_w = Combat.weak(inner)
 	root.add_child(inner)
 	var m_sh = _orb(Color(1, 1, 1, 0), Color(RAS_BODY, 0.12), Color(0.92, 0.98, 1.0, 0.85), Color(0.7, 0.88, 1.0, 0.35),
 		{"arms": 9.0 if heavy else 6.0, "twist": -2.2, "spin": -2.6, "lw": 0.13, "core_size": 0.0, "rim_w": 0.25})
 	var shell = _mi(_sphere(r * 1.14, 28), m_sh)
+	var shell_w = Combat.weak(shell)
 	root.add_child(shell)
 	var q = QuadMesh.new()
 	q.size = Vector2(diam * 2.3, diam * 2.3)
@@ -836,11 +838,13 @@ static func _ras_ball(diam: float, heavy := false) -> Node3D:
 	root.add_child(l)
 	root.set_meta("mats", [m_in, m_sh, m_h])
 	var spin = func(_n, dt, _a) -> bool:
-		if not is_instance_valid(shell) or not is_instance_valid(inner):
+		var shell_ = shell_w.get_ref()
+		var inner_ = inner_w.get_ref()
+		if not is_instance_valid(shell_) or not is_instance_valid(inner_):
 			return false
-		shell.rotate_x(dt * 3.1)
-		shell.rotate_z(dt * 2.3)
-		inner.rotate_y(dt * 1.7)
+		shell_.rotate_x(dt * 3.1)
+		shell_.rotate_z(dt * 2.3)
+		inner_.rotate_y(dt * 1.7)
 		return true
 	_host(spin, Vector3.ZERO, root)
 	return root
@@ -971,59 +975,68 @@ static func _palm_dash(pj: PathJutsu, c: Node3D, t: Node3D, hand: Node3D, charge
 	var tw = pj.create_tween()
 	tw.tween_interval(charge)
 	var state = {"t": 0.0, "done": false, "fur": []}
+	var c_w = weakref(c)
+	var t_w = Combat.weak(t)
+	var hand_w = weakref(hand)
 	var start = func():
-		if not is_instance_valid(c):
+		var c0 = c_w.get_ref()
+		if not is_instance_valid(c0):
 			return
 		var timer = Timer.new()
 		timer.wait_time = 1.0 / 60.0
-		c.add_child(timer)
+		c0.add_child(timer)
+		var timer_w = weakref(timer)
 		var tickf = func():
+			var c_ = c_w.get_ref()
+			var t_ = t_w.get_ref()
+			var hand_ = hand_w.get_ref()
+			var timer_ = timer_w.get_ref()
 			state["t"] += 1.0 / 60.0
-			if state["done"] or not is_instance_valid(c):
-				timer.queue_free()
+			if state["done"] or not is_instance_valid(c_):
+				timer_.queue_free()
 				return
 			var d: Vector3
-			if c is Player:
-				d = Jutsu._aim_flat(c, t)
-				c.facing = atan2(-d.x, -d.z)
-			elif t and is_instance_valid(t) and not t.is_dead():
-				d = (t.global_position - c.global_position)
+			if c_ is Player:
+				d = Jutsu._aim_flat(c_, t_)
+				c_.facing = atan2(-d.x, -d.z)
+			elif t_ and is_instance_valid(t_) and not t_.is_dead():
+				d = (t_.global_position - c_.global_position)
 				d.y = 0
 				d = d.normalized()
 			else:
-				d = c.face_dir()
-			c.velocity = d * speed
-			if c is Player:
-				c.combat.action = "cast"
-				c.combat.t = -10.0
-			if run and c.get("model"):
+				d = c_.face_dir()
+			c_.velocity = d * speed
+			if c_ is Player:
+				c_.combat.action = "cast"
+				c_.combat.t = -10.0
+			if run and c_.get("model"):
 				state["ran"] = true
-				c.model.play("run", 0.08, 1.9)
-			if not state.has("trail") and is_instance_valid(hand):
+				c_.model.play("run", 0.08, 1.9)
+			if not state.has("trail") and is_instance_valid(hand_):
 				state["trail"] = true
-				_ras_trail(hand, heavy)
-			if heavy and is_instance_valid(hand):
-				_odama_drag(hand, state)
-			var pt = c.global_position + Vector3.UP * 1.1 + d * 1.0
-			var hits = Combat.hit_sphere(c, pt, 1.0, info)
+				_ras_trail(hand_, heavy)
+			if heavy and is_instance_valid(hand_):
+				_odama_drag(hand_, state)
+			var pt = c_.global_position + Vector3.UP * 1.1 + d * 1.0
+			var hits = Combat.hit_sphere(c_, pt, 1.0, info)
 			if not hits.is_empty() or state["t"] > 0.6:
 				state["done"] = true
-				Jutsu._palm_release(c)
-				if run and is_instance_valid(c) and c.get("model") and c.model.get("overlay"):
-					c.model.overlay.set_pose("cast", 0.0)
-				if c is Player:
-					c.combat.action = ""
-				c.velocity = Vector3.ZERO
+				Jutsu._palm_release(c_)
+				if run and is_instance_valid(c_) and c_.get("model") and c_.model.get("overlay"):
+					c_.model.overlay.set_pose("cast", 0.0)
+				if c_ is Player:
+					c_.combat.action = ""
+				c_.velocity = Vector3.ZERO
 				if heavy:
 					_odama_furrow(state["fur"])
 				if not hits.is_empty():
 					_ras_grind(pj, pt, d, heavy)
 					Sfx.play("boom", pt, 1.2)
-				if is_instance_valid(hand):
-					var tw2 = hand.create_tween()
-					tw2.tween_property(hand, "scale", Vector3.ONE * 0.01, 0.2)
-					tw2.tween_callback(hand.queue_free)
-				timer.queue_free()
+				if is_instance_valid(hand_):
+					var tw2 = hand_.create_tween()
+					tw2.tween_property(hand_, "scale", Vector3.ONE * 0.01, 0.2)
+					tw2.tween_callback(hand_.queue_free)
+				timer_.queue_free()
 		timer.timeout.connect(tickf)
 		timer.start()
 	tw.tween_callback(start)
@@ -1575,11 +1588,13 @@ static func _tag_blast(pj: PathJutsu, at: Vector3, tpos: Array) -> void:
 ## Tuzak (referans: dört yandan saplanan kunai): yere çapraz gerilmiş ince teller, uçlarında yere çakılı kunai kazıkları,
 ## yerde yatan patlayıcı etiketler; basan düşmana sekiz kunai tel parıltısıyla yağar, etiketler tutuşup patlar
 static func bubitorappu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 0.5)
 	pj.anim(c, "crouch", 1.6)
 	var d = pj.fwd(c, t)
 	var at = pj.gp(c.global_position + d * 4.0)
 	var root = Node3D.new()
+	var root_w = Combat.weak(root)
 	_put(root, at)
 	var wire_m = _mat("cel", {"tint": Color(0.86, 0.88, 0.9), "glow": 0.4, "shade": 0.8})
 	var wire_mesh = CylinderMesh.new()
@@ -1611,28 +1626,33 @@ static func bubitorappu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	_decal(at, 1.0, Color(0.25, 0.19, 0.13, 0.45), 20.0, {"jag": 0.35})
 	var fired := {"v": false}
 	var chk = func(_i, _k):
-		if fired["v"] or not is_instance_valid(root):
+		var root_ = root_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if fired["v"] or not is_instance_valid(root_):
 			return
-		if not pj.enemies_near(c, at, 2.0).is_empty():
+		if not pj.enemies_near(c_, at, 2.0).is_empty():
 			fired["v"] = true
 			var glint = _mat("rib_add", {"core_col": Color(1, 1, 1, 0.8), "edge_col": Color(0.7, 0.75, 0.8, 0.3), "edge_w": 0.5})
 			for k in 8:
 				var a = k * TAU / 8.0
 				var q = at + Vector3(cos(a) * 4.5, 1.2, sin(a) * 4.5)
-				var pr = pj.shot(c, q, (at + Vector3.UP - q).normalized(), 40.0, _solid(_kunai_mesh(), false, 0.01), pj.inf(c, "bubitorappu", 0.2, {"knock": 1.0, "kind": "light", "bleed": 2.0}), null, false, 0.4)
+				var pr = pj.shot(c_, q, (at + Vector3.UP - q).normalized(), 40.0, _solid(_kunai_mesh(), false, 0.01), pj.inf(c_, "bubitorappu", 0.2, {"knock": 1.0, "kind": "light", "bleed": 2.0}), null, false, 0.4)
 				if pr:
 					_trail_fn(_follow(pr), 0.012, 0.12, 0.4, glint)
 			for tgm in tags:
 				_tag_fuse(tgm)
 			var boom = func():
+				var root__ = root_w.get_ref()
+				var c__: Node3D = c_w.get_ref()
 				_tag_blast(pj, at, tpos)
-				pj.hit(c, at + Vector3.UP, 3.8, pj.inf(c, "bubitorappu", 1.2, {"knock": 14.0, "launch": 9.0, "kind": "heavy", "element": "katon"}))
-				if is_instance_valid(root):
-					root.queue_free()
+				pj.hit(c__, at + Vector3.UP, 3.8, pj.inf(c__, "bubitorappu", 1.2, {"knock": 14.0, "launch": 9.0, "kind": "heavy", "element": "katon"}))
+				if is_instance_valid(root__):
+					root__.queue_free()
 			pj.after(0.25, boom)
 	var done = func():
-		if is_instance_valid(root):
-			root.queue_free()
+		var root_ = root_w.get_ref()
+		if is_instance_valid(root_):
+			root_.queue_free()
 	pj.every(20.0, 0.12, chk, done)
 
 
@@ -1895,17 +1915,19 @@ static func _biju_gather(src: Callable, dur: float, hold: float) -> void:
 	if not p0.is_finite():
 		return
 	var ball = _biju_ball(0.6)
+	var ball_w = Combat.weak(ball)
 	_put(ball, p0)
 	var f = func(_n, _dt, age) -> bool:
-		if not is_instance_valid(ball):
+		var ball_ = ball_w.get_ref()
+		if not is_instance_valid(ball_):
 			return false
 		var p: Vector3 = src.call()
 		if not p.is_finite() or age > hold:
-			ball.queue_free()
+			ball_.queue_free()
 			return false
-		ball.global_position = p
+		ball_.global_position = p
 		var k = minf(1.0, age / dur)
-		ball.scale = Vector3.ONE * (0.2 + 0.8 * k) * (1.0 + 0.12 * sin(age * 30.0)) * (1.0 - smoothstep(hold - 0.2, hold, age))
+		ball_.scale = Vector3.ONE * (0.2 + 0.8 * k) * (1.0 + 0.12 * sin(age * 30.0)) * (1.0 - smoothstep(hold - 0.2, hold, age))
 		return true
 	_host(f)
 
@@ -1938,27 +1960,33 @@ static func _biju_dome(p: Vector3) -> void:
 ## Ardışık Kuyruklu Canavar Topları: çakra ağızda toplanır, peş peşe beş kara-mor top koyu iz bırakarak fırlar,
 ## her biri kara içli, ak-mor kenarlı patlama kubbesi + yerde mor yanık bırakır (oynanış birebir)
 static func renzoku_bijudama(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.8)
 	var tt = pj.tg(c, t, 36.0)
+	var tt_w = Combat.weak(tt)
 	var mouth = func() -> Vector3:
-		if not is_instance_valid(c):
+		var c_: Node3D = c_w.get_ref()
+		if not is_instance_valid(c_):
 			return Vector3.INF
-		return pj._mouth_pos(c) + c.face_dir() * 1.2
+		return pj._mouth_pos(c_) + c_.face_dir() * 1.2
 	_biju_gather(mouth, 0.55, 1.5)
 	var trail_m = _mat("rib", {"core_col": Color(0.15, 0.05, 0.25, 0.85), "edge_col": Color(0.7, 0.4, 1.0, 0.8), "edge_w": 0.35, "soft": 0.2})
 	var ring_m = _mat("rib_add", {"core_col": Color(0.85, 0.65, 1.0, 0.9), "edge_col": Color(0.5, 0.2, 0.8, 0.4), "edge_w": 0.5})
 	for k in 5:
 		var fire = func():
-			if not pj.live(c):
+			var tt_ = tt_w.get_ref()
+			var c_: Node3D = c_w.get_ref()
+			if not pj.live(c_):
 				return
-			var from = pj._mouth_pos(c) + c.face_dir() * 1.2
-			var d = pj.aim_at(c, tt, from)
-			d = (d + c.face_dir().cross(Vector3.UP) * randf_range(-0.12, 0.12)).normalized()
+			var from = pj._mouth_pos(c_) + c_.face_dir() * 1.2
+			var d = pj.aim_at(c_, tt_, from)
+			d = (d + c_.face_dir().cross(Vector3.UP) * randf_range(-0.12, 0.12)).normalized()
 			var on_hit = func(p, _h):
+				var c__: Node3D = c_w.get_ref()
 				_biju_dome(p)
-				pj.hit(c, p, 5.0, pj.inf(c, "renzoku_bijudama", 0.6, {"knock": 14.0, "kind": "heavy"}))
+				pj.hit(c__, p, 5.0, pj.inf(c__, "renzoku_bijudama", 0.6, {"knock": 14.0, "kind": "heavy"}))
 				pj.shake(0.6)
-			var pr = pj.shot(c, from, d, 32.0, _biju_ball(1.4), pj.inf(c, "renzoku_bijudama", 1.4, {"knock": 18.0, "launch": 6.0, "kind": "heavy"}), null, false, 1.6, on_hit)
+			var pr = pj.shot(c_, from, d, 32.0, _biju_ball(1.4), pj.inf(c_, "renzoku_bijudama", 1.4, {"knock": 18.0, "launch": 6.0, "kind": "heavy"}), null, false, 1.6, on_hit)
 			pr.radius = 0.8
 			_trail_fn(_follow(pr), 0.35, 0.25, 1.6, trail_m)
 			_ring_line(from, d, 0.4, 1.8, 0.22, 0.06, ring_m, -0.8)
@@ -2096,6 +2124,7 @@ static func _habaya_sweep(c: Node3D, d: Vector3) -> void:
 	var th = atan2(d.x, d.z)
 	var center = c.global_position + Vector3.UP * 1.3
 	var root = Node3D.new()
+	var root_w = Combat.weak(root)
 	_put(root, center)
 	var mb = _mat("rib", {"core_col": Color(VIOLET_CORE, 1.0), "edge_col": Color(VIOLET, 1.0), "edge_w": 0.45, "soft": 0.08})
 	var mg = _mat("rib_add", {"core_col": Color(VIOLET, 0.35), "edge_col": Color(VIOLET, 0.0), "edge_w": 0.6, "soft": 0.6})
@@ -2111,10 +2140,11 @@ static func _habaya_sweep(c: Node3D, d: Vector3) -> void:
 		var k = clampf(tm / 0.25, 0.0, 1.0)
 		return lerpf(a0, a1, 1.0 - pow(1.0 - k, 2.0))
 	var swing = func(_n, _dt, age) -> bool:
-		if not is_instance_valid(root):
+		var root_ = root_w.get_ref()
+		if not is_instance_valid(root_):
 			return false
-		root.rotation.y = angf.call(age)
-		root.scale = Vector3(1, 1, minf(1.0, 0.2 + age / 0.07))
+		root_.rotation.y = angf.call(age)
+		root_.scale = Vector3(1, 1, minf(1.0, 0.2 + age / 0.07))
 		return age < 0.3
 	_host(swing, Vector3.ZERO, root)
 	var mt = _mat("rib_add", {"core_col": Color(0.92, 0.8, 1.0, 0.9), "edge_col": Color(VIOLET, 0.5), "edge_w": 0.5})

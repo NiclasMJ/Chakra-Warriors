@@ -99,7 +99,9 @@ static func _spread(who: Node3D, at: Vector3, mult: float) -> void:
 		explode(who, g, mult)
 		return
 	var s = {"t": 0.0, "scan": 0.0}
+	var who_w = weakref(who)   # yakalanan düğüm silinince motor her karede uyarı basıyordu
 	var fn = func(dt: float) -> bool:
+		var who_ = who_w.get_ref()
 		s["t"] += dt
 		s["scan"] = float(s["scan"]) - dt
 		if float(s["t"]) >= LIFE:
@@ -119,7 +121,7 @@ static func _spread(who: Node3D, at: Vector3, mult: float) -> void:
 					go = true
 					break
 		if go:
-			explode(who, g, mult)
+			explode(who_, g, mult)
 			return true
 		return false
 	var root = Kit.ticker(g, fn)

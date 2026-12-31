@@ -131,8 +131,10 @@ static func raise(who: Node3D, pos: Vector3) -> void:
 	var c = Game.jutsu_floor_at(pos)
 	var s = {"t": 0.0, "acc": 0.0, "tags": [], "inside": {}, "ring": null, "tear": {}}
 	var oid = who.get_instance_id()
+	var who_w = weakref(who)   # yakalanan düğüm silinince motor her karede uyarı basıyordu
 	var fn = func(dt: float) -> bool:
-		return _tick(who, oid, c, s, dt)
+		var who_ = who_w.get_ref()
+		return _tick(who_, oid, c, s, dt)
 	var root = Kit.ticker(c, fn)
 	for k in 4:
 		var a = PI * 0.25 + k * PI * 0.5

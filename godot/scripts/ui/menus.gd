@@ -2103,6 +2103,7 @@ const SET_DESC := {
 	"Otomatik kayıt": "Oyun akarken belirli aralıkla kaydeder. Dövüş sırasında kaydetmez, dövüş bitince kaydeder.",
 	"Kamera sarsıntısı": "Darbelerde ve patlamalarda kameranın sarsılması. Baş dönmesi yapıyorsa azalt.",
 	"Kan efekti": "Vuruşlarda kan sıçraması.",
+	"Discord'da göster": "Discord profilinde oyunu, karakterinin adını, rütbesini ve bulunduğun yeri gösterir.",
 	"Ekran modu": "Çerçevesiz tam ekran: masaüstüne hızlı geçiş. Tam ekran: oyun ekranı tek başına kullanır. Pencere: seçilen boyutta pencere.",
 	"Çözünürlük": "Pencerede pencere boyutu. Tam ekranda oyunun çizildiği çözünürlük: düşük seçmek kare hızını artırır, arayüz keskin kalır.",
 	"Arayüz ölçeği": "Menülerin ve yazıların büyüklüğü. Küçük ekranlarda küçült.",
@@ -2115,6 +2116,8 @@ const SET_DESC := {
 	"Yükseltme kipi": "İç çözünürlük: Kalite %67, Dengeli %59, Performans %50, Ultra Performans %33. Yerel tam çözünürlükte yalnız yumuşatır.",
 	"Anime çizgileri": "Karakterlerin ve nesnelerin kenarlarındaki koyu çizgi.",
 	"Yumuşak filtre": "Hafif ışıltı ve yumuşak renk filtresi.",
+	"Parlaklık": "Bütün görüntünün parlaklığı: gündüz, gece ve ev içi. Kaydırırken hemen görürsün.",
+	"Gece aydınlığı": "Yalnız gecelerin ne kadar aydınlık olacağı; gündüz değişmez. Gece karanlığı Zifiri seçiliyken etkisi yoktur.",
 	"Görüş mesafesi": "Uzaktaki yapıların ve ağaçların ne kadar uzaktan görüneceği. Kaydırırken hemen görürsün.",
 	"Çimen yoğunluğu": "Etrafındaki çimenin miktarı ve uzanma mesafesi.",
 	"Kalabalık yoğunluğu": "Köylerdeki insan sayısı. Hemen uygulanır; fazlalar sen bakmazken dağılır.",
@@ -2506,6 +2509,13 @@ static func settings(back: Callable) -> void:
 		mark.call(sl, bsb)
 		dirty.call(h, [key])
 		var hl: Label = h.get_child(h.get_child_count() - 2) if h.get_child(0) is Panel else h.get_child(0)
+		if key in ["brightness", "night_light"] and Game.world:   # sürüklerken menü saydamlaşır: arkadaki dünya görünsün
+			var see = func(on: bool) -> void:
+				bg.modulate.a = 0.35 if on else 1.0
+				bg.material.set_shader_parameter("dim", 0.0 if on else 0.42)
+				bg.material.set_shader_parameter("blur", 0.0 if on else 2.2)
+			sl.drag_started.connect(see.bind(true))
+			sl.drag_ended.connect(func(_ch): see.call(false))
 		sl.value_changed.connect(func(x):
 			s[key] = x
 			vl.text = fmt.call(x)
@@ -2514,6 +2524,8 @@ static func settings(back: Callable) -> void:
 			if key in ["master", "music"]:
 				Game.apply_audio()
 				Sfx.music_a.volume_db = linear_to_db(maxf(0.001, float(s["music"]) * 0.6))
+			if key in ["brightness", "night_light"] and Game.world and is_instance_valid(Game.world.env):
+				Game.world.env.refresh_look()   # kaydırırken hemen görünsün
 			if key == "view":   # kaydırma durunca dünyaya uygula (her adımda tüm dünyayı taramasın)
 				sl.get_tree().create_timer(0.3).timeout.connect(func():
 					if is_equal_approx(float(s["view"]), x):
@@ -2628,6 +2640,8 @@ static func settings(back: Callable) -> void:
 					Hud.msg(LazyFx.g("Lang").t("Bu yere yazılamıyor, kayıt yeri değişmedi."), Color(1.0, 0.45, 0.35)), true, Vector2i(sdi, sdo.size()))
 			note.call(g, "Kayıt yeri: diskin doluysa ya da kayıtların silinmesin istiyorsan başka bir sürücü seç. Mevcut kayıtların oraya kopyalanır.")
 			toggle.call(g, "Kan efekti", "blood", true)
+			if LazyFx.g("DiscordPresence").enabled():
+				toggle.call(g, "Discord'da göster", "discord", true)
 		"graphics":
 			var e = _set_section(body, "monitor", "Ekran")
 			# ekran modu: ◀ Çerçevesiz tam ekran / Tam ekran / Pencere ▶ ; çözünürlük: ◀ ekran / 1920 × 1080 ... ▶ (ekrana sığanlar)
@@ -2657,20 +2671,27 @@ static func settings(back: Callable) -> void:
 				s["ui_scale"] = scales[posmod(si + d, scales.size())]
 				Game.apply_settings(), false, Vector2i(si, scales.size()))
 			dirty.call(ur, ["ui_scale"])
+			slider.call(e, "Parlaklık", "brightness", 0.5, 1.8, 0.05, true)
+			slider.call(e, "Gece aydınlığı", "night_light", 0.5, 2.0, 0.05, true)
 			var g = _set_section(body, "monitor", "Grafik")
 			var q = int(s.get("quality", 2))
 			var q4: int = Game.quality4()
 			dirty.call(pick.call(g, "Grafik kalitesi", Game.QUALITY4_NAMES[q4], func(d): Game.set_quality4(posmod(q4 + d, 4)), false, Vector2i(q4, 4)), ["quality", "potato"])
 			toggle.call(g, "Gölgeler", "shadows", true)
-			choose.call(g, "Kenar yumuşatma", "aa", [0, 1, 2, 3], ["Kapalı", "FXAA", "MSAA 2x", "MSAA 4x"], 2)
+			if Game.dx11:   # DirectX 11: MSAA ve FSR yok
+				var on := int(s.get("aa", 2)) > 0
+				dirty.call(pick.call(g, "Kenar yumuşatma", "FXAA" if on else "Kapalı", func(d): s["aa"] = 1 if d > 0 else 0, false, Vector2i(1 if on else 0, 2)), ["aa"])
+			else:
+				choose.call(g, "Kenar yumuşatma", "aa", [0, 1, 2, 3], ["Kapalı", "FXAA", "MSAA 2x", "MSAA 4x"], 2)
 			toggle.call(g, "Ortam gölgesi (SSAO)", "ssao", true)
-			var upon := int(s.get("upscale", 0)) > 0
+			var upon := int(s.get("upscale", 0)) > 0 and not Game.dx11
 			var rs := [0.5, 0.6, 0.7, 0.75, 0.8, 0.9, 1.0]
 			var ri = rs.find(snappedf(float(s.get("res_scale", 1.0)), 0.05))
 			ri = rs.size() - 1 if ri < 0 else ri
 			if not upon:   # yükseltme açıkken iç çözünürlüğü yükseltme kipi belirler
 				dirty.call(pick.call(g, "Çözünürlük ölçeği", "%d%%" % roundi(rs[ri] * 100.0), func(d): s["res_scale"] = rs[clampi(ri + d, 0, rs.size() - 1)], false, Vector2i(ri, rs.size())), ["res_scale"])
-			choose.call(g, "Görüntü yükseltme", "upscale", [0, 1, 2], ["Kapalı", "FSR 1.0", "FSR 2.2"], 0)   # çözünürlük ölçeği %100'ün altındayken keskin büyütme; FSR 2.2 kendi kenar yumuşatmasını yapar
+			if not Game.dx11:
+				choose.call(g, "Görüntü yükseltme", "upscale", [0, 1, 2], ["Kapalı", "FSR 1.0", "FSR 2.2"], 0)   # çözünürlük ölçeği %100'ün altındayken keskin büyütme; FSR 2.2 kendi kenar yumuşatmasını yapar
 			if upon:
 				choose.call(g, "Yükseltme kipi", "up_mode", [0, 1, 2, 3, 4, 5], Game.UPSCALE_MODE_NAMES, 2)
 			toggle.call(g, "Anime çizgileri", "outline", true)
@@ -2695,9 +2716,9 @@ static func settings(back: Callable) -> void:
 			note.call(f, "Ekran kartı ısınıyorsa sınırı 60 ya da 45 yap: kart daha az çalışır, daha serin kalır. Menüde ve duraklatmada oyun kendiliğinden 30'a, arka plandayken 10'a iner.")
 			toggle.call(f, "FPS göster", "show_fps", false)
 			if OS.get_name() == "Windows":
-				choose.call(f, "Çizim sürücüsü", "render_driver", ["vulkan", "d3d12"], ["Vulkan", "DirectX 12"], "vulkan")
-				note.call(f, "Oyunu yeniden başlatınca geçerli olur. Oyun açılışta çöküyorsa ya da görüntü bozuluyorsa öbürünü dene (eski AMD sürücülerinde DirectX 12).")
-			if not OS.has_feature("mobile"):
+				choose.call(f, "Çizim sürücüsü", "render_driver", ["vulkan", "d3d12", "d3d11"], ["Vulkan", "DirectX 12", "DirectX 11"], "vulkan")
+				note.call(f, "Oyunu yeniden başlatınca geçerli olur. Oyun açılışta çöküyorsa ya da görüntü bozuluyorsa öbürünü dene (eski AMD sürücülerinde DirectX 12, eski ekran kartlarında DirectX 11). DirectX 11'de ilk açılış birkaç dakika sürebilir.")
+			if not OS.has_feature("mobile") and not Game.dx11:
 				toggle.call(f, "Çok çekirdekli çizim (deneysel)", "render_thread", false)
 				note.call(f, "Çizimi ayrı işlemci çekirdeğinde yapar; kalabalık savaşlarda FPS artar. Oyunu yeniden başlatınca geçerli olur. Çökme ya da görüntü bozulması olursa kapat.")
 			if bool(s.get("vsync", true)):
@@ -5600,11 +5621,13 @@ static func world_map(main: Node) -> void:
 		sv.add_child(LazyFx.g("UI").button(LazyFx.g("Lang").t("Akatsuki Mağarası"), func():
 			main.resume()
 			var gp: Vector3 = AkatsukiCave.gate_pos()
-			Game.player.respawn(Missions.open_ground(gp, 8.0)), side_w - 40, "map"))
+			if await main.wait_villages(Game.to_map(gp)):
+				Game.player.respawn(Missions.open_ground(gp, 8.0)), side_w - 40, "map"))
 	if Orgs.is_rogue():
 		sv.add_child(LazyFx.g("UI").button("Kaçak Sığınağı", func():
 			main.resume()
-			Game.player.respawn(Missions.open_ground(Orgs.hideout_spawn(), 6.0)), side_w - 40, "village"))
+			if await main.wait_villages(Game.to_map(Orgs.hideout_spawn())):
+				Game.player.respawn(Missions.open_ground(Orgs.hideout_spawn(), 6.0)), side_w - 40, "village"))
 	# yakındaki önemli yerler: tıkla -> ok ve ışık sütunu oraya yönlendirir
 	if Game.player:
 		var near = Interact.landmarks(Game.player.global_position, 2500.0)

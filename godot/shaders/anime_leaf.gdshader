@@ -3,6 +3,9 @@ shader_type spatial;
 // (taç üstü açık, altı koyu; MultiMesh örnek rengi de çarpılır: yanık/kararmış ağaç). Normal taç merkezinden dışa: kütle gölgesi.
 // Rüzgâr: toon.gdshader "sway" ile AYNI formül (gövde ve yapraklar birlikte salınır) + yaprak titreşimi.
 render_mode cull_disabled, diffuse_toon, specular_disabled;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+stencil_mode write, compare_always, 1;   // DirectX 11: çizgi katmanı bu pikselleri atlar (outline_lines_dx11)
+#endif
 
 global uniform float g_shade;   // güneş gölgesinin koyuluğu: gündüz < 1 (gölge tabanı kısılır), akşam / gece 1
 uniform sampler2D leaf_tex : source_color, filter_linear_mipmap, repeat_disable;

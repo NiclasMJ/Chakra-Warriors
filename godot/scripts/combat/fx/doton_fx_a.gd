@@ -37,11 +37,11 @@ static func _stealth(pj: PathJutsu, c: Node3D, id: String, on_show := Callable()
 			f.lose_target(dur * 0.5)
 	if c.get("model"):
 		c.model.visible = false
-		pj.get_tree().create_timer(minf(dur, 4.0)).timeout.connect(func():
+		pj.get_tree().create_timer(minf(dur, 4.0)).timeout.connect(Combat.if_alive([c], func():
 			if is_instance_valid(c) and c.get("model"):
 				c.model.visible = true
 				if on_show.is_valid():
-					on_show.call())
+					on_show.call()))
 	Sfx.play("poof", c.global_position)
 
 
@@ -125,7 +125,7 @@ static func shinju_zanshu_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			DotonLib.rise(pj, m, pj.gp(q), 0.25, 0.08, 0.35, 0.5)
 			DotonLib.grit(pj, pj.gp(q) + Vector3.UP * 0.1, 6, pl["body"], {"vmin": 2.0, "vmax": 4.0, "spread": 35.0, "life": 0.6}))
 	c.visible = false
-	pj.after(0.45, func():
+	pj.after(0.45, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		c.visible = true
@@ -166,7 +166,7 @@ static func shinju_zanshu_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		tw.tween_property(body, "position:y", y0, 0.3)
 		Combat.popup_text(at + Vector3.UP * 1.2, "Toprağa gömüldü!", PathJutsu.EARTH.lightened(0.3))
 		pj.shake(0.4)
-		Sfx.play("earth", at, 1.0))
+		Sfx.play("earth", at, 1.0)))
 
 
 # ================================================================== 3) Sazareishi: çakıl saçması
@@ -232,6 +232,7 @@ static func renga_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.8)
 	pj.anim(c, "crouch", 1.5)
 	var tt = pj.tg(c, t, 24.0)
+	var tt_w = Combat.weak(tt)
 	var g0 = pj.gp(c.global_position + c.face_dir())
 	var pl = DotonLib.pal(g0)
 	var bcol: Color = pl["body"].lerp(Color(0.6, 0.42, 0.32), 0.5)
@@ -240,15 +241,16 @@ static func renga_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	DotonLib.grit(pj, g0 + Vector3.UP * 0.1, 16, pl["body"], {"vmin": 2.0, "vmax": 5.0, "spread": 60.0})
 	for k in 4:
 		# yükseliş (fırlatmadan 0.16 sn önce): blok zeminden sökülür
-		pj.after(0.02 + k * 0.12, func():
+		pj.after(0.02 + k * 0.12, Combat.if_alive([c], func():
 			if not pj.live(c):
 				return
 			var f0 = c.global_position + c.face_dir() * 1.0 + c.face_dir().cross(Vector3.UP) * (k - 1.5) * 0.7 + Vector3.UP * 0.8
 			var vb = _brick(bcol)
 			vb.rotation.y = c.rotation.y
 			DotonLib.rise(pj, vb, f0, 1.3, 0.15, 0.02, 0.05)
-			DotonLib.grit(pj, pj.gp(f0) + Vector3.UP * 0.1, 8, pl["body"], {"vmin": 2.0, "vmax": 4.5, "spread": 45.0, "life": 0.6}))
-		pj.after(0.18 + k * 0.12, func():
+			DotonLib.grit(pj, pj.gp(f0) + Vector3.UP * 0.1, 8, pl["body"], {"vmin": 2.0, "vmax": 4.5, "spread": 45.0, "life": 0.6})))
+		pj.after(0.18 + k * 0.12, Combat.if_alive([c], func():
+			var tt_ = tt_w.get_ref()
 			if not pj.live(c):
 				return
 			var from = c.global_position + c.face_dir() * 1.0 + c.face_dir().cross(Vector3.UP) * (k - 1.5) * 0.7 + Vector3.UP * 0.8
@@ -257,7 +259,7 @@ static func renga_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			DotonLib.dust(pj, pj.gp(from) + Vector3.UP * 0.4, 1.2, 0.7, Vector3.UP * 0.6, pl["dust"])
 			var root = Node3D.new()
 			root.add_child(_brick(bcol))
-			var pr = pj.shot(c, from, pj.aim_at(c, tt, from), 26.0, root, pj.inf(c, "doton_renga_no_jutsu", 0.4, {"knock": 6.0, "kind": "heavy", "element": "doton"}), null, false, 1.4, func(p, _h):
+			var pr = pj.shot(c, from, pj.aim_at(c, tt_, from), 26.0, root, pj.inf(c, "doton_renga_no_jutsu", 0.4, {"knock": 6.0, "kind": "heavy", "element": "doton"}), null, false, 1.4, func(p, _h):
 				for i in 6:
 					var a = TAU * i / 6.0
 					var bb = _brick(bcol)
@@ -266,7 +268,7 @@ static func renga_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				DotonLib.dust(pj, p, 1.6, 0.8, Vector3.UP * 0.5, pl["dust"])
 				DotonLib.grit(pj, p, 14, bcol, {"vmin": 3.0, "vmax": 7.0, "spread": 150.0}))
 			pr.spin = Vector3(6, 0, 3)
-			pj.shake(0.2))
+			pj.shake(0.2)))
 	Sfx.play("earth", c.global_position, 1.4)
 
 
@@ -297,7 +299,7 @@ static func moguragakure_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	_burst_zone(c.global_position, 0.8)
 	_dig_hole(pj, p0, pl, -DotonLib.flat(c.face_dir()), 4.4)
 	var last = {"p": p0}
-	pj.every(4.0, 0.18, func(_i, _k):
+	pj.every(4.0, 0.18, Combat.if_alive([c], func(_i, _k):
 		if not pj.live(c):
 			return
 		var q = pj.gp(c.global_position)
@@ -307,7 +309,7 @@ static func moguragakure_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		var m = DotonLib.chunk(1.0, 0, pl["body"], {"ow": 0.025, "upright": true, "top": pl["top"], "top_y": 0.55})
 		m.scale = Vector3(randf_range(0.42, 0.55), 0.24, randf_range(0.42, 0.55))
 		DotonLib.rise(pj, m, q, 0.3, 0.1, 0.9, 0.7)
-		DotonLib.grit(pj, q + Vector3.UP * 0.1, 5, pl["body"], {"vmin": 1.5, "vmax": 3.0, "spread": 50.0, "life": 0.5}), Callable())
+		DotonLib.grit(pj, q + Vector3.UP * 0.1, 5, pl["body"], {"vmin": 1.5, "vmax": 3.0, "spread": 50.0, "life": 0.5})), Callable())
 	_stealth(pj, c, "doton_moguragakure_no_jutsu", func():
 		var q = pj.gp(c.global_position)
 		var pq = DotonLib.pal(q)
@@ -336,7 +338,7 @@ static func dochu_eigyo_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	_burst_zone(c.global_position, 0.8)
 	_soil_splash(pj, p0, pl, 1.0)
 	var last = {"p": p0}
-	pj.every(4.0, 0.15, func(i, _k):
+	pj.every(4.0, 0.15, Combat.if_alive([c], func(i, _k):
 		if not pj.live(c):
 			return
 		var q = pj.gp(c.global_position)
@@ -349,7 +351,7 @@ static func dochu_eigyo_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			var sd = DotonLib.side_of(md)
 			for s in [-1.0, 1.0]:
 				DotonLib.grit(pj, q - md * 0.3 + sd * s * 0.35, 4, pl["body"], {"dir": (sd * s - md * 0.6 + Vector3.UP * 0.8).normalized(), "spread": 18.0, "vmin": 2.0, "vmax": 3.5, "life": 0.45, "size": 0.05})
-		last["p"] = q, Callable())
+		last["p"] = q), Callable())
 	_stealth(pj, c, "doton_dochu_eigyo_no_jutsu", func():
 		var q = pj.gp(c.global_position)
 		_soil_splash(pj, q, DotonLib.pal(q), 0.8))
@@ -381,10 +383,10 @@ static func retsudo_tensho(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		var gr = DotonLib.chunk(randf_range(0.06, 0.11), randi() % 2, pl["body"], {"ow": 0.015})
 		DotonLib.put(pj, gr, at)
 		var tw = gr.create_tween()
-		tw.tween_method(func(k: float) -> void:
+		tw.tween_method(Combat.if_alive([gr], func(k: float) -> void:
 			if is_instance_valid(gr):
 				var a = a0 + k * 2.4
-				gr.global_position = DotonLib.floor_at(at + Vector3(cos(a), 0, sin(a)) * r0 * (1.0 - k)) + Vector3.UP * (0.08 + 0.25 * k), 0.0, 1.0, 0.2)
+				gr.global_position = DotonLib.floor_at(at + Vector3(cos(a), 0, sin(a)) * r0 * (1.0 - k)) + Vector3.UP * (0.08 + 0.25 * k)), 0.0, 1.0, 0.2)
 		tw.tween_callback(gr.queue_free)
 	pj.after(0.2, func():
 		_crack_zone(at, 10.0, 8.0)
@@ -434,9 +436,11 @@ static func _block(pl: Dictionary, s: float) -> MeshInstance3D:
 
 
 static func tobi_tsubute(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 0.9)
 	pj.anim(c, "cast", 1.3)
 	var tt = pj.tg(c, t, 22.0)
+	var tt_w = Combat.weak(tt)
 	var pl = DotonLib.pal(c.global_position)
 	_burst_zone(c.global_position, 1.8)
 	DotonLib.crack(pj, c.global_position, 4.0, 4.0, 0.2, 0.0, 8.0)
@@ -456,16 +460,18 @@ static func tobi_tsubute(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.shake(0.4)
 	Sfx.play("earth", c.global_position, 1.2)
 	pj.after(0.6, func():
+		var tt_ = tt_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
 		for k in rocks.size():
 			var r: Node3D = rocks[k]
 			if not is_instance_valid(r):
 				continue
 			var from = r.global_position
 			r.queue_free()
-			if pj.live(c):
+			if pj.live(c_):
 				var body = Node3D.new()
 				body.add_child(_block(pl, 0.6))
-				var pr = pj.shot(c, from, pj.aim_at(c, tt, from), 28.0, body, pj.inf(c, "doton_tobi_tsubute", 0.3, {"knock": 5.0, "kind": "heavy", "element": "doton"}), tt, false, 1.4, func(p, _h):
+				var pr = pj.shot(c_, from, pj.aim_at(c_, tt_, from), 28.0, body, pj.inf(c_, "doton_tobi_tsubute", 0.3, {"knock": 5.0, "kind": "heavy", "element": "doton"}), tt_, false, 1.4, func(p, _h):
 					DotonLib.burst_chunks(pj, p, 6, 0.2, 6.0, pl["stone"], 0.9, 2, 1.0)
 					DotonLib.dust(pj, p, 1.8, 0.9, Vector3.UP * 0.6, pl["dust"])
 					DotonLib.grit(pj, p, 12, pl["stone"], {"vmin": 3.0, "vmax": 7.0, "spread": 150.0}))
@@ -621,7 +627,7 @@ static func dosekiryu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		var tl = lump.create_tween()
 		tl.tween_interval(dl)
 		tl.tween_callback(func(): lump.visible = true)
-		tl.tween_method(func(z: float) -> void:
+		tl.tween_method(Combat.if_alive([lump], func(z: float) -> void:
 			if not is_instance_valid(lump):
 				return
 			var kz = clampf(z / L, 0.0, 1.0)
@@ -629,7 +635,7 @@ static func dosekiryu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			var w = lerpf(2.0, 4.8, clampf(kz * 4.0, 0.0, 1.0)) * 0.5
 			var q = p0 + d * (0.6 + z) + sd * xo * w
 			lump.global_position = DotonLib.floor_at(q) + Vector3.UP * (0.05 + hh + r * 0.6)
-			lump.rotation = Vector3(-z / maxf(r, 0.1), 0.0, 0.0).rotated(Vector3.UP, 0.0), z0, L - 0.5, life)
+			lump.rotation = Vector3(-z / maxf(r, 0.1), 0.0, 0.0).rotated(Vector3.UP, 0.0)), z0, L - 0.5, life)
 		tl.tween_property(lump, "scale", Vector3(r * 1.5, r * 0.2, r * 1.5), 0.4)
 		tl.tween_callback(lump.queue_free)
 	for k in 10:
@@ -755,14 +761,14 @@ static func doriku_gaeshi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			DotonLib.toss(pj, cl, q, (-d * randf_range(0.5, 1.5) + Vector3.UP * 0.5) * 2.0, 1.0)
 		for i in 5:
 			DotonLib.dust(pj, g + sd * (i - 2) * 0.8 + Vector3.UP * 0.4, 1.4, 0.9, (-d + Vector3.UP * 0.4) * 1.2, pl["dust"]))
-	pj.every(4.3, 0.1, func(_i, _k):
+	pj.every(4.3, 0.1, Combat.if_alive([root], func(_i, _k):
 		if not is_instance_valid(root):
 			return
 		for pr in c.get_tree().get_nodes_in_group("projectiles"):
 			if is_instance_valid(pr) and pr.get("shooter") != c and pr.global_position.distance_to(root.global_position + Vector3.UP * 1.5) < 2.4:
 				DotonLib.grit(pj, pr.global_position, 8, pl["body"], {"vmin": 2.0, "vmax": 5.0, "spread": 140.0, "life": 0.6})
 				DotonLib.dust(pj, pr.global_position, 0.7, 0.5, Vector3.ZERO, pl["dust"])
-				pr.queue_free(), Callable())
+				pr.queue_free()), Callable())
 	Sfx.play("earth", c.global_position, 1.0)
 
 
@@ -772,10 +778,12 @@ static func doriku_gaeshi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 static func ganteppo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.8)
 	var tt = pj.tg(c, t, 26.0)
+	var tt_w = Combat.weak(tt)
 	var pl = DotonLib.pal(c.global_position)
 	var bcol: Color = pl["stone"].darkened(0.15)
 	for k in 6:
-		pj.after(0.2 + k * 0.08, func():
+		pj.after(0.2 + k * 0.08, Combat.if_alive([c], func():
+			var tt_ = tt_w.get_ref()
 			if not pj.live(c):
 				return
 			var from = _mouth(c)
@@ -783,8 +791,8 @@ static func ganteppo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			var core = DotonLib.chunk(0.24, 0, bcol, {"ow": 0.03})
 			core.scale = Vector3(0.22, 0.2, 0.26)
 			b.add_child(core)
-			var aim = pj.aim_at(c, tt, from).rotated(Vector3.UP, randf_range(-0.06, 0.06))
-			var pr = pj.shot(c, from, aim, 38.0, b, pj.inf(c, "doton_ganteppo", 0.35, {"knock": 4.0, "kind": "heavy", "element": "doton"}), tt, false, 1.2, func(p, _h):
+			var aim = pj.aim_at(c, tt_, from).rotated(Vector3.UP, randf_range(-0.06, 0.06))
+			var pr = pj.shot(c, from, aim, 38.0, b, pj.inf(c, "doton_ganteppo", 0.35, {"knock": 4.0, "kind": "heavy", "element": "doton"}), tt_, false, 1.2, func(p, _h):
 				DotonLib.crack(pj, p, 1.1, 2.0, 0.08, 0.0, 5.0)
 				DotonLib.burst_chunks(pj, p, 5, 0.1, 5.0, bcol, 0.8, 1, 0.8)
 				DotonLib.grit(pj, p, 10, bcol, {"vmin": 3.0, "vmax": 6.0, "spread": 160.0, "life": 0.6})
@@ -798,7 +806,7 @@ static func ganteppo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 					acc["t"] = 0.0
 					DotonLib.grit(pj, p2.global_position, 3, bcol, {"vmin": 0.5, "vmax": 1.5, "spread": 180.0, "g": 6.0, "life": 0.4, "r": 0.05, "size": 0.035})
 			DotonLib.grit(pj, from, 10, bcol, {"dir": aim, "spread": 12.0, "vmin": 8.0, "vmax": 14.0, "g": 8.0, "life": 0.35, "r": 0.05, "size": 0.04})
-			DotonLib.dust(pj, from + aim * 0.3, 0.6, 0.35, aim * 2.0, pl["dust"]))
+			DotonLib.dust(pj, from + aim * 0.3, 0.6, 0.35, aim * 2.0, pl["dust"])))
 	Sfx.play("earth", c.global_position, 1.3)
 
 
@@ -874,17 +882,19 @@ static func _boulder(pl: Dictionary) -> Node3D:
 
 static func iwadeppo_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 30.0)
+	var tt_w = Combat.weak(tt)
 	pj.busy(c, 1.0)
 	pj.anim(c, "cast", 1.4)
 	var pl = DotonLib.pal(c.global_position)
 	for k in 3:
-		pj.after(0.22 + k * 0.17, func():
+		pj.after(0.22 + k * 0.17, Combat.if_alive([c], func():
+			var tt_ = tt_w.get_ref()
 			if not pj.live(c):
 				return
 			var from = _mouth(c)
 			var rk = _boulder(pl)
 			rk.scale = Vector3.ONE * 0.1
-			var d = pj.aim_at(c, tt, from).rotated(Vector3.UP, randf_range(-0.05, 0.05))
+			var d = pj.aim_at(c, tt_, from).rotated(Vector3.UP, randf_range(-0.05, 0.05))
 			var pr = pj.shot(c, from, d, 30.0, rk, pj.inf(c, "doton_iwadeppo_no_jutsu", 0.34, {"knock": 6.0, "kind": "heavy", "element": "doton"}), null, false, 1.5, func(p, _h):
 				var sc = DotonLib.pal(p)
 				for s in [-1.0, 1.0]:
@@ -905,4 +915,4 @@ static func iwadeppo_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				tw.tween_property(rk, "scale", Vector3.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 				tw.tween_property(pr, "radius", 0.95, 0.32)
 			DotonLib.grit(pj, from, 8, pl["stone"], {"dir": d, "spread": 25.0, "vmin": 4.0, "vmax": 8.0, "life": 0.4})
-			Sfx.play("earth", from, 1.5, 0.5))
+			Sfx.play("earth", from, 1.5, 0.5)))

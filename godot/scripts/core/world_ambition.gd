@@ -84,7 +84,7 @@ static func ensure() -> void:
 	var cur = people()
 	if cur.size() >= TARGET:
 		return
-	var cands = WorldPeople.all().values().filter(func(p): return WorldPeople.alive(p) and not p.has("amb") and not p.get("missing", false) and String(p.get("kage", "")) == "" and int(p["level"]) >= 45)
+	var cands = WorldPeople.all().values().filter(func(p): return WorldPeople.alive(p) and not p.has("amb") and not p.get("at_peace", false) and not p.get("missing", false) and String(p.get("kage", "")) == "" and int(p["level"]) >= 45)
 	if cands.is_empty():
 		return
 	var sc = {}
@@ -183,6 +183,8 @@ static func pump() -> void:
 
 
 static func step(p: Dictionary) -> void:
+	if not p.has("amb"):
+		return   # adımı sıradayken hırsından vazgeçti (savaşı bıraktı)
 	p["level"] = mini(320, int(p["level"]) + randi_range(1, 4))
 	var lv = int(p["level"])
 	var e: Array = p.get("eye", [0, 0])
@@ -550,7 +552,7 @@ static func tick(dt: float) -> void:
 	if _hunt_t < _hunt_next:
 		return
 	_hunt_t = _hunt_next - 20.0   # şart tutmuyorsa 20 sn sonra yeniden bak
-	if _hunter != null and _hunter.get_ref() != null and not _hunter.get_ref().is_dead():
+	if _hunter != null and not Combat.out(_hunter.get_ref()):
 		return
 	var m = Game.to_map(Game.player.global_position)
 	for v in Game.world_info.get("villages", []):

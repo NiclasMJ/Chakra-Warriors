@@ -106,7 +106,7 @@ static func _mats() -> void:
 		return
 	for pair in [[FLOWER, "_flower_mat"], [BAND_SH, "_band_mat"], [BURST_SH, "_burst_mat"]]:
 		var sh := Shader.new()
-		sh.code = pair[0]
+		sh.code = Game.sh(pair[0])
 		var m := ShaderMaterial.new()
 		m.shader = sh
 		if pair[1] == "_flower_mat":
@@ -168,7 +168,7 @@ static func katon_tenro(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.anim(c, "punch", 1.6)
 	Sfx.play("whoosh", c.global_position, 1.1, 0.6)
 	# 2) temas: avuç göğse; kızıl alev çiçeği
-	pj.after(0.28, func():
+	pj.after(0.28, Combat.if_alive([tt, c], func():
 		if not pj.live(tt) or not pj.live(c):
 			return
 		if c.global_position.distance_to(tt.global_position) > REACH:
@@ -185,11 +185,13 @@ static func katon_tenro(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		pj.shake(0.25)
 		var m: float = Jutsu._mult(c) * Jutsu._elem_bonus(c, "katon")
 		pj.hit(c, chest, 1.4, pj.inf(c, "katon_tenro", 0.6 * m, {"knock": 0.0, "launch": 0.0, "kind": "light"}))
-		brand(pj, c, tt))
+		brand(pj, c, tt)))
 
 
 ## Damga: çapraz bantlar göğüs kemiğine iliştirilir, merkezden omuz / kalçaya yayılır; süre boyunca mühür + emme + menzil kuralı
 static func brand(pj: PathJutsu, c: Node3D, tt: Node3D) -> void:
+	var tt_w = weakref(tt)
+	var c_w = weakref(c)
 	_mats()
 	var old = (tt.get_meta("tenro") if tt.has_meta("tenro") else null)
 	if old is Dictionary and is_instance_valid(old.get("node")):
@@ -217,35 +219,40 @@ static func brand(pj: PathJutsu, c: Node3D, tt: Node3D) -> void:
 		Hud.banner(LazyFx.g("Lang").t("TENRŌ"), LazyFx.g("Lang").t("Göğsüne damga vuruldu: chakran mühürlü. Kullanıcıdan uzaklaşırsan içeriden yanarsın!"), Color(0.95, 0.4, 0.25))
 	var tk := [0.0]
 	var stop := [false]
+	var holder_w = Combat.weak(holder)
 	var end_brand := func():
+		var tt_: Node3D = tt_w.get_ref()
+		var holder_: Node3D = holder_w.get_ref()
 		stop[0] = true
-		if is_instance_valid(holder):
-			holder.queue_free()
-		if is_instance_valid(tt) and (tt.get_meta("tenro") if tt.has_meta("tenro") else null) == rec:
-			tt.remove_meta("tenro")
+		if is_instance_valid(holder_):
+			holder_.queue_free()
+		if is_instance_valid(tt_) and (tt_.get_meta("tenro") if tt_.has_meta("tenro") else null) == rec:
+			tt_.remove_meta("tenro")
 	pj.every(dur, 0.1, func(_i, _k):
+		var tt_: Node3D = tt_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
 		if stop[0]:
 			return
 		tk[0] += 0.1
-		if not pj.live(tt) or (tt.get_meta("tenro") if tt.has_meta("tenro") else null) != rec:
+		if not pj.live(tt_) or (tt_.get_meta("tenro") if tt_.has_meta("tenro") else null) != rec:
 			end_brand.call()
 			return
 		for q in bands:
 			if is_instance_valid(q):
 				q.set_instance_shader_parameter("i_grow", clampf(tk[0] / 0.7, 0.0, 1.0))
 		# mühür: chakra yoğrulamaz (taijutsu serbest) + yavaş emme
-		tt.apply_status("sealed", 0.3)
-		var mc: float = float(tt.get("max_chakra")) if tt.get("max_chakra") != null else 0.0
+		tt_.apply_status("sealed", 0.3)
+		var mc: float = float(tt_.get("max_chakra")) if tt_.get("max_chakra") != null else 0.0
 		if mc > 0.0:
-			tt.chakra = maxf(0.0, float(tt.chakra) - mc * DRAIN * 0.1)
+			tt_.chakra = maxf(0.0, float(tt_.chakra) - mc * DRAIN * 0.1)
 		# kullanıcı düştüyse damga söner (kanon: başkası çözebilir; burada sahibi olmadan formül dağılır)
-		if not pj.live(c):
+		if not pj.live(c_):
 			end_brand.call()
 			return
-		var far: bool = c.global_position.distance_to(tt.global_position) > RADIUS
+		var far: bool = c_.global_position.distance_to(tt_.global_position) > RADIUS
 		if far and not sage:
 			stop[0] = true
-			ignite(pj, c, tt), func():
+			ignite(pj, c_, tt_), func():
 			if not stop[0]:
 				end_brand.call())
 
@@ -287,6 +294,6 @@ static func ignite(pj: PathJutsu, c: Node3D, tt: Node3D) -> void:
 		tt.remove_meta("tenro")
 	if rec is Dictionary and is_instance_valid(rec.get("node")):
 		var hn: Node = rec["node"]
-		c.get_tree().create_timer(0.8).timeout.connect(func():
+		c.get_tree().create_timer(0.8).timeout.connect(Combat.if_alive([hn], func():
 			if is_instance_valid(hn):
-				hn.queue_free())
+				hn.queue_free()))

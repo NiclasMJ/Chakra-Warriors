@@ -338,27 +338,27 @@ static func _sh(key: String) -> Shader:
 	var s = Shader.new()
 	match key:
 		"sweep":
-			s.code = SWEEP_SH
+			s.code = Game.sh(SWEEP_SH)
 		"sweep_add":
-			s.code = SWEEP_SH.replace("blend_mix", "blend_add")
+			s.code = Game.sh(SWEEP_SH.replace("blend_mix", "blend_add"))
 		"orb":
-			s.code = ORB_SH
+			s.code = Game.sh(ORB_SH)
 		"blood":
-			s.code = BLOOD_SH
+			s.code = Game.sh(BLOOD_SH)
 		"hull":
-			s.code = HULL_SH
+			s.code = Game.sh(HULL_SH)
 		"bloat":
-			s.code = BLOAT_SH
+			s.code = Game.sh(BLOAT_SH)
 		"seal":
-			s.code = SEAL_SH
+			s.code = Game.sh(SEAL_SH)
 		"ring":
-			s.code = RING_SH
+			s.code = Game.sh(RING_SH)
 		"pool":
-			s.code = POOL_SH
+			s.code = Game.sh(POOL_SH)
 		"mist":
-			s.code = MIST_SH
+			s.code = Game.sh(MIST_SH)
 		"vein":
-			s.code = VEIN_SH
+			s.code = Game.sh(VEIN_SH)
 	_shs[key] = s
 	return s
 
@@ -1043,11 +1043,11 @@ static func gekko_tsuki_no_wa(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			nd.y = 0
 			if nd.length() > 0.01:
 				_arc(e.global_position + Vector3.UP * 1.0, nd.normalized(), nd.normalized().cross(Vector3.UP), 0.6, -1.2, 1.2, 0.12, _moon_mat(), 0.05, 0.0, 0.18, {"n": 8})
-			e.take_hit(pj.inf(cc, id, 0.9, {"knock": 3.0, "kind": "heavy", "bleed": 2.0, "hitstop": 0.05})), func():
+			e.take_hit(pj.inf(cc, id, 0.9, {"knock": 3.0, "kind": "heavy", "bleed": 2.0, "hitstop": 0.05})), Combat.if_alive([ring], func():
 		if is_instance_valid(ring):
 			_motes(ring.global_position, {"n": 14, "life": 0.35, "size": 0.12, "r": 0.3, "vmin": 1.0, "vmax": 2.5, "add": true,
 				"cols": [Color(0.95, 0.97, 1.0, 0.9), Color(MOON_EDGE.r, MOON_EDGE.g, MOON_EDGE.b, 0.0)]})
-			ring.queue_free())
+			ring.queue_free()))
 
 
 ## Ay ışığıyla dolan dik yarık: koyu zemin yarığı, içinde soluk mavi parıltı
@@ -1409,19 +1409,19 @@ static func ketsueki_henge_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void
 	if m and is_instance_valid(m) and m.get("overlay") != null:   # gerçek kemikler şişer
 		var bones = {"UpperChest": 1.35, "Chest": 1.3, "LeftUpperArm": 1.45, "RightUpperArm": 1.45, "LeftUpperLeg": 1.35, "RightUpperLeg": 1.35, "Neck": 1.3}
 		var tw0 = m.create_tween()
-		tw0.tween_method(func(u: float):
+		tw0.tween_method(Combat.if_alive([m], func(u: float):
 			if is_instance_valid(m):
 				for bn in bones:
-					m.overlay.bulk[bn] = lerpf(1.0, float(bones[bn]), u), 0.0, 1.0, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+					m.overlay.bulk[bn] = lerpf(1.0, float(bones[bn]), u)), 0.0, 1.0, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw0.tween_interval(DUR)
-		tw0.tween_method(func(u: float):
+		tw0.tween_method(Combat.if_alive([m], func(u: float):
 			if is_instance_valid(m):
 				for bn in bones:
-					m.overlay.bulk[bn] = lerpf(float(bones[bn]), 1.0, u), 0.0, 1.0, 0.4)
-		tw0.tween_callback(func():
+					m.overlay.bulk[bn] = lerpf(float(bones[bn]), 1.0, u)), 0.0, 1.0, 0.4)
+		tw0.tween_callback(Combat.if_alive([m], func():
 			if is_instance_valid(m):
 				for bn in bones:
-					m.overlay.bulk.erase(bn))
+					m.overlay.bulk.erase(bn)))
 	var xp: Vector3 = x.global_position
 	_vein_overlay(x, DUR + 0.4)
 	_motes(xp + Vector3.UP * 1.0, {"n": 40, "life": 0.5, "size": 0.09, "r": 1.6, "vmin": 0.0, "vmax": 0.2, "radial": -14.0, "grav": Vector3.ZERO, "quad": false,
@@ -1540,14 +1540,14 @@ static func bakujin_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		var m = x.get("model")
 		if m and is_instance_valid(m) and m.get("overlay") != null:   # kara madde: beden şişer
 			var tw0 = m.create_tween()
-			tw0.tween_method(func(u: float):
+			tw0.tween_method(Combat.if_alive([m], func(u: float):
 				if is_instance_valid(m):
 					for bn in ["UpperChest", "Chest", "Spine", "LeftUpperArm", "RightUpperArm", "LeftUpperLeg", "RightUpperLeg"]:
-						m.overlay.bulk[bn] = lerpf(1.0, 1.9, u), 0.0, 1.0, 0.7)
-			tw0.tween_callback(func():
+						m.overlay.bulk[bn] = lerpf(1.0, 1.9, u)), 0.0, 1.0, 0.7)
+			tw0.tween_callback(Combat.if_alive([m], func():
 				if is_instance_valid(m):
 					for bn in ["UpperChest", "Chest", "Spine", "LeftUpperArm", "RightUpperArm", "LeftUpperLeg", "RightUpperLeg"]:
-						m.overlay.bulk.erase(bn))
+						m.overlay.bulk.erase(bn)))
 		pj.st(x, "bind", 0.75)
 		# beden mor hücreli kara maddeyle kaplanır, şişer, çatlakları kızarır
 		var hgt = float(x.get("height")) if x.get("height") != null else 1.8
@@ -1688,9 +1688,9 @@ static func senei_dokuga(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	for k in 2:
 		var sn = pj.sleeve_snake(c, k == 0, tt if tt and pj.live(tt) else null, k, 2, d * 8.0)
 		sn.extend(0.22)
-		pj.after(0.75, func():
+		pj.after(0.75, Combat.if_alive([sn], func():
 			if is_instance_valid(sn):
-				sn.retract(0.25))
+				sn.retract(0.25)))
 	Sfx.play("whoosh", c.global_position, 0.8)
 	pj.after(0.25, func():
 		var cc = cw.get_ref()
@@ -1790,9 +1790,9 @@ static func jakage_shibari(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		pj.get_tree().current_scene.add_child(sn)
 		sn.set_head(pj.snake_head(Color(0.24, 0.26, 0.17), 0.28))
 		sn.extend(0.3 + k * 0.05)
-		pj.after(2.4, func():
+		pj.after(2.4, Combat.if_alive([sn], func():
 			if is_instance_valid(sn):
-				sn.retract(0.3))
+				sn.retract(0.3)))
 		_cracks(p0, 0.8, 4, 2.5, DIRT)
 		_chunks(p0, 5, EARTH, 3.5, 0.12, Vector3.UP, 35.0)
 	Sfx.play("whoosh", at, 0.6)
@@ -1889,9 +1889,9 @@ static func hebi_nukegara(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			return
 		var sn = pj.sleeve_snake(cc, true, x, 0, 1, cc.face_dir() * 4.0)
 		sn.extend(0.15)
-		pj.after(0.5, func():
+		pj.after(0.5, Combat.if_alive([sn], func():
 			if is_instance_valid(sn):
-				sn.retract(0.2))
+				sn.retract(0.2)))
 		Sfx.play("bite", x.global_position, 0.9)
 		_venom(pj, cc, x, id, 1.0, 4.0)
 		_venom_crawl(x, false)

@@ -92,9 +92,18 @@ static func attack_option(v: Node) -> Array:
 	if v.interior or (v.display_override != "" and not v is ClanResident and not v.has_meta("friend_id")):
 		return []
 	return [{"label": "Saldır!", "cb": func():
-		var c = inst()
-		if c:
-			c.attack(v)}] + LazyFx.g("Kidnap").option(v)
+		if not is_instance_valid(v):
+			return
+		var f: Dictionary = LazyFx.g("Friends").all().get(String(v.get_meta("friend_id", "")), {})
+		var go := func():
+			var c = inst()
+			if c and is_instance_valid(v):
+				c.attack(v)
+		if int(f.get("bond", 0)) > 0:   # dostun: bağ kalıcı kopar, önce sor
+			var nm := String(f["name"])
+			Hud.confirm(nm, LazyFx.g("Lang").t("%s sana güveniyor. Saldırırsan düşmanın olacak ve aranızdaki bağ tamamen kopacak. Emin misin?") % nm, "Evet, saldır", go)
+		else:
+			go.call()}] + LazyFx.g("Kidnap").option(v)
 
 
 ## Oyuncunun vuruşu (yumruk/silah/jutsu) bir köylüye değdi: konuşmadaki "Saldır!" ile aynı suç (eskiden vuruşlar köylünün
@@ -119,7 +128,7 @@ func attack(v: Node, alarm := false) -> Enemy:   # dövüşe dönen kişinin ken
 	# köyün jinchūriki'si (kaçak alarmı, saldırı): sıradan köy ninjası olarak değil, canavarıyla gerçek jinchūriki olarak dövüşür
 	# (2026-12-09 kullanıcı: "kaçakken jinchūriki'lere saldıramıyorsun"; alarm onu canavarsız düşmana çeviriyordu)
 	if v.has_meta("jinchuriki_of"):
-		return TailedBeasts.attack_host(v)
+		return TailedBeasts.attack_host(v, alarm)
 	var at: Vector3 = v.global_position
 	var comps: Array = [] if alarm else _companions(v)   # birlikte gezenler (sohbet eşi, takım lideri / üyeleri) savaşa katılır
 	if not alarm and _village_at(at) != "":
@@ -388,6 +397,7 @@ func _process(dt: float) -> void:
 			if fid != "" and LazyFx.g("Friends").all().has(fid):
 				var f: Dictionary = LazyFx.g("Friends").all()[fid]
 				f["status"] = "öldü"
+				f["slain_by_player"] = true
 				LazyFx.g("Friends").log_event(f, "Onu sen öldürdün")
 				# haber yalnız ÖLENİN köyüne yayılır (2026-12-05 Discord: Hokage Suna'ya saldırınca Konoha'daki herkes "yeminli düşman" oluyordu:
 				# her tanıdık ölümünde köy farkı gözetmeden bütün dostlar -30). Başka köyden dostlar yalnız ölenin ailesiyse küser;
@@ -412,7 +422,7 @@ func _process(dt: float) -> void:
 				if hit > 0:
 					Hud.msg("%s'in ölüm haberi %s'ye yayıldı. Oradaki tanıdıkların senden uzaklaşıyor." % [f["name"], Game.village(fvid).get("name", fvid)], Color(1, 0.5, 0.45), 5.0)
 			commit(KILL_CIV if vc["civ"] else KILL, "Bir köylüyü öldürdün" if vc["civ"] else "Bir köy ninjasını öldürdün", n.global_position)
-	guards = guards.filter(func(g): return is_instance_valid(g) and not g.is_dead())
+	guards = guards.filter(func(g): return not Combat.out(g))
 	# aranma puanı: köy dışında ve muhafızlar yokken yavaşça düşer
 	decay_t += 0.5
 	if decay_t >= 20.0:

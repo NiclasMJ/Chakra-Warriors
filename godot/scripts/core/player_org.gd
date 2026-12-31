@@ -487,8 +487,8 @@ static func build_here() -> void:
 	build_cancel()
 	await _build_scene(pl)
 	var m := Game.to_map(pl.global_position + pl.face_dir() * 10.0)   # mağara ağzı önüne (hideout_pos 10 m geri çekilir)
-	Orgs.flags()["hideout"] = [m.x, m.y]
-	D()["hq"] = [m.x, m.y]   # örgütün kendi kaydı (Orgs.hideout_pos): kaçak sığınağı kaydı silinse de yer değişmez
+	Orgs.flags()["hideout"] = [m.x, m.y, 1]   # 1: yer kesin (oyuncu seçti), denetim taşımaz
+	D()["hq"] = [m.x, m.y, 1]   # örgütün kendi kaydı (Orgs.hideout_pos): kaçak sığınağı kaydı silinse de yer değişmez
 	if is_instance_valid(Orgs._hideout_node):
 		Orgs._hideout_node.queue_free()
 	Orgs._hideout_node = null

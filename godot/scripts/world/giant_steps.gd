@@ -79,7 +79,7 @@ static func _shape_tex(shape: String) -> ImageTexture:
 		return _mesh[shape]
 	var img: Image
 	if _pending.has(shape):
-		WorkerThreadPool.wait_for_task_completion(_pending[shape][0])   # çoğunlukla çoktan bitmiştir
+		preload("res://scripts/core/main_wait.gd").task(_pending[shape][0])   # çoğunlukla çoktan bitmiştir
 		img = _pending[shape][1][0]
 		_pending.erase(shape)
 	else:

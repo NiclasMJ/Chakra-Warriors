@@ -6,6 +6,7 @@ extends RefCounted
 ## çeker. Yeni Kage kampta seçilir. Üç yol (bir kez sorulur): kampta kal / müttefik köye sığınmacı olarak geç / kendi isteğinle
 ## kaçak ol. Kampta kalınca köy CAMP_REGROW sonra (enkazla daha erken) VillageFall'ın yeniden kurma yoluyla dışından içine kurulur.
 ## Kayıt: Game.profile["fall_home"] = {vid, t, choice, help, cleared, by, asked}
+const SiteFit := preload("res://scripts/world/site_fit.gd")
 const CAMP_REGROW := 450.0   # kampta: 1 yıl (dünya saati sn); kampsız (VillageFall.NPC_REGROW) 2 yıl
 const HELP := 40.0           # her enkaz yığını yeniden yapımı bu kadar öne çeker
 const PILES := 8
@@ -46,15 +47,19 @@ static func camp_pos(vid: String) -> Vector3:
 	var f := fh()
 	if f.has("cp"):
 		var a: Array = f["cp"]
-		return Vector3(float(a[0]), float(a[1]), float(a[2]))
+		if a.size() <= 3 and SiteFit.ready() and not SiteFit.rock_hit(Vector2(float(a[0]), -float(a[2])), 12.0):
+			a.append(1)   # denetlendi: eski kayıttaki yer uygun
+		if a.size() > 3 or not SiteFit.ready():
+			return Vector3(float(a[0]), float(a[1]), float(a[2]))
 	var v: Dictionary = Game.village(vid)
 	var gates: Array = v.get("gates", [180.0])
 	var g := deg_to_rad(float(gates[0])) if not gates.is_empty() else 0.0
 	var c := Vector2(float(v["x"]), float(v["y"])) + Vector2(sin(g), cos(g)) * (float(v["r"]) * 1.02 + 55.0)   # yıkıntının hemen dışı
-	var p: Vector3 = Missions.open_ground(Game.from_map(c), 30.0)
+	var fit := SiteFit.ready()
+	var p: Vector3 = SiteFit.place(Game.from_map(c), Rect2(-12, -12, 24, 24)) if fit else Missions.open_ground(Game.from_map(c), 30.0)
 	p.y = Game.ground_height(p.x, p.z)
 	if not f.is_empty():
-		f["cp"] = [p.x, p.y, p.z]
+		f["cp"] = [p.x, p.y, p.z, 1] if fit else [p.x, p.y, p.z]
 	return p
 
 
@@ -128,7 +133,7 @@ static func _ask(vid: String) -> void:
 	var opts := [{"label": Lang.t("Kampta kal: köyün yeniden kurulmasına yardım et"), "cb": func(): _choose("camp")}]
 	if rv != "":
 		opts.append({"label": Lang.t("%s köyüne sığınmacı olarak geç") % WorldPeople.vname(rv), "cb": func(): _refuge(vid, rv)})
-	opts.append({"label": Lang.t("Kendi isteğinle köyü terk et (kaçak ol)"), "cb": func(): _choose("rogue")})
+	opts.append({"label": Lang.t("Kendi isteğinle köyü terk et (kaçak ol)"), "cb": func(): Orgs.defect_confirm(func(): _choose("rogue"), func(): _ask(vid))})
 	Hud.dialog(VF().remains_name(vn), Lang.t("Köyün yıkıldı ama sen kaçak değilsin: sağ kalanlar kapının dışında kamp kurdu, yeni Kage orada seçildi. Kampta kalıp yeniden yapıma yardım edebilir (enkaz kaldırmak işi hızlandırır), müttefik bir köye sığınabilir ya da bandını çizip kendi yoluna gidebilirsin."), opts)
 
 

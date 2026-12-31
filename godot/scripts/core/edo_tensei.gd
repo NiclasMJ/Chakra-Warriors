@@ -255,7 +255,7 @@ static func on_down(e: Enemy, _info: Dictionary) -> bool:
 			e.nameplate.visible = false
 		Combat.popup_text(at + Vector3.UP * 2.4, LazyFx.g("Lang").t("%s: kap dağıldı, beden yok oldu") % nm, COL)
 		Hud.msg(LazyFx.g("Lang").t("Edo Tensei: %s'in kabı yok oldu. Yeniden diriltmek için yeni bir kurban gerek.") % nm, COL, 5.0)
-		e.get_tree().create_timer(1.0).timeout.connect(func(): if is_instance_valid(e): e.queue_free())
+		e.get_tree().create_timer(1.0).timeout.connect(Combat.if_alive([e], func(): if is_instance_valid(e): e.queue_free()))
 		return true
 	data()["vessel"][str(id)] = left
 	e.set_meta("edo_ash", true)
@@ -267,7 +267,7 @@ static func on_down(e: Enemy, _info: Dictionary) -> bool:
 		e.nameplate.visible = false
 	e.process_mode = Node.PROCESS_MODE_DISABLED
 	Combat.popup_text(at + Vector3.UP * 2.4, LazyFx.g("Lang").t("Kül oldu... yeniden birleşiyor (kap %d / %d)") % [left, VESSEL], COL)
-	e.get_tree().create_timer(ASH_T).timeout.connect(func():
+	e.get_tree().create_timer(ASH_T).timeout.connect(Combat.if_alive([e], func():
 		if not is_instance_valid(e) or e.has_meta("edo_gone"):
 			return
 		e.remove_meta("edo_ash")
@@ -277,7 +277,7 @@ static func on_down(e: Enemy, _info: Dictionary) -> bool:
 		e.add_to_group("fighters")
 		if e.nameplate:
 			e.nameplate.visible = true
-		_flake_burst(e.global_position, 30, true))
+		_flake_burst(e.global_position, 30, true)))
 	return true
 
 

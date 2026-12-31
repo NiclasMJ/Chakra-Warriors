@@ -157,7 +157,7 @@ static var _g_chakra: Gradient
 # ================================================================== malzemeler / hazır parçalar (kendi)
 static func _shader_mat(code: String) -> ShaderMaterial:
 	var sh = Shader.new()
-	sh.code = code
+	sh.code = Game.sh(code)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	return m
@@ -1103,6 +1103,7 @@ static func _slam(pj: PathJutsu, at: Vector3, R: float) -> void:
 
 static func tenku_rasen_otoshi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 18.0)
+	var tt_w = Combat.weak(tt)
 	pj.busy(c, 1.3)
 	var id = "taiton_tenku_rasen_otoshi"
 	var d: Vector3 = pj._face(c, tt)
@@ -1138,12 +1139,13 @@ static func tenku_rasen_otoshi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			cl.global_position = p - Vector3.UP * 1.0
 			if k >= 0.55:   # dalışta sütun aşağı uzar: arkada yükselen kuyruk
 				cl.set_scale(Vector3(1.0 - (k - 0.55) * 0.5, 1.0 + (k - 0.55) * 1.6, 1.0 - (k - 0.55) * 0.5)), func():
+		var tt_ = tt_w.get_ref()
 		var cc = cw.get_ref()
 		if cc == null or not is_instance_valid(cc):
 			return
 		if not pj.live(cc):
 			return
-		pj._face(cc, tt if tt != null and is_instance_valid(tt) else null)
+		pj._face(cc, tt_ if tt_ != null and is_instance_valid(tt_) else null)
 		pj._kick_pose(cc, 0.3)
 		pj.shake(0.6)
 		_slam(pj, at, 7.0)

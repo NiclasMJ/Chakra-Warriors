@@ -181,8 +181,10 @@ static func _creation(who: Node3D, dmg: float) -> void:
 	var s = {"t": 0.0, "i": 0}
 	var orbs: Array = []
 	var box := {}
+	var who_w = weakref(who)   # yakalanan düğüm silinince motor her karede uyarı basıyordu
 	var fn = func(dt: float) -> bool:
-		if not is_instance_valid(who):
+		var who_ = who_w.get_ref()
+		if not is_instance_valid(who_):
 			return true
 		s["t"] += dt
 		var t: float = s["t"]
@@ -198,7 +200,7 @@ static func _creation(who: Node3D, dmg: float) -> void:
 				orbs.append({"n": o, "t0": t, "base": q})
 			var c = from + f * (i * 0.72)
 			c.y = Game.jutsu_floor_at(c).y + 1.0
-			done.append_array(Combat.hit_sphere(who, c, 1.6, {"dmg": dmg * 0.5, "knock": 1.5, "launch": 3.5, "kind": "heavy", "hitstop": 0.04, "melee": false}, done))
+			done.append_array(Combat.hit_sphere(who_, c, 1.6, {"dmg": dmg * 0.5, "knock": 1.5, "launch": 3.5, "kind": "heavy", "hitstop": 0.04, "melee": false}, done))
 			_star(c + Vector3(randf_range(-1, 1), randf_range(0.5, 2.4), randf_range(-1, 1)), 1.4, 0.05)
 			Sfx.play("earth", c, 0.55 + i * 0.02, 0.3)
 		for e in orbs:

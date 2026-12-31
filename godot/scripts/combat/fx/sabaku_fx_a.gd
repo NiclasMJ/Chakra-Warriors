@@ -362,7 +362,7 @@ static func _smat(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(k):
 		return _cache[k]
 	var sh = Shader.new()
-	sh.code = code.replace("SNOISE", NOISE_GLSL)
+	sh.code = Game.sh(code.replace("SNOISE", NOISE_GLSL))
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[k] = m
@@ -1085,6 +1085,7 @@ static func _sand_arms(c: Node3D) -> Array:
 ## sarkan geniş bir kum örtüsüne açılır; kenarlardan ince kum perdesi dökülür, çevrede dönen kum akıntısı. 8 sn mermileri
 ## yutar (iki topak çarpıp kapanır), yaklaşanı iter; sonunda örtü kum yağmuru olarak çöker.
 static func kusa_boheki(pj: ClanJutsu, c: Node3D, _t: Node3D) -> void:
+	var c_w = weakref(c)
 	var g = pj.gp(c.global_position)
 	var bs = ClanJutsu.body_scale(c)
 	ground(pj, g, 3.6 * bs, 0, 8.8, {"grow_t": 0.3})
@@ -1129,18 +1130,19 @@ static func kusa_boheki(pj: ClanJutsu, c: Node3D, _t: Node3D) -> void:
 	sp.tween_property(spin, "rotation:y", TAU, 0.5).from(0.0)
 	grains(pj, Vector3.UP * 1.0, {"parent": spin, "local": true, "stream": true, "dur": 7.6, "ring": 3.5 * bs, "ring_in": 3.1 * bs, "ring_h": 1.2,
 		"n": 80, "life": 0.8, "dir": Vector3.UP, "spread": 30.0, "v0": 0.2, "v1": 0.8, "g": Vector3.ZERO, "s0": 0.03, "s1": 0.07})
-	pj.after(7.45, func():
+	pj.after(7.45, Combat.if_alive([c], func():
 		if is_instance_valid(c):
 			grains(pj, c.global_position + Vector3.UP * 3.0 * bs, {"box": Vector3(3.0, 0.2, 3.0) * bs, "n": 90, "life": 1.0, "burst": 0.6,
-				"dir": Vector3.DOWN, "spread": 15.0, "v0": 0.5, "v1": 2.0, "g": Vector3(0, -12.0, 0)}))
+				"dir": Vector3.DOWN, "spread": 15.0, "v0": 0.5, "v1": 2.0, "g": Vector3(0, -12.0, 0)})))
 	# oynanış: 8 sn yakındaki düşman mermilerini yutar, yaklaşanı iter
 	pj.every(8.0, 0.1, func(_i, _k):
+		var c_: Node3D = c_w.get_ref()
 		for n in pj.get_tree().current_scene.get_children():
-			if n is Projectile and not n.dead and Combat.hostile(c, n.shooter) and n.global_position.distance_to(c.global_position + Vector3.UP) < 3.6:
+			if n is Projectile and not n.dead and Combat.hostile(c_, n.shooter) and n.global_position.distance_to(c_.global_position + Vector3.UP) < 3.6:
 				_catch(pj, n.global_position)
 				n.queue_free()
-		for e in pj.enemies_near(c, c.global_position, 3.6):
-			var v = e.global_position - c.global_position
+		for e in pj.enemies_near(c_, c_.global_position, 3.6):
+			var v = e.global_position - c_.global_position
 			v.y = 0
 			e.global_position = pj.gp(e.global_position + v.normalized() * 0.5))
 	Sfx.play("earth", c.global_position, 0.9)
@@ -1161,14 +1163,14 @@ static func suna_no_yoroi(pj: ClanJutsu, c: Node3D, _t: Node3D) -> void:
 		Buffs.add("suna_no_yoroi", 20.0, {"armor": 0.75})
 	elif c.has_method("add_buff"):
 		c.add_buff("suna_no_yoroi", 20.0, {"armor": 0.75})   # AI eşitliği
-	pj.after(20.0, func():
+	pj.after(20.0, Combat.if_alive([c], func():
 		if is_instance_valid(c):
 			SandCoat.remove(coat, 0.6)
 			grains(pj, c.global_position + Vector3.UP * 0.9, {"box": Vector3(0.3, 0.8, 0.3), "n": 60, "life": 0.9, "dir": Vector3.DOWN, "spread": 30.0,
-				"v0": 0.2, "v1": 1.0, "g": Vector3(0, -9.0, 0)}))
-	pj.every(20.0, 0.6, func(_i, _k):
+				"v0": 0.2, "v1": 1.0, "g": Vector3(0, -9.0, 0)})))
+	pj.every(20.0, 0.6, Combat.if_alive([c], func(_i, _k):
 		if pj.live(c):
-			_flake(pj, c.global_position + Vector3.UP * randf_range(0.8, 1.5) + Vector3(randf_range(-0.25, 0.25), 0, randf_range(-0.25, 0.25))), Callable())
+			_flake(pj, c.global_position + Vector3.UP * randf_range(0.8, 1.5) + Vector3(randf_range(-0.25, 0.25), 0, randf_range(-0.25, 0.25)))), Callable())
 	Sfx.play("earth", c.global_position, 1.4)
 
 
@@ -1231,13 +1233,13 @@ static func sabakuha(pj: ClanJutsu, c: Node3D, t: Node3D) -> void:
 	grains(pj, Vector3(0, 2.4, 0), {"parent": wave, "stream": true, "dur": 1.1, "box": Vector3(4.6, 0.15, 0.4), "n": 110, "life": 0.7,
 		"dir": (Vector3.UP * 0.8 - d).normalized(), "spread": 25.0, "v0": 3.0, "v1": 7.0, "g": Vector3(0, -9.0, 0)})
 	var yaw = atan2(d.x, d.z)
-	pj.every(1.1, 0.1, func(i, _k):
+	pj.every(1.1, 0.1, Combat.if_alive([wave], func(i, _k):
 		if is_instance_valid(wave):
 			var gpos = pj.gp(wave.global_position)
 			if i % 2 == 0:
 				ground(pj, gpos, 1.0, 2, 3.4, {"scale": Vector3(5.4, 1.0, 2.6), "yaw": yaw, "grow_t": 0.15})
 				haze(pj, gpos + Vector3.UP * 0.6 - d * 1.2, 2.6, 0.9, {"vel": -d * 1.5 + Vector3.UP * 0.4})
-			pj.hit(c, wave.global_position, 4.5, pj.inf(c, "sabakuha", 0.3, {"knock": 16.0, "launch": 3.0, "kind": "heavy", "dir": d})), Callable())
+			pj.hit(c, wave.global_position, 4.5, pj.inf(c, "sabakuha", 0.3, {"knock": 16.0, "launch": 3.0, "kind": "heavy", "dir": d}))), Callable())
 	pj.after(1.15, func():
 		var endp = start + d * 20.0
 		ground(pj, endp, 5.5, 0, 3.2, {"grow_t": 0.3})
@@ -1249,6 +1251,7 @@ static func sabakuha(pj: ClanJutsu, c: Node3D, t: Node3D) -> void:
 ## Sabaku Hando: hedefin altında kum kabarır, yerden kalın bir önkol ve açık dev el fışkırır; beş parmak hedefin
 ## üstüne kapanır, her sıkışta parmaklar gerilir ve aralarından kum dökülür; sonunda el açılıp kuma çözülerek batar.
 static func sabaku_hando(pj: ClanJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 20.0)
 	pj.busy(c, 0.8)
 	if tt == null:
@@ -1257,6 +1260,7 @@ static func sabaku_hando(pj: ClanJutsu, c: Node3D, t: Node3D) -> void:
 	var s = ClanJutsu.body_scale(tt)
 	var hand = Node3D.new()
 	var grip = Node3D.new()
+	var grip_w = Combat.weak(grip)
 	hand.add_child(grip)
 	var o = {"near0": 2.0, "near1": 4.0, "tint": Color.WHITE}
 	var arm = sand(_tube([Vector3(0, -3.4, 0), Vector3(0.1, -2.2, 0.05), Vector3(-0.05, -1.0, 0), Vector3(0, 0.05, 0)], [1.3, 1.18, 1.1, 1.2], [SD, SD, SM, SM], 14, 3, false, true), o, true)
@@ -1301,14 +1305,16 @@ static func sabaku_hando(pj: ClanJutsu, c: Node3D, t: Node3D) -> void:
 		grains(pj, at + Vector3.UP * 2.0 * s, {"stream": true, "dur": 2.8, "ring": 0.9 * s, "ring_in": 0.4 * s, "n": 40, "life": 0.8, "dir": Vector3.DOWN,
 			"spread": 10.0, "v0": 0.2, "v1": 0.8, "g": Vector3(0, -9.0, 0), "s0": 0.03, "s1": 0.06}))
 	pj.st(tt, "bind", 3.2)
-	pj.every(3.2, 0.5, func(_i, _k):
+	pj.every(3.2, 0.5, Combat.if_alive([tt], func(_i, _k):
+		var grip_ = grip_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
 		if pj.live(tt):
-			tt.take_hit(pj.inf(c, "sabaku_hando", 0.25, {"knock": 0.0, "kind": "light"}))
-			if is_instance_valid(grip):
-				var sq = grip.create_tween()
-				sq.tween_property(grip, "scale", Vector3(1.05, 0.93, 1.05), 0.07)
-				sq.tween_property(grip, "scale", Vector3.ONE, 0.18)
-				grains(pj, tt.global_position + Vector3.UP * 1.2, {"r": 0.6, "n": 16, "life": 0.6, "dir": Vector3.UP, "spread": 70.0, "v0": 1.0, "v1": 3.0}), Callable())
+			tt.take_hit(pj.inf(c_, "sabaku_hando", 0.25, {"knock": 0.0, "kind": "light"}))
+			if is_instance_valid(grip_):
+				var sq = grip_.create_tween()
+				sq.tween_property(grip_, "scale", Vector3(1.05, 0.93, 1.05), 0.07)
+				sq.tween_property(grip_, "scale", Vector3.ONE, 0.18)
+				grains(pj, tt.global_position + Vector3.UP * 1.2, {"r": 0.6, "n": 16, "life": 0.6, "dir": Vector3.UP, "spread": 70.0, "v0": 1.0, "v1": 3.0})), Callable())
 	Sfx.play("earth", at, 0.9)
 
 
@@ -1333,7 +1339,7 @@ static func suna_no_kaiwan(pj: ClanJutsu, c: Node3D, t: Node3D) -> void:
 	var claw = _claw_hand()
 	pj.get_tree().current_scene.add_child(claw)
 	claw.global_position = tip["p"]
-	pj.every(2.6, 1.0 / 30.0, func(_i, _k):
+	pj.every(2.6, 1.0 / 30.0, Combat.if_alive([c], func(_i, _k):
 		if not pj.live(c):
 			return
 		var a = c.global_position + Vector3.UP * 1.4 - c.face_dir() * 0.3
@@ -1357,23 +1363,23 @@ static func suna_no_kaiwan(pj: ClanJutsu, c: Node3D, t: Node3D) -> void:
 		if is_instance_valid(claw):
 			var hd = (b - mid).normalized()
 			if hd.length() > 0.01:
-				claw.global_transform = Transform3D(Basis.looking_at(hd, Vector3.UP if absf(hd.y) < 0.95 else Vector3.RIGHT) * Basis.from_scale(claw.scale), claw.global_position), Callable())
+				claw.global_transform = Transform3D(Basis.looking_at(hd, Vector3.UP if absf(hd.y) < 0.95 else Vector3.RIGHT) * Basis.from_scale(claw.scale), claw.global_position)), Callable())
 	var tw = claw.create_tween()
-	tw.tween_method(func(u):
+	tw.tween_method(Combat.if_alive([claw, c], func(u):
 		if is_instance_valid(claw) and pj.live(c):
 			var end = tt.global_position + Vector3.UP if pj.live(tt) else claw.global_position
 			var q = (c.global_position + Vector3.UP * 1.5).lerp(end, u) + Vector3.UP * sin(u * PI) * 2.5
 			claw.global_position = q
-			tip["p"] = q, 0.0, 1.0, 0.35)
-	tw.tween_callback(func():
+			tip["p"] = q), 0.0, 1.0, 0.35)
+	tw.tween_callback(Combat.if_alive([tt], func():
 		if pj.live(tt):
 			pj.st(tt, "bind", 2.2)
 			_close_claw(claw)
 			grains(pj, tt.global_position + Vector3.UP, {"r": 0.8, "n": 60, "life": 0.8, "dir": Vector3.UP, "spread": 60.0, "v0": 2.0, "v1": 5.0, "g": Vector3(0, -9.0, 0)})
-			haze(pj, tt.global_position + Vector3.UP * 0.8, 2.4, 0.8))
+			haze(pj, tt.global_position + Vector3.UP * 0.8, 2.4, 0.8)))
 	for k in 4:
 		tw.tween_interval(0.5)
-		tw.tween_callback(func():
+		tw.tween_callback(Combat.if_alive([tt], func():
 			if pj.live(tt):
 				claw.global_position = tt.global_position + Vector3.UP
 				tip["p"] = claw.global_position
@@ -1381,7 +1387,7 @@ static func suna_no_kaiwan(pj: ClanJutsu, c: Node3D, t: Node3D) -> void:
 				var sq = claw.create_tween()
 				sq.tween_property(claw, "scale", Vector3.ONE * 1.18, 0.06)
 				sq.tween_property(claw, "scale", Vector3.ONE * 1.3, 0.16)
-				grains(pj, tt.global_position + Vector3.UP * 1.2, {"r": 0.7, "n": 22, "life": 0.6, "dir": Vector3.UP, "spread": 80.0, "v0": 1.0, "v1": 3.5}))
+				grains(pj, tt.global_position + Vector3.UP * 1.2, {"r": 0.7, "n": 22, "life": 0.6, "dir": Vector3.UP, "spread": 80.0, "v0": 1.0, "v1": 3.5})))
 	tw.tween_method(_fade_all(claw), 0.0, 1.0, 0.25)
 	tw.tween_callback(claw.queue_free)
 	_kill(pj, 3.2, claw)
@@ -1398,7 +1404,9 @@ static func suna_no_kaiwan(pj: ClanJutsu, c: Node3D, t: Node3D) -> void:
 ## Gokusa Maisō: hedefin altındaki zemin yavaş dönen bataklık kum girdabına döner, çevresinde kum dudağı kabarır; hedef
 ## gömülürken kum bedenine beline dek tırmanır (gerçek beden); sonunda kum sütun olup hedefin üstüne kapanır, ezer, yığılır.
 static func gokusa_maiso(pj: ClanJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 24.0)
+	var tt_w = Combat.weak(tt)
 	if tt == null:
 		return
 	var p = pj.gp(tt.global_position)
@@ -1407,6 +1415,7 @@ static func gokusa_maiso(pj: ClanJutsu, c: Node3D, t: Node3D) -> void:
 	ground(pj, p, 3.6 * s, 1, 3.6, {"spin": 1.0, "grow_t": 0.35})
 	grains(pj, p + Vector3.UP * 0.2, {"ring": 3.0 * s, "ring_in": 1.0 * s, "n": 70, "life": 0.8, "dir": Vector3.UP, "spread": 30.0, "v0": 2.0, "v1": 5.0, "g": Vector3(0, -9.0, 0)})
 	var lip = _lip_ring(pj, p, 1.6 * s)
+	var lip_w = Combat.weak(lip)
 	pj.st(tt, "bind", 3.4)
 	if tt.get("model"):
 		var tw = tt.model.create_tween()
@@ -1420,12 +1429,15 @@ static func gokusa_maiso(pj: ClanJutsu, c: Node3D, t: Node3D) -> void:
 			var a = randf() * TAU
 			haze(pj, p + Vector3(cos(a), 0.3, sin(a)) * 2.4 * s, 1.4 * s, 0.8, {"vel": Vector3(-cos(a), 0.3, -sin(a)) * 1.5})
 	var fin = func():
+		var tt_ = tt_w.get_ref()
+		var lip_ = lip_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
 		_burial_slam(pj, p, s)
-		if pj.live(tt):
-			pj.hit(c, tt.global_position + Vector3.UP, 1.6, pj.inf(c, "gokusa_maiso", 2.0, {"knock": 2.0, "kind": "heavy", "hitstop": 0.12}))
+		if pj.live(tt_):
+			pj.hit(c_, tt_.global_position + Vector3.UP, 1.6, pj.inf(c_, "gokusa_maiso", 2.0, {"knock": 2.0, "kind": "heavy", "hitstop": 0.12}))
 		pj.shake(0.7)
 		_later(pj, 0.35, func(): SandCoat.remove(coat, 0.5))
-		crumble(pj, lip, 0.2, 0.5)
+		crumble(pj, lip_, 0.2, 0.5)
 	pj.every(2.6, 0.2, tick, fin)
 	Sfx.play("earth", p, 0.7)
 
@@ -1525,6 +1537,7 @@ static func _flood_impact(pj: ClanJutsu, at: Vector3) -> void:
 ## Suna Bunshin: kum yerden döne döne yükselir, kopya alttan üste kumla dolarak belirir (kumdan beden, SandCoat);
 ## vurulunca yığılıp dağılır, kumu vuranların üstüne atılıp bedenlerine sarılır ve onları bağlar.
 static func suna_bunshin(pj: ClanJutsu, c: Node3D, _t: Node3D) -> void:
+	var c_w = weakref(c)
 	var at = c.global_position + c.global_transform.basis.x * 2.5
 	var g = pj.gp(at)
 	grains(pj, g + Vector3.UP * 0.1, {"ring": 0.7, "ring_in": 0.3, "n": 70, "life": 0.7, "dir": Vector3.UP, "spread": 10.0, "v0": 2.5, "v1": 4.5, "g": Vector3(0, -2.0, 0), "radial": -1.0})
@@ -1538,8 +1551,9 @@ static func suna_bunshin(pj: ClanJutsu, c: Node3D, _t: Node3D) -> void:
 	ct.parallel().tween_property(col, "rotation:y", PI, 0.4)
 	crumble(pj, col, 0.22, 0.3)
 	var dec = pj.decoy(c, at, 12.0, func(p: Vector3):
+		var c_: Node3D = c_w.get_ref()
 		_clone_burst(pj, p)
-		for e in pj.enemies_near(c, p, 4.5):
+		for e in pj.enemies_near(c_, p, 4.5):
 			pj.st(e, "bind", 2.5)
 			_wrap_enemy(pj, e, p))
 	if dec != null:
@@ -1565,14 +1579,16 @@ static func _clone_burst(pj: ClanJutsu, p: Vector3) -> void:
 ## Klondan fırlayan kum topağı yay çizip düşmana çarpar, bedenine sarılır (gerçek beden), ayağında kum yığını
 static func _wrap_enemy(pj: ClanJutsu, e: Node3D, from: Vector3) -> void:
 	var glob = sand(_ball(0.15, 33), {"near0": 1.0, "near1": 2.5, "tint": SM})
+	var glob_w = Combat.weak(glob)
 	_put(pj, glob, from + Vector3.UP)
 	glob.scale = Vector3.ONE * 0.35
 	var we = weakref(e)
 	var tw = glob.create_tween()
 	tw.tween_method(func(u: float):
+		var glob_ = glob_w.get_ref()
 		var x = we.get_ref()
-		if x != null and is_instance_valid(x) and is_instance_valid(glob):
-			glob.global_position = (from + Vector3.UP).lerp(x.global_position + Vector3.UP, u) + Vector3.UP * sin(u * PI) * 1.2, 0.0, 1.0, 0.18)
+		if x != null and is_instance_valid(x) and is_instance_valid(glob_):
+			glob_.global_position = (from + Vector3.UP).lerp(x.global_position + Vector3.UP, u) + Vector3.UP * sin(u * PI) * 1.2, 0.0, 1.0, 0.18)
 	tw.tween_callback(glob.queue_free)
 	_later(pj, 0.18, func():
 		var x = we.get_ref()
@@ -1593,20 +1609,22 @@ static func _wrap_enemy(pj: ClanJutsu, e: Node3D, from: Vector3) -> void:
 ## dikenleri, koyu tırnaklar); kollar öne savrulunca kenarlarından mekik kum bıçakları yelpaze gibi fırlar (arkalarında ince
 ## tane izi), değdiği yerde kum saçılır, vurulan yavaşlar; sonra kollar ufalanıp dökülür.
 static func suna_shuriken(pj: ClanJutsu, c: Node3D, t: Node3D) -> void:
+	var t_w = weakref(t)
 	var base = c.global_position
 	Sfx.play("earth", base, 1.6, 0.7)
 	grains(pj, base + Vector3.UP * 0.1, {"ring": 1.0, "ring_in": 0.4, "n": 60, "life": 0.6, "dir": Vector3.UP, "spread": 20.0, "v0": 1.5, "v1": 3.5, "g": Vector3(0, -2.0, 0), "radial": -1.5})
 	var arms = _sand_arms(c)
-	pj.get_tree().create_timer(0.42).timeout.connect(func():
+	pj.get_tree().create_timer(0.42).timeout.connect(Combat.if_alive([c], func():
 		if not is_instance_valid(c):
 			return
 		CastAnim.play(c, "suna_shuriken_swing")
-		Sfx.play("whoosh", c.global_position, 1.1, 0.9))
-	pj.get_tree().create_timer(0.56).timeout.connect(func():
+		Sfx.play("whoosh", c.global_position, 1.1, 0.9)))
+	pj.get_tree().create_timer(0.56).timeout.connect(Combat.if_alive([c], func():
+		var t_: Node3D = t_w.get_ref()
 		if not is_instance_valid(c):
 			return
-		var aim = pj.fwd(c, t)
-		var tgt0 = pj.tg(c, t, 40.0)
+		var aim = pj.fwd(c, t_)
+		var tgt0 = pj.tg(c, t_, 40.0)
 		var info = pj.inf(c, "suna_shuriken", 0.13, {"knock": 3.0, "kind": "light"})
 		var k = 0
 		var on_hit = func(p, tgt):
@@ -1631,7 +1649,7 @@ static func suna_shuriken(pj: ClanJutsu, c: Node3D, t: Node3D) -> void:
 					"v0": 0.1, "v1": 0.4, "g": Vector3(0, -3.0, 0), "s0": 0.025, "s1": 0.05})
 				k += 1
 		grains(pj, c.global_position + Vector3.UP * 1.4, {"r": 0.5, "n": 50, "life": 0.35, "dir": aim, "spread": 30.0, "v0": 10.0, "v1": 18.0, "g": Vector3.ZERO,
-			"s0": 0.03, "s1": 0.06}))
+			"s0": 0.03, "s1": 0.06})))
 	# kollar ufalanır
 	pj.get_tree().create_timer(1.25).timeout.connect(func():
 		for arm in arms:
@@ -1659,6 +1677,7 @@ static func suna_shuriken(pj: ClanJutsu, c: Node3D, t: Node3D) -> void:
 ## (altından kum dilleri sarkar, kum yağar); kütle düşüp alanı gömer: yayvan kum tepesi, dışa kabaran kum halkası,
 ## geniş kum örtüsü yere yayılır, yavaşça söner.
 static func sabaku_taiso(pj: ClanJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.4)
 	var tt = pj.tg(c, t, 30.0)
 	var at = pj.gp(tt.global_position if tt else c.global_position + pj.fwd(c, t) * 12.0)
@@ -1692,9 +1711,10 @@ static func sabaku_taiso(pj: ClanJutsu, c: Node3D, t: Node3D) -> void:
 	tw.tween_interval(0.4)
 	tw.tween_property(root, "global_position", at + Vector3.UP * 1.0, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_callback(func():
+		var c_: Node3D = c_w.get_ref()
 		_taiso_impact(pj, at)
-		pj.hit(c, at + Vector3.UP, 9.0, pj.inf(c, "sabaku_taiso", 3.2, {"knock": 6.0, "kind": "heavy", "hitstop": 0.15}))
-		for e in pj.enemies_near(c, at, 9.0):
+		pj.hit(c_, at + Vector3.UP, 9.0, pj.inf(c_, "sabaku_taiso", 3.2, {"knock": 6.0, "kind": "heavy", "hitstop": 0.15}))
+		for e in pj.enemies_near(c_, at, 9.0):
 			pj.st(e, "bind", 2.0)
 		pj.shake(1.8)
 		for tm in tend:
@@ -1722,7 +1742,9 @@ static func _taiso_impact(pj: ClanJutsu, at: Vector3) -> void:
 ## sıkışmış (çatlaklı) kum küresine döner, yüzeyde kapanan dillerin sarmal dikişleri kalır; içeride sıkıştırır, sonra kum
 ## yağmuru olarak dökülür.
 static func sabaku_ro(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 26.0)
+	var tt_w = Combat.weak(tt)
 	pj.busy(c, 0.7)
 	if tt == null:
 		if c is Player:
@@ -1760,14 +1782,16 @@ static func sabaku_ro(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		petals.append(mi)
 		_kill(pj, 1.5, mi)
 	pj.after(0.4, func():
-		if not pj.live(tt):
+		var tt_ = tt_w.get_ref()
+		if not pj.live(tt_):
 			for pm in petals:
 				crumble(pj, pm, 0.0, 0.3)
 			return
-		pj.st(tt, "bind", 3.2)
-		if tt is CharacterBody3D:
-			tt.velocity = Vector3.ZERO
+		pj.st(tt_, "bind", 3.2)
+		if tt_ is CharacterBody3D:
+			tt_.velocity = Vector3.ZERO
 		var ball = _prison_ball(fit)
+		var ball_w = Combat.weak(ball)
 		_put(pj, ball, cen)
 		_kill(pj, 4.5, ball)
 		ball.scale = Vector3.ONE * 0.6
@@ -1777,23 +1801,27 @@ static func sabaku_ro(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		pj.shake(0.4)
 		Sfx.play("earth", cen, 0.8)
 		var tick = func(_i, _k):
-			if pj.live(tt):
-				tt.global_position = cen - Vector3.UP * 0.9 * fit
-				if tt is CharacterBody3D:
-					tt.velocity = Vector3.ZERO
-				tt.take_hit(pj.inf(c, "sabaku_ro", 0.18, {"knock": 0.0, "launch": 0.0, "kind": "crush", "pierce_guard": true}))
-				if is_instance_valid(ball):
-					var sq = ball.create_tween()
-					sq.tween_property(ball, "scale", Vector3.ONE * 0.93, 0.08)
-					sq.tween_property(ball, "scale", Vector3.ONE, 0.2)
+			var tt__ = tt_w.get_ref()
+			var c__: Node3D = c_w.get_ref()
+			var ball__ = ball_w.get_ref()
+			if pj.live(tt__):
+				tt__.global_position = cen - Vector3.UP * 0.9 * fit
+				if tt__ is CharacterBody3D:
+					tt__.velocity = Vector3.ZERO
+				tt__.take_hit(pj.inf(c__, "sabaku_ro", 0.18, {"knock": 0.0, "launch": 0.0, "kind": "crush", "pierce_guard": true}))
+				if is_instance_valid(ball__):
+					var sq = ball__.create_tween()
+					sq.tween_property(ball__, "scale", Vector3.ONE * 0.93, 0.08)
+					sq.tween_property(ball__, "scale", Vector3.ONE, 0.2)
 					grains(pj, cen, {"r": 1.3 * fit, "n": 18, "life": 0.6, "dir": Vector3.DOWN, "spread": 60.0, "v0": 0.2, "v1": 1.0, "g": Vector3(0, -9.0, 0)})
 		var fin = func():
 			# dağılış: küre kum yağmuru olarak dökülür
+			var ball__ = ball_w.get_ref()
 			grains(pj, cen, {"r": 1.4 * fit, "n": 140, "life": 1.1, "burst": 0.7, "dir": Vector3.DOWN, "spread": 70.0, "v0": 0.5, "v1": 3.0, "g": Vector3(0, -9.0, 0)})
 			haze(pj, cen - Vector3.UP * 0.5 * fit, 3.0 * fit, 1.2)
 			ground(pj, cen, 3.0 * fit, 0, 3.5)
-			if is_instance_valid(ball):
-				crumble(pj, ball, 0.0, 0.4)
+			if is_instance_valid(ball__):
+				crumble(pj, ball__, 0.0, 0.4)
 		pj.every(3.0, 0.6, tick, fin))
 
 
@@ -1801,9 +1829,11 @@ static func sabaku_ro(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 ## ince taneli kum topakları (yanlarında küçük kırıntılar) yağar; yere çarpan topak yassılaşıp kalır, çukur ve sıçrayan
 ## kumla çözülür.
 static func suna_arare(pj: ClanJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 0.8)
 	pj.anim(c, "cast", 1.2)
 	var tt = pj.tg(c, t, 34.0)
+	var tt_w = Combat.weak(tt)
 	var at = pj.gp(tt.global_position if tt else c.global_position + c.face_dir() * 14.0)
 	Sfx.play("th_sand", c.global_position, 0.8)
 	grains(pj, pj.gp(c.global_position) + Vector3.UP * 0.3, {"r": 1.5, "n": 50, "life": 0.9, "dir": Vector3.UP, "spread": 25.0, "v0": 6.0, "v1": 12.0, "g": Vector3(0, -2.0, 0)})
@@ -1817,13 +1847,16 @@ static func suna_arare(pj: ClanJutsu, c: Node3D, t: Node3D) -> void:
 	var hits = []
 	for k in 16:
 		pj.after(0.35 + k * 0.08, func():
+			var tt_ = tt_w.get_ref()
 			var off = Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized() * randf_range(0.0, 7.0)
-			if k < 3 and tt and pj.live(tt):
+			if k < 3 and tt_ and pj.live(tt_):
 				off = Vector3(randf_range(-0.8, 0.8), 0, randf_range(-0.8, 0.8))   # ilk birkaçı hedefin tepesine
 			var land = pj.gp(at + off)
 			var r = randf_range(0.55, 1.25)
 			var holder = Node3D.new()
+			var holder_w = Combat.weak(holder)
 			var ball = sand(_ball(0.035, 90 + k % 5), {"near0": 2.0, "near1": 4.5, "tint": SM}, true)
+			var ball_w = Combat.weak(ball)
 			ball.scale = Vector3.ONE * r
 			holder.add_child(ball)
 			for m in 3:
@@ -1837,22 +1870,25 @@ static func suna_arare(pj: ClanJutsu, c: Node3D, t: Node3D) -> void:
 			tw.tween_property(holder, "global_position", land + Vector3.UP * r, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			tw.parallel().tween_property(ball, "rotation", Vector3(randf() * 3, randf() * 3, 0), 0.55)
 			tw.tween_callback(func():
+				var holder__ = holder_w.get_ref()
+				var c__: Node3D = c_w.get_ref()
+				var ball__ = ball_w.get_ref()
 				if k % 4 == 0:
 					hits.clear()   # her dört topakta bir aynı hedef yeniden vurulabilir
-				for h in pj.hit(c, land + Vector3.UP * 0.8, 1.6 + r, pj.inf(c, "suna_arare", 0.22, {"knock": 7.0, "launch": 2.0, "kind": "heavy", "hitstop": 0.04}), hits):
+				for h in pj.hit(c__, land + Vector3.UP * 0.8, 1.6 + r, pj.inf(c__, "suna_arare", 0.22, {"knock": 7.0, "launch": 2.0, "kind": "heavy", "hitstop": 0.04}), hits):
 					hits.append(h)
 					pj.st(h, "slow", 1.5)
 				ground(pj, land, 1.2 + r, 0, 2.6, {"grow_t": 0.15})
 				grains(pj, land + Vector3.UP * 0.3, {"ring": r, "ring_in": r * 0.5, "n": 26, "life": 0.7, "dir": Vector3.UP, "spread": 75.0, "v0": 2.0, "v1": 5.0, "g": Vector3(0, -12.0, 0)})
 				haze(pj, land + Vector3.UP * 0.5, r * 2.2, 0.8)
 				Sfx.play("earth", land, randf_range(0.9, 1.15), 0.6)
-				for ch in holder.get_children():
-					if ch != ball:
+				for ch in holder__.get_children():
+					if ch != ball__:
 						crumble(pj, ch, 0.0, 0.2)
-				var tw2 = ball.create_tween()
-				tw2.tween_property(ball, "scale", Vector3(1.3 * r, 0.25 * r, 1.3 * r), 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-				tw2.parallel().tween_property(holder, "global_position", land + Vector3.UP * 0.2 * r, 0.35)
-				crumble(pj, holder, 1.4, 0.6)))
+				var tw2 = ball__.create_tween()
+				tw2.tween_property(ball__, "scale", Vector3(1.3 * r, 0.25 * r, 1.3 * r), 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+				tw2.parallel().tween_property(holder__, "global_position", land + Vector3.UP * 0.2 * r, 0.35)
+				crumble(pj, holder__, 1.4, 0.6)))
 	pj.shake(0.4)
 
 
@@ -1861,8 +1897,10 @@ static func suna_arare(pj: ClanJutsu, c: Node3D, t: Node3D) -> void:
 static func rendan_suna_shigure(pj: ClanJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.9)
 	var tt = pj.tg(c, t, 34.0)
+	var tt_w = Combat.weak(tt)
 	Sfx.play("th_sand", c.global_position, 1.1)
 	var ring = Node3D.new()
+	var ring_w = Combat.weak(ring)
 	_put(pj, ring, c.global_position + Vector3.UP * 1.2)
 	ring.rotation = Vector3(0.28, 0.0, 0.18)
 	var spinner = Node3D.new()
@@ -1884,24 +1922,26 @@ static func rendan_suna_shigure(pj: ClanJutsu, c: Node3D, t: Node3D) -> void:
 	var on_hit = func(p, _h):
 		grains(pj, p, {"r": 0.15, "n": 14, "life": 0.45, "dir": Vector3.UP, "spread": 90.0, "v0": 1.0, "v1": 3.0, "g": Vector3(0, -8.0, 0)})
 	for k in 14:
-		pj.after(0.12 + k * 0.05, func():
+		pj.after(0.12 + k * 0.05, Combat.if_alive([c], func():
+			var tt_ = tt_w.get_ref()
 			if not pj.live(c):
 				return
 			var a = randf() * TAU
 			var from = c.global_position + Vector3.UP * (1.0 + randf() * 0.6) + Vector3(cos(a), 0, sin(a)) * 1.6
 			var aim = c.face_dir()
-			if tt and pj.live(tt):
-				aim = (tt.global_position + Vector3.UP * 1.0 - from).normalized()
+			if tt_ and pj.live(tt_):
+				aim = (tt_.global_position + Vector3.UP * 1.0 - from).normalized()
 			aim = (aim + Vector3(randf_range(-0.05, 0.05), randf_range(-0.03, 0.05), randf_range(-0.05, 0.05))).normalized()
 			_bud(pj, from)
 			var drop = sand(_drop_mesh(), {"near0": 0.6, "near1": 1.6, "tint": Color.WHITE})
 			var pr = pj.shot(c, from, aim, 46.0, drop, info, null, false, 1.2, on_hit)
 			grains(pj, Vector3.ZERO, {"parent": pr, "stream": true, "dur": 1.2, "r": 0.06, "n": 10, "life": 0.25, "dir": Vector3.UP, "spread": 180.0,
 				"v0": 0.1, "v1": 0.3, "g": Vector3(0, -3.0, 0), "s0": 0.02, "s1": 0.045})
-			Sfx.play("whoosh", from, 1.5, 0.3))
+			Sfx.play("whoosh", from, 1.5, 0.3)))
 	_later(pj, 0.95, func():
-		if is_instance_valid(ring):
-			grains(pj, ring.global_position, {"ring": 1.6, "ring_in": 1.2, "n": 50, "life": 0.8, "dir": Vector3.DOWN, "spread": 30.0, "v0": 0.2, "v1": 1.0, "g": Vector3(0, -9.0, 0)}))
+		var ring_ = ring_w.get_ref()
+		if is_instance_valid(ring_):
+			grains(pj, ring_.global_position, {"ring": 1.6, "ring_in": 1.2, "n": 50, "life": 0.8, "dir": Vector3.DOWN, "spread": 30.0, "v0": 0.2, "v1": 1.0, "g": Vector3(0, -9.0, 0)}))
 	crumble(pj, ring, 0.95, 0.3)
 
 
@@ -1909,7 +1949,9 @@ static func rendan_suna_shigure(pj: ClanJutsu, c: Node3D, t: Node3D) -> void:
 ## kat kat kum levhaları yukarıdan inip üst üste oturarak basamaklı dev bir mühür piramidi kurar (koyu mühür bantları,
 ## her yüzde dikey mühür çizgisi ve mühür dairesi); mühür boyunca çatlaklar nabız gibi atar, sonunda piramit kuma çöker.
 static func sabaku_sotaiso_fuin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 30.0)
+	var tt_w = Combat.weak(tt)
 	pj.busy(c, 1.4)
 	if tt == null:
 		if c is Player:
@@ -1931,6 +1973,7 @@ static func sabaku_sotaiso_fuin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var hgt = 7.5 * fit
 	var hstep = hgt / tiers
 	var root = Node3D.new()
+	var root_w = Combat.weak(root)
 	_put(pj, root, g)
 	root.rotation.y = PI * 0.25
 	var rise = 0.35 + tiers * 0.25
@@ -1940,6 +1983,7 @@ static func sabaku_sotaiso_fuin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var slabs = []
 	for i in tiers:
 		var slab = sand(_tier_mesh(i, tiers, w0, hstep), {"near0": 4.0, "near1": 7.0, "tint": Color.WHITE}, true)
+		var slab_w = Combat.weak(slab)
 		root.add_child(slab)
 		var y0 = hstep * i
 		slab.position = Vector3(0, y0 + 4.0 * fit, 0)
@@ -1948,7 +1992,7 @@ static func sabaku_sotaiso_fuin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		var t1 = 0.3 + rise * float(i + 1) / tiers
 		var tw = slab.create_tween()
 		tw.tween_interval(t0)
-		tw.tween_callback(func(): slab.visible = true)
+		tw.tween_callback(func(): slab_w.get_ref().visible = true)
 		tw.tween_property(slab, "position:y", y0, t1 - t0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		slabs.append(slab)
 	for i in tiers:
@@ -1962,26 +2006,31 @@ static func sabaku_sotaiso_fuin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			pj.shake(0.25))
 	# mühür: hedef piramidin içinde; bağlı, chakrası emilir, ağır hasar
 	pj.after(0.3 + rise, func():
-		if not pj.live(tt):
-			crumble(pj, root, 1.0, 0.6)
+		var tt_ = tt_w.get_ref()
+		var root_ = root_w.get_ref()
+		if not pj.live(tt_):
+			crumble(pj, root_, 1.0, 0.6)
 			SandCoat.remove(coat, 0.4)
 			return
-		pj.st(tt, "bind", lock_t)
+		pj.st(tt_, "bind", lock_t)
 		Combat.popup_text(g + Vector3.UP * hgt, "Mühürlendi!", Color(0.95, 0.85, 0.55))
 		var tick = func(_i, _k):
-			if pj.live(tt):
-				tt.global_position = g
-				if tt is CharacterBody3D:
-					tt.velocity = Vector3.ZERO
-				tt.take_hit(pj.inf(c, "sabaku_sotaiso_fuin", 0.3, {"knock": 0.0, "kind": "crush", "pierce_guard": true}))
-				if "chakra" in tt:
-					tt.chakra = maxf(0.0, float(tt.chakra) - 12.0)   # mühür chakrayı söndürür
+			var tt__ = tt_w.get_ref()
+			var c__: Node3D = c_w.get_ref()
+			if pj.live(tt__):
+				tt__.global_position = g
+				if tt__ is CharacterBody3D:
+					tt__.velocity = Vector3.ZERO
+				tt__.take_hit(pj.inf(c__, "sabaku_sotaiso_fuin", 0.3, {"knock": 0.0, "kind": "crush", "pierce_guard": true}))
+				if "chakra" in tt__:
+					tt__.chakra = maxf(0.0, float(tt__.chakra) - 12.0)   # mühür chakrayı söndürür
 				for sl in slabs:
 					if is_instance_valid(sl):
 						var ct = sl.create_tween()
 						ct.tween_method(_pf(sl, "crack"), 0.9, 0.15, 0.6)
 		var fin = func():
 			# çözülme: piramit kum olarak çöker
+			var root__ = root_w.get_ref()
 			grains(pj, g + Vector3.UP * hgt * 0.3, {"ring": w0 * 0.45, "ring_in": w0 * 0.2, "n": 160, "life": 1.3, "dir": Vector3.UP, "spread": 60.0,
 				"v0": 1.0, "v1": 4.0, "g": Vector3(0, -9.0, 0), "s0": 0.06, "s1": 0.12})
 			for k in 4:
@@ -1989,10 +2038,10 @@ static func sabaku_sotaiso_fuin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				haze(pj, g + Vector3(cos(a), 0, sin(a)) * w0 * 0.4 + Vector3.UP * 1.2, 3.0 * fit, 1.4, {"near0": 2.0, "near1": 5.0})
 			ground(pj, g, w0 * 0.7, 0, 4.0, {"grow_t": 0.5})
 			SandCoat.remove(coat, 0.6)
-			if is_instance_valid(root):
-				var cl = root.create_tween()
-				cl.tween_property(root, "scale", Vector3(1.08, 0.02, 1.08), 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-				cl.parallel().tween_method(_fade_all(root), 0.0, 1.0, 0.7)
-				cl.tween_callback(root.queue_free)
+			if is_instance_valid(root__):
+				var cl = root__.create_tween()
+				cl.tween_property(root__, "scale", Vector3(1.08, 0.02, 1.08), 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+				cl.parallel().tween_method(_fade_all(root__), 0.0, 1.0, 0.7)
+				cl.tween_callback(root__.queue_free)
 		pj.every(lock_t, 1.0, tick, fin))
 	pj.shake(0.6)

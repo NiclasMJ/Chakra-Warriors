@@ -411,7 +411,7 @@ static func _shader(key: String, code: String) -> Shader:
 	var k = "sh_" + key
 	if not _cache.has(k):
 		var s = Shader.new()
-		s.code = code.replace("NOISE", NOISE)
+		s.code = Game.sh(code.replace("NOISE", NOISE))
 		_cache[k] = s
 	return _cache[k]
 
@@ -636,7 +636,7 @@ static func beam(host: Node, a_fn: Callable, b_fn: Callable, width: float, life:
 	var mi = gi(cm, mat)
 	put(host, mi, a_fn.call())
 	var tw = mi.create_tween()
-	tw.tween_method(func(u: float):
+	tw.tween_method(Combat.if_alive([mi], func(u: float):
 		if not is_instance_valid(mi):
 			return
 		var a: Vector3 = a_fn.call()
@@ -648,7 +648,7 @@ static func beam(host: Node, a_fn: Callable, b_fn: Callable, width: float, life:
 		var x = ref.cross(y).normalized()
 		var z = x.cross(y).normalized()
 		var w = width * sin(clampf(u * 6.0, 0.0, 1.0) * PI * 0.5) * (1.0 - smoothstep(0.75, 1.0, u))
-		mi.global_transform = Transform3D(Basis(x * w, y * L, z * w), a + d * 0.5), 0.0, 1.0, life)
+		mi.global_transform = Transform3D(Basis(x * w, y * L, z * w), a + d * 0.5)), 0.0, 1.0, life)
 	tw.tween_callback(mi.queue_free)
 	return mi
 

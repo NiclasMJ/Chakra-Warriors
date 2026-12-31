@@ -1,10 +1,10 @@
 class_name Keys
 extends RefCounted
-## Tuş atamaları: varsayılanlar, oyuncunun değiştirdikleri (user://tuslar.cfg), InputMap'e uygulama, tuş adları.
+## Tuş atamaları: varsayılanlar, oyuncunun değiştirdikleri (user://keybinds.cfg), InputMap'e uygulama, tuş adları.
 ## Kod > 0: fiziksel tuş (klavye düzeninden bağımsız yer); kod < 0: fare düğmesi (-1 sol, -2 sağ, -3 orta, -8 / -9 yan düğmeler).
 ## Esc (duraklat) ve F3-F9 (teşhis) sabittir.
 
-const PATH := "user://tuslar.cfg"
+const PATH := "user://keybinds.cfg"
 const GROUPS := [
 	["Hareket", [["forward", "İleri", [KEY_W]], ["back", "Geri", [KEY_S]], ["left", "Sola", [KEY_A]], ["right", "Sağa", [KEY_D]],
 		["jump", "Zıpla / çift zıplama", [KEY_SPACE]], ["leap", "Süper zıplama / duvar atılımı", [KEY_CTRL]],
@@ -56,7 +56,7 @@ static func setup() -> void:
 	var cf := ConfigFile.new()
 	if cf.load(PATH) == OK:
 		for a in _defs:
-			var v = cf.get_value("tuslar", a) if cf.has_section_key("tuslar", a) else null
+			var v = cf.get_value("keys", a, cf.get_value("tuslar", a, null))   # "tuslar": eski sürümün başlığı
 			if v is Array and v.size() == _defs[a].size():
 				var ok := true
 				for c in v:
@@ -142,7 +142,7 @@ static func save() -> void:
 	var cf := ConfigFile.new()
 	for a in binds:
 		if binds[a] != _defs[a]:
-			cf.set_value("tuslar", a, binds[a])
+			cf.set_value("keys", a, binds[a])
 	cf.save(PATH)
 
 

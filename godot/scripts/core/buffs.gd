@@ -112,13 +112,15 @@ func _process(dt: float) -> void:
 	if Game.paused:
 		return
 	for k in active.keys():
+		if not active.has(k):
+			continue   # aynı karede biten başka bir etkinin bedeli bunu silmiş olabilir
 		active[k]["t"] -= dt
 		if active[k]["t"] <= 0.0:
+			var end_cb = active[k]["mods"].get("_on_end")   # end_henge kaydı kendisi siler: önce oku
 			if k == "henge" and Game.player:
 				Jutsu.end_henge(Game.player)
 			# "_on_end": buff süresi doğal bittiğinde bedel (Akimichi kırmızı hapı). Duraklatmada işlemez; reset() / remove()
 			# (kayıt değişimi, soy devri, ölüm) bedeli çağırmadan siler: eski bedel yeni bedene düşmez
-			var end_cb = active[k]["mods"].get("_on_end")
 			active.erase(k)
 			if end_cb is Callable and (end_cb as Callable).is_valid():
 				(end_cb as Callable).call()

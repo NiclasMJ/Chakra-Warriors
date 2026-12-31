@@ -321,7 +321,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = code
+	sh.code = Game.sh(code)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[key] = m
@@ -794,14 +794,14 @@ static func shatter(h: Node, pos: Vector3, o := {}) -> void:
 		var spin = Vector3(randf_range(-12, 12), randf_range(-12, 12), randf_range(-12, 12))
 		var r0 = mi.rotation
 		var tw = mi.create_tween()
-		tw.tween_method(func(t: float):
+		tw.tween_method(Combat.if_alive([mi], func(t: float):
 			if not is_instance_valid(mi):
 				return
 			var p = p0 + v * t + Vector3.DOWN * 8.0 * t * t
 			if p.y < flo + 0.06:
 				p.y = flo + 0.06
 			mi.global_position = p
-			mi.rotation = r0 + spin * minf(t, 0.5), 0.0, life, life)
+			mi.rotation = r0 + spin * minf(t, 0.5)), 0.0, life, life)
 		tw.parallel().tween_method(func(f: float): mi.set_instance_shader_parameter("fade", f), 1.0, 0.0, life * 0.3).set_delay(life * 0.7)
 		tw.tween_callback(mi.queue_free)
 	sparkles(h, pos, {"n": int(n * 1.5), "r": float(o.get("r", 0.5)) + 0.4, "pal": pal})

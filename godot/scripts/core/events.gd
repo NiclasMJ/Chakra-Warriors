@@ -181,9 +181,23 @@ func _forest_gate() -> void:
 
 
 # ------------------------------------------------------------------ 2. aşama: Ölüm Ormanı
+var _forest_wait := false   # köy yüklenirken kapı penceresi yeniden açılmasın / ikinci kez başlamasın
+
 func _forest() -> void:
-	stage = 2
+	if _forest_wait:
+		return
 	var c = forest_center()
+	# Başlangıç, takım ve kamplar köy KURULDUKTAN sonra yerleşir: yüklenmeden seçilen yer "boş" sanılıyor, Iwa'nın kaya dağı
+	# sonra oyuncunun üstüne kuruluyordu (içeriden çizilmeyen kaya = her yanda görünmez duvar, Discord 2026-12-31)
+	var main = get_tree().current_scene
+	if main != null and main.has_method("wait_villages"):
+		var s0: int = stage
+		_forest_wait = true
+		var go: bool = await main.wait_villages(Game.to_map(c))
+		_forest_wait = false
+		if not go or stage != s0:
+			return
+	stage = 2
 	var have = ["heaven", "earth"].pick_random()
 	st["need"] = "earth" if have == "heaven" else "heaven"
 	st["field"] = _build_field()
@@ -209,6 +223,7 @@ func _forest() -> void:
 	for t in 4:
 		var ang = start_a + PI * 0.5 + TAU * t / 4.0 + randf_range(-0.3, 0.3)
 		var tc = c + Vector3(cos(ang), 0, sin(ang)) * fr * randf_range(0.35, 0.7)
+		tc = Missions.open_ground(tc, 60.0)   # kamp kaya dağının içine düşerse parşömene ulaşılamıyordu
 		st["camps"].append({"pos": [tc.x, tc.y, tc.z], "carrier": t < 3, "i": t, "spawned": false})
 	_mark(c, "%s — Kule" % area_name())
 	Game.profile["active_mission"] = {"exam": "chunin", "title": area_name(), "desc": "%s Parşömeni'ni rakip takımlardan al (✉) ve 5 gün içinde kuleye ulaş." % ("Yer" if st["need"] == "earth" else "Gök"), "type": "story", "rank": "C", "count": 1, "progress": 0}
@@ -615,6 +630,7 @@ func _spawn_camps() -> void:
 		if Vector2(tc.x - pp.x, tc.z - pp.z).length() > 140.0:
 			continue
 		cp["spawned"] = true
+		tc = Missions.open_ground(tc, 60.0)   # köy kamp seçildikten sonra kurulduysa yer artık kayanın içinde olabilir
 		for i in 3:
 			var e = _rival_enemy(_field()[int(cp["i"])][i], 0.75, i)
 			if cp["carrier"] and i == 0:
@@ -646,7 +662,7 @@ func _forest_tick(dt: float) -> void:
 				e.display_name += " ✉"
 			if e.nameplate:
 				e.nameplate.text = e.display_name
-			_place(e, pp + Vector3(randf_range(-25, 25), 0, randf_range(-25, 25)))
+			_place(e, Missions.open_ground(pp + Vector3(randf_range(-25, 25), 0, randf_range(-25, 25)), 25.0))
 			rivals.append(e)
 	var have_both = int(p()["inventory"].get("scroll_heaven", 0)) > 0 and int(p()["inventory"].get("scroll_earth", 0)) > 0
 	if not have_both:
@@ -858,7 +874,7 @@ func _duel_tick() -> void:
 	var pl = Game.player
 	if e == null:
 		return
-	if not is_instance_valid(e) or e.is_dead():
+	if Combat.out(e):
 		if is_instance_valid(e) and e.has_meta("exam_wid"):
 			WorldDay.exam_beaten(String(e.get_meta("exam_wid")))
 		st["duel"] = null
@@ -1032,7 +1048,7 @@ func _process(dt: float) -> void:
 		1:
 			# yazılı aşamanın penceresi ESC / "sonra" ile kapatılınca sınav boşta kalıyordu (oyuncu 2026-12-12: "stadyuma git diyor,
 			# hiçbir şey olmuyor"): ekranda pencere yokken birkaç saniye sonra kaldığı yerden yeniden açılır
-			if Hud.dialog_open() or Game.ui_open:
+			if Hud.dialog_open() or Game.ui_open or _forest_wait:
 				_idle1 = 0.0
 			else:
 				_idle1 += dt

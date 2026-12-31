@@ -411,7 +411,7 @@ static func _mat(key: String) -> ShaderMaterial:
 		"sheet": code = SHEET_SHADER % NOISE3
 		"fissure": code = FISSURE_SHADER % NOISE2
 	var sh = Shader.new()
-	sh.code = code
+	sh.code = Game.sh(code)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache["m_" + key] = m
@@ -663,6 +663,7 @@ static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
 
 # ================================================================== ana akış
 static func cast(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.2)
 	var tt = pj.tg(c, t, 70.0)
 	var goal: Vector3 = pj.gp(tt.global_position if tt else c.global_position + pj.fwd(c, t) * 60.0)
@@ -703,13 +704,13 @@ static func cast(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		var md = _meteor(host, R1, S1, E1, 11.0)
 		st["m1"] = md
 		_cloud_ring(host, S1 + Vector3.UP * R1 * 0.3, R1)
-		_drop(host, md, S1, E1, DUR1, func(): _land1(pj, c, host, st, goal)))
+		_drop(host, md, S1, E1, DUR1, func(): _land1(pj, c_w.get_ref(), host, st, goal)))
 	# ikinci (daha büyük) göktaşı aynı yörüngeden, birincinin tepesine
 	pj.after(SPAWN2, func():
 		var md2 = _meteor(host, R2, S2, E2, 27.0)
 		st["m2"] = md2
 		_cloud_ring(host, S2 + Vector3.UP * R2 * 0.3, R2)
-		_drop(host, md2, S2, E2, DUR2, func(): _collide(pj, c, host, st, goal, top1)))
+		_drop(host, md2, S2, E2, DUR2, func(): _collide(pj, c_w.get_ref(), host, st, goal, top1)))
 	# kırılma dilimlerinin ağları iniş sırasında karede bir tane hazırlanır (çarpış anında takılma olmasın)
 	for i in SLICES:
 		host.get_tree().create_timer(0.6 + i * 0.12).timeout.connect(func(): _slice_mesh(i))
@@ -792,14 +793,14 @@ static func _drop(host: Node, md: Dictionary, S: Vector3, E: Vector3, dur: float
 	var tree = host.get_tree()
 	var n = int(dur / 0.16)
 	for k in n:
-		tree.create_timer(0.05 + k * 0.16).timeout.connect(func():
+		tree.create_timer(0.05 + k * 0.16).timeout.connect(Combat.if_alive([root], func():
 			if is_instance_valid(root) and not md["landed"]:
-				_shed(host, md, k))
+				_shed(host, md, k)))
 	# yere değmeden önce zemin basınç halkası
 	var goal_g = E - Vector3.UP * (md["R"] as float)
-	tree.create_timer(maxf(0.0, dur - 0.55)).timeout.connect(func():
+	tree.create_timer(maxf(0.0, dur - 0.55)).timeout.connect(Combat.if_alive([root], func():
 		if is_instance_valid(root):
-			_pressure(host, Game.jutsu_floor_at(goal_g + Vector3.UP * 2.0), md["R"]))
+			_pressure(host, Game.jutsu_floor_at(goal_g + Vector3.UP * 2.0), md["R"])))
 
 
 ## Arka yüzden kopan taşlar: göktaşı hızlanınca geride iz gibi kalır
@@ -1000,7 +1001,9 @@ static func _collide(pj, c, host: Node, st: Dictionary, goal: Vector3, top1: Vec
 		_shatter(host, m2, goal))
 	if not is_instance_valid(pj):
 		return
+	var c_w = Combat.weak(c)
 	pj.after(0.6, func():
+		var c_ = c_w.get_ref()
 		if st["shat"]:
 			_shatter(host, m2, goal)   # bir yedek önce davrandıysa ikinci kaya yine dağılır (_shatter iki kez işlemez)
 			return
@@ -1010,9 +1013,9 @@ static func _collide(pj, c, host: Node, st: Dictionary, goal: Vector3, top1: Vec
 		_shatter(host, m2, goal)
 		_impact(host, goal, R2, FOOT2, ROCK_COL)
 		_dust_column(host, goal + Vector3.UP * R1 * 1.6, R1)
-		if is_instance_valid(pj) and pj.live(c):
-			var h2: Array = pj.hit(c, goal + Vector3.UP, FOOT2, pj.inf(c, "tengai_shinsei", 8.0, {"knock": 36.0, "launch": 14.0, "kind": "heavy", "hitstop": 0.2}))
-			_shock(pj, c, goal, FOOT2 * SHOCK_K, 2.4, 30.0, h2)
+		if is_instance_valid(pj) and pj.live(c_):
+			var h2: Array = pj.hit(c_, goal + Vector3.UP, FOOT2, pj.inf(c_, "tengai_shinsei", 8.0, {"knock": 36.0, "launch": 14.0, "kind": "heavy", "hitstop": 0.2}))
+			_shock(pj, c_, goal, FOOT2 * SHOCK_K, 2.4, 30.0, h2)
 		WorldDamage.impact(goal, 36.0, {"dmg": 300.0, "kind": "heavy"})   # göktaşı ayak izi: ağaç / ev devrilir (oyunun dünya hasarı)
 		Sfx.play("boom", goal, 0.25, 1.0)
 		_quake(host, goal, R2, 3.4, 0.55))

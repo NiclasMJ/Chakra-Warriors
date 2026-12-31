@@ -370,7 +370,7 @@ static func _shader(key: String, code: String) -> Shader:
 	if _cache.has(k):
 		return _cache[k]
 	var sh = Shader.new()
-	sh.code = code.replace("JNOISE", JNOISE)
+	sh.code = Game.sh(code.replace("JNOISE", JNOISE))
 	_cache[k] = sh
 	return sh
 
@@ -542,9 +542,9 @@ static func crumble(mi: GeometryInstance3D, delay: float, t: float, node: Node =
 	tw.tween_interval(delay)
 	tw.tween_method(pf(mi, "melt"), 0.0, 1.0, t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	var target = node if node != null else mi
-	tw.tween_callback(func():
+	tw.tween_callback(Combat.if_alive([target], func():
 		if is_instance_valid(target):
-			target.queue_free())
+			target.queue_free()))
 
 
 # ================================================================== geometri
@@ -993,7 +993,7 @@ static func trail(host: Node, target: Node3D, dur: float, width: float, col: Col
 	var pts: Array = []
 	var wt = weakref(target)
 	var tw = mi.create_tween()
-	tw.tween_method(func(_x: float) -> void:
+	tw.tween_method(Combat.if_alive([mi], func(_x: float) -> void:
 		if not is_instance_valid(mi):
 			return
 		var tn = wt.get_ref()
@@ -1022,7 +1022,7 @@ static func trail(host: Node, target: Node3D, dur: float, width: float, col: Col
 			im.surface_add_vertex(pts[i] + sd)
 			im.surface_set_uv(Vector2(u, 1.0))
 			im.surface_add_vertex(pts[i] - sd)
-		im.surface_end(), 0.0, 1.0, dur)
+		im.surface_end()), 0.0, 1.0, dur)
 	tw.tween_callback(mi.queue_free)
 
 
@@ -1200,7 +1200,7 @@ static func fling(host: Node, mi: GeometryInstance3D, p0: Vector3, v: Vector3, l
 	var r0 = mi.rotation
 	var stt = {"land": false}
 	var tw = mi.create_tween()
-	tw.tween_method(func(tm: float) -> void:
+	tw.tween_method(Combat.if_alive([mi], func(tm: float) -> void:
 		if not is_instance_valid(mi) or stt["land"]:
 			return
 		var pos = p0 + v * tm + Vector3.DOWN * 0.5 * g * tm * tm
@@ -1209,7 +1209,7 @@ static func fling(host: Node, mi: GeometryInstance3D, p0: Vector3, v: Vector3, l
 			pos.y = fy
 			stt["land"] = true
 		mi.global_position = pos
-		mi.rotation = r0 + spin * tm, 0.0, life, life)
+		mi.rotation = r0 + spin * tm), 0.0, life, life)
 	tw.tween_method(pf(mi, "melt"), 0.0, 1.0, 0.5)
 	tw.tween_callback(mi.queue_free)
 

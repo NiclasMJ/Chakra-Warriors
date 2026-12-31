@@ -130,7 +130,7 @@ static var _mesh := {}
 static func _shader(key: String, code: String) -> Shader:
 	if not _sh.has(key):
 		var s := Shader.new()
-		s.code = code
+		s.code = Game.sh(code)
 		_sh[key] = s
 	return _sh[key]
 
@@ -268,12 +268,12 @@ static func _rocks(host: Node, g: Vector3, R: float) -> void:
 		var spin := Vector3(randf_range(-9, 9), randf_range(-9, 9), randf_range(-9, 9))
 		var life := randf_range(1.3, 1.9)
 		var tw := mi.create_tween()
-		tw.tween_method(func(t: float):
+		tw.tween_method(Combat.if_alive([mi], func(t: float):
 			if is_instance_valid(mi):
 				var p: Vector3 = p0 + v * t + Vector3(0, -16.0, 0) * 0.5 * t * t
 				p.y = maxf(p.y, g.y + s * 0.3)
 				mi.global_position = p
-				mi.rotation = spin * t, 0.0, life, life)
+				mi.rotation = spin * t), 0.0, life, life)
 		tw.tween_property(mi, "scale", Vector3.ONE * 0.01, 0.35)
 		tw.tween_callback(mi.queue_free)
 
@@ -345,17 +345,17 @@ static func _dome(host: Node, owner: Node3D, g: Vector3, R: float, col: Color) -
 	var Rd := clampf(R * 0.3, 2.5, 9.0)
 	mi.scale = Vector3.ONE * 0.2
 	var tw := mi.create_tween()
-	tw.tween_method(func(x: float):
+	tw.tween_method(Combat.if_alive([mi], func(x: float):
 		if is_instance_valid(mi):
 			m.set_shader_parameter("t", x * 2.0)
 			var e := 1.0 - pow(1.0 - x, 3.0)
-			mi.scale = Vector3(Rd, Rd * 0.62, Rd) * maxf(0.08, e), 0.0, 1.0, 0.22)
+			mi.scale = Vector3(Rd, Rd * 0.62, Rd) * maxf(0.08, e)), 0.0, 1.0, 0.22)
 	tw.tween_method(func(x: float): m.set_shader_parameter("t", 2.0 + x * 1.5), 0.0, 1.0, 0.35)
-	tw.tween_method(func(x: float):
+	tw.tween_method(Combat.if_alive([mi], func(x: float):
 		if is_instance_valid(mi):
 			m.set_shader_parameter("t", 3.5 + x)
 			m.set_shader_parameter("cut", x * 0.9)
 			if is_instance_valid(owner):
 				mi.global_position = mi.global_position.lerp(_gy(owner.global_position), 0.15)
-			mi.scale = Vector3(Rd, Rd * 0.62, Rd) * lerpf(1.0, 0.25, x * x), 0.0, 1.0, 0.5)
+			mi.scale = Vector3(Rd, Rd * 0.62, Rd) * lerpf(1.0, 0.25, x * x)), 0.0, 1.0, 0.5)
 	tw.tween_callback(mi.queue_free)

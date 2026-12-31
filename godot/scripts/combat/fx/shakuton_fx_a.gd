@@ -11,6 +11,7 @@ extends RefCounted
 ## Pakura (ref: Naruto Mobile): ayaklarının altında iki küçük kavurucu küre — yerden bir karış havada süzülür.
 ## Kürelerin altından aşağı ısı zerreleri dökülür, ayak altında hava titrer.
 static func _hover(pj: PathJutsu, c: Node3D, dur: float) -> void:
+	var c_w = weakref(c)
 	var orbs = []
 	for sx in [-1.0, 1.0]:
 		var o = ShakutonLib.orb_body(0.26, ShakutonLib.PAL_SUN, 1.6)
@@ -22,12 +23,13 @@ static func _hover(pj: PathJutsu, c: Node3D, dur: float) -> void:
 	ShakutonLib.haze(pj, Vector3(0, -0.2, 0), 1.4, 1.0, dur, c)
 	var y0: float = c.global_position.y
 	var hov_tick = func(_i, k):
-		if pj.live(c):
-			var p = c.global_position
+		var c_: Node3D = c_w.get_ref()
+		if pj.live(c_):
+			var p = c_.global_position
 			p.y = y0 + 0.8 * minf(1.0, k * 8.0) + sin(k * dur * 5.0) * 0.06
-			c.global_position = p
-			if "velocity" in c:
-				c.velocity = Vector3.ZERO
+			c_.global_position = p
+			if "velocity" in c_:
+				c_.velocity = Vector3.ZERO
 	var hov_done = func():
 		for o in orbs:
 			ShakutonLib.snuff(o, 0.2)
@@ -47,8 +49,10 @@ static func _arc_pts(a: Vector3, b: Vector3, mid: Vector3, n: int) -> PackedVect
 ## Kanon (ref suns / Pakura / Mummy): küreler iki yanda avuç hizasında süzülür, kuyrukları dışa-geriye kıvrılır; sırayla fırlar.
 ## Değdiği kurbanın teni kararır, bedeninden ince dalgalı buhar şeritleri yükselir, ayağının altındaki zemin kurur.
 static func shakuton_kajosatsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.0)
 	var tt = pj.tg(c, t, 26.0)
+	var tt_w = Combat.weak(tt)
 	var orbs = []
 	var fd = c.face_dir()
 	var sd = fd.cross(Vector3.UP).normalized()
@@ -74,13 +78,15 @@ static func shakuton_kajosatsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.every(0.8, 1.0 / 40.0, drift, Callable())
 	for k in 4:
 		pj.after(0.4 + k * 0.12, func():
+			var tt_ = tt_w.get_ref()
+			var c_: Node3D = c_w.get_ref()
 			var o = orbs[k]
-			if not (pj.live(c) and is_instance_valid(o)):
+			if not (pj.live(c_) and is_instance_valid(o)):
 				return
 			var from = o.global_position
 			o.queue_free()
 			ShakutonLib.flash(pj, from, 1.6, ShakutonLib.col(0, 1), 0.18)
-			var pr = pj.shot(c, from, pj.aim_at(c, tt, from), 24.0, ShakutonLib.orb_body(0.7), pj.inf(c, "shakuton_kajosatsu", 0.9, {"knock": 4.0, "kind": "heavy", "element": "shakuton", "burn": 4.0}), tt, false, 1.6, func(p, h):
+			var pr = pj.shot(c_, from, pj.aim_at(c_, tt_, from), 24.0, ShakutonLib.orb_body(0.7), pj.inf(c_, "shakuton_kajosatsu", 0.9, {"knock": 4.0, "kind": "heavy", "element": "shakuton", "burn": 4.0}), tt_, false, 1.6, func(p, h):
 				ShakutonLib.sear(pj, p, 1.2, h)
 				ShakutonLib.dry_patch(pj, p, 1.6, 4.0, 4)
 				if h and pj.live(h):
@@ -145,7 +151,7 @@ static func shakuton_shakkyu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.6)
 	var tt = pj.tg(c, t, 24.0)
 	ShakutonLib.gather(pj, pj.hand_pos(c), 0.25, 8, 0.9)
-	pj.after(0.25, func():
+	pj.after(0.25, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		var from = pj.hand_pos(c)
@@ -154,7 +160,7 @@ static func shakuton_shakkyu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		var pr = pj.shot(c, from, pj.aim_at(c, tt, from), 26.0, body, pj.inf(c, "shakuton_shakkyu", 1.0, {"knock": 4.0, "kind": "heavy", "element": "shakuton", "burn": 2.0}), tt, false, 1.4, func(p, _h):
 			ShakutonLib.sear(pj, p, 0.8, _h))
 		ShakutonLib.bloom(body, 1.0, 0.12)
-		ShakutonLib.tail(pj, pr, 0.4, 10))
+		ShakutonLib.tail(pj, pr, 0.4, 10)))
 	Sfx.play("fire", c.global_position, 1.2)
 
 
@@ -173,7 +179,7 @@ static func shakuton_shakken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		pj.free_after(1.0, ba)
 	pj._jump_at(c, tt, 0.0, 9.0)
 	for k in 3:
-		pj.after(0.2 + k * 0.18, func():
+		pj.after(0.2 + k * 0.18, Combat.if_alive([c], func():
 			if not pj.live(c):
 				return
 			var d = c.face_dir()
@@ -195,7 +201,7 @@ static func shakuton_shakken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				if pj.live(h):
 					pj.st(h, "slow", 1.5)
 					ShakutonLib.flash(pj, h.global_position + Vector3.UP * 1.1, 1.3, ShakutonLib.col(0, 1), 0.2)
-					ShakutonLib.mummify(pj, h, 1.0, 0.6))
+					ShakutonLib.mummify(pj, h, 1.0, 0.6)))
 	Sfx.play("blade", c.global_position, 1.0)
 
 
@@ -203,6 +209,7 @@ static func shakuton_shakken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 ## Üç küre 8 sn bedenin çevresinde hızla döner (kuyrukları halka gibi uzar); çevrede hava titrer. Yaklaşan kavrulur,
 ## gelen küçük mermiler kürelere değince buharlaşıp söner.
 static func shakuton_kaiten_shakkyu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 0.6)
 	var orbs = []
 	for k in 3:
@@ -215,17 +222,18 @@ static func shakuton_kaiten_shakkyu(pj: PathJutsu, c: Node3D, _t: Node3D) -> voi
 	if c is Player:
 		Buffs.add("kaiten_shakkyu", 8.0, {"armor": 0.15, "_name": "Dönen Kavurucu Küreler", "_desc": "yaklaşanı kavurur"})
 	pj.every(8.0, 0.03, func(_i, _k):
+		var c_: Node3D = c_w.get_ref()
 		for k in orbs.size():
 			var o = orbs[k]
 			if is_instance_valid(o):
 				var a = _k * TAU * 6.0 + k * TAU / 3.0
 				o.position = Vector3(cos(a) * 1.5, 1.2 + sin(a * 2.0) * 0.2, sin(a) * 1.5)
-		if _i % 15 == 0 and pj.live(c):
-			for e in pj.enemies_near(c, c.global_position, 2.2):
-				e.take_hit(pj.inf(c, "shakuton_kaiten_shakkyu", 0.3, {"knock": 5.0, "kind": "light", "element": "shakuton", "burn": 1.0}))
+		if _i % 15 == 0 and pj.live(c_):
+			for e in pj.enemies_near(c_, c_.global_position, 2.2):
+				e.take_hit(pj.inf(c_, "shakuton_kaiten_shakkyu", 0.3, {"knock": 5.0, "kind": "light", "element": "shakuton", "burn": 1.0}))
 				ShakutonLib.mummify(pj, e, 0.6, 0.4)
 			for p in pj.get_tree().get_nodes_in_group("projectiles"):
-				if p.get("shooter") != c and p.global_position.distance_to(c.global_position + Vector3.UP) < 2.0:
+				if p.get("shooter") != c_ and p.global_position.distance_to(c_.global_position + Vector3.UP) < 2.0:
 					# mermi kürenin ısısında buharlaşır: kısa parlama + iki buhar şeridi
 					ShakutonLib.flash(pj, p.global_position, 1.0, ShakutonLib.col(0, 1), 0.2)
 					for q in 2:
@@ -239,27 +247,32 @@ static func shakuton_kaiten_shakkyu(pj: PathJutsu, c: Node3D, _t: Node3D) -> voi
 # ================================================================== 6) Shakkyū Rendan: süzülerek art arda küreler
 ## Ref Pakura: iki kürenin üstünde süzülür; iki avucundan sırayla küçük küreler atar — atılanın yerine avuçta hemen yenisi açılır.
 static func shakuton_shakkyu_rendan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 2.4)
 	var tt = pj.tg(c, t, 26.0)
+	var tt_w = Combat.weak(tt)
 	pj._face(c, tt)
 	_hover(pj, c, 2.4)
 	Sfx.play("fire", c.global_position, 1.2)
 	for k in 6:
 		var fire_one = func():
-			if not pj.live(c):
+			var tt_ = tt_w.get_ref()
+			var c_: Node3D = c_w.get_ref()
+			if not pj.live(c_):
 				return
-			var from = pj.hand_pos(c, k % 2 == 0)
-			var aim = pj.live(tt)
-			var dir = pj.aim_at(c, tt if aim else null, from).rotated(Vector3.UP, randf_range(-0.05, 0.05))
-			var pr = pj.shot(c, from, dir, 30.0, ShakutonLib.orb_body(0.36), pj.inf(c, "shakuton_shakkyu_rendan", 0.52, {"knock": 2.0, "kind": "light", "element": "shakuton", "burn": 1.5}), tt if aim else null, false, 1.3,
+			var from = pj.hand_pos(c_, k % 2 == 0)
+			var aim = pj.live(tt_)
+			var dir = pj.aim_at(c_, tt_ if aim else null, from).rotated(Vector3.UP, randf_range(-0.05, 0.05))
+			var pr = pj.shot(c_, from, dir, 30.0, ShakutonLib.orb_body(0.36), pj.inf(c_, "shakuton_shakkyu_rendan", 0.52, {"knock": 2.0, "kind": "light", "element": "shakuton", "burn": 1.5}), tt_ if aim else null, false, 1.3,
 				func(p, h): ShakutonLib.sear(pj, p, 0.55, h))
 			ShakutonLib.tail(pj, pr, 0.28, 9)
 			# yerine yenisi: avuçta küçük küre açılır, bir sonraki atışa kadar parlar
 			ShakutonLib.light(pj, from, Color(1.0, 0.55, 0.3), 2.5, 4.0, 0.15)
 			var fresh = ShakutonLib.orb_mi(0.2, ShakutonLib.PAL_SUN, 1.1, 1.8, false)
+			var fresh_w = Combat.weak(fresh)
 			pj.scene_add(fresh, from)
 			ShakutonLib.bloom(fresh, 0.2, 0.15)
-			pj.after(0.26, func(): ShakutonLib.snuff(fresh, 0.06))
+			pj.after(0.26, func(): ShakutonLib.snuff(fresh_w.get_ref(), 0.06))
 			Sfx.play("fire", from, 1.5, 0.5)
 		pj.after(0.35 + k * 0.32, fire_one)
 
@@ -268,15 +281,20 @@ static func shakuton_shakkyu_rendan(pj: PathJutsu, c: Node3D, t: Node3D) -> void
 ## Ref Pakura: süzülürken iki küçük kürenin akkor iplikle bağlandığı tek büyük küre atar; uydular onun çevresinde döner.
 ## Büyük küre patlar (zemini kurutur), küçükler kopup yakındaki öteki düşmanlara yönelir.
 static func shakuton_shakkyu_no_mai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.5)
 	var tt = pj.tg(c, t, 26.0)
+	var tt_w = Combat.weak(tt)
 	pj._face(c, tt)
 	_hover(pj, c, 1.5)
 	Sfx.play("fire", c.global_position, 0.9)
 	var throw_big = func():
-		if not pj.live(c):
+		var tt_ = tt_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if not pj.live(c_):
 			return
 		var head = Node3D.new()
+		var head_w = Combat.weak(head)
 		head.add_child(ShakutonLib.orb_mi(1.0, ShakutonLib.PAL_SUN, 1.1, 1.3))
 		var sats = []
 		for n in 2:
@@ -294,45 +312,48 @@ static func shakuton_shakkyu_no_mai(pj: PathJutsu, c: Node3D, t: Node3D) -> void
 			for f in fils:
 				if is_instance_valid(f):
 					f.queue_free()
-		var from = c.global_position + Vector3.UP * 1.9 + c.face_dir() * 0.9
+		var from = c_.global_position + Vector3.UP * 1.9 + c_.face_dir() * 0.9
 		var on_big = func(p, h):
+			var c__: Node3D = c_w.get_ref()
 			drop_fils.call()
 			ShakutonLib.sear(pj, p, 1.5, h)
 			ShakutonLib.dry_patch(pj, p, 3.2, 5.0, 6)
 			ShakutonLib.haze(pj, p, 3.5, 3.0, 1.2)
-			if not pj.live(c):
+			if not pj.live(c__):
 				return
-			pj.hit(c, p, 3.2, pj.inf(c, "shakuton_shakkyu_no_mai", 0.45, {"knock": 8.0, "kind": "heavy", "element": "shakuton", "burn": 2.0}), [h] if h else [])
+			pj.hit(c__, p, 3.2, pj.inf(c__, "shakuton_shakkyu_no_mai", 0.45, {"knock": 8.0, "kind": "heavy", "element": "shakuton", "burn": 2.0}), [h] if h else [])
 			# küçük küreler kopar: yakındaki öteki düşmanlara, yoksa aynı hedefe döner
 			var others = []
-			for e in pj.enemies_near(c, p, 12.0):
+			for e in pj.enemies_near(c__, p, 12.0):
 				if e != h:
 					others.append(e)
 			var split = func():
+				var c___: Node3D = c_w.get_ref()
 				for n in 2:
 					var goal: Node3D = others[n % others.size()] if others.size() > 0 else h
-					if not pj.live(c) or not pj.live(goal):
+					if not pj.live(c___) or not pj.live(goal):
 						continue
 					var sd = Vector3(1.0 if n == 0 else -1.0, 0.6, 0).rotated(Vector3.UP, randf() * TAU).normalized()
-					var q = pj.shot(c, p + sd * 0.8, sd, 22.0, ShakutonLib.orb_body(0.34), pj.inf(c, "shakuton_shakkyu_no_mai", 0.4, {"knock": 3.0, "kind": "light", "element": "shakuton", "burn": 1.5}), goal, false, 1.6,
+					var q = pj.shot(c___, p + sd * 0.8, sd, 22.0, ShakutonLib.orb_body(0.34), pj.inf(c___, "shakuton_shakkyu_no_mai", 0.4, {"knock": 3.0, "kind": "light", "element": "shakuton", "burn": 1.5}), goal, false, 1.6,
 						func(p2, h2): ShakutonLib.sear(pj, p2, 0.55, h2))
 					if q:
 						q.homing_turn = 9.0
 					ShakutonLib.tail(pj, q, 0.24, 10)
 			pj.after(0.05, split)
-		var pr = pj.shot(c, from, pj.aim_at(c, tt, from), 21.0, head, pj.inf(c, "shakuton_shakkyu_no_mai", 1.5, {"knock": 12.0, "kind": "heavy", "element": "shakuton", "burn": 3.0, "hitstop": 0.1}), tt, false, 1.8, on_big)
+		var pr = pj.shot(c_, from, pj.aim_at(c_, tt_, from), 21.0, head, pj.inf(c_, "shakuton_shakkyu_no_mai", 1.5, {"knock": 12.0, "kind": "heavy", "element": "shakuton", "burn": 3.0, "hitstop": 0.1}), tt_, false, 1.8, on_big)
 		ShakutonLib.tail(pj, pr, 0.85, 13)
 		if pr:
 			pr.radius = 0.9
 			var orbit = {"a": 0.0}
 			pr.on_tick = func(_p, dt):
+				var head__ = head_w.get_ref()
 				orbit["a"] += dt * 9.0
 				for n in sats.size():
 					if is_instance_valid(sats[n]):
 						var a = orbit["a"] + n * PI
 						sats[n].position = Vector3(cos(a), sin(a), 0.0) * 1.15
-						if n < fils.size() and is_instance_valid(fils[n]) and is_instance_valid(head):
-							var a0: Vector3 = head.global_position
+						if n < fils.size() and is_instance_valid(fils[n]) and is_instance_valid(head__):
+							var a0: Vector3 = head__.global_position
 							var b0: Vector3 = sats[n].global_position
 							var mid = a0.lerp(b0, 0.5) + (b0 - a0).cross(Vector3.UP).normalized() * 0.15 * sin(orbit["a"] * 2.0)
 							var ws = PackedFloat32Array()
@@ -408,6 +429,7 @@ static func shakuton_nenshokyaku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 ## Beş küre hedefin çevresine dizilip daralan bir halkada döner; aralarını akkor bir ısı halkası bağlar (kafes), hedefin üstünde
 ## hava titrer, bedeninden buhar şeritleri yükselir. Sonunda beşi birden içine dalar.
 static func shakuton_shakkyu_hoijin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 0.9)
 	var tt = pj.tg(c, t, 20.0)
 	if tt == null:
@@ -426,12 +448,15 @@ static func shakuton_shakkyu_hoijin(pj: PathJutsu, c: Node3D, t: Node3D) -> void
 	pj.st(tt, "bind", 2.6)
 	Sfx.play("fire", from, 1.0)
 	var cage = ShakutonLib.band_mi(ShakutonLib.PAL_SUN, 0.85, 3.0)
+	var cage_w = Combat.weak(cage)
 	pj.scene_add(cage, Vector3.ZERO)
 	ShakutonLib.kill(pj, 3.0, cage)
 	ShakutonLib.haze(pj, Vector3.UP * 1.2, 2.6, 3.0, 2.6, tt)
 	var wr = weakref(tt)
 	var DUR := 2.6
 	var ring = func(i, k):
+		var cage_ = cage_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
 		var x = wr.get_ref()
 		if x == null or not pj.live(x):
 			return
@@ -443,7 +468,7 @@ static func shakuton_shakkyu_hoijin(pj: PathJutsu, c: Node3D, t: Node3D) -> void
 				var goal = cen + Vector3(cos(a) * rr, sin(a * 2.0 + n) * 0.35, sin(a) * rr)
 				orbs[n].global_position = orbs[n].global_position.lerp(goal, 0.35)
 		# kafes halkası: küreler arasından geçen, nabız gibi kalınlaşan akkor halka
-		if is_instance_valid(cage) and i % 2 == 0:
+		if is_instance_valid(cage_) and i % 2 == 0:
 			var pts = PackedVector3Array()
 			var ws = PackedFloat32Array()
 			var a0 = k * DUR * 5.5
@@ -451,17 +476,19 @@ static func shakuton_shakkyu_hoijin(pj: PathJutsu, c: Node3D, t: Node3D) -> void
 				var a = a0 + q * TAU / 30.0
 				pts.append(cen + Vector3(cos(a) * rr, sin(a * 2.0) * 0.18, sin(a) * rr))
 				ws.append(0.05 + 0.03 * sin(q * 1.3 + i * 0.4))
-			cage.mesh = ShakutonLib.strip(pj, pts, ws)
-		if i % 12 == 6 and pj.live(c):
-			x.take_hit(pj.inf(c, "shakuton_shakkyu_hoijin", 0.16, {"knock": 0.0, "kind": "light", "element": "shakuton", "burn": 1.0}))
+			cage_.mesh = ShakutonLib.strip(pj, pts, ws)
+		if i % 12 == 6 and pj.live(c_):
+			x.take_hit(pj.inf(c_, "shakuton_shakkyu_hoijin", 0.16, {"knock": 0.0, "kind": "light", "element": "shakuton", "burn": 1.0}))
 			ShakutonLib.mummify(pj, x, 0.5, 0.5)
 			# kafese dokunan da kavrulur
-			for e in pj.enemies_near(c, cen, rr + 0.8):
+			for e in pj.enemies_near(c_, cen, rr + 0.8):
 				if e != x:
-					e.take_hit(pj.inf(c, "shakuton_shakkyu_hoijin", 0.14, {"knock": 6.0, "kind": "light", "element": "shakuton", "burn": 1.0}))
+					e.take_hit(pj.inf(c_, "shakuton_shakkyu_hoijin", 0.14, {"knock": 6.0, "kind": "light", "element": "shakuton", "burn": 1.0}))
 	var plunge = func():
-		if is_instance_valid(cage):
-			cage.queue_free()
+		var cage_ = cage_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if is_instance_valid(cage_):
+			cage_.queue_free()
 		var x = wr.get_ref()
 		var cen: Vector3 = (x.global_position + Vector3.UP * 1.1) if x != null and is_instance_valid(x) else Vector3.ZERO
 		for o in orbs:
@@ -473,8 +500,8 @@ static func shakuton_shakkyu_hoijin(pj: PathJutsu, c: Node3D, t: Node3D) -> void
 				ShakutonLib.sweep(pj, _arc_pts(op, cen, op.lerp(cen, 0.5) + Vector3.UP * 0.4, 7), 0.2, 0.2)
 		ShakutonLib.sear(pj, cen, 1.8, x if x != null and pj.live(x) else null)
 		ShakutonLib.dry_patch(pj, cen, 2.6, 4.0, 6)
-		if pj.live(c):
-			pj.hit(c, cen, 2.8, pj.inf(c, "shakuton_shakkyu_hoijin", 1.5, {"knock": 9.0, "kind": "heavy", "element": "shakuton", "burn": 3.0, "hitstop": 0.12}))
+		if pj.live(c_):
+			pj.hit(c_, cen, 2.8, pj.inf(c_, "shakuton_shakkyu_hoijin", 1.5, {"knock": 9.0, "kind": "heavy", "element": "shakuton", "burn": 3.0, "hitstop": 0.12}))
 		pj.shake(0.6)
 		Sfx.play("fire", cen, 0.7)
 	pj.every(DUR, 1.0 / 40.0, ring, plunge)
@@ -513,9 +540,12 @@ static func _sun_fade(sun: Node3D) -> void:
 
 
 static func shakuton_nichirin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.0)
 	var tt = pj.tg(c, t, 24.0)
+	var tt_w = Combat.weak(tt)
 	var sun = ShakutonLib.orb_body(1.2, ShakutonLib.PAL_SUN, 0.8)
+	var sun_w = Combat.weak(sun)
 	_sun_fade(sun)
 	var a0 = _sun_anchor(pj, c, tt, 4.5)
 	pj.scene_add(sun, a0)
@@ -527,39 +557,46 @@ static func shakuton_nichirin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	Sfx.play("fire", c.global_position, 0.6)
 	var DUR := 5.0
 	var sun_tick = func(i, k):
-		if not is_instance_valid(sun) or not pj.live(c):
+		var tt_ = tt_w.get_ref()
+		var sun_ = sun_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if not is_instance_valid(sun_) or not pj.live(c_):
 			return
 		var grow = minf(1.0, k * 6.0)
-		sun.global_position = sun.global_position.lerp(_sun_anchor(pj, c, tt, 4.5 + 1.5 * grow), 0.2)
+		sun_.global_position = sun_.global_position.lerp(_sun_anchor(pj, c_, tt_, 4.5 + 1.5 * grow), 0.2)
 		if i % 15 == 14:
-			var o = sun.global_position
+			var o = sun_.global_position
 			ShakutonLib.light(pj, o, Color(1.0, 0.5, 0.3), 5.0, 12.0, 0.25)
 			var n = 0
-			for e in pj.enemies_near(c, c.global_position, 15.0):
+			for e in pj.enemies_near(c_, c_.global_position, 15.0):
 				if n >= 3:
 					break
 				n += 1
 				var b = e.global_position + Vector3.UP
 				# ısı ışını: güneşten kurbana kavis çizen, baştan uca akan akkor şerit
 				ShakutonLib.sweep(pj, _arc_pts(o, b, o.lerp(b, 0.5) + Vector3.UP * 0.6, 12), 0.2, 0.45)
-				e.take_hit(pj.inf(c, "shakuton_nichirin", 0.26, {"knock": 1.0, "kind": "light", "element": "shakuton", "burn": 2.0}))
+				e.take_hit(pj.inf(c_, "shakuton_nichirin", 0.26, {"knock": 1.0, "kind": "light", "element": "shakuton", "burn": 2.0}))
 				ShakutonLib.sear(pj, b, 0.5, e)
 	var sun_fall = func():
-		if not is_instance_valid(sun):
+		var tt_ = tt_w.get_ref()
+		var sun_ = sun_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if not is_instance_valid(sun_):
 			return
-		var from = sun.global_position
-		sun.queue_free()
-		if not pj.live(c):
+		var from = sun_.global_position
+		sun_.queue_free()
+		if not pj.live(c_):
 			return
-		var aim = pj.live(tt)
-		var goal: Vector3 = (tt.global_position + Vector3.UP) if aim else pj.gp(c.global_position + c.face_dir() * 10.0)
-		var pr = pj.shot(c, from, (goal - from).normalized(), 24.0, ShakutonLib.orb_body(1.1, ShakutonLib.PAL_SUN, 1.2), pj.inf(c, "shakuton_nichirin", 1.3, {"knock": 12.0, "kind": "heavy", "element": "shakuton", "burn": 3.0, "hitstop": 0.12}), tt if aim else null, false, 1.6,
+		var aim = pj.live(tt_)
+		var goal: Vector3 = (tt_.global_position + Vector3.UP) if aim else pj.gp(c_.global_position + c_.face_dir() * 10.0)
+		var pr = pj.shot(c_, from, (goal - from).normalized(), 24.0, ShakutonLib.orb_body(1.1, ShakutonLib.PAL_SUN, 1.2), pj.inf(c_, "shakuton_nichirin", 1.3, {"knock": 12.0, "kind": "heavy", "element": "shakuton", "burn": 3.0, "hitstop": 0.12}), tt_ if aim else null, false, 1.6,
 			func(p, h):
+				var c__: Node3D = c_w.get_ref()
 				ShakutonLib.sear(pj, p, 2.2, h)
 				ShakutonLib.dry_patch(pj, p, 4.5, 6.0, 10)
 				ShakutonLib.flash(pj, p, 6.0, ShakutonLib.col(0, 2), 0.5)
-				if pj.live(c):
-					pj.hit(c, p, 4.2, pj.inf(c, "shakuton_nichirin", 0.6, {"knock": 10.0, "kind": "heavy", "element": "shakuton", "burn": 2.0}), [h] if h else [])
+				if pj.live(c__):
+					pj.hit(c__, p, 4.2, pj.inf(c__, "shakuton_nichirin", 0.6, {"knock": 10.0, "kind": "heavy", "element": "shakuton", "burn": 2.0}), [h] if h else [])
 				pj.shake(0.8))
 		ShakutonLib.tail(pj, pr, 0.75, 14)
 		if pr:

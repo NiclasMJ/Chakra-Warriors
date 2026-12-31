@@ -271,7 +271,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = code.replace("FNOISE", FNOISE)
+	sh.code = Game.sh(code.replace("FNOISE", FNOISE))
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[key] = m
@@ -414,9 +414,9 @@ static func puff(host: Node, p: Vector3, r0: float, r1: float, life: float, vel 
 	var end_p = p + vel * life * 0.55 + Vector3.UP * rise
 	var tw = mi.create_tween().set_parallel()
 	if dl > 0.0:
-		tw.tween_callback(func():
+		tw.tween_callback(Combat.if_alive([mi], func():
 			if is_instance_valid(mi):
-				mi.visible = true).set_delay(dl)
+				mi.visible = true)).set_delay(dl)
 	tw.tween_property(mi, "scale", Vector3.ONE * r1 * 2.0, life).set_delay(dl).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tw.tween_property(mi, "position", end_p, life).set_delay(dl).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 	tw.tween_method(pf(mi, "spin"), sp0, sp0 + randf_range(-0.6, 0.6), life).set_delay(dl)

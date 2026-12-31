@@ -240,11 +240,11 @@ static func doryuheki(pj, c: Node3D, _t: Node3D) -> void:
 			if randf() < 0.6:
 				DL.dust(pj, bp + d * fs * 1.6 * wk + Vector3.UP * 0.5, 2.2, 1.3, d * fs * 1.6 + Vector3.UP * 0.6, dust_c)
 	var host_tree = pj.get_tree()
-	host_tree.create_timer(0.3).timeout.connect(func():
+	host_tree.create_timer(0.3).timeout.connect(Combat.if_alive([wall], func():
 		if not is_instance_valid(wall):
 			return
 		for k in 4:
-			DL.grit(wall, pos + Vector3.UP * 7.0 * wk + side_v * randf_range(-5.0, 5.0) * wk, 14, pl["body"], {"dir": Vector3.DOWN, "spread": 25.0, "vmin": 0.5, "vmax": 2.0, "r": 0.8, "life": 1.1, "g": 14.0}))
+			DL.grit(wall, pos + Vector3.UP * 7.0 * wk + side_v * randf_range(-5.0, 5.0) * wk, 14, pl["body"], {"dir": Vector3.DOWN, "spread": 25.0, "vmin": 0.5, "vmax": 2.0, "r": 0.8, "life": 1.1, "g": 14.0})))
 	Sfx.play("earth", pos)
 	if Game.world:
 		Game.world.env.add_shake(0.4)
@@ -302,13 +302,13 @@ static func kekkai_doro_domu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.after(0.38, func():
 		DL.dust_ring(pj, at, R, R + 2.2, 7, 1.6, 1.1, pl["dust"]))
 	pj.st(tt, "bind", 5.0)
-	pj.every(5.0, 0.5, func(_i, _k):
+	pj.every(5.0, 0.5, Combat.if_alive([tt], func(_i, _k):
 		if pj.live(tt):
 			tt.take_hit(pj.inf(c, "doton_kekkai_doro_domu", 0.1, {"knock": 0.0, "kind": "light"}))
 			pj.chakra_gain(c, 4.0)
-			_drain_beads(pj, at, R, c), Callable())
+			_drain_beads(pj, at, R, c)), Callable())
 	# bitiş: taşlar çatlar, dökülür; kubbe gömülür
-	pj.get_tree().create_timer(5.35).timeout.connect(func():
+	pj.get_tree().create_timer(5.35).timeout.connect(Combat.if_alive([dome], func():
 		if not is_instance_valid(dome):
 			return
 		_burst_zone(at, 2.0)
@@ -316,7 +316,7 @@ static func kekkai_doro_domu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		DL.crack(pj, at, 3.5, 4.0, 0.2, 0.4, 7.0)
 		var tw2 = dome.create_tween()
 		tw2.tween_property(dome, "global_position", at - Vector3.UP * 3.6, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tw2.tween_callback(dome.queue_free))
+		tw2.tween_callback(dome.queue_free)))
 	DL.kill(pj, 6.5, dome)
 	pj.shake(0.6)
 	Sfx.play("earth", at, 0.7)
@@ -339,13 +339,13 @@ static func _drain_beads(pj: PathJutsu, at: Vector3, R: float, c: Node3D) -> voi
 		var delay = i * 0.08
 		var tw = b.create_tween()
 		tw.tween_interval(delay)
-		tw.tween_method(func(u: float) -> void:
+		tw.tween_method(Combat.if_alive([b], func(u: float) -> void:
 			if not is_instance_valid(b):
 				return
 			var tgt = c.global_position + Vector3.UP * 1.3 if is_instance_valid(c) else p0
 			var q = p0.lerp(tgt, u) + Vector3.UP * sin(u * PI) * lift
 			b.global_position = q
-			b.scale = Vector3.ONE * (1.0 - u * 0.6), 0.0, 1.0, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+			b.scale = Vector3.ONE * (1.0 - u * 0.6)), 0.0, 1.0, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 		tw.tween_callback(b.queue_free)
 
 
@@ -363,7 +363,7 @@ static func kajugan_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		_weight_marks(pj, tt, 8.0)
 		Sfx.play("earth", tt.global_position, 1.4)
 	if tt8:
-		pj.after(0.3, func():
+		pj.after(0.3, Combat.if_alive([tt8], func():
 			if pj.live(tt8):
 				var g = pj.gp(tt8.global_position)
 				_zone(g, 3.5)
@@ -371,7 +371,7 @@ static func kajugan_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				DL.pit(pj, g, 0.95, 7.5, 0.12)
 				DL.crack(pj, g, 2.0, 6.0, 0.15, 0.0, 9.0)
 				DL.dust_ring(pj, g, 0.6, 2.0, 6, 1.0, 0.8, pl["dust"])
-				DL.grit(pj, g + Vector3.UP * 0.15, 16, pl["body"], {"dir": Vector3.UP, "spread": 80.0, "vmin": 1.5, "vmax": 3.5, "r": 0.6, "life": 0.6}))
+				DL.grit(pj, g + Vector3.UP * 0.15, 16, pl["body"], {"dir": Vector3.UP, "spread": 80.0, "vmin": 1.5, "vmax": 3.5, "r": 0.6, "life": 0.6})))
 
 
 static func _weight_marks(pj: PathJutsu, tt: Node3D, dur: float) -> void:
@@ -392,7 +392,7 @@ static func _weight_marks(pj: PathJutsu, tt: Node3D, dur: float) -> void:
 		heap.add_child(lp)
 		lp.create_tween().tween_property(lp, "scale", Vector3(randf_range(0.26, 0.36), randf_range(0.14, 0.22), randf_range(0.22, 0.3)), 0.25).set_delay(0.2).set_trans(Tween.TRANS_BACK)
 	var lc = _line_mat(Color(0.18, 0.12, 0.08, 0.85))
-	pj.every(dur, 0.22, func(_i, _k):
+	pj.every(dur, 0.22, Combat.if_alive([tt, heap], func(_i, _k):
 		if not pj.live(tt) or not is_instance_valid(heap):
 			return
 		var p = pj.gp(tt.global_position)
@@ -412,11 +412,11 @@ static func _weight_marks(pj: PathJutsu, tt: Node3D, dur: float) -> void:
 			var tw = ln.create_tween().set_parallel()
 			tw.tween_property(ln, "global_position", top - Vector3.UP * (hgt * 0.75), 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			tw.tween_property(ln, "scale", Vector3(1, 0.2, 1), 0.2).set_delay(0.05)
-			tw.chain().tween_callback(ln.queue_free), func():
+			tw.chain().tween_callback(ln.queue_free)), Combat.if_alive([heap], func():
 		if is_instance_valid(heap):
 			var t2 = heap.create_tween()
 			t2.tween_property(heap, "position", heap.position - Vector3.UP * 0.35, 0.5)
-			t2.tween_callback(heap.queue_free))
+			t2.tween_callback(heap.queue_free)))
 	DL.kill(pj, dur + 1.5, heap)
 
 
@@ -518,11 +518,11 @@ static func doryo_dango(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tw = m.create_tween()
 	tw.tween_property(m, "global_position", c.global_position + Vector3.UP * 6.5, 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(0.2)
-	tw.tween_method(func(u):
+	tw.tween_method(Combat.if_alive([m], func(u):
 		if is_instance_valid(m):
 			var a = c.global_position + Vector3.UP * 6.5 if pj.live(c) else m.global_position
 			m.global_position = a.lerp(target + Vector3.UP * 2.0, u) + Vector3.UP * sin(u * PI) * 3.0
-			m.rotate_x(0.04), 0.0, 1.0, 0.55)
+			m.rotate_x(0.04)), 0.0, 1.0, 0.55)
 	tw.tween_callback(func():
 		if is_instance_valid(drip):
 			drip.emitting = false
@@ -777,7 +777,9 @@ static func _boulder(pl: Dictionary) -> Node3D:
 
 
 static func dangan_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 30.0)
+	var tt_w = Combat.weak(tt)
 	pj.busy(c, 1.2)
 	pj.anim(c, "cast", 1.0)
 	var g = pj.gp(c.global_position + c.face_dir() * 2.2)
@@ -794,17 +796,19 @@ static func dangan_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	DL.burst_chunks(pj, g, 6, 0.25, 5.0, pl["body"], 1.2, 0, 0.9)
 	pj.shake(0.35)
 	Sfx.play("earth", g, 0.9)
-	pj.after(0.75, func():
+	pj.after(0.75, Combat.if_alive([rk], func():
+		var tt_ = tt_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
 		if not is_instance_valid(rk):
 			return
 		var from = rk.global_position
 		rk.queue_free()
-		if not pj.live(c):
+		if not pj.live(c_):
 			return
-		pj.anim(c, "push", 1.5)
+		pj.anim(c_, "push", 1.5)
 		var mesh = _boulder(pl)
 		_stream(mesh, Vector3.ZERO, 40, 0.6, pl["body"], {"dir": Vector3.UP, "spread": 180.0, "vmin": 0.3, "vmax": 1.2, "r": 0.9, "g": 6.0, "size": 0.07})
-		var pr = pj.shot(c, from, pj.aim_at(c, tt, from), 26.0, mesh, pj.inf(c, "doton_dangan_no_jutsu", 1.0, {"knock": 16.0, "launch": 3.0, "kind": "heavy", "element": "doton"}), null, false, 1.8, func(p, _h):
+		var pr = pj.shot(c_, from, pj.aim_at(c_, tt_, from), 26.0, mesh, pj.inf(c_, "doton_dangan_no_jutsu", 1.0, {"knock": 16.0, "launch": 3.0, "kind": "heavy", "element": "doton"}), null, false, 1.8, func(p, _h):
 			var gg = DL.floor_at(p)
 			var tp = DL.pal(gg)
 			if p.y - gg.y < 2.5:
@@ -819,7 +823,7 @@ static func dangan_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			pj.shake(0.5))
 		if pr:
 			pr.radius = 1.5
-			pr.spin = Vector3(3, 1, 0))
+			pr.spin = Vector3(3, 1, 0)))
 
 
 # ================================================================== 11) Senpuku: toprak gizlenmesi (Kabuto)
@@ -858,13 +862,13 @@ static func senpuku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var m = c.get("model")
 	if m:
 		m.create_tween().tween_property(m, "position:y", -2.0, 0.6).set_trans(Tween.TRANS_SINE)   # yavaşça batar
-	pj.after(0.65, func():
+	pj.after(0.65, Combat.if_alive([glow], func():
 		if is_instance_valid(glow):
 			glow.emitting = false
-			DL.kill(pj, 0.7, glow))
+			DL.kill(pj, 0.7, glow)))
 	if c is Player:
 		Buffs.add("stealth_senpuku", 3.0, {"stealth": 1.0, "armor": 0.0, "_desc": "Yerin altındasın: görünmez, hasar almazsın"})
-	pj.after(3.0, func():
+	pj.after(3.0, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		var tt = pj.tg(c, t, 14.0)
@@ -876,15 +880,15 @@ static func senpuku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		_burst_zone(c.global_position, 1.6)
 		_turf_burst(pj, c.global_position)
 		var fist = _chakra_wisp(c, Vector3(0, 1.2, 0), 30)
-		pj.after(0.35, func():
+		pj.after(0.35, Combat.if_alive([fist], func():
 			if is_instance_valid(fist):
 				fist.emitting = false
-				DL.kill(pj, 0.7, fist))
+				DL.kill(pj, 0.7, fist)))
 		Sfx.play("hit_heavy", c.global_position, 0.9)
 		var hs = pj.hit(c, c.global_position + Vector3.UP * 1.0, 2.0, pj.inf(c, "senpuku", 1.0, {"launch": 9.0, "knock": 4.0, "kind": "heavy"}))
 		if not hs.is_empty() and is_instance_valid(hs[0]):
 			var hp = hs[0].global_position + Vector3.UP * 1.0
-			DL.grit(pj, hp, 16, DL.pal(hp)["body"], {"dir": Vector3.UP, "spread": 35.0, "vmin": 4.0, "vmax": 8.0, "r": 0.3, "life": 0.7}))
+			DL.grit(pj, hp, 16, DL.pal(hp)["body"], {"dir": Vector3.UP, "spread": 35.0, "vmin": 4.0, "vmax": 8.0, "r": 0.3, "life": 0.7})))
 
 
 static func _turf_burst(pj: PathJutsu, p0: Vector3) -> void:
@@ -964,12 +968,12 @@ static func doryu_joheki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	tw.tween_property(wall, "global_position", at - Vector3.UP * 7.5, 0.6)
 	tw.tween_callback(wall.queue_free)
 	# yüzden dökülen ince toprak şeritleri
-	pj.after(0.45, func():
+	pj.after(0.45, Combat.if_alive([wall], func():
 		if not is_instance_valid(wall):
 			return
 		for k in 5:
 			var q = at + side * rng.randf_range(-8.0, 8.0) + d * 1.1 + Vector3.UP * rng.randf_range(5.0, 7.0)
-			DL.grit(pj, q, 14, pl["dust"], {"dir": Vector3.DOWN, "spread": 6.0, "vmin": 0.5, "vmax": 1.5, "r": 0.15, "life": 1.3, "g": 8.0, "size": 0.05, "burst": 0.2}))
+			DL.grit(pj, q, 14, pl["dust"], {"dir": Vector3.DOWN, "spread": 6.0, "vmin": 0.5, "vmax": 1.5, "r": 0.15, "life": 1.3, "g": 8.0, "size": 0.05, "burst": 0.2})))
 	pj.every(9.5, 0.1, func(_i, _k):
 		for p in pj.get_tree().get_nodes_in_group("projectiles"):
 			if p.get("shooter") != c and is_instance_valid(wall) and absf((p.global_position - at).dot(d)) < 1.2 and absf((p.global_position - at).dot(side)) < 9.0:
@@ -1019,9 +1023,9 @@ static func kengan_no_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			var p0 = DL.floor_at(c.global_position + Vector3(cos(a), 0, sin(a)) * randf_range(0.8, 1.4)) + Vector3.UP * 0.05
 			_add(pj, pb, p0)
 			var tw = pb.create_tween()
-			tw.tween_method(func(u: float) -> void:
+			tw.tween_method(Combat.if_alive([pb], func(u: float) -> void:
 				if is_instance_valid(pb):
-					pb.global_position = p0.lerp(hp, u) + Vector3.UP * sin(u * PI) * 0.5, 0.0, 1.0, 0.22 + i * 0.02).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+					pb.global_position = p0.lerp(hp, u) + Vector3.UP * sin(u * PI) * 0.5), 0.0, 1.0, 0.22 + i * 0.02).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			tw.tween_callback(pb.queue_free)
 	if c is Player:
 		Buffs.add("kengan", 12.0, {"melee": 1.35, "_name": "Kaya Yumruk", "_desc": "yumruklar kaya kaplı: yakın dövüş +%35"})
@@ -1144,10 +1148,10 @@ static func iwayado_kuzushi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 					var rd: Vector3 = sl.get_meta("radial")
 					var ct = sl.create_tween()
 					ct.tween_property(sl, "global_position", p + rd * 0.7 + Vector3.UP * 0.3, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-					ct.tween_callback(func():
+					ct.tween_callback(Combat.if_alive([sl], func():
 						if is_instance_valid(sl):
 							DL.burst_chunks(pj, sl.global_position + Vector3.UP * 0.8, 4, 0.32, 5.0, tone, 0.9, 2, 1.0)
-							sl.queue_free())
+							sl.queue_free()))
 			DL.crack(pj, p, 3.4, 4.0, 0.12, 0.3, 9.0)
 			DL.dust_ring(pj, p, 1.0, 4.5, 8, 1.8, 1.2, pl["dust"])
 			DL.grit(pj, p + Vector3.UP * 1.0, 30, tone, {"spread": 120.0, "vmin": 4.0, "vmax": 9.0, "r": 1.0})
@@ -1155,7 +1159,7 @@ static func iwayado_kuzushi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				pj.hit(c, tt.global_position + Vector3.UP, 1.6, pj.inf(c, "doton_iwayado_kuzushi", 2.2, {"knock": 4.0, "kind": "heavy", "hitstop": 0.12}))
 			Sfx.play("earth", p, 0.6))
 	if tt24:
-		pj.after(0.4, func():
+		pj.after(0.4, Combat.if_alive([tt24], func():
 			if pj.live(tt24):
 				var q = tt24.global_position
-				DL.grit(pj, q + Vector3.UP * 3.0, 18, DL.pal(q)["body"], {"dir": Vector3.DOWN, "spread": 50.0, "vmin": 1.0, "vmax": 3.0, "r": 1.4, "life": 0.9}))
+				DL.grit(pj, q + Vector3.UP * 3.0, 18, DL.pal(q)["body"], {"dir": Vector3.DOWN, "spread": 50.0, "vmin": 1.0, "vmax": 3.0, "r": 1.4, "life": 0.9})))

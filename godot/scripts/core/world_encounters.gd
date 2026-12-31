@@ -21,6 +21,7 @@ const REGION_CLANS := {"fire": ["uchiha", "hyuga", "nara", "akimichi", "aburame"
 	"rain": ["uchiha", "chinoike", "hozuki"], "grass": ["tenro"]}
 ## Savaş karşılaşmaları (eski dost yardıma gelebilir)
 const COMBAT := ["patrol", "mist", "sandstorm", "storm", "clan_rogue", "toll_revenge", "nemesis"]
+const THANKS := "Sana borçluyum, ninja. Bunu unutmayacağım."   # ödülünü vermiş kişinin sonraki konuşması
 const DIRS := ["kuzeyde", "kuzeydoğuda", "doğuda", "güneydoğuda", "güneyde", "güneybatıda", "batıda", "kuzeybatıda"]
 
 var gap_t := 900.0   # oyun başında ilk karşılaşma 15 dk sonra (150 sn idi)
@@ -200,7 +201,7 @@ func _around(c: Vector3, r: float, i: int, n: int) -> Vector3:
 
 
 func _alive(list: Array) -> Array:
-	return list.filter(func(e): return is_instance_valid(e) and not e.dead)
+	return list.filter(func(e): return not Combat.out(e))
 
 
 func _marker(at: Vector3, txt: String, col := Color(1, 0.85, 0.4)) -> void:
@@ -235,6 +236,9 @@ func finish(delay := 25.0) -> void:
 	if cur.has("label") and is_instance_valid(cur["label"]):
 		cur["label"].queue_free()
 	var nodes: Array = cur["nodes"]
+	for n in nodes:   # olay kapandı: kişileri bir süre daha ortada, ama konuşmaları artık ödül vermez / olay başlatmaz
+		if is_instance_valid(n) and n is EncounterNPC and not n.closed:
+			n.close()
 	# işi biten yol insanları yerinde dikilmez: en yakın yola çıkar, oyuncudan uzaklaşan yönde yol boyunca yürür
 	var walkers := 0
 	if String(cur.get("kind", "")) in ["merchant", "wounded", "duel", "hunter", "rivals", "toll", "lost_child"] and Game.player != null:
@@ -363,6 +367,8 @@ func _start_merchant(c: Vector3) -> void:
 	Hud.msg("%s bir çığlık duydun: \"İmdat! Haydutlar!\"" % _dir_text(c).capitalize(), Color(1, 0.75, 0.5))
 	m.on_talk = func(n):
 		if _alive(cur.get("foes", [])).is_empty():
+			if not n.claim(THANKS):
+				return
 			var ryo := 120 + _lv() * 12
 			_reward(ryo, 30 + _lv() * 6, "Tüccarı kurtardın")
 			remember({"k": "merchant", "name": "Tüccar " + ["Daikoku", "Hanbei", "Gonza", "Mameshiba", "Tōkichi", "Okuni"].pick_random(), "vid": LazyFx.g("Outfits").village_near(n.global_position)})
@@ -403,6 +409,8 @@ func _start_wounded(c: Vector3) -> void:
 			{"label": "İlk yardım yap (25 chakra)", "cb": func():
 				if Game.player.chakra < 25.0:
 					Hud.msg("Yeterli chakran yok.", Color(1, 0.5, 0.4))
+					return
+				if not n.claim(THANKS):
 					return
 				Game.player.chakra -= 25.0
 				FX.burst(n.global_position + Vector3.UP, {"amount": 30, "life": 1.0, "size": 0.5, "vmin": 0.5, "vmax": 2.0, "gravity": Vector3(0, 2, 0),
@@ -450,6 +458,8 @@ func _start_hunter(c: Vector3) -> void:
 	h.on_talk = func(n):
 		if cur.has("foes"):
 			if _alive(cur["foes"]).is_empty():
+				if not n.claim(THANKS):
+					return
 				_reward(200 + _lv() * 20, 80 + _lv() * 10, "Kaçak %s etkisiz" % ClanWorld.clan_name(rogue_clan))
 				Game.profile["flags"]["klan_dostu_" + tracker_clan] = true
 				Hud.msg("%s klanı artık seni dost biliyor." % ClanWorld.clan_name(tracker_clan), Color(0.8, 0.9, 1))
@@ -460,6 +470,8 @@ func _start_hunter(c: Vector3) -> void:
 			return
 		Hud.dialog(n.display, "%s klanından bir kaçağın izini sürüyorum. Tek başıma yetmem. Yardım eder misin? Ödül köyden." % ClanWorld.clan_name(rogue_clan), [
 			{"label": "Yardım et", "cb": func():
+				if n.closed or cur.has("foes"):
+					return
 				var at := _ahead(n.global_position, 35.0, 50.0)
 				var e: Enemy = ClanWorld.spawn_enemy(rogue_clan, maxi(4, Enemy.world_level(at)), at)
 				e.set_meta("eye_share", n.display)   # gözleri paylaşılır: biri oyuncuya, biri izciye
@@ -484,6 +496,8 @@ func _start_wounded_rogue(c: Vector3) -> void:
 			{"label": "İlk yardım yap (25 chakra)", "cb": func():
 				if Game.player.chakra < 25.0:
 					Hud.msg("Yeterli chakran yok.", Color(1, 0.5, 0.4))
+					return
+				if not n.claim(THANKS):
 					return
 				Game.player.chakra -= 25.0
 				FX.burst(n.global_position + Vector3.UP, {"amount": 30, "life": 1.0, "size": 0.5, "vmin": 0.5, "vmax": 2.0, "gravity": Vector3(0, 2, 0),
@@ -575,6 +589,8 @@ func _start_performers(c: Vector3) -> void:
 				if int(Game.profile.get("ryo", 0)) < cost:
 					Hud.msg("Yeterli Ryō yok.", Color(1, 0.5, 0.4))
 					return
+				if not n.claim():
+					return
 				Progress.add_ryo(-cost)
 				var fate: Array = [["Rüzgar arkandan esiyor: adımların hafif olacak.", "fal_hiz", {"speed": 1.1}],
 					["Ateşin iraden güçlü: jutsuların daha sert vuracak.", "fal_jutsu", {"jutsu": 1.12}],
@@ -651,6 +667,8 @@ func _start_shrine(c: Vector3) -> void:
 	k.on_talk = func(n):
 		Hud.dialog(n.display, "Yolcu, dua et ve yükünü bırak. Tanrılar yorgun ninjaları kutsar.", [
 			{"label": "Dua et", "cb": func():
+				if not n.claim():
+					return
 				Game.player.hp = Game.player.max_hp
 				Game.player.chakra = Game.player.max_chakra
 				Buffs.add("tapinak", 480.0, {"armor": 0.9, "jutsu": 1.05})
@@ -773,6 +791,8 @@ func _start_lost_child(c: Vector3) -> void:
 			return
 		Hud.dialog(n.display, "Kelebek kovalarken kayboldum... %s'ye nasıl dönerim? Beni götürür müsün?" % best["name"], [
 			{"label": "Elini tut, köye götür", "cb": func():
+				if n.closed:
+					return
 				n.mode = "follow"
 				Hud.msg("Çocuğu %s'ye götür (seni takip ediyor)." % best["name"], Color(0.8, 0.9, 1))},
 			{"label": "Şimdi olmaz", "cb": func(): pass}])
@@ -848,7 +868,7 @@ func _tick(dt: float) -> void:
 		_abort()
 		return
 	# olaylar pusulayı/oku ELE GEÇİRMEZ: oyuncu neyi takip edeceğini kendisi seçer (yalnız haritada işaret)
-	if float(cur["t"]) > 600.0:
+	if float(cur["t"]) > 600.0 and not Hud.dialog_open():   # seçenek penceresi açıkken süre dolmaz
 		finish(5.0)
 		return
 	match cur["kind"]:
@@ -896,8 +916,8 @@ func _tick(dt: float) -> void:
 func _tick_duel(p: Vector3) -> void:
 	var a = cur["a"]
 	var b = cur["b"]
-	var av: bool = is_instance_valid(a) and not a.dead
-	var bv: bool = is_instance_valid(b) and not b.dead
+	var av: bool = not Combat.out(a)
+	var bv: bool = not Combat.out(b)
 	if not cur["asked"] and av and bv and p.distance_to(a.global_position) < 28.0:
 		cur["asked"] = true
 		var na := String(a.display_name)
@@ -908,7 +928,7 @@ func _tick_duel(p: Vector3) -> void:
 			{"label": "Karışma", "cb": func(): pass}])
 	if cur.has("ally"):
 		var foe = cur["foe"]
-		if not is_instance_valid(foe) or foe.dead:
+		if Combat.out(foe):
 			var ally = cur["ally"]
 			if is_instance_valid(ally) and not ally.dead:
 				Combat.popup_text(ally.global_position + Vector3.UP * 2.4, "Sağ ol dostum!", Color(0.8, 1, 0.7))
@@ -923,6 +943,8 @@ func _tick_duel(p: Vector3) -> void:
 
 
 func _side(ally: Enemy, foe: Enemy) -> void:
+	if cur.get("kind", "") != "duel":
+		return   # pencere açıkken düello bitti: boş olay kaydına yazma
 	ally.team = "player"
 	ally.target = foe
 	foe.target = Game.player
@@ -966,7 +988,7 @@ func _tick_neutral(p: Vector3) -> void:
 						e.target = Game.player}])
 	# rakipler: hepsi pes edince (ClanTrait düello) ödül
 	if cur.get("after", "") == "rivals":
-		var standing := foes.filter(func(e): return is_instance_valid(e) and not e.dead)
+		var standing := foes.filter(func(e): return not Combat.out(e))
 		if standing.is_empty():
 			_reward(60 + _lv() * 10, 90 + _lv() * 12, "Rakip takımı yendin")
 			remember({"k": "rivals", "won": true, "vid": cur.get("rvid", "suna")})
@@ -1134,6 +1156,8 @@ func _start_merchant_return(c: Vector3) -> void:
 	_marker(c, "★")
 	Hud.msg("%s tanıdık bir kervan: %s!" % [_dir_text(c).capitalize(), d.get("name", "Tüccar")], Color(1, 0.85, 0.5))
 	m.on_talk = func(n):
+		if not n.claim(THANKS):
+			return
 		var gid: String = LazyFx.g("Gear").random_reward(2)
 		var txt := "Ah, kurtarıcım! O günden beri işlerim açıldı. Bunu sana sakladım."
 		if gid != "" and not LazyFx.g("Gear").item(gid).is_empty():
@@ -1183,6 +1207,8 @@ func _start_contact(c: Vector3) -> void:
 	_marker(c, "★", Color(0.7, 1, 0.7))
 	Hud.msg("%s bir ninja el sallıyor — kurtardığın yaralı!" % _dir_text(c).capitalize(), Color(0.7, 1, 0.7))
 	k.on_talk = func(n):
+		if not n.claim(THANKS):
+			return
 		Hud.dialog(n.display, "Seni bulmak kolay olmadı! Hayatımı sana borçluyum. Kulağıma gelenleri anlatayım; bir de şu askerî hapları al.", [])
 		Game.player.hp = Game.player.max_hp
 		Game.player.chakra = Game.player.max_chakra
@@ -1201,6 +1227,8 @@ func _start_child_gift(c: Vector3) -> void:
 	_marker(c, "♥", Color(1, 0.7, 0.8))
 	Hud.msg("%s bir çocuk sana koşuyor: kaybolduğunda %s'ye götürdüğün çocuk!" % [_dir_text(c).capitalize(), v.get("name", "köy")], Color(1, 0.8, 0.85))
 	k.on_talk = func(n):
+		if not n.claim("Hihi! Resmi sakla, tamam mı?"):
+			return
 		Hud.dialog(n.display, "Ninja abi! Sana resim yaptım, bak, sensin bu! Annem de bu kurabiyeleri yolladı.", [])
 		Game.player.hp = Game.player.max_hp
 		Missions._rep(String(d.get("vid", "konoha")), 2)

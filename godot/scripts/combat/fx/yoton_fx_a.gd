@@ -124,7 +124,7 @@ static func kakazan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	_drip_from(pj, parts, 1.0)
 	pj._jump_at(c, tt, 1.5, 8.0)
 	for k in 3:
-		pj.after(0.25 + k * 0.18, func():
+		pj.after(0.25 + k * 0.18, Combat.if_alive([c], func():
 			if not pj.live(c):
 				return
 			var at = c.global_position + Vector3.UP * 1.1 + c.face_dir() * 1.3
@@ -132,7 +132,7 @@ static func kakazan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_kakazan_wave(pj, c, at, k)
 			_impact_marks(pj, at, 1.0 + k * 0.4)
 			var info = pj.inf(c, "kakazan", 0.9 + k * 0.4, {"knock": 6.0 + k * 8.0, "kind": "heavy", "element": "yoton", "burn": 3.0})
-			_melee_marks(pj, pj.hit(c, at, 2.4, info), info))
+			_melee_marks(pj, pj.hit(c, at, 2.4, info), info)))
 	pj.after(1.0, func():
 		for pp in parts:
 			if is_instance_valid(pp):
@@ -353,9 +353,9 @@ static func _ash_encase(pj: PathJutsu, h: Node3D, dur: float) -> void:
 			if is_instance_valid(pc):
 				pc.create_tween().tween_method(L.pf(pc, "stress"), 0.0, 1.0, dur * 0.35))
 	tw.tween_interval(dur * 0.4)
-	tw.tween_callback(func():
+	tw.tween_callback(Combat.if_alive([root], func():
 		if is_instance_valid(root) and root.is_inside_tree():
-			L.paste_drops(pj, root.global_position + Vector3.UP * 0.9, 16, 4.0, L.K_ASH, Vector3.UP, 1.0, 0.13, 1.4))
+			L.paste_drops(pj, root.global_position + Vector3.UP * 0.9, 16, 4.0, L.K_ASH, Vector3.UP, 1.0, 0.13, 1.4)))
 	tw.tween_callback(root.queue_free)
 
 
@@ -402,12 +402,12 @@ static func _goo_fan(pj: PathJutsu, c: Node3D, mouth: Vector3, dir: Vector3, rea
 		L.put(pj, b, o)
 		var stretch = Vector3(r1, r1 * 0.75, r1 * 1.5)
 		var tw = b.create_tween()
-		tw.tween_method(func(u: float) -> void:
+		tw.tween_method(Combat.if_alive([b], func(u: float) -> void:
 			if not is_instance_valid(b):
 				return
 			var e = 1.0 - (1.0 - u) * (1.0 - u)
 			b.global_position = o + dv * dist * e + Vector3.DOWN * u * u * 1.2
-			b.global_basis = Basis.looking_at(dv, Vector3.UP) * Basis.from_scale(Vector3.ONE * 0.2 + stretch * e), 0.0, 1.0, 0.5)
+			b.global_basis = Basis.looking_at(dv, Vector3.UP) * Basis.from_scale(Vector3.ONE * 0.2 + stretch * e)), 0.0, 1.0, 0.5)
 		tw.tween_method(L.pf(b, "fade"), 1.0, 0.0, 0.25)
 		tw.tween_callback(b.queue_free)
 		if i % 3 == 1:
@@ -448,12 +448,12 @@ static func yoton_sekkaigyo_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> voi
 	var to = (tt.global_position + Vector3.UP if tt else from + c.face_dir() * 12.0)
 	_lime_jet(pj, from, to)
 	if tt:
-		pj.after(0.3, func():
+		pj.after(0.3, Combat.if_alive([tt], func():
 			if not pj.live(tt):
 				return
 			_lime_shell(pj, tt, 3.0)
 			pj.st(tt, "bind", 3.0)
-			tt.take_hit(pj.inf(c, "yoton_sekkaigyo_no_jutsu", 0.5, {"knock": 0.0, "kind": "heavy", "element": "yoton"})))
+			tt.take_hit(pj.inf(c, "yoton_sekkaigyo_no_jutsu", 0.5, {"knock": 0.0, "kind": "heavy", "element": "yoton"}))))
 	Sfx.play("water", from, 0.7)
 
 
@@ -514,7 +514,7 @@ static func _lime_shell(pj: PathJutsu, tt: Node3D, dur: float) -> void:
 	for b in lumps:
 		b.create_tween().tween_method(L.pf(b, "stress"), 0.0, 1.0, 0.6)
 	tw.tween_interval(dur - 0.2)
-	tw.tween_callback(func():
+	tw.tween_callback(Combat.if_alive([root], func():
 		if not is_instance_valid(root) or not root.is_inside_tree():
 			return
 		for b in lumps:
@@ -523,7 +523,7 @@ static func _lime_shell(pj: PathJutsu, tt: Node3D, dur: float) -> void:
 				var p0 = b.global_position
 				var v = (p0 - root.global_position - Vector3.UP).normalized() * randf_range(2.0, 4.0) + Vector3.UP * 2.0
 				L.drop(pj, chunk, p0, v, 0.22, 1.4, 20.0, Callable(), 0.0)
-		L.paste_drops(pj, root.global_position + Vector3.UP, 16, 6.0, L.K_LIME, Vector3.UP, 0.9, 0.08, 1.2))
+		L.paste_drops(pj, root.global_position + Vector3.UP, 16, 6.0, L.K_LIME, Vector3.UP, 0.9, 0.08, 1.2)))
 	tw.tween_callback(root.queue_free)
 
 
@@ -550,7 +550,7 @@ static func yoton_shakugaikoken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		bl.add_child(arm)
 		pj.free_after(0.7, bl)
 	var d = pj._jump_at(c, tt, 0.0, 12.0 if tt else 3.0)
-	pj.after(0.25, func():
+	pj.after(0.25, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		pj.anim(c, "cross", 1.6)
@@ -559,7 +559,7 @@ static func yoton_shakugaikoken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		_impact_marks(pj, at, 1.4)
 		var info = pj.inf(c, "yoton_shakugaikoken", 1.8, {"knock": 16.0, "kind": "heavy", "element": "yoton", "burn": 4.0})
 		_melee_marks(pj, pj.hit(c, at, 2.0, info), info)
-		Sfx.play("fire", at, 0.9))
+		Sfx.play("fire", at, 0.9)))
 
 
 static func _armor_impact(pj: PathJutsu, at: Vector3, d: Vector3) -> void:
@@ -570,10 +570,10 @@ static func _armor_impact(pj: PathJutsu, at: Vector3, d: Vector3) -> void:
 	var bs = sp.basis
 	sp.basis = bs * Basis.from_scale(Vector3(0.2, 0.2, 0.05))
 	var tw = sp.create_tween()
-	tw.tween_method(func(u: float) -> void:
+	tw.tween_method(Combat.if_alive([sp], func(u: float) -> void:
 		if is_instance_valid(sp):
 			sp.basis = bs * Basis.from_scale(Vector3(0.2 + 1.3 * u, 0.2 + 1.1 * u - 0.3 * u * u, 0.05 + 0.2 * u))
-			sp.global_position = at + d * (0.3 + 0.8 * u) + Vector3.DOWN * 0.5 * u * u, 0.0, 1.0, 0.35)
+			sp.global_position = at + d * (0.3 + 0.8 * u) + Vector3.DOWN * 0.5 * u * u), 0.0, 1.0, 0.35)
 	tw.tween_method(L.pf(sp, "fade"), 1.0, 0.0, 0.3)
 	tw.tween_callback(sp.queue_free)
 	sp.create_tween().tween_method(L.pf(sp, "heat"), 1.15, 0.4, 0.65)
@@ -591,31 +591,33 @@ static func _armor_impact(pj: PathJutsu, at: Vector3, d: Vector3) -> void:
 ## ardında uzayan erimiş lav kuyruğu, düşen koyu kızıl damlalar; çarpınca yapışkan lav lekesine ezilir, kabuk kırıkları saçılır
 static func yoton_shakugaryugan_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 1.0)
-	var tt = pj.tg(c, t, 26.0)
+	var tt_w = Combat.weak(pj.tg(c, t, 26.0))
 	for k in 5:
-		pj.after(k * 0.13, func():
+		pj.after(k * 0.13, Combat.if_alive([c], func():
 			if pj.live(c):
-				_ryugan_shot(pj, c, tt, pj._mouth_pos(c), k))
+				_ryugan_shot(pj, c, tt_w.get_ref(), pj._mouth_pos(c), k)))
 	Sfx.play("fire", c.global_position, 0.6)
 
 
 ## Eski element mermisi oynanışı birebir: 0.05 sn sonra ağızdan nişana, yarıçap 0.75, ömür 1.6, bilgi aynı
 static func _ryugan_shot(pj: PathJutsu, c: Node3D, tt: Node3D, from: Vector3, k: int) -> void:
+	var tt_w = Combat.weak(tt)
 	var bul = L.lava_blob(0.05, 1.2, 0.2, 0.3, {"near": Vector2(0.4, 1.2)})
 	L.put(pj, bul, from)
 	var bw = bul.create_tween()
 	bw.tween_property(bul, "scale", Vector3.ONE * 0.3, 0.06)
 	bw.tween_callback(bul.queue_free)
-	pj.after(0.05, func():
+	pj.after(0.05, Combat.if_alive([c], func():
+		var tt_: Node3D = tt_w.get_ref()
 		if not pj.live(c):
 			return
 		var info = {"knock": 8.0 * 1.1, "kind": "heavy", "element": "yoton", "hitstop": 0.05}
 		info.merge({"burn": 3.0}, true)
-		var pr = pj.shot(c, from, pj.aim_at(c, tt, from), 28.0, _ryugan_body(k), pj.inf(c, "yoton_shakugaryugan_no_jutsu", 0.45, info), null, false, 1.6, func(p, _h):
+		var pr = pj.shot(c, from, pj.aim_at(c, tt_, from), 28.0, _ryugan_body(k), pj.inf(c, "yoton_shakugaryugan_no_jutsu", 0.45, info), null, false, 1.6, func(p, _h):
 			_ryugan_burst(pj, p)
 			_impact_marks(pj, p, 1.1))
 		pr.radius = 0.35 + 1.0 * 0.4
-		_set_tick(pr, 0.05, func(pp): L.lava_drops(pj, pp.global_position + pp.global_basis.z * 0.5, 1, 1.0, Vector3.DOWN, 0.6, 0.06, 0.8, 1.2)))
+		_set_tick(pr, 0.05, func(pp): L.lava_drops(pj, pp.global_position + pp.global_basis.z * 0.5, 1, 1.0, Vector3.DOWN, 0.6, 0.06, 0.8, 1.2))))
 
 
 static func _ryugan_body(k: int) -> Node3D:
@@ -702,7 +704,7 @@ void fragment() {
 static func _disc_mat() -> ShaderMaterial:
 	if not _cache.has("disc"):
 		var sh = Shader.new()
-		sh.code = DISC_SHADER
+		sh.code = Game.sh(DISC_SHADER)
 		var m = ShaderMaterial.new()
 		m.shader = sh
 		_cache["disc"] = m
@@ -753,8 +755,10 @@ static func _lava_rsh(s: float) -> Node3D:
 ## Bilge Sanatı Lav Rasenşurikeni: avuca dört yandan lav zerreleri sarmal akar, lav çekirdekli Rasenşuriken elde büyür,
 ## fırlatılır; çarpınca erimiş lav kubbesi kabarıp çöker, her yöne yay çizen lav ipleri, kabuk taşları, geniş soğuyan lav gölü
 static func senpo_yoton_rasenshuriken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.2)
 	var tt = pj.tg(c, t, 34.0)
+	var tt_w = Combat.weak(tt)
 	var from = pj.hand_pos(c, true) + Vector3.UP * 0.4
 	_sage_gather(pj, c, from)
 	pj.busy(c, 1.8)
@@ -762,24 +766,26 @@ static func senpo_yoton_rasenshuriken(pj: PathJutsu, c: Node3D, t: Node3D) -> vo
 	L.put(pj, held, from)
 	held.scale = Vector3.ONE * 0.1
 	var ht = held.create_tween()
-	ht.tween_method(func(u: float):
+	ht.tween_method(Combat.if_alive([held, c], func(u: float):
 		if is_instance_valid(held) and pj.live(c):
 			held.global_position = pj.hand_pos(c, true) + Vector3.UP * 0.9
-			held.scale = Vector3.ONE * lerpf(0.1, 1.0, minf(1.0, u * 1.6)), 0.0, 1.0, 1.0)
+			held.scale = Vector3.ONE * lerpf(0.1, 1.0, minf(1.0, u * 1.6))), 0.0, 1.0, 1.0)
 	ht.tween_callback(held.queue_free)
-	pj.after(1.0, func():
+	pj.after(1.0, Combat.if_alive([c], func():
+		var tt_ = tt_w.get_ref()
 		if not pj.live(c):
 			return
 		var fr = pj.hand_pos(c, true) + Vector3.UP * 0.9
 		var core = _lava_rsh(0.7)
-		var pr = pj.shot(c, fr, pj.aim_at(c, tt, fr), 20.0, core, pj.inf(c, "senpo_yoton_rasenshuriken", 2.0, {"knock": 10.0, "kind": "heavy", "element": "yoton", "burn": 4.0}), tt, false, 1.8, func(p, _h):
+		var pr = pj.shot(c, fr, pj.aim_at(c, tt_, fr), 20.0, core, pj.inf(c, "senpo_yoton_rasenshuriken", 2.0, {"knock": 10.0, "kind": "heavy", "element": "yoton", "burn": 4.0}), tt_, false, 1.8, func(p, _h):
+			var c__: Node3D = c_w.get_ref()
 			_rsh_burst(pj, p)
 			_impact_marks(pj, p, 2.6)
 			L.crack_zone(p, 5.2, 4.0)
-			pj.hit(c, p, 7.0, pj.inf(c, "senpo_yoton_rasenshuriken", 1.6, {"knock": 20.0, "launch": 6.0, "kind": "heavy", "element": "yoton", "burn": 5.0}))
+			pj.hit(c__, p, 7.0, pj.inf(c__, "senpo_yoton_rasenshuriken", 1.6, {"knock": 20.0, "launch": 6.0, "kind": "heavy", "element": "yoton", "burn": 5.0}))
 			pj.shake(1.2))
 		pr.radius = 1.2
-		_set_tick(pr, 0.07, func(pp): _rsh_fling(pj, pp)))
+		_set_tick(pr, 0.07, func(pp): _rsh_fling(pj, pp))))
 	Sfx.play("wind", c.global_position, 0.8)
 
 
@@ -792,6 +798,7 @@ static func _rsh_fling(pj: PathJutsu, pp: Node3D) -> void:
 
 ## Bilge hazırlığı: avucun çevresinde dört yandan lav damlaları sarmal çizerek içeri akar, avuçta kızgın ışık
 static func _sage_gather(pj: PathJutsu, c: Node3D, to: Vector3) -> void:
+	var c_w = weakref(c)
 	for k in 10:
 		var a0 = k * TAU / 10.0
 		var y0 = randf_range(-0.4, 0.8)
@@ -800,14 +807,15 @@ static func _sage_gather(pj: PathJutsu, c: Node3D, to: Vector3) -> void:
 		var dly = randf() * 0.25
 		var tw = b.create_tween()
 		tw.tween_interval(dly)
-		tw.tween_method(func(u: float) -> void:
+		tw.tween_method(Combat.if_alive([b], func(u: float) -> void:
+			var c_: Node3D = c_w.get_ref()
 			if not is_instance_valid(b):
 				return
-			var dest = (pj.hand_pos(c, true) + Vector3.UP * 0.9) if pj.live(c) else to
+			var dest = (pj.hand_pos(c_, true) + Vector3.UP * 0.9) if pj.live(c_) else to
 			var a = a0 + u * 3.6
 			var rr = 1.5 * (1.0 - u)
 			b.global_position = dest + Vector3(cos(a) * rr, y0 * (1.0 - u), sin(a) * rr)
-			b.scale = Vector3.ONE * 0.09 * (1.0 + u * 0.6), 0.0, 1.0, maxf(0.1, 0.75 - dly)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			b.scale = Vector3.ONE * 0.09 * (1.0 + u * 0.6)), 0.0, 1.0, maxf(0.1, 0.75 - dly)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_callback(b.queue_free)
 	L.glow(pj, to + Vector3.UP * 0.5, 1.4, HOT, 1.0)
 
@@ -875,11 +883,12 @@ static func _rsh_burst(pj: PathJutsu, p: Vector3) -> void:
 ## hedefe çamur yapışıp aşağı sarkan ipler halinde akar, cızırdayıp buhar tüter; değdiği yerde kabarcıklı birikinti kalır
 static func terumi_yoton_yokai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 1.2)
-	var tt = pj.tg(c, t, 16.0)
+	var tt_w = Combat.weak(pj.tg(c, t, 16.0))
 	var d = pj.fwd(c, t)
-	pj.after(0.3, func():
+	pj.after(0.3, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
+		var tt: Node3D = tt_w.get_ref()
 		var o = pj._mouth_pos(c) + d * 0.3
 		var end = (tt.global_position + Vector3.UP * 1.0) if tt and pj.live(tt) else o + d * 12.0 - Vector3.UP * 0.8
 		var mi = L.paste_mi(L.blob_mesh(0), L.K_GOO, {"bub": 0.4, "wob": 0.06, "near": Vector2(1.2, 3.0), "nscale": 1.3})
@@ -901,16 +910,17 @@ static func terumi_yoton_yokai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		tw.tween_callback(func():
 			L.paste_drops(pj, end, 14, 5.0, L.K_GOO, Vector3.UP, 0.9, 0.12, 1.6)
 			L.goo_pool(pj, end, 1.5, 4.5)
-			if tt and pj.live(tt):
-				_goo_stick(pj, tt))
+			var tt2: Node3D = tt_w.get_ref()
+			if tt2 and pj.live(tt2):
+				_goo_stick(pj, tt2))
 		tw.tween_interval(0.35)
 		tw.tween_method(L.pf(mi, "fade"), 1.0, 0.0, 0.3)
 		tw.tween_callback(mi.queue_free)
 		for k in 4:
 			pj.after(0.08 * k, func():
 				L.paste_drops(pj, o.lerp(end, 0.25 + k * 0.2), 3, 2.0, L.K_GOO, Vector3.DOWN, 0.6, 0.08, 1.2))
-		pj.after(0.3, func():
-			Combat.hit_zone(c, c.global_position, d, o.distance_to(end) + 1.5, 18.0, 2.5, pj.inf(c, "terumi_yoton_yokai", 1.8, {"knock": 8.0, "kind": "heavy", "element": "yoton", "burn": 5.0, "armor_break": 0.3}))))
+		pj.after(0.3, Combat.if_alive([c], func():
+			Combat.hit_zone(c, c.global_position, d, o.distance_to(end) + 1.5, 18.0, 2.5, pj.inf(c, "terumi_yoton_yokai", 1.8, {"knock": 8.0, "kind": "heavy", "element": "yoton", "burn": 5.0, "armor_break": 0.3}))))))
 	Sfx.play("water", c.global_position, 0.5)
 
 
@@ -936,9 +946,9 @@ static func _goo_stick(pj: PathJutsu, tt: Node3D) -> void:
 		pc.create_tween().tween_method(L.pf(pc, "stress"), 0.0, 0.8, 2.2)
 	var tw = root.create_tween()
 	for i in 4:
-		tw.tween_callback(func():
+		tw.tween_callback(Combat.if_alive([root], func():
 			if is_instance_valid(root) and root.is_inside_tree():
-				L.vapor(pj, root.global_position + Vector3.UP * 1.3, 0.7, 1.0, Vector3(0, 1.2, 0), Color(0.96, 0.94, 0.86, 0.45)))
+				L.vapor(pj, root.global_position + Vector3.UP * 1.3, 0.7, 1.0, Vector3(0, 1.2, 0), Color(0.96, 0.94, 0.86, 0.45))))
 		tw.tween_interval(0.5)
 	for pc in parts:
 		tw.parallel().tween_method(L.pf(pc, "fade"), 1.0, 0.0, 0.4)
@@ -1020,10 +1030,10 @@ static func _kazan_bomb(pj: PathJutsu, p0: Vector3, q: Vector3) -> void:
 	var dest = L.floor_at(q)
 	var hgt = randf_range(1.5, 3.0)
 	var tw = rk.create_tween()
-	tw.tween_method(func(u: float) -> void:
+	tw.tween_method(Combat.if_alive([rk], func(u: float) -> void:
 		if is_instance_valid(rk):
 			rk.global_position = p0.lerp(dest, u) + Vector3.UP * sin(u * PI) * hgt
-			rk.rotation = Vector3(u * 7.0, u * 4.0, 0.0), 0.0, 1.0, 0.6)
+			rk.rotation = Vector3(u * 7.0, u * 4.0, 0.0)), 0.0, 1.0, 0.6)
 	tw.tween_callback(func():
 		L.lava_pool(pj, dest, 0.6, 2.5, 1.0)
 		L.lava_drops(pj, dest + Vector3.UP * 0.2, 4, 3.0, Vector3.UP, 0.7, 0.07))
@@ -1046,7 +1056,7 @@ static func kako_yogan_ken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	_drip_from(pj, hands, 1.2, 0.1)
 	pj._jump_at(c, tt, 0.4, 8.0)
 	for k in 5:
-		pj.after(0.2 + k * 0.17, func():
+		pj.after(0.2 + k * 0.17, Combat.if_alive([c], func():
 			if not pj.live(c):
 				return
 			pj.anim(c, ["punch", "punch2", "cross", "jab", "cross"][k], 2.0)
@@ -1054,7 +1064,7 @@ static func kako_yogan_ken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_ken_hit(pj, c, at, k)
 			_impact_marks(pj, at, 0.8 + k * 0.2)
 			var info = pj.inf(c, "kako_yogan_ken", 0.5 + k * 0.15, {"knock": 3.0 + k * 3.0, "kind": "heavy", "element": "yoton", "burn": 2.0})
-			_melee_marks(pj, pj.hit(c, at, 2.0, info), info))
+			_melee_marks(pj, pj.hit(c, at, 2.0, info), info)))
 	Sfx.play("fire", c.global_position, 1.0)
 
 
@@ -1086,9 +1096,9 @@ static func _ken_hit(pj: PathJutsu, c: Node3D, at: Vector3, k: int) -> void:
 	var bs = sp.basis
 	sp.basis = bs * Basis.from_scale(Vector3(0.1, 0.1, 0.04))
 	var st = sp.create_tween()
-	st.tween_method(func(u: float) -> void:
+	st.tween_method(Combat.if_alive([sp], func(u: float) -> void:
 		if is_instance_valid(sp):
-			sp.basis = bs * Basis.from_scale(Vector3(0.1 + 0.55 * s * u, 0.1 + 0.5 * s * u, 0.04 + 0.08 * u)), 0.0, 1.0, 0.12)
+			sp.basis = bs * Basis.from_scale(Vector3(0.1 + 0.55 * s * u, 0.1 + 0.5 * s * u, 0.04 + 0.08 * u))), 0.0, 1.0, 0.12)
 	st.tween_interval(0.12)
 	st.tween_method(L.pf(sp, "fade"), 1.0, 0.0, 0.25)
 	st.tween_callback(sp.queue_free)
@@ -1109,15 +1119,17 @@ static func _ken_hit(pj: PathJutsu, c: Node3D, at: Vector3, k: int) -> void:
 ## Lav Fıskiyeleri: geniş alan boyunca yer, merkezden dışa doğru kızgın çatlak ağıyla yarılır; 4 sn boyunca çatlaklardan rastgele
 ## yerlerde ince, hızlı lav fıskiyeleri fışkırır (her birinin dibinde kızgın ağız, tepesinden ağır damla yağmuru, dipte küçük gölcük)
 static func kako_yoton_kansen(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.0)
 	var at = pj.gp(Jutsu._aim_ground(c, t, 8.0, 20.0))
 	L.crack_zone(at, 10.0, 6.0)
 	L.cracks(pj, at, 8.0, 5.5, 1.1, 0.6, 2.0)
 	L.glow(pj, at + Vector3.UP * 0.4, 6.0, Color(1.0, 0.5, 0.15, 0.5), 1.2)
 	pj.every(4.0, 0.25, func(_i, _k):
+		var c_: Node3D = c_w.get_ref()
 		var q = at + Vector3(randf_range(-7, 7), 0, randf_range(-7, 7))
 		_geyser(pj, q, randf_range(3.0, 6.0))
-		pj.hit(c, q + Vector3.UP, 1.8, pj.inf(c, "kako_yoton_kansen", 0.4, {"knock": 2.0, "launch": 6.0, "kind": "heavy", "element": "yoton", "burn": 3.0})), Callable())
+		pj.hit(c_, q + Vector3.UP, 1.8, pj.inf(c_, "kako_yoton_kansen", 0.4, {"knock": 2.0, "launch": 6.0, "kind": "heavy", "element": "yoton", "burn": 3.0})), Callable())
 	Sfx.play("fire", at, 0.5)
 
 
@@ -1166,12 +1178,12 @@ static func yoton_gomu_heki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			v.y = 0
 			e.velocity += v.normalized() * 10.0 + Vector3.UP * 3.0
 			_wall_dent(wall))
-	pj.after(6.0, func():
+	pj.after(6.0, Combat.if_alive([wall], func():
 		if not is_instance_valid(wall):
 			return
 		var mw = wall.create_tween()
 		mw.tween_property(wall, "scale", Vector3(1.15, 0.05, 1.15), 0.4).set_ease(Tween.EASE_IN)
-		mw.tween_callback(wall.queue_free))
+		mw.tween_callback(wall.queue_free)))
 	L.kill(pj, 6.7, wall)   # atan bu arada ölürse duvar yerde kalmasın
 	Sfx.play("water", c.global_position, 0.5)
 
@@ -1223,9 +1235,9 @@ static func _wall_dent(wall: Node3D) -> void:
 	var tw = wall.create_tween()
 	tw.tween_property(wall, "scale", Vector3(1.04, 0.95, 0.75), 0.08)
 	tw.tween_property(wall, "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-	tw.tween_callback(func():
+	tw.tween_callback(Combat.if_alive([wall], func():
 		if is_instance_valid(wall):
-			wall.remove_meta("dent"))
+			wall.remove_meta("dent")))
 
 
 ## Ağızdan dökülen lastik akıntısı: kalın halat ağızdan yere uzar, sonra incelip kopar
@@ -1234,7 +1246,7 @@ static func _rubber_pour(pj: PathJutsu, o: Vector3, to: Vector3) -> void:
 	mi.mesh = null
 	pj.get_tree().current_scene.add_child(mi)
 	var tw = mi.create_tween()
-	tw.tween_method(func(u: float) -> void:
+	tw.tween_method(Combat.if_alive([mi], func(u: float) -> void:
 		if not is_instance_valid(mi):
 			return
 		var pts = []
@@ -1243,7 +1255,7 @@ static func _rubber_pour(pj: PathJutsu, o: Vector3, to: Vector3) -> void:
 			var v = (k / 7.0) * minf(1.0, u * 1.6)
 			pts.append(o.lerp(to, v) + Vector3.UP * sin(v * PI) * 0.5)
 			rr.append((0.12 + v * 0.18) * (1.0 - maxf(0.0, u - 0.6) * 2.0))
-		mi.mesh = L.tube_mesh(pts, rr, 8, 0.12, u * 2.0, 0.8), 0.0, 1.0, 0.45)
+		mi.mesh = L.tube_mesh(pts, rr, 8, 0.12, u * 2.0, 0.8)), 0.0, 1.0, 0.45)
 	tw.tween_callback(mi.queue_free)
 
 
@@ -1256,7 +1268,7 @@ static func yoton_gomudama(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	if tt == null:
 		return
 	_rubber_lasso(pj, c, tt)
-	pj.after(0.35, func():
+	pj.after(0.35, Combat.if_alive([tt], func():
 		if not pj.live(tt):
 			return
 		var ball = _rubber_ball()
@@ -1273,7 +1285,7 @@ static func yoton_gomudama(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_rubber_pop(pj, ball))
 		tw.tween_callback(ball.queue_free)
 		pj.st(tt, "bind", 3.0)
-		tt.take_hit(pj.inf(c, "yoton_gomudama", 0.6, {"knock": 0.0, "kind": "heavy"})))
+		tt.take_hit(pj.inf(c, "yoton_gomudama", 0.6, {"knock": 0.0, "kind": "heavy"}))))
 	Sfx.play("water", c.global_position, 0.6)
 
 
@@ -1312,7 +1324,7 @@ static func _rubber_lasso(pj: PathJutsu, c: Node3D, tt: Node3D) -> void:
 	mi.mesh = null
 	pj.get_tree().current_scene.add_child(mi)
 	var tw = mi.create_tween()
-	tw.tween_method(func(u: float) -> void:
+	tw.tween_method(Combat.if_alive([mi, c, tt], func(u: float) -> void:
 		if not is_instance_valid(mi) or not pj.live(c) or not pj.live(tt):
 			return
 		var o = pj._mouth_pos(c)
@@ -1324,7 +1336,7 @@ static func _rubber_lasso(pj: PathJutsu, c: Node3D, tt: Node3D) -> void:
 			var v = (k / 7.0) * reach
 			pts.append(o.lerp(to, v) + Vector3.UP * sin(v * PI) * 0.4)
 			rr.append(lerpf(0.1, 0.04, reach) * (1.0 + 0.5 * v))
-		mi.mesh = L.tube_mesh(pts, rr, 6, 0.1, u * 2.0, 0.8), 0.0, 1.0, 0.38)
+		mi.mesh = L.tube_mesh(pts, rr, 6, 0.1, u * 2.0, 0.8)), 0.0, 1.0, 0.38)
 	tw.tween_callback(mi.queue_free)
 
 
@@ -1335,7 +1347,7 @@ static func yoton_gomu_kosoku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 18.0)
 	pj.busy(c, 0.8)
 	for k in 3:
-		pj.after(0.2 + k * 0.1, func():
+		pj.after(0.2 + k * 0.1, Combat.if_alive([c], func():
 			if not pj.live(c):
 				return
 			var o = pj._mouth_pos(c)
@@ -1349,31 +1361,33 @@ static func yoton_gomu_kosoku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 					gum.create_tween().tween_method(L.pf(gum, "stress"), 0.0, 1.0, 2.0)
 					var tw = gum.create_tween()
 					tw.tween_property(gum, "scale", Vector3.ONE * 0.35 * 2.2, 2.0)
-					tw.tween_callback(func():
+					tw.tween_callback(Combat.if_alive([gum], func():
 						if is_instance_valid(gum):
 							_gum_pop(pj, gum)
 							if pj.live(h):
 								h.take_hit(pj.inf(c, "yoton_gomu_kosoku", 0.6, {"knock": 10.0, "launch": 3.0, "kind": "heavy"}))
-							gum.queue_free())
+							gum.queue_free()))
 				else:
 					L.paste_drops(pj, pp, 5, 3.0, L.K_RUBBER, Vector3.UP, 0.8, 0.07, 1.0))
-			_kosoku_string(pj, pr, o))
+			_kosoku_string(pj, pr, o)))
 	Sfx.play("water", c.global_position, 0.8)
 
 
 ## Damla ile ağız arasında gerilip incelen, 0.22 sn sonra kopup geri çekilen lastik ip
 static func _kosoku_string(pj: PathJutsu, pr: Node3D, o: Vector3) -> void:
+	var pr_w = weakref(pr)
 	var mi = L.paste_mi(L.blob_mesh(0), L.K_RUBBER, {"stress": 1.0, "wob": 0.0, "nscale": 3.0, "near": Vector2(0.6, 1.5)})
 	mi.mesh = null
 	pj.get_tree().current_scene.add_child(mi)
 	var tw = mi.create_tween()
-	tw.tween_method(func(u: float) -> void:
+	tw.tween_method(Combat.if_alive([mi], func(u: float) -> void:
+		var pr_: Node3D = pr_w.get_ref()
 		if not is_instance_valid(mi):
 			return
-		if not is_instance_valid(pr) or not pr.is_inside_tree():
+		if not is_instance_valid(pr_) or not pr_.is_inside_tree():
 			mi.mesh = null
 			return
-		var e = pr.global_position
+		var e = pr_.global_position
 		var snap = maxf(0.0, (u - 0.7) / 0.3)
 		var a = o.lerp(e, snap * 0.5)
 		var b = e.lerp(o, snap * 0.5)
@@ -1383,7 +1397,7 @@ static func _kosoku_string(pj: PathJutsu, pr: Node3D, o: Vector3) -> void:
 			var v = k / 4.0
 			pts.append(a.lerp(b, v) + Vector3.DOWN * sin(v * PI) * 0.08)
 			rr.append(0.035 * (1.0 - snap * 0.7) * (1.0 - 0.5 * sin(v * PI)))
-		mi.mesh = L.tube_mesh(pts, rr, 5, 0.0, 0.0, 0.6), 0.0, 1.0, 0.3)
+		mi.mesh = L.tube_mesh(pts, rr, 5, 0.0, 0.0, 0.6)), 0.0, 1.0, 0.3)
 	tw.tween_callback(mi.queue_free)
 
 

@@ -74,7 +74,7 @@ static func _shader(key: String, code: String) -> Shader:
 	var k = "sh:" + key
 	if not _cache.has(k):
 		var s = Shader.new()
-		s.code = code
+		s.code = Game.sh(code)
 		_cache[k] = s
 	return _cache[k]
 
@@ -701,16 +701,16 @@ static func mateki_mugen_onsa(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	if m and m.has_method("hold_temp"):
 		m.hold_temp("mateki", 1.2, "Right", 1.0)
 	for k in 5:
-		pj.after(k * 0.12, func():
+		pj.after(k * 0.12, Combat.if_alive([c], func():
 			if pj.live(c):
-				_sound_ripple(pj, c, k))
-	pj.after(0.5, func():
+				_sound_ripple(pj, c, k)))
+	pj.after(0.5, Combat.if_alive([c], func():
 		if not is_instance_valid(c):
 			return
 		for e in pj.enemies_near(c, c.global_position, 16.0):
 			pj.st(e, "stun", 3.0)
 			_sound_stakes(pj, e, 3.0)
-			Combat.popup_text(e.global_position + Vector3.UP * 2.4, "Ses zinciri!", red))
+			Combat.popup_text(e.global_position + Vector3.UP * 2.4, "Ses zinciri!", red)))
 	Sfx.play("genjutsu", c.global_position, 1.6)
 
 
@@ -818,10 +818,10 @@ static func magen_kokoni_arazu_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> 
 	pj.decoy(c, c.global_position + c.face_dir() * 2.0, 8.0)
 	if c.get("model"):
 		c.model.visible = false
-		pj.after(5.0, func():
+		pj.after(5.0, Combat.if_alive([c], func():
 			if is_instance_valid(c):
 				c.model.visible = true
-				_mirage_release(pj, c))
+				_mirage_release(pj, c)))
 	Sfx.play("genjutsu", c.global_position, 1.3)
 
 
@@ -1131,15 +1131,19 @@ static func _kai_shatter(pj: PathJutsu, c: Node3D, fallback: Vector3, h: float) 
 ## her birini turkuaz çatı biçimli ışık çizgisi çerçeveler, önünde kopya durur. Kopya dağılınca kemer kırılır, bambular
 ## kıymık kıymık çöker, yerde turkuaz şok halkası (sersemletme alanı) yayılır.
 static func magen_niju_kokoni_arazu_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var fd: Vector3 = c.face_dir()
 	for side in [-1.0, 1.0]:
 		var p = c.global_position + c.global_transform.basis.x * side * 3.0
 		var grove = _bamboo_gate(pj, pj.gp(p), fd, 4.3)
+		var grove_w = Combat.weak(grove)
 		pj.decoy(c, p, 4.0, func(q: Vector3):
-			_gate_burst(pj, q, grove)
-			if not is_instance_valid(c):
+			var grove_ = grove_w.get_ref()
+			var c_: Node3D = c_w.get_ref()
+			_gate_burst(pj, q, grove_)
+			if not is_instance_valid(c_):
 				return
-			for e in pj.enemies_near(c, q, 5.0):
+			for e in pj.enemies_near(c_, q, 5.0):
 				pj.st(e, "stun", 2.0))
 	for e in pj.enemies_near(c, c.global_position, 20.0):
 		if e.has_method("lose_target"):
@@ -1399,9 +1403,9 @@ static func genjutsu_suzune_bunshin(pj: PathJutsu, c: Node3D, t: Node3D) -> void
 	var gold = Color(1, 0.88, 0.45)
 	_bell(pj, c)
 	for k in 4:
-		pj.after(k * 0.12, func():
+		pj.after(k * 0.12, Combat.if_alive([c], func():
 			if pj.live(c):
-				_chime_arcs(pj, c, k))
+				_chime_arcs(pj, c, k)))
 	if tt == null:
 		return
 	for k in 6:
@@ -1486,9 +1490,9 @@ static func sosai_no_ne(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	pj.busy(c, 0.5)
 	pj.anim(c, "cast", 1.4)
 	for k in 5:
-		pj.after(k * 0.08, func():
+		pj.after(k * 0.08, Combat.if_alive([c], func():
 			if pj.live(c):
-				_null_bubble(pj, c.global_position + Vector3.UP * 1.3, 3.0 + k * 2.5, k))
+				_null_bubble(pj, c.global_position + Vector3.UP * 1.3, 3.0 + k * 2.5, k)))
 	for p in pj.get_tree().get_nodes_in_group("projectiles"):
 		if p.get("shooter") != c and p.global_position.distance_to(c.global_position) < 10.0:
 			_cancel_mark(pj, p.global_position)
@@ -1673,13 +1677,13 @@ static func magen_gamarinsho(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	var col = Color(0.85, 0.35, 0.4)
 	_duet(pj, c, toads, 1.6)
 	Sfx.play("genjutsu", c.global_position, 0.4)
-	pj.after(1.6, func():
+	pj.after(1.6, Combat.if_alive([c], func():
 		if not is_instance_valid(c):
 			return
 		for e in pj.enemies_near(c, c.global_position, 22.0):
 			pj.st(e, "stun", 7.0)
 			_toad_chorus(pj, e, 7.0)
-			Combat.popup_text(e.global_position + Vector3.UP * 2.4, "Gamarinshō!", col))
+			Combat.popup_text(e.global_position + Vector3.UP * 2.4, "Gamarinshō!", col)))
 	pj.after(2.2, func():
 		for ba in elders:
 			if is_instance_valid(ba):
@@ -1790,6 +1794,8 @@ static func _toad_chorus(pj: PathJutsu, e: Node3D, dur: float) -> void:
 ## mor ruh solucanları dans ederek hedeflerin içinden geçer ve ısırır, değdikleri yerde mor buhar dağılır. Sonunda Doki'ler
 ## yarıklara geri gömülür.
 static func makyo_no_ran(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var t_w = weakref(t)
+	var c_w = weakref(c)
 	pj.busy(c, 1.4)
 	pj.anim(c, "cast", 1.0)
 	var dokis = []
@@ -1803,26 +1809,29 @@ static func makyo_no_ran(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		dk.create_tween().tween_property(dk, "global_position", dp, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		dokis.append(dk)
 	Sfx.play("genjutsu", c.global_position, 0.8)
-	pj.after(0.6, func():
+	pj.after(0.6, Combat.if_alive([c], func():
+		var t_: Node3D = t_w.get_ref()
 		if not is_instance_valid(c):
 			return
 		var foes = pj.enemies_near(c, c.global_position, 26.0)
-		if foes.is_empty() and t != null and pj.live(t):
-			foes = [t]
+		if foes.is_empty() and t_ != null and pj.live(t_):
+			foes = [t_]
 		for k in 9:
 			pj.after(k * 0.12, func():
+				var c__: Node3D = c_w.get_ref()
 				if foes.is_empty():
 					return
 				var dk = dokis[k % dokis.size()]
 				var tgt = foes[k % foes.size()]
-				if not is_instance_valid(dk) or not pj.live(tgt) or not pj.live(c):
+				if not is_instance_valid(dk) or not pj.live(tgt) or not pj.live(c__):
 					return
 				_soul_worm(pj, dk.mouth_pos(), tgt.global_position + Vector3.UP * 1.0 + Vector3(randf_range(-1, 1), randf_range(0, 1), randf_range(-1, 1)), 0.7, func(p: Vector3):
+					var c___: Node3D = c_w.get_ref()
 					_motes(pj, p, 16, Color(0.75, 0.5, 0.8, 0.9), Color(0.3, 0.18, 0.38, 0.6), 0.55, 4.0, 0.6, 0.22, false)
-					if pj.live(c):
-						for h in pj.hit(c, p, 1.6, pj.inf(c, "makyo_no_ran", 0.2, {"knock": 2.0, "kind": "light", "pierce_guard": true})):
+					if pj.live(c___):
+						for h in pj.hit(c___, p, 1.6, pj.inf(c___, "makyo_no_ran", 0.2, {"knock": 2.0, "kind": "light", "pierce_guard": true})):
 							pj.st(h, "slow", 2.0)   # fiziksel enerjisi ısırılan beden ağırlaşır
-							Combat.popup_text(h.global_position + Vector3.UP * 2.3, "Ruh ısırığı!", Color(0.85, 0.55, 0.85)))))
+							Combat.popup_text(h.global_position + Vector3.UP * 2.3, "Ruh ısırığı!", Color(0.85, 0.55, 0.85))))))
 	pj.after(3.0, func():
 		for dk in dokis:
 			if is_instance_valid(dk):

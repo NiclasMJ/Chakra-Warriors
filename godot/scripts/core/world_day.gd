@@ -644,7 +644,12 @@ static func meet(v: Node, silent := false) -> void:
 	var fs = LazyFx.g("Friends").all()
 	if fid == "" or not fs.has(fid):
 		return
-	var f: Dictionary = fs[fid]
+	fill_from(fs[fid], p)
+	LazyFx.g("Friends").tag(v)
+
+
+## Tanıdık kaydını dünyadaki gerçek kişiye bağlar ve kimliğini ondan alır (tanışmanın her yolu bunu çağırır: sokak, yol takımı, düello)
+static func fill_from(f: Dictionary, p: Dictionary) -> void:
 	f["wid"] = String(p["id"])
 	f["clan"] = String(p["clan"])
 	f["eye"] = (p.get("eye", [0, 0]) as Array).duplicate()
@@ -658,7 +663,6 @@ static func meet(v: Node, silent := false) -> void:
 		var q: Dictionary = r[0]
 		fam.append({"rel": String(r[1]).capitalize(), "name": String(q["name"]), "alive": WorldPeople.alive(q)})
 	f["family"] = fam
-	LazyFx.g("Friends").tag(v)
 
 
 ## Dünyadaki kişi öldü / kaçtı: tanıdığınsa haberi sana da gelir
@@ -668,16 +672,171 @@ static func on_death(p: Dictionary, why: String) -> void:
 	if kv != "":
 		p.erase("kage")
 		Kage.succeed(kv, "öldü")   # Kage olan gerçek kişi öldü: köy halef seçer
-	var fid = friend_of(String(p["id"]))
-	if fid == "":
+	# o an köyde geziyorsa sahneden çekilir (öldüğü yerde yatan beden kalır)
+	var n = staged(String(p["id"]))
+	if n is Villager and not n.dead and not n.has_meta("corpse"):
+		n.vanish()
+	_family_mark(String(p["name"]), "", String(p["village"]), false)
+	var fs = LazyFx.g("Friends").all()
+	var mine: Array = fs.keys().filter(func(k): return String(fs[k].get("wid", "")) == String(p["id"]))
+	var known: bool = mine.any(func(k): return String(fs[k].get("status", "")) == "öldü")
+	for id in mine:
+		var f: Dictionary = fs[id]
+		if String(f.get("status", "")) == "öldü":
+			continue
+		if String(f.get("status", "")) == "kaçak":
+			f["rogue"] = true   # kaçak öldü: köy cenazesi yapılmaz
+		f["status"] = "öldü"
+		f["party"] = false
+		f["news"] = why
+		if known:   # aynı kişiyle iki kez tanışılmış (eski kayıt): ikinci cenaze / ikinci mezar taşı olmaz
+			f["twin"] = true
+			f["buried"] = true
+			f["died_t"] = Time.get_unix_time_from_system()
+			continue
+		known = true
+		Hud.msg("Acı haber: tanıdığın %s öldü. (%s)" % [String(p["name"]), why], Color(1, 0.6, 0.55), 8.0)
+
+
+# ====================================================================== tek kişi, tek hayat
+## 2026-12-30 Discord fix2.png: mezar taşında adı yazan ninja köyde eşiyle geziyordu. Tanıdığın kişinin iki kaydı var (tanıdıkların +
+## dünya nüfusu / klan nüfusu) ve ölümü on ayrı yer yalnız tanıdık kaydına yazıyordu. Ölümü yazan her yer yerine sonuç burada
+## eşitlenir: kim, nerede, nasıl öldürürse öldürsün (eski kayıtlarda önceden ölmüş olanlar dahil) dünyadaki kişi de ölür;
+## eşi dul kalır, ailesi yas tutar. Dirilen de iki kayıtta birden dirilir.
+static var _sync_t := 0.0
+
+
+static func sync_tick(dt: float) -> void:
+	_sync_t -= dt
+	if _sync_t > 0.0:
 		return
-	var f: Dictionary = LazyFx.g("Friends").all()[fid]
-	if String(f.get("status", "")) != "":
+	_sync_t = 1.0
+	sync_deaths()
+
+
+static func sync_deaths() -> void:
+	if not WorldPeople.data().get("init", false):
 		return
-	f["status"] = "öldü"
-	f["party"] = false
-	f["news"] = why
-	Hud.msg("Acı haber: tanıdığın %s öldü. (%s)" % [String(p["name"]), why], Color(1, 0.6, 0.55), 8.0)
+	var fs = LazyFx.g("Friends").all()
+	_link_teams(fs)
+	for id in fs.keys():
+		var f: Dictionary = fs[id]
+		if String(f.get("status", "")) == "öldü":
+			if not f.get("wdead", false):
+				f["wdead"] = true
+				_close_life(String(id), f)
+		elif String(f.get("wid", "")) != "" and String(f.get("status", "")) == "":
+			var p = WorldPeople.get_p(String(f["wid"]))
+			if p.is_empty() or WorldPeople.alive(p):
+				continue
+			# tanıdığın yaşıyor, dünya kaydı ölü (eski kayıt)
+			var twin_dead: bool = fs.values().any(func(o): return String(o.get("wid", "")) == String(f["wid"]) and String(o.get("status", "")) == "öldü")
+			if twin_dead or p.get("slain_by_player", false):
+				f["status"] = "öldü"
+				f["party"] = false
+				if twin_dead:
+					f["twin"] = true
+					f["buried"] = true
+					f["died_t"] = Time.get_unix_time_from_system()
+			else:
+				WorldPeople.revive(p)   # Rinne Tensei ile dönmüş ya da bağı sonradan kurulmuş: yanında yaşayan kişi sağdır
+
+
+## Eski kayıt: yol takımındayken tanışılanların dünya kimliği yazılmamıştı (bir kez)
+static func _link_teams(fs: Dictionary) -> void:
+	if Game.profile.get("team_wid_v1", false):
+		return
+	Game.profile["team_wid_v1"] = true
+	var vt = Game.profile.get("vteams", {})
+	if not vt is Dictionary:
+		return
+	for vid in vt:
+		for tm in vt[vid]:
+			for pe in tm["people"]:
+				var fid := String(pe.get("fid", ""))
+				if String(pe.get("wid", "")) != "" and fs.has(fid) and String(fs[fid].get("wid", "")) == "":
+					fs[fid]["wid"] = String(pe["wid"])
+
+
+## Ölen tanıdığın dünyadaki hayatı kapanır. Bağı olmayan eski kayıtta aynı köyün aynı adlı kişisi odur; o zaten belliyse
+## ölenin adını taşıyan başka biri kalmasın diye adaşı yeni ad alır.
+static func _close_life(id: String, f: Dictionary) -> void:
+	var CF = LazyFx.g("ClanFolk")
+	var nm := String(f.get("name", ""))
+	var vil := String(f.get("village", Progress.home()))
+	var fem: bool = String((f.get("look", {}) as Dictionary).get("gender", "m")) == "f"
+	_family_mark(nm, id, vil, false)
+	var lg: Array = f.get("log", [])
+	var why: String = String(lg[-1]) if not lg.is_empty() else "Bir görevde öldü"
+	# ailen, çocuğun, öğrencin: kimliği belli, dünyada karşılığı aranmaz
+	var done: bool = f.has("kin") or bool(f.get("child", false)) or bool(f.get("pupil", false)) or f.has("gen")
+	var p: Dictionary = WorldPeople.get_p(String(f.get("wid", "")))
+	if not p.is_empty():
+		done = true
+		_end_person(p, f, why)
+	var cf: Array = f.get("cf", [])
+	if cf.size() == 3:
+		var m: Dictionary = CF.rec(String(cf[0]), String(cf[1])).get("m", {}).get(String(cf[2]), {})
+		if not m.is_empty():
+			done = true
+			CF.kill_one(String(cf[0]), String(cf[1]), m, why)
+	if not " " in nm:
+		return   # soyadsız ad kimlik sayılmaz
+	for q in WorldPeople.all().values():
+		if String(q["name"]) != nm or String(q["village"]) != vil or bool(q["female"]) != fem or not WorldPeople.alive(q) or friend_of(String(q["id"])) != "":
+			continue
+		if not done:
+			done = true
+			f["wid"] = String(q["id"])
+			_end_person(q, f, why)
+		else:
+			q["name"] = WorldPeople.fresh_name(String(q["clan"]), fem, nm.get_slice(" ", 0))
+	var c := String(f.get("clan", ""))
+	if c == "" or not (CF.D().get(vil, {}) as Dictionary).has(c):
+		return   # nüfusu henüz kurulmamış klan
+	for m in CF.members(vil, c):
+		if CF.pname(m, c) != nm or bool(m["f"]) != fem:
+			continue
+		if not done:
+			done = true
+			f["cf"] = [vil, c, String(m["id"])]
+			CF.kill_one(vil, c, m, why)
+		else:
+			m["g"] = WorldPeople.fresh_name(c, fem, "").get_slice(" ", 1)
+
+
+static func _end_person(p: Dictionary, f: Dictionary, why: String) -> void:
+	if not WorldPeople.alive(p):
+		return
+	if f.get("slain_by_player", false):
+		p["slain_by_player"] = true   # ailesi bunu unutmaz
+	var bg: Dictionary = WorldPeople.bingo_of(p)
+	WorldPeople._die(p, why)
+	if not bg.is_empty():
+		bg["status"] = "dead"
+		bg["tracked"] = false
+
+
+## Diğer tanıdıkların aile kaydında bu kişi: öldü / döndü
+static func _family_mark(nm: String, fid: String, vil: String, is_alive: bool) -> void:
+	for o in LazyFx.g("Friends").all().values():
+		for m in o.get("family", []):
+			if (fid != "" and String(m.get("fid", "")) == fid) or (" " in nm and String(m.get("name", "")) == nm and String(o.get("village", "")) == vil):
+				m["alive"] = is_alive
+
+
+## Tanıdık dirildi (Friends.revive): dünyadaki kaydı da döner
+static func on_revive(id: String, f: Dictionary, why: String) -> void:
+	var p: Dictionary = WorldPeople.get_p(String(f.get("wid", "")))
+	if not p.is_empty() and not WorldPeople.alive(p):
+		WorldPeople.revive(p, LazyFx.g("Friends").is_rogue(f))
+		WorldPeople.log_event(p, why)
+	var cf: Array = f.get("cf", [])
+	if cf.size() == 3:
+		var m: Dictionary = LazyFx.g("ClanFolk").rec(String(cf[0]), String(cf[1])).get("m", {}).get(String(cf[2]), {})
+		for k in ["d", "w", "dt", "by_player"]:
+			m.erase(k)
+	_family_mark(String(f.get("name", "")), id, String(f.get("village", "")), true)
 
 
 # ====================================================================== büyük olaylar: gerçek ninjalar

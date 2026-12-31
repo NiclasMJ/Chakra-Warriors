@@ -154,7 +154,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	var k = "m:" + key
 	if not _c.has(k):
 		var s = Shader.new()
-		s.code = code
+		s.code = Game.sh(code)
 		var m = ShaderMaterial.new()
 		m.shader = s
 		_c[k] = m
@@ -323,15 +323,18 @@ static func _motes(p, at: Vector3, n: int, spread: float, life: float) -> void:
 
 ## Kanon (Kagerō): dört ateşböceği kanadı, güçlü enerji boşalması, anlık yer değiştirme; kullanan ölümün eşiğinde kalır
 static func kagero_utakata(p, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var id = "kagero_utakata"
 	p.busy(c, 2.3)
 	p.anim(c, "cast", 0.9)
 	c.set_meta("utakata_lock", Game.now() + UTAKATA_LOCK)
 	var tt = p.tg(c, t, 24.0)
+	var tt_w = Combat.weak(tt)
 	var s = {"d": p._face(c, tt), "fired": false, "moved": false, "T": 0.0}
 	var dirs = [Vector2(0.72, 0.7), Vector2(-0.72, 0.7), Vector2(0.62, -0.78), Vector2(-0.62, -0.78)]
 	var lens = [2.5, 2.5, 2.05, 2.05]
 	var holder = Node3D.new()
+	var holder_w = Combat.weak(holder)
 	p.scene_add(holder, c.global_position)
 	var wings = []
 	for i in 4:
@@ -349,35 +352,38 @@ static func kagero_utakata(p, c: Node3D, t: Node3D) -> void:
 	var core = _strip(p, _mat("ut_blast", BLAST_SH))
 	Sfx.play("charge", c.global_position, 1.35, 0.9)
 	var tick = func(_i, k: float) -> void:
-		if not p.live(c):
+		var tt_ = tt_w.get_ref()
+		var holder_ = holder_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if not p.live(c_):
 			return
 		var T = k * 2.2
 		var d: Vector3 = s["d"]
-		if T < 0.8 and c is CharacterBody3D:
-			c.velocity.y = maxf(c.velocity.y, 1.6)
+		if T < 0.8 and c_ is CharacterBody3D:
+			c_.velocity.y = maxf(c_.velocity.y, 1.6)
 		var open = smoothstep(0.0, 0.45, T) * (1.0 - smoothstep(1.85, 2.2, T))
 		var side = Vector3.UP.cross(d).normalized()
-		holder.global_transform = Transform3D(Basis(side, Vector3.UP, d), c.global_position + Vector3.UP * 1.22 - d * 0.2)
+		holder_.global_transform = Transform3D(Basis(side, Vector3.UP, d), c_.global_position + Vector3.UP * 1.22 - d * 0.2)
 		for w in wings:
 			w.set_instance_shader_parameter("open_k", maxf(open, 0.001))
 		if T >= 0.8 and not bool(s["moved"]):
 			s["moved"] = true
-			_motes(p, c.global_position + Vector3.UP, 26, 2.0, 0.8)
-			if p.live(tt):
-				var to: Vector3 = tt.global_position - d.rotated(Vector3.UP, 0.5) * 6.5
-				to.y = maxf(p.gp(to).y, tt.global_position.y)
-				c.global_position = PlayerCombat.safe_dest(c, c.global_position, to)
-				s["d"] = p._face(c, tt)
-			Sfx.play("whoosh", c.global_position, 1.5, 0.8)
+			_motes(p, c_.global_position + Vector3.UP, 26, 2.0, 0.8)
+			if p.live(tt_):
+				var to: Vector3 = tt_.global_position - d.rotated(Vector3.UP, 0.5) * 6.5
+				to.y = maxf(p.gp(to).y, tt_.global_position.y)
+				c_.global_position = PlayerCombat.safe_dest(c_, c_.global_position, to)
+				s["d"] = p._face(c_, tt_)
+			Sfx.play("whoosh", c_.global_position, 1.5, 0.8)
 		if T >= 1.15 and T < 1.85:
 			var fk = sin(clampf((T - 1.15) / 0.7, 0.0, 1.0) * PI)
 			var nd: Vector3 = s["d"]
-			var from = c.global_position + Vector3.UP * 1.22
-			var aim: Vector3 = _chest(tt) if p.live(tt) else from + nd * 18.0
+			var from = c_.global_position + Vector3.UP * 1.22
+			var aim: Vector3 = _chest(tt_) if p.live(tt_) else from + nd * 18.0
 			var conv = from.lerp(aim, 0.28)
 			for i in 4:
 				var loc = Vector3(dirs[i].x, dirs[i].y, 0.0).normalized() * lens[i] * 0.92
-				var tip = holder.to_global(loc)
+				var tip = holder_.to_global(loc)
 				var pts = []
 				for j in 11:
 					pts.append(_bez(tip, conv, aim, j / 10.0))
@@ -393,19 +399,21 @@ static func kagero_utakata(p, c: Node3D, t: Node3D) -> void:
 			(core[1] as ImmediateMesh).clear_surfaces()
 		if T >= 1.3 and not bool(s["fired"]):
 			s["fired"] = true
-			_utakata_blast(p, c, tt, id, s["d"])
+			_utakata_blast(p, c_, tt_, id, s["d"])
 	var done = func() -> void:
-		_free(holder)
+		var holder_ = holder_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		_free(holder_)
 		for r in rays:
 			_free(r[0])
 		_free(core[0])
-		if not p.live(c):
+		if not p.live(c_):
 			return
-		c.hp = minf(c.hp, maxf(1.0, float(c.max_hp) * 0.05))
-		if c.get("chakra") != null:
-			c.chakra = 0.0
-		p.st(c, "stun", 1.8)
-		Combat.popup_text(c.global_position + Vector3.UP * 2.3, "Ölümün eşiğinde!", Color(0.7, 0.92, 1.0))
+		c_.hp = minf(c_.hp, maxf(1.0, float(c_.max_hp) * 0.05))
+		if c_.get("chakra") != null:
+			c_.chakra = 0.0
+		p.st(c_, "stun", 1.8)
+		Combat.popup_text(c_.global_position + Vector3.UP * 2.3, "Ölümün eşiğinde!", Color(0.7, 0.92, 1.0))
 	p.every(2.2, STEP, tick, done)
 
 
@@ -446,11 +454,13 @@ static func _bat_mesh() -> ArrayMesh:
 
 ## Kanon (Rinji): ultrasesle yarasalara söz geçirir: çevreyi aratır, onlara güçlü ses dalgası saldırttırır
 static func komori_seichu(p, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var id = "komori_seichu"
 	p.busy(c, 0.7)
 	p.anim(c, "cast", 1.5)
 	Combat.start_sensing(c, 30.0, 14.0)
 	var tt = p.tg(c, t, 26.0)
+	var tt_w = Combat.weak(tt)
 	var d: Vector3 = p._face(c, tt)
 	var n = 16
 	var mm = MultiMesh.new()
@@ -464,6 +474,7 @@ static func komori_seichu(p, c: Node3D, t: Node3D) -> void:
 		var g = randf_range(0.85, 1.1)
 		mm.set_instance_color(i, Color(g, g, g))
 	var mi = MultiMeshInstance3D.new()
+	var mi_w = Combat.weak(mi)
 	mi.multimesh = mm
 	mi.material_override = _mat("bat", BAT_SH)
 	mi.custom_aabb = AABB(Vector3.ONE * -60.0, Vector3.ONE * 120.0)
@@ -474,9 +485,11 @@ static func komori_seichu(p, c: Node3D, t: Node3D) -> void:
 	Sfx.play("whoosh", start, 1.8, 0.7)
 	var T = 4.2
 	var tick = func(_i, k: float) -> void:
-		var live_t = p.live(tt)
+		var tt_ = tt_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		var live_t = p.live(tt_)
 		var now = k * T
-		var cen: Vector3 = _chest(tt) + Vector3.UP * 0.5 if live_t else c.global_position + Vector3.UP * 2.4 + d * 7.0
+		var cen: Vector3 = _chest(tt_) + Vector3.UP * 0.5 if live_t else c_.global_position + Vector3.UP * 2.4 + d * 7.0
 		var R = 1.5 if live_t else 7.0
 		for i in n:
 			var e: Array = seeds[i]
@@ -497,15 +510,16 @@ static func komori_seichu(p, c: Node3D, t: Node3D) -> void:
 		var w = int((now - 0.75) / 0.5)
 		if live_t and now >= 0.75 and now < 3.5 and w >= int(s["wave"]):
 			s["wave"] = w + 1
-			_sonar(p, _chest(tt), _h(tt))
-			if p.live(c):
-				var hits = p.hit(c, _chest(tt), 2.6, p.inf(c, id, 0.2, {"knock": 0.4, "kind": "light", "hitstop": 0.0}))
+			_sonar(p, _chest(tt_), _h(tt_))
+			if p.live(c_):
+				var hits = p.hit(c_, _chest(tt_), 2.6, p.inf(c_, id, 0.2, {"knock": 0.4, "kind": "light", "hitstop": 0.0}))
 				for h in hits:
 					p.st(h, "slow", 1.4)
 					if w % 2 == 0:
 						p.st(h, "stun", 0.35)
 	var done = func() -> void:
-		_free(mi)
+		var mi_ = mi_w.get_ref()
+		_free(mi_)
 	p.every(T, STEP, tick, done)
 
 
@@ -565,10 +579,12 @@ static func _smoke_body(p, at: Vector3) -> Array:
 
 ## Kanon (Kigiri): duman klonları dağılır, gövdelerindeki duman hedefe sarılıp onu bağlar. Kısa menzil
 static func enmaku_ro(p, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var id = "enmaku_ro"
 	p.busy(c, 0.75)
 	p.anim(c, "cast", 1.4)
 	var tt = p.tg(c, t, 11.0)
+	var tt_w = Combat.weak(tt)
 	var d: Vector3 = p._face(c, tt)
 	var side = Vector3.UP.cross(d).normalized()
 	var ps = [p.gp(c.global_position + side * 1.5 + d * 0.8), p.gp(c.global_position - side * 1.5 + d * 0.8)]
@@ -579,6 +595,8 @@ static func enmaku_ro(p, c: Node3D, t: Node3D) -> void:
 	Sfx.play("wind", ps[0], 0.75, 0.7)
 	var T = 4.1
 	var tick = func(_i, k: float) -> void:
+		var tt_ = tt_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
 		var now = k * T
 		var fade_b = 1.0 - smoothstep(0.42, 0.85, now)
 		for b in bodies:
@@ -586,14 +604,14 @@ static func enmaku_ro(p, c: Node3D, t: Node3D) -> void:
 				if is_instance_valid(q):
 					q.set_instance_shader_parameter("fade", smoothstep(0.0, 0.2, now) * fade_b)
 					q.scale = Vector3.ONE * (1.0 + (1.0 - fade_b) * 0.5)
-		if not p.live(tt):
+		if not p.live(tt_):
 			for r in bands:
 				(r[1] as ImmediateMesh).clear_surfaces()
 			(coil[1] as ImmediateMesh).clear_surfaces()
 			return
-		var ch = _h(tt)
-		var rr = _rad(tt) + 0.14
-		var base = tt.global_position
+		var ch = _h(tt_)
+		var rr = _rad(tt_) + 0.14
+		var base = tt_.global_position
 		var grow = smoothstep(0.42, 0.95, now)
 		var gone = smoothstep(3.75, 4.1, now)
 		var cross = base + Vector3.UP * ch * 1.15 + d * -0.9
@@ -628,9 +646,9 @@ static func enmaku_ro(p, c: Node3D, t: Node3D) -> void:
 			im.surface_end()
 		if now >= 0.95 and not bool(s["bound"]):
 			s["bound"] = true
-			p.st(tt, "bind", 2.9)
-			if p.live(c):
-				tt.take_hit(p.inf(c, id, 0.5, {"knock": 0.0, "kind": "light", "hitstop": 0.03, "dir": Vector3.ZERO}))
+			p.st(tt_, "bind", 2.9)
+			if p.live(c_):
+				tt_.take_hit(p.inf(c_, id, 0.5, {"knock": 0.0, "kind": "light", "hitstop": 0.03, "dir": Vector3.ZERO}))
 			Sfx.play("wind", base, 0.6, 0.8)
 	var done = func() -> void:
 		for b in bodies:
@@ -826,30 +844,38 @@ static func chakura_no_hari(p, c: Node3D, t: Node3D) -> void:
 static func _needles(p, c: Node3D, tt, ally, d: Vector3, id: String) -> void:
 	var from = p.hand_pos(c, true) + d * 0.15
 	var s = {"n": 0}
+	var c_w = weakref(c)
+	var tt_w = Combat.weak(tt)
+	var ally_w = Combat.weak(ally)
+	var heals: bool = ally != null
 	for k in 5:
 		var fan = (k - 2) * 0.17
 		var dir = (d.rotated(Vector3.UP, fan) + Vector3.UP * (0.08 + absf(fan) * 0.25)).normalized()
 		var go = func() -> void:
-			if not p.live(c):
+			var c_ = c_w.get_ref()
+			if not p.live(c_):
 				return
 			Sfx.play("zap", from, 2.3, 0.2)
-			if ally != null:
-				_heal_needle(p, ally, from, dir)
+			if heals:
+				var al_ = ally_w.get_ref()
+				if al_ != null:
+					_heal_needle(p, al_, from, dir)
 				return
 			var on_h = func(_pos: Vector3, h: Node3D) -> void:
-				if h == null or not p.live(h) or not p.live(c):
+				var c2 = c_w.get_ref()
+				if h == null or not p.live(h) or not p.live(c2):
 					return
 				s["n"] += 1
 				if int(s["n"]) != 3:
 					return
 				if float(h.hp) <= float(h.max_hp) * 0.2:   # öldürücü nitelik
-					h.take_hit(p.inf(c, id, 0.8, {"knock": 0.5, "kind": "heavy", "hitstop": 0.08, "dir": d}))
+					h.take_hit(p.inf(c2, id, 0.8, {"knock": 0.5, "kind": "heavy", "hitstop": 0.08, "dir": d}))
 					Combat.popup_text(h.global_position + Vector3.UP * 2.3, "Öldürücü iğne!", Color(1.0, 0.75, 0.3))
 				else:   # felç niteliği
 					p.st(h, "paralyze", 1.5)
 					Combat.popup_text(h.global_position + Vector3.UP * 2.3, "Felç!", Color(1.0, 0.86, 0.45))
-			var info: Dictionary = p.inf(c, id, 0.2, {"knock": 0.2, "kind": "light", "hitstop": 0.01, "sure": true})
-			var pr = p.shot(c, from, dir, 30.0, _needle(p), info, tt, false, 2.0, on_h)
+			var info: Dictionary = p.inf(c_, id, 0.2, {"knock": 0.2, "kind": "light", "hitstop": 0.01, "sure": true})
+			var pr = p.shot(c_, from, dir, 30.0, _needle(p), info, tt_w.get_ref(), false, 2.0, on_h)
 			pr.homing_turn = 15.0
 			pr.radius = 0.2
 		p.after(k * 0.055, go)

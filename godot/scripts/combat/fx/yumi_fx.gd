@@ -275,7 +275,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	var k = "mat:" + key
 	if not _c.has(k):
 		var s = Shader.new()
-		s.code = code
+		s.code = Game.sh(code)
 		var m = ShaderMaterial.new()
 		m.shader = s
 		_c[k] = m
@@ -341,10 +341,10 @@ static func _chips(p: Vector3, n: int) -> void:
 		var v = Vector3(randf_range(-1, 1), randf_range(0.4, 1.4), randf_range(-1, 1)) * randf_range(1.6, 3.2)
 		var sp = Vector3(randf_range(-14, 14), randf_range(-14, 14), randf_range(-14, 14))
 		var tw = mi.create_tween()
-		tw.tween_method(func(t: float):
+		tw.tween_method(Combat.if_alive([mi], func(t: float):
 			if is_instance_valid(mi):
 				mi.global_position = p + v * t + Vector3.DOWN * 7.0 * t * t
-				mi.rotation = sp * t, 0.0, 0.42, 0.42)
+				mi.rotation = sp * t), 0.0, 0.42, 0.42)
 		tw.tween_callback(mi.queue_free)
 
 
@@ -416,12 +416,12 @@ static func strike(who: Node3D, i: int, dmg: float) -> void:
 		4:   # Ya-ame: yedi ok art arda göğe; hedefin çevresine iner
 			var c = aim
 			for k in 7:
-				who.get_tree().create_timer(k * 0.07).timeout.connect(func():
+				who.get_tree().create_timer(k * 0.07).timeout.connect(Combat.if_alive([who], func():
 					if not is_instance_valid(who):
 						return
 					var q = (U.chest(tg) if U.alive(tg) else c) + Vector3(randf_range(-1.5, 1.5), 0.0, randf_range(-1.5, 1.5))
 					var fp: Vector3 = bow.to_global(Vector3(0.14, 0.0, 0.1)) if is_instance_valid(bow) else from
-					_shoot(who, fp, U.lob(fp, q, 1.15, 13.0), dmg * 0.42, {"g": 13.0, "life": 2.0, "knock": 1.5}))
+					_shoot(who, fp, U.lob(fp, q, 1.15, 13.0), dmg * 0.42, {"g": 13.0, "life": 2.0, "knock": 1.5})))
 		5:   # Ito-ya: chakra ipi bağlı ok hedefi izler, yana kaçışla kopmaz; chakra yoksa düz güçlü ok
 			var v = U.solve(from, aim, SPEED, GRAV)
 			if U.pay(who, THREAD_COST):
@@ -461,7 +461,7 @@ static func _thread_arrow(who: Node3D, from: Vector3, v: Vector3, tg: Node3D, dm
 	pr.tree_exited.connect(func():
 		if is_instance_valid(line):
 			var tw = line.create_tween()
-			tw.tween_method(func(k: float):
+			tw.tween_method(Combat.if_alive([line], func(k: float):
 				if is_instance_valid(line):
-					line.set_instance_shader_parameter("fade_k", k), 1.0, 0.0, 0.18)
+					line.set_instance_shader_parameter("fade_k", k)), 1.0, 0.0, 0.18)
 			tw.tween_callback(line.queue_free))

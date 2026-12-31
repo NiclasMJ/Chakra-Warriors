@@ -231,6 +231,9 @@ void fragment() {
 	vec3 col = mix(ink.rgb, glow.rgb, step(0.62, dens) * 0.7);
 	col = mix(col, rim.rgb * 0.8, (step(0.28, dens) - step(0.32, dens)) * (1.0 - layer));
 	float depth = texture(dtex, SCREEN_UV).r;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	depth = depth * 2.0 - 1.0;
+#endif
 	vec4 vw = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, depth, 1.0);
 	vw.xyz /= vw.w;
 	float sf = clamp((VERTEX.z - vw.z) / soft, 0.0, 1.0);
@@ -369,7 +372,7 @@ static func _shader(key: String) -> Shader:
 		"fur":
 			body = SH_FUR
 	var s = Shader.new()
-	s.code = "shader_type spatial;\n" + String(RENDER[key]) + "\n" + SH_NOISE + "\n" + body
+	s.code = Game.sh("shader_type spatial;\n" + String(RENDER[key]) + "\n" + SH_NOISE + "\n" + body)
 	_shaders[key] = s
 	return s
 
@@ -738,9 +741,11 @@ static func palm_glyph(pj: PathJutsu, c: Node3D, dur: float, size := 0.36, spin 
 
 ## Hedefin göğsüne basılan mühür (atana dönük)
 static func chest_glyph(pj: PathJutsu, x: Node3D, face_fn: Callable, dur: float, size := 0.55) -> void:
+	var x_w = weakref(x)
 	var m = _mat("glyph", {"spin": 5.0, "power": 0.0, "reveal": 0.0, "back": 0.3, "ticks": 8.0})
 	var chest = _chest_fn(x, 0.6)
 	var n = _tick(pj, x.global_position, func(node, _dt, age) -> bool:
+		var x_: Node3D = x_w.get_ref()
 		var p = chest.call()
 		if p == null or age > dur:
 			return false
@@ -749,7 +754,7 @@ static func chest_glyph(pj: PathJutsu, x: Node3D, face_fn: Callable, dur: float,
 		d.y = 0.0
 		if d.length_squared() < 0.0001:
 			d = Vector3.FORWARD
-		var r = _radius(x)
+		var r = _radius(x_)
 		node.global_position = p + d.normalized() * (r + 0.04)
 		node.global_basis = Basis.looking_at(d.normalized(), Vector3.UP)
 		node.scale = Vector3.ONE * size * (1.0 + 0.08 * sin(age * 11.0))
@@ -761,12 +766,14 @@ static func chest_glyph(pj: PathJutsu, x: Node3D, face_fn: Callable, dur: float,
 
 ## Işık büken mercek (kameraya dönük): pos_fn konumu izler; parent verilirse onun çocuğu olur ve ölçeğini alır
 static func lens(pj: PathJutsu, pos_fn: Callable, dur: float, size: float, strength: float, swirl: float, dark: float, parent: Node3D = null) -> Ticker:
+	var parent_w = weakref(parent)
 	var m = _mat("lens", {"strength": strength, "swirl": swirl, "dark": dark, "power": 0.0})
 	var start: Vector3 = Vector3.ZERO if parent != null else pos_fn.call()
 	var n = _tick(pj, start, func(node, _dt, age) -> bool:
+		var parent_: Node3D = parent_w.get_ref()
 		if age > dur:
 			return false
-		if parent == null:
+		if parent_ == null:
 			node.global_position = pos_fn.call()
 		m.set_shader_parameter("power", minf(1.0, age / 0.25) * clampf((dur - age) / 0.3, 0.0, 1.0))
 		return true, parent)
@@ -857,16 +864,18 @@ static func splash(pj: PathJutsu, at: Vector3, n: int, speed: float, size: float
 static func _mass(pj: PathJutsu, at: Vector3, r0: float, r1: float, dur: float, invert := 0.0) -> void:
 	var m = _mat("ink", {"wobble": 0.18, "wob_freq": 2.2, "glow_amt": 0.7 * (1.0 - invert), "invert": invert, "rim_w": 0.16, "spikes": 0.05, "spike_freq": 6.0})
 	var mi = _mi(_sphere_hi(), m)
+	var mi_w = Combat.weak(mi)
 	mi.scale = Vector3.ONE * r0 * 2.0
 	var host = Ticker.new()
 	host.add_child(mi)
 	fur(pj, mi, 1.55, dur * 0.75, 1.2 if invert < 0.5 else -1.5, 0.6, 0.4)   # tüylü dikenli kenar, çizgiler dışa (salım) / içe (boşluk)
 	host.fn = func(_node, _dt, age) -> bool:
+		var mi_ = mi_w.get_ref()
 		var u = age / dur
 		if u >= 1.0:
 			return false
 		var e = 1.0 - (1.0 - u) * (1.0 - u)
-		mi.scale = Vector3.ONE * lerpf(r0, r1, e) * 2.0
+		mi_.scale = Vector3.ONE * lerpf(r0, r1, e) * 2.0
 		m.set_shader_parameter("dissolve", clampf((u - 0.35) / 0.65, 0.0, 1.0))
 		return true
 	_scene(pj).add_child(host)
@@ -907,18 +916,20 @@ static func _wave_mesh() -> ArrayMesh:
 static func ink_wave(pj: PathJutsu, at: Vector3, R: float, kp: float) -> void:
 	var m = _mat("ink2", {"wobble": 0.12, "wob_freq": 3.0, "glow_amt": 0.55, "rim_w": 0.2})
 	var mi = _mi(_wave_mesh(), m)
+	var mi_w = Combat.weak(mi)
 	var H = 0.55 + kp * 0.22
 	mi.scale = Vector3(0.5, H, 0.5)
 	var host = Ticker.new()
 	host.add_child(mi)
 	host.fn = func(_node, _dt, age) -> bool:
+		var mi_ = mi_w.get_ref()
 		var u = age / 0.6
 		if u >= 1.0:
 			return false
 		var e = 1.0 - pow(1.0 - u, 3.0)
 		var r = lerpf(0.5, R, e)
-		mi.scale = Vector3(r, H * (1.0 - 0.6 * u), r)
-		mi.rotation.y = age * 0.8
+		mi_.scale = Vector3(r, H * (1.0 - 0.6 * u), r)
+		mi_.rotation.y = age * 0.8
 		m.set_shader_parameter("dissolve", clampf((u - 0.45) / 0.55, 0.0, 1.0))
 		return true
 	_scene(pj).add_child(host)
@@ -1071,6 +1082,7 @@ static func _chip(pj: PathJutsu, from: Vector3, to: Vector3, dur: float) -> void
 		b.add("box", Vector3(0.2, 0.25, 0.1), Vector3(0.6, 0.5, 0.55), Color(0.24, 0.2, 0.17), Vector3(20, 30, 10))
 		_cache["chip"] = b.build(Props.toon())
 	var mi = _mi(_cache["chip"], null)
+	var mi_w = Combat.weak(mi)
 	var s0 = randf_range(0.12, 0.26)
 	mi.scale = Vector3.ONE * s0
 	var a0 = randf() * TAU
@@ -1078,13 +1090,14 @@ static func _chip(pj: PathJutsu, from: Vector3, to: Vector3, dur: float) -> void
 	var host = Ticker.new()
 	host.add_child(mi)
 	host.fn = func(node, _dt, age) -> bool:
+		var mi_ = mi_w.get_ref()
 		var u = age / dur
 		if u >= 1.0:
 			return false
 		var a = a0 + u * 5.0
 		node.global_position = from.lerp(to, u * u) + Vector3.UP * sin(u * PI) * 0.8 + Vector3(cos(a), 0, sin(a)) * 0.6 * (1.0 - u)
-		mi.rotation = spinv * age
-		mi.scale = Vector3.ONE * s0 * (1.0 - u * u * u)
+		mi_.rotation = spinv * age
+		mi_.scale = Vector3.ONE * s0 * (1.0 - u * u * u)
 		return true
 	_scene(pj).add_child(host)
 	host.global_position = from

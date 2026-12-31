@@ -26,7 +26,7 @@ static func cast(pj, c: Node3D, _t: Node3D) -> void:
 	tw.tween_callback(func(): WorldJubi._tint(0.0))
 	pj.shake(0.8)
 	Sfx.play("chakra", c.global_position, 0.35)
-	pj.after(1.4, func():
+	pj.after(1.4, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		var n := 0
@@ -48,7 +48,7 @@ static func cast(pj, c: Node3D, _t: Node3D) -> void:
 				e.set("chakra", maxf(0.0, float(e.get("chakra")) - 40.0))   # saf genjutsu: hasar yok, rüyada chakrası emilir
 			Combat.popup_text(e.global_position + Vector3.UP * 2.6, "Sonsuz rüya!", Color(1.0, 0.45, 0.4))
 			_cocoon(host, e, DUR)
-		Hud.banner("MUGEN TSUKUYOMI", "Ay kızıl bir gözle parladı: çevrendeki %d kişi sonsuz rüyaya düştü." % n, Color(0.95, 0.35, 0.3)))
+		Hud.banner("MUGEN TSUKUYOMI", "Ay kızıl bir gözle parladı: çevrendeki %d kişi sonsuz rüyaya düştü." % n, Color(0.95, 0.35, 0.3))))
 
 
 ## Gökte kızıl ay: yüzeyinde Rinnegan halkaları ve dokuz tomoe (kendi ağı), ışığı yere iner

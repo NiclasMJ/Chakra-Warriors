@@ -98,7 +98,7 @@ void fragment() {
 static func _mat() -> ShaderMaterial:
 	if _face_mat == null:
 		var sh := Shader.new()
-		sh.code = FACE_SHADER
+		sh.code = Game.sh(FACE_SHADER)
 		_face_mat = ShaderMaterial.new()
 		_face_mat.shader = sh
 		_quad = QuadMesh.new()
@@ -123,10 +123,13 @@ static func _lantern(seed: float) -> Node3D:
 
 
 static func katon_onidoro(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var t_w = weakref(t)
+	var c_w = weakref(c)
 	_mat()
 	pj.busy(c, HOVER + 0.3)
 	var m: float = Jutsu._mult(c) * Jutsu._elem_bonus(c, "katon")
 	var tt = pj.tg(c, t, 40.0)
+	var tt_w = Combat.weak(tt)
 	Sfx.play("fire", c.global_position, 0.8, 0.8)
 	# 1) doğuş: kullanıcının çevresinde süzülen küçük alevler (yarım küre kabuk; farklı boy ve uzaklık)
 	var lans: Array = []
@@ -146,8 +149,9 @@ static func katon_onidoro(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	# süzülme: çevresinde yavaşça döner, inip kalkar; son aşamada oni yüzü belirir
 	var tk := [0.0]
 	pj.every(HOVER, 0.05, func(_i, _k):
+		var c_: Node3D = c_w.get_ref()
 		tk[0] += 0.05
-		var ctr: Vector3 = c.global_position if pj.live(c) else base
+		var ctr: Vector3 = c_.global_position if pj.live(c_) else base
 		for L in lans:
 			var ln: Node3D = L["n"]
 			if not is_instance_valid(ln):
@@ -163,13 +167,16 @@ static func katon_onidoro(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	# 2) sürüler: dörderli üç dalga hedefe; her fener güdümlü mermi, çarptığında büyük alev
 	for w in WAVES:
 		pj.after(HOVER + w * 0.42, func():
-			if not pj.live(c):
+			var tt_ = tt_w.get_ref()
+			var t_: Node3D = t_w.get_ref()
+			var c_: Node3D = c_w.get_ref()
+			if not pj.live(c_):
 				for L in lans:
 					if is_instance_valid(L["n"]):
 						(L["n"] as Node3D).queue_free()
 				return
-			var aim_t = tt if (tt != null and is_instance_valid(tt) and not tt.is_dead()) else pj.tg(c, t, 40.0)
-			Sfx.play("fire", c.global_position, 1.1 + w * 0.1, 0.6)
+			var aim_t = tt_ if (tt_ != null and is_instance_valid(tt_) and not tt_.is_dead()) else pj.tg(c_, t_, 40.0)
+			Sfx.play("fire", c_.global_position, 1.1 + w * 0.1, 0.6)
 			for j in N / WAVES:
 				var idx := w * (N / WAVES) + j
 				if idx >= lans.size():
@@ -178,11 +185,13 @@ static func katon_onidoro(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				var ln: Node3D = L["n"]
 				if not is_instance_valid(ln):
 					continue
-				_launch(pj, c, aim_t, ln, m, w))
+				_launch(pj, c_, aim_t, ln, m, w))
 
 
 ## Fener mermiye döner: önce kısa bir sıçrayış (dağılır), sonra hedefe kıvrılır; arkasında kızıl alev izi
 static func _launch(pj: PathJutsu, c: Node3D, tgt, ln: Node3D, m: float, wave: int) -> void:
+	var ln_w = weakref(ln)
+	var c_w = weakref(c)
 	var from: Vector3 = ln.global_position
 	var to: Vector3 = tgt.global_position + Vector3.UP * 1.0 if tgt != null and is_instance_valid(tgt) else from + c.face_dir() * 30.0
 	var dirv: Vector3 = (to - from).normalized()
@@ -202,9 +211,11 @@ static func _launch(pj: PathJutsu, c: Node3D, tgt, ln: Node3D, m: float, wave: i
 	ln.position = Vector3.ZERO
 	var st := {}
 	pr.on_tick = func(p: Projectile, dt: float) -> void:
-		KatonLib.fireball_tick(pj, ln, p.global_position, p.vel, 0.32, st, dt, KatonLib.PAL_CRIMSON)   # arkadan dökülen kızıl alev izi
+		var ln_: Node3D = ln_w.get_ref()
+		KatonLib.fireball_tick(pj, ln_, p.global_position, p.vel, 0.32, st, dt, KatonLib.PAL_CRIMSON)   # arkadan dökülen kızıl alev izi
 	pr.on_hit = func(pos: Vector3, _tg: Node3D) -> void:
-		_burst(pj, c, pos, m)
+		var c_: Node3D = c_w.get_ref()
+		_burst(pj, c_, pos, m)
 
 
 ## Çarpma: kanon "her ateş topu çarptığı anda büyük bir alev": yükselen alev sütunu + açılan kızıl kütle + yanık + yakındakileri yakar

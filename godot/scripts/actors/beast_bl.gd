@@ -247,7 +247,7 @@ static var _core_sh: Shader = null
 static func _ball_core(inst: Node3D) -> void:
 	if _core_sh == null:
 		_core_sh = Shader.new()
-		_core_sh.code = """shader_type spatial;
+		_core_sh.code = Game.sh("""shader_type spatial;
 render_mode unshaded, cull_back;
 uniform sampler2D tex : source_color, hint_default_black;
 uniform vec4 core : source_color = vec4(0.06, 0.015, 0.11, 1.0);
@@ -258,7 +258,7 @@ void fragment() {
 	float f = pow(1.0 - abs(dot(gn, VIEW)), 3.0);
 	vec3 swirl = core.rgb + t * vec3(0.16, 0.07, 0.22);
 	ALBEDO = mix(swirl, rim.rgb * 1.5, f);
-}"""
+}""")
 	for mi in inst.find_children("*", "MeshInstance3D", true, false):
 		var m3 := mi as MeshInstance3D
 		for si in m3.mesh.get_surface_count():

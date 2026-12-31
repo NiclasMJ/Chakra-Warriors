@@ -21,6 +21,7 @@ const SKILLS := {
 
 ## Mangekyō tarzları: her Mangekyō gözü uyanınca (ya da alınınca) rastgele bir tarza bağlanır. Tarz = 2 göz tekniği (sağ / sol göz
 ## yuvası) + 6 jutsu; toplam 8. Yalnız sahip olduğun tarzın teknikleri açılır (eskiden her Mangekyō tekniği açılıyordu: aşırı güçlü).
+## Buraya yalnız Mangekyō / Ebedi Mangekyō isteyen teknik yazılır: normal Sharingan tekniği (Raiden) listede olunca öğrenilip siliniyordu.
 ## Ebedi Mangekyō iki farklı tarzın gözlerini birleştirebilir. Yeni tarz eklemek: buraya bir kayıt (oyunda olmayan kendi tarzlarımız da).
 ## Yalnız animedeki teknikler. "@..." = jutsu değil, gözün YETENEĞİ (yuva harcamaz, göz tuşuyla): Kamui içine çekme /
 ## ışınlanma, Shisui'nin Shunshin'i. Obito tarzı Mangekyō ayrıca kaçma tuşunu Kamui geçirgenliğine çevirir (basılı tut).
@@ -34,7 +35,7 @@ const MS_STYLES := {
 	"obito": {"name": "Obito tarzı", "theme": "Kamui: içinden geçen, içine çeken, ışınlanan göz", "eyes": ["@kamui_kyuin", "@kamui_tobi"],
 		"jutsu": ["kamui", "kamuibashiri", "saten", "sain", "muzan", "mekkyaku", "tenso", "katon_bakufu_ranbu"]},
 	"kakashi": {"name": "Kakashi tarzı", "theme": "Uzak menzil Kamui ve şimşek", "eyes": ["kamui", "kamui_shuriken"],
-		"jutsu": ["kamui_raikiri", "raiden", "kamuibashiri", "susanoo", "raikiri_sosenko", "raikiri_issen", "raiju_hashiri_so", "susanoo_kamui_raikiri"]},
+		"jutsu": ["kamui_raikiri", "kamuibashiri", "susanoo", "raikiri_sosenko", "raikiri_issen", "raiju_hashiri_so", "susanoo_kamui_raikiri"]},
 	"madara": {"name": "Madara tarzı", "theme": "Susanoo ve kara alev", "eyes": ["susanoo_hozan", "susanoo_tsukumo"],
 		"jutsu": ["susanoo", "susanoo_gokakyu", "enton_yasaka_no_magatama", "kyoso_enbu", "yasaka_no_magatama", "susanoo_dan", "susanoo_retsu",
 			"susanoo_nito_no_mai"]},
@@ -1749,12 +1750,12 @@ func _kamui_absorb(t: Node3D) -> void:
 		return
 	LazyFx.g("MsArts").kamui_vortex(at, LazyFx.g("MsArts")._hh(tg) * 1.4, 1.3, {"pull": 0.5})
 	KS.twist_into(tg, at, 1.1, false, 0.3)   # direnir: beden burgaca doğru çekilip geri yaylanır
-	get_tree().create_timer(1.15).timeout.connect(func():
+	get_tree().create_timer(1.15).timeout.connect(Combat.if_alive([tg], func():
 		if not is_instance_valid(tg) or tg.is_dead():
 			return
 		Combat.popup_text(at + Vector3.UP, "Direndi!", Color(1, 0.6, 0.5))
 		tg.take_hit({"dmg": float(tg.get("max_hp")) * 0.25 * _eye_pow(), "kind": "heavy", "knock": 10.0, "attacker": p, "dir": (tg.global_position - p.global_position).normalized()})
-		VFX.star(at, Color(0.6, 0.45, 0.9), 2.4, 0.15))
+		VFX.star(at, Color(0.6, 0.45, 0.9), 2.4, 0.15)))
 
 
 ## Kamui ışınlanması (Obito): baktığın yere / hedefin arkasına girdapla geçersin. Çıkışta kısa savunmasız an (anime: uzak geçiş anlık değil).

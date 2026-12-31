@@ -136,15 +136,15 @@ static func geyser(p: Vector3, h: float, w: float) -> void:
 		return
 	mi.scale = Vector3(w, 0.05, w)
 	var tw := mi.create_tween()
-	tw.tween_method(func(x: float):
+	tw.tween_method(Combat.if_alive([mi], func(x: float):
 		if is_instance_valid(mi):
 			mi.scale = Vector3(w * (1.0 + 0.15 * sin(x * 20.0)), h * x, w)
-			mi.global_position = g + Vector3.UP * h * x * 0.5, 0.05, 1.0, 0.25).set_ease(Tween.EASE_OUT)
+			mi.global_position = g + Vector3.UP * h * x * 0.5), 0.05, 1.0, 0.25).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(0.35)
-	tw.tween_method(func(x: float):
+	tw.tween_method(Combat.if_alive([mi], func(x: float):
 		if is_instance_valid(mi):
 			mi.scale = Vector3(w * (1.0 - x * 0.6), h * (1.0 - x), w * (1.0 - x * 0.6))
-			mi.global_position = g + Vector3.UP * h * (1.0 - x) * 0.5, 0.0, 1.0, 0.5).set_ease(Tween.EASE_IN)
+			mi.global_position = g + Vector3.UP * h * (1.0 - x) * 0.5), 0.0, 1.0, 0.5).set_ease(Tween.EASE_IN)
 	tw.tween_callback(mi.queue_free)
 	BeastFX._parts(g + Vector3.UP * h * 0.9, _blob(), 12, 1.3, w * 2.0, w * 4.0, Vector3.UP, 50.0, Vector3(0, -24, 0), w * 0.3, w * 0.6, w * 0.5, false, [[0.0, 1.0], [0.8, 0.9], [1.0, 0.0]])
 	BeastFX._parts(g + Vector3.UP, _rock(), 10, 1.2, w * 5.0, w * 9.0, Vector3.UP, 30.0, Vector3(0, -28, 0), w * 0.2, w * 0.4, w * 0.5, false, [[0.0, 1.0], [0.85, 1.0], [1.0, 0.0]])

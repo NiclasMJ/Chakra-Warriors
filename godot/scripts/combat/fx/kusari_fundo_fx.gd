@@ -152,9 +152,9 @@ static func _foe(who: Node3D, r: float) -> Node3D:
 
 
 static func _after(who: Node3D, t: float, fn: Callable) -> void:
-	who.get_tree().create_timer(t).timeout.connect(func():
+	who.get_tree().create_timer(t).timeout.connect(Combat.if_alive([who], func():
 		if is_instance_valid(who):
-			fn.call())
+			fn.call()))
 
 
 static func _h(n: Node3D) -> float:

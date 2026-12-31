@@ -429,17 +429,21 @@ static func _spit(js, c: Node3D, head: Node3D, jaw: Node3D, dd: Vector3, mud: Co
 
 
 static func doryudan(js, c: Node3D, t: Node3D) -> void:
+	var t_w = weakref(t)
+	var c_w = weakref(c)
 	var fd: Vector3 = js._aim_flat(c, t)
 	var side = fd.cross(Vector3.UP)
 	var base: Vector3 = js._ground(c.global_position - fd * 1.0 + side * 2.4)
 	var mud = Color(0.42, 0.3, 0.19)
 	var pl = DL.pal(base)
 	var head = Node3D.new()
+	var head_w = Combat.weak(head)
 	js.get_tree().current_scene.add_child(head)
 	head.global_position = base - Vector3.UP * 3.0
 	var jaw = _dragon_head(head, mud)
 	# boyun: kafaya göre her karede eğri boyunca dizilen çamur halkaları
 	var rig = Node3D.new()
+	var rig_w = Combat.weak(rig)
 	js.get_tree().current_scene.add_child(rig)
 	var segs = []
 	var n = 12
@@ -461,6 +465,7 @@ static func doryudan(js, c: Node3D, t: Node3D) -> void:
 		segs.append(seg)
 	var hw = weakref(head)
 	var upd = func(_k: float) -> void:
+		var rig_ = rig_w.get_ref()
 		var h = hw.get_ref()
 		if h == null or not is_instance_valid(h):
 			for s in segs:
@@ -473,7 +478,7 @@ static func doryudan(js, c: Node3D, t: Node3D) -> void:
 		var p1 = base + Vector3.UP * 2.6
 		var p2 = hp + back * 1.8 - Vector3.UP * 1.0
 		var p3 = hp + back * 0.9
-		var cam = _cam(rig)
+		var cam = _cam(rig_)
 		var cp = cam.global_position if cam else Vector3(1e9, 1e9, 1e9)
 		var fy = base.y - 0.6
 		for i in segs.size():
@@ -503,16 +508,24 @@ static func doryudan(js, c: Node3D, t: Node3D) -> void:
 	var top = base + Vector3.UP * 4.2 + fd * 1.2
 	var tw = head.create_tween()
 	tw.tween_method(func(k: float):
+		var t_: Node3D = t_w.get_ref()
+		var head_ = head_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
 		var p = (base - Vector3.UP * 3.0).lerp(top, k) + fd.cross(Vector3.UP) * sin(k * PI) * 0.8
-		head.global_position = p
-		var aim = (t.global_position if t and is_instance_valid(t) else c.global_position + fd * 15.0) - p
+		head_.global_position = p
+		var aim = (t_.global_position if t_ else (c_.global_position if c_ else base) + fd * 15.0) - p
 		if aim.length() > 0.1:
-			head.look_at(p + aim, Vector3.UP), 0.0, 1.0, 0.7).set_ease(Tween.EASE_OUT)
+			head_.look_at(p + aim, Vector3.UP), 0.0, 1.0, 0.7).set_ease(Tween.EASE_OUT)
 	for i in 5:
 		tw.tween_callback(func():
-			var aimp = (t.global_position + Vector3.UP if t and is_instance_valid(t) else c.global_position + fd * 18.0)
-			var dd = (aimp - head.global_position).normalized()
-			_spit(js, c, head, jaw, dd, mud))
+			var t_: Node3D = t_w.get_ref()
+			var head_ = head_w.get_ref()
+			var c_: Node3D = c_w.get_ref()
+			if not is_instance_valid(c_):   # atan silindi: tükürme durur, baş yine yere çekilir
+				return
+			var aimp = (t_.global_position + Vector3.UP if t_ and is_instance_valid(t_) else c_.global_position + fd * 18.0)
+			var dd = (aimp - head_.global_position).normalized()
+			_spit(js, c_, head_, jaw, dd, mud))
 		tw.tween_interval(0.25)
 	tw.tween_property(head, "global_position:y", base.y - 5.0, 0.5).set_ease(Tween.EASE_IN)
 	tw.tween_callback(head.queue_free)
@@ -748,7 +761,7 @@ static func kage_bunshin(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	_soil_column(pj, at)
 	DL.crack(pj, at, 1.3, 2.4, 0.15)
 	var soil: Color = DL.pal(at)["body"]
-	pj.after(0.3, func():
+	pj.after(0.3, Combat.if_alive([c], func():
 		if pj.live(c):
 			var d = pj.decoy(c, at, 12.0, func(pos):
 				_burst_zone(pos, 1.6)
@@ -765,7 +778,7 @@ static func kage_bunshin(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 					tw.tween_interval(0.15)
 					tw.tween_property(m, "shader_parameter/drain", -0.3, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 					tw.tween_callback(func(): DL.skin_clear(list, m))
-					DL.grit(pj, at + Vector3.UP * 1.0, 14, soil, {"dir": Vector3.DOWN, "spread": 70.0, "vmin": 0.3, "vmax": 1.2, "r": 0.4, "life": 0.9, "size": 0.04}))
+					DL.grit(pj, at + Vector3.UP * 1.0, 14, soil, {"dir": Vector3.DOWN, "spread": 70.0, "vmin": 0.3, "vmax": 1.2, "r": 0.4, "life": 0.9, "size": 0.04})))
 	Sfx.play("earth", at, 1.1)
 
 
@@ -838,14 +851,14 @@ static func iwao_golem_ken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			pt.tween_callback(pb.queue_free)
 		pj.free_after(0.8, ba)
 	var d = pj._jump_at(c, tt, 0.6, 8.0)
-	pj.after(0.35, func():
+	pj.after(0.35, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		var at = c.global_position + Vector3.UP * 0.8 + d * 1.4
 		_golem_impact(pj, at, d)
 		_zone(pj.gp(at), 8.0)
 		pj.hit(c, at, 3.0, pj.inf(c, "iwao_golem_ken", 2.4, {"knock": 20.0, "launch": 6.0, "kind": "heavy", "element": "doton", "hitstop": 0.12}))
-		pj.shake(0.9))
+		pj.shake(0.9)))
 	Sfx.play("earth", c.global_position, 0.6)
 
 
@@ -909,7 +922,7 @@ static func _heave(pj: PathJutsu, q: Vector3, d: Vector3) -> void:
 static func chiwari(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.8)
 	var d = pj.fwd(c, t)
-	pj.after(0.3, func():
+	pj.after(0.3, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		_rift(pj, c.global_position, DL.flat(d))
@@ -922,7 +935,7 @@ static func chiwari(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 					if pj.live(e) and e.has_method("apply_status"):
 						e.apply_status("bind", 1.5)
 						pj.hit(c, e.global_position + Vector3.UP, e.radius + 0.3, pj.inf(c, "doton_chiwari", 0.5, {"knock": 0.0, "kind": "heavy", "element": "doton"})))
-		pj.shake(0.7))
+		pj.shake(0.7)))
 	Sfx.play("earth", c.global_position, 0.7)
 
 
@@ -1090,7 +1103,7 @@ static func gansetsukon(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 						DL.toss(pj, ck, (part as Node3D).global_position, Vector3(randf_range(-1.5, 1.5), randf_range(0.5, 2.0), randf_range(-1.5, 1.5)), 0.7, 18.0, 0.4))
 		pj.free_after(0.8, ba)
 	for k in 2:
-		pj.after(0.2 + k * 0.25, func():
+		pj.after(0.2 + k * 0.25, Combat.if_alive([c], func():
 			if not pj.live(c):
 				return
 			pj.anim(c, "slash_a" if k == 0 else "slash_b", 1.6)
@@ -1099,7 +1112,7 @@ static func gansetsukon(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			var hs = pj.hit(c, at, 2.4, pj.inf(c, "doton_gansetsukon", 0.9, {"knock": 8.0, "kind": "heavy", "element": "doton"}))
 			for e in hs:
 				if is_instance_valid(e):
-					DL.burst_chunks(pj, e.global_position + Vector3.UP * 1.1, 5, 0.07, 4.5, tone, 0.8, 1, 0.6))
+					DL.burst_chunks(pj, e.global_position + Vector3.UP * 1.1, 5, 0.07, 4.5, tone, 0.8, 1, 0.6)))
 	Sfx.play("earth", c.global_position, 1.2)
 
 

@@ -1019,6 +1019,127 @@ func _combo_break(attacker: Node, f: Node, inf: Dictionary) -> void:
 		_combo_rec.clear()
 
 
+## GEÇİCİ TARAF DEĞİŞTİRME (zihin / beden ele geçirme). Discord "Iwa akıncısı ortada pasif duruyor, muhafızlar vurmadan başına yığılıyor":
+## her teknik tarafı kendi değiştirip kendi geri veriyordu; muhafızın Shintenshin'i hiç geri vermiyor, bazıları herkesi "enemy" yapıyor,
+## yapan ölünce ya da iki teknik üst üste binince kişi yanlış tarafta KALICI kalıyordu. Artık tek kayıt: asıl taraf burada saklanır,
+## süre yapandan bağımsız işler, son teknik de bitince kişi asıl tarafına döner. done: bitişte bir kez (hedef yaşıyorsa).
+var _sway_n := 0
+
+func sway(t: Node, to_team: String, dur: float, done := Callable()) -> int:
+	_sway_sync(t)
+	var s: Dictionary = t.get_meta("sway") if t.has_meta("sway") else {"base": String(t.team), "list": []}
+	_sway_n += 1
+	var id := _sway_n
+	s["list"].append({"id": id, "team": to_team, "done": done})
+	t.set_meta("sway", s)
+	t.team = to_team
+	t.set("target", null)
+	_hc.clear()
+	var w = weakref(t)
+	get_tree().create_timer(dur).timeout.connect(func():
+		var x = w.get_ref()
+		if x != null:
+			unsway(x, id))
+	return id
+
+
+## Tekniği bitirir (süre dolmadan da); aynı kayıt ikinci kez bitirilirse bir şey yapmaz
+func unsway(t: Node, id: int) -> void:
+	if t == null or not is_instance_valid(t) or not t.has_meta("sway"):
+		return
+	_sway_sync(t)
+	var s: Dictionary = t.get_meta("sway")
+	var l: Array = s["list"]
+	for i in l.size():
+		if int(l[i]["id"]) != id:
+			continue
+		var done: Callable = l[i]["done"]
+		l.remove_at(i)
+		t.team = s["base"] if l.is_empty() else l[-1]["team"]
+		if l.is_empty():
+			t.remove_meta("sway")
+		_hc.clear()
+		if not t.is_dead():
+			t.set("target", null)
+			if done.is_valid():
+				done.call()
+		return
+
+
+## Etki sürerken taraf başka bir olayla kalıcı değiştiyse (teslim oldu, savaşı bıraktı) o kalır
+func _sway_sync(t: Node) -> void:
+	if not t.has_meta("sway"):
+		return
+	var s: Dictionary = t.get_meta("sway")
+	if String(t.team) != String(s["list"][-1]["team"]):
+		s["base"] = String(t.team)
+		for e in s["list"]:
+			e["team"] = s["base"]
+
+
+## Kişinin asıl tarafı (geçici ele geçirme sayılmaz)
+func true_team(t: Node) -> String:
+	_sway_sync(t)
+	return String(t.get_meta("sway")["base"]) if t.has_meta("sway") else String(t.team)
+
+
+## SAVAŞI KALICI BIRAKMA (Izanami'yle kaderini kabul etme). Ölüm değildir ama dövüş biter: eskiden yalnız taraf "neutral" oluyordu,
+## görev sayacı ve canlı olaylar (köy saldırısı, baskın, savunma dalgası...) ölüm beklediği için sonsuza dek açık kalıyordu.
+## Canavarlar, dostça düello ve "yere serilince biten" rakipler (sınav, kaçırma) bu yolla bırakmaz.
+func can_give_up(t: Node) -> bool:
+	return not (t is Player) and not (t is TailedBeast) and "team" in t and not t.has_meta("spare") and not t.has_meta("kidnap") and not friendly_bout(t)
+
+
+func give_up(t: Node, by: Node = null) -> void:
+	if t.has_meta("gave_up"):
+		return
+	var foe: bool = true_team(t) == "enemy"
+	if t.has_meta("sway"):   # süren ele geçirme bitince eski tarafına dönmesin
+		var s: Dictionary = t.get_meta("sway")
+		s["base"] = "neutral"
+		for x in s["list"]:
+			x["team"] = "neutral"
+	t.team = "neutral"
+	t.set("target", null)
+	t.set_meta("gave_up", true)
+	_hc.clear()
+	if not foe or not t is Enemy:
+		return
+	t.set_meta("kill_credit", t.kill_credit({"attacker": by} if by != null and is_instance_valid(by) else {}))
+	LazyFx.g("WorldAssault").on_give_up(t)
+	Progress.on_enemy_killed(t, true)
+	var w = weakref(t)
+	get_tree().create_timer(3.5).timeout.connect(func():   # dövüş alanından çekilir
+		var x = w.get_ref()
+		if x != null and not x.is_dead() and not x.is_queued_for_deletion():
+			FX.smoke_puff(x.global_position + Vector3.UP, 0.9, 12)
+			x.queue_free())
+
+
+## Gecikmeli / tekrarlayan efekt adımı: tuttuğu düğümlerden biri sahneden silindiyse hiç çağrılmaz. Adımın içindeki
+## is_instance_valid denetimi yetmez: motor, silinmiş düğümü tutan lambda'yı her çağırışta kayda uyarı basar.
+func if_alive(nodes: Array, fn: Callable, gone: Variant = null) -> Callable:
+	var ids := PackedInt64Array()
+	for n in nodes:
+		ids.append(n.get_instance_id() if n != null and is_instance_valid(n) else 0)
+	return func(...args: Array) -> Variant:
+		for id in ids:
+			if id == 0 or not is_instance_id_valid(id):
+				return gone
+		return fn.callv(args) if fn.is_valid() else gone
+
+
+## Zayıf bağ; düğüm çoktan silinmişse boş bağ verir (düz weakref silinmiş düğümde hata verip işi yarıda keser)
+func weak(n) -> WeakRef:
+	return weakref(n if is_instance_valid(n) else null)
+
+
+## Dövüş dışı mı: yok, ölü ya da savaşı kalıcı bıraktı. Olaylar "yenildi mi"yi bununla sorar (konuşma sırasında bilerek
+## "neutral" duran haydut dövüş dışı DEĞİLDİR; geçici ele geçirilen de değildir)
+func out(t) -> bool:
+	return t == null or not is_instance_valid(t) or t.is_dead() or (t.has_meta("gave_up") and true_team(t) == "neutral")
+
+
 func hostile(a: Node, b: Node) -> bool:
 	if a == b or b == null or a == null:
 		return false
@@ -1360,13 +1481,13 @@ func damage_number(pos: Vector3, amount: float, col := Color(1, 0.9, 0.3), crit 
 	var tw = l.create_tween().set_parallel(true)
 	tw.tween_property(l, "global_position", l.global_position + Vector3(0, 1.4, 0), 0.7).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	tw.tween_property(l, "transparency", 1.0, 0.35).set_delay(0.45)   # renk saydamlığı her karede yazı ağını yeniden kuruyordu
-	tw.chain().tween_callback(func():
+	tw.chain().tween_callback(Combat.if_alive([l], func():
 		if is_instance_valid(l):
 			if _num_pool.size() < 40:
 				l.visible = false
 				_num_pool.append(l)
 			else:
-				l.queue_free())
+				l.queue_free()))
 
 
 var _num_pool: Array = []

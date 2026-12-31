@@ -1327,7 +1327,7 @@ func swipe(owner_f: Node3D, dir: Vector3) -> void:
 	# savuruş önündeki yelpaze alanın tamamına iner (yerdeki küçük hedef dahil)
 	var gp = owner_f.global_position
 	var info = {"dmg": 16.0 * tier * LazyFx.g("Stats").melee_mult(Game.profile), "knock": 12.0 + tier * 4.0, "launch": 4.0, "kind": "heavy", "dir": dir}
-	get_tree().create_timer(0.18 if tier < 3 else 0.3).timeout.connect(func():
+	get_tree().create_timer(0.18 if tier < 3 else 0.3).timeout.connect(Combat.if_alive([owner_f], func():
 		if is_instance_valid(owner_f):
 			Combat.hit_zone(owner_f, gp, dir, reach, 75.0, H * 1.1, info)
 			for k in 3:
@@ -1337,7 +1337,7 @@ func swipe(owner_f: Node3D, dir: Vector3) -> void:
 			if tier >= 3:
 				FX.ring(gp + Vector3.UP * 0.4 + dir * reach * 0.4, color(), reach * 0.6, 0.35)
 				if Game.world:
-					Game.world.env.add_shake(0.2 + tier * 0.1))
+					Game.world.env.add_shake(0.2 + tier * 0.1)))
 	var pt = gp + Vector3.UP * H * 0.35 + dir * reach * 0.6
 	Sfx.play("whoosh", pt, 0.6, 0.8)
 
@@ -1373,10 +1373,10 @@ func special(owner_f: Node3D, dir: Vector3) -> void:
 			body.play("slash_a", 0.05, 1.4, true)
 			for k in 2:
 				var d2 = dir.rotated(Vector3.UP, deg_to_rad(-14.0 + k * 28.0))
-				get_tree().create_timer(0.16 * k).timeout.connect(func():
+				get_tree().create_timer(0.16 * k).timeout.connect(Combat.if_alive([owner_f], func():
 					if is_instance_valid(owner_f):
 						Combat.hit_zone(owner_f, owner_f.global_position, d2, 20.0 + H * 1.1, 26.0, H * 1.1, {"dmg": 18.0 * tier, "knock": 12.0, "kind": "heavy", "dir": d2})
-						FX.ring(base + d2 * 6.0, color(), 5.0 + tier, 0.35, false, d2))
+						FX.ring(base + d2 * 6.0, color(), 5.0 + tier, 0.35, false, d2)))
 		"kubikiri":   # dev satır: kısa menzilli ağır yarma, havaya kaldırır
 			body.play("slash_c", 0.05, 1.0, true)
 			Combat.hit_zone(owner_f, owner_f.global_position, dir, 10.0 + H * 0.9, 34.0, H * 1.1, {"dmg": 42.0 * tier, "knock": 20.0, "launch": 9.0, "kind": "heavy", "hitstop": 0.1, "dir": dir})
@@ -1392,22 +1392,22 @@ func special(owner_f: Node3D, dir: Vector3) -> void:
 		"pence":   # çift pençe: art arda üç kısa tırmalama
 			body.play("slash_a", 0.05, 1.7, true)
 			for k in 3:
-				get_tree().create_timer(0.12 * k).timeout.connect(func():
+				get_tree().create_timer(0.12 * k).timeout.connect(Combat.if_alive([owner_f], func():
 					if is_instance_valid(owner_f):
-						Combat.hit_zone(owner_f, owner_f.global_position, dir, 7.0 + H * 0.8, 55.0, H * 1.1, {"dmg": 13.0 * tier, "knock": 5.0, "kind": "heavy", "dir": dir}))
+						Combat.hit_zone(owner_f, owner_f.global_position, dir, 7.0 + H * 0.8, 55.0, H * 1.1, {"dmg": 13.0 * tier, "knock": 5.0, "kind": "heavy", "dir": dir})))
 			FX.speed_lines(base, dir)
 		"cekic", "kanabo":   # yere inen darbe: önde dairesel şok, sarsıntı
 			body.play("slash_c", 0.05, 0.9, true)
 			var heavy = 1.0 if wp == "cekic" else 0.8
 			var hp0 = owner_f.global_position + dir * (5.0 + H * 0.5)
-			get_tree().create_timer(0.3).timeout.connect(func():
+			get_tree().create_timer(0.3).timeout.connect(Combat.if_alive([owner_f], func():
 				if is_instance_valid(owner_f):
 					Combat.hit_zone(owner_f, hp0 - dir * 0.5, dir, (6.0 + H * 0.6) * heavy, 180.0, H * 1.1, {"dmg": 44.0 * tier * heavy, "knock": 14.0, "launch": 10.0 * heavy, "kind": "heavy", "hitstop": 0.12, "dir": dir})
 					var gq = Vector3(hp0.x, Game.jutsu_floor_at(hp0).y + 0.4, hp0.z)
 					FX.ring(gq, color(), (6.0 + H * 0.6) * heavy, 0.5)
 					FX.impact(gq, color(), 1.5 + tier * 0.4)
 					if Game.world:
-						Game.world.env.add_shake(0.35 + tier * 0.12))
+						Game.world.env.add_shake(0.35 + tier * 0.12)))
 		"asa":   # Shakujō: önü süpüren uzun savuruş
 			body.play("slash_b", 0.05, 1.2, true)
 			Combat.hit_zone(owner_f, owner_f.global_position, dir, 12.0 + H * 1.1, 70.0, H * 1.1, {"dmg": 26.0 * tier, "knock": 24.0, "kind": "heavy", "dir": dir})
@@ -1443,12 +1443,12 @@ func tech(owner_f: Node3D, i: int, aim: Vector3) -> void:
 			for k in 9:
 				var a = deg_to_rad(lerpf(-28.0, 28.0, k / 8.0))
 				var d2 = dir.rotated(Vector3.UP, a)
-				get_tree().create_timer(k * 0.06).timeout.connect(func():
+				get_tree().create_timer(k * 0.06).timeout.connect(Combat.if_alive([owner_f], func():
 					if is_instance_valid(owner_f):
-						_magatama(owner_f, base + d2 * H * 0.2, d2, 30.0 + H * 1.2))
+						_magatama(owner_f, base + d2 * H * 0.2, d2, 30.0 + H * 1.2)))
 		1:   # Dev kılıç yarması: kılıç yukarıdan iner, önünde yer yarılır, uzun hilal dalga ilerler
 			body.play("slash_c", 0.05, 0.8, true)
-			get_tree().create_timer(0.35).timeout.connect(func():
+			get_tree().create_timer(0.35).timeout.connect(Combat.if_alive([owner_f], func():
 				if not is_instance_valid(owner_f):
 					return
 				var gp = owner_f.global_position
@@ -1462,7 +1462,7 @@ func tech(owner_f: Node3D, i: int, aim: Vector3) -> void:
 				FX.ring(base + dir * H * 0.5, color(), H * 0.6, 0.45, false, dir)
 				_crescent(owner_f, owner_f.global_position + Vector3.UP * H * 0.25, dir, H * 2.2)
 				if Game.world:
-					Game.world.env.add_shake(1.2))
+					Game.world.env.add_shake(1.2)))
 		2:   # Gök okları: göğe çekilen yaydan yükselen oklar hedef bölgeye yağmur gibi iner
 			body.play("throw", 0.05, 0.8, true)
 			var zone = aim
@@ -1471,13 +1471,13 @@ func tech(owner_f: Node3D, i: int, aim: Vector3) -> void:
 				var off = Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * (6.0 + H * 0.12)
 				var land = zone + off
 				var from = land + Vector3(randf_range(-4, 4), 60.0 + H, randf_range(-4, 4))
-				get_tree().create_timer(0.4 + k * 0.07).timeout.connect(func():
+				get_tree().create_timer(0.4 + k * 0.07).timeout.connect(Combat.if_alive([owner_f], func():
 					if is_instance_valid(owner_f):
 						_fly_bolt(owner_f, from, (land - from).normalized(), from.distance_to(land), H * 0.25, 0.35, {}, 0.0)
 						get_tree().create_timer(0.35).timeout.connect(func():
 							FX.impact(land + Vector3.UP, color(), H * 0.05)
 							FX.ring(land + Vector3.UP * 0.3, color(), H * 0.1, 0.4)
-							Combat.hit_sphere(owner_f, land + Vector3.UP, 5.0 + H * 0.04, {"dmg": 55.0 * tier, "knock": 16.0, "launch": 6.0, "kind": "heavy"})))
+							Combat.hit_sphere(owner_f, land + Vector3.UP, 5.0 + H * 0.04, {"dmg": 55.0 * tier, "knock": 16.0, "launch": 6.0, "kind": "heavy"}))))
 	Sfx.play("boom", base, 0.7, 0.7)
 
 
@@ -1503,9 +1503,9 @@ func _magatama(owner_f: Node3D, from: Vector3, dir: Vector3, dist: float) -> voi
 	var n = int(dist / 4.0)
 	for k in n:
 		var q = from + dir * (k * 4.0)
-		get_tree().create_timer(0.7 * k / maxf(1.0, n)).timeout.connect(func():
+		get_tree().create_timer(0.7 * k / maxf(1.0, n)).timeout.connect(Combat.if_alive([owner_f], func():
 			if is_instance_valid(owner_f):
-				Combat.hit_sphere(owner_f, q, R + 1.0, {"dmg": 26.0 * tier, "knock": 8.0, "kind": "heavy", "dir": dir}))
+				Combat.hit_sphere(owner_f, q, R + 1.0, {"dmg": 26.0 * tier, "knock": 8.0, "kind": "heavy", "dir": dir})))
 	tw.chain().tween_callback(func():
 		FX.impact(end, color(), R * 0.8)
 		mi.queue_free())
@@ -1545,9 +1545,9 @@ func _crescent(owner_f: Node3D, from: Vector3, dir: Vector3, dist: float) -> voi
 	tw.tween_callback(mi.queue_free)
 	for k in 10:
 		var q = from + dir * (dist * k / 10.0)
-		get_tree().create_timer(0.9 * k / 10.0).timeout.connect(func():
+		get_tree().create_timer(0.9 * k / 10.0).timeout.connect(Combat.if_alive([owner_f], func():
 			if is_instance_valid(owner_f):
-				Combat.hit_sphere(owner_f, q, H * 0.2, {"dmg": 60.0 * tier, "knock": 25.0, "launch": 8.0, "kind": "heavy", "dir": dir}))
+				Combat.hit_sphere(owner_f, q, H * 0.2, {"dmg": 60.0 * tier, "knock": 25.0, "launch": 8.0, "kind": "heavy", "dir": dir})))
 
 
 ## Uçan chakra oku / mızrak ucu: Susanoo malzemesinden uzun gövde + sivri uç; yol boyunca vurur, sonda patlama

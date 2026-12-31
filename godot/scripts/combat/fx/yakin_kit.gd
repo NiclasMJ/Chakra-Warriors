@@ -117,15 +117,15 @@ static func wrap(t: Node3D, link: Mesh, h: float, n: int, dur: float) -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	t.add_child(mi)
 	mi.position = Vector3.UP * h
-	t.get_tree().create_timer(dur).timeout.connect(func():
+	t.get_tree().create_timer(dur).timeout.connect(Combat.if_alive([mi], func():
 		if is_instance_valid(mi):
-			mi.queue_free())
+			mi.queue_free()))
 
 
 static func mat(key: String, code: String) -> ShaderMaterial:
 	if not _c.has(key):
 		var s = Shader.new()
-		s.code = code
+		s.code = Game.sh(code)
 		var m = ShaderMaterial.new()
 		m.shader = s
 		_c[key] = m
@@ -163,9 +163,9 @@ static func gp(p: Vector3) -> Vector3:
 
 
 static func after(who: Node3D, t: float, fn: Callable) -> void:
-	who.get_tree().create_timer(t).timeout.connect(func():
+	who.get_tree().create_timer(t).timeout.connect(Combat.if_alive([who], func():
 		if is_instance_valid(who):
-			fn.call())
+			fn.call()))
 
 
 static func pay(who: Node3D, frac: float) -> bool:
@@ -246,7 +246,7 @@ static func strip(pts: Array, w: float, m: Material, taper := 0.6) -> MeshInstan
 static func fade(gi: GeometryInstance3D, delay: float, t: float) -> void:
 	var tw = gi.create_tween()
 	tw.tween_interval(delay)
-	tw.tween_method(func(v: float):
+	tw.tween_method(Combat.if_alive([gi], func(v: float):
 		if is_instance_valid(gi):
-			gi.set_instance_shader_parameter("fade_k", v), 1.0, 0.0, t)
+			gi.set_instance_shader_parameter("fade_k", v)), 1.0, 0.0, t)
 	tw.tween_callback(gi.queue_free)

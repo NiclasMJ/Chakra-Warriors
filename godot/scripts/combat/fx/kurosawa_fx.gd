@@ -136,9 +136,9 @@ static func _rest_basis(w: Dictionary) -> void:
 
 
 static func _later(who: Node3D, t: float, fn: Callable) -> void:
-	who.get_tree().create_timer(maxf(t, 0.01)).timeout.connect(func():
+	who.get_tree().create_timer(maxf(t, 0.01)).timeout.connect(Combat.if_alive([who], func():
 		if is_instance_valid(who):
-			fn.call())
+			fn.call()))
 
 
 # ------------------------------------------------------------------ görsel

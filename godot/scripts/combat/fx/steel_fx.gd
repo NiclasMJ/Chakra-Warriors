@@ -180,7 +180,7 @@ static func _sm(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = code
+	sh.code = Game.sh(code)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[key] = m
@@ -575,9 +575,9 @@ static func _toss(mi: MeshInstance3D, p0: Vector3, v0: Vector3, tumble: Vector3,
 		mi.rotation = stt["rot0"] + tumble * tt
 	var tw = mi.create_tween()
 	tw.tween_method(step, 0.0, 3.0, 3.0)
-	tw.tween_callback(func():
+	tw.tween_callback(Combat.if_alive([mi], func():
 		if not stt["rest"] and is_instance_valid(mi):
-			mi.queue_free())
+			mi.queue_free()))
 
 
 ## Sürtünme / çatlama izi: merkezden kırık çizgilerle yayılan koyu yarıklar, ortalarında kızgın turuncu çizgi soğuyarak söner
@@ -925,10 +925,10 @@ static func kotai(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	elif c.has_method("add_buff"):
 		c.add_buff(id, DUR, mods)
 	c.set_meta("kotai_until", Time.get_ticks_msec() + int(DUR * 1000.0))
-	pj.after(DUR - 0.45, func():   # çelik aşağı çekilir, kıymıklar dökülür
+	pj.after(DUR - 0.45, Combat.if_alive([c], func():   # çelik aşağı çekilir, kıymıklar dökülür
 		if is_instance_valid(c):
 			skin_recede(c, mats, 0.45)
-			shards(pj, c.global_position + Vector3.UP * 1.0, 8, 2.5, 0.12, Vector3.ZERO, 0.0))
+			shards(pj, c.global_position + Vector3.UP * 1.0, 8, 2.5, 0.12, Vector3.ZERO, 0.0)))
 	pj.after(DUR, func():
 		for pair in mats:
 			if is_instance_valid(pair[0]):
@@ -1207,6 +1207,7 @@ static func _chain_coil(pj: PathJutsu, x: Node3D) -> void:
 ## Kōken Hōjin — sahibinin arkasında yelpaze gibi beş kılıç birer birer kızgın turuncu dövülür (kıvılcım), soğuyup çeliğe döner,
 ## asılı kalır; sonra sırayla hedefe uçar (arkasında soğuk hız çizgisi). Yere saplananlar bir süre titreşip kalır
 static func koken_hojin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.3)
 	var id = "koton_koken_hojin"
 	var tt = pj.tg(c, t, 30.0)
@@ -1230,8 +1231,9 @@ static func koken_hojin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		ramp_all(s, "heat", 1.0, 0.0, 0.45, k * 0.06)
 		swords.append([s, off])
 		var forge = func():
-			sparks(pj, c.global_position + off, 10, 4.0, 0.3)
-			glint(pj, c.global_position + off, 0.5, 0.4)
+			var c_: Node3D = c_w.get_ref()
+			sparks(pj, c_.global_position + off, 10, 4.0, 0.3)
+			glint(pj, c_.global_position + off, 0.5, 0.4)
 		pj.after(k * 0.06, forge)
 	Sfx.play("clink", c.global_position, 0.6)
 	var hover = func(_i, _k):   # dövülürken sahibinin arkasında asılı kalır

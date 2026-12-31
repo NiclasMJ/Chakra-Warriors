@@ -234,9 +234,9 @@ static func on_melee(attacker: Node3D, f: Node) -> void:
 		# asit: vuruştan sonra üç kez aşındırır (yavaş yanık)
 		var tree := attacker.get_tree()
 		for i in int(pk["acid"]):
-			tree.create_timer(0.6 + i * 0.6).timeout.connect(func():
+			tree.create_timer(0.6 + i * 0.6).timeout.connect(Combat.if_alive([f, attacker], func():
 				if is_instance_valid(f) and is_instance_valid(attacker) and not f.is_dead():
-					f.take_hit({"dmg": 1.5 * k, "kind": "light", "knock": 0.0, "attacker": attacker, "no_link": true, "acid": true}))
+					f.take_hit({"dmg": 1.5 * k, "kind": "light", "knock": 0.0, "attacker": attacker, "no_link": true, "acid": true})))
 
 
 ## NPC: kontrollü taşıyıcı savaşta modunu açar (Chakra Modu; güçlüyse Bağ Modu), 30 sn

@@ -848,7 +848,7 @@ func _camp() -> void:
 		await _wait(0.25)
 		if not is_instance_valid(v) or d().is_empty():
 			return
-		var gone = not is_instance_valid(foe) or foe.dead or foe.global_position.distance_to(cp) > 28.0
+		var gone = Combat.out(foe) or foe.global_position.distance_to(cp) > 28.0
 		var pd = pl.global_position.distance_to(cp)
 		if not spoke and pd < 24.0 and not gone:
 			spoke = true
@@ -1073,9 +1073,9 @@ func _late(cp: Vector3, away: Vector3) -> void:
 	# beden bir süre kalır (cenaze sistemi devralır)
 	var body = v
 	v = null
-	Friends.inst().get_tree().create_timer(40.0, false).timeout.connect(func():
+	Friends.inst().get_tree().create_timer(40.0, false).timeout.connect(Combat.if_alive([body], func():
 		if is_instance_valid(body):
-			body.queue_free())
+			body.queue_free()))
 
 
 # ------------------------------------------------------------------ hastane: yatan yakın, başucu
@@ -1165,9 +1165,9 @@ func _grave() -> void:
 		Friends.inst().get_parent().add_child(band)
 		band.global_position = spot
 		band.global_basis = Basis(Vector3.UP, pl.facing + 0.3)
-		Friends.inst().get_tree().create_timer(600.0, false).timeout.connect(func():
+		Friends.inst().get_tree().create_timer(600.0, false).timeout.connect(Combat.if_alive([band], func():
 			if is_instance_valid(band):
-				band.queue_free())
+				band.queue_free()))
 		await _wait(0.8)
 		await _tell("Bandını getirdim. Artık rahat uyu.", 3.0)
 		f["avenged_told"] = true

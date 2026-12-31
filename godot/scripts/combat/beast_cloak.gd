@@ -780,7 +780,7 @@ func _bomb() -> void:
 			BL.fx(beast_id(), "bijudama_charge", rig.mouth.global_position, -rig.global_basis.z, 1.0, D / (18.0 * BL.fx_k(beast_id(), 1.0)), rig.mouth, false, 3.17 / T)
 		else:
 			LazyFx.g("BijudamaFX").charge(rig.mouth, D, T)
-		get_tree().create_timer(T).timeout.connect(func():
+		get_tree().create_timer(T).timeout.connect(Combat.if_alive([rig], func():
 			if not is_instance_valid(rig) or level != 6 or p.is_dead():
 				return
 			# kendi efekti olan canavarda eski ortak namlu parlaması yok (atış efekti canavarın kendi glb'sinde)
@@ -788,7 +788,7 @@ func _bomb() -> void:
 			var a2 = giant_aim(f2)
 			if lt and is_instance_valid(lt) and not lt.is_dead():
 				a2 = lt.global_position + Vector3.UP * float(lt.height) * 0.5
-			TailedBeasts.fire_ball(p, f2, (a2 - f2).normalized(), D * 0.5, chakra_col(), dmg * 2.2, 85.0, beast_id()))
+			TailedBeasts.fire_ball(p, f2, (a2 - f2).normalized(), D * 0.5, chakra_col(), dmg * 2.2, 85.0, beast_id())))
 		return
 	var delay = 0.9 if level == 6 else 0.4
 	if beast_id() == "gyuki":
@@ -903,13 +903,13 @@ func _tech(i: int) -> void:
 	var wait = float(an[1]) * float(an[2]) if giant else 0.0
 	if wait > 0.02:
 		# dev canavar: teknik, hareketin vuruş anında çıkar (şaha kalkıp yere çakınca, başını öne atınca...)
-		get_tree().create_timer(wait).timeout.connect(func():
+		get_tree().create_timer(wait).timeout.connect(Combat.if_alive([rig], func():
 			if not is_instance_valid(rig) or level != 6 or p.is_dead():
 				return
 			ctx["from"] = rig.mouth_pos()
 			LazyFx.g("BijuuArts").use(p, beast_id(), key, ctx)
 			if Game.world:
-				Game.world.env.add_shake(0.55))
+				Game.world.env.add_shake(0.55)))
 		return
 	LazyFx.g("BijuuArts").use(p, beast_id(), key, ctx)
 	if Game.world:

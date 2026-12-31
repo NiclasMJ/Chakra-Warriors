@@ -29,7 +29,7 @@ static func _add(n: Node3D, pos: Vector3) -> bool:
 static func _shader(key: String, code: String) -> Shader:
 	if not _cache.has(key):
 		var sh := Shader.new()
-		sh.code = code
+		sh.code = Game.sh(code)
 		_cache[key] = sh
 	return _cache[key]
 

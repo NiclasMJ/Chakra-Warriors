@@ -112,9 +112,9 @@ static func _to(who: Node3D, k: float, t: float) -> void:
 	if n == null or not n.has_meta("hs_piv"):
 		return
 	var a = float(n.get_meta("hs_k", OPEN_IDLE))
-	n.create_tween().tween_method(func(v: float):
+	n.create_tween().tween_method(Combat.if_alive([n], func(v: float):
 		if is_instance_valid(n):
-			_pose(n, v), a, k, t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			_pose(n, v)), a, k, t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 # ------------------------------------------------------------------ görsel
@@ -142,11 +142,11 @@ static func _shards(p: Vector3, n: int, up: float) -> void:
 		var v = Vector3(randf_range(-3, 3), randf_range(0.6, 1.0) * up, randf_range(-3, 3))
 		var s = randf() * TAU
 		var tw = mi.create_tween()
-		tw.tween_method(func(t: float):
+		tw.tween_method(Combat.if_alive([mi], func(t: float):
 			if is_instance_valid(mi):
 				var q = p + v * t + Vector3.DOWN * 11.0 * t * t
 				q.y = maxf(q.y, p.y)
-				mi.global_transform = Transform3D(Basis(Vector3(0.4, 0.8, 0.3).normalized(), s + t * 7.0).scaled(Vector3.ONE * (1.0 - t * 1.2)), q), 0.0, 0.7, 0.7)
+				mi.global_transform = Transform3D(Basis(Vector3(0.4, 0.8, 0.3).normalized(), s + t * 7.0).scaled(Vector3.ONE * (1.0 - t * 1.2)), q)), 0.0, 0.7, 0.7)
 		tw.tween_callback(mi.queue_free)
 
 
@@ -164,10 +164,10 @@ static func _grab(who: Node3D, dmg: float) -> void:
 	var t0 = Time.get_ticks_msec()
 	var keep = tg.global_position.y
 	var tw = who.create_tween()
-	tw.tween_method(func(_v: float):
+	tw.tween_method(Combat.if_alive([who, tg], func(_v: float):
 		if is_instance_valid(who) and is_instance_valid(tg) and not tg.is_dead() and int(who.get_meta("hs_tut", 0)) == tg.get_instance_id() and Time.get_ticks_msec() - t0 < HOLD * 1000.0:
 			var p: Vector3 = who.global_position + Yk.face(who) * 1.5
-			tg.global_position = Vector3(p.x, keep, p.z), 0.0, 1.0, HOLD)
+			tg.global_position = Vector3(p.x, keep, p.z)), 0.0, 1.0, HOLD)
 
 
 static func _crush(who: Node3D, dmg: float) -> void:

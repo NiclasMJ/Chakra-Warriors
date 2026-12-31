@@ -176,25 +176,29 @@ static func _bind(who: Node3D, t: Node3D) -> void:
 	var fits = ht <= MAX_H
 	var r = (float(t.get("radius")) if t.get("radius") != null else 0.4) + 0.14
 	var n := {}   # düğümler işlevden sonra kurulur: işlev sözlüğü yakalar
+	var t_w = weakref(t)   # yakalanan düğüm silinince motor her karede uyarı basıyordu
+	var who_w = weakref(who)
 	var fn = func(dt: float) -> bool:
-		if not is_instance_valid(who) or not is_instance_valid(t) or t.is_dead():
+		var t_ = t_w.get_ref()
+		var who_ = who_w.get_ref()
+		if not is_instance_valid(who_) or not is_instance_valid(t_) or t_.is_dead():
 			return true
 		var rb: Array = n["rb"]
 		var wrap_m: MeshInstance3D = n["wrap"]
 		var seal: MeshInstance3D = n["seal"]
 		s["t"] += dt
 		var k: float = s["t"]
-		var c = Kit.chest(t)
-		var from = _back(who)
+		var c = Kit.chest(t_)
+		var from = _back(who_)
 		if int(s["stage"]) == 0:
 			var u = clampf(k / FLY, 0.0, 1.0)
 			_ribbon(rb[0], from, from.lerp(c, u), 0.17, k)
 			if u >= 1.0:
 				s["stage"] = 1
 				s["t0"] = k
-				if fits and t.has_method("apply_status"):
-					t.apply_status("bind", BIND_T)
-				t.take_hit({"dmg": 3.0, "knock": 0.0, "kind": "light", "attacker": who, "dir": Vector3.ZERO, "tool": "nuno_maki"})
+				if fits and t_.has_method("apply_status"):
+					t_.apply_status("bind", BIND_T)
+				t_.take_hit({"dmg": 3.0, "knock": 0.0, "kind": "light", "attacker": who_, "dir": Vector3.ZERO, "tool": "nuno_maki"})
 				Sfx.play("swing_fan", c, 0.6, 0.8)
 			return false
 		var e = k - float(s["t0"])
@@ -202,11 +206,11 @@ static func _bind(who: Node3D, t: Node3D) -> void:
 			return e > 0.3
 		var hold = BIND_T
 		var p = minf(e / 0.28, 1.0) * (1.0 - clampf((e - hold + 0.25) / 0.25, 0.0, 1.0))
-		wrap_m.global_transform = Transform3D(Basis.IDENTITY.scaled(Vector3(r, ht * 1.04, r)), t.global_position)
+		wrap_m.global_transform = Transform3D(Basis.IDENTITY.scaled(Vector3(r, ht * 1.04, r)), t_.global_position)
 		wrap_m.set_instance_shader_parameter("prog", p)
 		wrap_m.visible = true
 		_ribbon(rb[0], from, from.lerp(c, clampf(1.0 - e / 0.28, 0.0, 1.0)), 0.17 * clampf(1.0 - e / 0.28, 0.02, 1.0), k)
-		var fw = (who.global_position - t.global_position)
+		var fw = (who_.global_position - t_.global_position)
 		fw.y = 0.0
 		var nz = fw.normalized() if fw.length() > 0.05 else Vector3.BACK
 		seal.visible = e > 0.26 and p > 0.1
@@ -241,19 +245,21 @@ static func _guard(who: Node3D) -> void:
 	who.set_meta("nuno_left", GUARD_N)
 	var s = {"t": 0.0}
 	var n := {}
+	var who_w = weakref(who)   # yakalanan düğüm silinince motor her karede uyarı basıyordu
 	var fn = func(dt: float) -> bool:
-		if not is_instance_valid(who) or who.is_dead() or int(who.get_meta("nuno_tok", 0)) != tok:
+		var who_ = who_w.get_ref()
+		if not is_instance_valid(who_) or who_.is_dead() or int(who_.get_meta("nuno_tok", 0)) != tok:
 			return true
 		var mi: MeshInstance3D = n["mi"]
 		s["t"] += dt
 		var t: float = s["t"]
-		var left = float(who.get_meta("nuno_until", 0.0)) - Game.now()
+		var left = float(who_.get_meta("nuno_until", 0.0)) - Game.now()
 		if left <= 0.0:
 			return true
-		var w = 1.0 if who.has_method("has_status") and who.has_status("wet") else 0.0
+		var w = 1.0 if who_.has_method("has_status") and who_.has_status("wet") else 0.0
 		mi.set_instance_shader_parameter("wet", w)
 		mi.set_instance_shader_parameter("prog", minf(t / 0.3, 1.0) * clampf(left / 0.25, 0.0, 1.0))
-		mi.global_transform = Transform3D(Basis(Vector3.UP, t * 2.2).scaled(Vector3(1.0, Kit.height_of(who) * 1.1, 1.0)), who.global_position)
+		mi.global_transform = Transform3D(Basis(Vector3.UP, t * 2.2).scaled(Vector3(1.0, Kit.height_of(who_) * 1.1, 1.0)), who_.global_position)
 		return false
 	var root = Kit.ticker(who.global_position, fn)
 	# aralıklı iki buçuk tur: kubbe kabuğu değil, boşlukları görünen kumaş şerit (Hiding_in_Cloth.png)
@@ -297,16 +303,18 @@ static func _escape(who: Node3D, foe: Node3D) -> void:
 	var s = {"t": 0.0, "moved": false}
 	var strips: Array = []
 	var T = 0.75
+	var who_w = weakref(who)   # yakalanan düğüm silinince motor her karede uyarı basıyordu
 	var fn = func(dt: float) -> bool:
+		var who_ = who_w.get_ref()
 		s["t"] += dt
 		var t: float = s["t"]
 		if t >= T:
 			return true
-		if t >= 0.12 and not bool(s["moved"]) and is_instance_valid(who):
+		if t >= 0.12 and not bool(s["moved"]) and is_instance_valid(who_):
 			s["moved"] = true
-			who.global_position = dest
+			who_.global_position = dest
 			for e in Kit.fighters():
-				if e is Enemy and Combat.hostile(who, e) and e.target == who and e.global_position.distance_to(at) < 18.0:
+				if e is Enemy and Combat.hostile(who_, e) and e.target == who_ and e.global_position.distance_to(at) < 18.0:
 					e.target = null   # kumaşın ardında izini kaybeder
 		for i in strips.size():
 			var a = TAU * i / strips.size() + t * 3.2

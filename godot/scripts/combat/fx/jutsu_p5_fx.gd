@@ -10,7 +10,7 @@ static var _meshes := {}
 static func _mat(key: String, code: String) -> ShaderMaterial:
 	if not _mats.has(key):
 		var sh = Shader.new()
-		sh.code = code
+		sh.code = Game.sh(code)
 		var m = ShaderMaterial.new()
 		m.shader = sh
 		_mats[key] = m
@@ -53,9 +53,9 @@ static func _cards(n: int, fn: Callable) -> ArrayMesh:
 static func _param(mi: GeometryInstance3D, p: String, a: float, b: float, t: float, free_after := false) -> void:
 	mi.set_instance_shader_parameter(p, a)
 	var tw = mi.create_tween()
-	tw.tween_method(func(v: float):
+	tw.tween_method(Combat.if_alive([mi], func(v: float):
 		if is_instance_valid(mi):
-			mi.set_instance_shader_parameter(p, v), a, b, t)
+			mi.set_instance_shader_parameter(p, v)), a, b, t)
 	if free_after:
 		tw.tween_callback(mi.queue_free)
 
@@ -362,6 +362,7 @@ static func _dragon_head() -> ArrayMesh:
 static func enryu(pj, c: Node3D, t: Node3D) -> void:
 	var id = "enryu"
 	var tt = pj.tg(c, t, 24.0)
+	var tt_w = Combat.weak(tt)
 	var d: Vector3 = pj._face(c, tt)
 	pj.busy(c, 0.7)
 	pj.anim(c, "cast_out", 1.2)
@@ -381,12 +382,14 @@ static func enryu(pj, c: Node3D, t: Node3D) -> void:
 		q.set_instance_shader_parameter("size", lerpf(0.45, 1.7, pow(float(i) / (n - 1), 0.7)))
 		nodes.append(q)
 	var head = MeshInstance3D.new()
+	var head_w = Combat.weak(head)
 	head.mesh = _dragon_head()
 	pj.scene_add(head, from)
 	head.scale = Vector3.ONE * 0.2
 	var s = {"gone": false, "tick": 0.0, "dir": d, "t": 0.0}
 	var cw = weakref(c)
 	var wipe = func() -> void:
+		var head_ = head_w.get_ref()
 		if s["gone"]:
 			return
 		s["gone"] = true
@@ -395,12 +398,14 @@ static func enryu(pj, c: Node3D, t: Node3D) -> void:
 				var tw = q.create_tween()
 				tw.tween_property(q, "scale", Vector3.ONE * 0.01, randf_range(0.2, 0.5))
 				tw.tween_callback(q.queue_free)
-		if is_instance_valid(head):
-			var tw2 = head.create_tween()
-			tw2.tween_property(head, "scale", Vector3.ONE * 0.01, 0.3)
-			tw2.tween_callback(head.queue_free)
+		if is_instance_valid(head_):
+			var tw2 = head_.create_tween()
+			tw2.tween_property(head_, "scale", Vector3.ONE * 0.01, 0.3)
+			tw2.tween_callback(head_.queue_free)
 	Sfx.play("wind", from, 0.7, 0.6)
 	pj.every(dur, 1.0 / 30.0, func(_i, _k):
+		var tt_ = tt_w.get_ref()
+		var head_ = head_w.get_ref()
 		if s["gone"]:
 			return
 		var cc = cw.get_ref()
@@ -409,7 +414,7 @@ static func enryu(pj, c: Node3D, t: Node3D) -> void:
 			return
 		var dt = 1.0 / 30.0
 		s["t"] = float(s["t"]) + dt
-		head.scale = head.scale.lerp(Vector3.ONE, 0.14)
+		head_.scale = head_.scale.lerp(Vector3.ONE, 0.14)
 		var hp: Vector3 = pts[n - 1]
 		if cc.global_position.distance_to(hp) > 30.0:
 			wipe.call()
@@ -420,20 +425,20 @@ static func enryu(pj, c: Node3D, t: Node3D) -> void:
 				wipe.call()
 				return
 		var goal: Vector3 = hp + (s["dir"] as Vector3) * 3.0
-		var locked = pj.live(tt) and tt.global_position.distance_to(cc.global_position) < 32.0
+		var locked = pj.live(tt_) and tt_.global_position.distance_to(cc.global_position) < 32.0
 		if locked:
-			goal = tt.global_position + Vector3.UP * 1.4
+			goal = tt_.global_position + Vector3.UP * 1.4
 		var to: Vector3 = goal - hp
 		var close = locked and to.length() < 1.9
 		if close:   # kanon: sarıp boğar
 			var a = float(s["t"]) * 5.0
-			goal = tt.global_position + Vector3(cos(a) * 1.25, 1.0 + sin(a * 0.7) * 0.5, sin(a) * 1.25)
+			goal = tt_.global_position + Vector3(cos(a) * 1.25, 1.0 + sin(a * 0.7) * 0.5, sin(a) * 1.25)
 			to = goal - hp
 			s["tick"] = float(s["tick"]) + dt
 			if float(s["tick"]) >= 0.5:
 				s["tick"] = 0.0
-				tt.take_hit(pj.inf(cc, id, 0.16, {"knock": 0.0, "kind": "light", "hitstop": 0.0, "dir": Vector3.ZERO}))
-				pj.st(tt, "bind", 0.7)
+				tt_.take_hit(pj.inf(cc, id, 0.16, {"knock": 0.0, "kind": "light", "hitstop": 0.0, "dir": Vector3.ZERO}))
+				pj.st(tt_, "bind", 0.7)
 		var weave: Vector3 = Vector3.UP.cross(to.normalized() if to.length() > 0.05 else Vector3.FORWARD) * sin(float(s["t"]) * 5.0) * (0.0 if close else 2.2)
 		var step: Vector3 = (to.normalized() * 12.5 + weave) * dt
 		if step.length() > to.length() and not close:
@@ -453,8 +458,8 @@ static func enryu(pj, c: Node3D, t: Node3D) -> void:
 			pts[i] = (pts[i] as Vector3).lerp(pts[i - 1], 0.035)
 		for i in n:
 			nodes[i].global_position = pts[i]
-		head.global_position = nh + (s["dir"] as Vector3) * 0.5
-		pj.toward(head, s["dir"]), wipe)
+		head_.global_position = nh + (s["dir"] as Vector3) * 0.5
+		pj.toward(head_, s["dir"]), wipe)
 
 
 # ------------------------------------------------------------------ 4 Konshin Betsuri (ref Soul_detachment_technique.png): kızıl mühür, ruhu tılsıma çeker
@@ -563,10 +568,10 @@ static func konshin_betsuri(pj, c: Node3D, t: Node3D) -> void:
 			_param(ring, "fade", 1.0, 0.0, 0.5)
 		if s["soul"] != null and is_instance_valid(s["soul"]):
 			(s["soul"] as Node).queue_free()
-		root.get_tree().create_timer(0.55).timeout.connect(func():
+		root.get_tree().create_timer(0.55).timeout.connect(Combat.if_alive([root], func():
 			if is_instance_valid(root):
-				root.queue_free())
-	pj.every(dur, 0.1, func(_i, _k):
+				root.queue_free()))
+	pj.every(dur, 0.1, Combat.if_alive([root], func(_i, _k):
 		if s["over"] or not is_instance_valid(root):
 			return
 		var cc = cw.get_ref()
@@ -597,7 +602,7 @@ static func konshin_betsuri(pj, c: Node3D, t: Node3D) -> void:
 		if not pj.live(v) or not v.has_status("stun"):   # süre doldu ya da beden öldü
 			finish.call()
 			return
-		_touch_tag(cc, v, at, finish), finish)
+		_touch_tag(cc, v, at, finish)), finish)
 
 
 ## Kanon: tılsıma dokunan ruhu serbest bırakır
@@ -748,7 +753,7 @@ static func aian_meiden(pj, c: Node3D, t: Node3D) -> void:
 					for e in caught:
 						if pj.live(e):
 							e.take_hit(pj.inf(c4, id, 0.12, {"knock": 0.0, "kind": "light", "hitstop": 0.0})))
-				pj.after(2.2, func():   # zincirler kediyi toprağa çeker
+				pj.after(2.2, Combat.if_alive([root], func():   # zincirler kediyi toprağa çeker
 					if not is_instance_valid(root):
 						return
 					Sfx.play("earth", at, 0.6, 0.8)
@@ -760,4 +765,4 @@ static func aian_meiden(pj, c: Node3D, t: Node3D) -> void:
 								pj.st(e, "stun", 0.7)
 					var dt = root.create_tween()
 					dt.tween_property(root, "global_position", at + Vector3.DOWN * 6.0, 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-					dt.tween_callback(root.queue_free)))))
+					dt.tween_callback(root.queue_free))))))

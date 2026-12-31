@@ -264,7 +264,7 @@ static func _sh(key0: String, code: String, bb := false) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var s = Shader.new()
-	s.code = code.replace("NOISE", NOISE).replace("//BB", BBV if bb else "")
+	s.code = Game.sh(code.replace("NOISE", NOISE).replace("//BB", BBV if bb else ""))
 	var m = ShaderMaterial.new()
 	m.shader = s
 	_cache[key] = m
@@ -754,7 +754,7 @@ static func zanko(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var d = pj._face(c, tt)
 	pj.busy(c, 0.7)
 	_blade(pj, c, 0.7)
-	pj.after(0.18, func():
+	pj.after(0.18, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		var start = c.global_position
@@ -778,15 +778,15 @@ static func zanko(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		for k in 2:
 			_puff(pj, end + UP * 0.25 + sd * (k - 0.5) * 0.6, 0.7, 0.45, d * 2.0 + UP * 0.3, g["dust"])
 		Combat.hit_zone(c, start, d, dist, 10.0, 2.5, pj.inf(c, "zanko", 1.8, {"knock": 5.0, "kind": "heavy", "bleed": 4.0, "hitstop": 0.1}))
-		pj.after(0.3, func():
+		pj.after(0.3, Combat.if_alive([tt], func():
 			if tt and pj.live(tt):
 				var at = tt.global_position + UP
 				var cut = (sd * 0.8 + UP * 0.6).normalized()
 				_streak(pj, at - cut * 1.2, cut, 2.4, 0.1, Color(1, 1, 1), Color(0.35, 0.05, 0.08), 0.35)
 				_spikes(pj, at, 0.35, 1.5, 12, Color(0.1, 0.1, 0.13), Color(0.02, 0.02, 0.03), 0.22, {"wdeg": 2.5, "jag": 0.4, "seed": 1})
 				_flecks(pj, at, cut, 8)
-				pj.shake(0.35))
-		Sfx.play("whoosh", start, 2.0, 0.6))
+				pj.shake(0.35)))
+		Sfx.play("whoosh", start, 2.0, 0.6)))
 
 
 # ================================================================== 2) Ansatsu Jutsu: arkada belirip geniş beyaz hilal
@@ -811,7 +811,7 @@ static func ansatsu_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		c.combat.face_to(tt)
 	for k in 2:
 		_puff(pj, pj.gp(c.global_position) + UP * 0.2 + _rnd_dir() * 0.4, 0.55, 0.35, _rnd_dir() * 1.2, g["dust"])
-	pj.after(0.18, func():
+	pj.after(0.18, Combat.if_alive([c, tt], func():
 		if not pj.live(c) or not pj.live(tt):
 			return
 		var d = (tt.global_position - c.global_position).normalized()
@@ -824,7 +824,7 @@ static func ansatsu_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_spikes(pj, at, 0.3, 1.2, 10, Color(0.12, 0.12, 0.15), Color(0.02, 0.02, 0.03), 0.2, {"wdeg": 2.0, "jag": 0.5, "seed": 2})
 			_flecks(pj, at, _side(fd), 7)
 			pj.shake(0.3)
-		Sfx.play("clink", c.global_position, 0.8))
+		Sfx.play("clink", c.global_position, 0.8)))
 
 
 # ================================================================== 3) Ōkashō: zemini paramparça eden çakra yumruğu
@@ -837,13 +837,13 @@ static func okasho(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 1.0)
 	pj.anim(c, "air", 1.0)
 	var pink = Color(1, 0.6, 0.75)
-	pj.every(0.45, 0.05, func(_i, _k):
+	pj.every(0.45, 0.05, Combat.if_alive([c], func(_i, _k):
 		if pj.live(c):
 			var hp = pj.hand_pos(c, true)
 			for j in 2:
 				var off = Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)).normalized() * randf_range(0.5, 0.9)
-				_streak(pj, hp + off, -off, off.length() * 0.8, 0.04, Color(1, 0.92, 0.96), pink.darkened(0.3), 0.12), Callable())
-	pj.after(0.45, func():
+				_streak(pj, hp + off, -off, off.length() * 0.8, 0.04, Color(1, 0.92, 0.96), pink.darkened(0.3), 0.12)), Callable())
+	pj.after(0.45, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		pj.anim(c, "cross", 1.2)
@@ -864,7 +864,7 @@ static func okasho(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_dust_ring(pj, at, 1.5, 9.0, 16, 2.2, 1.4, g["dust"], 0.6)
 			pj.shake(1.2)
 			pj.hit(c, at + UP, 6.5, pj.inf(c, "okasho", 2.2, {"knock": 18.0, "launch": 9.0, "kind": "heavy", "hitstop": 0.1}))
-			Sfx.play("boom", at, 0.8)))
+			Sfx.play("boom", at, 0.8))))
 
 
 ## Göçükten dikilen zemin levhası: üstü çimli/zemin rengi, iç kenarı yukarıda, dış kenarı gömülü; hold sn sonra geri gömülür
@@ -907,11 +907,11 @@ static func bunshin_taiatari(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			var tw = cl.create_tween()
 			tw.tween_interval(0.1 + k * 0.06)
 			tw.tween_callback(func():
-				pj.every(0.3, 0.03, func(_i, _k):
+				pj.every(0.3, 0.03, Combat.if_alive([cl, tt], func(_i, _k):
 					if is_instance_valid(cl) and pj.live(tt):
 						var fly = (tt.global_position - cl.global_position).normalized()
 						var off = Vector3(randf_range(-0.35, 0.35), randf_range(0.4, 1.6), randf_range(-0.35, 0.35))
-						_streak(pj, cl.global_position + off - fly * 1.6, fly, 1.4, 0.05, Color(1, 0.96, 0.85), Color(0.7, 0.45, 0.2), 0.15), Callable()))
+						_streak(pj, cl.global_position + off - fly * 1.6, fly, 1.4, 0.05, Color(1, 0.96, 0.85), Color(0.7, 0.45, 0.2), 0.15)), Callable()))
 			tw.tween_property(cl, "global_position", tt.global_position + Vector3.UP * (0.3 + k * 0.3), 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			tw.tween_callback(func():
 				if pj.live(tt):
@@ -959,7 +959,7 @@ static func dainamikku_entori(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	_decal(pj, p0 - d * 0.6, 1.4, 4, 1.6, {"dir": d, "gnd": g["body"]})
 	var sd = _side(d)
 	var done := {"v": false}
-	pj.every(0.5, 1.0 / 30.0, func(fi, _k):
+	pj.every(0.5, 1.0 / 30.0, Combat.if_alive([c], func(fi, _k):
 		if done["v"] or not pj.live(c):
 			return
 		for j in 2:
@@ -978,7 +978,7 @@ static func dainamikku_entori(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				var off2 = sd * randf_range(-0.6, 0.6) + UP * randf_range(-0.5, 0.6)
 				_streak(pj, at + off2, d, randf_range(2.0, 3.2), 0.06, Color(1, 1, 1), Color(0.3, 0.5, 0.85), 0.22, d * 1.5)
 			if c is CharacterBody3D:
-				c.velocity = -d * 5.0 + Vector3.UP * 5.0)
+				c.velocity = -d * 5.0 + Vector3.UP * 5.0))
 
 
 # ================================================================== 6) Hayanie: dürtüp kaldırma, yere çakma
@@ -996,19 +996,19 @@ static func hayanie(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var y0 = tt.global_position
 	_spikes(pj, y0 + UP * 1.1, 0.02, 0.9, 4, Color(1, 1, 1), Color(0.5, 0.55, 0.7), 0.2, {"wdeg": 9.0, "jag": 0.0, "seed": 11})
 	_spikes(pj, y0 + UP * 1.1, 0.25, 1.0, 10, Color(0.1, 0.1, 0.12), Color(0.02, 0.02, 0.02), 0.16, {"wdeg": 2.5, "jag": 0.4, "seed": 12})
-	pj.every(0.25, 0.04, func(_i, _k):
+	pj.every(0.25, 0.04, Combat.if_alive([tt], func(_i, _k):
 		if pj.live(tt):
 			var off = _rnd_dir() * randf_range(0.2, 0.55)
-			_streak(pj, tt.global_position + off - UP * 0.4, UP, randf_range(1.2, 1.8), 0.04, Color(0.16, 0.16, 0.2), Color(0.05, 0.05, 0.07), 0.14), Callable())
+			_streak(pj, tt.global_position + off - UP * 0.4, UP, randf_range(1.2, 1.8), 0.04, Color(0.16, 0.16, 0.2), Color(0.05, 0.05, 0.07), 0.14)), Callable())
 	var tw = tt.create_tween()
 	tw.tween_property(tt, "global_position", y0 + Vector3.UP * 2.2 + c.face_dir() * 0.5, 0.25)
-	tw.tween_callback(func():
+	tw.tween_callback(Combat.if_alive([tt], func():
 		if pj.live(tt):
 			for j in 5:
 				var off = _rnd_dir() * randf_range(0.2, 0.6)
-				_streak(pj, tt.global_position + off + UP * 2.4, Vector3.DOWN, 2.2, 0.045, Color(0.16, 0.16, 0.2), Color(0.05, 0.05, 0.07), 0.16))
+				_streak(pj, tt.global_position + off + UP * 2.4, Vector3.DOWN, 2.2, 0.045, Color(0.16, 0.16, 0.2), Color(0.05, 0.05, 0.07), 0.16)))
 	tw.tween_property(tt, "global_position", pj.gp(y0 + c.face_dir() * 1.5), 0.12)
-	tw.tween_callback(func():
+	tw.tween_callback(Combat.if_alive([tt], func():
 		if pj.live(tt):
 			tt.take_hit(pj.inf(c, "hayanie", 1.6, {"knock": 2.0, "kind": "heavy"}))
 			var at = tt.global_position
@@ -1018,7 +1018,7 @@ static func hayanie(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_dust_ring(pj, pj.gp(at), 0.3, 2.6, 8, 1.0, 0.7, g["dust"], 0.1)
 			_debris(pj, at, 12, 0.3, 5.0, g["body"], 0.9, 0.9)
 			pj.shake(0.5)
-			Sfx.play("hit_heavy", tt.global_position, 1.0))
+			Sfx.play("hit_heavy", tt.global_position, 1.0)))
 
 
 # ================================================================== 7) Hisenken: dönerek uçan kılıç
@@ -1048,7 +1048,7 @@ static func hisenken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var hit_set := {}
 	var trail := {"n": 0, "prev": from}
 	var tw = sw.create_tween()
-	tw.tween_method(func(u):
+	tw.tween_method(Combat.if_alive([sw], func(u):
 		if not is_instance_valid(sw):
 			return
 		var back = pj.live(c)
@@ -1075,7 +1075,7 @@ static func hisenken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				_streak(pj, at - (sd - UP * 0.5).normalized() * 0.8, (sd - UP * 0.5).normalized(), 1.6, 0.07, Color(1, 1, 1), Color(0.3, 0.32, 0.4), 0.22)
 				_flecks(pj, at, sd, 4)
 				pj.shake(0.12)
-				e.take_hit(pj.inf(c, "hisenken", 0.7, {"knock": 6.0, "kind": "heavy", "bleed": 3.0})), 0.0, 1.0, 1.4)
+				e.take_hit(pj.inf(c, "hisenken", 0.7, {"knock": 6.0, "kind": "heavy", "bleed": 3.0}))), 0.0, 1.0, 1.4)
 	tw.tween_callback(sw.queue_free)
 	Sfx.play("whoosh", from, 0.9)
 
@@ -1110,10 +1110,10 @@ static func hien(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		pj.free_after(15.0, ba)
 	var fd = c.face_dir()
 	for k in 5:
-		pj.after(k * 0.06, func():
+		pj.after(k * 0.06, Combat.if_alive([c], func():
 			if pj.live(c):
 				var h = pj.hand_pos(c, true)
-				_smear(pj, h, fd.rotated(UP, randf() * TAU), randf_range(0.28, 0.42), -150.0, 60.0, 0.07, Color(0.88, 0.97, 1.0), Color(0.4, 0.68, 0.95), randf_range(-70.0, 70.0), {"sweep": 0.1, "hold": 0.02, "fade": 0.12, "tail": 1.1}))
+				_smear(pj, h, fd.rotated(UP, randf() * TAU), randf_range(0.28, 0.42), -150.0, 60.0, 0.07, Color(0.88, 0.97, 1.0), Color(0.4, 0.68, 0.95), randf_range(-70.0, 70.0), {"sweep": 0.1, "hold": 0.02, "fade": 0.12, "tail": 1.1})))
 	if c is Player:
 		Buffs.add("hien", 15.0, {"melee": 1.2, "reach": 1.6, "_name": "Uçan Kırlangıç", "_desc": "bıçağa rüzgâr çakrası: menzil +%30, hasar +%20"})
 	Sfx.play("wind", c.global_position, 1.6)
@@ -1194,10 +1194,10 @@ static func daibyo_sogeki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var navy = Color(0.06, 0.08, 0.2)
 	var blue = Color(0.3, 0.55, 1.0)
 	for k in 4:
-		pj.after(k * 0.055, func():
+		pj.after(k * 0.055, Combat.if_alive([c], func():
 			if pj.live(c):
-				_smear(pj, pj.hand_pos(c, true), d.rotated(UP, randf() * TAU), randf_range(0.3, 0.45), -160.0, 40.0, 0.1, navy, blue, randf_range(-80.0, 80.0), {"sweep": 0.08, "hold": 0.02, "fade": 0.1, "tail": 1.0}))
-	pj.after(0.25, func():
+				_smear(pj, pj.hand_pos(c, true), d.rotated(UP, randf() * TAU), randf_range(0.3, 0.45), -160.0, 40.0, 0.1, navy, blue, randf_range(-80.0, 80.0), {"sweep": 0.08, "hold": 0.02, "fade": 0.1, "tail": 1.0})))
+	pj.after(0.25, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		pj.anim(c, "hook", 1.5)
@@ -1214,7 +1214,7 @@ static func daibyo_sogeki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		if not hs.is_empty():
 			_flecks(pj, hs[0].global_position + UP, d, 6)
 			pj.shake(0.45)
-		Sfx.play("whoosh", at, 1.1))
+		Sfx.play("whoosh", at, 1.1)))
 
 
 # ================================================================== 10) Tsūtenkyaku: zemini yaran topuk inişi
@@ -1225,7 +1225,7 @@ static func tsutenkyaku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var d = pj._jump_at(c, tt, 10.0, 6.0 if tt else 1.0)
 	pj.busy(c, 1.0)
 	pj._kick_pose(c, 0.9)
-	pj.after(0.5, func():
+	pj.after(0.5, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		if c is CharacterBody3D:
@@ -1255,7 +1255,7 @@ static func tsutenkyaku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_dust_ring(pj, at, 0.6, 4.8, 10, 1.6, 1.1, g["dust"], 0.4)
 			pj.shake(0.9)
 			pj.hit(c, at + Vector3.UP, 5.0, pj.inf(c, "tsutenkyaku", 1.9, {"knock": 14.0, "launch": 8.0, "kind": "heavy"}))
-			Sfx.play("boom", at, 0.9)))
+			Sfx.play("boom", at, 0.9))))
 
 
 ## Yarık kenarından dışa yatarak kalkan dar kaya dudağı
@@ -1315,11 +1315,11 @@ static func tsunoori(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	for k in 7:
 		_puff(pj, p0 + UP * 0.45 + sd * randf_range(-0.6, 0.6), randf_range(1.1, 1.7), 0.7, -d * randf_range(3.0, 6.0) + UP * 0.6, g["dust"], k * 0.025)
 	_decal(pj, p0, 2.2, 4, 1.8, {"dir": d, "gnd": g["body"]})
-	pj.every(0.18, 0.03, func(_i, _k):
+	pj.every(0.18, 0.03, Combat.if_alive([c], func(_i, _k):
 		if pj.live(c):
 			var off = sd * randf_range(-0.7, 0.7) + UP * randf_range(0.3, 1.6)
-			_streak(pj, c.global_position + off - d * 2.6, d, randf_range(1.8, 2.6), 0.05, Color(1, 0.94, 0.82), Color(0.6, 0.45, 0.28), 0.16), Callable())
-	pj.after(0.18, func():
+			_streak(pj, c.global_position + off - d * 2.6, d, randf_range(1.8, 2.6), 0.05, Color(1, 0.94, 0.82), Color(0.6, 0.45, 0.28), 0.16)), Callable())
+	pj.after(0.18, Combat.if_alive([c], func():
 		if pj.live(c):
 			var hs = pj.hit(c, c.global_position + Vector3.UP * 1.0 + d * 1.2, 2.0, pj.inf(c, "tsunoori", 1.6, {"knock": 20.0, "launch": 5.0, "kind": "heavy", "hitstop": 0.08}))
 			if not hs.is_empty():
@@ -1329,7 +1329,7 @@ static func tsunoori(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				_spikes(pj, at, 0.35, 1.6, 11, Color(0.12, 0.1, 0.08), Color(0.03, 0.02, 0.02), 0.22, {"wdeg": 3.0, "jag": 0.45, "seed": 15})
 				for j in 4:
 					_puff(pj, at - UP * 0.4 + sd * randf_range(-0.5, 0.5), 1.0, 0.55, d * randf_range(3.0, 5.0) + UP * 0.8, g["dust"])
-				pj.shake(0.6))
+				pj.shake(0.6)))
 	Sfx.play("whoosh", c.global_position, 0.8)
 
 
@@ -1341,10 +1341,10 @@ static func iaigiri(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var d = pj._face(c, tt)
 	pj.busy(c, 0.7)
 	_blade(pj, c, 0.6)
-	pj.after(0.12, func():
+	pj.after(0.12, Combat.if_alive([c], func():
 		if pj.live(c):
-			_spikes(pj, c.global_position + UP * 1.0 + _side(d) * 0.25 + d * 0.2, 0.01, 0.45, 4, Color(1, 1, 1), Color(0.6, 0.5, 0.85), 0.16, {"wdeg": 8.0, "jag": 0.0, "seed": 16}))
-	pj.after(0.3, func():
+			_spikes(pj, c.global_position + UP * 1.0 + _side(d) * 0.25 + d * 0.2, 0.01, 0.45, 4, Color(1, 1, 1), Color(0.6, 0.5, 0.85), 0.16, {"wdeg": 8.0, "jag": 0.0, "seed": 16})))
+	pj.after(0.3, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		pj.anim(c, "slash_a", 2.2)
@@ -1359,7 +1359,7 @@ static func iaigiri(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_puff(pj, pj.gp(c.global_position + dv * randf_range(3.5, 6.0)) + UP * 0.5, randf_range(1.4, 2.2), 0.9, dv * 2.0 + UP * 0.5, g["dust"], randf() * 0.08)
 		Combat.hit_zone(c, c.global_position, d, 8.0, 60.0, 2.5, pj.inf(c, "iaigiri", 2.0, {"knock": 10.0, "kind": "heavy", "bleed": 5.0, "hitstop": 0.12}))
 		pj.shake(0.3)
-		Sfx.play("clink", at, 0.7))
+		Sfx.play("clink", at, 0.7)))
 
 
 # ================================================================== 13) Iaidō: göz açıp kapayana kadar tek çizgi
@@ -1369,7 +1369,7 @@ static func iaido(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 9.0)
 	pj.busy(c, 0.6)
 	var d = pj._face(c, tt)
-	pj.after(0.25, func():
+	pj.after(0.25, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		var start = c.global_position
@@ -1397,7 +1397,7 @@ static func iaido(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_smear(pj, (start + endp) * 0.5 + Vector3.UP * 1.1, d, 1.6, -30.0, 30.0, 0.16, Color(1, 0.95, 0.95), Color(0.35, 0.05, 0.08), 80.0, {"sweep": 0.05, "hold": 0.05, "fade": 0.14})
 			pj.shake(0.25)
 			Sfx.play("clink", c.global_position, 0.7))
-		Sfx.play("whoosh", start, 1.8, 0.6))
+		Sfx.play("whoosh", start, 1.8, 0.6)))
 
 
 # ================================================================== 14) Konoha Gōriki Senpū: dört yükselen güçlü dönen tekme
@@ -1408,7 +1408,7 @@ static func konoha_goriki_senpu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var d = pj._face(c, tt)
 	pj.busy(c, 1.0)
 	for k in 4:
-		pj.after(k * 0.2, func():
+		pj.after(k * 0.2, Combat.if_alive([c], func():
 			if not pj.live(c):
 				return
 			pj._kick_pose(c, 0.16)
@@ -1423,7 +1423,7 @@ static func konoha_goriki_senpu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			if not hs.is_empty():
 				_spikes(pj, hs[0].global_position + UP, 0.25, 1.1 + k * 0.2, 9, Color(1, 1, 1), Color(0.25, 0.5, 0.9), 0.18, {"wdeg": 4.0, "jag": 0.4, "seed": 24 + k})
 				pj.shake(0.15 + 0.1 * k)
-			Sfx.play("whoosh", c.global_position, 1.1 + k * 0.05))
+			Sfx.play("whoosh", c.global_position, 1.1 + k * 0.05)))
 
 
 # ================================================================== 15) Konoha Senpū: yaprak kasırgası tekmesi
@@ -1441,16 +1441,16 @@ static func konoha_senpu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	_leaf_vortex(pj, c, 30)
 	for k in 3:
 		_smear(pj, pj.gp(c.global_position) + UP * 0.15, d.rotated(UP, k * TAU / 3.0), 1.3 + k * 0.25, -170.0, 0.0, 0.22, g["dust"], g["body"].darkened(0.2), 0.0, {"sweep": 0.2, "hold": 0.05, "fade": 0.3, "tail": 0.9})
-	pj.after(0.04, func():
+	pj.after(0.04, Combat.if_alive([c], func():
 		if pj.live(c):
-			_smear(pj, c.global_position + UP * 1.0, d, 1.25, -200.0, 160.0, 0.2, Color(1, 1, 1), Color(0.3, 0.55, 0.3), 8.0, {"sweep": 0.14, "hold": 0.03, "fade": 0.14, "tail": 0.8}))
+			_smear(pj, c.global_position + UP * 1.0, d, 1.25, -200.0, 160.0, 0.2, Color(1, 1, 1), Color(0.3, 0.55, 0.3), 8.0, {"sweep": 0.14, "hold": 0.03, "fade": 0.14, "tail": 0.8})))
 	Sfx.play("whoosh", ctr, 1.2, 0.6)
-	pj.after(0.15, func():
+	pj.after(0.15, Combat.if_alive([c], func():
 		if pj.live(c):
 			var hs = pj.hit(c, c.global_position + Vector3.UP * 1.1, 2.4, pj.inf(c, "konoha_senpu", 1.1, {"knock": 12.0, "launch": 3.0, "kind": "heavy"}))
 			if not hs.is_empty():
 				_spikes(pj, hs[0].global_position + UP, 0.25, 1.2, 10, Color(1, 1, 1), Color(0.3, 0.55, 0.3), 0.2, {"wdeg": 4.0, "jag": 0.4, "seed": 28})
-				pj.shake(0.2))
+				pj.shake(0.2)))
 
 
 ## Bedeni izleyen yükselen yaprak sarmalı; sonda dışa savrulup söner

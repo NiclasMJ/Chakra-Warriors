@@ -259,9 +259,9 @@ static func campfire(id: String) -> void:
 	lines.append("Yıldızlar güzel değil mi? Köyde onlara hiç bakmazdım." if night else "Gece olunca ateşi söndürmem gerekiyor. Duman uzaktan görünür.")
 	for i in lines.size():
 		var txt = lines[i]
-		me.get_tree().create_timer(0.8 + i * 3.0).timeout.connect(func():
+		me.get_tree().create_timer(0.8 + i * 3.0).timeout.connect(Combat.if_alive([n], func():
 			if is_instance_valid(n):
-				n.say(txt, 3.0))
+				n.say(txt, 3.0)))
 	me.get_tree().create_timer(12.5).timeout.connect(func():
 		Friends.add_bond(id, 4 + (2 if night else 0))
 		Friends.log_event(f, "Kamp ateşinin başında konuştunuz")
@@ -429,20 +429,25 @@ static func tick() -> void:
 		fl["rogue_seen"] = 0
 		if rid != "":
 			var rf: Dictionary = Friends.all()[rid]
-			var kt = Kage.kage_name(Progress.home())
-			Hud.dialog(kt, "Seni %s ile defalarca görmüşler. Bir kaçağı korumak ihanettir. Ya onu bize teslim edersin ya da sen de kaçak sayılırsın." % rf["name"], [
-				{"label": "Onu teslim edeceğim", "cb": func():
-					rf["status"] = "hapiste"
-					rf["party"] = false
-					Friends.keep_peak(rf)
-					rf["bond"] = -100
-					Friends.log_event(rf, "Onu Kage'ye teslim ettin")
-					Missions._rep(Progress.home(), 20)
-					Hud.banner("TESLİM", "%s ANBU tarafından yakalandı. Sana bakışını unutamıyorsun." % rf["name"], Color(0.8, 0.8, 0.9))},
-				{"label": "Asla. (Köyden kaçarsın)", "cb": func():
-					Orgs.defect()
-					rf["party"] = true
-					Hud.banner("KAÇAK", "%s ile birlikte artık sen de bir kaçaksın." % rf["name"], Color(1, 0.5, 0.4))}])
+			_ultimatum(rf)
+
+
+## Kage ültimatomu: kaçak dostunu teslim et ya da sen de kaçak ol
+static func _ultimatum(rf: Dictionary) -> void:
+	var kt = Kage.kage_name(Progress.home())
+	Hud.dialog(kt, "Seni %s ile defalarca görmüşler. Bir kaçağı korumak ihanettir. Ya onu bize teslim edersin ya da sen de kaçak sayılırsın." % rf["name"], [
+		{"label": "Onu teslim edeceğim", "cb": func():
+			rf["status"] = "hapiste"
+			rf["party"] = false
+			Friends.keep_peak(rf)
+			rf["bond"] = -100
+			Friends.log_event(rf, "Onu Kage'ye teslim ettin")
+			Missions._rep(Progress.home(), 20)
+			Hud.banner("TESLİM", "%s ANBU tarafından yakalandı. Sana bakışını unutamıyorsun." % rf["name"], Color(0.8, 0.8, 0.9))},
+		{"label": "Asla. (Köyden kaçarsın)", "cb": func(): Orgs.defect_confirm(func():
+			Orgs.defect()
+			rf["party"] = true
+			Hud.banner("KAÇAK", "%s ile birlikte artık sen de bir kaçaksın." % rf["name"], Color(1, 0.5, 0.4)), func(): _ultimatum(rf))}])
 
 
 ## İhanet (yaşam olayı): güveni düşük kaçak seni av ninjalarına satar

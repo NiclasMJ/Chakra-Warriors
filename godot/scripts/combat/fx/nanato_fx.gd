@@ -36,7 +36,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	var k = "mat:" + key
 	if not _c.has(k):
 		var s = Shader.new()
-		s.code = code
+		s.code = Game.sh(code)
 		var m = ShaderMaterial.new()
 		m.shader = s
 		_c[k] = m
@@ -51,9 +51,9 @@ static func _root() -> Node:
 static func _fade(gi: GeometryInstance3D, delay: float, t: float) -> void:
 	var tw = gi.create_tween()
 	tw.tween_interval(delay)
-	tw.tween_method(func(v: float):
+	tw.tween_method(Combat.if_alive([gi], func(v: float):
 		if is_instance_valid(gi):
-			gi.set_instance_shader_parameter("fade_k", v), 1.0, 0.0, t)
+			gi.set_instance_shader_parameter("fade_k", v)), 1.0, 0.0, t)
 	tw.tween_callback(gi.queue_free)
 
 
@@ -149,10 +149,10 @@ static func strike(who: Node3D, i: int, dmg: float) -> void:
 			arc(p + Vector3.UP * h * 0.9, side, f, 1.3, -0.2, 2.6, 0.16)
 		1:   # dirsek saplamaları: göğüs hizasında iki öne kama
 			thrust(p + Vector3.UP * h * 0.7 - side * 0.3, p + Vector3.UP * h * 0.72 + f * 1.9 - side * 0.15, 0.09)
-			who.get_tree().create_timer(0.26).timeout.connect(func():
+			who.get_tree().create_timer(0.26).timeout.connect(Combat.if_alive([who], func():
 				if is_instance_valid(who):
 					var q = who.global_position
-					thrust(q + Vector3.UP * h * 0.7 + side * 0.3, q + Vector3.UP * h * 0.72 + f * 1.9 + side * 0.15, 0.09))
+					thrust(q + Vector3.UP * h * 0.7 + side * 0.3, q + Vector3.UP * h * 0.72 + f * 1.9 + side * 0.15, 0.09)))
 		2:   # diz kılıcı: yerden biçen tam halka
 			arc(p + Vector3.UP * 0.45, f, side, 1.8, 0.0, TAU, 0.2, 0.3)
 		3:   # breakdance dönüşü: üç seviyede çember

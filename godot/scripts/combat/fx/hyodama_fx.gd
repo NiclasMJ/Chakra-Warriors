@@ -155,13 +155,15 @@ static func erupt(who: Node3D, at: Vector3) -> void:
 	frost.mesh = qm
 	var fm := ShaderMaterial.new()
 	var fsh := Shader.new()
-	fsh.code = FROST_SH
+	fsh.code = Game.sh(FROST_SH)
 	fm.shader = fsh
 	frost.material_override = fm
 	frost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var BREAK := LIFE - 0.45
 	var s = {"t": 0.0, "hit": false, "broke": false}
+	var who_w = weakref(who)   # yakalanan düğüm silinince motor her karede uyarı basıyordu
 	var fn = func(dt: float) -> bool:
+		var who_ = who_w.get_ref()
 		s["t"] += dt
 		var t: float = s["t"]
 		if t >= LIFE + 0.6:
@@ -190,9 +192,9 @@ static func erupt(who: Node3D, at: Vector3) -> void:
 				var sc: float = float(sh[3]) * (1.0 - smoothstep(0.5, 1.05, k))
 				var rot := Basis.from_euler((sh[2] as Vector3) * k)
 				sm.set_instance_transform(i, Transform3D(rot.scaled(Vector3.ONE * sc), pos))
-		if t >= 0.06 and not bool(s["hit"]) and is_instance_valid(who):
+		if t >= 0.06 and not bool(s["hit"]) and is_instance_valid(who_):
 			s["hit"] = true
-			var hits = Combat.hit_sphere(who, g + Vector3.UP, R, {"dmg": DMG * Kit.tool_mult(who), "knock": 1.0, "launch": 7.0, "kind": "heavy", "element": "hyoton", "hitstop": 0.06, "tool": "hyodama"})
+			var hits = Combat.hit_sphere(who_, g + Vector3.UP, R, {"dmg": DMG * Kit.tool_mult(who_), "knock": 1.0, "launch": 7.0, "kind": "heavy", "element": "hyoton", "hitstop": 0.06, "tool": "hyodama"})
 			for h in hits:
 				if h.has_method("apply_status"):
 					h.apply_status("frozen", FREEZE)

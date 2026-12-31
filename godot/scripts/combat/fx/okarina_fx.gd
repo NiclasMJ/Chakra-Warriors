@@ -66,14 +66,14 @@ static func _pose(who: Node3D) -> void:
 		S._k(PLAY, 0.34, 0.0, -5.0, fw, S._a(r, l), W), S._k(PLAY + 0.2, 0.36, 0.0, 2.0, fw, S._a(r0, l0), W)]}, 1.0)
 	if m.has_method("hold_temp"):
 		m.hold_temp("okarina", PLAY + 0.05, "Left", 1.0, 0.0, false, true)
-	who.get_tree().create_timer(PLAY + 0.18).timeout.connect(func():
+	who.get_tree().create_timer(PLAY + 0.18).timeout.connect(Combat.if_alive([m], func():
 		if is_instance_valid(m) and m.overlay != null:
-			m.overlay.stop_keys())
+			m.overlay.stop_keys()))
 
 
 static func _notes(who: Node3D) -> void:
 	for k in 7:
-		who.get_tree().create_timer(k * 0.13).timeout.connect(func():
+		who.get_tree().create_timer(k * 0.13).timeout.connect(Combat.if_alive([who], func():
 			if not is_instance_valid(who):
 				return
 			var mi = MeshInstance3D.new()
@@ -89,7 +89,7 @@ static func _notes(who: Node3D) -> void:
 			var tw = mi.create_tween()
 			tw.tween_method(fly, 0.0, 1.0, 0.8)
 			tw.tween_callback(mi.queue_free)
-			Sfx.play("genjutsu", p, 1.7 + [0.0, 0.2, 0.35, 0.2, 0.5, 0.35, 0.6][k], 0.16))
+			Sfx.play("genjutsu", p, 1.7 + [0.0, 0.2, 0.35, 0.2, 0.5, 0.35, 0.6][k], 0.16)))
 
 
 static func _bless(f: Node3D) -> void:
@@ -111,7 +111,7 @@ static func _bless(f: Node3D) -> void:
 static func use(who: Node3D) -> void:
 	_pose(who)
 	_notes(who)
-	who.get_tree().create_timer(PLAY).timeout.connect(func():
+	who.get_tree().create_timer(PLAY).timeout.connect(Combat.if_alive([who], func():
 		if not is_instance_valid(who) or who.is_dead():
 			return
 		var q = Kit.quad(Kit.scene(), R * 2.0, Kit.shader_mat("okarina_halka", RING_SH))
@@ -121,7 +121,7 @@ static func use(who: Node3D) -> void:
 			if f.is_dead() or f.get("statuses") == null or Combat.hostile(who, f):
 				continue
 			if f.global_position.distance_to(who.global_position) <= R:
-				_bless(f))
+				_bless(f)))
 
 
 static func launch(who: Node3D, _start: Vector3, _dir: Vector3, _target: Node3D) -> Projectile:

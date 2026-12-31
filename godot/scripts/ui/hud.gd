@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Oyun içi arayüz (autoload "Hud"): barlar, slotlar, mini harita, mesajlar, banner'lar, diyaloglar, dükkân.
 
+const UIMesh = preload("res://scripts/ui/ui_mesh.gd")   # çokgenleri tek çizim çağrısında toplar
 var root: Control
 var vit: VitalsUI   # sol üst oyuncu çerçevesi
 var buff_lbl: RichTextLabel   # aktif güçlendirmeler: ad (süre): ne verdiği
@@ -117,7 +118,7 @@ func _build_vitals() -> void:
 	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sm = ShaderMaterial.new()
 	var sh = Shader.new()
-	sh.code = "shader_type canvas_item; uniform float amount = 0.0; void fragment(){ vec2 q = UV - 0.5; float v = smoothstep(0.25, 0.75, length(q)); COLOR = vec4(0.6, 0.0, 0.0, v * amount); }"
+	sh.code = Game.sh("shader_type canvas_item; uniform float amount = 0.0; void fragment(){ vec2 q = UV - 0.5; float v = smoothstep(0.25, 0.75, length(q)); COLOR = vec4(0.6, 0.0, 0.0, v * amount); }")
 	sm.shader = sh
 	vignette.material = sm
 	game_hud.add_child(vignette)
@@ -129,7 +130,7 @@ func _build_vitals() -> void:
 	# Kokuangyo (anime): her yer zifiri; ayak altında uzaklaşan gri girdap/odun damarı çizgileri — derin kuyunun dibi
 	var dsm = ShaderMaterial.new()
 	var dsh = Shader.new()
-	dsh.code = "shader_type canvas_item;\nvoid fragment(){\n vec2 s = SCREEN_UV; float h = s.y - 0.42; vec3 c = vec3(0.0, 0.0, 0.01);\n if (h > 0.0) {\n  vec2 g = vec2((s.x - 0.5) * 1.78 / h, 1.0 / h) * 0.3;\n  float w = sin(g.x * 4.0 + sin(g.y * 2.6 + g.x * 1.4) * 2.6 + g.y * 1.1 + TIME * 0.15);\n  float ln = smoothstep(0.72, 0.95, w) * smoothstep(0.0, 0.2, h);\n  c += vec3(0.3) * ln;\n }\n COLOR = vec4(c, COLOR.a);\n}\n"
+	dsh.code = Game.sh("shader_type canvas_item;\nvoid fragment(){\n vec2 s = SCREEN_UV; float h = s.y - 0.42; vec3 c = vec3(0.0, 0.0, 0.01);\n if (h > 0.0) {\n  vec2 g = vec2((s.x - 0.5) * 1.78 / h, 1.0 / h) * 0.3;\n  float w = sin(g.x * 4.0 + sin(g.y * 2.6 + g.x * 1.4) * 2.6 + g.y * 1.1 + TIME * 0.15);\n  float ln = smoothstep(0.72, 0.95, w) * smoothstep(0.0, 0.2, h);\n  c += vec3(0.3) * ln;\n }\n COLOR = vec4(c, COLOR.a);\n}\n")
 	dsm.shader = dsh
 	darkness.material = dsm
 	game_hud.add_child(darkness)
@@ -382,6 +383,58 @@ static func _rr_line(p: Control, r: Rect2, rad: float, col: Color, w: float) -> 
 	p.draw_polyline(pts, col, w, true)
 
 
+static var _slot_meshes := {}
+
+
+## Yuvanın değişmeyen şekilleri (80 birimlik tasarım): renk geçişli kare, ışıltı, ad şeridi, değiştir okları, kenarlık, element şeridi.
+## Renk / durum başına bir kez kurulur: bekleme sayarken her karede yeniden hesaplanmaz.
+static func _slot_base(ec: Color, empty: bool, ok: bool, is_ready: bool, swap: bool) -> UIMesh:
+	var key = [ec, empty, ok, is_ready, swap] if not empty else [true]
+	if _slot_meshes.has(key):
+		return _slot_meshes[key]
+	if _slot_meshes.size() > 64:
+		_slot_meshes.clear()
+	var m = UIMesh.new()
+	var box = Rect2(0, 0, 80, 80)
+	if not empty:
+		var top = Color(ec.r * 0.22 + 0.05, ec.g * 0.22 + 0.045, ec.b * 0.22 + 0.04, 0.92) if ok else Color(0.1, 0.09, 0.085, 0.92)
+		_rr_mesh(m, box, 2.0, top, Color(0.03, 0.027, 0.025, 0.95))
+		if ok:
+			m.circle(Vector2(40, 31), 24.0, Color(ec, 0.08))
+		# ad şeridi: alt kenarda saydamdan koyuya geçiş (ad yazısı burada okunur)
+		_rr_mesh(m, Rect2(Vector2(1, 54), Vector2(78, 25)), 1.0, Color(0, 0, 0, 0.0), Color(0, 0, 0, 0.66))
+		if swap:
+			for k in 2:
+				var o = Vector2(1.5, 2.5) if k == 0 else Vector2.ZERO
+				var cc = Color(0, 0, 0, 0.45) if k == 0 else ec.lerp(Color.WHITE, 0.45)
+				m.fill(PackedVector2Array([Vector2(34, 17) + o, Vector2(34, 45) + o, Vector2(13, 31) + o]), cc)
+				m.fill(PackedVector2Array([Vector2(46, 17) + o, Vector2(46, 45) + o, Vector2(67, 31) + o]), cc)
+	else:
+		_rr_mesh(m, box, 2.0, Color(0, 0, 0, 0.25), Color(0, 0, 0, 0.4))
+	# kenarlık: ince açık mürekkep çizgi; hazırsa element renginde; altta element rengi fırça şeridi
+	if is_ready:
+		_rr_mesh_line(m, box.grow(1.0), 2.0, Color(ec, 0.35), 3.0)
+	_rr_mesh_line(m, box.grow(-0.75), 2.0, Color(LazyFx.g("UI").TEXT, 0.4 if not empty else 0.16), 1.5)
+	if not empty:
+		m.rect(Rect2(Vector2(3, 74), Vector2(74, 3)), Color(ec, 0.95))
+	_slot_meshes[key] = m
+	return m
+
+
+static func _rr_mesh(m: UIMesh, r: Rect2, rad: float, top: Color, bot: Color) -> void:
+	var pts = _rr_pts(r, rad)
+	var cols = PackedColorArray()
+	for q in pts:
+		cols.append(top.lerp(bot, clampf((q.y - r.position.y) / maxf(1.0, r.size.y), 0.0, 1.0)))
+	m.poly(pts, cols)
+
+
+static func _rr_mesh_line(m: UIMesh, r: Rect2, rad: float, col: Color, w: float) -> void:
+	var pts = _rr_pts(r, rad)
+	pts.append(pts[0])
+	m.polyline(pts, col, w, true)
+
+
 ## Ortak yuva çizimi (jutsu 1-9 ve yan R/T/H/Y): renk geçişli cam kare, simge ışıltısı + gölgesi, parlama,
 ## saat yönünde bekleme süresi, tuş rozeti, bekleme bitince kısa parlama.
 ## st: empty, icon, col, ok, cd, max, badge (sağ alt köşe metni), badge_col, alt (sağ üst ikinci tuş), tint, flash
@@ -392,33 +445,14 @@ func _paint_slot(p: Control, st: Dictionary, key_text: String) -> void:
 	var ec: Color = st["col"]
 	var empty: bool = st["empty"]
 	var is_ready: bool = (not empty) and st["ok"] and st["cd"] <= 0.0
+	# zemin + ad şeridi + kenarlık simgeden ÖNCE tek çağrıda (simge kenarlığa değmez: sıra görünüşü değiştirmez)
+	_slot_base(ec, empty, st["ok"], is_ready, st["icon"] == "swap" if not empty else false).draw(p)
 	if not empty:
-		var top = Color(ec.r * 0.22 + 0.05, ec.g * 0.22 + 0.045, ec.b * 0.22 + 0.04, 0.92) if st["ok"] else Color(0.1, 0.09, 0.085, 0.92)
-		_rr_fill(p, box, 2.0, top, Color(0.03, 0.027, 0.025, 0.95))
-		if st["ok"]:
-			p.draw_circle(Vector2(40, 31), 24.0, Color(ec, 0.08))
-		# ad şeridi: alt kenarda saydamdan koyuya geçiş (ad yazısı burada okunur)
-		_rr_fill(p, Rect2(Vector2(1, 54), Vector2(78, 25)), 1.0, Color(0, 0, 0, 0.0), Color(0, 0, 0, 0.66))
 		var col = Color(1, 1, 1, 0.97) if st["ok"] else Color(0.55, 0.55, 0.6, 0.85)
 		var icr = Rect2(Vector2(17, 8), Vector2(46, 46))
-		if st["icon"] == "swap":
-			var dk = Color(0, 0, 0, 0.45)
-			for k in 2:
-				var o = Vector2(1.5, 2.5) if k == 0 else Vector2.ZERO
-				var cc = dk if k == 0 else ec.lerp(Color.WHITE, 0.45)
-				p.draw_colored_polygon(PackedVector2Array([Vector2(34, 17) + o, Vector2(34, 45) + o, Vector2(13, 31) + o]), cc)
-				p.draw_colored_polygon(PackedVector2Array([Vector2(46, 17) + o, Vector2(46, 45) + o, Vector2(67, 31) + o]), cc)
-		else:
+		if st["icon"] != "swap":
 			p.draw_texture_rect(LazyFx.g("Icons").tex(st["icon"]), Rect2(icr.position + Vector2(1.5, 2.5), icr.size), false, Color(0, 0, 0, 0.5))
 			p.draw_texture_rect(LazyFx.g("Icons").tex(st["icon"]), icr, false, ec.lerp(Color.WHITE, 0.35) if st["ok"] else col)
-	else:
-		_rr_fill(p, box, 2.0, Color(0, 0, 0, 0.25), Color(0, 0, 0, 0.4))
-	# kenarlık: ince açık mürekkep çizgi; hazırsa element renginde; altta element rengi fırça şeridi
-	if is_ready:
-		_rr_line(p, box.grow(1.0), 2.0, Color(ec, 0.35), 3.0)
-	_rr_line(p, box.grow(-0.75), 2.0, Color(LazyFx.g("UI").TEXT, 0.4) if not empty else Color(LazyFx.g("UI").TEXT, 0.16), 1.5)
-	if not empty:
-		p.draw_rect(Rect2(Vector2(3, 74), Vector2(74, 3)), Color(ec, 0.95))
 	if st["cd"] > 0.0:
 		var k = clampf(st["cd"] / maxf(0.01, st["max"]), 0.0, 1.0)
 		var c = sz * 0.5
@@ -446,7 +480,10 @@ func _paint_slot(p: Control, st: Dictionary, key_text: String) -> void:
 		fs = 9
 	var bw = maxf(21.0, _txt_w(f, key_text, fs) + 11.0)
 	p.draw_style_box(LazyFx.g("UI")._box(Color(0.03, 0.035, 0.05, 0.94), Color(1, 1, 1, 0.38 if not empty else 0.12), 1, 7, 0), Rect2(Vector2(3, 3), Vector2(bw, 20)))
-	_txt_c(p, f, Vector2(3 + bw * 0.5, 13), key_text, fs, Color(LazyFx.g("UI").TEXT, 1.0 if not empty else 0.45))
+	# tuş yazısı ile köşe rozeti aynı yazı dokusunda: rozetler çakışmıyorsa yazılar arka arkaya (tek çağrı)
+	var late: bool = not empty and String(st.get("badge", "")) != "" and String(st.get("alt", "")) == "" and 3.0 + bw < 66.0 - _txt_w(f, st["badge"], 12)
+	if not late:
+		_txt_c(p, f, Vector2(3 + bw * 0.5, 13), key_text, fs, Color(LazyFx.g("UI").TEXT, 1.0 if not empty else 0.45))
 	# ikinci tuş (ör. hap değiştirme): sağ üstte küçük altın rozet
 	var alt: String = st.get("alt", "")
 	if alt != "" and not empty:
@@ -459,6 +496,8 @@ func _paint_slot(p: Control, st: Dictionary, key_text: String) -> void:
 	if bt != "" and not empty:
 		var tw = _txt_w(f, bt, 12) + 11.0
 		p.draw_style_box(LazyFx.g("UI")._box(Color(0.02, 0.025, 0.035, 0.85), Color(st.get("badge_col", Color.WHITE), 0.55), 1, 8, 0), Rect2(Vector2(77 - tw, 4), Vector2(tw, 18)))
+		if late:
+			_txt_c(p, f, Vector2(3 + bw * 0.5, 13), key_text, fs, LazyFx.g("UI").TEXT)
 		_txt_c(p, f, Vector2(77 - tw * 0.5, 13), bt, 12, st.get("badge_col", Color.WHITE))
 	p.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
@@ -624,9 +663,11 @@ func _build_minimap() -> void:
 	ring.size = Vector2(240, 240)
 	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ring.draw.connect(func():
-		ring.draw_circle(Vector2(120, 124), 126, Color(0, 0, 0, 0.3))
-		ring.draw_circle(Vector2(120, 120), 124, Color(0.04, 0.035, 0.03, 0.85))
-		ring.draw_arc(Vector2(120, 120), 121, 0.0, TAU, 96, Color(LazyFx.g("UI").ACCENT, 0.85), 2.0, true))
+		var m = UIMesh.new()
+		m.circle(Vector2(120, 124), 126, Color(0, 0, 0, 0.3))
+		m.circle(Vector2(120, 120), 124, Color(0.04, 0.035, 0.03, 0.85))
+		m.arc(Vector2(120, 120), 121, 0.0, TAU, 96, Color(LazyFx.g("UI").ACCENT, 0.85), 2.0, true)
+		m.draw(ring))
 	minimap.add_child(ring)
 	var tr = TextureRect.new()
 	tr.texture = map_tex
@@ -637,7 +678,7 @@ func _build_minimap() -> void:
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sm = ShaderMaterial.new()
 	var sh = Shader.new()
-	sh.code = """shader_type canvas_item;
+	sh.code = Game.sh("""shader_type canvas_item;
 uniform vec2 center; uniform float zoom; uniform float rot;
 void fragment(){
 	vec2 q = UV - 0.5;
@@ -651,7 +692,7 @@ void fragment(){
 	col.rgb *= 1.0 - vig * 0.35;
 	float edge = smoothstep(0.465, 0.48, length(q)) - smoothstep(0.49, 0.5, length(q));
 	COLOR = mix(col, vec4(0.05, 0.045, 0.04, 1.0), edge);   // mürekkep halka
-}"""
+}""")
 	sm.shader = sh
 	tr.material = sm
 	minimap.add_child(tr)
@@ -695,15 +736,17 @@ func _build_compass() -> void:
 
 func _draw_compass() -> void:
 	var c = Vector2(170, 32)
-	compass.draw_circle(c, 29, Color(0.05, 0.04, 0.06, 0.6))
-	compass.draw_arc(c, 29, 0, TAU, 40, Color(0.96, 0.55, 0.16, 0.9), 2.5)
+	var m = UIMesh.new()
+	m.circle(c, 29, Color(0.05, 0.04, 0.06, 0.6))
+	m.arc(c, 29, 0, TAU, 40, Color(0.96, 0.55, 0.16, 0.9), 2.5)
 	var d = compass_dir.normalized()
 	var side = Vector2(-d.y, d.x)
 	var tip = c + d * 24
 	var back = c - d * 14
 	var pts = PackedVector2Array([tip, back + side * 13, c - d * 6, back - side * 13])
-	compass.draw_colored_polygon(pts, Color(1, 0.8, 0.2))
-	compass.draw_polyline(PackedVector2Array([tip, back + side * 13, c - d * 6, back - side * 13, tip]), Color(0.25, 0.1, 0.0), 2.0)
+	m.fill(pts, Color(1, 0.8, 0.2))
+	m.polyline(PackedVector2Array([tip, back + side * 13, c - d * 6, back - side * 13, tip]), Color(0.25, 0.1, 0.0), 2.0)
+	m.draw(compass)
 
 
 ## Hedefin kameraya göre ekrandaki yönü (yukarı = kameranın baktığı yön); minimap ile aynı dönüşüm
@@ -987,7 +1030,7 @@ func dialog(title: String, text: String, options: Array) -> void:
 			var tc = LazyFx.g("TalkCam").ensure()
 			tc.begin(sp, talk_dur)
 			if not options.is_empty():
-				tw.tween_callback(func(): if is_instance_valid(tc): tc.to_player()).set_delay(0.9)
+				tw.tween_callback(Combat.if_alive([tc], func(): if is_instance_valid(tc): tc.to_player())).set_delay(0.9)
 	box.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed:
 			tw.kill()
@@ -1080,6 +1123,14 @@ func _dialog_portrait(title: String) -> Control:
 		ic.position = Vector2(42, 36)
 		frame.add_child(ic)
 	return frame
+
+
+## Geri dönüşü olmayan seçim (ihanet, dosta saldırı, köyden kaçış) önce sorulur. back: vazgeçince dönülecek pencere
+## (boşsa kapanır). 2026-12-31 Discord: "ihanet seçeneği yapmadan önce emin misin diye sormalı"
+func confirm(title: String, text: String, yes: String, cb: Callable, back := Callable()) -> void:
+	dialog(title, text, [
+		{"label": yes, "cb": cb},
+		{"label": "Vazgeç", "cb": func(): if back.is_valid(): back.call()}])
 
 
 func close_dialog() -> void:
@@ -1295,7 +1346,7 @@ func _eye_blind(dt: float) -> void:
 		_blind_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var sm = ShaderMaterial.new()
 		var sh = Shader.new()
-		sh.code = "shader_type canvas_item;
+		sh.code = Game.sh("shader_type canvas_item;
 uniform vec2 k = vec2(0.0);
 void fragment() {
 	float r = smoothstep(0.42, 0.62, UV.x) * k.x;
@@ -1303,7 +1354,7 @@ void fragment() {
 	float a = clamp(max(r, l) + k.x * k.y, 0.0, 1.0);
 	COLOR = vec4(0.0, 0.0, 0.0, a * 0.985);
 }
-"
+")
 		sm.shader = sh
 		_blind_rect.material = sm
 		_blind_layer.add_child(_blind_rect)
@@ -1591,6 +1642,21 @@ func _draw_minimap_markers(c: Control) -> void:
 	if Game.has_meta("kamui_space"):
 		draw_kamui_map(c, pl, Vector2(120, 120), 120.0, 150.0)
 		return
+	# şekiller tek ağda, yazılar arkasından; yeni rozet bekleyen bir yazının üstüne geliyorsa önce eldekiler çizilir (örtme sırası aynı kalır)
+	var m = UIMesh.new()
+	var texts: Array = []   # [yer, metin, renk, dış çizgi mi]
+	var busy: Array = []    # bekleyen yazıların kutuları
+	var fnt = ThemeDB.fallback_font
+	var flush = func() -> void:
+		m.draw(c)
+		m.clear()
+		for t in texts:
+			if t[3]:
+				c.draw_string_outline(fnt, t[0], t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, t[2])
+			else:
+				c.draw_string(fnt, t[0], t[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, t[2])
+		texts.clear()
+		busy.clear()
 	var sense_r = LazyFx.g("Stats").sense_radius(Game.profile)
 	for f in get_tree().get_nodes_in_group("fighters"):
 		if Combat.hostile(pl, f) and f.get("team") != "dummy" and not f.is_dead():
@@ -1598,23 +1664,33 @@ func _draw_minimap_markers(c: Control) -> void:
 				continue
 			var q: Vector2 = to_mm.call(f.global_position)
 			if q.distance_to(Vector2(R, R)) < R - 4:
-				c.draw_circle(q, 3.5, Color(1, 0.25, 0.2))
+				m.circle(q, 3.5, Color(1, 0.25, 0.2))
 	# önemli yerler (dükkân, hastane, görev masası, han...): harf rozeti, yakındakilerin adı da yazılır
 	var t_ms = Time.get_ticks_msec()
 	if t_ms - int(c.get_meta("lm_t", 0)) > 1000:
 		c.set_meta("lm_t", t_ms)
 		c.set_meta("lm", Interact.landmarks(pl.global_position, 460.0))
-	var fnt = ThemeDB.fallback_font
 	for lm in c.get_meta("lm", []):
 		var q: Vector2 = to_mm.call(lm["pos"])
 		if q.distance_to(Vector2(R, R)) > R - 8:
 			continue
-		c.draw_circle(q, 7.5, Color(0.08, 0.06, 0.08, 0.9))
-		c.draw_arc(q, 7.5, 0, TAU, 16, lm["col"], 1.6)
-		c.draw_string(fnt, q + Vector2(-4, 4.5), lm["glyph"], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, lm["col"])
+		var br = Rect2(q - Vector2(9, 9), Vector2(18, 18))
+		for bz in busy:
+			if br.intersects(bz):
+				flush.call()
+				break
+		m.circle(q, 7.5, Color(0.08, 0.06, 0.08, 0.9))
+		m.arc(q, 7.5, 0, TAU, 16, lm["col"], 1.6)
+		var gl = String(lm["glyph"])
+		texts.append([q + Vector2(-4, 4.5), gl, lm["col"], false])
+		busy.append(Rect2(q + Vector2(-6, -10), Vector2(fnt.get_string_size(gl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 4.0, 20)))
 		if lm["pos"].distance_to(pl.global_position) < 90.0:
-			c.draw_string_outline(fnt, q + Vector2(9, 4), LazyFx.g("Lang").t(String(lm["name"])), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, Color(0, 0, 0, 0.9))
-			c.draw_string(fnt, q + Vector2(9, 4), LazyFx.g("Lang").t(String(lm["name"])), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 1, 1))
+			var lnm = String(LazyFx.g("Lang").t(String(lm["name"])))
+			texts.append([q + Vector2(9, 4), lnm, Color(0, 0, 0, 0.9), true])
+			texts.append([q + Vector2(9, 4), lnm, Color(1, 1, 1), false])
+			busy.append(Rect2(q + Vector2(5, -12), Vector2(fnt.get_string_size(lnm, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 8.0, 22)))
+	if not texts.is_empty():
+		flush.call()
 	if Missions.has_marker:
 		var q: Vector2 = to_mm.call(Missions.target_marker)
 		var dv = q - Vector2(R, R)
@@ -1624,18 +1700,19 @@ func _draw_minimap_markers(c: Control) -> void:
 			var sd = Vector2(-dn.y, dn.x)
 			var tp = Vector2(R, R) + dn * (R - 4)
 			var bk = Vector2(R, R) + dn * (R - 22)
-			c.draw_colored_polygon(PackedVector2Array([tp, bk + sd * 9, bk - sd * 9]), Color(1, 0.85, 0.2))
-			c.draw_polyline(PackedVector2Array([tp, bk + sd * 9, bk - sd * 9, tp]), Color(0.25, 0.1, 0.0), 2.0)
+			m.fill(PackedVector2Array([tp, bk + sd * 9, bk - sd * 9]), Color(1, 0.85, 0.2))
+			m.polyline(PackedVector2Array([tp, bk + sd * 9, bk - sd * 9, tp]), Color(0.25, 0.1, 0.0), 2.0)
 		else:
-			c.draw_circle(q, 8, Color(1, 0.85, 0.2))
-			c.draw_circle(q, 4, Color(0.2, 0.1, 0.0))
+			m.circle(q, 8, Color(1, 0.85, 0.2))
+			m.circle(q, 4, Color(0.2, 0.1, 0.0))
 	# oyuncu oku (yukarı = kamera yönü)
 	var fr = pl.facing - deg_to_rad(pl.yaw)
 	var tip = Vector2(R, R) + Vector2(0, -12).rotated(-fr)
 	var l = Vector2(R, R) + Vector2(-7, 8).rotated(-fr)
 	var r = Vector2(R, R) + Vector2(7, 8).rotated(-fr)
-	c.draw_colored_polygon(PackedVector2Array([tip, l, r]), Color(1, 0.95, 0.9))
-	c.draw_polyline(PackedVector2Array([tip, l, r, tip]), Color(0.1, 0.05, 0.0), 2.0)
+	m.fill(PackedVector2Array([tip, l, r]), Color(1, 0.95, 0.9))
+	m.polyline(PackedVector2Array([tip, l, r, tip]), Color(0.1, 0.05, 0.0), 2.0)
 	var npos = Vector2(R, R) + Vector2(0, -1).rotated(rot) * (R - 14)
-	c.draw_circle(npos, 10, Color(0.1, 0.06, 0.04, 0.85))
+	m.circle(npos, 10, Color(0.1, 0.06, 0.04, 0.85))
+	m.draw(c)
 	c.draw_string(ThemeDB.fallback_font, npos + Vector2(-5, 6), "N" if LazyFx.g("Lang").is_en() else "K", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 0.6, 0.3))

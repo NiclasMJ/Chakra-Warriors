@@ -134,6 +134,7 @@ static func _find_spot() -> Vector3:
 	to_c.y = 0
 	var side = Vector3(-to_c.z, 0, to_c.x).normalized() if to_c.length() > 1.0 else Vector3.RIGHT
 	var p = ac + side * 22.0 + to_c.normalized() * 8.0
+	p = Missions.open_ground(p, 25.0)
 	p.y = Game.ground_height(p.x, p.z)
 	return p
 

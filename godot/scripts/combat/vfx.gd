@@ -684,13 +684,14 @@ static func shockwave(pos: Vector3, col: Color, size := 6.0, dur := 0.4, flat :=
 	if busy():
 		return
 	var mi = _card_take(1, col, col.lightened(0.6), 8.0, not flat)
+	var mi_w = Combat.weak(mi)
 	mi.global_position = pos
 	if flat:
 		var n = normal.normalized()
 		mi.global_transform = Transform3D(Basis(Quaternion(Vector3.BACK, n)), pos)
 	mi.scale = Vector3.ONE * size
 	var tw = mi.create_tween()
-	tw.tween_method(func(x: float): mi.set_instance_shader_parameter("t", x), 0.05, 1.0, dur).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(x: float): mi_w.get_ref().set_instance_shader_parameter("t", x), 0.05, 1.0, dur).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(_card_give.bind(mi))
 	# Blender şok halkası: yerden kalkan kıvrık kenarlı 3B dalga (düz kartın üstünde hacim)
 	var rm = asset("shock_ring")
@@ -715,6 +716,7 @@ static func cracks(pos: Vector3, size := 4.0, col := Color(0.12, 0.09, 0.07, 0.9
 	if busy():
 		return
 	var mi = _card(2, col, col, float(randi_range(6, 9)), false)
+	var mi_w = Combat.weak(mi)
 	scene().add_child(mi)
 	_track(mi)
 	var g = Game.jutsu_floor_at(pos).y + 0.06 + size * 0.04   # büyük izi engebeli zemin kesmesin
@@ -722,7 +724,7 @@ static func cracks(pos: Vector3, size := 4.0, col := Color(0.12, 0.09, 0.07, 0.9
 	mi.scale = Vector3.ONE * size
 	var tw = mi.create_tween()
 	tw.tween_interval(dur * 0.7)
-	tw.tween_method(func(x: float): mi.set_instance_shader_parameter("t", x), 0.0, 1.0, dur * 0.3)
+	tw.tween_method(func(x: float): mi_w.get_ref().set_instance_shader_parameter("t", x), 0.0, 1.0, dur * 0.3)
 	tw.tween_callback(mi.queue_free)
 
 
@@ -849,7 +851,7 @@ static func goo_drops(pos: Vector3, kind := "molten", n := 8, s := 1.0, vmax := 
 		var gy = Game.jutsu_floor_at(Vector3(pos.x + v.x * 0.5, pos.y, pos.z + v.z * 0.5)).y
 		var st0 = {"t": 0.0, "landed": false}
 		var tw = mi.create_tween()
-		tw.tween_method(func(t: float):
+		tw.tween_method(Combat.if_alive([mi], func(t: float):
 			if not is_instance_valid(mi) or st0["landed"]:
 				return
 			var p = pos + v * t + Vector3.DOWN * 9.8 * t * t
@@ -860,7 +862,7 @@ static func goo_drops(pos: Vector3, kind := "molten", n := 8, s := 1.0, vmax := 
 			else:
 				mi.global_position = p
 				var sp = v + Vector3.DOWN * 19.6 * t
-				mi.scale = Vector3(r, r * (1.0 + clampf(sp.length() * 0.08, 0.0, 1.0)), r), 0.0, 1.4, 1.4)
+				mi.scale = Vector3(r, r * (1.0 + clampf(sp.length() * 0.08, 0.0, 1.0)), r)), 0.0, 1.4, 1.4)
 		tw.tween_interval(randf_range(0.8, 1.6))
 		tw.tween_property(mi, "scale", Vector3(r * 2.2, 0.01, r * 2.2), 0.6)
 		tw.tween_callback(mi.queue_free)
@@ -913,9 +915,9 @@ static func bolt(from: Vector3, to: Vector3, col := Color(0.5, 0.75, 1.0), width
 	scene().add_child(a)
 	a.global_position = from
 	if dur > 0.0:
-		tree().create_timer(dur).timeout.connect(func():
+		tree().create_timer(dur).timeout.connect(Combat.if_alive([a], func():
 			if is_instance_valid(a):
-				a.queue_free())
+				a.queue_free()))
 	return a
 
 
@@ -955,8 +957,8 @@ static func blob_trail(target: Node3D, width: float, head: Color, mid: Color, ta
 	target.add_child(p)
 	p.emitting = true
 	if target is CharacterBody3D:
-		target.get_tree().create_timer(0.9).timeout.connect(func(): if is_instance_valid(p): p.emitting = false)
-		target.get_tree().create_timer(1.5).timeout.connect(func(): if is_instance_valid(p): p.queue_free())
+		target.get_tree().create_timer(0.9).timeout.connect(Combat.if_alive([p], func(): if is_instance_valid(p): p.emitting = false))
+		target.get_tree().create_timer(1.5).timeout.connect(Combat.if_alive([p], func(): if is_instance_valid(p): p.queue_free()))
 
 
 ## Element imzalı iz
@@ -1182,12 +1184,12 @@ static func _black_smolder(pos: Vector3, size := 2.0, dur := 6.0) -> void:
 	root.global_position = Vector3(pos.x, Game.jutsu_floor_at(pos).y + 0.05, pos.z)
 	_black_fire_particles(root, size * 0.45, size * 0.9, 1.4)
 	cracks(pos, size * 2.2, Color(0.04, 0.0, 0.05, 0.95), dur + 2.0)
-	scene().get_tree().create_timer(dur).timeout.connect(func():
+	scene().get_tree().create_timer(dur).timeout.connect(Combat.if_alive([root], func():
 		if is_instance_valid(root):
 			for ch in root.get_children():
 				if ch is GPUParticles3D:
 					ch.emitting = false
-			root.get_tree().create_timer(1.4).timeout.connect(root.queue_free))
+			root.get_tree().create_timer(1.4).timeout.connect(root.queue_free)))
 
 
 ## Yükleme ekranında tüm VFX shader/parçacık türlerini bir kez ekran dışı çizdirir (ilk yayında takılma olmasın).

@@ -100,7 +100,7 @@ func _init() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if _shader == null:
 		_shader = Shader.new()
-		_shader.code = BG_SHADER
+		_shader.code = Game.sh(BG_SHADER)
 	var bg = ColorRect.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var sm = ShaderMaterial.new()

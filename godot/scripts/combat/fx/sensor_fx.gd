@@ -94,9 +94,9 @@ static func _core(f: Node3D, col: Color, dur: float, size: float) -> void:
 	tw.parallel().tween_property(halo_m, "albedo_color:a", 0.05, 0.4)
 	tw.tween_property(halo, "scale", Vector3.ONE, 0.4)
 	tw.parallel().tween_property(halo_m, "albedo_color:a", 0.35, 0.4)
-	f.get_tree().create_timer(dur).timeout.connect(func():
+	f.get_tree().create_timer(dur).timeout.connect(Combat.if_alive([core], func():
 		if is_instance_valid(core):
-			core.queue_free())
+			core.queue_free()))
 
 
 ## Kagura Shingan: rakiplerin chakrası alev biçimli aura (Güç farkına göre boy ve renk), yerde altın halka
@@ -140,9 +140,9 @@ static func _flame_aura(f: Node3D, col: Color, dur: float, size: float) -> void:
 		var tw = Game.safe_loops(mi.create_tween(), int(dur / 0.5))
 		tw.tween_property(mi, "scale", Vector3(1, randf_range(1.1, 1.3), 1), 0.25).set_trans(Tween.TRANS_SINE)
 		tw.tween_property(mi, "scale", Vector3(1, randf_range(0.8, 0.95), 1), 0.25).set_trans(Tween.TRANS_SINE)
-	f.get_tree().create_timer(dur).timeout.connect(func():
+	f.get_tree().create_timer(dur).timeout.connect(Combat.if_alive([root], func():
 		if is_instance_valid(root):
-			root.queue_free())
+			root.queue_free()))
 
 
 ## Alev dili: tabanı geniş, uca doğru incelip S biçiminde kıvrılan düz şerit (8 dilim)
@@ -172,7 +172,7 @@ static func kekkai_dome(c: Node3D, r: float, dur: float) -> void:
 	Combat.start_sensing(c, r, dur)
 	var center = c.global_position
 	var sh = Shader.new()
-	sh.code = """shader_type spatial;
+	sh.code = Game.sh("""shader_type spatial;
 render_mode unshaded, cull_disabled, blend_add, depth_draw_never, shadows_disabled;
 uniform vec4 tint : source_color = vec4(0.55, 0.75, 1.0, 1.0);
 uniform float vis = 1.0;
@@ -186,7 +186,7 @@ void fragment() {
 	float a = (hexl * 0.35 + fr * 0.5 + 0.03) * vis;
 	ALBEDO = tint.rgb;
 	ALPHA = a;
-}"""
+}""")
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	var dome = MeshInstance3D.new()
@@ -211,7 +211,7 @@ void fragment() {
 	var tick = Timer.new()
 	tick.wait_time = 0.3
 	dome.add_child(tick)
-	tick.timeout.connect(func():
+	tick.timeout.connect(Combat.if_alive([c], func():
 		if not is_instance_valid(c):
 			return
 		for f in _targets(c, r):
@@ -224,7 +224,7 @@ void fragment() {
 			_surface_ripple(Vector3(hit_at.x, Game.ground_height(hit_at.x, hit_at.z) + 1.2, hit_at.z), (f.global_position - center).normalized())
 			if c is Player:
 				_core(f, Color(0.55, 0.75, 1.0), maxf(1.0, dur - 1.0), 1.0)
-				Combat.popup_text(f.global_position + Vector3.UP * 2.4, "Bariyere girdi", Color(0.7, 0.85, 1.0)))
+				Combat.popup_text(f.global_position + Vector3.UP * 2.4, "Bariyere girdi", Color(0.7, 0.85, 1.0))))
 	tick.autostart = true
 
 

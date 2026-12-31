@@ -629,7 +629,7 @@ static func _shd(key: String, code: String, bb := false) -> Shader:
 	if _cache.has(k):
 		return _cache[k]
 	var s = Shader.new()
-	s.code = code.replace("NOISE", NOISE).replace("//BB", BBV if bb else "")
+	s.code = Game.sh(code.replace("NOISE", NOISE).replace("//BB", BBV if bb else ""))
 	_cache[k] = s
 	return s
 
@@ -1174,6 +1174,7 @@ static func _body_steam(pj: PathJutsu, c: Node3D, col: Color, dur: float, amt :=
 # ------------------------------------------------------------------ Sekiz Kapı: gerçek kapı durumunu izleyen beden buharı
 ## Kapı açıkken (PathJutsu.gate_level) bedene buhar kaplaması + tüten buhar; kapı yükseldikçe renk değişir, kapanınca söner
 static func _gate_aura(pj: PathJutsu, c: Node3D) -> void:
+	var c_w = weakref(c)
 	if not is_instance_valid(c) or bool(c.get_meta("kfx_gate_on", false)):
 		return
 	var g = PathJutsu.gate_level(c)
@@ -1187,36 +1188,41 @@ static func _gate_aura(pj: PathJutsu, c: Node3D) -> void:
 	m.set_shader_parameter("push", 0.035)
 	var list = _ov_apply(c, m)
 	var wisps = _steam_on(c, gc.lightened(0.3), 22, 1.0, 2.2, 0.8)
+	var wisps_w = Combat.weak(wisps)
 	c.set_meta("kfx_gate_on", true)
 	c.set_meta("kfx_gate_pump", 1.0)
 	var st = {"g": g, "amt": 0.0, "off": false}
 	var off = func():
+		var wisps_ = wisps_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
 		if st["off"]:
 			return
 		st["off"] = true
 		_ov_clear(list, m)
-		if is_instance_valid(wisps):
-			wisps.emitting = false
-			pj.free_after(1.2, wisps)
-		if is_instance_valid(c):
-			c.set_meta("kfx_gate_on", false)
+		if is_instance_valid(wisps_):
+			wisps_.emitting = false
+			pj.free_after(1.2, wisps_)
+		if is_instance_valid(c_):
+			c_.set_meta("kfx_gate_on", false)
 	var tick = func(_i, _k):
+		var wisps_ = wisps_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
 		if st["off"]:
 			return
-		if not is_instance_valid(c) or c.is_dead() or PathJutsu.gate_level(c) == 0:
+		if not is_instance_valid(c_) or c_.is_dead() or PathJutsu.gate_level(c_) == 0:
 			off.call()
 			return
-		var gl = PathJutsu.gate_level(c)
+		var gl = PathJutsu.gate_level(c_)
 		if gl != int(st["g"]):
 			st["g"] = gl
 			var nc = _gate_col(gl)
 			m.set_shader_parameter("col", nc)
 			m.set_shader_parameter("hot", nc.lightened(0.6))
-			if is_instance_valid(wisps):
-				wisps.color_ramp = _ramp(nc.lightened(0.3))
-				wisps.amount = 22 + gl * 3
-		var pump = float(c.get_meta("kfx_gate_pump", 0.0))
-		c.set_meta("kfx_gate_pump", maxf(0.0, pump - 0.12))
+			if is_instance_valid(wisps_):
+				wisps_.color_ramp = _ramp(nc.lightened(0.3))
+				wisps_.amount = 22 + gl * 3
+		var pump = float(c_.get_meta("kfx_gate_pump", 0.0))
+		c_.set_meta("kfx_gate_pump", maxf(0.0, pump - 0.12))
 		st["amt"] = move_toward(float(st["amt"]), 1.0, 0.2)
 		m.set_shader_parameter("amt", float(st["amt"]) * (0.75 + 0.5 * minf(pump, 1.5)))
 		m.set_shader_parameter("push", 0.03 + 0.03 * minf(pump, 1.5))
@@ -1262,7 +1268,9 @@ static func _gate_burst(pj: PathJutsu, c: Node3D, g: int) -> void:
 ## Arka Lotus: üçüncü kapı; hedef havaya fırlar (dikey hız çizgileri), altı vuruş ardıl izlerle zikzak çizer (her biri çarpma
 ## karesi + yön halkası), son yumrukta iki sarmal şerit dönerek iner, zeminde göçük + çatlak + üç şok halkası + kaya.
 static func ura_renge(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 14.0)
+	var tt_w = Combat.weak(tt)
 	if tt == null:   # yakında rakip yok: teknik başlamaz, kapı bedeli ödenmez (eskiden sessizce boşa gidiyordu)
 		pj.lotus_no_target(c, "Ura Renge")
 		return
@@ -1283,30 +1291,34 @@ static func ura_renge(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var last = {"p": c.global_position}
 	for k in 6:
 		var strike = func():
-			if not pj.live(tt) or not pj.live(c):
+			var tt_ = tt_w.get_ref()
+			var c_: Node3D = c_w.get_ref()
+			if not pj.live(tt_) or not pj.live(c_):
 				return
 			var side = Vector3(cos(k * 2.1), 0.4, sin(k * 2.1)) * 1.2
 			var from: Vector3 = last["p"]
-			c.global_position = tt.global_position + side
-			last["p"] = c.global_position
-			pj.anim(c, ["jab", "cross", "hook"][k % 3], 2.2)
-			var hp = tt.global_position + UP * 0.8
+			c_.global_position = tt_.global_position + side
+			last["p"] = c_.global_position
+			pj.anim(c_, ["jab", "cross", "hook"][k % 3], 2.2)
+			var hp = tt_.global_position + UP * 0.8
 			# ardıl iz: bedenin bir önceki yerinden yenisine
-			_streak(pj, from + UP * 1.0, c.global_position - from, maxf(0.5, from.distance_to(c.global_position)), 0.55, Color(0.95, 0.95, 1.0), Color(0.35, 0.38, 0.5), 0.2, 0.03)
+			_streak(pj, from + UP * 1.0, c_.global_position - from, maxf(0.5, from.distance_to(c_.global_position)), 0.55, Color(0.95, 0.95, 1.0), Color(0.35, 0.38, 0.5), 0.2, 0.03)
 			_impact(pj, hp, 1.3 + k * 0.08, Color(1, 1, 0.92), red, 10 + k, 0.2)
-			_shock(pj, hp, 0.3, 1.6, 0.25, Color(1, 1, 1), red, 0.2, hp - c.global_position - UP * 1.0)
-			Sfx.play("punch", tt.global_position, 1.2 + k * 0.05)
-			tt.take_hit(pj.inf(c, "ura_renge", 0.22, {"knock": 0.0, "launch": 2.0, "kind": "light", "hitstop": 0.03}))
+			_shock(pj, hp, 0.3, 1.6, 0.25, Color(1, 1, 1), red, 0.2, hp - c_.global_position - UP * 1.0)
+			Sfx.play("punch", tt_.global_position, 1.2 + k * 0.05)
+			tt_.take_hit(pj.inf(c_, "ura_renge", 0.22, {"knock": 0.0, "launch": 2.0, "kind": "light", "hitstop": 0.03}))
 		pj.after(0.25 + k * 0.13, strike)
 	var finale = func():
-		if not pj.live(c):
+		var tt_ = tt_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if not pj.live(c_):
 			return
-		var p = pj.gp(tt.global_position if pj.live(tt) else c.global_position)
-		var sky: Vector3 = tt.global_position if pj.live(tt) else p + UP * 4.0
-		c.global_position = p + UP * 0.2
-		if pj.live(tt):
-			tt.global_position = p
-		pj.anim(c, "cross", 1.4)
+		var p = pj.gp(tt_.global_position if pj.live(tt_) else c_.global_position)
+		var sky: Vector3 = tt_.global_position if pj.live(tt_) else p + UP * 4.0
+		c_.global_position = p + UP * 0.2
+		if pj.live(tt_):
+			tt_.global_position = p
+		pj.anim(c_, "cross", 1.4)
 		_drill(pj, sky + UP * 0.8, p, red)
 		_impact(pj, p + UP * 0.6, 3.2, Color(1, 1, 0.9), red, 16, 0.3)
 		var gc2 = Color(0.42, 0.34, 0.26)
@@ -1321,9 +1333,9 @@ static func ura_renge(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		_debris(pj, p, 18, 0.45, 9.0, EARTH_C, 1.0, 1.3)
 		pj.shake(1.3)
 		Sfx.play("boom", p, 0.6)
-		pj.hit(c, p + UP * 0.6, 4.0, pj.inf(c, "ura_renge", 1.8, {"knock": 12.0, "kind": "heavy"}), [tt] if pj.live(tt) else [])
-		if pj.live(tt):   # hedefe kilitli: yere çakılan hedef kaymış olsa da son darbe onu bulur
-			tt.take_hit(pj.inf(c, "ura_renge", 1.8, {"knock": 12.0, "kind": "heavy"}))
+		pj.hit(c_, p + UP * 0.6, 4.0, pj.inf(c_, "ura_renge", 1.8, {"knock": 12.0, "kind": "heavy"}), [tt_] if pj.live(tt_) else [])
+		if pj.live(tt_):   # hedefe kilitli: yere çakılan hedef kaymış olsa da son darbe onu bulur
+			tt_.take_hit(pj.inf(c_, "ura_renge", 1.8, {"knock": 12.0, "kind": "heavy"}))
 	pj.after(1.15, finale)
 
 
@@ -1345,6 +1357,7 @@ static func _drill(pj: PathJutsu, top: Vector3, bot: Vector3, edge: Color) -> vo
 ## basınç halkası, zeminden kopup havada asılı kalan taşlar, toz halkası ve yukarı fışkıran buhar sütunu.
 static func hachimon_tonko_no_jin(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	# kanon: kapılar sırayla açılır. İlk açılış Yaşam Kapısı'na (3) kadar; açıkken tekrar: 6. (Görüş), 7. (Hayret), 8. (Ölüm)
+	var c_w = Combat.weak(c)
 	var cur = PathJutsu.gate_level(c)
 	var nxt = 3 if cur < 3 else (6 if cur < 6 else (7 if cur < 7 else 8))
 	if cur >= 8:
@@ -1384,30 +1397,32 @@ static func hachimon_tonko_no_jin(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		mdl.set_skin_tint(PM.GATE_RED, PM.gate_red_k(nxt))
 	_gate_buff(c, nxt, 25.0)
 	var drain = func(_i, _k):
-		if pj.live(c):
-			var gl = PathJutsu.gate_level(c)
+		var c_: Node3D = c_w.get_ref()
+		if pj.live(c_):
+			var gl = PathJutsu.gate_level(c_)
 			if gl == 0:
 				return
-			var md2 = c.get("model")
+			var md2 = c_.get("model")
 			if md2 and is_instance_valid(md2) and md2.has_method("set_skin_tint"):
 				md2.set_skin_tint(PM.GATE_RED, PM.gate_red_k(gl))
 			# açık kapı başına can akışı (8. kapı: ölüm kapısı, hızla yakar)
 			var dr = 0.0015 * gl + (0.01 if gl >= 8 else 0.0)
-			c.hp = maxf(1.0, c.hp - c.max_hp * dr)
+			c_.hp = maxf(1.0, c_.hp - c_.max_hp * dr)
 	var restore = func():
-		var md3 = c.get("model") if is_instance_valid(c) else null
+		var c_: Node3D = c_w.get_ref()
+		var md3 = c_.get("model") if is_instance_valid(c_) else null
 		if md3 and is_instance_valid(md3) and md3.has_method("set_skin_tint"):
 			md3.set_skin_tint(PM.GATE_RED, 0.0)
 		# kanon (Lee, Ura Renge sonrası): kapılar kapanınca kaslar yırtılmış, beden kımıldayamaz; yüksek kapı = uzun bitkinlik
-		if pj.live(c):
-			var gl2 := int(c.get_meta("gates", 0))
+		if pj.live(c_):
+			var gl2 := int(c_.get_meta("gates", 0))
 			if gl2 >= 1:   # Modlar'daki kapı bitkinliğiyle aynı kayıt ve formül
 				var ex := 90.0 + 30.0 * gl2
 				var MD = LazyFx.g("Modes")
-				if c is Player:
+				if c_ is Player:
 					Buffs.add("mode_tired", ex, MD.TIRED_MODS)
-				elif c.has_method("add_buff"):
-					c.add_buff("mode_tired", ex, MD.TIRED_MODS)
+				elif c_.has_method("add_buff"):
+					c_.add_buff("mode_tired", ex, MD.TIRED_MODS)
 	pj.every(25.0, 0.4, drain, restore)
 
 
@@ -1426,11 +1441,13 @@ static func _gate_buff(c: Node3D, g: int, dur: float) -> void:
 ## Sabah Tavuskuşu: kullanıcının arkasında tavuskuşu kuyruğu gibi yarım daire açan damla alev tüyleri (uçları dışa), arkada
 ## ışınsal hız çizgileri; sonra yumruklar o yelpazeden alev topu + ısı kuyruğu olarak hedefe yağar, değdiği yerde alev sıçrar.
 static func asakujaku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	_gate_pay(pj, c, 0.12)
 	pj.busy(c, 1.6)
 	var d = pj.fwd(c, t)
 	var right = d.cross(UP).normalized()
 	var tt = pj.tg(c, t, 18.0)
+	var tt_w = Combat.weak(tt)
 	var aim_at = (tt.global_position + UP * 1.0) if tt else c.global_position + d * 12.0 + UP
 	var fans: Array = []
 	for k in 22:
@@ -1440,16 +1457,18 @@ static func asakujaku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		fans.append(off)
 	for k in fans.size():
 		var spawn = func():
-			if not pj.live(c):
+			var c_: Node3D = c_w.get_ref()
+			if not pj.live(c_):
 				return
-			var q = c.global_position + UP * 1.3 + fans[k]
+			var q = c_.global_position + UP * 1.3 + fans[k]
 			_feather(pj, q, fans[k] + d * 0.6, d, 0.5 - k * 0.012)
 		pj.after(0.015 * k, spawn)
 	_light(pj, c.global_position + UP * 1.5, Color(1.0, 0.6, 0.2), 8.0, 14.0, 1.2)
 	var lines = func():
-		if not pj.live(c):
+		var c_: Node3D = c_w.get_ref()
+		if not pj.live(c_):
 			return
-		var ctr = c.global_position + UP * 1.3 - d * 0.8
+		var ctr = c_.global_position + UP * 1.3 - d * 0.8
 		for i in 12:
 			var a = randf_range(-1.6, 1.6)
 			var od = (right * sin(a) + UP * cos(a)).normalized()
@@ -1457,19 +1476,21 @@ static func asakujaku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.after(0.1, lines)
 	for k in fans.size():
 		var punch = func():
-			if not pj.live(c):
+			var tt_ = tt_w.get_ref()
+			var c_: Node3D = c_w.get_ref()
+			if not pj.live(c_):
 				return
-			pj.anim(c, "jab" if k % 2 == 0 else "cross", 2.8)
-			var from = c.global_position + UP * 1.3 + (fans[k] as Vector3) * 0.6
+			pj.anim(c_, "jab" if k % 2 == 0 else "cross", 2.8)
+			var from = c_.global_position + UP * 1.3 + (fans[k] as Vector3) * 0.6
 			# her yumruk atıldığı an hedefin ŞİMDİKİ yerine + kaçış yönüne nişan alır
 			var aim_now = aim_at
-			if pj.live(tt):
-				var tv: Vector3 = tt.velocity if "velocity" in tt else Vector3.ZERO
-				aim_now = tt.global_position + UP * 1.0 + Vector3(tv.x, 0, tv.z) * (from.distance_to(tt.global_position) / 44.0)
+			if pj.live(tt_):
+				var tv: Vector3 = tt_.velocity if "velocity" in tt_ else Vector3.ZERO
+				aim_now = tt_.global_position + UP * 1.0 + Vector3(tv.x, 0, tv.z) * (from.distance_to(tt_.global_position) / 44.0)
 			var target = aim_now + right * randf_range(-0.9, 0.9) + UP * randf_range(-0.5, 0.8)
 			var on_hit = func(hp, _h):
 				_flare(pj, hp)
-			pj.shot(c, from, (target - from).normalized(), 44.0, _fist_flame(), pj.inf(c, "asakujaku", 0.16, {"element": "katon", "burn": 1.5, "knock": 2.0, "kind": "light"}), null, false, 0.6, on_hit)
+			pj.shot(c_, from, (target - from).normalized(), 44.0, _fist_flame(), pj.inf(c_, "asakujaku", 0.16, {"element": "katon", "burn": 1.5, "knock": 2.0, "kind": "light"}), null, false, 0.6, on_hit)
 			if k % 4 == 0:
 				Sfx.play("fire", from, 1.4, 0.4)
 				_light(pj, from, Color(1.0, 0.55, 0.15), 3.0, 6.0, 0.25)
@@ -1595,7 +1616,9 @@ static func sekizo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 ## dişli ağız, akan girdap çizgileri), yol boyunca uzay merceklenip bükülür, kayalar havaya kalkar, zemin uzun yarıkla açılır.
 ## Bedeli: canın %10'a iner, 12 sn bitkin (yavaş)
 static func yagai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 30.0)
+	var tt_w = Combat.weak(tt)
 	pj.busy(c, 1.8)
 	pj.anim(c, "crouch", 0.8)
 	_body_steam(pj, c, GATE_RED, 2.1, 1.2, 30)
@@ -1605,11 +1628,13 @@ static func yagai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	Sfx.play("roar", c.global_position, 0.6)
 	pj.shake(1.0)
 	var kick = func():
-		if not pj.live(c):
+		var tt_ = tt_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if not pj.live(c_):
 			return
-		var d = pj.fwd(c, tt)
-		var start = c.global_position
-		var dist = 26.0 if tt == null else c.global_position.distance_to(tt.global_position) + 6.0
+		var d = pj.fwd(c_, tt_)
+		var start = c_.global_position
+		var dist = 26.0 if tt_ == null else c_.global_position.distance_to(tt_.global_position) + 6.0
 		var end = pj.gp(start + d * dist)
 		_dragon(pj, start, end, d)
 		for k in 5:   # uzay bükülmesi: yol boyunca merceklenen küreler
@@ -1621,9 +1646,9 @@ static func yagai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_debris(pj, q, 3, 0.55, 3.5, Color(0.5, 0.3, 0.28), 2.6, 1.5, 9.0)
 			if k % 3 == 0:
 				_decal(pj, q, 2.5, 0, 5.0, {"n": 8.0, "c1": Color(0.15, 0.04, 0.03)})
-		c.global_position = end
-		pj.anim(c, "dash", 1.4)
-		Combat.hit_zone(c, start, d, dist, 10.0, 4.0, pj.inf(c, "yagai", 6.0, {"knock": 30.0, "launch": 10.0, "kind": "heavy", "hitstop": 0.2}))
+		c_.global_position = end
+		pj.anim(c_, "dash", 1.4)
+		Combat.hit_zone(c_, start, d, dist, 10.0, 4.0, pj.inf(c_, "yagai", 6.0, {"knock": 30.0, "launch": 10.0, "kind": "heavy", "hitstop": 0.2}))
 		_slowmo(pj, 0.35, 0.6)
 		_shock(pj, end + UP * 0.2, 1.0, 16.0, 0.08, Color(1.0, 0.6, 0.55), Color(0.45, 0.06, 0.05), 0.6)
 		_shock(pj, end + UP, 0.6, 7.0, 0.25, Color(1, 1, 1), GATE_RED, 0.35, d)
@@ -1632,9 +1657,9 @@ static func yagai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		_light(pj, end + UP * 1.5, Color(1.0, 0.35, 0.25), 6.0, 16.0, 0.8)
 		pj.shake(2.0)
 		Sfx.play("boom", end, 0.4)
-		if c is Player:
-			c.hp = minf(c.hp, c.max_hp * 0.1)
-			pj.st(c, "slow", 12.0)
+		if c_ is Player:
+			c_.hp = minf(c_.hp, c_.max_hp * 0.1)
+			pj.st(c_, "slow", 12.0)
 			Hud.msg("Gece Gayı'nın bedeli: bedenin tükendi.", Color(1, 0.4, 0.4))
 	pj.after(0.9, kick)
 
@@ -1699,6 +1724,7 @@ static func _warp(pj: PathJutsu, p: Vector3, r: float, delay: float) -> void:
 ## Her Yöne Şuriken: klonlar hedefin çevresine yukarıdan düşen hız çizgileri ve toz halkasıyla iner; her biri çelik dört
 ## kanatlı dev şuriken (etrafında dönen rüzgâr halkası) fırlatır; ortada çelik çarpışma kıvılcımları, altı yönlü kesik izi.
 static func shihohappo_shuriken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.2)
 	var tt = pj.tg(c, t, 20.0)
 	if tt == null:
@@ -1710,17 +1736,19 @@ static func shihohappo_shuriken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		_clone_drop(pj, q)
 		pj.decoy(c, q, 1.6)
 		var throw = func():
-			if not pj.live(c):
+			var c_: Node3D = c_w.get_ref()
+			if not pj.live(c_):
 				return
 			var from = q + UP * 1.4
 			var dir = (at + UP - from).normalized()
-			var pr = pj.shot(c, from, dir, 26.0, _shuriken(), pj.inf(c, "shihohappo_shuriken", 0.6, {"knock": 4.0, "kind": "heavy", "element": "fuuton", "bleed": 2.0}), null, false, 0.5)
+			var pr = pj.shot(c_, from, dir, 26.0, _shuriken(), pj.inf(c_, "shihohappo_shuriken", 0.6, {"knock": 4.0, "kind": "heavy", "element": "fuuton", "bleed": 2.0}), null, false, 0.5)
 			pr.spin = Vector3(0, 30, 0)
 			_streak(pj, from - dir * 0.6, dir, 1.6, 0.35, Color(0.9, 0.97, 1.0), Color(0.4, 0.55, 0.65), 0.2, 0.04)
 		pj.after(0.5, throw)
 	var clash = func():
+		var c_: Node3D = c_w.get_ref()
 		_clash(pj, at + UP)
-		pj.hit(c, at + UP, 4.0, pj.inf(c, "shihohappo_shuriken", 1.2, {"knock": 10.0, "kind": "heavy", "element": "fuuton", "bleed": 3.0}))
+		pj.hit(c_, at + UP, 4.0, pj.inf(c_, "shihohappo_shuriken", 1.2, {"knock": 10.0, "kind": "heavy", "element": "fuuton", "bleed": 3.0}))
 		pj.shake(0.8)
 	pj.after(0.75, clash)
 	Sfx.play("wind", c.global_position, 1.0)
@@ -1778,13 +1806,14 @@ static func _clash(pj: PathJutsu, p: Vector3) -> void:
 ## Büyük Toplu Seri Rasengan: klonlar çakra kıvılcımıyla belirir, ellerinde dönen sarmal çizgili dev Rasengan (yörünge
 ## halkaları); bölgeye dalıp yere sürterler: dönen öğütme kubbesi, zeminde sarmal oyuk, kum rengi toz, kaya.
 static func odama_rasen_tairengan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.8)
 	var tt = pj.tg(c, t, 26.0)
 	var at = pj.gp(tt.global_position if tt else c.global_position + pj.fwd(c, t) * 12.0)
 	for k in 10:
 		var a = k * TAU / 10.0
 		var q = pj.gp(c.global_position + Vector3(cos(a), 0, sin(a)) * 3.0)
-		pj.after(k * 0.03, func():   # 2026-12-10 FPS: on klon tek karede kuruluyordu (her atışta ~60 ms)
+		pj.after(k * 0.03, Combat.if_alive([c], func():   # 2026-12-10 FPS: on klon tek karede kuruluyordu (her atışta ~60 ms)
 			if not pj.live(c):
 				return
 			_clone_flicker(pj, q + UP)
@@ -1800,10 +1829,11 @@ static func odama_rasen_tairengan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				tw.tween_property(cl, "global_position", land + UP * 4.0, 0.3)
 				tw.tween_property(cl, "global_position", pj.gp(land), 0.2)
 				var boom = func():
+					var c_: Node3D = c_w.get_ref()
 					_rasen_grind(pj, pj.gp(land))
-					pj.hit(c, pj.gp(land) + UP, 3.5, pj.inf(c, "odama_rasen_tairengan", 0.8, {"knock": 14.0, "launch": 5.0, "kind": "heavy"}))
+					pj.hit(c_, pj.gp(land) + UP, 3.5, pj.inf(c_, "odama_rasen_tairengan", 0.8, {"knock": 14.0, "launch": 5.0, "kind": "heavy"}))
 					cl.queue_free()
-				tw.tween_callback(boom))
+				tw.tween_callback(boom)))
 	Sfx.play("wind", c.global_position, 0.6)
 
 

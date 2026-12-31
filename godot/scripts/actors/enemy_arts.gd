@@ -282,10 +282,10 @@ static func kamui_phase(e: Enemy) -> bool:
 	if e.model:
 		for g in e.model.find_children("*", "GeometryInstance3D", true, false):
 			(g as GeometryInstance3D).transparency = 0.55
-		e.get_tree().create_timer(2.5).timeout.connect(func():
+		e.get_tree().create_timer(2.5).timeout.connect(Combat.if_alive([e], func():
 			if is_instance_valid(e) and e.model:
 				for g in e.model.find_children("*", "GeometryInstance3D", true, false):
-					(g as GeometryInstance3D).transparency = 0.0)
+					(g as GeometryInstance3D).transparency = 0.0))
 	return true
 
 

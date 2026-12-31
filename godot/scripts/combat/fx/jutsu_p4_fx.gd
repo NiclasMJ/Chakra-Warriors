@@ -136,7 +136,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	var k = "m:" + key
 	if not _c.has(k):
 		var s = Shader.new()
-		s.code = code
+		s.code = Game.sh(code)
 		var m = ShaderMaterial.new()
 		m.shader = s
 		_c[k] = m
@@ -294,13 +294,16 @@ static func _end_control(t, team) -> void:
 
 ## Kanon (Shiranami): parmakla havaya yazılan kanji hedefin bedenine geçer. 操: hedef iradesine girer, çok güçlü chakra bunu çözer. 滅: yok eder
 static func jibakujutsu(p, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var id = "jibakujutsu"
 	p.busy(c, 0.8)
 	p.anim(c, "cast", 1.1)
 	var tt = p.tg(c, t, 20.0)
+	var tt_w = Combat.weak(tt)
 	var d: Vector3 = p._face(c, tt)
 	var marked = p.live(tt) and Game.now() < float(tt.get_meta("jibaku_until", 0.0))
 	var mi = MeshInstance3D.new()
+	var mi_w = Combat.weak(mi)
 	mi.mesh = _glyph("metsu", METSU) if marked else _glyph("so", SO)
 	mi.material_override = _mat("ink", INK_SH)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -312,14 +315,17 @@ static func jibakujutsu(p, c: Node3D, t: Node3D) -> void:
 	var total = 0.56 + 0.2 + (CONTROL_T if not marked else 0.1)
 	var team0 = tt.get("team") if p.live(tt) else null
 	var tick = func(_i, _k: float) -> void:
-		if not is_instance_valid(mi):
+		var tt_ = tt_w.get_ref()
+		var mi_ = mi_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if not is_instance_valid(mi_):
 			return
 		s["t"] += STEP
 		var now: float = s["t"]
 		if int(s["phase"]) == 0:
-			var at = p.hand_pos(c, true) + d * 0.55 + Vector3.UP * 0.12 if p.live(c) else mi.global_position
-			mi.global_transform = Transform3D(Basis(-side, Vector3.UP, -d).scaled(Vector3.ONE * 0.85), at)
-			mi.set_instance_shader_parameter("reveal", clampf(now / 0.54, 0.0, 1.0) * 1.02)
+			var at = p.hand_pos(c_, true) + d * 0.55 + Vector3.UP * 0.12 if p.live(c_) else mi_.global_position
+			mi_.global_transform = Transform3D(Basis(-side, Vector3.UP, -d).scaled(Vector3.ONE * 0.85), at)
+			mi_.set_instance_shader_parameter("reveal", clampf(now / 0.54, 0.0, 1.0) * 1.02)
 			if now >= 0.56:
 				s["phase"] = 1
 				s["t"] = 0.0
@@ -327,27 +333,28 @@ static func jibakujutsu(p, c: Node3D, t: Node3D) -> void:
 				Sfx.play("whoosh", at, 1.6, 0.5)
 		elif int(s["phase"]) == 1:
 			var k = clampf(now / 0.2, 0.0, 1.0)
-			var to: Vector3 = _chest(tt) if p.live(tt) else (s["from"] as Vector3) + d * 12.0
-			mi.global_position = (s["from"] as Vector3).lerp(to, k * k)
+			var to: Vector3 = _chest(tt_) if p.live(tt_) else (s["from"] as Vector3) + d * 12.0
+			mi_.global_position = (s["from"] as Vector3).lerp(to, k * k)
 			if k >= 1.0:
 				s["phase"] = 2
 				s["t"] = 0.0
-				if p.live(tt) and p.live(c):
-					_kanji_lands(p, c, tt, id, marked, team0, mi)
-				if marked or not p.live(tt) or not tt.has_meta("jibaku_until"):
-					_fade_out(mi, 0.3)
+				if p.live(tt_) and p.live(c_):
+					_kanji_lands(p, c_, tt_, id, marked, team0, mi_)
+				if marked or not p.live(tt_) or not tt_.has_meta("jibaku_until"):
+					_fade_out(mi_, 0.3)
 					s["phase"] = 3
 		elif int(s["phase"]) == 2:
-			if not p.live(tt) or not tt.has_meta("jibaku_until"):
+			if not p.live(tt_) or not tt_.has_meta("jibaku_until"):
 				s["phase"] = 3
-				_fade_out(mi, 0.3)
+				_fade_out(mi_, 0.3)
 				return
-			var f: Vector3 = tt.face_dir() if tt.has_method("face_dir") else Vector3.BACK
+			var f: Vector3 = tt_.face_dir() if tt_.has_method("face_dir") else Vector3.BACK
 			var x = Vector3.UP.cross(f).normalized()
-			mi.global_transform = Transform3D(Basis(x, Vector3.UP, f).scaled(Vector3.ONE * 0.42), _chest(tt) + f * (float(tt.get("radius")) + 0.05 if tt.get("radius") != null else 0.45))
+			mi_.global_transform = Transform3D(Basis(x, Vector3.UP, f).scaled(Vector3.ONE * 0.42), _chest(tt_) + f * (float(tt_.get("radius")) + 0.05 if tt_.get("radius") != null else 0.45))
 	var done = func() -> void:
-		if is_instance_valid(mi) and int(s["phase"]) != 3:
-			_free(mi)
+		var mi_ = mi_w.get_ref()
+		if is_instance_valid(mi_) and int(s["phase"]) != 3:
+			_free(mi_)
 	p.every(total, STEP, tick, done)
 
 
@@ -400,10 +407,12 @@ static func _impact_lines(p, at: Vector3) -> void:
 
 ## Kanon (Naruto): gölge klonlarla havalanıp takla atar, dönerek topukları hedefin omuz ve başına indirirsin
 static func bunshin_kakato(p, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var id = "bunshin_kakato"
 	p.busy(c, 1.25)
 	p.anim(c, "jump", 1.2)
 	var tt = p.tg(c, t, 13.0)
+	var tt_w = Combat.weak(tt)
 	var d: Vector3 = p._face(c, tt)
 	var ground: Vector3 = p.gp(c.global_position + d * 7.0)
 	var jumpers = []
@@ -422,10 +431,12 @@ static func bunshin_kakato(p, c: Node3D, t: Node3D) -> void:
 	Sfx.play("whoosh", c.global_position, 0.9, 0.8)
 	var T = 1.15
 	var tick = func(_i, k: float) -> void:
+		var tt_ = tt_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
 		var now = k * T
-		var live_t = p.live(tt)
-		var base: Vector3 = tt.global_position if live_t else ground
-		var top = base.y + (_h(tt) if live_t else 1.0)
+		var live_t = p.live(tt_)
+		var base: Vector3 = tt_.global_position if live_t else ground
+		var top = base.y + (_h(tt_) if live_t else 1.0)
 		for j in info.size():
 			var e: Dictionary = info[j]
 			var n = e["n"]
@@ -445,7 +456,7 @@ static func bunshin_kakato(p, c: Node3D, t: Node3D) -> void:
 			else:
 				if not bool(e["done"]):
 					e["done"] = true
-					_heel(p, c, tt, land, id, j == info.size() - 1, d)
+					_heel(p, c_, tt_, land, id, j == info.size() - 1, d)
 				var u = clampf((tau - 0.5) / 0.32, 0.0, 1.0)
 				var g: Vector3 = p.gp(base + (e["out"] as Vector3))
 				q = _bez(land, land.lerp(g, 0.5) + Vector3.UP * 0.9, g, u)
@@ -468,6 +479,7 @@ static func bunshin_kakato(p, c: Node3D, t: Node3D) -> void:
 			var r: Array = e["rib"]
 			_draw_cam(p, r[1], tr, 0.0, 0.14)
 	var done = func() -> void:
+		var c_: Node3D = c_w.get_ref()
 		for j in info.size():
 			var e: Dictionary = info[j]
 			_free(e["rib"][0])
@@ -478,7 +490,7 @@ static func bunshin_kakato(p, c: Node3D, t: Node3D) -> void:
 					mdl.rotation.x = 0.0
 					if e.has("p0"):
 						mdl.position = e["p0"]
-				if n != c:
+				if n != c_:
 					n.queue_free()
 	p.every(T, STEP, tick, done)
 
@@ -517,6 +529,7 @@ static func _shield_left(c: Node3D) -> bool:
 
 ## Kanon (Fū + Chōmei): dışarıdan chakra emilmesini kesen, çok dayanıklı koza; içindeki korunur, delinebilir
 static func kokun(p, c: Node3D, _t: Node3D) -> void:
+	var c_w = weakref(c)
 	var T = COCOON_T
 	p.busy(c, T)
 	p.anim(c, "cast", 1.0)
@@ -549,23 +562,25 @@ static func kokun(p, c: Node3D, _t: Node3D) -> void:
 	Sfx.play("earth", base, 1.5, 0.6)
 	var s = {"end": false, "t": 0.0, "t_end": 0.0}
 	var release = func() -> void:
+		var c_: Node3D = c_w.get_ref()
 		if bool(s["end"]):
 			return
 		s["end"] = true
 		s["t_end"] = s["t"]
 		Sfx.play("earth", base, 1.8, 0.7)
-		if is_instance_valid(c):
-			if c is Player:
-				c.input_locked = 0.0
-			elif c.get("statuses") is Dictionary:
-				c.statuses.erase("bind")
-			var sh = c.get_meta("shields", {})
+		if is_instance_valid(c_):
+			if c_ is Player:
+				c_.input_locked = 0.0
+			elif c_.get("statuses") is Dictionary:
+				c_.statuses.erase("bind")
+			var sh = c_.get_meta("shields", {})
 			if sh is Dictionary:
 				sh.erase("kokun")
 	var tick = func(_i, _k: float) -> void:
+		var c_: Node3D = c_w.get_ref()
 		s["t"] += STEP
 		var now: float = s["t"]
-		if not bool(s["end"]) and (not p.live(c) or (now > 0.2 and not _shield_left(c)) or now >= T - 0.05):
+		if not bool(s["end"]) and (not p.live(c_) or (now > 0.2 and not _shield_left(c_)) or now >= T - 0.05):
 			release.call()
 		var gr = smoothstep(0.0, 0.42, now)
 		var er = 0.0
@@ -708,17 +723,21 @@ static func tsuchi_kurenai(p, c: Node3D, t: Node3D) -> void:
 
 ## Yarılan arazi: içinden geçen yavaşlar, sonra hendek kapanır
 static func _gash_zone(p, c: Node3D, a: Vector3, b: Vector3, mi: MeshInstance3D) -> void:
+	var mi_w = weakref(mi)
+	var c_w = weakref(c)
 	var mid = (a + b) * 0.5
 	var r = a.distance_to(b) * 0.5 + 2.0
 	var tick = func(_i, _k: float) -> void:
-		if not p.live(c):
+		var c_: Node3D = c_w.get_ref()
+		if not p.live(c_):
 			return
-		for e in p.enemies_near(c, mid, r):
+		for e in p.enemies_near(c_, mid, r):
 			if _dist_seg(e.global_position, a, b) < 1.3:
 				p.st(e, "slow", 0.9)
 	var done = func() -> void:
-		if is_instance_valid(mi):
-			_fade_out(mi, 1.0)
+		var mi_: MeshInstance3D = mi_w.get_ref()
+		if is_instance_valid(mi_):
+			_fade_out(mi_, 1.0)
 	p.every(7.0, 0.35, tick, done)
 
 
@@ -798,6 +817,7 @@ static func maengan(p, c: Node3D, t: Node3D) -> void:
 ## Kalın duman: oyunun görüş kapama sistemine (duman bulutu grubu) kayıtlı, görünüşü bu tekniğin
 static func _cloud(p, c: Node3D, at: Vector3) -> void:
 	var root = Node3D.new()
+	var root_w = Combat.weak(root)
 	p.scene_add(root, at)
 	root.add_to_group("kemuri_bulut")
 	root.set_meta("owner_id", c.get_instance_id() if is_instance_valid(c) else 0)
@@ -814,6 +834,7 @@ static func _cloud(p, c: Node3D, at: Vector3) -> void:
 		var r = sqrt(randf()) * CLOUD_R * 0.8
 		data.append([Vector3(cos(a) * r, randf_range(0.5, 2.9) * (1.15 - r / CLOUD_R * 0.7), sin(a) * r), randf_range(2.2, 3.7), randf() * TAU, randf_range(0.5, 1.0)])
 	var mi = MultiMeshInstance3D.new()
+	var mi_w = Combat.weak(mi)
 	mi.multimesh = mm
 	mi.material_override = _mat("fume", FUME_SH)
 	mi.custom_aabb = AABB(Vector3(-10, -2, -10), Vector3(20, 12, 20))
@@ -823,29 +844,32 @@ static func _cloud(p, c: Node3D, at: Vector3) -> void:
 			f.lose_target(2.5)
 	var s = {"t": 0.0, "end": CLOUD_T}
 	var tick = func(_i, _k: float) -> void:
-		if not is_instance_valid(root):
+		var root_ = root_w.get_ref()
+		var mi_ = mi_w.get_ref()
+		if not is_instance_valid(root_):
 			return
 		s["t"] += STEP
 		var now: float = s["t"]
-		if root.get_meta("wind", false):   # rüzgâr dumanı dağıtır
+		if root_.get_meta("wind", false):   # rüzgâr dumanı dağıtır
 			s["end"] = minf(float(s["end"]), now + 0.8)
-			root.remove_meta("wind")
+			root_.remove_meta("wind")
 		var end_t: float = s["end"]
 		var gr = 1.0 - exp(-now * 3.4)
 		var fd = 1.0 - smoothstep(end_t - 1.3, end_t, now)
-		root.set_meta("r", CLOUD_R * 0.92 * gr * fd)
-		mi.set_instance_shader_parameter("fade", fd)
+		root_.set_meta("r", CLOUD_R * 0.92 * gr * fd)
+		mi_.set_instance_shader_parameter("fade", fd)
 		for i in n:
 			var e: Array = data[i]
 			var q = (e[0] as Vector3) * gr + Vector3.UP * now * 0.05 * float(e[3])
 			var b = Basis(Vector3.UP, float(e[2]) + now * 0.08 * float(e[3])).scaled(Vector3.ONE * float(e[1]) * gr)
 			mm.set_instance_transform(i, Transform3D(b, q))
 		if now >= end_t:
-			root.remove_from_group("kemuri_bulut")
-			_free(root)
+			root_.remove_from_group("kemuri_bulut")
+			_free(root_)
 	var done = func() -> void:
-		if is_instance_valid(root):
-			root.remove_from_group("kemuri_bulut")
-			_free(root)
+		var root_ = root_w.get_ref()
+		if is_instance_valid(root_):
+			root_.remove_from_group("kemuri_bulut")
+			_free(root_)
 	Sfx.play("wind", at, 0.7, 0.8)
 	p.every(CLOUD_T + 0.2, STEP, tick, done)

@@ -70,7 +70,7 @@ static func _smat(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = code.replace("NOISE", ML.NOISE)
+	sh.code = Game.sh(code.replace("NOISE", ML.NOISE))
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[key] = m
@@ -125,9 +125,9 @@ static func _along(pts: Array, q: float) -> Vector3:
 static func _arc_to(n: Node3D, p0: Vector3, p1: Vector3, h: float, dur: float) -> Tween:
 	var mid = (p0 + p1) * 0.5 + Vector3.UP * h
 	var tw = n.create_tween()
-	tw.tween_method(func(q: float):
+	tw.tween_method(Combat.if_alive([n], func(q: float):
 		if is_instance_valid(n):
-			n.global_position = p0.lerp(mid, q).lerp(mid.lerp(p1, q), q), 0.0, 1.0, dur)
+			n.global_position = p0.lerp(mid, q).lerp(mid.lerp(p1, q), q)), 0.0, 1.0, dur)
 	return tw
 
 
@@ -268,13 +268,13 @@ static func _signal_root(pj: PathJutsu, c: Node3D, e: Node3D, life_t: float) -> 
 		ML.put(pj, bead, wp[0])
 		var tw = bead.create_tween()
 		tw.tween_interval(t_in + 0.1 + b * 0.35)
-		tw.tween_method(func(q: float):
+		tw.tween_method(Combat.if_alive([bead], func(q: float):
 			if is_instance_valid(bead):
-				bead.global_position = _along(wp, q), 0.0, 1.0, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+				bead.global_position = _along(wp, q)), 0.0, 1.0, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		tw.tween_property(bead, "scale", Vector3.ONE * 0.05, 0.15)
 		tw.tween_callback(bead.queue_free)
 	# uçta tohum düşmanın bedenine yapışır ve filizlenir
-	pj.after(t_in + 0.2, func():
+	pj.after(t_in + 0.2, Combat.if_alive([e], func():
 		if not pj.live(e):
 			return
 		var h = 1.8
@@ -293,7 +293,7 @@ static func _signal_root(pj: PathJutsu, c: Node3D, e: Node3D, life_t: float) -> 
 				var spr = _sprout(pj, e, sp, clampf(h * 0.12, 0.22, 3.0), life_t)
 				spr.look_at(spr.global_position + toward, Vector3.UP)
 				spr.rotate_object_local(Vector3.RIGHT, -1.1)
-				ML.leaves(pj, sp, 4, 1.2, {"size": 0.12, "life": 0.9})))
+				ML.leaves(pj, sp, 4, 1.2, {"size": 0.12, "life": 0.9}))))
 
 
 static func soshinki(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
@@ -322,9 +322,9 @@ static func soshinki(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			_sprout(pj, null, land, randf_range(0.3, 0.42), 2.8))
 	# ileti kökleri: menzildeki her düşmana
 	for e in pj.enemies_near(c, c.global_position, 30.0):
-		pj.after(0.4, func():
+		pj.after(0.4, Combat.if_alive([c, e], func():
 			if pj.live(c) and pj.live(e):
-				_signal_root(pj, c, e, minf(dur, 8.0)))
+				_signal_root(pj, c, e, minf(dur, 8.0))))
 	ML.scar(pj, org, 1.2, 2.4, {"lines": 0.0, "pit": 0.0, "rings": 3.0})
 	Sfx.play("seal", c.global_position, 0.8)
 
@@ -556,9 +556,9 @@ static func _stake_hit(pj: PathJutsu, p: Vector3, dv: Vector3) -> void:
 		mi.look_at(mi.global_position + dv, Vector3.UP if absf(dv.normalized().y) < 0.95 else Vector3.RIGHT)
 	var r0 = mi.rotation
 	var tw = mi.create_tween()
-	tw.tween_method(func(q: float):
+	tw.tween_method(Combat.if_alive([mi], func(q: float):
 		if is_instance_valid(mi):
-			mi.rotation = r0 + Vector3(sin(q * 40.0), cos(q * 33.0), 0.0) * 0.06 * (1.0 - q), 0.0, 1.0, 0.35)
+			mi.rotation = r0 + Vector3(sin(q * 40.0), cos(q * 33.0), 0.0) * 0.06 * (1.0 - q)), 0.0, 1.0, 0.35)
 	tw.tween_interval(0.5)
 	tw.tween_method(ML.pf(mi, "wither"), 0.0, 0.8, 0.25)
 	tw.tween_property(mi, "scale", Vector3.ONE * 0.05, 0.25)
@@ -585,7 +585,7 @@ static func mokuton_sashiki_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> voi
 	var sm = _stake_mesh()
 	var lm = _flat("speedline", Color(1, 1, 1, 0.75), true)
 	for k in 6:
-		pj.after(0.12 + k * 0.05, func():
+		pj.after(0.12 + k * 0.05, Combat.if_alive([c], func():
 			if not pj.live(c):
 				return
 			var holder = Node3D.new()
@@ -604,7 +604,7 @@ static func mokuton_sashiki_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> voi
 				holder.add_child(ln)
 				ln.position = Vector3(randf_range(-0.16, 0.16), randf_range(-0.16, 0.16), 1.2 + randf() * 0.6)
 			ML.grow_to(stake, 0.0, float(sm["len"]) + 0.4, 0.08)
-			ML.chips(pj, from, 3, 2.5, {"size": 0.1, "dir": dv, "spread": 40.0, "life": 0.5}))
+			ML.chips(pj, from, 3, 2.5, {"size": 0.1, "dir": dv, "spread": 40.0, "life": 0.5})))
 	Sfx.play("whoosh", from, 1.3)
 
 
@@ -785,11 +785,16 @@ static func _clone_lash(pj: PathJutsu, a: Vector3, b: Vector3) -> void:
 
 
 static func taju_mokuton_bunshin_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w2 = weakref(c)
+	var c_w = weakref(c)
 	pj.busy(c, 1.0)
 	var tt = pj.tg(c, t, 24.0)
+	var tt_w2 = Combat.weak(tt)
+	var tt_w = Combat.weak(tt)
 	ML.scar(pj, c.global_position, 2.6, 2.0, {"lines": 8.0, "pit": 0.0})
 	for k in 8:
-		pj.after(k * 0.06, func():
+		pj.after(k * 0.06, Combat.if_alive([c], func():
+			var tt_ = tt_w.get_ref()
 			if not pj.live(c):
 				return
 			var a = k * TAU / 8.0
@@ -801,20 +806,24 @@ static func taju_mokuton_bunshin_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -
 				ML.dust(pj, pos + Vector3.UP * 0.3, 0.9, 0.7, {"col": ML.dust_col(pos), "nf": 2.0}))
 			if cl:
 				cl.set_meta("no_smoke", true)
-				pj.after(0.05, func():
+				pj.after(0.05, Combat.if_alive([cl], func():
 					if is_instance_valid(cl) and cl.get("model"):
-						ML.skin_on(cl.model, ML.BARK.lightened(0.14), cl.global_position.y, 1.9, 0.0))
-			if cl and tt:
+						ML.skin_on(cl.model, ML.BARK.lightened(0.14), cl.global_position.y, 1.9, 0.0)))
+			if cl and tt_:
 				pj.after(0.4, func():
-					if not (is_instance_valid(cl) and pj.live(tt)):
+					var tt__ = tt_w.get_ref()
+					var c__: Node3D = c_w.get_ref()
+					if not (is_instance_valid(cl) and pj.live(tt__)):
 						return
 					var tw = cl.create_tween()
-					tw.tween_property(cl, "global_position", pj.gp(tt.global_position + Vector3(cos(a), 0, sin(a)) * 1.2), 0.3)
-					tw.tween_callback(func():
-						if pj.live(tt) and pj.live(c):
+					tw.tween_property(cl, "global_position", pj.gp(tt__.global_position + Vector3(cos(a), 0, sin(a)) * 1.2), 0.3)
+					tw.tween_callback(Combat.if_alive([tt__, c__], func():
+						var tt___ = tt_w2.get_ref()
+						var c___: Node3D = c_w2.get_ref()
+						if pj.live(tt___) and pj.live(c___):
 							if is_instance_valid(cl):
-								_clone_lash(pj, cl.global_position + Vector3.UP * 1.3, tt.global_position + Vector3.UP)
-							tt.take_hit(pj.inf(c, "taju_mokuton_bunshin_no_jutsu", 0.4, {"knock": 3.0, "kind": "light", "element": "mokuton"})))))
+								_clone_lash(pj, cl.global_position + Vector3.UP * 1.3, tt___.global_position + Vector3.UP)
+							tt___.take_hit(pj.inf(c___, "taju_mokuton_bunshin_no_jutsu", 0.4, {"knock": 3.0, "kind": "light", "element": "mokuton"})))))))
 	Sfx.play("earth", c.global_position, 1.2)
 
 
@@ -934,12 +943,12 @@ static func _ss_arm_run(pj: PathJutsu, st: Dictionary, k: int) -> void:
 	var hit := _ss_impact.bind(pj, st, k)
 	for w in 3:
 		var spread := 1.0 if w < 2 else 0.4
-		pj.after(w * 1.15 + randf() * 0.2, func():
+		pj.after(w * 1.15 + randf() * 0.2, Combat.if_alive([ss], func():
 			if is_instance_valid(ss) and a in ss.arms:
-				ss.punch(a, _ss_goal(pj, st, spread), 0.26, 0.14, 0.42, hit))
-	pj.after(3.6 + randf() * 0.3, func():
+				ss.punch(a, _ss_goal(pj, st, spread), 0.26, 0.14, 0.42, hit)))
+	pj.after(3.6 + randf() * 0.3, Combat.if_alive([ss], func():
 		if is_instance_valid(ss) and a in ss.arms:
-			ss.retract(a, 0.55))
+			ss.retract(a, 0.55)))
 
 
 ## Yumruğun yere indiği an: yumruk çukuru, toz halkası, yarık, kıymık; aynı düşmana en çok 4 yumruk
@@ -1146,9 +1155,9 @@ static func _pollen_drip(host: Node, parent: Node3D, size: float, dur: float) ->
 	parent.add_child(cp)
 	cp.position = Vector3.UP * 0.2
 	cp.emitting = true
-	host.get_tree().create_timer(dur).timeout.connect(func():
+	host.get_tree().create_timer(dur).timeout.connect(Combat.if_alive([cp], func():
 		if is_instance_valid(cp):
-			cp.emitting = false)
+			cp.emitting = false))
 
 
 static func _haze_mesh() -> SphereMesh:
@@ -1254,9 +1263,9 @@ static func mokuton_kajukai_korin(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			fnode.rotation = Vector3(randf_range(-0.25, 0.25), randf() * TAU, randf_range(-0.25, 0.25))
 			_bloom(fl, 0.65 + k * 0.05 + i * 0.08)
 			flowers.append(fl)
-			pj.after(1.1 + k * 0.05, func():
+			pj.after(1.1 + k * 0.05, Combat.if_alive([fnode], func():
 				if is_instance_valid(fnode):
-					_pollen_drip(pj, fnode, fsz, 5.2))
+					_pollen_drip(pj, fnode, fsz, 5.2)))
 		ML.chips(pj, p + Vector3.UP * 0.3, 8, 4.0, {"col": ML.soil_col(p), "size": 0.3})
 		ML.dust(pj, p + Vector3.UP * 0.4, 1.4, 1.0, {"col": ML.dust_col(p), "vel": Vector3.UP * 0.5, "nf": 4.0})
 	# alanın dibinde yumuşak sarı polen pusu
@@ -1289,12 +1298,12 @@ static func mokuton_kajukai_korin(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	cloud.scale_amount_curve = ML._shrink_curve()
 	cloud.emitting = false
 	ML.put(pj, cloud, at + Vector3.UP * 1.5)
-	pj.after(0.7, func():
+	pj.after(0.7, Combat.if_alive([cloud], func():
 		if is_instance_valid(cloud):
-			cloud.emitting = true)
-	pj.after(6.3, func():
+			cloud.emitting = true))
+	pj.after(6.3, Combat.if_alive([cloud], func():
 		if is_instance_valid(cloud):
-			cloud.emitting = false)
+			cloud.emitting = false))
 	ML.kill(pj, 9.8, cloud)
 	ML.scar(pj, at, 9.5, 7.0, {"lines": 13.0, "pit": 0.0, "rings": 2.0})
 	# sonda taç yaprakları dökülür
@@ -1338,6 +1347,7 @@ static func _kebutsu_hand() -> Dictionary:
 
 
 static func chojo_kebutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.6)
 	var tt = pj.tg(c, t, 34.0)
 	var fd = pj.fwd(c, t)
@@ -1364,6 +1374,7 @@ static func chojo_kebutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			var q = pj.gp(at + Vector3(randf_range(-7, 7), 0, randf_range(-7, 7)))
 			var src = q + Vector3(randf_range(-8, 8), 38.0, randf_range(-8, 8))
 			var hand = ML.inst(pj, hd["mesh"], src, {"ow": 0.09, "nf": 10.0, "seed": k * 0.53, "body": Color(0.56, 0.5, 0.4)})
+			var hand_w = Combat.weak(hand)
 			hand.look_at(q + Vector3(0.001, 0, 0), Vector3.UP)
 			hand.rotate_object_local(Vector3.RIGHT, -PI * 0.5)
 			hand.rotate_object_local(Vector3.UP, randf_range(-0.6, 0.6))
@@ -1380,7 +1391,9 @@ static func chojo_kebutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			var tw = hand.create_tween()
 			tw.tween_property(hand, "global_position", q - dir * 9.0, 0.35).set_ease(Tween.EASE_IN)
 			tw.tween_callback(func():
-				for ch in hand.get_children():
+				var hand__ = hand_w.get_ref()
+				var c__: Node3D = c_w.get_ref()
+				for ch in hand__.get_children():
 					if ch is MeshInstance3D and ch.name != "ol":
 						ch.queue_free()
 				_palm_print(pj, q, dir, 2.2, 4.0)
@@ -1389,7 +1402,7 @@ static func chojo_kebutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				ML.chips(pj, q + Vector3.UP * 0.4, 12, 8.0, {"col": sl, "col2": sl.lightened(0.3), "size": 0.35, "rad": 1.2})
 				ML.splinters(pj, q + Vector3.UP * 0.5, 2, 0.5, 6.0, {"col": sl})
 				_crack_zone(q, 3.0)
-				pj.hit(c, q + Vector3.UP, 2.6, pj.inf(c, "chojo_kebutsu", 0.5, {"knock": 8.0, "launch": 4.0, "kind": "heavy", "element": "mokuton"})))
+				pj.hit(c__, q + Vector3.UP, 2.6, pj.inf(c__, "chojo_kebutsu", 0.5, {"knock": 8.0, "launch": 4.0, "kind": "heavy", "element": "mokuton"})))
 			tw.tween_interval(1.2)
 			tw.tween_property(hand, "global_position", src, 0.5).set_ease(Tween.EASE_IN)
 			tw.tween_callback(hand.queue_free))

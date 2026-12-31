@@ -195,6 +195,18 @@ static func tick(dt: float) -> void:
 		if bool(r["done"]) and String(r["kind"]) != "devriye":
 			continue
 		if pos_of(r).distance_to(pp) < 110.0:
+			if not bool(r.get("seen", false)):
+				# yer köy yüklenmeden seçilmiş olabilir: yaklaşınca bir kez daha denetlenir
+				r["seen"] = true
+				var p0 := pos_of(r)
+				if Missions.site_score(p0, 10.0) > 1.2:
+					var p1: Vector3 = Missions.ceremony_site(p0, 10.0, 200.0)
+					var m1 := Game.to_map(p1)
+					r["mp"] = [m1.x, m1.y]
+					var wp = Game.profile.get("waypoint")
+					if wp is Array and wp.size() > 3 and Vector2(float(wp[0]) - p0.x, float(wp[2]) - p0.z).length() < 2.0:
+						Game.profile["waypoint"] = [p1.x, p1.y, p1.z, wp[3]]
+					return
 			var s = load("res://scripts/core/clan_scene.gd").new()
 			s.rec = r
 			s.c = pos_of(r)

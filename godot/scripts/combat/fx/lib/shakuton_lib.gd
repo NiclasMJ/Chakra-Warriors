@@ -335,7 +335,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = code.replace("SNOISE", SNOISE)
+	sh.code = Game.sh(code.replace("SNOISE", SNOISE))
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[key] = m
@@ -497,7 +497,7 @@ static func bloom(n: Node3D, r: float, t := 0.25) -> void:
 
 
 ## Küreyi söndürür: büzülür, ısısı düşer, silinir
-static func snuff(n: Node3D, t := 0.25) -> void:
+static func snuff(n, t := 0.25) -> void:
 	if not is_instance_valid(n):
 		return
 	var tw = n.create_tween()
@@ -656,13 +656,13 @@ static func gather(host: Node, to: Vector3, t: float, n := 10, r := 1.3, pal := 
 		var dly = randf() * t * 0.3
 		var tw = mi.create_tween()
 		tw.tween_interval(dly)
-		tw.tween_method(func(u: float) -> void:
+		tw.tween_method(Combat.if_alive([mi], func(u: float) -> void:
 			if not is_instance_valid(mi):
 				return
 			var a = a0 + u * 4.0
 			var rr = r * (1.0 - u)
 			mi.global_position = to + Vector3(cos(a) * rr, y0 * (1.0 - u), sin(a) * rr)
-			mi.scale = Vector3.ONE * (0.35 + 0.25 * u), 0.0, 1.0, maxf(0.05, t - dly)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			mi.scale = Vector3.ONE * (0.35 + 0.25 * u)), 0.0, 1.0, maxf(0.05, t - dly)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_callback(mi.queue_free)
 
 
@@ -720,6 +720,7 @@ static func band_mi(pal := 0.0, heat := 1.0, near := 3.0) -> MeshInstance3D:
 ## İribaş kuyruğu: node'un geçtiği yolu izleyen, incelen akkor şerit. node silinince kuyruk toplanıp söner.
 ## curl: kuyruğun yana kıvrılması (anime: küreler gerisinde dışa-geriye kıvrılan kuyruk)
 static func tail(host: Node, node: Node3D, w: float, n := 10, pal := 0.0, curl := Vector3.ZERO) -> MeshInstance3D:
+	var host_w = weakref(host)
 	var mi = band_mi(pal, 1.05, near_of(w))
 	put(host, mi, Vector3.ZERO)
 	var hist: Array = []
@@ -727,7 +728,8 @@ static func tail(host: Node, node: Node3D, w: float, n := 10, pal := 0.0, curl :
 	var tw = Game.safe_loops(mi.create_tween())
 	tw.tween_interval(1.0 / 60.0)
 	var wn = weakref(node)   # izlenen küre silinince lambda yakalaması her karede hata basıyordu
-	tw.tween_callback(func():
+	tw.tween_callback(Combat.if_alive([mi], func():
+		var host_: Node = host_w.get_ref()
 		if not is_instance_valid(mi):
 			return
 		var nd = wn.get_ref()
@@ -752,7 +754,7 @@ static func tail(host: Node, node: Node3D, w: float, n := 10, pal := 0.0, curl :
 			var wob = Vector3(0, sin(st["t"] * 9.0 + i * 0.9) * 0.05 * k, 0)
 			pts.append(hist[i] + curl * k * k + wob)
 			ws.append(w * (1.0 - k * 0.85))
-		mi.mesh = strip(host, pts, ws))
+		mi.mesh = strip(host_, pts, ws)))
 	return mi
 
 
@@ -889,28 +891,28 @@ static func mummify(host: Node, h: Node3D, dur: float, s := 1.0) -> void:
 		h.set_meta("shaku_dry_until", until)
 		var k1 = clampf(0.45 + 0.2 * s, 0.4, 0.75)
 		var tw = h.create_tween()
-		tw.tween_method(func(k: float):
+		tw.tween_method(Combat.if_alive([m], func(k: float):
 			if is_instance_valid(m):
-				m.set_skin_tint(DRY_SKIN, k), 0.0, k1, 0.35)
+				m.set_skin_tint(DRY_SKIN, k)), 0.0, k1, 0.35)
 		tw.tween_interval(maxf(0.1, dur - 0.35))
-		tw.tween_callback(func():
+		tw.tween_callback(Combat.if_alive([h, m], func():
 			if not is_instance_valid(h) or not is_instance_valid(m):
 				return
 			if Time.get_ticks_msec() + 30 < int(h.get_meta("shaku_dry_until", 0)):
 				return
 			var tw2 = h.create_tween()
-			tw2.tween_method(func(k: float):
+			tw2.tween_method(Combat.if_alive([m], func(k: float):
 				if is_instance_valid(m):
-					m.set_skin_tint(DRY_SKIN, k), k1, 0.0, 1.2))
+					m.set_skin_tint(DRY_SKIN, k)), k1, 0.0, 1.2)))
 	# buhar şeritleri: gövdenin farklı yerlerinden, kurbana bağlı (o kaçsa da peşinden tüter)
 	var n = maxi(3, int(dur / 0.22))
 	var tw3 = h.create_tween()
 	for i in n:
-		tw3.tween_callback(func():
+		tw3.tween_callback(Combat.if_alive([h], func():
 			if not is_instance_valid(h):
 				return
 			var q = Vector3(randf_range(-0.25, 0.25), randf_range(0.5, hh * 0.9), randf_range(-0.2, 0.2)) * bs
-			wisp(host, q, randf_range(1.2, 2.2) * bs * (0.8 + 0.3 * s), randf_range(0.9, 1.3), randf_range(0.1, 0.16) * bs, h))
+			wisp(host, q, randf_range(1.2, 2.2) * bs * (0.8 + 0.3 * s), randf_range(0.9, 1.3), randf_range(0.1, 0.16) * bs, h)))
 		tw3.tween_interval(0.22)
 	flakes(host, Vector3.UP * hh * 0.55 * bs, int(10 * s) + 6, 0.25 * bs, dur * 0.8, h)
 

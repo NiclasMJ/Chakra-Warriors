@@ -64,7 +64,7 @@ static func _streaks(list: Array, life: float) -> void:
 		b.size = Vector3(0.02, 0.008, 1.0)
 		_c["mesh"] = b
 		var s = Shader.new()
-		s.code = STREAK_SH
+		s.code = Game.sh(STREAK_SH)
 		var m = ShaderMaterial.new()
 		m.shader = s
 		_c["mat"] = m
@@ -85,7 +85,7 @@ static func _streaks(list: Array, life: float) -> void:
 	root.add_child(mi)
 	mi.global_transform = Transform3D.IDENTITY
 	var tw = mi.create_tween()
-	tw.tween_method(func(t: float):
+	tw.tween_method(Combat.if_alive([mi], func(t: float):
 		if not is_instance_valid(mi):
 			return
 		for i in n:
@@ -95,7 +95,7 @@ static func _streaks(list: Array, life: float) -> void:
 			var L: float = float(e[2]) * minf(t * 4.0, 1.0)
 			var c: Color = e[3]
 			mm.set_instance_transform(i, Transform3D(Basis(x, d.cross(x), d * L), (e[0] as Vector3) + d * (L * 0.5 + float(e[2]) * t * 0.6)))
-			mm.set_instance_color(i, Color(c.r, c.g, c.b, c.a * (1.0 - t))), 0.0, 1.0, life)
+			mm.set_instance_color(i, Color(c.r, c.g, c.b, c.a * (1.0 - t)))), 0.0, 1.0, life)
 	tw.tween_callback(mi.queue_free)
 
 

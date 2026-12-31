@@ -95,8 +95,10 @@ static func _c1_pop(pj: PathJutsu, p: Vector3) -> void:
 ## ağzından boğumlu kil füze tükürür (füze gövdesi uçarken kıvrılır). Füze isabeti: zemine oturan orta patlama + halka + kurum.
 ## Ömrünün sonunda ejder içten kızarır, çatlakları ışıldar ve gövde boyunca üç noktadan parçalanarak patlar.
 static func shi_tsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.2)
 	var tt = pj.tg(c, t, 30.0)
+	var tt_w = Combat.weak(tt)
 	var at = c.global_position + Vector3.UP * 5.5 - c.face_dir() * 5.0
 	# ejder kameranın görüş alanında durur: kullananın önünde-yanında, yukarıda (arkasında kameranın içinde kalıyordu)
 	var fd = c.face_dir()
@@ -109,6 +111,7 @@ static func shi_tsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	tb.tween_property(blob, "scale", Vector3.ONE * 4.0, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tb.tween_callback(blob.queue_free)
 	var dragon = L.dragon(1.3, 4.5)
+	var dragon_w = Combat.weak(dragon)
 	pj.get_tree().current_scene.add_child(dragon)
 	dragon.global_position = dpos
 	dragon.look_at(dpos + fd, Vector3.UP)
@@ -116,12 +119,13 @@ static func shi_tsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tw = dragon.create_tween()
 	tw.tween_property(dragon, "scale", Vector3.ONE, 0.4).set_trans(Tween.TRANS_BACK)
 	tw.tween_interval(2.6)
-	tw.tween_callback(func(): L.fuse(dragon, 0.4, 0.9))
+	tw.tween_callback(func(): L.fuse(dragon_w.get_ref(), 0.4, 0.9))
 	tw.tween_interval(0.4)
-	tw.tween_callback(func(): _c2_self_destruct(pj, dragon, at))
+	tw.tween_callback(func(): _c2_self_destruct(pj, dragon_w.get_ref(), at))
 	tw.tween_callback(dragon.queue_free)
 	for k in 5:
-		pj.after(0.6 + k * 0.4, func():
+		pj.after(0.6 + k * 0.4, Combat.if_alive([dragon, c], func():
+			var tt_ = tt_w.get_ref()
 			if not is_instance_valid(dragon) or not pj.live(c):
 				return
 			# füze ejderin ağzından çıkar
@@ -130,17 +134,20 @@ static func shi_tsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				from = (dragon.get_meta("mouth") as Node3D).global_position
 			_c2_nod(dragon)
 			var fig = L.missile(1.0)
-			var pr = pj.shot(c, from, pj.aim_at(c, tt, from), 20.0, fig, pj.inf(c, "shi_tsu", 0.7, {"knock": 12.0, "launch": 4.0, "kind": "heavy", "element": "bakuton"}), tt, false, 3.0, func(p, _h):
+			var fig_w = Combat.weak(fig)
+			var pr = pj.shot(c, from, pj.aim_at(c, tt_, from), 20.0, fig, pj.inf(c, "shi_tsu", 0.7, {"knock": 12.0, "launch": 4.0, "kind": "heavy", "element": "bakuton"}), tt_, false, 3.0, func(p, _h):
+				var c__: Node3D = c_w.get_ref()
 				_c2_hit(pj, p)
-				pj.hit(c, p, 3.5, pj.inf(c, "shi_tsu", 0.4, {"knock": 8.0, "kind": "heavy", "element": "bakuton"})))
+				pj.hit(c__, p, 3.5, pj.inf(c__, "shi_tsu", 0.4, {"knock": 8.0, "kind": "heavy", "element": "bakuton"})))
 			pr.homing_turn = 3.5
 			L.pop_in(fig, 0.12, 1.0)
 			var age = {"t": randf() * 3.0}
 			pr.on_tick = func(_p: Projectile, dt: float) -> void:
+				var fig__ = fig_w.get_ref()
 				age["t"] += dt
-				if is_instance_valid(fig):
-					fig.rotation.z = sin(age["t"] * 13.0) * 0.35
-					fig.rotation.y = sin(age["t"] * 9.0) * 0.12)
+				if is_instance_valid(fig__):
+					fig__.rotation.z = sin(age["t"] * 13.0) * 0.35
+					fig__.rotation.y = sin(age["t"] * 9.0) * 0.12))
 	Sfx.play("roar", at, 1.3)
 
 
@@ -228,9 +235,9 @@ static func shi_suri(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tw = fig.create_tween()
 	fig.look_at(goal, Vector3.UP)
 	tw.tween_property(fig, "scale", Vector3.ONE * 2.2, 0.4)
-	tw.tween_method(func(u: float):
+	tw.tween_method(Combat.if_alive([fig], func(u: float):
 		if is_instance_valid(fig):
-			fig.global_position = start.lerp(mid, u).lerp(mid.lerp(goal + Vector3.UP, u), u), 0.0, 1.0, 1.0)
+			fig.global_position = start.lerp(mid, u).lerp(mid.lerp(goal + Vector3.UP, u), u)), 0.0, 1.0, 1.0)
 	tw.tween_callback(func():
 		fig.queue_free()
 		if not pj.live(c):
@@ -239,9 +246,9 @@ static func shi_suri(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		pj.hit(c, goal + Vector3.UP, 15.0, pj.inf(c, "shi_suri", 3.6, {"knock": 30.0, "launch": 10.0, "kind": "heavy", "element": "bakuton", "hitstop": 0.15}))
 		pj.shake(2.0))
 	# inişin son anlarında heykel içten kızarır
-	pj.get_tree().create_timer(1.05).timeout.connect(func():
+	pj.get_tree().create_timer(1.05).timeout.connect(Combat.if_alive([fig], func():
 		if is_instance_valid(fig):
-			L.fuse(fig, 0.35, 0.8))
+			L.fuse(fig, 0.35, 0.8)))
 	L.shrapnel(pj, start, 4, 1.6, 0.05, {"up": 0.2, "life": 0.7})
 	Sfx.play("boom", c.global_position, 1.2)
 
@@ -284,14 +291,14 @@ static func shi_fo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	tw.tween_callback(func(): _c4_disperse(pj, giant, at, goal))
 	tw.tween_interval(0.55)
 	tw.tween_callback(giant.queue_free)
-	pj.after(1.2, func():
+	pj.after(1.2, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		for e in pj.enemies_near(c, goal, 9.0):
 			if not is_instance_valid(e) or e.is_dead():
 				continue
 			_c4_inside(pj, e)
-			e.take_hit(pj.inf(c, "shi_fo", 3.0, {"knock": 0.0, "kind": "heavy", "element": "bakuton", "bleed": 6.0, "hitstop": 0.1})))
+			e.take_hit(pj.inf(c, "shi_fo", 3.0, {"knock": 0.0, "kind": "heavy", "element": "bakuton", "bleed": 6.0, "hitstop": 0.1}))))
 	Sfx.play("smoke", at, 0.6)
 
 
@@ -329,11 +336,13 @@ static func _c4_inside(pj: PathJutsu, e: Node3D) -> void:
 ## Patlama (anime): göğe uzanan sivri beyaz yıldız sütunu, çevresinde iki eğik ince yörünge halkası, zemine oturan beyaz-camgöbeği
 ## kubbe; ışık sönerken geniş gri duman yakası, uçuşan moloz, yağan kül ve ışınsal yarıklı dev kurum.
 static func shi_o(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 2.0)
 	var at = c.global_position
 	# modelin kendi toon malzemelerinin kopyası karartılır; patlamada eskileri geri konur
 	var saved = []
 	var mdl: Node3D = c.model if "model" in c and c.model else c
+	var mdl_w = Combat.weak(mdl)
 	for mi in mdl.find_children("*", "MeshInstance3D", true, false):
 		var orig = mi.material_override
 		var src = orig if orig else (mi.mesh.surface_get_material(0) if mi.mesh and mi.mesh.get_surface_count() > 0 else null)
@@ -348,23 +357,25 @@ static func shi_o(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	tw0.parallel().tween_property(mdl, "scale", Vector3.ONE * 1.12, 1.2)
 	L.chest_mouth(pj, c, 1.4, 1.0)
 	for k in 10:
-		pj.after(k * 0.12, func():
+		pj.after(k * 0.12, Combat.if_alive([c], func():
 			if pj.live(c):
 				L.flakes(pj, c.global_position + Vector3.UP * 1.0, 10, 0.5, {"col0": Color(0.08, 0.07, 0.08), "col1": Color(0.16, 0.15, 0.15), "dir": Vector3.UP, "spread": 50.0,
-					"vmin": 0.4, "vmax": 1.4, "g": Vector3(0, 0.4, 0), "life": 1.2, "size": 0.12, "burst": 0.3}))
+					"vmin": 0.4, "vmax": 1.4, "g": Vector3(0, 0.4, 0), "life": 1.2, "size": 0.12, "burst": 0.3})))
 	pj.after(1.4, func():
+		var mdl_: Node3D = mdl_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
 		for e in saved:
 			if is_instance_valid(e[0]):
 				e[0].material_override = e[1]
-		if is_instance_valid(mdl):
-			mdl.scale = Vector3.ONE
+		if is_instance_valid(mdl_):
+			mdl_.scale = Vector3.ONE
 		var o = at + Vector3.UP
 		_c0_blast(pj, at, o)
 		_crack_zone(pj.gp(at), 22.0)
-		if pj.live(c):
-			pj.hit(c, o, 15.0, pj.inf(c, "shi_o", 6.0, {"knock": 36.0, "launch": 12.0, "kind": "heavy", "element": "bakuton", "hitstop": 0.2}))
-			if c is Player:
-				c.hp = maxf(1.0, c.hp * 0.1)
+		if pj.live(c_):
+			pj.hit(c_, o, 15.0, pj.inf(c_, "shi_o", 6.0, {"knock": 36.0, "launch": 12.0, "kind": "heavy", "element": "bakuton", "hitstop": 0.2}))
+			if c_ is Player:
+				c_.hp = maxf(1.0, c_.hp * 0.1)
 		Sfx.play("boom", o, 0.4)
 		pj.shake(2.6))
 	Sfx.play("charge", at, 0.6)
@@ -412,7 +423,7 @@ static func bakuton_jiraiken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj._jump_at(c, tt, 0.0, 14.0 if tt else 3.0)
 	pj.busy(c, 0.7)
 	_fist_charge(pj, c, 0.25, 0.5)
-	pj.after(0.25, func():
+	pj.after(0.25, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		pj.anim(c, "cross", 1.6)
@@ -420,7 +431,7 @@ static func bakuton_jiraiken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		_landmine_burst(pj, at, c.face_dir())
 		_impact_side(pj, at, 2.0)
 		pj.hit(c, at, 3.5, pj.inf(c, "bakuton_jiraiken", 2.2, {"knock": 24.0, "launch": 6.0, "kind": "heavy", "element": "bakuton", "hitstop": 0.1}))
-		Sfx.play("boom", at, 0.8))
+		Sfx.play("boom", at, 0.8)))
 
 
 ## Yumrukta kabaran patlayıcı chakra çekirdeği (kemiğe iliştirilir; kemik yoksa noktaya akan kıvılcımlar)
@@ -541,7 +552,9 @@ static func _kick_blast(pj: PathJutsu, at: Vector3, d: Vector3) -> void:
 ## Shunkan Shōkyaku (Gari): patlayıcı chakranın hepsi yumrukta toplanır — kemikteki beyaz çekirdek büyür, kıvılcımlar içe
 ## akar; vuruşta patlama YOK: yuvarlak sessiz beyaz parlama, sonra hedef bedenden kenarları kızgın kara kül pulları yükselir.
 static func bakuton_shunkan_shokyaku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 6.0)
+	var tt_w = Combat.weak(tt)
 	pj.busy(c, 1.5)
 	pj._face(c, tt)
 	var ba = pj.bone_attach(c, "RightHand")
@@ -553,25 +566,31 @@ static func bakuton_shunkan_shokyaku(pj: PathJutsu, c: Node3D, t: Node3D) -> voi
 		pj.free_after(1.5, ba)
 	Sfx.play("th_steam", c.global_position, 0.6)
 	# toplama: yumruk akkor olana dek parlar (0.9 sn — bu sürede bozulabilir)
+	var core_w = Combat.weak(core)
 	var charge = func(i, k):
-		if not pj.live(c):
+		var core_: Node3D = core_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if not pj.live(c_):
 			return
-		if is_instance_valid(core):
-			core.scale = Vector3.ONE * lerpf(1.0, 3.2, k)
+		if is_instance_valid(core_):
+			core_.scale = Vector3.ONE * lerpf(1.0, 3.2, k)
 		if i % 4 == 0:
-			var hp = pj.hand_pos(c)
+			var hp = pj.hand_pos(c_)
 			L.light(pj, hp, Color(1, 0.9, 0.7), 1.5 + 4.0 * k, 3.0 + 3.0 * k, 0.12)
 			L.sparks(pj, hp, 3, 0.9, {"vmin": -4.0, "vmax": -2.0, "spread": 180.0, "life": 0.3, "size": 0.1, "g": Vector3.ZERO, "damp": 0.0})
 	var strike = func():
-		if not pj.live(c):
+		var tt_ = tt_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if not pj.live(c_):
 			return
-		pj._jump_at(c, tt, 0.0, 16.0 if tt else 3.0)
+		pj._jump_at(c_, tt_, 0.0, 16.0 if tt_ else 3.0)
 		var land = func():
-			if not pj.live(c):
+			var c__: Node3D = c_w.get_ref()
+			if not pj.live(c__):
 				return
-			pj.anim(c, "cross", 1.8)
-			var at = c.global_position + Vector3.UP * 1.2 + c.face_dir() * 1.2
-			for h in _mhit(pj, c, at, 1.9, pj.inf(c, "bakuton_shunkan_shokyaku", 4.6, {"knock": 0.0, "kind": "heavy", "element": "bakuton", "melee": true, "burn": 4.0, "stun": 1.2, "hitstop": 0.16, "attacker": c})):
+			pj.anim(c__, "cross", 1.8)
+			var at = c__.global_position + Vector3.UP * 1.2 + c__.face_dir() * 1.2
+			for h in _mhit(pj, c__, at, 1.9, pj.inf(c__, "bakuton_shunkan_shokyaku", 4.6, {"knock": 0.0, "kind": "heavy", "element": "bakuton", "melee": true, "burn": 4.0, "stun": 1.2, "hitstop": 0.16, "attacker": c__})):
 				_ash_out(pj, h.global_position + Vector3.UP * 1.1)
 			Sfx.play("hit_heavy", at, 0.6)
 		pj.after(0.14, land)
@@ -589,21 +608,24 @@ static func _ash_out(pj: PathJutsu, o: Vector3) -> void:
 ## Enmakuken (Gari): Mayın Yumruğu'nun yıkıcı olmayan hâli — parlama yok; yumruğun önünde ağır, yoğun gri cel duman
 ## bulutu boğuk bir pufla açılır, yere yayılan alçak topaklar ve toz halkası; bulut 2.5 sn asılı kalıp yavaşça aşınır.
 static func bakuton_enmakuken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 6.0)
 	pj._jump_at(c, tt, 0.0, 14.0 if tt else 3.0)
 	pj.busy(c, 0.55)
 	var punch = func():
-		if not pj.live(c):
+		var c_: Node3D = c_w.get_ref()
+		if not pj.live(c_):
 			return
-		pj.anim(c, "cross", 1.8)
-		var at = c.global_position + Vector3.UP * 1.2 + c.face_dir() * 1.2
-		_smoke_screen(pj, at, c.face_dir())
-		for h in _mhit(pj, c, at, 2.4, pj.inf(c, "bakuton_enmakuken", 1.8, {"knock": 1.0, "kind": "heavy", "element": "bakuton", "melee": true})):
+		pj.anim(c_, "cross", 1.8)
+		var at = c_.global_position + Vector3.UP * 1.2 + c_.face_dir() * 1.2
+		_smoke_screen(pj, at, c_.face_dir())
+		for h in _mhit(pj, c_, at, 2.4, pj.inf(c_, "bakuton_enmakuken", 1.8, {"knock": 1.0, "kind": "heavy", "element": "bakuton", "melee": true})):
 			pj.st(h, "stun", 2.2)
 		# duman içinde kalanlar 2.5 sn yavaşlar
 		var smoke = func(_i, _k):
-			if pj.live(c):
-				for e in pj.enemies_near(c, at, 3.2):
+			var c__: Node3D = c_w.get_ref()
+			if pj.live(c__):
+				for e in pj.enemies_near(c__, at, 3.2):
 					pj.st(e, "slow", 0.5)
 		pj.every(2.5, 0.3, smoke, Callable())
 		Sfx.play("poof", at, 0.7)
@@ -627,21 +649,25 @@ static func _smoke_screen(pj: PathJutsu, at: Vector3, d: Vector3) -> void:
 ## Jirai Renken: her yumruk bedene küçük kil tohum-mayın gömer (atan küçük parıltılı kil topağı, bedene yapışır);
 ## sonra tohumlar sırayla minik sivri parlama + kabaran topla patlar, sonuncusu iri ve halkalı.
 static func bakuton_jirai_renken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 6.0)
+	var tt_w = Combat.weak(tt)
 	pj.busy(c, 1.5)
 	pj._jump_at(c, tt, 0.0, 12.0 if tt else 3.0)
 	var marks = []
 	for k in 5:
 		var jab = func():
-			if not pj.live(c):
+			var tt_ = tt_w.get_ref()
+			var c_: Node3D = c_w.get_ref()
+			if not pj.live(c_):
 				return
-			pj.anim(c, "cross" if k % 2 == 0 else "hook", 2.4)
-			if pj.live(tt) and "velocity" in c:
-				var gap: Vector3 = tt.global_position - c.global_position
+			pj.anim(c_, "cross" if k % 2 == 0 else "hook", 2.4)
+			if pj.live(tt_) and "velocity" in c_:
+				var gap: Vector3 = tt_.global_position - c_.global_position
 				gap.y = 0.0
-				c.velocity = gap.normalized() * (8.0 if gap.length() > 1.4 else 0.0)
-			var at = c.global_position + Vector3.UP * 1.2 + c.face_dir() * 1.0
-			for h in _mhit(pj, c, at, 1.8, pj.inf(c, "bakuton_jirai_renken", 0.22, {"knock": 0.5, "kind": "light", "element": "bakuton", "melee": true, "hitstop": 0.03})):
+				c_.velocity = gap.normalized() * (8.0 if gap.length() > 1.4 else 0.0)
+			var at = c_.global_position + Vector3.UP * 1.2 + c_.face_dir() * 1.0
+			for h in _mhit(pj, c_, at, 1.8, pj.inf(c_, "bakuton_jirai_renken", 0.22, {"knock": 0.5, "kind": "light", "element": "bakuton", "melee": true, "hitstop": 0.03})):
 				var m = _mine_seed()
 				h.add_child(m)
 				m.position = Vector3(randf_range(-0.28, 0.28), randf_range(0.7, 1.5), randf_range(-0.22, 0.22))
@@ -652,6 +678,7 @@ static func bakuton_jirai_renken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var blow_all = func():
 		for n in marks.size():
 			var one = func():
+				var c__: Node3D = c_w.get_ref()
 				var h = marks[n][0].get_ref()
 				var m = marks[n][1]
 				var mp = Vector3.ZERO
@@ -659,13 +686,13 @@ static func bakuton_jirai_renken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				if has_m:
 					mp = m.global_position
 					m.queue_free()
-				if h == null or not pj.live(h) or not pj.live(c):
+				if h == null or not pj.live(h) or not pj.live(c__):
 					return
 				var at = h.global_position + Vector3.UP * 1.1
 				var last = n == marks.size() - 1
 				_seed_pop(pj, mp if has_m else at, last)
 				_impact_side(pj, at, 1.3 if last else 0.6)
-				h.take_hit(pj.inf(c, "bakuton_jirai_renken", 0.85, {"knock": 15.0 if last else 1.0, "launch": 5.0 if last else 0.0, "kind": "heavy", "element": "bakuton"}))
+				h.take_hit(pj.inf(c__, "bakuton_jirai_renken", 0.85, {"knock": 15.0 if last else 1.0, "launch": 5.0 if last else 0.0, "kind": "heavy", "element": "bakuton"}))
 				Sfx.play("boom", at, 1.3 if not last else 0.9, 0.7)
 			pj.after(n * 0.08, one)
 	pj.after(1.05, blow_all)

@@ -131,6 +131,7 @@ static func _swing(who: Node3D, T: float, path: Callable, tick := Callable(), ro
 	who.set_meta("jd_tok", tok)
 	(n as MeshInstance3D).mesh = CharacterModel.weapon_mesh("jidanda_sap")
 	var ball = MeshInstance3D.new()
+	var ball_w = Combat.weak(ball)
 	ball.mesh = CharacterModel.weapon_mesh("jidanda_top")
 	var im = ImmediateMesh.new()
 	var band = MeshInstance3D.new()
@@ -138,25 +139,30 @@ static func _swing(who: Node3D, T: float, path: Callable, tick := Callable(), ro
 	band.material_override = Kit.shader_mat("jd_band", BAND_SH)
 	band.extra_cull_margin = 40.0
 	var s = {"t": 0.0, "prev": n.to_global(Vector3(0, 0, 1.2))}
+	var n_w = weakref(n)   # yakalanan düğüm silinince motor her karede uyarı basıyordu
+	var who_w = weakref(who)
 	var fn = func(dt: float) -> bool:
+		var ball_ = ball_w.get_ref()
+		var n_ = n_w.get_ref()
+		var who_ = who_w.get_ref()
 		s["t"] += dt
 		var k = float(s["t"]) / T
-		if k >= 1.0 or not is_instance_valid(who) or not is_instance_valid(n) or who.is_dead():
-			if is_instance_valid(n) and is_instance_valid(who) and int(who.get_meta("jd_tok", 0)) == tok:
-				(n as MeshInstance3D).mesh = CharacterModel.weapon_mesh(ID)
+		if k >= 1.0 or not is_instance_valid(who_) or not is_instance_valid(n_) or who_.is_dead():
+			if is_instance_valid(n_) and is_instance_valid(who_) and int(who_.get_meta("jd_tok", 0)) == tok:
+				(n_ as MeshInstance3D).mesh = CharacterModel.weapon_mesh(ID)
 			return true
 		var pts: Array = path.call(k)
 		var c: Vector3 = pts[1]
-		_band(im, _hand(who), pts[0], c)
+		_band(im, _hand(who_), pts[0], c)
 		var v: Vector3 = c - (s["prev"] as Vector3)
 		s["prev"] = c
 		var ax = v.cross(Vector3.UP)
-		var b = ball.global_transform.basis.orthonormalized()
+		var b = ball_.global_transform.basis.orthonormalized()
 		if ax.length() > 0.001:
 			b = Basis(ax.normalized(), -v.length() / (0.62 * BALL) * (1.0 + roll)) * b
-		ball.global_transform = Transform3D(b.scaled(Vector3.ONE * BALL), c)
+		ball_.global_transform = Transform3D(b.scaled(Vector3.ONE * BALL), c)
 		if tick.is_valid():
-			tick.call(k, c, ball)
+			tick.call(k, c, ball_)
 		return false
 	var root = Kit.ticker(who.global_position, fn)
 	root.add_child(band)

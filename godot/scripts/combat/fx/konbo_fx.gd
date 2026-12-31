@@ -301,7 +301,7 @@ static func _rock_mesh() -> Mesh:
 static func _rock_mat() -> ShaderMaterial:
 	if not _c.has("rm"):
 		var s = Shader.new()
-		s.code = ROCK_SH
+		s.code = Game.sh(ROCK_SH)
 		var m = ShaderMaterial.new()
 		m.shader = s
 		_c["rm"] = m
@@ -333,7 +333,7 @@ static func _rocks(p: Vector3, n: int, up: float, spread: float, size: float) ->
 	mi.global_transform = Transform3D.IDENTITY
 	var T = 0.62
 	var tw = mi.create_tween()
-	tw.tween_method(func(t: float):
+	tw.tween_method(Combat.if_alive([mi], func(t: float):
 		if not is_instance_valid(mi):
 			return
 		var fade = 1.0 - smoothstep(0.7 * T, T, t)
@@ -342,7 +342,7 @@ static func _rocks(p: Vector3, n: int, up: float, spread: float, size: float) ->
 			var q = p + (e[0] as Vector3) * t + Vector3.DOWN * 11.0 * t * t
 			q.y = maxf(q.y, p.y)
 			var br = Basis(Vector3(0.6, 0.7, 0.3).normalized(), float(e[2]) + float(e[3]) * t).scaled(Vector3.ONE * float(e[1]) * fade)
-			mm.set_instance_transform(i, Transform3D(br, q)), 0.0, T, T)
+			mm.set_instance_transform(i, Transform3D(br, q))), 0.0, T, T)
 	tw.tween_callback(mi.queue_free)
 
 

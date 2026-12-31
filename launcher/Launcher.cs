@@ -20,6 +20,7 @@ using System.Text;
 using System.Threading;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
+using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Chakra Warriors Launcher")]
 [assembly: AssemblyProduct("Chakra Warriors")]
@@ -62,14 +63,16 @@ class LauncherForm : Form
     const string GAME_EXE = "ChakraWarriors.exe";
     const float W = 1100f, H = 640f;
 
-    enum St { Checking, Ready, WaitGame, Planning, Downloading, Paused, Extracting, Error, Offline, Launching, SelfUpdate, GpuFail }
+    enum St { Checking, Ready, WaitGame, Planning, Downloading, Paused, Extracting, Error, Offline, Launching, SelfUpdate, GpuFail, OldDriver }
 
     // ---- ayarlar / yollar
     string dir, gameExe, verFile, tmpDir, logFile, selfExe;
-    string gameLog = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Godot", "app_userdata", "Shinobi Yolu", "logs", "godot.log");
+    string gameLogArg = null;   // sınama
+    string gameLog { get { return gameLogArg ?? UserFile(@"logs\godot.log", @"logs\godot.log"); } }
     string releasesFile = null, shotPath = null;
     int shotWait = 2500;
     bool auto = true, noApi = false, exitWhenDone = false, tr, testPlay = false;
+    int testDrv = 0;
     float sc = 1f;
 
     // ---- durum
@@ -108,6 +111,10 @@ class LauncherForm : Form
     RectangleF rNotes = new RectangleF(W - 400, 92, 360, 410);
     RectangleF rFolder = new RectangleF(60, H - 40, 140, 22);
     RectangleF rGit = new RectangleF(210, H - 40, 110, 22);
+    RectangleF rDrvL = new RectangleF(636, H - 45, 22, 30);   // çizim sürücüsü seçicisi: ◀ Vulkan / DirectX 12 / DirectX 11 ▶
+    RectangleF rDrvR = new RectangleF(736, H - 45, 22, 30);
+    RectangleF rDrv = new RectangleF(538, H - 45, 220, 30);
+    int drv = 0;                // seçili sürücü: 0 Vulkan, 1 DirectX 12, 2 DirectX 11 (override.cfg)
     RectangleF rCoffee = new RectangleF(330, H - 44, 196, 28);
     const string COFFEE = "https://buymeacoffee.com/exgon";
     Bitmap paper;   // parşömen dokusu (bir kez çizilir)
@@ -130,7 +137,10 @@ class LauncherForm : Form
             else if (a == "--no-api") noApi = true;   // sınama: GitHub sorgusu reddedilmiş gibi
             else if (a.StartsWith("--lang=")) lang = a.Substring(7);
             else if (a == "--exit-when-done") exitWhenDone = true;
-            else if (a.StartsWith("--game-log=")) gameLog = Path.GetFullPath(a.Substring(11));   // sınama
+            else if (a.StartsWith("--game-log=")) gameLogArg = Path.GetFullPath(a.Substring(11));   // sınama
+            else if (a.StartsWith("--gpu=")) testGpu = a.Substring(6);   // sınama: "PCI\\VEN_1002|kart adı|sürüm|AA-GG-YYYY"
+            else if (a.StartsWith("--hover=")) hover = a.Substring(8);   // sınama
+            else if (a == "--drv" || a == "--drv2") testDrv = a == "--drv2" ? 2 : 1;   // sınama: sürücü seçicisine 1 / 2 kez basılmış gibi
             else if (a == "--play") testPlay = true;   // sınama: hazır olunca Oyna'ya basılmış gibi
         }
         Directory.CreateDirectory(dir);
@@ -138,6 +148,8 @@ class LauncherForm : Form
         verFile = Path.Combine(dir, "version.txt");
         tmpDir = Path.Combine(dir, "_update");
         logFile = Path.Combine(dir, "launcher_log.txt");
+        drv = DrvSelected();
+        if (testDrv > 0) SwitchDriver(testDrv);
         tr = lang != "" ? lang == "tr" : GameLangTr();
         installed = File.Exists(gameExe) && File.Exists(verFile) ? File.ReadAllText(verFile).Trim() : "";
 
@@ -205,12 +217,20 @@ class LauncherForm : Form
 
     string L(string trs, string ens) { return tr ? trs : ens; }
 
-    // Oyunun dil ayarı (%APPDATA%\Godot\app_userdata\Shinobi Yolu\ayarlar.cfg), yoksa Windows dili
+    // Oyunun kayıt klasöründeki dosya. Klasörün eski adı "Shinobi Yolu": kurulu oyun eskiyse hâlâ oraya yazar, en son yazılan alınır
+    static string UserFile(string rel, string oldRel)
+    {
+        string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Godot", "app_userdata");
+        string now = Path.Combine(root, "ChakraWarriors", rel), old = Path.Combine(root, "Shinobi Yolu", oldRel);
+        return File.Exists(old) && (!File.Exists(now) || File.GetLastWriteTimeUtc(old) > File.GetLastWriteTimeUtc(now)) ? old : now;
+    }
+
+    // Oyunun dil ayarı (%APPDATA%\Godot\app_userdata\ChakraWarriors\settings.cfg), yoksa Windows dili
     bool GameLangTr()
     {
         try
         {
-            string cfg = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Godot", "app_userdata", "Shinobi Yolu", "ayarlar.cfg");
+            string cfg = UserFile("settings.cfg", "ayarlar.cfg");
             if (File.Exists(cfg))
                 foreach (string line in File.ReadAllLines(cfg))
                     if (line.StartsWith("lang="))
@@ -1021,7 +1041,7 @@ class LauncherForm : Form
     // sınama: iş bitti (--exit-when-done)
     void Done()
     {
-        if (testPlay && st == St.Ready && installed != "" && CmpVer(installed, latest) >= 0) { Play(); return; }
+        if (testPlay && st == St.Ready && installed != "" && CmpVer(installed, latest) >= 0) { TryPlay(); return; }
         if (exitWhenDone)
         {
             System.Windows.Forms.Timer q = new System.Windows.Forms.Timer();
@@ -1040,13 +1060,16 @@ class LauncherForm : Form
     // ---------------------------------------------------------------- açılış koruması
     // 2026-12-29: çok eski sürücüde (AMD Vega 11, Vulkan 1.1.101) gölgelendiriciler kurulamıyor, oyun kendi koduna gelmeden
     // kapanıyor; oyunun içindeki koruma (_driver_guard) hiç çalışamıyor. Launcher açılışı izler: Vulkan'da ekran kartı hatasıyla
-    // kapanırsa bir kez DirectX 12 ile dener, o da kapanırsa seçimi geri alır ve sürücü güncelleme ekranını gösterir.
+    // kapanırsa DirectX 12, o da olmazsa DirectX 11 ile dener; hiçbiri açılmazsa seçimi geri alır ve sürücü güncelleme ekranını gösterir.
     const int WATCH_SEC = 90;
     const string DRV_KEY = "rendering_device/driver.windows", DRV_MARK = "launcher_d3d12";
-    static readonly string[] GPU_ERR = { "creating module for shader stage", "Parameter \"shader\" is null", "VkResult", "VK_ERROR", "vkCreate", "D3D12", "Direct3D 12", "CreateDevice" };
+    // DirectX 11: motorun uyumluluk çizicisi + ANGLE (oyunun game.gd _drv_cfg ile aynı anahtarlar)
+    const string DX11_KEY = "renderer/rendering_method", ANGLE_KEY = "gl_compatibility/driver.windows";
+    static readonly string[] GPU_ERR = { "creating module for shader stage", "Parameter \"shader\" is null", "VkResult", "VK_ERROR", "vkCreate", "D3D12", "Direct3D 12", "CreateDevice", "ANGLE", "EGL", "OpenGL" };
     Process game;
     DateTime gameStart;
-    bool triedDx = false;
+    bool triedOther = false;
+    readonly List<int> tried = new List<int>();   // bu açılış denemesinde kapanan sürücüler
     string gpuVendor = "";
     System.Windows.Forms.Timer watch;
 
@@ -1085,9 +1108,13 @@ class LauncherForm : Form
                 return;
             }
             watch.Stop();
+            if (GameRunning()) { Close(); return; }   // kapanan ikinci kopyaydı ya da oyun kendini yeniden başlattı: çökme değil
             string log = ReadGameLog();
             bool gpu = false;
-            if (!GameReached(log)) foreach (string k in GPU_ERR) if (log.Contains(k)) gpu = true;
+            if (!GameReached(log))
+                foreach (string line in log.Split('\n'))
+                    if (!line.Contains("Using Device"))   // motorun olağan başlığı "D3D12 12_0 - ... Using Device #0" / "OpenGL API ... Using Device: ..." hata değil
+                        foreach (string k in GPU_ERR) if (line.Contains(k)) gpu = true;
             if (!gpu) { Close(); return; }
             GpuCrash(log);
         };
@@ -1098,18 +1125,20 @@ class LauncherForm : Form
     {
         string head = log.Substring(0, Math.Min(600, log.Length)).ToUpperInvariant();
         gpuVendor = head.Contains("NVIDIA") ? "nvidia" : head.Contains("INTEL") ? "intel" : head.Contains("AMD") || head.Contains("RADEON") ? "amd" : gpuVendor;
-        if (!triedDx && !DxSelected())
+        int cur = DrvSelected();
+        if (!tried.Contains(cur)) tried.Add(cur);
+        for (int k = 0; k < 3; k++)
         {
-            triedDx = true;
-            Log("Oyun açılışta ekran kartı hatasıyla kapandı (Vulkan): DirectX 12 ile deneniyor");
-            if (SetDx(true)) { Play(); return; }
+            if (tried.Contains(k)) continue;   // sırayla: Vulkan, DirectX 12, DirectX 11 (denenmemiş ilk sürücü)
+            triedOther = true;
+            Log("Oyun açılışta ekran kartı hatasıyla kapandı (" + DrvName(cur) + "): " + DrvName(k) + " ile deneniyor");
+            if (SetDrv(k)) { Play(); return; }
+            break;
         }
-        else
-        {
-            Log("Oyun DirectX 12 ile de açılmadı: sürücü güncellenmeli");
-            SetDx(false);   // sürücü güncellenince yeniden Vulkan ile açılsın
-        }
-        triedDx = false;
+        Log("Oyun hiçbir sürücüyle açılmadı: ekran kartı sürücüsü güncellenmeli");
+        SetDrv(0);   // sürücü güncellenince yeniden Vulkan ile açılsın
+        tried.Clear();
+        triedOther = false;
         st = St.GpuFail;
         Show();
         WindowState = FormWindowState.Normal;
@@ -1119,20 +1148,25 @@ class LauncherForm : Form
 
     string OverridePath() { return Path.Combine(dir, "override.cfg"); }
 
-    bool DxSelected()
+    int DrvSelected()
     {
+        int d = 0;
         try
         {
             if (File.Exists(OverridePath()))
                 foreach (string l in File.ReadAllLines(OverridePath()))
-                    if (l.Trim().StartsWith(DRV_KEY + "=")) return l.Contains("d3d12");
+                {
+                    if (l.Trim().StartsWith(DX11_KEY + "=") && l.Contains("gl_compatibility")) return 2;
+                    if (l.Trim().StartsWith(DRV_KEY + "=") && l.Contains("d3d12")) d = 1;
+                }
         }
         catch { }
-        return false;
+        return d;
     }
 
-    // override.cfg'deki öteki seçimlere dokunmadan sürücü satırını yazar / siler. [chakra] işareti oyuna "bu seçimi launcher yaptı" der.
-    bool SetDx(bool on)
+    // override.cfg'deki öteki seçimlere dokunmadan sürücü satırlarını yazar / siler. [chakra] işareti (yalnız DirectX 12) oyuna
+    // "bu seçimi launcher yaptı" der.
+    bool SetDrv(int want)
     {
         try
         {
@@ -1142,21 +1176,45 @@ class LauncherForm : Form
                 foreach (string l in File.ReadAllLines(path))
                 {
                     string s = l.Trim();
-                    if (!s.StartsWith(DRV_KEY + "=") && !s.StartsWith(DRV_MARK + "=") && s != "[chakra]") o.Add(l);
+                    if (!s.StartsWith(DRV_KEY + "=") && !s.StartsWith(DX11_KEY + "=") && !s.StartsWith(ANGLE_KEY + "=")
+                        && !s.StartsWith(DRV_MARK + "=") && s != "[chakra]"
+                        && !(want == 2 && s.StartsWith("driver/threads/thread_model="))) o.Add(l);   // DirectX 11 tek çekirdekle çizer
                 }
-            if (on)
+            if (want > 0)
             {
                 int i = o.FindIndex(delegate(string l) { return l.Trim() == "[rendering]"; });
                 if (i < 0) { o.Add("[rendering]"); i = o.Count - 1; }
-                o.Insert(i + 1, DRV_KEY + "=\"d3d12\"");
-                o.Add("[chakra]");
-                o.Add(DRV_MARK + "=true");
+                if (want == 1)
+                {
+                    o.Insert(i + 1, DRV_KEY + "=\"d3d12\"");
+                    o.Add("[chakra]");
+                    o.Add(DRV_MARK + "=true");
+                }
+                else
+                {
+                    o.Insert(i + 1, DX11_KEY + "=\"gl_compatibility\"");
+                    o.Insert(i + 2, ANGLE_KEY + "=\"opengl3_angle\"");
+                }
             }
             if (!o.Exists(delegate(string l) { return l.Contains("="); })) File.Delete(path);
             else File.WriteAllLines(path, o.ToArray(), new UTF8Encoding(false));
+            drv = want;
             return true;
         }
         catch (Exception e) { Log("override.cfg yazılamadı: " + e.Message); return false; }
+    }
+
+    static string DrvName(int d) { return d == 2 ? "DirectX 11" : d == 1 ? "DirectX 12" : "Vulkan"; }
+
+    bool DrvEnabled() { return st != St.Launching && st != St.SelfUpdate; }
+
+    // oyuncunun kendi seçimi: bir sonraki "Oyna"da geçerli
+    void SwitchDriver(int step)
+    {
+        if (!SetDrv((drv + step + 3) % 3)) return;
+        tried.Clear();
+        Log("Oyuncu çizim sürücüsünü seçti: " + DrvName(drv));
+        if (st == St.GpuFail) st = St.Ready;   // öbür sürücüyle hemen oynayabilsin
     }
 
     void DriverPage()
@@ -1167,6 +1225,93 @@ class LauncherForm : Form
             : "https://www.google.com/search?q=graphics+driver+download";
         try { Process.Start(url); } catch { }
         st = St.Ready;   // güncelledikten sonra buradan yeniden oynayabilsin
+    }
+
+    // ---------------------------------------------------------------- eski sürücü uyarısı
+    // Oyun açılmadan önce ekran kartı sürücüsünün tarihi okunur. Çöktüğü bilinen sürücü (Vega 11, Vulkan 1.1.101) 2019'dan; sınır 2021 başı.
+    // Yalnız uyarır: "Yine de oyna" denince bu sürücü sürümü için bir daha sorulmaz (yeni sürücüsü çıkmayan eski kartlar takılmasın).
+    static readonly DateTime DRIVER_MIN = new DateTime(2021, 1, 1);
+    string testGpu = "", oldGpu = "", oldDrv = "";
+    DateTime oldDate;
+    RectangleF rAnyway = new RectangleF(W - 330, H - 34, 290, 24);
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct DISPLAY_DEVICE
+    {
+        public int cb;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string DeviceName;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string DeviceString;
+        public int StateFlags;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string DeviceID;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string DeviceKey;
+    }
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool EnumDisplayDevices(string dev, int i, ref DISPLAY_DEVICE d, int flags);
+
+    string DriverAckPath() { return Path.Combine(dir, "launcher_driver.txt"); }
+
+    // Takılı gerçek kartların HEPSİ eski sürücülüyse true (biri güncelse motor onu seçebilir). Okunamayan bilgi uyarı üretmez.
+    bool DriverOld()
+    {
+        try
+        {
+            List<string[]> cards = new List<string[]>();   // kimlik, ad, sürücü sürümü, tarih (AA-GG-YYYY)
+            if (testGpu != "") foreach (string c in testGpu.Split(';')) cards.Add(c.Split('|'));
+            else
+            {
+                List<string> present = new List<string>();   // kayıt defterinde sökülmüş kartlar da durur: yalnız takılı olanlar
+                DISPLAY_DEVICE d = new DISPLAY_DEVICE();
+                d.cb = Marshal.SizeOf(d);
+                for (int i = 0; EnumDisplayDevices(null, i, ref d, 0); i++)
+                {
+                    present.Add((d.DeviceID ?? "").ToUpperInvariant());
+                    d.cb = Marshal.SizeOf(d);
+                }
+                using (RegistryKey k = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"))
+                    foreach (string n in k.GetSubKeyNames())
+                    {
+                        if (n.Length != 4) continue;   // "Properties" okunamaz
+                        using (RegistryKey c = k.OpenSubKey(n))
+                        {
+                            string id = Convert.ToString(c.GetValue("MatchingDeviceId")).ToUpperInvariant();
+                            if (id != "" && present.Exists(delegate(string x) { return x.StartsWith(id); }))
+                                cards.Add(new string[] { id, Convert.ToString(c.GetValue("DriverDesc")), Convert.ToString(c.GetValue("DriverVersion")), Convert.ToString(c.GetValue("DriverDate")) });
+                        }
+                    }
+            }
+            oldGpu = "";
+            foreach (string[] c in cards)
+            {
+                string v = c[0].Contains("VEN_1002") ? "amd" : c[0].Contains("VEN_10DE") ? "nvidia" : c[0].Contains("VEN_8086") ? "intel" : "";
+                if (v == "") continue;   // sanal ekran / uzak masaüstü
+                DateTime dt;
+                if (!DateTime.TryParseExact(c[3], "M-d-yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out dt)) return false;
+                Log("Ekran kartı " + c[1] + ", sürücü " + c[2] + " (" + dt.ToString("yyyy-MM-dd") + ")");
+                if (dt >= DRIVER_MIN) return false;
+                oldGpu = c[1]; oldDrv = c[2]; oldDate = dt; gpuVendor = v;
+            }
+            if (oldGpu == "") return false;
+            return !File.Exists(DriverAckPath()) || File.ReadAllText(DriverAckPath()).Trim() != oldDrv;
+        }
+        catch (Exception e) { Log("Sürücü bilgisi okunamadı: " + e.Message); return false; }
+    }
+
+    void TryPlay()
+    {
+        if (File.Exists(gameExe) && DriverOld())
+        {
+            Log("Sürücü eski: uyarı gösterildi");
+            st = St.OldDriver;
+            Done();
+            return;
+        }
+        Play();
+    }
+
+    void PlayAnyway()
+    {
+        try { File.WriteAllText(DriverAckPath(), oldDrv); } catch { }
+        Log("Eski sürücüyle yine de oynanıyor");
+        Play();
     }
 
     void Play()
@@ -1195,11 +1340,12 @@ class LauncherForm : Form
         switch (st)
         {
             case St.Ready:
-                if (installed != "" && (latest == "" || CmpVer(installed, latest) >= 0)) Play();
+                if (installed != "" && (latest == "" || CmpVer(installed, latest) >= 0)) TryPlay();
                 else if (latest != "") BeginUpdate();
                 break;
-            case St.Offline: Play(); break;
-            case St.GpuFail: DriverPage(); break;
+            case St.Offline: TryPlay(); break;
+            case St.GpuFail:
+            case St.OldDriver: DriverPage(); break;
             case St.Downloading: cancel = true; st = St.Paused; Log("İndirme durduruldu"); break;
             case St.Paused: StartDownload(); break;
             case St.WaitGame: break;
@@ -1226,8 +1372,9 @@ class LauncherForm : Form
             case St.Extracting: return L("Dosyalar yerleştiriliyor...", "Installing files...");
             case St.Error: return L("Bir sorun çıktı", "Something went wrong");
             case St.Offline: return L("Güncelleme denetlenemedi", "Could not check for updates");
-            case St.Launching: return triedDx ? L("DirectX 12 ile deneniyor...", "Trying with DirectX 12...") : L("Oyun açılıyor...", "Starting the game...");
+            case St.Launching: return triedOther ? L(DrvName(drv) + " ile deneniyor...", "Trying with " + DrvName(drv) + "...") : L("Oyun açılıyor...", "Starting the game...");
             case St.GpuFail: return L("Ekran kartı sürücün çok eski olabilir", "Your graphics driver may be outdated");
+            case St.OldDriver: return L("Önce ekran kartı sürücünü güncelle", "Update your graphics driver first");
             case St.SelfUpdate: return L("Launcher güncellendi, yeniden açılıyor...", "Launcher updated, restarting...");
         }
         return "";
@@ -1237,6 +1384,9 @@ class LauncherForm : Form
     {
         string iv = installed == "" ? "—" : installed;
         string lv = latest == "" ? "—" : latest;
+        if (hover == "drv" && DrvEnabled())
+            return L("Oyun açılmıyorsa, çöküyorsa ya da görüntü bozuksa başka bir çizim sürücüsünü dene. Bir sonraki açılışta geçerli olur.",
+                "If the game won't start, crashes or looks broken, try another graphics API. Applies the next time you play.");
         switch (st)
         {
             case St.Downloading:
@@ -1255,6 +1405,12 @@ class LauncherForm : Form
             case St.Extracting: return ((done * 100) / Math.Max(1, total)) + "%";
             case St.Error: return errText;
             case St.GpuFail: return L("Oyun ekran kartı hatasıyla açılamadı. Güncel sürücüyü kurup bilgisayarı yeniden başlat, sonra tekrar dene.", "The game could not start because of a graphics error. Install the latest driver, restart your PC, then try again.");
+            case St.OldDriver:
+            {
+                string my = oldDate.ToString("MM.yyyy", CultureInfo.InvariantCulture);
+                return oldGpu + L(": sürücün çok eski (" + my + "). Oyun açılmayabilir ya da çökebilir. Yeni sürücüyü kurup bilgisayarı yeniden başlat.",
+                    ": your driver is very old (" + my + "). The game may crash or fail to start. Install the latest driver and restart your PC.");
+            }
             case St.Offline: return L("İnternet bağlantını kontrol et. Kurulu sürümü oynayabilirsin.", "Check your internet connection. You can still play the installed version.") + "  (" + iv + ")";
         }
         return L("Kurulu sürüm: ", "Installed: ") + iv + "     " + L("En yeni: ", "Latest: ") + lv;
@@ -1283,7 +1439,8 @@ class LauncherForm : Form
             case St.Extracting: return L("KURULUYOR", "INSTALLING");
             case St.Error: return L("TEKRAR DENE", "RETRY");
             case St.Launching: return L("AÇILIYOR", "STARTING");
-            case St.GpuFail: return L("SÜRÜCÜ İNDİR", "GET DRIVER");
+            case St.GpuFail:
+            case St.OldDriver: return L("SÜRÜCÜ İNDİR", "GET DRIVER");
             case St.SelfUpdate: return "...";
         }
         return "";
@@ -1291,7 +1448,7 @@ class LauncherForm : Form
 
     bool BtnEnabled()
     {
-        return st == St.Ready || st == St.Offline || st == St.Downloading || st == St.Paused || st == St.Error || st == St.GpuFail;
+        return st == St.Ready || st == St.Offline || st == St.Downloading || st == St.Paused || st == St.Error || st == St.GpuFail || st == St.OldDriver;
     }
 
     static readonly Color RED = Color.FromArgb(204, 41, 28);
@@ -1431,7 +1588,7 @@ class LauncherForm : Form
 
         // durum + ilerleme
         float y = H - 168;
-        using (SolidBrush b = new SolidBrush(st == St.Error || st == St.GpuFail ? Color.FromArgb(240, 120, 100) : CREAM)) g.DrawString(StatusText(), fStatus, b, 60, y);
+        using (SolidBrush b = new SolidBrush(st == St.Error || st == St.GpuFail || st == St.OldDriver ? Color.FromArgb(240, 120, 100) : CREAM)) g.DrawString(StatusText(), fStatus, b, 60, y);
         bool busy = st == St.Checking || st == St.Planning || st == St.Extracting || st == St.Downloading || st == St.WaitGame || st == St.Launching || st == St.SelfUpdate;
         if (busy) Enso(g, new PointF(48, y + 17), 9f);
         RectangleF bar = new RectangleF(62, y + 44, 600, 12);
@@ -1457,6 +1614,7 @@ class LauncherForm : Form
         Link(g, rFolder, L("Oyun klasörü", "Game folder"), "folder");
         Link(g, rGit, "GitHub", "git");
         CoffeeLink(g);
+        DriverPicker(g);
 
         // ana düğme: kâğıt tılsım (ofuda)
         bool en = BtnEnabled();
@@ -1468,6 +1626,30 @@ class LauncherForm : Form
         RectangleF tr2 = new RectangleF(br.X + 50, br.Y, br.Width - 56, br.Height);
         using (SolidBrush b = new SolidBrush(en ? INK : Color.FromArgb(120, 100, 90)))
             g.DrawString(BtnText(), fBtn, b, tr2, cf);
+        if (st == St.OldDriver)
+            using (Font f = new Font(fSmall, hover == "anyway" ? FontStyle.Underline : FontStyle.Regular))
+            using (SolidBrush b = new SolidBrush(hover == "anyway" ? Color.White : CREAM)) g.DrawString(L("Yine de oyna", "Play anyway"), f, b, rAnyway, cf);
+    }
+
+    // ◀ Vulkan / DirectX 12 / DirectX 11 ▶
+    void DriverPicker(Graphics g)
+    {
+        bool en = DrvEnabled(), hv = en && hover == "drv";
+        using (StringFormat m = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+        using (StringFormat l = new StringFormat { LineAlignment = StringAlignment.Center })
+        using (SolidBrush lb = new SolidBrush(en ? CREAM : MUTED))
+        using (SolidBrush vb = new SolidBrush(!en ? MUTED : hv ? Color.White : GOLD))
+        {
+            g.DrawString(L("Çizim sürücüsü", "Graphics API"), fSmall, lb, new RectangleF(rDrv.X, rDrv.Y, rDrvL.X - rDrv.X, rDrv.Height), l);
+            g.DrawString(DrvName(drv), fNoteSub, vb, new RectangleF(rDrvL.Right, rDrv.Y, rDrvR.X - rDrvL.Right, rDrv.Height), m);
+        }
+        foreach (bool right in new bool[] { false, true })
+        {
+            RectangleF r = right ? rDrvR : rDrvL;
+            float cx = r.X + r.Width / 2, cy = r.Y + r.Height / 2, d = right ? 4.5f : -4.5f;
+            using (SolidBrush b = new SolidBrush(!en ? MUTED : r.Contains(mouse) ? Color.White : ORANGE))
+                g.FillPolygon(b, new PointF[] { new PointF(cx + d, cy), new PointF(cx - d, cy - 6), new PointF(cx - d, cy + 6) });
+        }
     }
 
     // destek bağlantısı: turuncu fincan + yazı (en altta)
@@ -1620,8 +1802,10 @@ class LauncherForm : Form
         if (rClose.Contains(p)) return "close";
         if (rMin.Contains(p)) return "min";
         if (rBtn.Contains(p)) return "btn";
+        if (st == St.OldDriver && rAnyway.Contains(p)) return "anyway";
         if (rFolder.Contains(p)) return "folder";
         if (rGit.Contains(p)) return "git";
+        if (rDrv.Contains(p)) return "drv";
         if (rCoffee.Contains(p)) return "coffee";
         if (rNotes.Contains(p)) return "notes";
         return "";
@@ -1634,7 +1818,7 @@ class LauncherForm : Form
     {
         mouse = Lg(e.Location);
         string h = HitTest(mouse);
-        if (h != hover) { hover = h; Cursor = (h == "btn" && BtnEnabled()) || h == "folder" || h == "git" || h == "coffee" || h == "close" || h == "min" ? Cursors.Hand : Cursors.Default; }
+        if (h != hover) { hover = h; Cursor = (h == "btn" && BtnEnabled()) || (h == "drv" && DrvEnabled()) || h == "anyway" || h == "folder" || h == "git" || h == "coffee" || h == "close" || h == "min" ? Cursors.Hand : Cursors.Default; }
     }
 
     protected override void OnMouseLeave(EventArgs e) { hover = ""; Cursor = Cursors.Default; }
@@ -1662,6 +1846,8 @@ class LauncherForm : Form
         if (h == "close") Close();
         else if (h == "min") WindowState = FormWindowState.Minimized;
         else if (h == "btn" && BtnEnabled()) Primary();
+        else if (h == "drv") { if (DrvEnabled()) SwitchDriver(rDrvL.Contains(Lg(e.Location)) ? -1 : 1); }
+        else if (h == "anyway") PlayAnyway();
         else if (h == "folder") { try { Process.Start("explorer.exe", "\"" + dir + "\""); } catch { } }
         else if (h == "coffee") { try { Process.Start(COFFEE); } catch { } }
         else if (h == "git") { try { Process.Start("https://github.com/" + REPO + "/releases"); } catch { } }

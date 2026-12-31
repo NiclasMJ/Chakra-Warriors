@@ -44,7 +44,7 @@ static func moku_bunshin_no_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		var mid = org.lerp(at, 0.5) + Vector3.UP * 1.0
 		ML.chips(pj, mid, 14, 5.0, {"size": 0.28})
 		ML.splinters(pj, mid, 3, 0.6, 5.0))
-	pj.after(0.2, func():
+	pj.after(0.2, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		var d = pj.decoy(c, c.global_position, 14.0, func(pos):
@@ -55,16 +55,16 @@ static func moku_bunshin_no_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		d.set("max_hp", 4.0)
 		d.set_meta("no_smoke", true)
 		var sk = {"l": []}
-		pj.after(0.05, func():
+		pj.after(0.05, Combat.if_alive([d], func():
 			if is_instance_valid(d) and d.get("model"):
-				sk["l"] = ML.skin_on(d.model, ML.BARK.lightened(0.12), d.global_position.y, 1.9, 0.0))
+				sk["l"] = ML.skin_on(d.model, ML.BARK.lightened(0.12), d.global_position.y, 1.9, 0.0)))
 		var tw = d.create_tween()
 		tw.tween_property(d, "global_position", at, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tw.tween_interval(0.25)
-		tw.tween_method(func(a: float):
+		tw.tween_method(Combat.if_alive([d], func(a: float):
 			if is_instance_valid(d):
-				ML.skin_peel(sk["l"], a, d.global_position.y), 0.0, 1.0, 0.6)
-		tw.tween_callback(func(): ML.skin_off(sk["l"])))
+				ML.skin_peel(sk["l"], a, d.global_position.y)), 0.0, 1.0, 0.6)
+		tw.tween_callback(func(): ML.skin_off(sk["l"]))))
 	Sfx.play("earth", at, 1.2)
 
 
@@ -260,7 +260,7 @@ static func _flame_mat() -> ShaderMaterial:
 	if _cache.has("flame"):
 		return _cache["flame"]
 	var sh = Shader.new()
-	sh.code = FLAME_SHADER
+	sh.code = Game.sh(FLAME_SHADER)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache["flame"] = m
@@ -349,6 +349,7 @@ static func _clone_bust() -> Dictionary:
 
 
 static func issai_kaiku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.6)
 	var d = pj.fwd(c, t)
 	var side = d.cross(Vector3.UP)
@@ -364,7 +365,7 @@ static func issai_kaiku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		mouths.append(base + mi.global_basis * (bust["mouth"] as Vector3))
 		ML.chips(pj, base + Vector3.UP * 0.3, 8, 6.0, {"col": ML.soil_col(base), "size": 0.3})
 		ML.light(pj, base + Vector3.UP * 2.9 + d * 0.5, Color(1.0, 0.6, 0.2), 1.5, 4.0, 0.4)
-	pj.after(0.2, func():
+	pj.after(0.2, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		pj.anim(c, "push", 1.4)
@@ -376,18 +377,19 @@ static func issai_kaiku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		ML.light(pj, at + d * 14.0 + Vector3.UP * 3.0, Color(1.0, 0.55, 0.15), 12.0, 50.0, 2.5)
 		for k in 22:
 			pj.after(0.25 + k * 0.05, func():
+				var c__: Node3D = c_w.get_ref()
 				var q = pj.gp(at + d * (4.0 + k * 1.5) + side * randf_range(-6.0, 6.0) * (0.4 + k / 22.0))
 				ML.scar(pj, q, 2.3, 6.0, {"lines": 7.0, "pit": 0.5, "glow": Color(1.0, 0.55, 0.12), "soil": Color(0.2, 0.12, 0.08), "t_open": 0.15})
 				_crack_zone(q, 2.5, 6.0)
 				_flames(pj, q + Vector3.UP * 0.3, Vector3.UP, 12, 0.8, 8.0, 15.0, 12.0, 1.8, 0.0, {"rad": 0.6})
 				_flames(pj, q + Vector3.UP * 1.0, Vector3.UP, 6, 0.7, 10.0, 16.0, 30.0, 0.4, 0.0, {"rad": 0.4, "damp": 1.0})
-				for e in pj.enemies_near(c, q, 2.6):
+				for e in pj.enemies_near(c__, q, 2.6):
 					if not is_instance_valid(e) or e.is_dead():
 						continue
-					e.take_hit(pj.inf(c, "issai_kaiku", 0.35, {"knock": 6.0, "launch": 8.0, "kind": "heavy", "element": "katon", "burn": 2.0})))
+					e.take_hit(pj.inf(c__, "issai_kaiku", 0.35, {"knock": 6.0, "launch": 8.0, "kind": "heavy", "element": "katon", "burn": 2.0})))
 		Combat.hit_zone(c, at, d, 34.0, 50.0, 5.0, pj.inf(c, "issai_kaiku", 2.6, {"knock": 18.0, "launch": 5.0, "kind": "heavy", "element": "katon", "burn": 4.0}))
 		pj.shake(1.6)
-		Sfx.play("boom", at + d * 10.0, 0.5))
+		Sfx.play("boom", at + d * 10.0, 0.5)))
 	Sfx.play("fire", c.global_position, 0.5)
 
 
@@ -430,7 +432,7 @@ static func jukai_shinshoku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				ML.chips(pj, pj.gp(tip) + Vector3.UP * 0.2, 8, 5.0, {"col": soil, "col2": soil.lightened(0.2), "size": 0.3}))
 	ML.scar(pj, o, 3.5, 4.5, {"lines": 11.0, "pit": 0.4})
 	_crack_zone(o, 3.0)
-	pj.every(3.5, 0.5, func(i, k):
+	pj.every(3.5, 0.5, Combat.if_alive([c], func(i, k):
 		if not pj.live(c):
 			return
 		for e in pj.enemies_near(c, at, 11.0):
@@ -441,7 +443,7 @@ static func jukai_shinshoku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				ML.chips(pj, e.global_position + Vector3.UP * 0.3, 6, 4.0, {"col": soil, "col2": soil.lightened(0.2), "size": 0.28})
 			if i % 2 == 0:
 				_root_coil(pj, e.global_position)
-			e.take_hit(pj.inf(c, "jukai_shinshoku", 0.35, {"knock": 0.0, "kind": "light", "element": "mokuton"})), Callable())
+			e.take_hit(pj.inf(c, "jukai_shinshoku", 0.35, {"knock": 0.0, "kind": "light", "element": "mokuton"}))), Callable())
 	pj.shake(0.6)
 	Sfx.play("earth", at, 0.5)
 
@@ -455,7 +457,7 @@ static func mokuton_daijurin_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> vo
 	var d = pj.fwd(c, t)
 	var side = d.cross(Vector3.UP).normalized()
 	for k in 9:
-		pj.after(0.3 + k * 0.05, func():
+		pj.after(0.3 + k * 0.05, Combat.if_alive([c], func():
 			if not pj.live(c):
 				return
 			var off = side * randf_range(-2.4, 2.4) + Vector3.UP * randf_range(-0.6, 1.8)
@@ -471,8 +473,8 @@ static func mokuton_daijurin_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> vo
 			pj.after(0.45, func():
 				for q in tips:
 					ML.leaves(pj, hp + (q as Vector3), 6, 4.0, {"size": 0.35}))
-			ML.chips(pj, hp, 5, 4.0, {"dir": d, "spread": 40.0, "size": 0.25}))
-	pj.after(0.6, func():
+			ML.chips(pj, hp, 5, 4.0, {"dir": d, "spread": 40.0, "size": 0.25})))
+	pj.after(0.6, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		for k in 5:
@@ -480,7 +482,7 @@ static func mokuton_daijurin_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> vo
 			ML.splinters(pj, q + Vector3.UP * 0.5, 3, 0.9, 7.0)
 			ML.chips(pj, q + Vector3.UP * 0.5, 10, 8.0, {"size": 0.4})
 		Combat.hit_zone(c, c.global_position, d, 22.0, 28.0, 4.0, pj.inf(c, "mokuton_daijurin_no_jutsu", 2.4, {"knock": 22.0, "launch": 4.0, "kind": "heavy", "element": "mokuton"}))
-		pj.shake(0.8))
+		pj.shake(0.8)))
 	Sfx.play("earth", c.global_position, 0.6)
 
 
@@ -538,6 +540,8 @@ static func mokuton_mokujin_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> voi
 	ML.dust_ring(pj, at, 14.0, 14, 2.2, 1.6)
 	pj.shake(1.2)
 	Sfx.play("earth", at, 0.4)
+	var c_w = weakref(c)
+	var tt_w = weakref(tt)
 	var tw = mj.create_tween()
 	tw.tween_property(mj, "global_position", at, 1.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(func(): mj.set_pose("stand", 0.4))
@@ -549,11 +553,14 @@ static func mokuton_mokujin_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> voi
 		tw.tween_callback(func(): mj.set_pose("punch_r" if right else "punch_l", 0.3))
 		tw.tween_interval(0.3)
 		tw.tween_callback(func():
-			var goal = pj.gp(tt.global_position if tt and pj.live(tt) else goal0)
+			var c_ = c_w.get_ref()
+			var tt_ = tt_w.get_ref()
+			var goal = pj.gp(tt_.global_position if tt_ and pj.live(tt_) else goal0)
 			_mokujin_hit(pj, goal, mj, right)
 			_crack_zone(goal, 3.5 * 4.0)   # eski isabet çatlağı
 			_crack_zone(goal, 14.0)
-			pj.hit(c, goal + Vector3.UP, 9.0, pj.inf(c, "mokuton_mokujin_no_jutsu", 1.4, {"knock": 20.0, "launch": 6.0, "kind": "heavy", "element": "mokuton", "hitstop": 0.12}))
+			if is_instance_valid(c_):
+				pj.hit(c_, goal + Vector3.UP, 9.0, pj.inf(c_, "mokuton_mokujin_no_jutsu", 1.4, {"knock": 20.0, "launch": 6.0, "kind": "heavy", "element": "mokuton", "hitstop": 0.12}))
 			pj.shake(1.4))
 	tw.tween_interval(0.8)
 	tw.tween_callback(func(): mj.set_pose("stand", 0.4))
@@ -588,7 +595,7 @@ static func mokuton_henge(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	if not c is Player:
 		return   # NPC: eski genel dönüşümün NPC kolu yalnız görseldi (mekanik yok)
 	# oyuncu: sargı kapanınca beden gerçek bir ağaca dönüşür (köylü kılığı + duman değil); saldırınca bozulur (end_henge)
-	pj.after(0.45, func():
+	pj.after(0.45, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		if c.get_node_or_null("Disguise"):
@@ -603,7 +610,7 @@ static func mokuton_henge(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		Buffs.add("henge", 25.0, {"stealth": 1.0})
 		ML.leaves(pj, c.global_position + Vector3.UP * 3.2, 14, 3.0, {"size": 0.3, "rad": 1.0})
 		ML.chips(pj, c.global_position + Vector3.UP * 1.0, 10, 4.0, {"size": 0.22})
-		Hud.msg("Mokuton Henge: ağaca dönüştün. Saldırırsan bozulur.", Color(0.8, 0.9, 0.65)))
+		Hud.msg("Mokuton Henge: ağaca dönüştün. Saldırırsan bozulur.", Color(0.8, 0.9, 0.65))))
 
 
 # ================================================================== Kagerō
@@ -670,13 +677,13 @@ static func kagero(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		tw.tween_callback(func():
 			m.visible = false
 			ML.skin_off(skin))
-		pj.get_tree().create_timer(minf(dur, 4.0)).timeout.connect(func():
+		pj.get_tree().create_timer(minf(dur, 4.0)).timeout.connect(Combat.if_alive([m], func():
 			if is_instance_valid(m):
 				m.visible = true
 				if is_instance_valid(c):
 					_kagero_fx(pj, pj.gp(c.global_position), pale, 5)
 				var tb = m.create_tween()
-				tb.tween_property(m, "position:y", y0, 0.4).set_ease(Tween.EASE_OUT))
+				tb.tween_property(m, "position:y", y0, 0.4).set_ease(Tween.EASE_OUT)))
 	else:
 		ML.skin_off(skin)
 
@@ -777,11 +784,11 @@ static func _drain_wisps(J, from: Vector3, head: Node3D) -> void:
 		var bow = Vector3(randf_range(-1.5, 1.5), randf_range(0.5, 2.0), randf_range(-1.5, 1.5))
 		var tw = mi.create_tween()
 		tw.tween_interval(k * 0.06)
-		tw.tween_method(func(q: float):
+		tw.tween_method(Combat.if_alive([mi], func(q: float):
 			if not is_instance_valid(mi):
 				return
 			var goal = head.global_position if is_instance_valid(head) else p0
-			mi.global_position = p0.lerp(goal, q) + bow * sin(q * PI), 0.0, 1.0, 0.32)
+			mi.global_position = p0.lerp(goal, q) + bow * sin(q * PI)), 0.0, 1.0, 0.32)
 		tw.tween_callback(mi.queue_free)
 
 
@@ -811,8 +818,10 @@ static func mokuton_mokuryu_no_jutsu(J, c: Node3D, t: Node3D) -> void:
 		var sm = ML.inst(J, _dragon_seg(r, spacing), base - Vector3.UP * (8.0 + i * spacing), {"body": DRAGON, "ow": 0.06, "nf": 9.0, "fresh": 0.0, "seed": i * 0.9})
 		segs.append(sm)
 	var st = {"trail": [base - Vector3.UP * 4.0, base - Vector3.UP * 90.0], "cb": Callable()}
+	var head_w = weakref(head)
 	var upd = func():
-		if not is_instance_valid(head):
+		var head_ = head_w.get_ref()
+		if not is_instance_valid(head_):
 			for s in segs:
 				if is_instance_valid(s):
 					if randf() < 0.3:
@@ -821,7 +830,7 @@ static func mokuton_mokuryu_no_jutsu(J, c: Node3D, t: Node3D) -> void:
 			if J.get_tree().process_frame.is_connected(st["cb"]):
 				J.get_tree().process_frame.disconnect(st["cb"])
 			return
-		var hp: Vector3 = head.global_position
+		var hp: Vector3 = head_.global_position
 		var tr: Array = st["trail"]
 		if hp.distance_to(tr[0]) > 0.3:
 			tr.push_front(hp)
@@ -865,6 +874,8 @@ static func mokuton_mokuryu_no_jutsu(J, c: Node3D, t: Node3D) -> void:
 	ML.dust_ring(J, base, 3.0, 10, 1.6, 1.3)
 	Sfx.play("earth", base)
 	var tg = J._tg(c, t, 40.0)
+	var c_w = weakref(c)
+	var tg_w = weakref(tg)
 	var tw = head.create_tween()
 	var top = base + Vector3.UP * 9.0 + fd * 4.0
 	var side = fd.cross(Vector3.UP)
@@ -874,26 +885,32 @@ static func mokuton_mokuryu_no_jutsu(J, c: Node3D, t: Node3D) -> void:
 		head.global_position = p
 		head.look_at(nx, Vector3.RIGHT if absf((nx - p).normalized().y) > 0.98 else Vector3.UP), 0.0, 1.0, 0.7)
 	tw.tween_method(func(k: float):   # dalış
-		var goal = (tg.global_position + Vector3.UP * 1.5 if tg and is_instance_valid(tg) else c.global_position + fd * 26.0)
+		var tg_ = tg_w.get_ref()
+		var c_ = c_w.get_ref()
+		var goal = tg_.global_position + Vector3.UP * 1.5 if is_instance_valid(tg_) else ((c_.global_position if is_instance_valid(c_) else base) + fd * 26.0)
 		var p = top.lerp(goal, k * k)
 		if p.distance_to(head.global_position) > 0.01:
 			head.look_at(p, Vector3.UP)
 		head.global_position = p, 0.0, 1.0, 0.45)
 	tw.tween_callback(func():
+		var tg_ = tg_w.get_ref()
+		var c_ = c_w.get_ref()
 		var p = head.global_position
 		var gq = J._ground(p)
 		ML.splinters(J, p, 6, 0.9, 10.0, {"col": DRAGON})
 		ML.chips(J, p, 18, 12.0, {"col": ML.soil_col(gq), "size": 0.5})
 		ML.dust_ring(J, gq, 2.0, 8, 1.3, 1.1)
-		Combat.hit_sphere(c, p, 4.5, J._inf(c, "mokuton_mokuryu_no_jutsu", 0.6, {"knock": 0.0}))
-		if tg and is_instance_valid(tg):
-			tg.apply_status("bind", 3.6)
-			Combat.popup_text(tg.global_position + Vector3.UP * 2.6, "Mokuryū sardı!", Color(0.8, 0.75, 0.5))
+		if is_instance_valid(c_):
+			Combat.hit_sphere(c_, p, 4.5, J._inf(c_, "mokuton_mokuryu_no_jutsu", 0.6, {"knock": 0.0}))
+		if is_instance_valid(tg_):
+			tg_.apply_status("bind", 3.6)
+			Combat.popup_text(tg_.global_position + Vector3.UP * 2.6, "Mokuryū sardı!", Color(0.8, 0.75, 0.5))
 		if Game.world: Game.world.env.add_shake(0.8))
 	# sarma: baş rakibin çevresinde iki tur yükselerek döner, gövde sarmal halka olur; sonra ısırır
 	var ctr = {"p": Vector3.ZERO}
 	tw.tween_method(func(k: float):
-		var cp = tg.global_position if tg and is_instance_valid(tg) else ctr["p"]
+		var tg_ = tg_w.get_ref()
+		var cp = tg_.global_position if is_instance_valid(tg_) else ctr["p"]
 		if ctr["p"] == Vector3.ZERO:
 			ctr["p"] = cp
 		var a = k * TAU * 2.0
@@ -902,33 +919,36 @@ static func mokuton_mokuryu_no_jutsu(J, c: Node3D, t: Node3D) -> void:
 		var nx = cp + Vector3(cos(a + 0.3) * r, 0.6 + k * 4.0 + 0.1, sin(a + 0.3) * r)
 		head.global_position = p
 		head.look_at(nx, Vector3.UP), 0.0, 1.0, 1.1)
-	tw.tween_callback(func():
+	tw.tween_callback(Combat.if_alive([tg], func():
 		if tg and is_instance_valid(tg):
 			head.look_at(tg.global_position + Vector3.UP * 1.2, Vector3.UP)
 			var jt = jaw.create_tween()
 			jt.tween_property(jaw, "rotation:x", 0.0, 0.12)
-			Sfx.play("bite", tg.global_position, 0.8))
+			Sfx.play("bite", tg.global_position, 0.8)))
 	# ısırık (kanon, Naruto 608/656): ejder ısırarak chakrayı vampir gibi emer, rakip yavaş yavaş jutsu yapamaz hale gelir.
 	# Karşı koyma (kanon: başı yok etmek emmeyi bitirir): bağdan kurtulan (Kawarimi/kaçış) rakipte emme kesilir.
 	var drain = func():
 		for k in 6:
 			J.get_tree().create_timer(k * 0.35).timeout.connect(func():
-				if not (tg and is_instance_valid(tg)) or tg.is_dead():
+				var tg_ = tg_w.get_ref()
+				var c_ = c_w.get_ref()
+				var head_ = head_w.get_ref()
+				if not is_instance_valid(tg_) or not is_instance_valid(c_) or tg_.is_dead():
 					return
-				if tg.has_method("has_status") and not tg.has_status("bind"):
+				if tg_.has_method("has_status") and not tg_.has_status("bind"):
 					return   # kurtuldu: ejderin dişleri boşa kapandı
-				var before = float(tg.get("chakra")) if tg.get("chakra") != null else 0.0
-				tg.take_hit(J._inf(c, "mokuton_mokuryu_no_jutsu", 0.12, {"knock": 0.0, "kind": "light", "chakra_drain": 12.0}))
-				if c.get("chakra") != null and c.get("max_chakra") != null:
-					c.chakra = minf(float(c.max_chakra), float(c.chakra) + 6.0)
-				var mx = float(tg.get("max_chakra")) if tg.get("max_chakra") != null else 100.0
-				var now = float(tg.get("chakra")) if tg.get("chakra") != null else 0.0
-				_drain_wisps(J, tg.global_position + Vector3.UP * 1.2, head)   # emilen chakra ağza akar
+				var before = float(tg_.get("chakra")) if tg_.get("chakra") != null else 0.0
+				tg_.take_hit(J._inf(c_, "mokuton_mokuryu_no_jutsu", 0.12, {"knock": 0.0, "kind": "light", "chakra_drain": 12.0}))
+				if c_.get("chakra") != null and c_.get("max_chakra") != null:
+					c_.chakra = minf(float(c_.max_chakra), float(c_.chakra) + 6.0)
+				var mx = float(tg_.get("max_chakra")) if tg_.get("max_chakra") != null else 100.0
+				var now = float(tg_.get("chakra")) if tg_.get("chakra") != null else 0.0
+				_drain_wisps(J, tg_.global_position + Vector3.UP * 1.2, head_)   # emilen chakra ağza akar
 				if k == 5 or now <= mx * 0.15:
-					tg.apply_status("sealed", 3.0)   # chakrası çekildi: jutsu yapamaz
-					Combat.popup_text(tg.global_position + Vector3.UP * 2.8, "Chakra emildi — jutsu yapamaz!", Color(0.6, 0.9, 0.5))
+					tg_.apply_status("sealed", 3.0)   # chakrası çekildi: jutsu yapamaz
+					Combat.popup_text(tg_.global_position + Vector3.UP * 2.8, "Chakra emildi — jutsu yapamaz!", Color(0.6, 0.9, 0.5))
 				elif before > now:
-					Combat.popup_text(tg.global_position + Vector3.UP * 2.4, "-%d chakra" % int(before - now), Color(0.55, 0.85, 0.5)))
+					Combat.popup_text(tg_.global_position + Vector3.UP * 2.4, "-%d chakra" % int(before - now), Color(0.55, 0.85, 0.5)))
 	tw.tween_callback(drain)
 	tw.tween_interval(2.3)
 	tw.tween_callback(func():

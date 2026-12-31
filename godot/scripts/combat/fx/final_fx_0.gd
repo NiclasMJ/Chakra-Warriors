@@ -300,7 +300,7 @@ static func _mat(key: String) -> ShaderMaterial:
 			"rim":
 				code = RIM_SH
 		var sh = Shader.new()
-		sh.code = code
+		sh.code = Game.sh(code)
 		var m = ShaderMaterial.new()
 		m.shader = sh
 		_cache[k] = m
@@ -630,12 +630,15 @@ static func _gogyo_seal_mesh() -> ArrayMesh:
 
 
 static func gogyo_fuin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 9.0)
+	var tt_w = Combat.weak(tt)
 	if tt == null:
 		Hud.msg("Gogyō Fūin: hedef en fazla 9 metrede olmalı", Color(0.85, 0.75, 1.0))
 		return
 	# hazırlık: elin üstünde parmak uçları sırasıyla beş mor alev (el izlenir)
 	var holder = Node3D.new()
+	var holder_w = Combat.weak(holder)
 	_add(holder, pj.hand_pos(c, true))
 	var flames = []
 	for k in 5:
@@ -650,27 +653,31 @@ static func gogyo_fuin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		flames.append(f)
 	var cw = weakref(c)
 	var follow = func(_i, _k) -> void:
+		var holder_ = holder_w.get_ref()
 		var cc = cw.get_ref()
-		if cc != null and is_instance_valid(cc) and is_instance_valid(holder) and holder.get_parent() != null:
-			holder.global_position = pj.hand_pos(cc, true) + cc.face_dir() * 0.08
-			_orient(holder, cc.face_dir())
+		if cc != null and is_instance_valid(cc) and is_instance_valid(holder_) and holder_.get_parent() != null:
+			holder_.global_position = pj.hand_pos(cc, true) + cc.face_dir() * 0.08
+			_orient(holder_, cc.face_dir())
 	pj.every(0.35, 1.0 / 60.0, follow)
 	pj.busy(c, 0.8)
 	pj.after(0.35, func():
-		if not pj.live(tt):
-			if is_instance_valid(holder):
-				_fade_all(holder, 0.0, 0.2)
+		var tt_ = tt_w.get_ref()
+		var holder_ = holder_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if not pj.live(tt_):
+			if is_instance_valid(holder_):
+				_fade_all(holder_, 0.0, 0.2)
 			return
-		c.global_position = pj.gp(tt.global_position - (tt.global_position - c.global_position).normalized() * (tt.radius + 0.9))
-		if c is Player:
-			c.combat.face_to(tt)
-		pj.anim(c, "cross", 2.0)
-		var belly = tt.global_position + Vector3.UP * tt.height * 0.5
-		var dn: Vector3 = tt.global_position - c.global_position
+		c_.global_position = pj.gp(tt_.global_position - (tt_.global_position - c_.global_position).normalized() * (tt_.radius + 0.9))
+		if c_ is Player:
+			c_.combat.face_to(tt_)
+		pj.anim(c_, "cross", 2.0)
+		var belly = tt_.global_position + Vector3.UP * tt_.height * 0.5
+		var dn: Vector3 = tt_.global_position - c_.global_position
 		dn.y = 0.0
-		dn = dn.normalized() if dn.length() > 0.01 else c.face_dir()
+		dn = dn.normalized() if dn.length() > 0.01 else c_.face_dir()
 		var side = dn.cross(Vector3.UP).normalized()
-		var front = belly - dn * (tt.radius + 0.05)
+		var front = belly - dn * (tt_.radius + 0.05)
 		# beş alev el açıklığında karna iner (ref: başparmak altta, dört parmak yay)
 		for k in 5:
 			var f: MeshInstance3D = flames[k]
@@ -680,21 +687,24 @@ static func gogyo_fuin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				var tw = f.create_tween()
 				tw.tween_property(f, "global_position", dst, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		pj.after(0.12, func():
-			if not pj.live(tt):
-				if is_instance_valid(holder):
-					_fade_all(holder, 0.0, 0.2)
+			var tt__ = tt_w.get_ref()
+			var holder__ = holder_w.get_ref()
+			var c__: Node3D = c_w.get_ref()
+			if not pj.live(tt__):
+				if is_instance_valid(holder__):
+					_fade_all(holder__, 0.0, 0.2)
 				return
-			pj.hit(c, belly, tt.radius + 0.5, pj.inf(c, "gogyo_fuin", 0.9, {"knock": 7.0, "kind": "heavy", "hitstop": 0.12}))
-			_gogyo_lock(pj, tt, 12.0, front, dn)
+			pj.hit(c__, belly, tt__.radius + 0.5, pj.inf(c__, "gogyo_fuin", 0.9, {"knock": 7.0, "kind": "heavy", "hitstop": 0.12}))
+			_gogyo_lock(pj, tt__, 12.0, front, dn)
 			# alevler büyüyüp bir an yanar, sonra mührün içine çekilir
-			if is_instance_valid(holder):
-				for f in holder.get_children():
+			if is_instance_valid(holder__):
+				for f in holder__.get_children():
 					var tw2 = (f as Node3D).create_tween()
 					tw2.tween_property(f, "scale", (f as Node3D).scale * 1.7, 0.1).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 					tw2.tween_interval(0.35)
 					tw2.tween_property(f, "global_position", front, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 					tw2.parallel().tween_property(f, "scale", Vector3.ONE * 0.01, 0.18)
-				free_later(holder, 0.8)
+				free_later(holder__, 0.8)
 			# itişle saçılan mor alev dilleri (yüzeyde, dışa)
 			for k in 8:
 				var a = TAU * k / 8.0 + randf_range(-0.2, 0.2)
@@ -1010,6 +1020,7 @@ static func funato_shiomaneki(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 ## Kola dolanan su sarmalı açılır, kıskaç içinden büyür
 static func _claw_arrive(st: Dictionary) -> void:
 	var root: Node3D = st["root"]
+	var root_w = Combat.weak(root)
 	var ba: Node3D = st["ba"]
 	var s1 = root.scale
 	root.scale = s1 * 0.05
@@ -1030,9 +1041,10 @@ static func _claw_arrive(st: Dictionary) -> void:
 	tw2.tween_property(hx, "scale", Vector3(0.05, 0.05, 1.0), 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw2.chain().tween_callback(hx.queue_free)
 	_later(0.4, func():
-		if not is_instance_valid(root):
+		var root_: Node3D = root_w.get_ref()
+		if not is_instance_valid(root_):
 			return
-		var p = root.global_position
+		var p = root_.global_position
 		for k in 7:
 			var dr = _bit(p, Vector3.ONE * randf_range(0.06, 0.1), Color.WHITE, "drop")
 			_fly(dr, p, Vector3(randf_range(-1.5, 1.5), randf_range(1.0, 2.5), randf_range(-1.5, 1.5)), 14.0, 0.5))
@@ -1069,15 +1081,15 @@ static func funato_iso_ryodan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj._crab_snap(st, 48.0, 0.18, 0.08)
 	pj.anim(c, "cross", 1.4)
 	_dash_streaks(start, end, d)
-	pj.every(0.2, 1.0 / 60.0, func(_i, k):
+	pj.every(0.2, 1.0 / 60.0, Combat.if_alive([c], func(_i, k):
 		if pj.live(c):
-			c.global_position = pj.gp(start.lerp(end, k)), func():
+			c.global_position = pj.gp(start.lerp(end, k))), Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		var at = (tt.global_position + Vector3.UP * tt.height * 0.85) if tt and pj.live(tt) else end + Vector3.UP * 1.5
 		_scissor_cut(at, d, ClanJutsu.body_scale(tt) if tt and pj.live(tt) else 1.0)
 		pj.hit(c, at, 1.6, pj.inf(c, "funato_iso_ryodan", 2.4, {"knock": 8.0, "kind": "heavy", "bleed": 4.0, "hitstop": 0.12}))
-		Sfx.play("clink", at, 0.7))
+		Sfx.play("clink", at, 0.7)))
 
 
 ## Atılışta gövde boyunca ince hız çizgileri + ayaktan kalkan deniz damlaları
@@ -1258,10 +1270,10 @@ static func hatake_ninken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		tw.tween_callback(dog.queue_free)
 	_dust_ring(tg0, 1.6)
 	pj.st(tt, "bind", 3.0)
-	pj.every(3.0, 0.4, func(_i, _k):
+	pj.every(3.0, 0.4, Combat.if_alive([tt], func(_i, _k):
 		if pj.live(tt):
 			pj.hit(c, tt.global_position + Vector3.UP * 0.8, 0.9, pj.inf(c, "hatake_ninken", 0.15, {"knock": 0.0, "launch": 0.0, "kind": "crush"}))   # ısırma tiki: bağlı hedef devrilmez
-			Sfx.play("punch", tt.global_position, 1.6, 0.4))
+			Sfx.play("punch", tt.global_position, 1.6, 0.4)))
 	Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "Ninkenler yakaladı!", Color(0.9, 0.8, 0.6))
 
 
@@ -1333,7 +1345,7 @@ static func ryoken_bunshin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		var a = TAU * k / 16.0
 		_drift(_fur(p), p, Vector3(cos(a) * 0.9, randf_range(0.5, 1.0), sin(a) * 0.9), randf_range(0.7, 1.0), 0.2)
 	for k in 4:
-		pj.after(0.2 + k * 0.1, func():
+		pj.after(0.2 + k * 0.1, Combat.if_alive([c], func():
 			if not pj.live(c):
 				return
 			var a = k * TAU / 4.0
@@ -1350,10 +1362,10 @@ static func ryoken_bunshin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				tw.tween_property(d.vis, "scale", Vector3.ONE * 0.7, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			if tt:
 				d.tgt = tt
-			pj.after(10.0, func():
+			pj.after(10.0, Combat.if_alive([d], func():
 				if is_instance_valid(d):
 					_fur_scatter(d.global_position + Vector3.UP * 0.5)
-					d.queue_free()))
+					d.queue_free()))))
 	Sfx.play("growl", c.global_position, 1.0)
 
 
@@ -1535,6 +1547,7 @@ static func _gun_splash(pos: Vector3, aim: Vector3) -> void:
 # ================================================================== 10. Magen: Kijō no Rōkaku
 ## Ref (Ōhamaguri buharı): dev istiridyeden kabaran ak-gri cel buhar; seraplar ısı titremesiyle belirir, bitince buhara dağılır
 static func magen_kijo_no_rokaku(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 0.9)
 	pj.anim(c, "seal", 1.0)
 	var at = pj.gp(c.global_position - c.face_dir() * 3.0)
@@ -1542,6 +1555,7 @@ static func magen_kijo_no_rokaku(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	# vurulabilir dev istiridye (kanon: yanılsamayı bitirmenin tek yolu istiridyeyi yenmek)
 	var units = ClanConstruct.spawn(c, "clam", 1, Jutsu._jd("magen_kijo_no_rokaku"))
 	var clam = units[0] if units is Array and not units.is_empty() else null
+	var clam_w = Combat.weak(clam)
 	if clam:
 		clam.global_position = at
 		clam.life = 14.5
@@ -1557,6 +1571,7 @@ static func magen_kijo_no_rokaku(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			_mirage_skin(dc)
 	var ended = {"v": false}
 	var end_fx = func(broken: bool):
+		var clam_ = clam_w.get_ref()
 		if ended["v"]:
 			return
 		ended["v"] = true
@@ -1566,22 +1581,24 @@ static func magen_kijo_no_rokaku(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 				m.queue_free()
 		if broken:
 			Combat.popup_text(at + Vector3.UP * 2.0, "İstiridye düştü: yanılsama bozuldu!", Color(0.8, 0.9, 1.0))
-		elif is_instance_valid(clam) and not clam.dead:
+		elif is_instance_valid(clam_) and not clam_.dead:
 			_steam_jet(at, 0.6)
-			clam.vanish()
+			clam_.vanish()
 	pj.every(dur, 0.4, func(i, _k):
+		var clam_ = clam_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
 		if ended["v"]:
 			return
-		if clam == null or not is_instance_valid(clam) or clam.dead:
+		if clam_ == null or not is_instance_valid(clam_) or clam_.dead:
 			end_fx.call(true)
 			return
 		_steam_rise(at, i, mirages)
-		for e in pj.enemies_near(c, c.global_position, 14.0):
+		for e in pj.enemies_near(c_, c_.global_position, 14.0):
 			if i % 3 == 0:
 				pj.st(e, "slow", 1.4)
 				if randf() < 0.3:
 					pj.st(e, "fear", 0.8)   # seraplar arasında yön şaşar
-		if not pj.live(c):
+		if not pj.live(c_):
 			end_fx.call(false), func():
 		end_fx.call(false))
 
@@ -1642,12 +1659,12 @@ static func _steam_release(p: Vector3) -> void:
 static func _byakugan_eyes(pj: PathJutsu, c: Node3D, dur: float) -> void:
 	if c.get("model") and c.model.has_method("set_dojutsu_eyes"):
 		c.model.set_dojutsu_eyes(2, 1, 2, 1, true)
-		pj.after(dur, func():
+		pj.after(dur, Combat.if_alive([c], func():
 			if is_instance_valid(c) and c.get("model"):
 				if c is Player and c.combat and c.combat.modes and c.combat.modes.eyes:
 					c.combat.modes.eyes.refresh_visual()
 				else:
-					c.model.set_dojutsu_eyes(0, 0, 0, 0, false))
+					c.model.set_dojutsu_eyes(0, 0, 0, 0, false)))
 
 
 ## Avuçta chakra: elin çevresinde dönen ince ak-mavi akış telleri + sönük çekirdek (kemiğe bağlı, eli izler)
@@ -1916,7 +1933,7 @@ static func hyuga_soke_no_juinjutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void
 	Combat.popup_text(tt.global_position + Vector3.UP * (tt.height + 0.9), "Kafes Kuş Mührü!", Color(0.45, 1.0, 0.6))
 	Sfx.play("seal", tt.global_position, 0.9)
 	pj.st(tt, "stun", 4.0)
-	pj.every(4.0, 0.4, func(i, _k):
+	pj.every(4.0, 0.4, Combat.if_alive([tt], func(i, _k):
 		if not pj.live(tt):
 			return
 		if tt.get("model"):
@@ -1924,9 +1941,9 @@ static func hyuga_soke_no_juinjutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void
 		if is_instance_valid(seal):
 			seal.scale = Vector3.ONE * (1.0 + 0.25 * float(i % 2))
 			_pain_veins(seal)
-		tt.take_hit(pj.inf(c, "hyuga_soke_no_juinjutsu", 0.3, {"knock": 0.0, "kind": "light", "pierce_guard": true})), func():
+		tt.take_hit(pj.inf(c, "hyuga_soke_no_juinjutsu", 0.3, {"knock": 0.0, "kind": "light", "pierce_guard": true}))), Combat.if_alive([seal], func():
 		if is_instance_valid(seal):
-			(seal.get_parent() if seal.get_parent() is BoneAttachment3D else seal).queue_free())
+			(seal.get_parent() if seal.get_parent() is BoneAttachment3D else seal).queue_free()))
 
 
 ## Ana ailenin tek el mührü: işaret parmağının önünde bir an yanan küçük yeşil X

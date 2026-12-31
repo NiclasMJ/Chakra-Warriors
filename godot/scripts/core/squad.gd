@@ -420,6 +420,18 @@ func _active() -> bool:
 	return true
 
 
+## Bu tanıdık şu an görevdeki takımda mı (bedenini bu takım yürütür; Friends.on_duty)
+func holds(id: String) -> bool:
+	if members.any(func(m): return fid(m["key"]) == id):
+		return true
+	return _active() and _keys().any(func(k): return fid(k) == id and alive_here(k))
+
+
+## Görevde bu takımın yürüttüğü üyeler. Yetim arkadaşlar zaten dost takımında yürüyor (Friends): burada yer almazlar
+func _keys() -> Array:
+	return ["sensei"] if bool(pr().get("squad", {}).get("orphan", false)) else ["m0", "m1", "sensei"]
+
+
 func _spawn(key: String) -> Node:
 	var lv = int(pr().get("level", 1))
 	var a: Dictionary
@@ -473,10 +485,7 @@ func _process(dt: float) -> void:
 			_despawn_all()
 		return
 	if members.is_empty():
-		var orph: bool = bool(pr().get("squad", {}).get("orphan", false))
-		for k in ["m0", "m1", "sensei"]:
-			if orph and k != "sensei":
-				continue   # yetim arkadaşlar zaten takımında yürüyor (Friends): kopyaları doğmaz
+		for k in _keys():
 			if alive_here(k):
 				members.append({"key": k, "node": null, "down": 0.0})
 	var pp = Game.player.global_position
@@ -512,7 +521,7 @@ func _process(dt: float) -> void:
 				Hud.msg("%s yaralandı ve geri çekildi. Biraz sonra yanına döner." % nm, Color(1, 0.75, 0.5))
 		elif float(m["down"]) > 0.0:
 			m["down"] = float(m["down"]) - 0.4
-		else:
+		elif LazyFx.g("Friends").make_room(fid(m["key"])):
 			m["node"] = _spawn(m["key"])
 		i += 1
 
@@ -576,6 +585,9 @@ func _talk(key: String) -> void:
 	Hud.dialog(who, txt, extra + [
 		{"label": "Takım: köyde bekleyin (tek başıma gideceğim)", "cb": func():
 			sq["follow"] = false
+			for k in _keys():   # dost takımında da olan üye köyde kalır
+				if LazyFx.g("Friends").all().has(fid(k)):
+					LazyFx.g("Friends").all()[fid(k)]["party"] = false
 			_despawn_all()
 			Hud.msg("Takımın köyde bekliyor. Tekrar çağırmak için: Tab > Görevler > Takımı çağır.", Color(0.7, 0.9, 1.0))},
 		{"label": "Devam edelim", "cb": func(): pass}])

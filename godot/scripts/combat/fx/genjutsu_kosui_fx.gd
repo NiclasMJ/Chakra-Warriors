@@ -70,16 +70,18 @@ static func use(who: Node3D) -> void:
 	Sfx.play("wind", who.global_position + Vector3.UP, 1.9, 0.3)
 	var R_now = R_WIND if _windy(who) else R
 	var s = {"t": 0.0, "scan": 0.0, "mi": null}
+	var who_w = weakref(who)   # yakalanan düğüm silinince motor her karede uyarı basıyordu
 	var fn = func(dt: float) -> bool:
+		var who_ = who_w.get_ref()
 		s["t"] += dt
 		(s["mi"] as GeometryInstance3D).set_instance_shader_parameter("age", float(s["t"]) + 20.0)
-		if float(s["t"]) >= LIFE or not is_instance_valid(who):
+		if float(s["t"]) >= LIFE or not is_instance_valid(who_):
 			return true
 		s["scan"] = float(s["scan"]) - dt
 		if float(s["scan"]) <= 0.0:
 			s["scan"] = 0.2
 			for f in Kit.fighters():
-				if f.is_dead() or f.get("statuses") == null or Combat.hostile(who, f) or f.global_position.distance_to(s["c"]) > R_now:
+				if f.is_dead() or f.get("statuses") == null or Combat.hostile(who_, f) or f.global_position.distance_to(s["c"]) > R_now:
 					continue
 				var had = false
 				for g in GEN:

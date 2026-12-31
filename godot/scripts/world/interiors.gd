@@ -32,6 +32,7 @@ var body: StaticBody3D
 const SEAT_LAYER := 16
 var seat_body: StaticBody3D
 var busy := false
+var _gen := 0   # abort() artırır: kararma beklenirken oda bırakıldıysa (menüye dönüş, ölüm) süren geçiş yarıda kesilir
 var spawn_q: Array = []
 var entry_yaw := 0.0
 var rng := RandomNumberGenerator.new()
@@ -138,7 +139,11 @@ func enter(it: Dictionary) -> void:
 	door = it
 	entry_yaw = Game.player.yaw
 	Sfx.play("step", Game.player.global_position, 0.8)
+	var g := _gen
 	await _fade(1.0)
+	if g != _gen:
+		_fade(0.0)
+		return
 	# oda kapının tam üstünde kurulur (görev masası vb. hangi köyde olduğunu konumdan anlar)
 	var op: Vector3 = it.get("out", it["pos"])
 	origin = Vector3(op.x, Game.terrain_height(op.x, op.z) + ALT, op.z)
@@ -170,7 +175,12 @@ func enter(it: Dictionary) -> void:
 		Hud.msg(Lang.t("Babanın sözü aklına geliyor: «Ana salonda, sağdan yedinci tataminin altında...»"), Color(0.95, 0.45, 0.4), 7.0)
 	await _view_build()   # pencere manzarası (varsa): ekran kararıkken çekilir
 	await _drain_spawns()   # kişiler ekran kararıkken kurulsun (girişten sonra kare kare takılma: 2026-12-02 kule)
+	if g != _gen:
+		_fade(0.0)
+		return
 	await _fade(0.0)
+	if g != _gen:
+		return
 	var tw = create_tween()
 	tw.tween_property(title_lbl, "modulate:a", 1.0, 0.3)
 	tw.tween_interval(1.4)
@@ -185,7 +195,11 @@ func exit() -> void:
 		Hud.msg(Lang.t("Zirve sürüyor: toplantı bitmeden salondan çıkamazsın."), Color(1, 0.8, 0.5), 3.0)
 		return   # 2026-12-01 Discord: toplantı bitmeden çıkınca oyun çöküyordu
 	busy = true
+	var g := _gen
 	await _fade(1.0)
+	if g != _gen:
+		_fade(0.0)
+		return
 	_clear()
 	var was = inside
 	inside = ""
@@ -200,6 +214,8 @@ func exit() -> void:
 	if was == "gamble":
 		LazyFx.g("Gamble").outside(p)   # kaybeden kumarbaz kapıda bekliyorsa
 	await _fade(0.0)
+	if g != _gen:
+		return
 	busy = false
 
 
@@ -209,7 +225,11 @@ func switch_room(kind: String, vid: String) -> void:
 		return
 	busy = true
 	Sfx.play("step", Game.player.global_position, 0.8)
+	var g := _gen
 	await _fade(1.0)
+	if g != _gen:
+		_fade(0.0)
+		return
 	_clear()
 	var d2: Dictionary = door.duplicate()
 	d2["vid"] = vid
@@ -230,7 +250,12 @@ func switch_room(kind: String, vid: String) -> void:
 	title_lbl.text = Lang.t(TITLES[kind]) if kind == "home_player" else {"konsey": Lang.t("Konsey Salonu"), "zirve": Lang.t("Kage Zirvesi Salonu")}.get(kind, ((Lang.t("%s Köy Meclisi — Liderin Ofisi") % String(Game.village(vid).get("name", ""))) if Progress.minor_leader(vid) else Lang.t("%s Kulesi — Kage Ofisi") % Progress.kage_title(vid)))
 	await _view_build()   # pencere manzarası (varsa): ekran kararıkken çekilir
 	await _drain_spawns()   # kişiler ekran kararıkken kurulsun (girişten sonra kare kare takılma: 2026-12-02 kule)
+	if g != _gen:
+		_fade(0.0)
+		return
 	await _fade(0.0)
+	if g != _gen:
+		return
 	var tw = create_tween()
 	tw.tween_property(title_lbl, "modulate:a", 1.0, 0.3)
 	tw.tween_interval(1.4)
@@ -240,6 +265,7 @@ func switch_room(kind: String, vid: String) -> void:
 
 ## Işınlamadan odayı kapat (oyuncu öldü / başka yere taşındı)
 func abort() -> void:
+	_gen += 1
 	var was = inside
 	_clear()
 	inside = ""
@@ -537,7 +563,12 @@ func lamp(x: float, y: float, d: float, col := Color(1.0, 0.78, 0.5), energy := 
 	l.light_energy = energy
 	l.omni_range = rng_
 	l.omni_attenuation = 1.2
+	if shadow and Game.dx11:   # DirectX 11: her gölgeli lamba bütün odayı bir kez daha çizdirir (4 lamba: 36 FPS) -> odada tek gölgeli lamba
+		shadow = not room.has_meta("dx_lamp")
+		room.set_meta("dx_lamp", true)
 	l.shadow_enabled = shadow   # iç mekânda eşya / karakter gölgesi (oda başına birkaç lamba: ucuz; büyük salonda yalnız biri)
+	if shadow and Game.dx11:
+		l.light_specular = Game.Dx11Fix.LAMP_MARK
 	l.shadow_blur = 0.8   # 1.5: lamba gölgesinin kenarı noktalı desene dönüşüyordu
 	l.shadow_bias = 0.06
 	room.add_child(l)
@@ -7249,11 +7280,17 @@ func goto_local(x: float, d: float, yaw_deg: float, title := "") -> void:
 	if busy or inside == "":
 		return
 	busy = true
+	var g := _gen
 	await _fade(1.0)
+	if g != _gen:
+		_fade(0.0)
+		return
 	_teleport(L(x, 0.05, d), yaw_deg)
 	_safe.clear()
 	_room_for_cam.call_deferred()
 	await _fade(0.0)
+	if g != _gen:
+		return
 	if title != "":
 		title_lbl.text = title
 		var tw = create_tween()

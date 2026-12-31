@@ -54,10 +54,10 @@ static func _rise(t: Node3D) -> void:
 		var h = randf_range(0.7, 1.2)
 		var tw = mi.create_tween()
 		tw.tween_interval(k * 0.025)
-		tw.tween_method(func(v: float):
+		tw.tween_method(Combat.if_alive([mi], func(v: float):
 			if is_instance_valid(mi):
 				mi.global_position = c + o * (1.0 + v * 0.5) + Vector3.UP * h * v
-				mi.scale = Vector3.ONE * (1.0 - v * v), 0.0, 1.0, 0.55)
+				mi.scale = Vector3.ONE * (1.0 - v * v)), 0.0, 1.0, 0.55)
 		tw.tween_callback(mi.queue_free)
 
 
@@ -87,9 +87,9 @@ static func _pose(who: Node3D) -> void:
 	]}, 1.0)
 	if m.has_method("hold_temp"):
 		m.hold_temp("gedokuyaku", 0.45, "Left", 1.0, 0.0, false, true)
-	who.get_tree().create_timer(0.52).timeout.connect(func():
+	who.get_tree().create_timer(0.52).timeout.connect(Combat.if_alive([m], func():
 		if is_instance_valid(m) and m.overlay != null:
-			m.overlay.stop_keys())
+			m.overlay.stop_keys()))
 
 
 ## Zehirli yoldaş (kendisi hariç), en yakını
@@ -114,10 +114,10 @@ static func _toss(who: Node3D, t: Node3D) -> void:
 	Kit.scene().add_child(mi)
 	mi.global_position = from
 	var tw = mi.create_tween()
-	tw.tween_method(func(v: float):
+	tw.tween_method(Combat.if_alive([mi, t], func(v: float):
 		if is_instance_valid(mi) and is_instance_valid(t):
 			mi.global_position = from.lerp(Kit.chest(t), v) + Vector3.UP * sin(v * PI) * 0.8
-			mi.rotation = Vector3(v * 14.0, v * 5.0, 0.0), 0.0, 1.0, 0.32)
+			mi.rotation = Vector3(v * 14.0, v * 5.0, 0.0)), 0.0, 1.0, 0.32)
 	tw.tween_callback(func():
 		if is_instance_valid(mi):
 			mi.queue_free()
@@ -127,13 +127,13 @@ static func _toss(who: Node3D, t: Node3D) -> void:
 static func use(who: Node3D) -> void:
 	_pose(who)
 	var ally = ally_in_need(who) if Doku.left(who) <= 0.0 else null
-	who.get_tree().create_timer(0.24).timeout.connect(func():
+	who.get_tree().create_timer(0.24).timeout.connect(Combat.if_alive([who], func():
 		if not is_instance_valid(who):
 			return
 		if ally != null and is_instance_valid(ally):
 			_toss(who, ally)
 		else:
-			_apply(who))
+			_apply(who)))
 
 
 ## Düşman aleti (Projectile.tool -> ALET_FX). Mermi yok.

@@ -8,6 +8,7 @@ extends RefCounted
 ## Bölge küçüldükçe (onarım, dışından içine) dışında kalan örnekler eski hâline döner. Girilebilen / etkileşimli binalar
 ## (dükkân, görev yeri) ayakta kalır.
 
+const MmSleep = preload("res://scripts/world/mm_sleep.gd")
 const GCELL := 12.0
 const VL = preload("res://scripts/world/village_life.gd")
 const MC = preload("res://scripts/world/mesh_cut.gd")
@@ -284,6 +285,7 @@ static func _index(st: Dictionary, z: Dictionary, root: Node3D, host: Node) -> v
 			var fm: MultiMesh = fmi.multimesh
 			if fm == null or fm.mesh == null or fm.mesh.get_aabb().size.z > 0.05 or fm.mesh.get_aabb().size.y > 2.0:
 				continue
+			MmSleep.wake(fm, true)
 			for fi in fm.instance_count:
 				var fx: Transform3D = fm.get_instance_transform(fi)
 				if fx.basis.get_scale().y < 20.0:
@@ -371,6 +373,7 @@ static func _index(st: Dictionary, z: Dictionary, root: Node3D, host: Node) -> v
 		if not is_instance_valid(mmi):
 			continue
 		var mm: MultiMesh = mmi.multimesh
+		MmSleep.wake(mm, true)
 		if mm == null or mm.mesh == null or mm.instance_count == 0:
 			continue
 		var gx: Transform3D = mmi.global_transform

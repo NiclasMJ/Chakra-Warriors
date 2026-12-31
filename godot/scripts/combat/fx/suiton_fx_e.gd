@@ -212,7 +212,7 @@ static func _flatm(key: String, col: Color, add := false) -> StandardMaterial3D:
 static func _smat(key: String, code: String) -> ShaderMaterial:
 	return _c("s_" + key, func():
 		var sh = Shader.new()
-		sh.code = code
+		sh.code = Game.sh(code)
 		var m = ShaderMaterial.new()
 		m.shader = sh
 		return m)
@@ -689,27 +689,30 @@ static func _shark_wake(sh: Node3D, ln: float, n := 30) -> GPUParticles3D:
 ## Ref: iki avucun önünde beyaz yıldız patlaması, çevreye savrulan iri gözyaşı damlaları; ardından damla yağmuru.
 static func suiton_mizu_arare(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 26.0)
+	var tt_w = Combat.weak(tt)
 	pj.busy(c, 1.2)
 	pj.anim(c, "push", 1.0)
 	L.gather(pj, (pj.hand_pos(c, true) + pj.hand_pos(c, false)) * 0.5 + c.face_dir() * 0.4, 0.9, 10, 0.2, 0.2)
-	pj.after(0.2, func():
+	pj.after(0.2, Combat.if_alive([c], func():
+		var tt_ = tt_w.get_ref()
 		if not pj.live(c):
 			return
-		var d0 = pj._face(c, tt)
+		var d0 = pj._face(c, tt_)
 		var palm = (pj.hand_pos(c, true) + pj.hand_pos(c, false)) * 0.5 + d0 * 0.35
 		_arare_flash(pj, palm, d0)
 		_arare_fan(pj, palm, d0)
 		Sfx.play("water", c.global_position, 1.5)
-		pj.every(0.9, 0.06, func(_i, _k):
+		pj.every(0.9, 0.06, Combat.if_alive([c], func(_i, _k):
+			var tt__ = tt_w.get_ref()
 			if not pj.live(c):
 				return
 			var from = (pj.hand_pos(c, true) + pj.hand_pos(c, false)) * 0.5 + d0 * 0.35
-			var dd = pj.aim_at(c, tt, from).rotated(Vector3.UP, randf_range(-0.14, 0.14)) + Vector3.UP * randf_range(-0.05, 0.07)
+			var dd = pj.aim_at(c, tt__, from).rotated(Vector3.UP, randf_range(-0.14, 0.14)) + Vector3.UP * randf_range(-0.05, 0.07)
 			var dm = L.wmi(L.drop_mesh(), {"alpha": 0.9, "line": 0.14, "flow": 4.0, "streak": 1.4, "neard": 2.5})
 			dm.scale = Vector3.ONE * randf_range(0.5, 0.62)
 			var dn = dd.normalized()
 			pj.shot(c, from, dn, 36.0, dm, pj.inf(c, "suiton_mizu_arare", 0.085, {"knock": 1.5, "kind": "light", "element": "suiton"}), null, false, 1.0, func(p, _h):
-				_arare_pop(pj, p, dn)), Callable()))
+				_arare_pop(pj, p, dn))), Callable())))
 
 
 static func _arare_flash(h: Node, at: Vector3, d: Vector3) -> void:
@@ -770,6 +773,7 @@ static func suiton_suikoudan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 static func j_suiton_suikoudan(j, c: Node3D, t: Node3D) -> void:
 	var m = j._mult(c) * j._elem_bonus(c, "suiton")
 	var pr = Projectile.new()
+	var pr_w = Combat.weak(pr)
 	pr.shooter = c
 	pr.vel = j._aim(c, t) * 15.0   # anime Kisame: köpekbalığı görünür hızla yüzerek gelir
 	pr.radius = 1.2
@@ -789,7 +793,8 @@ static func j_suiton_suikoudan(j, c: Node3D, t: Node3D) -> void:
 		sk.position.y = sin(tt * 3.0) * 0.12
 		sk.rotation.z = sin(tt * 2.2) * 0.08
 	pr.on_hit = func(pos: Vector3, _tg: Node3D) -> void:
-		_suikoudan_burst(j, pos, pr.global_basis if is_instance_valid(pr) else Basis(), ln)
+		var pr_ = pr_w.get_ref()
+		_suikoudan_burst(j, pos, pr_.global_basis if is_instance_valid(pr_) else Basis(), ln)
 		Sfx.play("water", pos)
 	j.get_tree().current_scene.add_child(pr)
 	pr.global_position = j._hand(c)
@@ -1442,14 +1447,14 @@ static func suiton_gosuikyaku_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> v
 		tw.tween_method(setb, 1.0, 2.1, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.tween_interval(9.4)
 		tw.tween_method(setb, 2.1, 1.0, 0.3)
-		tw.tween_callback(func():
+		tw.tween_callback(Combat.if_alive([m], func():
 			if is_instance_valid(m) and m.get("overlay"):
 				for bn in bones:
-					m.overlay.bulk.erase(bn))
+					m.overlay.bulk.erase(bn)))
 	for k in 12:   # gövdeden bacaklara süzülen su boncukları
 		var q = Vector3(randf_range(-0.3, 0.3), randf_range(0.9, 1.5), randf_range(-0.25, 0.25))
 		var foot = Vector3(0.18 if k % 2 == 0 else -0.18, 0.35, 0.0)
-		pj.after(k * 0.02, func():
+		pj.after(k * 0.02, Combat.if_alive([c], func():
 			if pj.live(c):
 				var bd = L.wmi(L.sphere_mesh(), {"alpha": 0.9, "line": 0.16, "flow": 3.0})
 				c.add_child(bd)
@@ -1457,13 +1462,13 @@ static func suiton_gosuikyaku_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> v
 				bd.scale = Vector3(0.07, 0.12, 0.07)
 				var bt = bd.create_tween()
 				bt.tween_property(bd, "position", foot, 0.25).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-				bt.tween_callback(bd.queue_free))
-	pj.after(0.27, func():
+				bt.tween_callback(bd.queue_free)))
+	pj.after(0.27, Combat.if_alive([c], func():
 		if pj.live(c):
-			L.ripple(pj, pj.gp(c.global_position), 0.2, 1.3, 0.4, {"foam": 0.8}))
-	pj.every(10.0, 0.5, func(_i, _k):   # şişkin bacaklardan damlayan su
+			L.ripple(pj, pj.gp(c.global_position), 0.2, 1.3, 0.4, {"foam": 0.8})))
+	pj.every(10.0, 0.5, Combat.if_alive([c], func(_i, _k):   # şişkin bacaklardan damlayan su
 		if pj.live(c):
-			L.spray(pj, c.global_position + Vector3.UP * 0.5, Vector3.DOWN, {"n": 3, "spread": 40.0, "vmin": 0.3, "vmax": 1.0, "life": 0.4, "smin": 0.06, "smax": 0.1, "r": 0.25}))
+			L.spray(pj, c.global_position + Vector3.UP * 0.5, Vector3.DOWN, {"n": 3, "spread": 40.0, "vmin": 0.3, "vmax": 1.0, "life": 0.4, "smin": 0.06, "smax": 0.1, "r": 0.25})))
 	pj.busy(c, 0.85)
 	pj.anim(c, "crouch", 2.0)
 	Sfx.play("water", c.global_position, 1.3)
@@ -1784,11 +1789,13 @@ static func suiton_suikosandan_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> 
 			var sh = _shark(ln, {"neard": 4.5})
 			var from: Vector3 = pj.gp(cc.global_position + d * 1.2 + side * (k - 2) * 0.55)
 			pj.scene_add(sh, from)
+			var sh_w = weakref(sh)
 			var ph = k * 1.3
 			var s = {"last": from, "out": false}
 			var sink = _sr(0.36) * ln * 0.85 + 0.06   # gövde yerin altında: yalnız sırt yüzgeci dışarıda
 			var swim = func(i, u):
-				if not is_instance_valid(sh):
+				var sh1: Node3D = sh_w.get_ref()
+				if sh1 == null:
 					return
 				var x = tw.get_ref() if tw else null
 				var to: Vector3 = pj.gp(x.global_position) if x != null and pj.live(x) else aim0
@@ -1804,7 +1811,7 @@ static func suiton_suikosandan_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> 
 					var q = u / 0.62
 					p = from.lerp(a, q) + sd * sin(q * 7.0 + ph) * 0.7 * (1.0 - q)
 					p.y = Game.jutsu_floor_at(p).y - sink
-					_shark_pose(sh, i * 0.025, 0.0, 1.5)
+					_shark_pose(sh1, i * 0.025, 0.0, 1.5)
 					if i % 2 == 0:   # yüzgecin açtığı V dalgası
 						L.ripple(pj, p, 0.15, 0.9, 0.4, {"foam": 1.0, "alpha": 0.75})
 					if i % 5 == 0:
@@ -1816,18 +1823,19 @@ static func suiton_suikosandan_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> 
 						L.spray(pj, a + Vector3.UP * 0.2, Vector3.UP, {"n": 22, "spread": 35.0, "vmin": 4.0, "vmax": 8.0, "life": 0.6, "smin": 0.12, "smax": 0.24, "foam": 0.35, "r": 0.5})
 						L.ripple(pj, a, 0.4, 2.2, 0.5, {"foam": 1.0})
 					p = a.lerp(to + Vector3.UP * 0.8, q) + Vector3.UP * sin(q * PI) * 3.2
-					_shark_pose(sh, i * 0.025, 0.15 + 0.5 * q, 1.0)
+					_shark_pose(sh1, i * 0.025, 0.15 + 0.5 * q, 1.0)
 				var mv: Vector3 = p - s["last"]
 				if mv.length() > 0.01:
 					var mn = mv.normalized()
-					sh.global_basis = Basis.looking_at(mn, Vector3.UP if absf(mn.y) < 0.95 else dn)   # burun -Z hareket yönünde
-				sh.global_position = p
+					sh1.global_basis = Basis.looking_at(mn, Vector3.UP if absf(mn.y) < 0.95 else dn)   # burun -Z hareket yönünde
+				sh1.global_position = p
 				s["last"] = p
 			var land = func():
-				if not is_instance_valid(sh):
+				var sh2: Node3D = sh_w.get_ref()
+				if sh2 == null:
 					return
-				var p = sh.global_position
-				sh.queue_free()
+				var p = sh2.global_position
+				sh2.queue_free()
 				L.spray(pj, p, Vector3.UP, {"n": 18, "spread": 85.0, "vmin": 2.5, "vmax": 5.5, "life": 0.55, "smin": 0.12, "smax": 0.22, "foam": 0.3, "r": 0.6})
 				L.puddle(pj, p, 1.3, 1.6, {"alpha": 0.5, "ripple": 0.35})
 				var c2 = cw.get_ref()

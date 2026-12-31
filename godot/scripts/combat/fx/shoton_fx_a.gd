@@ -113,7 +113,7 @@ static func shoton_suishoto(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		S.grow_up(bm, 1.65, 0.14)
 		S.flash_in(bm, 0.3)
 		pj.free_after(1.3, ba)
-	pj.after(0.25, func():
+	pj.after(0.25, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		pj.anim(c, "slash_b", 1.6)
@@ -152,7 +152,7 @@ static func shoton_suishoto(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			tw2.tween_callback(func(): S.shatter(pj, at + Vector3.UP, {"n": 12, "s": 0.22, "r": 0.7, "pal": S.BLUE}))
 			tw2.tween_callback(cl.queue_free)
 			pj.st(h, "bind", 2.4)
-		Sfx.play("clink", c.global_position, 1.4))
+		Sfx.play("clink", c.global_position, 1.4)))
 
 
 # ================================================================== Shōton: Suishō Rokkakuchū (Yeşim Kristal Altıgen Sütunlar)
@@ -240,7 +240,7 @@ static func shoton_suisho_kyo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 				S.sparkles(pj, p.global_position, {"n": 6, "r": 0.6, "pal": S.JADE, "life": 0.5}))
 	tw.tween_callback(root.queue_free)
 	S.sparkles(pj, c.global_position + Vector3.UP * 1.2, {"n": 18, "r": 2.2, "pal": S.JADE})
-	pj.every(4.3, 0.1, func(_i, _k):
+	pj.every(4.3, 0.1, Combat.if_alive([c], func(_i, _k):
 		if not pj.live(c):
 			return
 		for p in pj.get_tree().get_nodes_in_group("projectiles"):
@@ -255,7 +255,7 @@ static func shoton_suisho_kyo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 						bd = pn.global_position.distance_to(p.global_position)
 						best = pn
 				if best:
-					S.flash_in(best, 0.3), Callable())
+					S.flash_in(best, 0.3)), Callable())
 	if c is Player:
 		Buffs.add("suisho_kyo", 4.0, {"armor": 0.6, "_name": "Kristal Ayna", "_desc": "mermiler saldırgana geri yansır"})
 	Sfx.play("clink", c.global_position, 1.3)
@@ -268,22 +268,24 @@ static func shoton_suisho_kyo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 static func kessho_rokkaku_shuriken_ranbu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.8)
 	var tt = pj.tg(c, t, 26.0)
+	var tt_w = Combat.weak(tt)
 	var from = c.global_position + Vector3.UP * 1.6
 	S.sparkles(pj, from, {"n": 34, "r": 2.6, "pal": S.SILVER, "life": 1.3, "vmin": 0.1, "vmax": 0.6})
 	S.dust(pj, from, {"n": 20, "r": 1.0, "spread": 180.0, "vmin": 0.5, "vmax": 1.5, "pal": S.SILVER, "life": 0.8})
 	var sm = S.shuriken_mesh(0.42)
 	for k in 14:
-		pj.after(0.15 + k * 0.05, func():
+		pj.after(0.15 + k * 0.05, Combat.if_alive([c], func():
+			var tt_ = tt_w.get_ref()
 			if not pj.live(c):
 				return
 			var star = Node3D.new()
 			star.add_child(S.cmi(sm, {"pal": S.SILVER, "alpha": 0.42, "two": true, "near": 1.0}))
 			var q = from + c.face_dir().cross(Vector3.UP) * randf_range(-2.0, 2.0) + Vector3.UP * randf_range(-0.4, 1.0)
-			var pr = pj.shot(c, q, pj.aim_at(c, tt, q), 36.0, star, pj.inf(c, "kessho_rokkaku_shuriken_ranbu", 0.15, {"knock": 1.5, "kind": "light", "bleed": 2.0}), tt, false, 1.2, func(p, _h):
+			var pr = pj.shot(c, q, pj.aim_at(c, tt_, q), 36.0, star, pj.inf(c, "kessho_rokkaku_shuriken_ranbu", 0.15, {"knock": 1.5, "kind": "light", "bleed": 2.0}), tt_, false, 1.2, func(p, _h):
 				S.chips(pj, p, {"n": 6, "r": 0.2, "vmin": 2.0, "vmax": 5.0, "pal": S.SILVER, "smin": 0.5, "smax": 0.9})
 				S.sparkles(pj, p, {"n": 4, "r": 0.2, "pal": S.SILVER, "life": 0.4}))
 			pr.spin = Vector3(0, 26, 0)
-			S.trail(pr, {"pal": S.SILVER, "n": 16, "life": 0.4, "smin": 0.1, "smax": 0.22}))
+			S.trail(pr, {"pal": S.SILVER, "n": 16, "life": 0.4, "smin": 0.1, "smax": 0.22})))
 	Sfx.play("clink", from, 1.6)
 
 
@@ -333,11 +335,11 @@ static func suisho_bunshin_no_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> voi
 		tw.tween_callback(func():
 			S.shatter(pj, at + Vector3.UP, {"n": 14, "s": 0.18, "r": 0.9, "pal": S.JADE, "v": 4.0}))
 		tw.tween_callback(root.queue_free)
-		pj.after(0.35, func():
+		pj.after(0.35, Combat.if_alive([c], func():
 			if pj.live(c):
 				pj.decoy(c, at, 10.0, func(pos):
 					S.shatter(pj, pos + Vector3.UP, {"n": 16, "s": 0.2, "r": 0.8, "pal": S.JADE, "v": 5.0})
-					S.dust(pj, pos + Vector3.UP, {"n": 24, "pal": S.JADE, "spread": 180.0, "vmin": 1.0, "vmax": 4.0})))
+					S.dust(pj, pos + Vector3.UP, {"n": 24, "pal": S.JADE, "spread": 180.0, "vmin": 1.0, "vmax": 4.0}))))
 	Sfx.play("clink", c.global_position, 1.3)
 
 
@@ -421,7 +423,7 @@ static func shoton_suisho_yari(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 26.0)
 	pj.busy(c, 0.9)
 	S.sparkles(pj, pj.hand_pos(c) + Vector3.UP * 0.3, {"n": 18, "r": 0.9, "pal": S.SILVER, "life": 0.5, "vmin": 0.2, "vmax": 0.6})
-	pj.after(0.4, func():
+	pj.after(0.4, Combat.if_alive([c], func():
 		if not pj.live(c):
 			return
 		var o = pj.hand_pos(c) + Vector3.UP * 0.3
@@ -449,7 +451,7 @@ static func shoton_suisho_yari(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			var tw = root.create_tween()
 			tw.tween_interval(1.7)
 			tw.tween_callback(func(): _sink(root, 1.9, 0.3)))
-		S.trail(pr, {"pal": S.SILVER, "n": 26, "life": 0.5, "r": 0.3}))
+		S.trail(pr, {"pal": S.SILVER, "n": 26, "life": 0.5, "r": 0.3})))
 	Sfx.play("whoosh", c.global_position, 0.9)
 
 
@@ -461,7 +463,7 @@ static func shoton_suisho_hado(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 1.2)
 	var d = pj.fwd(c, t)
 	for k in 6:
-		pj.after(0.2 + k * 0.08, func():
+		pj.after(0.2 + k * 0.08, Combat.if_alive([c], func():
 			if not pj.live(c):
 				return
 			var p = c.global_position + Vector3.UP * 1.0 + d * (2.0 + k * 2.4)
@@ -471,7 +473,7 @@ static func shoton_suisho_hado(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				"vmin": 0.8, "vmax": 2.0, "g": Vector3(0, -0.3, 0), "smin": 0.7, "smax": 1.3, "cols": [Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0.0)], "alpha": 0.85, "pal": S.PINK})
 			S.put(pj, gem, p)
 			gem.emitting = true
-			S.free_later(pj, gem, 1.6))
+			S.free_later(pj, gem, 1.6)))
 	pj.after(0.6, func():
 		for e in pj.enemies_near(c, c.global_position + d * 8.0, 8.0):
 			if not (is_instance_valid(e) and not e.is_dead()):
@@ -518,7 +520,7 @@ static func shoton_suisho_hari(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.8)
 	var needle = S.prism_mesh(1.2, 0.07, 0.4, 0, 6)
 	for k in 10:
-		pj.after(0.2 + k * 0.03, func():
+		pj.after(0.2 + k * 0.03, Combat.if_alive([c], func():
 			if not pj.live(c):
 				return
 			var o = pj.hand_pos(c)
@@ -531,7 +533,7 @@ static func shoton_suisho_hari(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			var pr = pj.shot(c, o, dir, 40.0, nd, pj.inf(c, "shoton_suisho_hari", 0.22, {"knock": 2.0, "kind": "light", "bleed": 1.0}), null, false, 0.9, func(pp, _h):
 				_bloom(pj, pj.gp(pp)))
 			if k % 2 == 0:
-				S.trail(pr, {"n": 10, "life": 0.3, "smin": 0.08, "smax": 0.16}))
+				S.trail(pr, {"n": 10, "life": 0.3, "smin": 0.08, "smax": 0.16})))
 	Sfx.play("whoosh", c.global_position, 1.6)
 
 
@@ -558,6 +560,7 @@ static func _bloom(pj: PathJutsu, at: Vector3) -> void:
 ## prizma pullu altıgen halkalardan, başın kıvrılarak çizdiği yolu izler, yol boyunca pırıltı dökülür. Hedefe dalınca kristal
 ## patlar, yer altıgen kristalle kaplanır, dışa eğik sütunlar fışkırır; gövde halka halka kırılıp dağılır.
 static func shoton_hasho_koryu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 30.0)
 	pj.busy(c, 1.4)
 	var a = c.global_position + Vector3.UP * 2.0 - c.face_dir() * 1.5
@@ -565,6 +568,8 @@ static func shoton_hasho_koryu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	S.carpet(pj, c.global_position - c.face_dir() * 1.5, 3.2, 1.2, {"t": 0.35})
 	S.sparkles(pj, a, {"n": 24, "r": 1.4, "life": 0.7})
 	var head = Node3D.new()
+	var head_w2 = Combat.weak(head)
+	var head_w = Combat.weak(head)
 	pj.scene_add(head, a)
 	var hm = _hasho_head()
 	head.add_child(hm)
@@ -577,7 +582,10 @@ static func shoton_hasho_koryu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	S.trail(head, {"n": 30, "life": 0.6, "r": 0.6, "smin": 0.14, "smax": 0.3})
 	_hasho_body(pj, head)
 	pj.after(0.3, func():
-		pj.slither(head, a + Vector3.UP * 3.0, b2, 1.0, 2.2, func():
+		var head_ = head_w.get_ref()
+		pj.slither(head_, a + Vector3.UP * 3.0, b2, 1.0, 2.2, func():
+			var head__ = head_w.get_ref()
+			var c__: Node3D = c_w.get_ref()
 			S.shatter(pj, b2 + Vector3.UP, {"n": 22, "s": 0.3, "r": 1.5, "v": 7.0, "up": 5.0})
 			pj.shake(0.6)
 			S.carpet(pj, b2, 4.5, 2.2, {"t": 0.35})
@@ -585,16 +593,18 @@ static func shoton_hasho_koryu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				var an = k * TAU / 10.0
 				var hgt = randf_range(1.2, 2.4)
 				var sp = S.cmi(S.prism_mesh(snappedf(hgt, 0.1), randf_range(0.2, 0.32), 0.45, k % 4), {"pal": S.PINK, "alpha": 0.82, "outline": true, "ow": 0.02, "near": 1.5})
+				var sp_w = Combat.weak(sp)
 				S.put(pj, sp, pj.gp(b2 + Vector3(cos(an), 0, sin(an)) * randf_range(0.8, 3.0)))
 				sp.rotation = Vector3(sin(an) * deg_to_rad(30.0), randf() * TAU, -cos(an) * deg_to_rad(30.0))
 				S.grow_up(sp, hgt + 0.05, 0.15, k * 0.02)
 				var tw = sp.create_tween()
 				tw.tween_interval(2.5)
-				tw.tween_callback(func(): _sink(sp, hgt + 0.1, 0.35))
-			pj.hit(c, b2 + Vector3.UP, 3.8, pj.inf(c, "shoton_hasho_koryu", 2.4, {"knock": 16.0, "launch": 4.0, "kind": "heavy"}))
-			pj.after(0.3, func():
-				if is_instance_valid(head):
-					head.queue_free())))
+				tw.tween_callback(func(): _sink(sp_w.get_ref(), hgt + 0.1, 0.35))
+			pj.hit(c__, b2 + Vector3.UP, 3.8, pj.inf(c__, "shoton_hasho_koryu", 2.4, {"knock": 16.0, "launch": 4.0, "kind": "heavy"}))
+			pj.after(0.3, Combat.if_alive([head__], func():
+				var head___ = head_w2.get_ref()
+				if is_instance_valid(head___):
+					head___.queue_free()))))
 	Sfx.play("roar", c.global_position, 1.3)
 
 
@@ -700,6 +710,6 @@ static func _hasho_body(pj: PathJutsu, head: Node3D) -> void:
 				S.sparkles(pj, sgs.global_position, {"n": 4, "r": 0.5, "life": 0.5})
 	var tw = root.create_tween()
 	tw.tween_method(upd, 0.0, 5.0, 5.0)
-	tw.tween_callback(func():
+	tw.tween_callback(Combat.if_alive([root], func():
 		if is_instance_valid(root):
-			root.queue_free())
+			root.queue_free()))

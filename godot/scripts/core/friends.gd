@@ -375,6 +375,78 @@ static func _on_stage(id: String) -> bool:
 	return false
 
 
+## TEK KİŞİ = TEK BEDEN (2026-12-30 Discord: yanında gezen hoca, görev buluşmasında ikinci kez beliriyordu).
+## Kişi şu an hocanın göreviyle gelen Genin takımında ya da görevdeki öğrencilerinde mi: o sürece bedenini o takım yürütür;
+## dost takımı, ziyaret ve köy hayatı onu ayrıca doğurmaz. Görev bitince dost takımındaysa yine buradan yanına gelir.
+static func on_duty(id: String) -> bool:
+	var me := inst()
+	if me == null:
+		return false
+	var gs = me.get_parent().get_node_or_null("GeninSquad")
+	if gs != null and gs.holds(id):
+		return true
+	var ps = me.get_parent().get_node_or_null("PupilSquad")
+	return ps != null and ps.holds(id)
+
+
+## Kişi yanına savaşçı olarak gelmeden önce: gündelik bedenleri (köylü, ziyaretçi, öteki takımdaki hali) çekilir.
+## Birlikte gidilen etkinlik yolda ise biter; varılmış sahne (idman, yemek) sürüyorsa false: sahne bitene kadar beklenir.
+static func make_room(id: String) -> bool:
+	var me := inst()
+	if me == null:
+		return true
+	if String(me.act.get("id", "")) == id:
+		if String(me.act.get("stage", "")) != "go":
+			return false
+		me._act_end("")
+	for m in me.members.duplicate():
+		if String(m["id"]) == id:
+			me._despawn(m)
+			me.members.erase(m)
+	me._clear_daily(id)
+	return true
+
+
+## Köyünde yaşarken tanıştığın jinchūriki (2026-12-30 Discord: "jinchūriki ile konuşunca kayboluyor"): tanışmak onu yerinden
+## etmez. Köyünün antrenman alanında yaşamaya devam eder ve gündelik bedenini TailedBeasts yürütür; dost sistemi onu ayrıca
+## doğurmaz, köy dışı işe yollamaz. Dönen: içindeki canavar; "" ise (sonradan mühürlenen dost, ev halkın, köyü değişen) normal dost hayatı.
+static func host_beast(f: Dictionary) -> String:
+	if not f.has("jin_name") or String(f.get("beast", "")) == "":
+		return ""
+	var h: Dictionary = TailedBeasts.host_of(String(f["beast"]))
+	if h.is_empty() or h.get("rogue", false) or String(h.get("village", "")) != String(f.get("village", "")):
+		return ""
+	if not is_same(all().get(String(h.get("friend", ""))), f) or _household(f):
+		return ""
+	return String(f["beast"])
+
+
+## Köydeki yerinde mi: "" yerinde, "away" bir süreliğine köy dışında / hastanede, "act" seninle etkinlikte (bedeni o sahne yürütür),
+## "gone" başka bedende ya da artık köyde değil (takımında, görevde, sana doğru yürüyor, kaçırıldı, öldü...)
+static func post_state(id: String) -> String:
+	var f: Dictionary = all().get(id, {})
+	var me := inst()
+	if me != null and String(me.act.get("id", "")) == id:
+		return "act"
+	if f.is_empty() or f.get("party", false) or String(f.get("status", "")) != "" or String(f.get("kage", "")) != "" or f.get("abducted", false) or on_duty(id):
+		return "gone"
+	if me != null and me.visitor != null and is_instance_valid(me.visitor) and String(me.visitor.get_meta("friend_id", "")) == id:
+		return "gone"
+	available(f)   # eski kayıtlardaki aşırı uzun ayrılışı kısaltır
+	return "away" if Time.get_unix_time_from_system() < float(f.get("away", 0.0)) else ""
+
+
+## Kişinin gündelik hayattaki bedenlerini çeker (köydeki yeri, işinin başı, ziyaretçi)
+func _clear_daily(id: String) -> void:
+	var life = get_parent().get_node_or_null("VillageLife")
+	for n in get_tree().get_nodes_in_group("talkers"):
+		if not is_instance_valid(n) or String(n.get_meta("friend_id", "")) != id or not n.has_method("vanish"):
+			continue
+		# yalnız gündelik hayatın bedenleri: tören / aile sahnesi gibi kurulu sahnelerin kişisine dokunulmaz
+		if n == visitor or n == present.get(id) or n.has_meta("jinchuriki_of") or (life != null and n.get_parent() == life):
+			n.vanish()
+
+
 ## Başındaki isim etiketi: ad + rütbe, bağ rengiyle
 static func tag(v: Node) -> void:
 	var id = String(v.get_meta("friend_id", ""))
@@ -553,6 +625,8 @@ static func _friend_opts(id: String, v: Node) -> Array:
 	opts.append_array(LazyFx.g("BeastTransfer").friend_options(id, f))   # mühür kabındaki canavarı içine mühürle
 	if f.get("pupil", false):
 		pass   # öğrencin zaten senin takımın (görevlere PupilSquad ile gelir)
+	elif on_duty(id):
+		pass   # görevde zaten yanında: katıl / ayrıl görev bitince
 	elif f.get("party", false):
 		opts.append({"label": "Takımdan ayrıl (köyde bekle)", "cb": func(): set_party(id, false)})
 	elif b >= JOIN_BOND and rank_ok(f):
@@ -1222,6 +1296,8 @@ static func _meet(v: Node, name_over := "", silent := false) -> void:
 	fs[id]["home"] = [snappedf(hp.x, 0.1), snappedf(hp.y, 0.1), snappedf(hp.z, 0.1)]   # haritada bulmak için
 	if clan != "" and String(v.vid) != "":
 		fs[id]["village"] = String(v.vid)
+	if v.has_meta("clan_folk"):
+		fs[id]["cf"] = (v.get_meta("clan_folk") as Array).duplicate()   # klan nüfusundaki kişi: ölünce nüfusta da ölür
 	v.set_meta("friend_id", id)
 	v.display = given
 	v.display_override = given if jh.is_empty() else "%s (%s jinchūriki)" % [given, TailedBeasts._bname(jin)]
@@ -1271,6 +1347,8 @@ static func forget(id: String) -> void:
 	if forget_block(id) != "" or not all().has(id):
 		return
 	var nm = String(all()[id].get("name", ""))
+	for bid in LazyFx.g("BeastTransfer").beasts_of_friend(id):
+		TailedBeasts.host_of(bid).erase("friend")   # unutulan taşıyıcı köyün sıradan jinchūriki'si olarak yaşamaya devam eder
 	all().erase(id)
 	for n in Engine.get_main_loop().get_nodes_in_group("talkers") if Engine.get_main_loop() else []:
 		if is_instance_valid(n) and String(n.get_meta("friend_id", "")) == id:
@@ -1646,7 +1724,7 @@ func _visit(dt: float) -> void:
 		if v.is_empty() or Game.to_map(Game.player.global_position).distance_to(Vector2(v["x"], v["y"])) > float(v["r"]):
 			return
 	var trio := _orphan_trio()
-	var cands = all().keys().filter(func(k): return not all()[k].get("party", false) and available(all()[k]) and not String(all()[k].get("wid", "")) in trio)
+	var cands = all().keys().filter(func(k): return not all()[k].get("party", false) and available(all()[k]) and not on_duty(String(k)) and not String(all()[k].get("wid", "")) in trio and host_beast(all()[k]) == "")   # köyün jinchūriki'si hep yerinde bulunur
 	if cands.is_empty():
 		return
 	var id = String(cands.pick_random())
@@ -1839,6 +1917,8 @@ func _exit_tree() -> void:
 
 
 static func job_of(f: Dictionary) -> String:
+	if host_beast(f) != "":
+		return "antrenman"   # köyün jinchūriki'si: köyünün antrenman alanından ayrılmaz
 	var j = String(f.get("job", "evde"))
 	# gece ev halkı (annen, baban, kardeşin, eşin) evdedir: menü "antrenmanda" derken adam sofrada oturuyordu
 	if j != "görev" and j != "evde" and HomeLife.night() and _household(f):
@@ -1860,6 +1940,9 @@ static func _job_pos(f: Dictionary) -> Vector3:
 	var v = Game.village(String(f.get("village", Progress.home())))
 	if v.is_empty():
 		return Vector3.INF
+	var hb := host_beast(f)
+	if hb != "":
+		return TailedBeasts.where_is(hb)
 	var c = Vector2(float(v["x"]), float(v["y"]))
 	var r = float(v["r"])
 	var seed_a = float(hash(String(f.get("name", ""))) % 1000) / 1000.0
@@ -1990,10 +2073,13 @@ func _world_tick(dt: float) -> void:
 	# işinin başında: yakınındaysan orada durur (sen gidersin; o sana gelmez)
 	for id in present.keys():
 		var n = present[id]
-		if not is_instance_valid(n) or n.global_position.distance_to(pp) > 110.0 or not all().has(id) or not available(all()[id]) or all()[id].get("party", false):
+		if not is_instance_valid(n) or n.global_position.distance_to(pp) > 110.0 or not all().has(id) or not available(all()[id]) or all()[id].get("party", false) or on_duty(id) or host_beast(all()[id]) != "":
 			if is_instance_valid(n):
 				n.queue_free()
 			present.erase(id)
+	if visitor != null and is_instance_valid(visitor) and on_duty(String(visitor.get_meta("friend_id", "-"))):
+		visitor.vanish()   # yanına gelirken görev başladı: artık takımın içinde
+		visitor = null
 	var spawned = 0
 	var busy_id = String(act.get("id", ""))   # birlikte bir şey yapılan dost ikinci kez yerinde belirmez
 	if busy_id != "" and present.has(busy_id):
@@ -2005,7 +2091,7 @@ func _world_tick(dt: float) -> void:
 		if present.has(id) or spawned >= 1 or id == busy_id:
 			continue
 		var f: Dictionary = all()[id]
-		if not available(f) or f.get("party", false):
+		if not available(f) or f.get("party", false) or on_duty(id) or host_beast(f) != "":
 			continue
 		var p = where(id)
 		if p == Vector3.INF or p.distance_to(pp) > 70.0:
@@ -2224,7 +2310,7 @@ func ambush(id: String, kind: String, n: int, title: String, ally: bool, spot :=
 func _fights_tick(dt: float) -> void:
 	for fg in fights.duplicate():
 		fg["t"] = float(fg["t"]) + dt
-		var alive = (fg["foes"] as Array).filter(func(e): return is_instance_valid(e) and not e.is_dead())
+		var alive = (fg["foes"] as Array).filter(func(e): return not Combat.out(e))
 		var al = fg["ally"]
 		var ally_dead = al != null and (not is_instance_valid(al) or al.is_dead())
 		var far = Game.player.global_position.distance_to(fg["at"]) > 250.0 and float(fg["t"]) > float(fg.get("grace", 60.0))   # uzaktaysa yola çıkacak kadar süre
@@ -2769,9 +2855,10 @@ static func revive(id: String) -> void:
 	if f.is_empty() or String(f.get("status", "")) != "öldü":
 		return
 	f["status"] = ""
-	for k in ["buried", "died_t", "killer"]:
+	for k in ["buried", "died_t", "killer", "wdead", "slain_by_player"]:
 		f.erase(k)
 	log_event(f, "Gedō: Rinne Tensei ile hayata döndü")
+	WorldDay.on_revive(id, f, "Gedō: Rinne Tensei ile hayata döndü")
 
 
 func _funeral_tick() -> void:
@@ -2831,7 +2918,8 @@ func _graves_tick() -> void:
 		var gk := false
 		if near and graves.has(vid) and is_instance_valid(graves[vid]) and Time.get_ticks_msec() - int(graves[vid].get_meta("chk", 0)) > 5000:
 			graves[vid].set_meta("chk", Time.get_ticks_msec())   # arazi parça parça yüklenir (Ame suyu / eğimi sonradan gelir): 5 sn'de bir zemine bak
-			if not LazyFx.g("Graveyard").still_ok(vid):
+			var lie: Array = LazyFx.g("Graveyard").dead_of(vid)
+			if not LazyFx.g("Graveyard").still_ok(vid) or (graves[vid].named as Array).any(func(x): return not x in lie):   # dirilenin taşı kalkar
 				graves[vid].queue_free()   # köy kurulunca arazi değişti (eğim): mezarlık yeniden yerleşir
 				graves.erase(vid)
 		if near and not graves.has(vid):
@@ -2961,9 +3049,9 @@ func _start_funeral(id: String) -> void:
 	for s in seq:
 		var who = s[1]
 		var txt = String(s[2])
-		get_tree().create_timer(float(s[0])).timeout.connect(func():
+		get_tree().create_timer(float(s[0])).timeout.connect(Combat.if_alive([who], func():
 			if is_instance_valid(who):
-				who.say(txt, 4.0))
+				who.say(txt, 4.0)))
 	get_tree().create_timer(25.0).timeout.connect(func():
 		Hud.dialog("Cenaze — %s" % f["name"], "Herkes sessizce sırasını bekliyor. Sıra sana geldi.", [
 			{"label": "Tütsü yak", "cb": func(): _end_funeral(id, "Mezarına tütsü yaktın")},
@@ -3349,7 +3437,7 @@ func _process(dt: float) -> void:
 	if t > 0.0:
 		return
 	t = 0.4
-	var ids = party_ids() if _party_ok() else []
+	var ids = party_ids().filter(func(k): return not on_duty(String(k))) if _party_ok() else []
 	# takımdan çıkanları kaldır, yenileri ekle
 	for m in members.duplicate():
 		if not m["id"] in ids:
@@ -3392,7 +3480,8 @@ func _process(dt: float) -> void:
 				injure(m["id"], "savaşta ağır yaralandı")
 		elif float(m["down"]) > 0.0:
 			m["down"] = float(m["down"]) - 0.4
-		else:
+		elif String(act.get("id", "")) != String(m["id"]):   # etkinlikteyken yanında yürüyen zaten o
+			_clear_daily(String(m["id"]))
 			m["node"] = _spawn(m["id"])
 		i += 1
 
@@ -3483,6 +3572,18 @@ func _approach(v: Node) -> void:
 		v.approach = null
 
 
+## İhanet onayı. Dünya pencere açıkken akar: onay anında dost hâlâ takımda ve ayakta mı yeniden bakılır
+func _betray_ask(m: Dictionary, fid: String) -> void:
+	var nm := String(all()[fid]["name"])
+	Hud.confirm(nm, Lang.t("%s takımından çıkıp düşmanın olacak ve aranızdaki bağ tamamen kopacak. Bunun geri dönüşü yok. Emin misin?") % nm, "Evet, ihanet et", func():
+		var n = m.get("node")
+		var c = LazyFx.g("Crime").inst()
+		if c == null or not m in members or n == null or not is_instance_valid(n) or n.is_dead():
+			return
+		members.erase(m)
+		c.betray(n, fid))
+
+
 ## Takımdaki dostun yanında [F]
 func _unhandled_input(ev: InputEvent) -> void:
 	if not ev.is_action_pressed("interact") or Game.player == null or Game.paused:
@@ -3493,10 +3594,6 @@ func _unhandled_input(ev: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			var fid = String(m["id"])
 			var opts = _friend_opts(fid, null)
-			opts.append({"label": "İhanet et (saldır!)", "cb": func():
-				var c = LazyFx.g("Crime").inst()
-				if c:
-					members.erase(m)
-					c.betray(n, fid)})
+			opts.append({"label": "İhanet et (saldır!)", "cb": func(): _betray_ask(m, fid)})
 			Hud.dialog(String(all()[fid]["name"]), greeting(fid), opts)
 			return

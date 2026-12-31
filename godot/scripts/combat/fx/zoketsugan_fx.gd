@@ -42,9 +42,9 @@ static func eat(who: Node3D, mesh: Mesh, done: Callable) -> void:
 	var m = who.get("model")
 	if m != null and m.get("overlay") != null:
 		m.overlay.set_pose("seal", 1.0)
-		Yk.after(who, 0.42, func():
+		Yk.after(who, 0.42, Combat.if_alive([m], func():
 			if is_instance_valid(m):
-				m.overlay.set_pose("seal", 0.0))
+				m.overlay.set_pose("seal", 0.0)))
 	var scene = Yk.root()
 	if scene == null:
 		done.call()
@@ -56,9 +56,9 @@ static func eat(who: Node3D, mesh: Mesh, done: Callable) -> void:
 	mi.global_position = a
 	var tw = mi.create_tween()
 	tw.tween_interval(0.14)
-	tw.tween_method(func(u: float):
+	tw.tween_method(Combat.if_alive([mi, who], func(u: float):
 		if is_instance_valid(mi) and is_instance_valid(who):
-			mi.global_position = a.lerp(mouth(who), u), 0.0, 1.0, 0.16)
+			mi.global_position = a.lerp(mouth(who), u)), 0.0, 1.0, 0.16)
 	tw.tween_callback(func():
 		mi.queue_free()
 		if is_instance_valid(who):
@@ -81,9 +81,9 @@ static func _pulse(who: Node3D) -> void:
 			pts.append(c.lerp(e, u) + f * 0.05 * sin(u * PI) + s * 0.025 * sin(u * 9.0))
 		var mi = Yk.strip(pts, 0.022, m, 0.4)
 		var tw = mi.create_tween()
-		tw.tween_method(func(v: float):
+		tw.tween_method(Combat.if_alive([mi], func(v: float):
 			if is_instance_valid(mi):
-				mi.set_instance_shader_parameter("prog", v), 0.0, 1.0, 0.42)
+				mi.set_instance_shader_parameter("prog", v)), 0.0, 1.0, 0.42)
 		Yk.fade(mi, 0.3, 0.14)
 
 

@@ -277,6 +277,7 @@ const PATHS := {
 	"UI": "res://scripts/ui/ui.gd",
 	"UchihaLife": "res://scripts/core/uchiha_life.gd",
 	"Updater": "res://scripts/core/updater.gd",
+	"DiscordPresence": "res://scripts/core/discord_presence.gd",
 	"VfxSerpent": "res://scripts/combat/vfx_serpent.gd",
 	"VillageBake": "res://scripts/world/village_bake.gd",
 	"VillageRuin": "res://scripts/world/village_ruin.gd",

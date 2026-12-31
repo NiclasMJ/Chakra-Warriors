@@ -184,7 +184,9 @@ static func launch(who: Node3D, start: Vector3, dir: Vector3, _target: Node3D) -
 ## Sekme + yuvarlanma: rakibe değince ya da fitil bitince patlar
 static func _roll(who: Node3D, at: Vector3, v0: Vector3, fuse: float, mult: float) -> void:
 	var s = {"t": 0.0, "v": v0, "fuse": fuse, "n": null, "mi": null, "spark": null}
+	var who_w = weakref(who)   # yakalanan düğüm silinince motor her karede uyarı basıyordu
 	var fn = func(dt: float) -> bool:
+		var who_ = who_w.get_ref()
 		var n: Node3D = s["n"]
 		s["t"] += dt
 		var t: float = s["t"]
@@ -218,16 +220,16 @@ static func _roll(who: Node3D, at: Vector3, v0: Vector3, fuse: float, mult: floa
 		var left = float(s["fuse"]) - t
 		(s["spark"] as GeometryInstance3D).set_instance_shader_parameter("heat", clampf(1.0 - left / 1.2, 0.0, 1.0))
 		var touched = false
-		if is_instance_valid(who):
+		if is_instance_valid(who_):
 			for f in Kit.fighters():
-				if Combat.hostile(who, f) and not f.is_dead() and Combat.capsule_hit(to, f, BALL_R + 0.15):
+				if Combat.hostile(who_, f) and not f.is_dead() and Combat.capsule_hit(to, f, BALL_R + 0.15):
 					touched = true
 					break
 		if touched and left > 0.1:
 			s["fuse"] = t + 0.1
 			left = 0.1
 		if left <= 0.0:
-			_explode(who, to, mult)
+			_explode(who_, to, mult)
 			return true
 		return false
 	var root = Kit.ticker(at, fn)
@@ -277,7 +279,7 @@ static func _explode(who: Node3D, at: Vector3, mult: float) -> void:
 		sc.rotation.y = randf() * TAU
 		var tw = sc.create_tween()
 		tw.tween_interval(6.0)
-		tw.tween_method(func(v: float):
+		tw.tween_method(Combat.if_alive([sc], func(v: float):
 			if is_instance_valid(sc):
-				sc.set_instance_shader_parameter("fade_k", v), 1.0, 0.0, 2.0)
+				sc.set_instance_shader_parameter("fade_k", v)), 1.0, 0.0, 2.0)
 		tw.tween_callback(sc.queue_free)

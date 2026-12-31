@@ -307,7 +307,7 @@ static func _shader(key: String, code: String) -> Shader:
 	var k := "sh:" + key
 	if not _sh.has(k):
 		var s := Shader.new()
-		s.code = code
+		s.code = Game.sh(code)
 		_sh[k] = s
 	return _sh[k]
 
@@ -1080,10 +1080,11 @@ static func ikazuchi_koga(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var d := pj.fwd(c, t)
 	var head := Node3D.new()
 	var hound := _hound(2.6)
+	var hound_w = Combat.weak(hound)
 	hound.position.y = -0.9
 	head.add_child(hound)
 	var spd := 17.0
-	var hit_fx := func(p, _h) -> void:
+	var hit_fx := func(p: Vector3, _h) -> void:
 		_droplets(pj, p, 16, 4.0, 9.0, Vector3.UP, 80.0)
 		_ripple(pj, pj.gp(p), 2.2, 0.7, {"rings": 3.0, "pool": 0.3})
 		_crackle(pj, func() -> Array: return [p], 4, 0.25, 0.05, 1.6)
@@ -1093,6 +1094,7 @@ static func ikazuchi_koga(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var st0 := {"t": 0.0, "off": 0.0, "paw": 0.0}
 	var legs: Array = hound.get_meta("legs")
 	var tick := func(p, dt) -> void:
+		var hound_: Node3D = hound_w.get_ref()
 		st0["t"] += dt
 		var v: Vector3 = p.vel
 		v.y = 0.0
@@ -1102,15 +1104,15 @@ static func ikazuchi_koga(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		p.global_position += side * (off - st0["off"])
 		st0["off"] = off
 		p.global_position.y = Game.jutsu_floor_at(p.global_position).y + 0.9
-		if is_instance_valid(hound):
-			hound.rotation.y = -atan2(cos(st0["t"] * w) * 1.8 * w, spd)
+		if is_instance_valid(hound_):
+			hound_.rotation.y = -atan2(cos(st0["t"] * w) * 1.8 * w, spd)
 			# dörtnala: ön ve arka bacak çiftleri karşıt evrede
 			var ph: float = st0["t"] * 16.0
 			for li in legs.size():
 				var lg: Node3D = legs[li]
 				if is_instance_valid(lg):
 					lg.rotation.x = sin(ph + (0.0 if li < 2 else PI) + (li % 2) * 0.4) * 0.75
-			hound.position.y = -0.9 + absf(sin(ph)) * 0.12
+			hound_.position.y = -0.9 + absf(sin(ph)) * 0.12
 		# pati izleri: ıslak parlayan küçük halkalar
 		st0["paw"] += dt
 		if st0["paw"] > 0.11:
@@ -1202,14 +1204,18 @@ static func ikazuchi_kosen(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 ## Su ve şimşek karışık küre: sıvı yüzeyli çekirdek, çevresinde dönen damla halkası ve iki çapraz akış halkası, ardında
 ## ince ıslak iz; çarpınca sekiz kısa ışın yıldız gibi dışarı kıvrılır, yerde geniş halka.
 static func ikazuchi_ranton_kyu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 0.8)
 	var tt := pj.tg(c, t, 28.0)
+	var tt_w = Combat.weak(tt)
 	var hpos := pj.hand_pos(c, true)
 	_spray(pj, hpos, _m_drop(), _liquid_mat(0.0), 12, 0.3, {"r": 1.0, "vmin": 0.0, "vmax": 0.2, "radial": -10.0, "g": Vector3.ZERO, "expl": 0.5, "align": true, "end_scale": 0.2})
 	var go := func() -> void:
-		if not pj.live(c):
+		var tt_: Node3D = tt_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if not pj.live(c_):
 			return
-		var from := pj.hand_pos(c, true)
+		var from := pj.hand_pos(c_, true)
 		var orb := Node3D.new()
 		var core := _mi(_m_glow_ball(), _liquid_mat())
 		core.scale = Vector3.ONE * 1.3
@@ -1218,6 +1224,7 @@ static func ikazuchi_ranton_kyu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		halo.scale = Vector3.ONE * 2.2
 		orb.add_child(halo)
 		var spin := Node3D.new()
+		var spin_w = Combat.weak(spin)
 		orb.add_child(spin)
 		var dm := _liquid_mat(0.0)
 		for j in 7:
@@ -1232,6 +1239,7 @@ static func ikazuchi_ranton_kyu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			rg.rotation = Vector3(0.6 + j * 1.2, j * 1.4, 0)
 			spin.add_child(rg)
 		var boom := func(p, _h) -> void:
+			var c__: Node3D = c_w.get_ref()
 			for k in 8:
 				var a := k * TAU / 8.0
 				var e: Vector3 = p + Vector3(cos(a), randf_range(-0.3, 0.6), sin(a)) * 4.0
@@ -1239,13 +1247,14 @@ static func ikazuchi_ranton_kyu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_droplets(pj, p, 18, 4.0, 9.0, Vector3.UP, 90.0)
 			_ripple(pj, pj.gp(p), 4.0, 0.9, {"rings": 3.0, "pool": 0.2})
 			_light(pj, p, Color(0.6, 0.85, 1.0), 5.0, 12.0, 0.3)
-			pj.hit(c, p, 4.0, pj.inf(c, "ikazuchi_ranton_kyu", 0.6, {"knock": 6.0, "kind": "heavy", "element": "ranton"}))
-		var pr: Projectile = pj.shot(c, from, pj.aim_at(c, tt, from), 26.0, orb, pj.inf(c, "ikazuchi_ranton_kyu", 1.4, {"knock": 8.0, "kind": "heavy", "element": "ranton", "stun": 0.5}), tt, false, 1.6, boom)
+			pj.hit(c__, p, 4.0, pj.inf(c__, "ikazuchi_ranton_kyu", 0.6, {"knock": 6.0, "kind": "heavy", "element": "ranton"}))
+		var pr: Projectile = pj.shot(c_, from, pj.aim_at(c_, tt_, from), 26.0, orb, pj.inf(c_, "ikazuchi_ranton_kyu", 1.4, {"knock": 8.0, "kind": "heavy", "element": "ranton", "stun": 0.5}), tt_, false, 1.6, boom)
 		_follow_tube(pj, pr, 0.4, 0.03, 10, Vector3.ZERO, 5.0, 8)
 		var sp := func(_p, dt) -> void:
-			if is_instance_valid(spin):
-				spin.rotate_y(dt * 9.0)
-				spin.rotate_x(dt * 3.0)
+			var spin__: Node3D = spin_w.get_ref()
+			if is_instance_valid(spin__):
+				spin__.rotate_y(dt * 9.0)
+				spin__.rotate_x(dt * 3.0)
 		pr.on_tick = sp
 	pj.after(0.3, go)
 	Sfx.play("thunder", c.global_position, 1.3)
@@ -1276,8 +1285,10 @@ static func _dragon_head(s: float) -> Node3D:
 
 
 static func ikazuchi_kaminari_ryu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.1)
 	var tt := pj.tg(c, t, 32.0)
+	var tt_w = Combat.weak(tt)
 	var at := c.global_position + Vector3.UP * 7.0
 	var od: Array = _ellipsoid_offsets(9, 2.2, 0.6, 2.2, 1.6, 2.4)
 	var knot := _cloud(pj, at, od[0], od[1], CLOUD_DARK, CLOUD_DARK_B, 0.05, 3.0)
@@ -1291,7 +1302,9 @@ static func ikazuchi_kaminari_ryu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.after(0.6, close)
 	_beam(pj, _liquid_curve(pj.hand_pos(c, true), at.lerp(pj.hand_pos(c, true), 0.5) + Vector3.RIGHT * 0.8, at, 14, 0.4, 0.0), 0.1, 0.15, 0.15, 0.2, {"r1": 0.05})
 	var go := func() -> void:
-		if not pj.live(c):
+		var tt_: Node3D = tt_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if not pj.live(c_):
 			return
 		var head := Node3D.new()
 		head.add_child(_dragon_head(2.2))
@@ -1306,7 +1319,7 @@ static func ikazuchi_kaminari_ryu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_ran_fissure(pj, g, 6.0, 2.6)
 			_bolt(pj, p + Vector3.UP * 0.5, g + Vector3(randf_range(-3, 3), 0, randf_range(-3, 3)), 0.06, 0.35)
 			_light(pj, p, RAN_LIGHT, 7.0, 14.0, 0.5)
-		var pr: Projectile = pj.shot(c, at, pj.aim_at(c, tt, at), 24.0, head, pj.inf(c, "ikazuchi_kaminari_ryu", 2.4, {"knock": 14.0, "launch": 4.0, "kind": "heavy", "element": "ranton", "stun": 1.0}), tt, false, 2.0, land)
+		var pr: Projectile = pj.shot(c_, at, pj.aim_at(c_, tt_, at), 24.0, head, pj.inf(c_, "ikazuchi_kaminari_ryu", 2.4, {"knock": 14.0, "launch": 4.0, "kind": "heavy", "element": "ranton", "stun": 1.0}), tt_, false, 2.0, land)
 		_follow_tube(pj, pr, 0.75, 0.08, 18, Vector3.ZERO, 3.0, 10)
 		var st0 := {"t": 0.0}
 		var sway := func(p, dt) -> void:
@@ -1759,22 +1772,25 @@ static func jinton_sosai(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 ## Yavaş ilerleyen yarı saydam küre: parlak dış çizgi, kayan enlem halkaları, ekvator çizgisi, içte beyaz-sıcak çekirdek;
 ## ardında sürekli dağılan tanecik izi, geçtiği zeminde pürüzsüz silinmiş daireler kalır.
 static func jinton_kyu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.0)
 	var d := pj.fwd(c, t)
 	_jin_prep(pj, c, 1, 0.7)
 	Sfx.play("genjutsu", c.global_position, 1.4)
 	var go := func() -> void:
-		if not pj.live(c):
+		var c_: Node3D = c_w.get_ref()
+		if not pj.live(c_):
 			return
 		var ball := Node3D.new()
 		var shell := _jin_shell(1, 6.0, 0.03)
+		var shell_w = Combat.weak(shell)
 		shell.scale = Vector3.ONE * 2.0
 		ball.add_child(shell)
 		ball.add_child(_jin_core(0.9, 4.0))
-		var from := c.global_position + Vector3.UP * 2.2 + d * 3.0
+		var from := c_.global_position + Vector3.UP * 2.2 + d * 3.0
 		var on_hit := func(p, _h) -> void:
 			_motes(pj, p, 0.6, 40, 1.1, {"vmin": 1.0, "vmax": 4.0})
-		var pr: Projectile = pj.shot(c, from, d, 8.0, ball, pj.inf(c, "jinton_kyu", 2.8, {"knock": 1.0, "kind": "heavy", "element": "jinton", "hitstop": 0.08}), null, true, 3.6, on_hit)
+		var pr: Projectile = pj.shot(c_, from, d, 8.0, ball, pj.inf(c_, "jinton_kyu", 2.8, {"knock": 1.0, "kind": "heavy", "element": "jinton", "hitstop": 0.08}), null, true, 3.6, on_hit)
 		if pr:
 			pr.radius = 2.1
 			pr.blockable = false
@@ -1784,19 +1800,21 @@ static func jinton_kyu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			gt.tween_property(shell, "scale", Vector3.ONE * 2.0, 0.25).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 			var acc := {"t": 0.0}
 			var tick := func(p, dt) -> void:
+				var shell__: MeshInstance3D = shell_w.get_ref()
+				var c__: Node3D = c_w.get_ref()
 				acc["t"] += dt
-				if is_instance_valid(shell):
-					shell.rotate_y(dt * 0.8)
+				if is_instance_valid(shell__):
+					shell__.rotate_y(dt * 0.8)
 				for q in pj.get_tree().get_nodes_in_group("projectiles"):
-					if q != p and is_instance_valid(q) and q.get("shooter") != c and q.global_position.distance_to(p.global_position) < 2.5:
+					if q != p and is_instance_valid(q) and q.get("shooter") != c__ and q.global_position.distance_to(p.global_position) < 2.5:
 						_motes(pj, q.global_position, 0.3, 18, 0.8, {"vmin": 0.5, "vmax": 2.0})
-						_jin_glow(shell, 0.8)
+						_jin_glow(shell__, 0.8)
 						q.queue_free()
 				if acc["t"] > 0.4:
 					acc["t"] = 0.0
 					WorldDamage.impact(p.global_position, 2.2, {"dmg": 260.0, "kind": "heavy"})
 					_jin_scar(pj, pj.gp(p.global_position), 2.0, 2.4)
-					_jin_glow(shell, 0.0)
+					_jin_glow(shell__, 0.0)
 			pr.on_tick = tick
 	pj.after(0.6, go)
 

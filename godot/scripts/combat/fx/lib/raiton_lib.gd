@@ -282,7 +282,7 @@ static func shader(key: String) -> Shader:
 		"dark":
 			body = SH_DARK
 	var s = Shader.new()
-	s.code = "shader_type spatial;\n" + String(RENDER[key]) + "\n" + SH_NOISE + "\n" + body
+	s.code = Game.sh("shader_type spatial;\n" + String(RENDER[key]) + "\n" + SH_NOISE + "\n" + body)
 	_sh[key] = s
 	return s
 
@@ -934,16 +934,18 @@ static func trail(n: Node3D, col := RAI, w := 0.15, keep := 0.22, jit := 0.08) -
 static func orb(r: float, inner: Color, glow: Color, rim: Color) -> Node3D:
 	var root_n = Node3D.new()
 	var mi = mi_of(sphere_mesh(), plasma_mat(inner, glow, rim))
+	var mi_w = Combat.weak(mi)
 	mi.scale = Vector3.ONE * r * 2.0
 	root_n.add_child(mi)
 	var stt = {"next": 0.0}
 	var p = Pulse.new()
 	p.fn = func(_node, _dt, age) -> bool:
-		if not is_instance_valid(mi):
+		var mi_ = mi_w.get_ref()
+		if not is_instance_valid(mi_):
 			return false
 		if age >= float(stt["next"]):
 			stt["next"] = age + 0.045
-			mi.scale = Vector3(randf_range(0.92, 1.08), randf_range(0.92, 1.08), randf_range(0.92, 1.08)) * r * 2.0
+			mi_.scale = Vector3(randf_range(0.92, 1.08), randf_range(0.92, 1.08), randf_range(0.92, 1.08)) * r * 2.0
 		return true
 	root_n.add_child(p)
 	return root_n
@@ -1012,6 +1014,7 @@ static func debris(g: Vector3, n: int, speed := 6.0, col := Color(0.42, 0.38, 0.
 	var mesh = b.build(Props.toon())
 	for i in n:
 		var mi = mi_of(mesh, null)
+		var mi_w = Combat.weak(mi)
 		root().add_child(mi)
 		mi.global_position = g + Vector3.UP * 0.15
 		mi.scale = Vector3.ONE * randf_range(0.6, 1.6)
@@ -1020,24 +1023,25 @@ static func debris(g: Vector3, n: int, speed := 6.0, col := Color(0.42, 0.38, 0.
 		var stt = {"v": v}
 		var p = Pulse.new()
 		p.fn = func(_node, dt, age) -> bool:
-			if not is_instance_valid(mi):
+			var mi_ = mi_w.get_ref()
+			if not is_instance_valid(mi_):
 				return false
 			if age > 1.6:
-				mi.queue_free()
+				mi_.queue_free()
 				return false
 			var vv: Vector3 = stt["v"]
 			vv.y -= 16.0 * dt
-			var np = mi.global_position + vv * dt
+			var np = mi_.global_position + vv * dt
 			var fl = Game.jutsu_floor_at(np).y
 			if np.y < fl + 0.05:
 				np.y = fl + 0.05
 				vv = vv * 0.3
 				vv.y = absf(vv.y) * 0.3
 			stt["v"] = vv
-			mi.global_position = np
-			mi.rotation += spin * dt * (1.0 if vv.length() > 0.5 else 0.0)
+			mi_.global_position = np
+			mi_.rotation += spin * dt * (1.0 if vv.length() > 0.5 else 0.0)
 			if age > 1.2:
-				mi.scale *= 0.85
+				mi_.scale *= 0.85
 			return true
 		mi.add_child(p)
 

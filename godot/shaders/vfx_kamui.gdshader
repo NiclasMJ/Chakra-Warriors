@@ -70,6 +70,9 @@ void fragment() {
 	ALBEDO = col;
 	// yumuşak kesişim: zemine / duvara değdiği yerde düz kesik çizgi yerine 1.2 m'de söner
 	float dz = texture(depth_tex, SCREEN_UV).r;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	dz = dz * 2.0 - 1.0;
+#endif
 	vec4 vp = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, dz, 1.0);
 	float scene_z = -vp.z / vp.w;
 	float near_fade = clamp((scene_z - (-VERTEX.z)) / 1.2, 0.0, 1.0);

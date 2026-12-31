@@ -77,9 +77,9 @@ static func _h(who: Node3D) -> float:
 
 
 static func _after(who: Node3D, t: float, fn: Callable) -> void:
-	who.get_tree().create_timer(t).timeout.connect(func():
+	who.get_tree().create_timer(t).timeout.connect(Combat.if_alive([who], func():
 		if is_instance_valid(who):
-			fn.call())
+			fn.call()))
 
 
 static func _foe(who: Node3D, r: float) -> Node3D:
@@ -111,7 +111,7 @@ static func _splinters(p: Vector3, d: Vector3, n: int) -> void:
 		b.size = Vector3(0.03, 0.012, 0.12)
 		_c["chip"] = b
 		var s = Shader.new()
-		s.code = SPARK_SH
+		s.code = Game.sh(SPARK_SH)
 		var m = ShaderMaterial.new()
 		m.shader = s
 		_c["chipm"] = m
@@ -135,7 +135,7 @@ static func _splinters(p: Vector3, d: Vector3, n: int) -> void:
 	mi.global_transform = Transform3D.IDENTITY
 	var T = 0.42
 	var tw = mi.create_tween()
-	tw.tween_method(func(t: float):
+	tw.tween_method(Combat.if_alive([mi], func(t: float):
 		if not is_instance_valid(mi):
 			return
 		for i in n:
@@ -143,7 +143,7 @@ static func _splinters(p: Vector3, d: Vector3, n: int) -> void:
 			var q = p + (e[0] as Vector3) * t + Vector3.DOWN * 9.0 * t * t
 			mm.set_instance_transform(i, Transform3D(Basis(Vector3(0.5, 0.7, 0.2).normalized(), float(e[1]) + float(e[2]) * t), q))
 			var c: Color = e[3]
-			mm.set_instance_color(i, Color(c.r, c.g, c.b, 1.0 - t / T)), 0.0, T, T)
+			mm.set_instance_color(i, Color(c.r, c.g, c.b, 1.0 - t / T))), 0.0, T, T)
 	tw.tween_callback(mi.queue_free)
 
 
@@ -279,7 +279,7 @@ static func flail(who: Node3D, dmg: float) -> void:
 	var st = {"tick": -1, "slam": false}
 	var a0 = atan2(f0.x, f0.z) - PI * 0.5   # sol yandan başlar
 	var tw = disc.create_tween()
-	tw.tween_method(func(k: float):
+	tw.tween_method(Combat.if_alive([disc, who], func(k: float):
 		if not is_instance_valid(disc) or not is_instance_valid(who):
 			return
 		var c = who.global_position + Vector3.UP * 1.15
@@ -313,7 +313,7 @@ static func flail(who: Node3D, dmg: float) -> void:
 			st["slam"] = true
 			Combat.hit_sphere(who, p, 1.5, {"dmg": dmg * 1.15, "knock": 11.0, "kind": "heavy", "hitstop": 0.09, "melee": true})
 			Sfx.play("hit_heavy_weapon", p, 0.82, 1.0)
-			_splinters(p, f, 8), 0.0, 1.0, T)
+			_splinters(p, f, 8)), 0.0, 1.0, T)
 	tw.tween_callback(func():
 		if is_instance_valid(disc):
 			disc.queue_free()

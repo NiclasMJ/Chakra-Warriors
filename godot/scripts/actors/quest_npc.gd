@@ -17,6 +17,8 @@ var line := ""                # sabit replik (Missions.on_quest_talk ele almazsa
 var label3d: Label3D
 var nav := {}                 # NpcNav durumu (engelden dolaşma, takılma)
 var stuck_n := 0
+var reroute := false          # escort: takıldı, Missions bulunduğu yerden yeni yol arasın
+var _rr_i := -1               # yeni yolun istendiği nokta: aynı yerde ikinci takılışta sıçrar
 var hold_anim := ""           # beklerken oynatılacak animasyon (pusu sırasında sinme: "crouch")
 
 
@@ -150,8 +152,14 @@ func _physics_process(dt: float) -> void:
 						stuck_n = 0
 						path_i += 1
 						LazyFx.g("NpcNav").reset(self)
+					elif _rr_i != path_i:
+						# önce çevresinden dolaşan yol; düz ileri sıçramak kişiyi kayanın içine sokuyordu
+						stuck_n = 0
+						_rr_i = path_i
+						reroute = true
 					else:
-						_hop_to(global_position + v.normalized() * minf(v.length(), 8.0))
+						_rr_i = -1
+						_hop_to(path[path_i])   # denetlenmiş açık nokta
 		"follow":
 			var v = pl.global_position - global_position
 			v.y = 0

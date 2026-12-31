@@ -511,7 +511,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = code
+	sh.code = Game.sh(code)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[key] = m
@@ -642,14 +642,14 @@ static func _chunks(host: Node, at: Vector3, gy: float, n: int, spd: float, size
 		var spin = Vector3(randf(), randf(), randf()) * 8.0
 		var p0 = at
 		var tw = mi.create_tween()
-		tw.tween_method(func(x: float):
+		tw.tween_method(Combat.if_alive([mi], func(x: float):
 			if not is_instance_valid(mi):
 				return
 			var p = p0 + v * x + Vector3.DOWN * 9.0 * x * x
 			if p.y < gy + sz * 0.3:
 				p.y = gy + sz * 0.3
 			mi.global_position = p
-			mi.rotation = spin * minf(x, 0.8), 0.0, life, life)
+			mi.rotation = spin * minf(x, 0.8)), 0.0, life, life)
 		tw.tween_property(mi, "scale", Vector3.ONE * 0.02, 0.4)
 		tw.tween_callback(mi.queue_free)
 
@@ -730,9 +730,9 @@ static func _bit(host: Node, mesh: Mesh, p: Vector3, d: Vector3, dist: float, li
 	mi.scale = Vector3.ONE * sz
 	var p0 = p
 	var tw = mi.create_tween().set_parallel()
-	tw.tween_method(func(x: float):
+	tw.tween_method(Combat.if_alive([mi], func(x: float):
 		if is_instance_valid(mi):
-			mi.global_position = p0 + d.normalized() * dist * (1.0 - (1.0 - x) * (1.0 - x)) + Vector3.DOWN * grav * x * x, 0.0, 1.0, life)
+			mi.global_position = p0 + d.normalized() * dist * (1.0 - (1.0 - x) * (1.0 - x)) + Vector3.DOWN * grav * x * x), 0.0, 1.0, life)
 	tw.tween_property(mi, "transparency", 1.0, life * 0.6).set_delay(life * 0.4)
 	tw.chain().tween_callback(mi.queue_free)
 
@@ -831,7 +831,9 @@ static func _figure(kind: String, body: Color, edge: Color) -> MeshInstance3D:
 ## Görünmez Limbo gölgeleri: Rinnegan'lı izleyen için kara dolgulu, açık konturlu Rikudō silüetleri bedenden sızıp
 ## hedefin çevresinde döner ve her vuruşta hamle eder; görmeyen için yalnız havada beliren çöküntü halkası ve kara kıymıklar.
 static func rinbo_hengoku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 24.0)
+	var tt_w = Combat.weak(tt)
 	pj.busy(c, 0.6)
 	if tt == null:
 		if c is Player:
@@ -857,21 +859,26 @@ static func rinbo_hengoku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			shadow.scale = Vector3(0.6, 0.05, 0.6)   # bedenden yere sızıp doğrulur
 			shadow.create_tween().tween_property(shadow, "scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		var phase = i * TAU / maxf(1.0, n)
+		var shadow_w = Combat.weak(shadow)
 		pj.every(DUR, 0.45, func(k, _u):
-			if not (pj.live(c) and pj.live(tt)):
+			var tt_ = tt_w.get_ref()
+			var shadow_: Node3D = shadow_w.get_ref()
+			var c_: Node3D = c_w.get_ref()
+			if not (pj.live(c_) and pj.live(tt_)):
 				return
 			var a = phase + k * 0.9
-			var from = tt.global_position + Vector3(cos(a), 0, sin(a)) * 1.3
-			var dv = (tt.global_position - from).normalized()
-			if is_instance_valid(shadow):
-				_limbo_lunge(shadow, from, dv)
-			_limbo_mark(host, tt.global_position + Vector3.UP * 1.1, dv)
-			tt.take_hit(pj.inf(c, "rinbo_hengoku", 0.22, {"knock": 2.0, "launch": 0.0, "kind": "light", "pierce_guard": true, "dir": dv})), func():
+			var from = tt_.global_position + Vector3(cos(a), 0, sin(a)) * 1.3
+			var dv = (tt_.global_position - from).normalized()
+			if is_instance_valid(shadow_):
+				_limbo_lunge(shadow_, from, dv)
+			_limbo_mark(host, tt_.global_position + Vector3.UP * 1.1, dv)
+			tt_.take_hit(pj.inf(c_, "rinbo_hengoku", 0.22, {"knock": 2.0, "launch": 0.0, "kind": "light", "pierce_guard": true, "dir": dv})), Combat.if_alive([shadow], func():
+			var c_: Node3D = c_w.get_ref()
 			if is_instance_valid(shadow):
 				var tw = shadow.create_tween()   # gölge bedene döner
-				tw.tween_property(shadow, "global_position", c.global_position if is_instance_valid(c) else shadow.global_position, 0.3)
+				tw.tween_property(shadow, "global_position", c_.global_position if is_instance_valid(c_) else shadow.global_position, 0.3)
 				tw.parallel().tween_method(_pfa(shadow, "fade"), 1.0, 0.0, 0.3)
-				tw.tween_callback(shadow.queue_free))
+				tw.tween_callback(shadow.queue_free)))
 	if c is Player:
 		Combat.popup_text(c.global_position + Vector3.UP * 2.6, "Rinbo: %d gölge" % n, Color(0.75, 0.65, 0.95))
 	Sfx.play("genjutsu", tt.global_position, 1.4)
@@ -963,7 +970,9 @@ static func _limbo_mark(host: Node, p: Vector3, dv: Vector3) -> void:
 ## Sorgu: kurbanın ağzından ak damarlı pembe ruh-dil uzar, Kral'ın el-dili kavrar; yargıda dil parçalanıp savrulur.
 ## Onarım: kullanıcı yutulur, geri çıkarken pembe şeritler bedenini aşağıdan yukarı sarar.
 static func jigokudo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 6.0)
+	var tt_w = Combat.weak(tt)
 	pj.busy(c, 2.4)
 	var fd: Vector3 = c.face_dir()
 	var at = pj.gp(c.global_position + fd * (4.5 if tt else 5.0))
@@ -972,8 +981,10 @@ static func jigokudo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		tw0.tween_property(c, "global_position", pj.gp(tt.global_position - pj._face(c, tt) * 0.9), 0.2)
 		at = pj.gp(tt.global_position + pj._face(c, tt) * 4.5)
 	var host = _host(pj)
+	var host_w = Combat.weak(host)
 	var kh = pj._king_head()
 	var head: Node3D = kh["root"]
+	var head_w = Combat.weak(head)
 	host.add_child(head)
 	head.global_position = at - Vector3.UP * 8.0
 	var face_to = (c.global_position if not tt else tt.global_position) - at
@@ -987,7 +998,8 @@ static func jigokudo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	ptw.tween_method(_pf(pit, "fade"), 1.0, 0.0, 0.6)
 	ptw.tween_callback(pit.queue_free)
 	var flames = func():
-		_hell_flames(host, at)
+		var host_ = host_w.get_ref()
+		_hell_flames(host_, at)
 	flames.call()
 	pj.every(4.0, 0.35, func(_i, _k): flames.call(), Callable())
 	var tw = head.create_tween()
@@ -1002,40 +1014,49 @@ static func jigokudo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Sorgu: yalan söylersen dilin koparılır", Color(0.95, 0.5, 0.8))
 		tw.tween_property(flap, "rotation:x", -1.4, 0.4)   # örtü kalkar
 		tw.tween_callback(func():
-			if not (pj.live(tt) and pj.live(c) and is_instance_valid(head)):
+			var tt_ = tt_w.get_ref()
+			var host_ = host_w.get_ref()
+			var head_: Node3D = head_w.get_ref()
+			var c_: Node3D = c_w.get_ref()
+			if not (pj.live(tt_) and pj.live(c_) and is_instance_valid(head_)):
 				return
-			var mouth_w: Vector3 = head.global_transform * (kh["mouth"] as Vector3)
-			var vm: Vector3 = tt.global_position + Vector3.UP * 1.45 + (mouth_w - tt.global_position).normalized() * 0.15
+			var mouth_w: Vector3 = head_.global_transform * (kh["mouth"] as Vector3)
+			var vm: Vector3 = tt_.global_position + Vector3.UP * 1.45 + (mouth_w - tt_.global_position).normalized() * 0.15
 			var root = Node3D.new()
-			host.add_child(root)
+			var root_w = Combat.weak(root)
+			host_.add_child(root)
 			# kurbanın ruhu ağzından pembe dil olarak uzar; Kral'ın el-dili onu kavrar
 			var grip = vm.lerp(mouth_w, 0.45)
 			pj._hand_tongue(root, mouth_w, grip)
 			_soul_tongue(root, vm, grip)
 			pj.after(1.2, func():   # yargı
-				if is_instance_valid(root):
-					root.queue_free()
-				if is_instance_valid(tt):
-					tt.remove_meta("gaki_hold")
-				if not (pj.live(tt) and pj.live(c)):
+				var tt__ = tt_w.get_ref()
+				var root__ = root_w.get_ref()
+				var host__ = host_w.get_ref()
+				var c__: Node3D = c_w.get_ref()
+				if is_instance_valid(root__):
+					root__.queue_free()
+				if is_instance_valid(tt__):
+					tt__.remove_meta("gaki_hold")
+				if not (pj.live(tt__) and pj.live(c__)):
 					return
-				var strong = tt is Player or tt.has_meta("boss") or tt is TailedBeast
-				_soul_shred(host, grip, vm)
+				var strong = tt__ is Player or tt__.has_meta("boss") or tt__ is TailedBeast
+				_soul_shred(host__, grip, vm)
 				if strong:
-					pj.st(tt, "stun", 1.5)
-					if tt is Player:
-						tt.chakra = 0.0
+					pj.st(tt__, "stun", 1.5)
+					if tt__ is Player:
+						tt__.chakra = 0.0
 						Buffs.add("jigoku_bitkin", 8.0, {"speed": 0.75, "_name": "Bitkin", "_desc": "Cehennem Kralı'nın sorgusu: ruhun yorgun"})
-					tt.take_hit(pj.inf(c, "jigokudo", 0.0, {"dmg": float(tt.max_hp) * (0.2 if tt is Player else 0.1), "knock": 0.0, "launch": 0.0, "kind": "light", "pierce_guard": true}))
-					Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Bitkin düştü", Color(0.95, 0.6, 0.85))
+					tt__.take_hit(pj.inf(c__, "jigokudo", 0.0, {"dmg": float(tt__.max_hp) * (0.2 if tt__ is Player else 0.1), "knock": 0.0, "launch": 0.0, "kind": "light", "pierce_guard": true}))
+					Combat.popup_text(tt__.global_position + Vector3.UP * 2.6, "Bitkin düştü", Color(0.95, 0.6, 0.85))
 				else:
-					tt.take_hit(pj.inf(c, "jigokudo", 0.0, {"dmg": float(tt.max_hp) * 4.0, "no_blood": true, "knock": 0.0, "launch": 0.0, "kind": "light", "pierce_guard": true}))
-					Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Yalan — dili koparıldı", Color(0.95, 0.5, 0.8))))
+					tt__.take_hit(pj.inf(c__, "jigokudo", 0.0, {"dmg": float(tt__.max_hp) * 4.0, "no_blood": true, "knock": 0.0, "launch": 0.0, "kind": "light", "pierce_guard": true}))
+					Combat.popup_text(tt__.global_position + Vector3.UP * 2.6, "Yalan — dili koparıldı", Color(0.95, 0.5, 0.8))))
 		tw.tween_interval(1.4)
 	else:
 		# onarım: Kral kullanıcıyı yutar, onarıp geri çıkarır
 		tw.tween_property(flap, "rotation:x", -1.4, 0.35)
-		tw.tween_callback(func():
+		tw.tween_callback(Combat.if_alive([c, head], func():
 			if not pj.live(c) or not is_instance_valid(head):
 				return
 			var mouth_w: Vector3 = head.global_transform * (kh["mouth"] as Vector3)
@@ -1047,7 +1068,8 @@ static func jigokudo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			var tw2 = c.create_tween()
 			tw2.tween_property(c, "global_position", mouth_w - Vector3.UP * 0.8, 0.25)
 			tw2.tween_interval(1.8)
-			tw2.tween_callback(func():
+			tw2.tween_callback(Combat.if_alive([c], func():
+				var host__ = host_w.get_ref()
 				if not is_instance_valid(c):
 					return
 				c.global_position = pj.gp(back)
@@ -1057,7 +1079,7 @@ static func jigokudo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 					c.statuses.clear()
 				pj.heal(c, float(c.max_hp) * 0.45)
 				Combat.popup_text(c.global_position + Vector3.UP * 2.6, "Beden onarıldı", Color(0.95, 0.6, 0.85))
-				_mend_bands(host, c)))
+				_mend_bands(host__, c)))))
 		tw.tween_interval(2.4)
 	tw.tween_property(flap, "rotation:x", 0.0, 0.3)
 	tw.tween_property(head, "global_position", at - Vector3.UP * 8.0, 0.6)
@@ -1139,18 +1161,20 @@ static func gedo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		return
 	pj.anim(c, "cast", 1.2)
 	var host = _host(pj)
+	var host_w = Combat.weak(host)
 	var at = pj.gp(tt.global_position)
 	_eye_glint(pj, c, LAV, 1.4)
 	_receiver_fan(pj, c)
 	for k in 8:
-		pj.after(0.15 + k * 0.04, func():
+		pj.after(0.15 + k * 0.04, Combat.if_alive([tt], func():
+			var host_ = host_w.get_ref()
 			if not pj.live(tt):
 				return
 			var a = k * TAU / 8.0 + randf() * 0.3
 			var base = at + Vector3(cos(a), 0, sin(a)) * 1.6
 			var tip = tt.global_position + Vector3.UP * randf_range(0.7, 1.5)
 			var rod = pj._receiver_rod(base.distance_to(tip) + 0.4)
-			host.add_child(rod)
+			host_.add_child(rod)
 			rod.global_position = base
 			rod.look_at(tip + Vector3(0.001, 0, 0), Vector3.UP)
 			rod.global_position = base.lerp(tip, 0.5)
@@ -1160,14 +1184,15 @@ static func gedo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			tw.tween_interval(2.6)
 			tw.tween_property(rod, "scale", Vector3(1, 1, 0.02), 0.2)
 			tw.tween_callback(rod.queue_free)
-			_rod_breach(host, base))
-	pj.after(0.5, func():
+			_rod_breach(host_, base)))
+	pj.after(0.5, Combat.if_alive([tt, c], func():
+		var host_ = host_w.get_ref()
 		if pj.live(tt) and pj.live(c):
 			var boss = tt.has_meta("boss") or tt is TailedBeast
 			pj.st(tt, "bind", 1.5 if boss else 2.8)
 			pj._receiver_pierce(c, tt, 4.0)
-			_chakra_scramble(host, tt)
-			tt.take_hit(pj.inf(c, "gedo", 0.8, {"knock": 0.0, "launch": 0.0, "kind": "light", "pierce_guard": true})))
+			_chakra_scramble(host_, tt)
+			tt.take_hit(pj.inf(c, "gedo", 0.8, {"knock": 0.0, "launch": 0.0, "kind": "light", "pierce_guard": true}))))
 	Sfx.play("earth", at, 1.2)
 
 
@@ -1217,7 +1242,10 @@ static func _chakra_scramble(host: Node, tt: Node3D) -> void:
 ## Hedefin dibine atılıp kavrar; avuçta dönen ak emme mührü (yazı halkası + içe dönen sarmal, soluk zar) belirir,
 ## hedeften avuca ak ve zeytin-gri çizgili çakra akışı çekilir (ref). Bilge kurbanda çağıranın bedeni taş kabukla kaplanır.
 static func gakido(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 7.0)
+	var tt_w2 = Combat.weak(tt)
+	var tt_w = Combat.weak(tt)
 	if tt == null:
 		if c is Player:
 			Hud.msg("Gakidō: emmek için hedefe dokunman gerek (7 m).", Color(0.75, 0.9, 1.0))
@@ -1229,54 +1257,59 @@ static func gakido(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	dtw.tween_property(c, "global_position", grab_at, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	var host = _host(pj)
 	pj.after(0.3, func():
-		if not (pj.live(c) and pj.live(tt)) or c.global_position.distance_to(tt.global_position) > 3.2:
-			if c is Player:
+		var tt_ = tt_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if not (pj.live(c_) and pj.live(tt_)) or c_.global_position.distance_to(tt_.global_position) > 3.2:
+			if c_ is Player:
 				Hud.msg("Kavrayamadın.", Color(0.75, 0.9, 1.0))
 			return
-		var sage = (tt is Player and Buffs.has("sage")) or tt.has_meta("sage")
-		pj.anim(c, "interact", 1.0)
+		var sage = (tt_ is Player and Buffs.has("sage")) or tt_.has_meta("sage")
+		pj.anim(c_, "interact", 1.0)
 		var DUR = 3.0
-		tt.set_meta("gaki_hold", true)
-		pj.st(tt, "bind", DUR)
-		if c is Player:
-			c.input_locked = DUR
-		var hp0 = float(c.hp)
-		var seal = {"mi": _absorb_seal(pj, host, c, tt, DUR)}
+		tt_.set_meta("gaki_hold", true)
+		pj.st(tt_, "bind", DUR)
+		if c_ is Player:
+			c_.input_locked = DUR
+		var hp0 = float(c_.hp)
+		var seal = {"mi": _absorb_seal(pj, host, c_, tt_, DUR)}
 		var drop_seal = func():
 			var m = seal["mi"]
 			if m != null and is_instance_valid(m):
 				m.queue_free()
-		_eye_glint(pj, c, LAV, DUR)
+		_eye_glint(pj, c_, LAV, DUR)
 		pj.every(DUR, 0.5, func(_i, _k):
-			if not (pj.live(c) and pj.live(tt)) or not tt.has_meta("gaki_hold"):
+			var tt__ = tt_w.get_ref()
+			var c__: Node3D = c_w.get_ref()
+			if not (pj.live(c__) and pj.live(tt__)) or not tt__.has_meta("gaki_hold"):
 				return
-			if float(c.hp) < hp0 - 0.5:   # emerken vuruldu: kavrayış koptu
-				tt.remove_meta("gaki_hold")
-				tt.statuses.erase("bind")
-				if c is Player:
-					c.input_locked = 0.0
-				Combat.popup_text(c.global_position + Vector3.UP * 2.4, "Kavrayış koptu!", Color(1, 0.6, 0.5))
+			if float(c__.hp) < hp0 - 0.5:   # emerken vuruldu: kavrayış koptu
+				tt__.remove_meta("gaki_hold")
+				tt__.statuses.erase("bind")
+				if c__ is Player:
+					c__.input_locked = 0.0
+				Combat.popup_text(c__.global_position + Vector3.UP * 2.4, "Kavrayış koptu!", Color(1, 0.6, 0.5))
 				drop_seal.call()
 				return
-			var from = tt.global_position + Vector3.UP * 1.3
-			var to = pj.hand_pos(c, true)
+			var from = tt__.global_position + Vector3.UP * 1.3
+			var to = pj.hand_pos(c__, true)
 			_absorb_stream(host, from, to, 0.55)
 			if sage:
-				c.apply_status("stun", 3.0)
-				c.take_hit({"dmg": float(c.max_hp) * 0.25, "knock": 0.0, "launch": 0.0, "kind": "light", "pierce_guard": true})
-				Combat.popup_text(c.global_position + Vector3.UP * 2.6, "Doğa enerjisi! Taşlaşıyor...", Color(0.75, 0.7, 0.6))
-				_stone_crust(host, c)
+				c__.apply_status("stun", 3.0)
+				c__.take_hit({"dmg": float(c__.max_hp) * 0.25, "knock": 0.0, "launch": 0.0, "kind": "light", "pierce_guard": true})
+				Combat.popup_text(c__.global_position + Vector3.UP * 2.6, "Doğa enerjisi! Taşlaşıyor...", Color(0.75, 0.7, 0.6))
+				_stone_crust(host, c__)
 				drop_seal.call()
-				tt.remove_meta("gaki_hold")
-				tt.statuses.erase("bind")
+				tt__.remove_meta("gaki_hold")
+				tt__.statuses.erase("bind")
 				return
-			if tt is Player:
-				tt.chakra = maxf(0.0, tt.chakra - 20.0)
-			tt.take_hit(pj.inf(c, "gakido", 0.33, {"knock": 0.0, "launch": 0.0, "kind": "light", "pierce_guard": true}))
-			pj.heal(c, 13.0)
-			pj.chakra_gain(c, 16.0), func():
-			if is_instance_valid(tt):
-				tt.remove_meta("gaki_hold")))
+			if tt__ is Player:
+				tt__.chakra = maxf(0.0, tt__.chakra - 20.0)
+			tt__.take_hit(pj.inf(c__, "gakido", 0.33, {"knock": 0.0, "launch": 0.0, "kind": "light", "pierce_guard": true}))
+			pj.heal(c__, 13.0)
+			pj.chakra_gain(c__, 16.0), Combat.if_alive([tt_], func():
+			var tt__r = tt_w2.get_ref()
+			if is_instance_valid(tt__r):
+				tt__r.remove_meta("gaki_hold"))))
 	Sfx.play("wind", c.global_position, 0.5)
 
 
@@ -1286,12 +1319,16 @@ static func _absorb_seal(pj, host: Node, c: Node3D, tt: Node3D, dur: float) -> M
 	mi.set_instance_shader_parameter("fade", 1.0)
 	host.add_child(mi)
 	var spin = [0.0]
+	var c_w = weakref(c)
+	var tt_w = Combat.weak(tt)   # hedef emme sürerken silinebilir
 	var tw = mi.create_tween()
 	tw.tween_method(func(x: float):
-		if not (is_instance_valid(mi) and is_instance_valid(c)):
+		var c_ = c_w.get_ref()
+		var tt_ = tt_w.get_ref()
+		if not is_instance_valid(mi) or c_ == null:
 			return
-		var hp = pj.hand_pos(c, true)
-		var aim = (tt.global_position + Vector3.UP * 1.2 - hp) if is_instance_valid(tt) else c.face_dir()
+		var hp = pj.hand_pos(c_, true)
+		var aim = (tt_.global_position + Vector3.UP * 1.2 - hp) if tt_ != null else c_.face_dir()
 		mi.global_position = hp + aim.normalized() * 0.12
 		_face_dir(mi, aim)
 		spin[0] += 0.05
@@ -1368,11 +1405,13 @@ static func pein_rikudo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		return
 	pj.anim(c, "cast", 1.0)
 	var host = _host(pj)
+	var host_w = Combat.weak(host)
 	_eye_glint(pj, c, LAV, 2.0)
 	for i in bodies.size():
 		var f: Dictionary = bodies[i]
 		_rod_volley(pj, host, c, pj.gp(f["pos"]) + Vector3.UP * 1.3, i * 0.25)
-		pj.after(0.2 + i * 0.25, func():
+		pj.after(0.2 + i * 0.25, Combat.if_alive([c], func():
+			var host_ = host_w.get_ref()
 			if not pj.live(c):
 				return
 			var p: Vector3 = pj.gp(f["pos"])
@@ -1384,7 +1423,7 @@ static func pein_rikudo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			e.set_meta("pain_path", pth)
 			if c is Player:
 				e.set_meta("teammate", true)
-			host.add_child(e)
+			host_.add_child(e)
 			e.global_position = p
 			Eyes.give_enemy_eyes(e, 6, 3)   # kontrol edilen bedenin gözleri çağıranınki gibi Rinnegan
 			if e.nameplate:
@@ -1395,7 +1434,7 @@ static func pein_rikudo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 				e.add_child(rod)
 				rod.position = Vector3(randf_range(-0.15, 0.15), randf_range(1.0, 1.75), -0.12)
 				rod.rotation = Vector3(randf_range(-0.3, 0.3), PI + randf_range(-0.4, 0.4), 0)
-			_puppet_rise(host, p)
+			_puppet_rise(host_, p)
 			Combat.popup_text(p + Vector3.UP * 2.6, "Pain bedeni", Color(0.8, 0.7, 1.0))
 			Enemy.fallen.erase(f)
 			# kanon: altı beden çağıranın çevresinde dolaşır (rastgele gezmez) — yoldaşlarla aynı yol: ev = çağıranın yanı
@@ -1415,16 +1454,16 @@ static func pein_rikudo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 					q.y = Game.jutsu_floor_at(q).y
 					x.global_position = q
 					x.target = null)
-			pj.get_tree().create_timer(60.0).timeout.connect(func():
+			pj.get_tree().create_timer(60.0).timeout.connect(Combat.if_alive([e], func():
 				if is_instance_valid(e) and not e.is_dead():
 					e.set_meta("teammate", false)
-					e.die({"execute": true})))
+					e.die({"execute": true})))))
 	Sfx.play("seal", c.global_position, 0.7)
 
 
 ## Elden cesede yay çizen beş alıcı (ucu önde), varınca söner
 static func _rod_volley(pj, host: Node, c: Node3D, dest: Vector3, delay: float) -> void:
-	pj.after(delay, func():
+	pj.after(delay, Combat.if_alive([c], func():
 		if not is_instance_valid(c):
 			return
 		var from = pj.hand_pos(c, true)
@@ -1436,7 +1475,7 @@ static func _rod_volley(pj, host: Node, c: Node3D, dest: Vector3, delay: float) 
 			var goal = dest + Vector3(randf_range(-0.2, 0.2), randf_range(-0.3, 0.4), randf_range(-0.2, 0.2))
 			var prev = [from]
 			var tw = rod.create_tween()
-			tw.tween_method(func(x: float):
+			tw.tween_method(Combat.if_alive([rod], func(x: float):
 				if not is_instance_valid(rod):
 					return
 				var p = from.lerp(goal, x) + lift * sin(x * PI)
@@ -1444,9 +1483,9 @@ static func _rod_volley(pj, host: Node, c: Node3D, dest: Vector3, delay: float) 
 				rod.global_position = p
 				if d.length() > 0.001:
 					_face_dir(rod, -d)
-				prev[0] = p, 0.0, 1.0, 0.2 + k * 0.012)
+				prev[0] = p), 0.0, 1.0, 0.2 + k * 0.012)
 			tw.tween_property(rod, "scale", Vector3(1, 1, 0.05), 0.08)
-			tw.tween_callback(rod.queue_free))
+			tw.tween_callback(rod.queue_free)))
 
 
 ## Kukla kalkışı: ayakta Rinnegan dalgası + yukarı gerilen mor iplikler
@@ -1474,6 +1513,7 @@ static func _puppet_rise(host: Node, p: Vector3) -> void:
 ## On Kuyruk'un etinden boz-yeşil lif kollar çağırana uzanıp dalga dalga yutkunarak akar; yerde çağırana yakınsayan
 ## lif oluklar (ref); canavar küçülüp bedene girince sırtında dokuz kara Arayış Topu belirir.
 static func rikudo_jubi_kyuin(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
+	var c_w = weakref(c)
 	var jubi: Node3D = null
 	for b in pj.get_tree().get_nodes_in_group("tailed_beasts"):
 		if is_instance_valid(b) and String(b.get("id")) == "jubi" and b.global_position.distance_to(c.global_position) < 260.0:
@@ -1498,13 +1538,16 @@ static func rikudo_jubi_kyuin(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	var tw = jubi.create_tween()
 	tw.tween_property(jubi, "scale", Vector3.ONE * 0.01, 1.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.parallel().tween_property(jubi, "global_position", c.global_position, 1.8)
+	var jubi_w = Combat.weak(jubi)
 	tw.tween_callback(func():
-		jubi.dead = true
-		jubi.queue_free()
-		if c is Player:
+		var jubi_: Node3D = jubi_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		jubi_.dead = true
+		jubi_.queue_free()
+		if c_ is Player:
 			WorldJubi.absorbed()
-		if is_instance_valid(c):
-			_gudo_halo(host, c, 6.0))
+		if is_instance_valid(c_):
+			_gudo_halo(host, c_, 6.0))
 
 
 ## Canavardan çağırana uzanan, her karede yeniden örülen et kollar
@@ -1551,7 +1594,7 @@ static func _gudo_halo(host: Node, c: Node3D, dur: float) -> void:
 		mi.scale = Vector3.ONE * 0.001
 		orbs.append(mi)
 	var tw = host.create_tween()
-	tw.tween_method(func(x: float):
+	tw.tween_method(Combat.if_alive([c], func(x: float):
 		if not is_instance_valid(c):
 			return
 		var T = x * dur
@@ -1565,7 +1608,7 @@ static func _gudo_halo(host: Node, c: Node3D, dur: float) -> void:
 			var a = lerpf(PI + 0.35, -0.35, k / 8.0)
 			o.global_position = ctr + side * cos(a) * 0.85 + Vector3.UP * sin(a) * 0.85 + Vector3.UP * sin(T * 2.0 + k) * 0.04
 			var g = clampf((T - k * 0.07) / 0.15, 0.0, 1.0) * clampf((dur - T) / 0.3, 0.0, 1.0)
-			o.scale = Vector3.ONE * maxf(0.001, 0.13 * g), 0.0, 1.0, dur)
+			o.scale = Vector3.ONE * maxf(0.001, 0.13 * g)), 0.0, 1.0, dur)
 	tw.tween_callback(func():
 		for o in orbs:
 			if is_instance_valid(o):
@@ -1577,6 +1620,7 @@ static func _gudo_halo(host: Node, c: Node3D, dur: float) -> void:
 ## Gedō Mazō (oyunun kendi modeli) yükselip öne çöker; ellerin çarptığı yerde yarık + dışa koşan toz + taş.
 ## Hayalet ejderhalar (ref: mor yarı saydam, açık konturlu, dikenli, pembe gözlü) ağızdan çıkıp ruhu söker.
 static func kuchiyose_gedo_mazo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 2.2)
 	if c is Player:
 		c.input_locked = 1.6
@@ -1584,6 +1628,7 @@ static func kuchiyose_gedo_mazo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		if is_instance_valid(g) and (g.get_meta("owner_f") if g.has_meta("owner_f") else null) == c:
 			g.set_meta("end", true)
 	var host = _host(pj)
+	var host_w = Combat.weak(host)
 	var fd: Vector3 = c.face_dir()
 	var at = pj.gp(c.global_position - fd * 28.0)
 	var yaw = atan2(-fd.x, -fd.z)
@@ -1599,26 +1644,29 @@ static func kuchiyose_gedo_mazo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	var eyes = WorldJubi.gathered().size() if c is Player else int(c.get_meta("gedo_eyes", 0))
 	# yükseliş: zemin yarılır, toz perdesi, heykel dimdik çıkar
 	var g = GedoMazo.spawn(host, at - Vector3.UP * GedoMazo.H * 0.75, yaw, eyes)
+	var g_w = Combat.weak(g)
 	g.add_to_group("gedo_mazo")
 	g.set_meta("owner_f", c)
 	g.set_pose("rise", 0.0)
 	_fissure(host, at, 52.0, 16.0)
 	_upheaval(host, at, 24.0, 14, 34.0)   # toprak plakaları kabarıp dışa devrilir: heykel yeri yararak çıkar
 	pj.every(2.2, 0.18, func(_i, _k):   # yarıktan fışkıran kaya ve toprak
+		var host_ = host_w.get_ref()
 		var ang0 = randf() * TAU
 		var dv0 = Vector3(cos(ang0), 0, sin(ang0))
-		_chunks(host, at + dv0 * randf_range(6.0, 22.0) + Vector3.UP * 1.0, at.y, 7, 26.0, 2.2, EARTH, 2.2)
+		_chunks(host_, at + dv0 * randf_range(6.0, 22.0) + Vector3.UP * 1.0, at.y, 7, 26.0, 2.2, EARTH, 2.2)
 		pj.shake(0.5))
 	pj.every(2.4, 0.4, func(_i, _k):
+		var host_ = host_w.get_ref()
 		for k in 12:
 			var ang = TAU * k / 12.0 + randf() * 0.3
 			var dirv = Vector3(cos(ang), 0, sin(ang))
-			_billow(host, at + dirv * randf_range(14.0, 22.0) + Vector3.UP * 1.5, randf_range(8.0, 12.0), 1.6, Vector3.UP * 3.0 + dirv * 2.0))
+			_billow(host_, at + dirv * randf_range(14.0, 22.0) + Vector3.UP * 1.5, randf_range(8.0, 12.0), 1.6, Vector3.UP * 3.0 + dirv * 2.0))
 	pj.shake(1.2)
 	Sfx.play("earth", at, 0.5)
 	var tw = g.create_tween()
 	tw.tween_property(g, "global_position", at - Vector3.UP * GedoMazo.H * 0.1, 1.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tw.tween_callback(func():
+	tw.tween_callback(Combat.if_alive([g], func():
 		if not is_instance_valid(g):
 			return
 		# zincirlerini kırar, öne atılıp dört ayak üstü çöker: yere çarpan eller
@@ -1626,29 +1674,31 @@ static func kuchiyose_gedo_mazo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		g.open_mouth(0.6)
 		g.shake = 0.6
 		var land = g.create_tween()
-		land.tween_property(g, "global_position", at, 0.7))
+		land.tween_property(g, "global_position", at, 0.7)))
 	tw.tween_interval(0.75)
-	tw.tween_callback(func():
+	tw.tween_callback(Combat.if_alive([g], func():
+		var host_ = host_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
 		if not is_instance_valid(g):
 			return
 		var front = pj.gp(at + fd * 34.0)
 		pj.shake(2.0)
-		_fissure(host, front, 22.0, 8.0)
+		_fissure(host_, front, 22.0, 8.0)
 		for k in 16:
 			var ang = TAU * k / 16.0
 			var dirv = Vector3(cos(ang), 0, sin(ang))
-			_billow(host, front + dirv * 6.0 + Vector3.UP * 1.0, randf_range(5.0, 7.5), 1.4, dirv * 9.0 + Vector3.UP * 1.5)
-		_chunks(host, front + Vector3.UP * 1.0, front.y, 18, 16.0, 1.1, EARTH, 1.8)
-		if pj.live(c):
+			_billow(host_, front + dirv * 6.0 + Vector3.UP * 1.0, randf_range(5.0, 7.5), 1.4, dirv * 9.0 + Vector3.UP * 1.5)
+		_chunks(host_, front + Vector3.UP * 1.0, front.y, 18, 16.0, 1.1, EARTH, 1.8)
+		if pj.live(c_):
 			# Amegakure'nin yetimi (Güç 70) çağırınca heykel Güç 200 gibi vurur ama tek atmaz (kullanıcı: "heykel 200, çocuk 70; Nagato gibi zorlasın")
 			var hk := 1.0
 			var hx := {"knock": 26.0, "launch": 8.0, "kind": "heavy"}
-			if c is Enemy and WorldPeople.get_p(String((c.arch as Dictionary).get("world_person", ""))).get("heir", false):
-				hk = LazyFx.g("Stats").npc_power(200.0) / maxf(1.0, LazyFx.g("Stats").npc_power(float(c.level)))
+			if c_ is Enemy and WorldPeople.get_p(String((c_.arch as Dictionary).get("world_person", ""))).get("heir", false):
+				hk = LazyFx.g("Stats").npc_power(200.0) / maxf(1.0, LazyFx.g("Stats").npc_power(float(c_.level)))
 				hx["hp_cap"] = 0.45
-			pj.hit(c, front + Vector3.UP * 2.0, 26.0, pj.inf(c, "kuchiyose_gedo_mazo", 1.6 * hk, hx))
+			pj.hit(c_, front + Vector3.UP * 2.0, 26.0, pj.inf(c_, "kuchiyose_gedo_mazo", 1.6 * hk, hx))
 		g.open_mouth(1.0)
-		Sfx.play("roar", g.mouth_pos(), 0.35, 0.6))
+		Sfx.play("roar", g.mouth_pos(), 0.35, 0.6)))
 	# Amegakure'nin yetimi (Discord, kullanıcı onayı): heykel onu emmez, KORUR. Kara alıcılar sırtına saplı (kanon: Nagato),
 	# heykel ayakta oldukça Susanoo gibi kendini yenileyen kalkan; kalkan kırılınca heykel çöker, çocuk açıkta kalır
 	# ("heykel yenilmeden çocuk da yenilmesin; yoksa çocuğa odaklanıp gözleri almak çok kolay")
@@ -1682,34 +1732,37 @@ static func kuchiyose_gedo_mazo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	var t0 = [0.0]
 	var drained = [false]
 	var tick = func(dt: float) -> bool:   # true: bitti
+		var host_ = host_w.get_ref()
+		var g_ = g_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
 		t0[0] += dt
-		if not is_instance_valid(g):
+		if not is_instance_valid(g_):
 			return true
-		if g.has_meta("end") or t0[0] >= DUR or not pj.live(c):
+		if g_.has_meta("end") or t0[0] >= DUR or not pj.live(c_):
 			return true
 		if heir_guard and t0[0] > 1.0:   # kalkan kırıldı: heykel yenildi, çöker
-			var gs: Dictionary = (c.get_meta("shields", {}) as Dictionary).get("gedo_guard", {})
+			var gs: Dictionary = (c_.get_meta("shields", {}) as Dictionary).get("gedo_guard", {})
 			if gs.is_empty() or float(gs.get("hp", 0.0)) <= 0.0:
-				Combat.popup_text(c.global_position + Vector3.UP * 2.8, LazyFx.g("Lang").t("Gedō Mazō çöktü!"), Color(1.0, 0.6, 0.4))
+				Combat.popup_text(c_.global_position + Vector3.UP * 2.8, LazyFx.g("Lang").t("Gedō Mazō çöktü!"), Color(1.0, 0.6, 0.4))
 				return true
 		# yaşam gücü bedeli: kara alıcılar sırta saplı, can akar
 		if (drain_rate > 0.0 or heir_guard) and t0[0] > 2.6:
 			if drain_rate > 0.0:
-				c.hp = maxf(1.0, c.hp - c.max_hp * drain_rate * dt)
-				if c.hp <= c.max_hp * 0.12:
-					if c is Player:
+				c_.hp = maxf(1.0, c_.hp - c_.max_hp * drain_rate * dt)
+				if c_.hp <= c_.max_hp * 0.12:
+					if c_ is Player:
 						Hud.msg("Yaşam gücün tükeniyor — Gedō Mazō çözüldü.", Color(0.85, 0.6, 0.9))
 					return true
-			var back = c.global_position + Vector3.UP * 1.25 - c.face_dir() * 0.12
-			var src = g.chest_pos()
+			var back = c_.global_position + Vector3.UP * 1.25 - c_.face_dir() * 0.12
+			var src = g_.chest_pos()
 			for k in rods.size():
 				var rod: MeshInstance3D = rods[k]
 				var off = Vector3((k - 1.5) * 0.12, (k % 2) * 0.15, 0)
-				var a0 = back + c.global_transform.basis * off
+				var a0 = back + c_.global_transform.basis * off
 				var mid = a0.lerp(src, 0.5) + Vector3.UP * (3.0 + k)
 				var b0 = a0.lerp(mid, 0.5)
 				var L = a0.distance_to(src)
-				rod.visible = not c.has_meta("gedo_ride")   # kafasındayken alıcılar görünmez (göğüsten kafaya uzanan direk gibi duruyordu)
+				rod.visible = not c_.has_meta("gedo_ride")   # kafasındayken alıcılar görünmez (göğüsten kafaya uzanan direk gibi duruyordu)
 				rod.global_position = (a0 + b0) * 0.5 + (src - a0) * 0.25
 				rod.look_at(rod.global_position + (src - a0), Vector3.UP if absf((src - a0).normalized().y) < 0.95 else Vector3.RIGHT)
 				rod.rotate_object_local(Vector3.RIGHT, PI * 0.5)
@@ -1717,19 +1770,20 @@ static func kuchiyose_gedo_mazo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 				rod.global_position = a0.lerp(src, 0.5)
 			if not drained[0] and drain_rate > 0.0:
 				drained[0] = true
-				Combat.popup_text(c.global_position + Vector3.UP * 2.6, "Yaşam gücü akıyor...", Color(0.75, 0.55, 0.9))
-				_life_drip(host, c)
+				Combat.popup_text(c_.global_position + Vector3.UP * 2.6, "Yaşam gücü akıyor...", Color(0.75, 0.55, 0.9))
+				_life_drip(host_, c_)
 		# hayalet ejderhalar: ağızdan çıkar, hedefin ruhunu söker
 		dragon_cd[0] -= dt
 		if t0[0] > 2.8 and dragon_cd[0] <= 0.0:
 			dragon_cd[0] = 1.7
-			var ctr: Vector3 = g.global_position if c.has_meta("gedo_ride") else c.global_position   # kafasındaysan (90 m yukarıda) heykelin çevresi
-			var foes = pj.enemies_near(c, ctr, 110.0 if c.has_meta("gedo_ride") else 75.0)
+			var ctr: Vector3 = g_.global_position if c_.has_meta("gedo_ride") else c_.global_position   # kafasındaysan (90 m yukarıda) heykelin çevresi
+			var foes = pj.enemies_near(c_, ctr, 110.0 if c_.has_meta("gedo_ride") else 75.0)
 			foes.sort_custom(func(x, y): return x.global_position.distance_to(ctr) < y.global_position.distance_to(ctr))
 			for k in mini(2, foes.size()):
-				_gm_dragon(pj, c, g, foes[k])
+				_gm_dragon(pj, c_, g_, foes[k])
 		return false
 	var proc = Timer.new()
+	var proc_w = Combat.weak(proc)
 	proc.wait_time = 0.05
 	proc.autostart = true
 	g.add_child(proc)
@@ -1741,19 +1795,23 @@ static func kuchiyose_gedo_mazo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		g.set_meta("revive", rev)   # F binmeden önce diriltir (GedoWalker.ride_toggle)
 		Hud.msg("Gedō Mazō'nun dokuz gözü de açık. Heykelin dibinde [F]: On Kuyruk'u dirilt.", Color(0.85, 0.7, 1.0), 6.0)
 	proc.timeout.connect(func():
-		if not rev.is_empty() and is_instance_valid(g):
-			rev["pos"] = g.global_position   # heykel yürür: diriltme noktası onunla gider
+		var proc_ = proc_w.get_ref()
+		var host_ = host_w.get_ref()
+		var g_ = g_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if not rev.is_empty() and is_instance_valid(g_):
+			rev["pos"] = g_.global_position   # heykel yürür: diriltme noktası onunla gider
 		if tick.call(0.05):
-			proc.stop()
+			proc_.stop()
 			if not rev.is_empty():
 				Interact.items.erase(rev)
 			for rod in rods:
 				if is_instance_valid(rod):
 					rod.queue_free()
-			if heir_guard and is_instance_valid(c):   # heykel gidince kalkan da gider
-				(c.buffs as Dictionary).erase("gedo_guard")
-				(c.get_meta("shields", {}) as Dictionary).erase("gedo_guard")
-			_gm_dismiss(host, g))
+			if heir_guard and is_instance_valid(c_):   # heykel gidince kalkan da gider
+				(c_.buffs as Dictionary).erase("gedo_guard")
+				(c_.get_meta("shields", {}) as Dictionary).erase("gedo_guard")
+			_gm_dismiss(host_, g_))
 	Sfx.play("summon", c.global_position, 0.6)
 
 
@@ -1793,9 +1851,9 @@ static func _upheaval(host: Node, at: Vector3, R: float, n: int, life: float) ->
 		var tw = mi.create_tween()
 		tw.tween_interval(randf_range(0.0, 0.5))
 		tw.tween_property(mi, "global_position", base + Vector3.UP * sz * 0.12, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tw.parallel().tween_method(func(k: float):
+		tw.parallel().tween_method(Combat.if_alive([mi], func(k: float):
 			if is_instance_valid(mi):
-				mi.transform.basis = Basis(dv.cross(Vector3.UP).normalized(), -tilt * k) * Basis(Vector3.UP, mi.rotation.y).scaled(mi.scale), 0.0, 1.0, 0.55)
+				mi.transform.basis = Basis(dv.cross(Vector3.UP).normalized(), -tilt * k) * Basis(Vector3.UP, mi.rotation.y).scaled(mi.scale)), 0.0, 1.0, 0.55)
 		tw.tween_interval(life)
 		tw.tween_property(mi, "global_position", base - Vector3.UP * 10.0, 1.4).set_ease(Tween.EASE_IN)
 		tw.tween_callback(mi.queue_free)
@@ -1879,9 +1937,13 @@ static func _off_cam(p: Vector3, cam: Vector3, r: float) -> Vector3:
 
 ## Gedō Mazō'nun hayalet ejderi: ağızdan kıvrılarak hedefe iner, ruhu söker, hedefi bir tur sarıp söner
 static func _gm_dragon(pj, c: Node3D, g: Node3D, tt: Node3D) -> void:
+	var tt_w = weakref(tt)
+	var g_w = weakref(g)
+	var c_w = weakref(c)
 	var host = _host(pj)
 	var S = 4.6
 	var head = Node3D.new()
+	var head_w = Combat.weak(head)
 	var hm = _gi(_dragon_head_mesh(), _mat("ghost", GHOST_SHADER))
 	_dragon_mat_set(hm)
 	head.add_child(hm)
@@ -1889,11 +1951,13 @@ static func _gm_dragon(pj, c: Node3D, g: Node3D, tt: Node3D) -> void:
 	head.scale = Vector3.ONE * S
 	host.add_child(head)
 	var body = _gi(ArrayMesh.new(), _mat("ghost", GHOST_SHADER))
+	var body_w = Combat.weak(body)
 	_dragon_mat_set(body)
 	host.add_child(body)
 	body.global_transform = Transform3D.IDENTITY
 	var rebuild = func(hist: Array) -> void:
-		if hist.size() < 4 or not is_instance_valid(body):
+		var body_ = body_w.get_ref()
+		if hist.size() < 4 or not is_instance_valid(body_):
 			return
 		var pts = []
 		var rr = []
@@ -1905,54 +1969,62 @@ static func _gm_dragon(pj, c: Node3D, g: Node3D, tt: Node3D) -> void:
 			rr.append(Vector2(w, w * 0.6))
 		var mb = MB.new()
 		Loft.tube(mb, pts, rr, Color.WHITE, 8, 2, false, true)
-		body.mesh = mb.build(null)
+		body_.mesh = mb.build(null)
 	var hist: Array = []
 	var from: Vector3 = g.mouth_pos() if is_instance_valid(g) else c.global_position + Vector3.UP * 20.0
 	head.global_position = from
 	var side = randf_range(-1, 1)
 	var T = clampf(from.distance_to(tt.global_position) / 34.0, 0.8, 2.2)
 	var cleanup = func():
-		if is_instance_valid(body):
-			body.queue_free()
-		if is_instance_valid(head):
-			head.queue_free()
+		var head_ = head_w.get_ref()
+		var body_ = body_w.get_ref()
+		if is_instance_valid(body_):
+			body_.queue_free()
+		if is_instance_valid(head_):
+			head_.queue_free()
 	var step = func(u: float) -> void:
-		if not is_instance_valid(head):
+		var tt_: Node3D = tt_w.get_ref()
+		var head_ = head_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if not is_instance_valid(head_):
 			return
-		var goal: Vector3 = tt.global_position + Vector3.UP * 1.0 if is_instance_valid(tt) else head.global_position
-		var cam = _cam_pos(pj, c)
+		var goal: Vector3 = tt_.global_position + Vector3.UP * 1.0 if is_instance_valid(tt_) else head_.global_position
+		var cam = _cam_pos(pj, c_)
 		var away = goal - cam
 		away.y = 0.0
-		away = away.normalized() if away.length() > 0.1 else -c.face_dir()
+		away = away.normalized() if away.length() > 0.1 else -c_.face_dir()
 		var sd = away.cross(Vector3.UP).normalized()
 		var c1 = from + Vector3.UP * 22.0 + (goal - from) * 0.25 + sd * side * 12.0
 		var c2 = goal + Vector3.UP * 18.0 + away * 14.0 - sd * side * 6.0   # hedefe kameranın öbür yanından, yukarıdan iner
 		var q = 1.0 - u
 		var pos = from * q * q * q + c1 * 3.0 * q * q * u + c2 * 3.0 * q * u * u + goal * u * u * u
 		pos = _off_cam(pos, cam, 11.0)
-		var prev = head.global_position
-		head.global_position = pos
+		var prev = head_.global_position
+		head_.global_position = pos
 		if pos.distance_to(prev) > 0.01:
 			var dv = (pos - prev).normalized()
-			head.look_at(pos + dv, Vector3.UP if absf(dv.y) < 0.98 else Vector3.RIGHT)   # burun (-Z) gidiş yönünde
+			head_.look_at(pos + dv, Vector3.UP if absf(dv.y) < 0.98 else Vector3.RIGHT)   # burun (-Z) gidiş yönünde
 		hist.push_front(pos)
 		if hist.size() > 64:
 			hist.pop_back()
 		rebuild.call(hist)
 	var tw = head.create_tween()
 	tw.tween_method(step, 0.0, 1.0, T)
-	tw.tween_callback(func():
+	tw.tween_callback(Combat.if_alive([tt, c], func():
+		var g_: Node3D = g_w.get_ref()
 		if pj.live(tt) and pj.live(c):
-			_gm_soul_rip(pj, c, tt, g))
+			_gm_soul_rip(pj, c, tt, g_)))
 	# hedefi bir tur sarıp ağza geri döner
-	tw.tween_method(func(u: float):
+	tw.tween_method(Combat.if_alive([head], func(u: float):
+		var tt_: Node3D = tt_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
 		if not is_instance_valid(head):
 			return
-		var o: Vector3 = tt.global_position + Vector3.UP * 1.0 if is_instance_valid(tt) else head.global_position
-		var cam = _cam_pos(pj, c)
+		var o: Vector3 = tt_.global_position + Vector3.UP * 1.0 if is_instance_valid(tt_) else head.global_position
+		var cam = _cam_pos(pj, c_)
 		var away = o - cam
 		away.y = 0.0
-		away = away.normalized() if away.length() > 0.1 else -c.face_dir()
+		away = away.normalized() if away.length() > 0.1 else -c_.face_dir()
 		var sd = away.cross(Vector3.UP).normalized()
 		var aa = lerpf(-PI * 0.5, PI * 0.5, u)   # yalnız uzak yarıda yay çizip yükselir
 		var pos = _off_cam(o + (away * cos(aa) + sd * sin(aa)) * 3.0 + Vector3.UP * (1.0 + u * 4.0), cam, 11.0)
@@ -1962,7 +2034,7 @@ static func _gm_dragon(pj, c: Node3D, g: Node3D, tt: Node3D) -> void:
 		hist.push_front(pos)
 		if hist.size() > 64:
 			hist.pop_back()
-		rebuild.call(hist), 0.0, 1.0, 0.45)
+		rebuild.call(hist)), 0.0, 1.0, 0.45)
 	tw.tween_property(head, "scale", Vector3.ONE * 0.05, 0.25)
 	tw.tween_callback(cleanup)
 	Sfx.play("wind", from, 0.5)
@@ -2021,14 +2093,14 @@ static func _susanoo_manifest(pj, c: Node3D, col: Color, H: float) -> void:
 	var mid = col
 	var edge = col.darkened(0.55)
 	for wave in 3:
-		pj.after(wave * 0.16, func():
+		pj.after(wave * 0.16, Combat.if_alive([c], func():
 			if not is_instance_valid(c):
 				return
 			var p0 = pj.gp(c.global_position)
 			for k in 12:
 				var a = TAU * k / 12.0 + wave * 0.26 + randf() * 0.2
 				var rr = R * randf_range(0.7, 1.1)
-				_flame_tongue(host, p0 + Vector3(cos(a), 0, sin(a)) * rr, R * randf_range(0.35, 0.5), hh * randf_range(0.6, 1.0) * (1.0 - wave * 0.15), 0.9, core, mid, edge))
+				_flame_tongue(host, p0 + Vector3(cos(a), 0, sin(a)) * rr, R * randf_range(0.35, 0.5), hh * randf_range(0.6, 1.0) * (1.0 - wave * 0.15), 0.9, core, mid, edge)))
 	for s in 3:
 		_chakra_helix(host, pj.gp(c.global_position), col.lightened(0.45), R * 0.9, H * 0.9 + 1.0, s * TAU / 3.0, 1.1)
 
@@ -2267,7 +2339,7 @@ static func _tsuki_world(host: Node) -> void:
 	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sh = Shader.new()
-	sh.code = TSUKI_SHADER
+	sh.code = Game.sh(TSUKI_SHADER)
 	var sm = ShaderMaterial.new()
 	sm.shader = sh
 	sm.set_shader_parameter("amount", 0.0)
@@ -2354,7 +2426,9 @@ static func _tsuki_stab(host: Node, hitp: Vector3, dir: Vector3) -> void:
 ## Kamui girdabı (arkasındaki görüntüyü büken, ortası kara sarmal) çağıranı yutar; beden saydamlaşıp yolda küçük
 ## girdap izleri bırakarak süzülür, kolunda savrulan zincir (ref); varınca koldan sivri ağaç dalları fışkırıp hedefi deler.
 static func kamuibashiri(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 22.0)
+	var tt_w = Combat.weak(tt)
 	pj.busy(c, 0.9)
 	var host = _host(pj)
 	_kamui_vortex(host, c.global_position + Vector3.UP * 1.0, 1.0, 0.4)
@@ -2367,20 +2441,22 @@ static func kamuibashiri(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var d = pj.fwd(c, t)
 	var dest = pj.gp(tt.global_position - (tt.global_position - c.global_position).normalized() * 1.6) if tt else pj.gp(c.global_position + d * 12.0)
 	_kamui_chain(c, d, 0.5)
-	pj.every(0.45, 0.09, func(_i, _k):
+	pj.every(0.45, 0.09, Combat.if_alive([c], func(_i, _k):
 		if is_instance_valid(c):
-			_kamui_vortex(host, c.global_position + Vector3.UP * 1.0, 0.6, 0.25), Callable())
+			_kamui_vortex(host, c.global_position + Vector3.UP * 1.0, 0.6, 0.25)), Callable())
 	var tw = c.create_tween()
 	tw.tween_property(c, "global_position", dest, 0.45).set_trans(Tween.TRANS_SINE)
 	tw.tween_callback(func():
+		var tt_ = tt_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
 		MsArts.ghost(m, 0.0)
-		if not pj.live(c):
+		if not pj.live(c_):
 			return
-		if tt and pj.live(tt):
-			pj._face(c, tt)
-		pj.anim(c, "jab", 1.6)
-		var hand = Jutsu._hand(c)
-		var aim = (tt.global_position + Vector3.UP * 1.1) if tt and pj.live(tt) else hand + c.face_dir() * 4.0
+		if tt_ and pj.live(tt_):
+			pj._face(c_, tt_)
+		pj.anim(c_, "jab", 1.6)
+		var hand = Jutsu._hand(c_)
+		var aim = (tt_.global_position + Vector3.UP * 1.1) if tt_ and pj.live(tt_) else hand + c_.face_dir() * 4.0
 		# koldan fışkıran sivri dallar: hedefi delip arkasına uzanır
 		for k in 5:
 			var dir = (aim - hand).normalized().rotated(Vector3.UP, randf_range(-0.25, 0.25))
@@ -2396,7 +2472,7 @@ static func kamuibashiri(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			tw2.tween_property(br, "scale", Vector3.ONE * 0.05, 0.25)
 			tw2.tween_callback(br.queue_free)
 		_splinters(host, aim, (aim - hand).normalized())
-		pj.hit(c, aim, 2.0, pj.inf(c, "kamuibashiri", 1.8, {"knock": 10.0, "kind": "heavy", "stun": 0.6, "bleed": 3.0, "element": "mokuton"})))
+		pj.hit(c_, aim, 2.0, pj.inf(c_, "kamuibashiri", 1.8, {"knock": 10.0, "kind": "heavy", "stun": 0.6, "bleed": 3.0, "element": "mokuton"})))
 	Sfx.play("wind", c.global_position, 1.8, 0.5)
 
 
@@ -2469,6 +2545,7 @@ static func tensha_fuin_amaterasu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 
 ## jutsu.gd j_tensha_fuin_amaterasu gövdesi (mekanik birebir)
 static func tensha_core(c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var mark = Jutsu._tg(c, t, 60.0)
 	if mark == null:
 		if c is Player:
@@ -2481,14 +2558,15 @@ static func tensha_core(c: Node3D, t: Node3D) -> void:
 	var st = {"fired": false, "armed": false, "seen": false}
 	var wr = weakref(mark)
 	Jutsu._ticks(int(90.0 / 0.25), 0.25, func(i):
-		if st["fired"] or not is_instance_valid(c):
+		var c_: Node3D = c_w.get_ref()
+		if st["fired"] or not is_instance_valid(c_):
 			return
 		var m = wr.get_ref()
 		if m == null or m.is_dead():
 			st["fired"] = true
 			return
-		var v: Vector3 = m.global_position - c.global_position
-		var seen = v.length() < 30.0 and c.face_dir().dot(Vector3(v.x, 0, v.z).normalized()) > 0.45
+		var v: Vector3 = m.global_position - c_.global_position
+		var seen = v.length() < 30.0 and c_.face_dir().dot(Vector3(v.x, 0, v.z).normalized()) > 0.45
 		if not st["armed"]:
 			# kurulma: 3 sn geçince ya da hedef bir kez görüşten çıkınca
 			if i >= 12 or not seen:
@@ -2496,9 +2574,9 @@ static func tensha_core(c: Node3D, t: Node3D) -> void:
 			return
 		if seen:
 			st["fired"] = true
-			Combat.popup_text(c.global_position + Vector3.UP * 2.4, "Amaterasu!", Color(0.85, 0.35, 0.95))
-			_tensha_burst(c, m)
-			Jutsu.j_amaterasu(c, m))
+			Combat.popup_text(c_.global_position + Vector3.UP * 2.4, "Amaterasu!", Color(0.85, 0.35, 0.95))
+			_tensha_burst(c_, m)
+			Jutsu.j_amaterasu(c_, m))
 
 
 static func _eye_pos(c: Node3D) -> Vector3:
@@ -2701,10 +2779,10 @@ static func kyoso_enbu(_pj, c: Node3D, t: Node3D) -> void:
 					Combat.hit_sphere(c, to, 1.8 + S * 0.4, Jutsu._inf(c, "kyoso_enbu", 0.25, {"knock": 4.0, "kind": "heavy", "bleed": 2.0}))
 					_crescent(host, to, S, col)
 			, 0.0, 1.0, 0.6)
-		tw.tween_method(func(x: float):
+		tw.tween_method(Combat.if_alive([sn], func(x: float):
 			if is_instance_valid(o["sw"]) and is_instance_valid(sn):
 				o["sw"].global_position = to.lerp(sn.hand(true), x)
-				o["sw"].global_basis = Basis(Vector3.UP, x * TAU * 4.0) * Basis(Vector3.RIGHT, -PI * 0.5) * Basis.from_scale(Vector3.ONE * S * 1.2), 0.0, 1.0, go)
+				o["sw"].global_basis = Basis(Vector3.UP, x * TAU * 4.0) * Basis(Vector3.RIGHT, -PI * 0.5) * Basis.from_scale(Vector3.ONE * S * 1.2)), 0.0, 1.0, go)
 		tw.tween_callback(sw.queue_free)
 		Sfx.play("blade", from, 0.6))
 
@@ -2719,7 +2797,7 @@ static func _blade_ribbon(host: Node, sw: Node3D, col: Color, total: float) -> v
 	mi.global_transform = Transform3D.IDENTITY
 	var hist: Array = []
 	var tw = mi.create_tween()
-	tw.tween_method(func(_x: float):
+	tw.tween_method(Combat.if_alive([mi], func(_x: float):
 		if not is_instance_valid(mi):
 			return
 		if is_instance_valid(sw) and sw.is_inside_tree():
@@ -2741,7 +2819,7 @@ static func _blade_ribbon(host: Node, sw: Node3D, col: Color, total: float) -> v
 			im.surface_set_color(Color(1, 1, 1, 1.0 - u))
 			im.surface_set_uv(Vector2(u, 1.0))
 			im.surface_add_vertex(hist[i][1])
-		im.surface_end(), 0.0, 1.0, total)
+		im.surface_end()), 0.0, 1.0, total)
 	tw.tween_callback(mi.queue_free)
 
 

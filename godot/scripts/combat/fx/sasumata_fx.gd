@@ -109,9 +109,9 @@ static func _pay(who: Node3D, frac: float) -> bool:
 
 
 static func _after(who: Node3D, t: float, fn: Callable) -> void:
-	who.get_tree().create_timer(t).timeout.connect(func():
+	who.get_tree().create_timer(t).timeout.connect(Combat.if_alive([who], func():
 		if is_instance_valid(who):
-			fn.call())
+			fn.call()))
 
 
 static func _fits(h: Node3D) -> bool:
@@ -187,7 +187,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	key = "mat:" + key
 	if not _c.has(key):
 		var s = Shader.new()
-		s.code = code
+		s.code = Game.sh(code)
 		var m = ShaderMaterial.new()
 		m.shader = s
 		_c[key] = m
@@ -211,9 +211,9 @@ static func blast_fx(p: Vector3, f: Vector3) -> void:
 	root.add_child(st)
 	st.global_position = p
 	var tw = st.create_tween()
-	tw.tween_method(func(v: float):
+	tw.tween_method(Combat.if_alive([st], func(v: float):
 		if is_instance_valid(st):
-			st.set_instance_shader_parameter("prog", v), 0.0, 1.0, 0.3)
+			st.set_instance_shader_parameter("prog", v)), 0.0, 1.0, 0.3)
 	tw.tween_callback(st.queue_free)
 	if not _c.has("spark"):
 		var b = BoxMesh.new()
@@ -238,7 +238,7 @@ static func blast_fx(p: Vector3, f: Vector3) -> void:
 	root.add_child(mi)
 	mi.global_transform = Transform3D.IDENTITY
 	var t2 = mi.create_tween()
-	t2.tween_method(func(t: float):
+	t2.tween_method(Combat.if_alive([mi], func(t: float):
 		if not is_instance_valid(mi):
 			return
 		for i in n:
@@ -249,7 +249,7 @@ static func blast_fx(p: Vector3, f: Vector3) -> void:
 			var x = (Vector3.UP if absf(v.y) < 0.95 else Vector3.RIGHT).cross(v).normalized()
 			var L = 0.5 * (1.0 - t / 0.34)
 			mm.set_instance_transform(i, Transform3D(Basis(x, v.cross(x), v * L), pos))
-			mm.set_instance_color(i, Color(1.0, 0.82, 0.55, 1.0 - t / 0.34)), 0.0, 0.34, 0.34)
+			mm.set_instance_color(i, Color(1.0, 0.82, 0.55, 1.0 - t / 0.34))), 0.0, 0.34, 0.34)
 	t2.tween_callback(mi.queue_free)
 
 

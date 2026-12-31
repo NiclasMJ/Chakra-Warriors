@@ -49,13 +49,15 @@ static func remove(st: Dictionary, fall := 0.45) -> void:
 	if st.is_empty():
 		return
 	var mat: ShaderMaterial = st["mat"]
-	var t: Node3D = st["target"]
+	var t: Node3D = st["target"] if is_instance_valid(st["target"]) else null   # kaplanan kişi silinmiş olabilir
+	var t_w = Combat.weak(t)
 	var restore = func():
+		var t_: Node3D = t_w.get_ref()
 		for pair in st["meshes"]:
 			if is_instance_valid(pair[0]) and pair[0].material_overlay == mat:
 				pair[0].material_overlay = pair[1]
-		if is_instance_valid(t) and t.has_meta("sand_coat") and t.get_meta("sand_coat") == st:
-			t.remove_meta("sand_coat")
+		if is_instance_valid(t_) and t_.has_meta("sand_coat") and t_.get_meta("sand_coat") == st:
+			t_.remove_meta("sand_coat")
 	if not is_instance_valid(t) or not t.is_inside_tree():
 		restore.call()
 		return

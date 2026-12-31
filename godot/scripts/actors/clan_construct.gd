@@ -633,7 +633,7 @@ static func _string_mat() -> ShaderMaterial:
 	if _smat != null:
 		return _smat
 	var sh := Shader.new()
-	sh.code = """shader_type spatial;
+	sh.code = Game.sh("""shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
 uniform vec3 core_col = vec3(0.86, 0.97, 1.0);
 uniform vec3 glow_col = vec3(0.28, 0.62, 1.0);
@@ -646,7 +646,7 @@ void fragment() {
 	ALBEDO = (core_col * core + glow_col * glow) * run;
 	ALPHA = clamp((core + glow) * run * fade * COLOR.a, 0.0, 1.0);
 }
-"""
+""")
 	_smat = ShaderMaterial.new()
 	_smat.shader = sh
 	return _smat

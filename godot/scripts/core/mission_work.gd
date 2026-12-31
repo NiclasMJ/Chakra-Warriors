@@ -7,6 +7,7 @@ extends ScenePoser
 ## · Görev veren de çalışır: busy(npc, tür) — çapalar, süpürür; konuşunca bırakır. Teslim: give(npc, eşya) elden ele.
 ## Missions adımları "work" anahtarıyla bunu kullanır (collect / points).
 
+const SiteFit := preload("res://scripts/world/site_fit.gd")
 const RM = preload("res://scripts/world/road_map.gd")
 
 static var inst: MissionWork
@@ -149,7 +150,7 @@ func clear_spot(c: Vector3, hx: float, hz: float, max_r := 60.0) -> Vector3:
 				q.y = Game.ground_height(q.x, q.z)
 				return q
 		r += 4.0
-	return Missions.open_ground(c, 30.0)
+	return SiteFit.place(c, Rect2(-hx - 0.6, -hz - 0.6, hx * 2.0 + 1.2, hz * 2.0 + 1.2), 0.0, 120.0, {"village": not Missions._poi_outside(Game.to_map(c))})
 
 
 func _part(parent: Node3D, b: MB, at := Vector3.ZERO, m: Material = null) -> MeshInstance3D:
@@ -1696,7 +1697,7 @@ func site(kind: String, c: Vector3) -> Dictionary:
 			if found:
 				break
 	if not kind in ["fish_dock", "ambush"] and not Missions.active().get("fixed_site", false):   # iskele kıyıda, pusu yolun üstünde kalır; yeniden kurulan yapı eski yerinde
-		c = clear_spot(c, hx, hz) if kind != "checkpoint" else Missions.open_ground(c, 40.0)
+		c = clear_spot(c, hx, hz) if kind != "checkpoint" else SiteFit.place(c, Rect2(-hx - 0.5, -hz - 0.5, hx * 2.0 + 1.0, hz * 2.0 + 1.0), 0.0, 120.0)
 	c.y = Game.ground_height(c.x, c.z)
 	if kind == "build_lot" and String(Missions.active().get("rjob", "")) == "hut":
 		Missions.active()["hut_at"] = [Game.to_map(c).x, Game.to_map(c).y]
@@ -4871,10 +4872,10 @@ func _act_teach(it: Dictionary) -> void:
 	await _wait(1.4)
 	kid.set_meta("taught", true)
 	var kd = kid
-	get_tree().create_timer(2.6).timeout.connect(func():
+	get_tree().create_timer(2.6).timeout.connect(Combat.if_alive([kd], func():
 		if is_instance_valid(kd):
 			_clear_pose(kd)
-			kd.model.play("idle", 0.3))
+			kd.model.play("idle", 0.3)))
 
 
 # ====================================================================== kaçak işleri: soygun, kafes, kaçak mal
@@ -5171,7 +5172,7 @@ func _caravan_tick(dt: float) -> void:
 		caravan = {}
 		return
 	caravan["t"] = float(caravan["t"]) + dt
-	var foes = Missions.step_nodes.filter(func(e): return is_instance_valid(e) and e is Enemy and not e.is_dead())
+	var foes = Missions.step_nodes.filter(func(e): return is_instance_valid(e) and e is Enemy and not Combat.out(e))
 	var pl = Game.player
 	var hidden = pl != null and pl.global_position.distance_to(job_d.get("hide", Vector3.INF)) < 3.2
 	if not caravan["halted"]:

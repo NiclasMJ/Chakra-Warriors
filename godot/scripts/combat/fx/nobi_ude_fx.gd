@@ -106,13 +106,17 @@ static func _wire(who: Node3D, tg, aim: Vector3) -> void:
 	mi.material_override = Yk.mat("nobi_wire", WIRE_SH)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.extra_cull_margin = 30.0
+	var tg_w = weakref(tg)   # yakalanan düğüm silinince motor her karede uyarı basıyordu
+	var who_w = weakref(who)
 	var fn = func(dt: float) -> bool:
+		var tg_ = tg_w.get_ref()
+		var who_ = who_w.get_ref()
 		s["t"] += dt
 		var k = float(s["t"]) / T
-		if k >= 1.0 or not is_instance_valid(who):
+		if k >= 1.0 or not is_instance_valid(who_):
 			return true
-		var a = _palm(who)
-		var c: Vector3 = U.chest(tg) if U.alive(tg) else aim
+		var a = _palm(who_)
+		var c: Vector3 = U.chest(tg_) if U.alive(tg_) else aim
 		var b = a.lerp(c, minf(k * 3.0, 1.0))
 		var d = (b - a).normalized()
 		var side = d.cross(Vector3.UP if absf(d.y) < 0.9 else Vector3.RIGHT).normalized() * 0.012
@@ -125,10 +129,10 @@ static func _wire(who: Node3D, tg, aim: Vector3) -> void:
 		im.surface_end()
 		if k >= 0.33 and not bool(s["hit"]):
 			s["hit"] = true
-			if U.alive(tg) and a.distance_to(c) <= REACH + 1.0:
-				if tg.has_method("apply_status"):
-					tg.apply_status("bind", 1.0)
-				Combat.popup_text(tg.global_position + Vector3.UP * 2.2, "Tele sarıldı!", Color(0.8, 0.84, 0.9))
+			if U.alive(tg_) and a.distance_to(c) <= REACH + 1.0:
+				if tg_.has_method("apply_status"):
+					tg_.apply_status("bind", 1.0)
+				Combat.popup_text(tg_.global_position + Vector3.UP * 2.2, "Tele sarıldı!", Color(0.8, 0.84, 0.9))
 				Sfx.play("clink", c, 1.6, 0.6)
 		return false
 	var root = Kit.ticker(who.global_position, fn)
@@ -145,36 +149,43 @@ static func _build_link() -> Mesh:
 
 ## El uçar: path(k), yakalarsa hedefi taşıyıp getirir
 static func _fly(who: Node3D, tg, aim: Vector3, dmg: float) -> void:
+	var who_w2 = weakref(who)
 	_swap(who, "nobi_ude_sap")
 	var el = MeshInstance3D.new()
+	var el_w = Combat.weak(el)
 	el.mesh = CharacterModel.weapon_mesh("nobi_ude_el")
 	var s = {"t": 0.0, "got": false, "pos": _palm(who)}
 	var T = 0.68
+	var tg_w = weakref(tg)   # yakalanan düğüm silinince motor her karede uyarı basıyordu
+	var who_w = weakref(who)
 	var fn = func(dt: float) -> bool:
+		var el_ = el_w.get_ref()
+		var tg_ = tg_w.get_ref()
+		var who_ = who_w.get_ref()
 		s["t"] += dt
 		var k = float(s["t"]) / T
-		if k >= 1.0 or not is_instance_valid(who) or who.is_dead():
-			if is_instance_valid(who):
-				_swap(who, ID)
+		if k >= 1.0 or not is_instance_valid(who_) or who_.is_dead():
+			if is_instance_valid(who_):
+				_swap(who_, ID)
 			return true
-		var a = _palm(who)
-		var c: Vector3 = U.chest(tg) if U.alive(tg) else aim
+		var a = _palm(who_)
+		var c: Vector3 = U.chest(tg_) if U.alive(tg_) else aim
 		var p: Vector3
 		if k < 0.42:
 			p = a.lerp(c, sin(k / 0.42 * PI * 0.5))
 		else:
-			p = c.lerp(a + Yk.face(who) * 1.3, smoothstep(0.42, 1.0, k))
+			p = c.lerp(a + Yk.face(who_) * 1.3, smoothstep(0.42, 1.0, k))
 		if k >= 0.42 and not bool(s["got"]):
 			s["got"] = true
-			if U.alive(tg) and (s["pos"] as Vector3).distance_to(U.chest(tg)) < 1.6:
-				if Yk.height_of(tg) <= LIFT_H:   # dev gövde taşınmaz, yalnız vurulur
-					s["held"] = tg
-					who.set_meta("nobi_h", tg.get_instance_id())
-					who.set_meta("nobi_t", Game.now() + HOLD)
-				tg.take_hit({"dmg": dmg * 0.75, "knock": 0.0, "kind": "light", "hitstop": 0.05, "melee": true, "attacker": who, "dir": Yk.face(who)})
-				if tg.has_method("apply_status"):
-					tg.apply_status("bind", 0.9)
-				U.credit(who, tg)
+			if U.alive(tg_) and (s["pos"] as Vector3).distance_to(U.chest(tg_)) < 1.6:
+				if Yk.height_of(tg_) <= LIFT_H:   # dev gövde taşınmaz, yalnız vurulur
+					s["held"] = tg_
+					who_.set_meta("nobi_h", tg_.get_instance_id())
+					who_.set_meta("nobi_t", Game.now() + HOLD)
+				tg_.take_hit({"dmg": dmg * 0.75, "knock": 0.0, "kind": "light", "hitstop": 0.05, "melee": true, "attacker": who_, "dir": Yk.face(who_)})
+				if tg_.has_method("apply_status"):
+					tg_.apply_status("bind", 0.9)
+				U.credit(who_, tg_)
 				Sfx.play("hit_heavy", c, 1.0, 0.7)
 		s["pos"] = p
 		var held = s.get("held")
@@ -182,17 +193,19 @@ static func _fly(who: Node3D, tg, aim: Vector3, dmg: float) -> void:
 			var q = Vector3(p.x, held.global_position.y, p.z)
 			held.global_position = PlayerCombat.safe_dest(held, held.global_position, q)
 		var d = p - a
-		var z = d.normalized() if d.length() > 0.05 else Yk.face(who)
+		var z = d.normalized() if d.length() > 0.05 else Yk.face(who_)
 		var x = z.cross(Vector3.UP if absf(z.y) < 0.9 else Vector3.RIGHT).normalized()
-		el.global_transform = Transform3D(Basis(x, z.cross(x), z), p)
+		el_.global_transform = Transform3D(Basis(x, z.cross(x), z), p)
 		return false
 	var root = Kit.ticker(who.global_position, fn)
 	root.add_child(el)
 	el.global_position = s["pos"]
 	var a_fn = func() -> Vector3:
-		return _elbow(who) if is_instance_valid(who) else Vector3.ZERO
+		var who_r: Node3D = who_w2.get_ref()
+		return _elbow(who_r) if is_instance_valid(who_r) else Vector3.ZERO
 	var b_fn = func() -> Vector3:
-		return el.global_position if is_instance_valid(el) else a_fn.call()
+		var el_ = el_w.get_ref()
+		return el_.global_position if is_instance_valid(el_) else a_fn.call()
 	Yk.chain(root, Yk.mesh("nobi_link", Callable(_build_link)), a_fn, b_fn, T, 64, 0.17, 0.05)
 	Sfx.play("swing_chain", who.global_position + Vector3.UP, 0.9, 0.8)
 

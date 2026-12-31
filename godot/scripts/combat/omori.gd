@@ -88,9 +88,9 @@ static func _play_pose(who: Node3D) -> void:
 	if m == null or not (m is CharacterModel) or m.overlay == null:
 		return
 	m.overlay.play_keys(_pose(), 1.0)
-	who.get_tree().create_timer(POSE_LEN).timeout.connect(func():
+	who.get_tree().create_timer(POSE_LEN).timeout.connect(Combat.if_alive([m], func():
 		if is_instance_valid(m) and m.overlay != null:
-			m.overlay.stop_keys())
+			m.overlay.stop_keys()))
 
 
 static func _root() -> Node:
@@ -143,7 +143,7 @@ static func _plate_mesh() -> ArrayMesh:
 static func _crater_mat() -> ShaderMaterial:
 	if not _c.has("mat:crater"):
 		var s = Shader.new()
-		s.code = CRATER_SH
+		s.code = Game.sh(CRATER_SH)
 		var m = ShaderMaterial.new()
 		m.shader = s
 		_c["mat:crater"] = m
@@ -214,9 +214,9 @@ static func _drop_one(who: Node3D, bone: String, sx: float, idx: int) -> void:
 		if cr != null and _drops.has(id):
 			_drops[id].append(cr))
 	var tree = who.get_tree()
-	tree.create_timer(DROP_LIFE).timeout.connect(func():
+	tree.create_timer(DROP_LIFE).timeout.connect(Combat.if_alive([mi], func():
 		if is_instance_valid(mi):
-			mi.queue_free())
+			mi.queue_free()))
 
 
 ## Çıkar: eğilir, levhalar düşer, beden hafifler
@@ -229,7 +229,7 @@ static func release(who: Node3D) -> void:
 	if _is_player(who):
 		who.input_locked = maxf(float(who.input_locked), POSE_LEN)
 	var tree = who.get_tree()
-	tree.create_timer(DROP_AT).timeout.connect(func():
+	tree.create_timer(DROP_AT).timeout.connect(Combat.if_alive([who], func():
 		if not is_instance_valid(who):
 			return
 		_drop_one(who, "LeftFoot", 1.0, 0)
@@ -239,7 +239,7 @@ static func release(who: Node3D) -> void:
 		else:
 			var a = who.get("arch")
 			if a is Dictionary:
-				a["speed"] = float(a.get("speed", 8.5)) / WORN_SPEED * FREE_SPEED)
+				a["speed"] = float(a.get("speed", 8.5)) / WORN_SPEED * FREE_SPEED))
 
 
 ## Geri tak: yerdeki levhaların yanında (ya da kaybolmuşlarsa yedekle)

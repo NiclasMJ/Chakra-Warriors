@@ -584,10 +584,10 @@ static var _skip: ShaderMaterial
 static func _skip_mat() -> ShaderMaterial:
 	if _skip == null:
 		var sh := Shader.new()
-		sh.code = "shader_type spatial;
+		sh.code = Game.sh("shader_type spatial;
 render_mode unshaded;
 void fragment() { discard; }
-"
+")
 		_skip = ShaderMaterial.new()
 		_skip.shader = sh
 	return _skip

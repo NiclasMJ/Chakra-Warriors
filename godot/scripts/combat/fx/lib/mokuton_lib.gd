@@ -346,7 +346,7 @@ static func _shader_mat(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = code.replace("NOISE", NOISE)
+	sh.code = Game.sh(code.replace("NOISE", NOISE))
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[key] = m
@@ -895,7 +895,7 @@ static func toss(n: Node3D, p0: Vector3, v: Vector3, life_t: float, grav := 18.0
 	var s0 = n.scale
 	var st = {"tr": 0.0}
 	var tw = n.create_tween()
-	tw.tween_method(func(t: float):
+	tw.tween_method(Combat.if_alive([n], func(t: float):
 		if not is_instance_valid(n):
 			return
 		var q = p0 + v * t + Vector3.DOWN * 0.5 * grav * t * t
@@ -904,7 +904,7 @@ static func toss(n: Node3D, p0: Vector3, v: Vector3, life_t: float, grav := 18.0
 			st["tr"] = t
 		q.y = maxf(q.y, fl)
 		n.global_position = q
-		n.rotation = r0 + spin * float(st["tr"]), 0.0, life_t, life_t)
+		n.rotation = r0 + spin * float(st["tr"])), 0.0, life_t, life_t)
 	tw.tween_property(n, "scale", s0 * 0.05, 0.35)
 	tw.tween_callback(n.queue_free)
 

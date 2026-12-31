@@ -272,9 +272,11 @@ static func shape_mesh(v: String, col: Color, size: float, el := "") -> Node3D:
 
 
 static func spawn_projectile(c: Node3D, d: Dictionary, start: Vector3, dir: Vector3, v: String, size: float, speed: float, inf: Dictionary, homing: Node3D = null) -> Projectile:
+	var c_w = weakref(c)
 	var col = vcolor(d)
 	var el: String = d.get("element", "")
 	var pr = Projectile.new()
+	var pr_w = Combat.weak(pr)
 	pr.shooter = c
 	pr.vel = dir * speed
 	pr.radius = maxf(0.25, size * 0.6)
@@ -327,10 +329,12 @@ static func spawn_projectile(c: Node3D, d: Dictionary, start: Vector3, dir: Vect
 			p.global_position += side * sin(Time.get_ticks_msec() * 0.006 + t0) * dt * 5.0
 	var t = int(d.get("tier", 2))
 	pr.on_hit = func(pos: Vector3, _tg: Node3D) -> void:
+		var pr_ = pr_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
 		var r = 1.5 + t * 0.6 + (1.5 if v in ["dragon", "beast", "shark"] else 0.0)
 		impact_for(el, pos, col, 0.6 + t * 0.18 + (0.5 if v in ["dragon", "beast", "shark"] else 0.0))
 		if t >= 2 or v in ["dragon", "beast", "shark"]:
-			Combat.hit_sphere(c, pos, r, inf.merged({"dmg": inf["dmg"] * 0.5}, true), pr.hit_list)
+			Combat.hit_sphere(c_, pos, r, inf.merged({"dmg": inf["dmg"] * 0.5}, true), pr_.hit_list)
 	scene().add_child(pr)
 	pr.global_position = start
 	if v in ["", "dragon", "beast", "spear", "shark"] or size > 0.8:
@@ -747,7 +751,7 @@ static func _spikes(c: Node3D, d: Dictionary, t: Node3D) -> void:
 		mat = VFX.mat_spiral(Color(1, 0.9, 1), col, 3.0, 1.0, 2.0, 1.3)
 	var g = VFX.epic
 	for k in int((5 + tier * 2) * vr["count"]):
-		tree().create_timer(k * 0.05).timeout.connect(func():
+		tree().create_timer(k * 0.05).timeout.connect(Combat.if_alive([c], func():
 			if not is_instance_valid(c):
 				return
 			var p = J()._ground(c.global_position + dir * (2.0 + k * 1.6) + dir.cross(Vector3.UP) * randf_range(-1.0, 1.0))
@@ -774,7 +778,7 @@ static func _spikes(c: Node3D, d: Dictionary, t: Node3D) -> void:
 			FX.dust(p, 0.7)
 			VFX.debris(p + Vector3.UP * 0.3, col.darkened(0.2) if el != "hyoton" else Color(0.8, 0.95, 1), 4, 8.0, 0.3)
 			VFX.cracks(p, 2.4)
-			Combat.hit_sphere(c, p + Vector3.UP, 1.6, inf))
+			Combat.hit_sphere(c, p + Vector3.UP, 1.6, inf)))
 
 
 static func _wave(c: Node3D, d: Dictionary, t: Node3D) -> void:
@@ -883,12 +887,12 @@ static func _barrage(c: Node3D, d: Dictionary, t: Node3D) -> void:
 	var r = 3.0 + tier
 	Sfx.play(_snd(d), pos, 0.9)
 	for i in n:
-		tree().create_timer(i * 0.05).timeout.connect(func():
+		tree().create_timer(i * 0.05).timeout.connect(Combat.if_alive([c], func():
 			if not is_instance_valid(c):
 				return
 			var tgt = pos + Vector3(randf_range(-r, r), 0, randf_range(-r, r))
 			var start = tgt + Vector3(randf_range(-3, 3), 14.0, randf_range(-3, 3))
-			spawn_projectile(c, d, start, (tgt - start).normalized(), "needles", 0.45, 34.0, info(c, d, 2.0 / n, {"kind": "light", "knock": 1.0})))
+			spawn_projectile(c, d, start, (tgt - start).normalized(), "needles", 0.45, 34.0, info(c, d, 2.0 / n, {"kind": "light", "knock": 1.0}))))
 
 
 static func _wall(c: Node3D, d: Dictionary, t: Node3D) -> void:
@@ -1011,9 +1015,11 @@ static func _target_in_range(c: Node3D, t: Node3D, rng: float) -> Node3D:
 
 
 static func _bind(c: Node3D, d: Dictionary, t: Node3D, v: String, debuff: bool) -> void:
+	var c_w = weakref(c)
 	var tier = int(d.get("tier", 2))
 	var col = color_of(d)
 	var tg = _target_in_range(c, t, 18.0 + tier * 2.0)
+	var tg_w = Combat.weak(tg)
 	if tg == null:
 		if c is Player:
 			Hud.msg("Bağlanacak hedef yok.", Color(0.8, 0.8, 0.8))
@@ -1062,6 +1068,7 @@ static func _bind(c: Node3D, d: Dictionary, t: Node3D, v: String, debuff: bool) 
 	elif v == "chains":
 		bm = VFX.mat_spiral(Color(1, 0.95, 0.7), col, 8.0, 2.0, 6.0, 1.6)
 	var mi = MeshInstance3D.new()
+	var mi_w = Combat.weak(mi)
 	mi.mesh = b.build(bm if bm is StandardMaterial3D else null)
 	if not bm is StandardMaterial3D:
 		mi.material_override = bm
@@ -1080,10 +1087,13 @@ static func _bind(c: Node3D, d: Dictionary, t: Node3D, v: String, debuff: bool) 
 		J()._shadow_line(c, tg, dur)
 	var inf = info(c, d, 0.12, {"knock": 0.0, "launch": 0.0, "kind": "light", "hitstop": 0.0})
 	J()._ticks(int(dur / 0.4), 0.4, func(_i):
-		if is_instance_valid(tg) and not tg.is_dead():
-			tg.take_hit(inf.merged({"attacker": c, "dir": Vector3.ZERO}, true)), func():
-		if is_instance_valid(mi):
-			mi.queue_free())
+		var tg_ = tg_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if is_instance_valid(tg_) and not tg_.is_dead():
+			tg_.take_hit(inf.merged({"attacker": c_, "dir": Vector3.ZERO}, true)), func():
+		var mi_ = mi_w.get_ref()
+		if is_instance_valid(mi_):
+			mi_.queue_free())
 	Sfx.play(_snd(d), tg.global_position)
 
 
@@ -1285,7 +1295,7 @@ static func _buff_look(c: Node3D, d: Dictionary, col: Color, dur: float) -> void
 		arcs.width = 0.06
 		arcs.position = Vector3(0, 1.0, 0)
 		host.add_child(arcs)
-		c.get_tree().create_timer(dur).timeout.connect(func(): if is_instance_valid(arcs): arcs.queue_free())
+		c.get_tree().create_timer(dur).timeout.connect(Combat.if_alive([arcs], func(): if is_instance_valid(arcs): arcs.queue_free()))
 	if s.contains("sage") or s.contains("sennin") or String(d.get("category", "")) == "senjutsu":
 		VFX.puffs(c.global_position + Vector3.UP, {"amount": 24, "life": 1.0, "size": 1.0, "radius": 1.2, "vmin": 1, "vmax": 3, "dir": Vector3.UP, "spread": 20.0,
 			"colors": [Color(1, 0.85, 0.4, 1), Color(0.95, 0.55, 0.15, 1), Color(0.9, 0.4, 0.1, 0)]})
@@ -1359,12 +1369,14 @@ static func _seal(c: Node3D, d: Dictionary, t: Node3D) -> void:
 
 
 static func _field(c: Node3D, d: Dictionary, t: Node3D, v: String) -> void:
+	var c_w = weakref(c)
 	var tier = int(d.get("tier", 2))
 	var col = color_of(d)
 	var el: String = d.get("element", "")
 	var r = 5.0 + tier * 1.2
 	var pos: Vector3 = J()._ground(J()._aim_ground(c, t, 8.0, 25.0) if v != "mist" else c.global_position)
 	var mi = MeshInstance3D.new()
+	var mi_w = Combat.weak(mi)
 	var cm = CylinderMesh.new()
 	cm.top_radius = r; cm.bottom_radius = r; cm.height = 0.1 if v != "mist" else 4.0; cm.radial_segments = 24
 	mi.mesh = cm
@@ -1398,13 +1410,14 @@ static func _field(c: Node3D, d: Dictionary, t: Node3D, v: String) -> void:
 			if Combat.hostile(c, f) and f.global_position.distance_to(pos) < r * 1.5 and f.has_method("lose_target"):
 				f.lose_target(dur * 0.6)
 	J()._ticks(int(dur / 0.5), 0.5, func(_i):
+		var c_: Node3D = c_w.get_ref()
 		for f in tree().get_nodes_in_group("fighters"):
-			if not Combat.hostile(c, f) or f.is_dead() or f.global_position.distance_to(pos) > r:
+			if not Combat.hostile(c_, f) or f.is_dead() or f.global_position.distance_to(pos) > r:
 				continue
 			if v == "swamp" or el in ["doton", "suiton", "hyoton", "mokuton"]:
 				f.apply_status("slow", 0.7)
 			if el != "" or d.get("category", "") in ["genjutsu", "kinjutsu", "senjutsu"]:
-				f.take_hit(inf.merged({"attacker": c, "dir": Vector3.ZERO}, true))
+				f.take_hit(inf.merged({"attacker": c_, "dir": Vector3.ZERO}, true))
 		if v == "mist":
 			FX.burst(pos + Vector3.UP * 1.5, {"amount": 14, "life": 2.2, "tex": FX.tex_smoke, "add": false, "size": 4.5, "radius": r,
 				"vmin": 0.2, "vmax": 0.8, "gravity": Vector3.ZERO, "colors": [Color(0.92, 0.95, 1.0, 0.0), Color(0.9, 0.93, 0.98, 0.55), Color(0.9, 0.93, 0.98, 0.0)]})
@@ -1420,9 +1433,10 @@ static func _field(c: Node3D, d: Dictionary, t: Node3D, v: String) -> void:
 		else:
 			FX.burst(pos + Vector3.UP * 0.5, {"amount": 8, "life": 0.8, "tex": FX.tex_spark, "add": true, "size": 0.9, "radius": r * 0.8,
 				"vmin": 0.5, "vmax": 2.0, "dir": Vector3.UP, "colors": [col.lightened(0.4), Color(col.r, col.g, col.b, 0)]}), func():
-		var tw = mi.create_tween()
-		tw.tween_property(mi, "scale", Vector3(0.05, 1, 0.05), 0.5)
-		tw.tween_callback(mi.queue_free))
+		var mi_ = mi_w.get_ref()
+		var tw = mi_.create_tween()
+		tw.tween_property(mi_, "scale", Vector3(0.05, 1, 0.05), 0.5)
+		tw.tween_callback(mi_.queue_free))
 
 
 static func _stealth(c: Node3D, d: Dictionary) -> void:
@@ -1439,18 +1453,18 @@ static func _stealth(c: Node3D, d: Dictionary) -> void:
 		var tw = m.create_tween()
 		tw.tween_property(m, "position:y", y0 - 2.0, 0.45).set_ease(Tween.EASE_IN)
 		tw.tween_callback(func(): m.visible = false)
-		tree().create_timer(minf(dur, 4.0)).timeout.connect(func():
+		tree().create_timer(minf(dur, 4.0)).timeout.connect(Combat.if_alive([m], func():
 			if is_instance_valid(m):
 				m.visible = true
 				var tb = m.create_tween()
-				tb.tween_property(m, "position:y", y0, 0.4).set_ease(Tween.EASE_OUT))
+				tb.tween_property(m, "position:y", y0, 0.4).set_ease(Tween.EASE_OUT)))
 		return
 	FX.smoke_puff(c.global_position + Vector3.UP, 1.2, 18)
 	if c.get("model"):
 		c.model.visible = false
-		tree().create_timer(minf(dur, 4.0)).timeout.connect(func():
+		tree().create_timer(minf(dur, 4.0)).timeout.connect(Combat.if_alive([c], func():
 			if is_instance_valid(c) and c.get("model"):
-				c.model.visible = true)
+				c.model.visible = true))
 	Sfx.play("poof", c.global_position)
 
 
@@ -1471,17 +1485,19 @@ static func _sensor(c: Node3D, d: Dictionary) -> void:
 		l.modulate = col.lightened(0.3)
 		f.add_child(l)
 		l.position = Vector3(0, f.height * 0.6, 0)
-		tree().create_timer(12.0).timeout.connect(func():
+		tree().create_timer(12.0).timeout.connect(Combat.if_alive([l], func():
 			if is_instance_valid(l):
-				l.queue_free())
+				l.queue_free()))
 	Sfx.play("genjutsu", c.global_position, 1.4)
 
 
 static func _trap(c: Node3D, d: Dictionary, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var tier = int(d.get("tier", 2))
 	var col = color_of(d)
 	var pos: Vector3 = J()._ground(J()._aim_ground(c, t, 6.0, 20.0))
 	var mark = MeshInstance3D.new()
+	var mark_w = Combat.weak(mark)
 	var b = MB.new()
 	b.add("cyl", Vector3.ZERO, Vector3(1.6, 0.03, 1.6), col.darkened(0.3), Vector3.ZERO, 12)
 	mark.mesh = b.build(glow_mat(col, 0.6))
@@ -1489,19 +1505,22 @@ static func _trap(c: Node3D, d: Dictionary, t: Node3D) -> void:
 	mark.global_position = pos + Vector3.UP * 0.03
 	var st = {"armed": true}
 	J()._ticks(int(20.0 / 0.2), 0.2, func(_i):
+		var mark_ = mark_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
 		if not st["armed"]:
 			return
 		for f in tree().get_nodes_in_group("fighters"):
-			if Combat.hostile(c, f) and not f.is_dead() and f.global_position.distance_to(pos) < 2.5:
+			if Combat.hostile(c_, f) and not f.is_dead() and f.global_position.distance_to(pos) < 2.5:
 				st["armed"] = false
 				f.apply_status("bind", 1.5 + tier * 0.3)
 				FX.explosion(pos + Vector3.UP * 0.5, 0.6 + tier * 0.2, col)
-				Combat.hit_sphere(c, pos + Vector3.UP, 3.0 + tier * 0.5, info(c, d, 1.3))
-				if is_instance_valid(mark):
-					mark.queue_free()
+				Combat.hit_sphere(c_, pos + Vector3.UP, 3.0 + tier * 0.5, info(c_, d, 1.3))
+				if is_instance_valid(mark_):
+					mark_.queue_free()
 				return, func():
-		if is_instance_valid(mark):
-			mark.queue_free())
+		var mark_ = mark_w.get_ref()
+		if is_instance_valid(mark_):
+			mark_.queue_free())
 	Sfx.play("seal", pos, 1.2)
 
 
@@ -1560,18 +1579,20 @@ static func _counter(c: Node3D, d: Dictionary) -> void:
 
 
 static func _heal(c: Node3D, d: Dictionary, revive: bool) -> void:
+	var c_w = weakref(c)
 	var tier = int(d.get("tier", 2))
 	var col = color_of(d) if d.get("element", "") != "" else Color(0.4, 1.0, 0.55)
 	var amount = (6.0 + tier * 3.0) * (3.0 if revive else 1.0)
 	FX.aura(c, col, 1.0, Vector3(0, 0.9, 0), 2.2)
 	Sfx.play("heal", c.global_position)
 	J()._ticks(10, 0.2, func(_i):
-		if not is_instance_valid(c):
+		var c_: Node3D = c_w.get_ref()
+		if not is_instance_valid(c_):
 			return
-		if c.get("hp") != null and c.get("max_hp") != null:
-			c.hp = minf(c.max_hp, c.hp + amount * 0.25)
+		if c_.get("hp") != null and c_.get("max_hp") != null:
+			c_.hp = minf(c_.max_hp, c_.hp + amount * 0.25)
 		for f in tree().get_nodes_in_group("fighters"):
-			if f != c and not Combat.hostile(c, f) and f.global_position.distance_to(c.global_position) < 6 and f.get("hp") != null:
+			if f != c_ and not Combat.hostile(c_, f) and f.global_position.distance_to(c_.global_position) < 6 and f.get("hp") != null:
 				f.hp = minf(f.max_hp, f.hp + amount * 0.25))
 
 
@@ -1611,7 +1632,7 @@ static func _melee(c: Node3D, d: Dictionary, t: Node3D, v: String, shape: String
 	if el == "":
 		var wt = VFX.trail(c, 0.9, Color(1, 1, 1), col.lightened(0.4), Color(col.r, col.g, col.b, 0), 10, 1.0)
 		if wt:
-			c.get_tree().create_timer(dur + 0.2).timeout.connect(func(): if is_instance_valid(wt): wt.target = null)
+			c.get_tree().create_timer(dur + 0.2).timeout.connect(Combat.if_alive([wt], func(): if is_instance_valid(wt): wt.target = null))
 	if el != "" and c.get("model"):
 		# elemente bürünmüş yumruk/bıçak + hareket izi
 		var fist: Node3D = VFX.element_core(el, col, 0.45 + tier * 0.06)
@@ -1620,7 +1641,7 @@ static func _melee(c: Node3D, d: Dictionary, t: Node3D, v: String, shape: String
 		c.get_tree().create_timer(dur + 0.35).timeout.connect(fist.queue_free)
 		var tr = VFX.element_trail(c, el, col, 0.9 + tier * 0.15)
 		if tr:
-			c.get_tree().create_timer(dur + 0.2).timeout.connect(func(): if is_instance_valid(tr): tr.target = null)
+			c.get_tree().create_timer(dur + 0.2).timeout.connect(Combat.if_alive([tr], func(): if is_instance_valid(tr): tr.target = null))
 	var hit_list = []
 	var cnt = {"n": 0, "t": 0.0}
 	if c.get("model"):

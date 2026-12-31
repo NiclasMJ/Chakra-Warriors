@@ -72,6 +72,7 @@ static func _awaken(who: Node3D) -> void:
 
 
 static func _tick(who: Node3D, s: Dictionary) -> void:
+	var who_w = weakref(who)
 	if not is_instance_valid(who) or who.is_dead() or not who.has_meta("seishin_on"):
 		return
 	if _suppressed(who):
@@ -91,7 +92,8 @@ static func _tick(who: Node3D, s: Dictionary) -> void:
 		s["mark"] = 0.0
 		PathJutsu.get_pinst().skin_marks(who, 5, "juin_marks", MARK_EVERY + 1.0)
 	Yk.after(who, STEP, func():
-		_tick(who, s))
+		var who_: Node3D = who_w.get_ref()
+		_tick(who_, s))
 
 
 ## Shikokumujin hedefi aldığında çağrılır: bulaşan beden sahte ölüme girer, mühre alışır

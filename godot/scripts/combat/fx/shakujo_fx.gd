@@ -79,7 +79,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	var k = "mat:" + key
 	if not _c.has(k):
 		var s = Shader.new()
-		s.code = code
+		s.code = Game.sh(code)
 		var m = ShaderMaterial.new()
 		m.shader = s
 		_c[k] = m
@@ -94,9 +94,9 @@ static func _root() -> Node:
 static func _fade(gi: GeometryInstance3D, delay: float, t: float) -> void:
 	var tw = gi.create_tween()
 	tw.tween_interval(delay)
-	tw.tween_method(func(v: float):
+	tw.tween_method(Combat.if_alive([gi], func(v: float):
 		if is_instance_valid(gi):
-			gi.set_instance_shader_parameter("fade_k", v), 1.0, 0.0, t)
+			gi.set_instance_shader_parameter("fade_k", v)), 1.0, 0.0, t)
 	tw.tween_callback(gi.queue_free)
 
 
@@ -266,7 +266,7 @@ static func twister(who: Node3D, start: Vector3, f: Vector3, dmg: float) -> void
 			(st["held"] as Dictionary)[h] = float(st["k"]) + HOLD_TIME / life   # girdaba kapıldı: kısa süre sürüklenir
 	spin.scale = Vector3(0.1, 0.25, 0.1)
 	var tw = base.create_tween()
-	tw.tween_method(func(k: float):
+	tw.tween_method(Combat.if_alive([base], func(k: float):
 		if not is_instance_valid(base):
 			return
 		var q = start + f * dist * k
@@ -290,7 +290,7 @@ static func twister(who: Node3D, start: Vector3, f: Vector3, dmg: float) -> void
 		if tick > int(st["tick"]) and k < 0.9:
 			st["tick"] = tick
 			hit_at.call(q)
-			Dangle.gust(q + Vector3.UP, Vector3.UP * 6.0, 7.0, 0.3), 0.0, 1.0, life)
+			Dangle.gust(q + Vector3.UP, Vector3.UP * 6.0, 7.0, 0.3)), 0.0, 1.0, life)
 	tw.tween_callback(base.queue_free)
 	Sfx.play("wind", start, 0.85, 0.9)
 
@@ -313,9 +313,9 @@ static func chime_ring(p: Vector3, r: float) -> void:
 	mi.global_position = p + Vector3.UP * 0.05
 	mi.scale = Vector3.ONE * r
 	var tw = mi.create_tween()
-	tw.tween_method(func(v: float):
+	tw.tween_method(Combat.if_alive([mi], func(v: float):
 		if is_instance_valid(mi):
-			mi.set_instance_shader_parameter("prog", v), 0.0, 1.0, 0.55)
+			mi.set_instance_shader_parameter("prog", v)), 0.0, 1.0, 0.55)
 	tw.tween_callback(mi.queue_free)
 
 
@@ -332,7 +332,7 @@ static func start(who: Node3D, i: int) -> void:
 		var n = 4 if i == 4 else 5
 		var gap = 0.2
 		for k in n:
-			who.get_tree().create_timer(0.08 + k * gap).timeout.connect(func():
+			who.get_tree().create_timer(0.08 + k * gap).timeout.connect(Combat.if_alive([who], func():
 				if not is_instance_valid(who):
 					return
 				var c = who.global_position + Vector3.UP * (_height(who) + 0.12 + k * 0.05)
@@ -340,7 +340,7 @@ static func start(who: Node3D, i: int) -> void:
 				for s in 3:   # birbirinden kopuk ince şeritler (dolu disk değil)
 					var a1 = a0 + s * 2.1 + randf() * 0.5
 					gale_arc(c + Vector3.UP * (s - 1) * 0.1, Vector3.RIGHT, Vector3.BACK, 1.05 + s * 0.2 + k * 0.08, a1, a1 + 1.5, 0.16, 0.26)
-				_chime(c, 0.22))
+				_chime(c, 0.22)))
 
 
 ## Kombo vuruş anı (oyuncu ve düşman aynı)

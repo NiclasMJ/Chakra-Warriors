@@ -132,10 +132,10 @@ static func _rocks(host: Node, at: Vector3, n: int, power: float) -> void:
 		var life := randf_range(0.7, 1.1) * sqrt(power)
 		mi.global_position = p0
 		var tw := mi.create_tween()
-		tw.tween_method(func(t: float):
+		tw.tween_method(Combat.if_alive([mi], func(t: float):
 			if is_instance_valid(mi):
 				mi.global_position = p0 + v * t + Vector3.DOWN * 9.8 * t * t
-				mi.rotation = spin * t, 0.0, life, life)
+				mi.rotation = spin * t), 0.0, life, life)
 		tw.tween_property(mi, "scale", Vector3.ONE * 0.01, 0.2)
 		tw.tween_callback(mi.queue_free)
 
@@ -168,7 +168,7 @@ static func strike(i: int, who: Node3D, dmg: float, f: Vector3, side: Vector3) -
 	match i:
 		0, 4:   # Gudōdama atışı: küre değdiği yerde patlar, yeri yarar (4: üç küre art arda, her biri ayrı krater)
 			for n in (1 if i == 0 else 3):
-				pj.after(n * 0.12, func():
+				pj.after(n * 0.12, Combat.if_alive([who], func():
 					if not pj.live(who):
 						return
 					var from: Vector3 = _orb_at(who, 3 + n)
@@ -179,7 +179,7 @@ static func strike(i: int, who: Node3D, dmg: float, f: Vector3, side: Vector3) -
 						_blast(pj, host, p, 0.9 if i == 0 else 0.75, 4, aim)
 						for e2 in pj.hit(who, p, 1.8, _info(dmg, 0.35, {"knock": 7.0, "launch": 3.0})):
 							_nullify(pj, e2)
-						_nullify(pj, e)))
+						_nullify(pj, e))))
 		1:   # şakujō: asa önde yay çizer, ucu yeri sıyırır: yay boyunca üç yarık + kıvılcım gibi taş
 			var hp: Vector3 = pj.hand_pos(who, true)
 			var stf: Node3D = K._tsb_staff()
@@ -190,7 +190,7 @@ static func strike(i: int, who: Node3D, dmg: float, f: Vector3, side: Vector3) -
 			stf.scale = Vector3(1, 1, 0.2)
 			var tw := stf.create_tween()
 			tw.tween_property(stf, "scale", Vector3.ONE, 0.08)
-			tw.tween_method(func(a): if is_instance_valid(stf): stf.rotation.y = a, stf.rotation.y, stf.rotation.y - 2.4, 0.16)
+			tw.tween_method(Combat.if_alive([stf], func(a): if is_instance_valid(stf): stf.rotation.y = a), stf.rotation.y, stf.rotation.y - 2.4, 0.16)
 			tw.tween_callback(stf.queue_free)
 			var g: Vector3 = me + f * 1.6
 			g.y = _gy(host, g)
@@ -222,7 +222,7 @@ static func strike(i: int, who: Node3D, dmg: float, f: Vector3, side: Vector3) -
 			var dl: float = maxf(1.0, Vector3(gt.x - g0.x, 0, gt.z - g0.z).length())
 			_crack(host, g0, gt - g0, dl, 0.2)
 			pj.shake(0.25)
-			pj.after(clampf(dl * 0.03, 0.08, 0.3), func():
+			pj.after(clampf(dl * 0.03, 0.08, 0.3), Combat.if_alive([who], func():
 				if not pj.live(who):
 					return
 				var sp: Node3D = K._tsb_staff()
@@ -235,7 +235,7 @@ static func strike(i: int, who: Node3D, dmg: float, f: Vector3, side: Vector3) -
 				tw3.tween_callback(sp.queue_free)
 				_blast(pj, host, gt + Vector3.UP * 0.3, 1.2, 5)
 				for e in pj.hit(who, gt + Vector3.UP, 1.8, _info(dmg, 1.1, {"knock": 2.0, "launch": 8.0})):
-					_nullify(pj, e))
+					_nullify(pj, e)))
 		5:   # bitiriş: dokuz küre hedefin çevresinde halka olur, içe çöker, dev patlama, yer yıldız gibi yarılır
 			var cen: Vector3 = tp if tg else me + Vector3.UP + f * 4.0
 			var orbs := []

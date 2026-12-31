@@ -72,17 +72,19 @@ static func _sleep(t: Node3D) -> void:
 	Combat.popup_text(t.global_position + Vector3.UP * 2.2, "Uyudu!", Color(0.8, 0.85, 0.7))
 	var s = {"t": 0.0, "hp": float(t.hp), "acc": 0.0}
 	var h = Yk.height_of(t)
+	var t_w = weakref(t)   # yakalanan düğüm silinince motor her karede uyarı basıyordu
 	var fn = func(dt: float) -> bool:
-		if not U.alive(t) or not t.has_status("stun"):
+		var t_ = t_w.get_ref()
+		if not U.alive(t_) or not t_.has_status("stun"):
 			return true
 		s["t"] += dt
-		if float(t.hp) < float(s["hp"]) - 0.01:   # darbe uyandırır
-			t.statuses.erase("stun")
-			if t is Player:
-				t.input_locked = 0.0
-			Combat.popup_text(t.global_position + Vector3.UP * 2.2, "Uyandı!", Color(1, 0.85, 0.6))
+		if float(t_.hp) < float(s["hp"]) - 0.01:   # darbe uyandırır
+			t_.statuses.erase("stun")
+			if t_ is Player:
+				t_.input_locked = 0.0
+			Combat.popup_text(t_.global_position + Vector3.UP * 2.2, "Uyandı!", Color(1, 0.85, 0.6))
 			return true
-		s["hp"] = maxf(float(s["hp"]), float(t.hp))
+		s["hp"] = maxf(float(s["hp"]), float(t_.hp))
 		s["acc"] += dt
 		if float(s["acc"]) >= 0.7:
 			s["acc"] = 0.0
@@ -90,7 +92,7 @@ static func _sleep(t: Node3D) -> void:
 			Kit.scene().add_child(holder)
 			var q = Kit.quad(holder, 0.22, Yk.mat("chusha_uyku", Z_SH))
 			holder.get_tree().create_timer(1.0).timeout.connect(holder.queue_free)
-			q.global_position = t.global_position + Vector3.UP * (h + 0.1) + Vector3(randf_range(-0.15, 0.15), 0, randf_range(-0.15, 0.15))
+			q.global_position = t_.global_position + Vector3.UP * (h + 0.1) + Vector3(randf_range(-0.15, 0.15), 0, randf_range(-0.15, 0.15))
 			var tw = q.create_tween()
 			tw.tween_property(q, "global_position:y", q.global_position.y + 0.55, 0.8)
 			Yk.fade(q, 0.45, 0.35)

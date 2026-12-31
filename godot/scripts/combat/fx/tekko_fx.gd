@@ -63,9 +63,9 @@ static func _sparks(p: Vector3, f: Vector3, n: int) -> void:
 		var v = (f * randf_range(-0.4, 0.5) + Vector3(randf_range(-1, 1), randf_range(0.1, 1.1), randf_range(-1, 1))).normalized() * randf_range(2.5, 5.0)
 		mi.look_at_from_position(p, p + v, Vector3.UP if absf(v.normalized().y) < 0.95 else Vector3.RIGHT)
 		var tw = mi.create_tween()
-		tw.tween_method(func(t: float):
+		tw.tween_method(Combat.if_alive([mi], func(t: float):
 			if is_instance_valid(mi):
-				mi.global_position = p + v * t + Vector3.DOWN * 7.0 * t * t, 0.0, 0.2, 0.2)
+				mi.global_position = p + v * t + Vector3.DOWN * 7.0 * t * t), 0.0, 0.2, 0.2)
 		tw.tween_callback(mi.queue_free)
 
 

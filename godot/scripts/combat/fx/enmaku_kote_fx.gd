@@ -117,7 +117,9 @@ static func cloud(who: Node3D, at: Vector3, r: float, life: float, toxic: bool) 
 	var fl = Game.jutsu_floor_at(at).y
 	var c = Vector3(at.x, fl + 0.5 if at.y - fl < 3.0 else at.y, at.z)
 	var s = {"t": 0.0, "life": life, "acc": 0.0, "n": null, "mi": null}
+	var who_w = weakref(who)   # yakalanan düğüm silinince motor her karede uyarı basıyordu
 	var fn = func(dt: float) -> bool:
+		var who_ = who_w.get_ref()
 		s["t"] += dt
 		var t: float = s["t"]
 		var n: Node3D = s["n"]
@@ -128,9 +130,9 @@ static func cloud(who: Node3D, at: Vector3, r: float, life: float, toxic: bool) 
 			if n.get_meta("wind", false) or K._wind_near(n):
 				s["life"] = minf(float(s["life"]), t + 0.6)
 			K._drop_locks()
-			if toxic and is_instance_valid(who):
+			if toxic and is_instance_valid(who_):
 				for f in Kit.fighters():
-					if Combat.hostile(who, f) and not f.is_dead() and f.global_position.distance_to(c) < float(n.get_meta("r", 0.0)):
+					if Combat.hostile(who_, f) and not f.is_dead() and f.global_position.distance_to(c) < float(n.get_meta("r", 0.0)):
 						Doku.add(f, 0.5)
 		var lf: float = s["life"]
 		var g = (1.0 - exp(-t * 3.5)) * r
@@ -193,15 +195,19 @@ static func _dragon(who: Node3D, tg: Node3D, aim: Vector3, dmg: float) -> void:
 	var s = {"t": 0.0, "mi": null, "hit": 0}
 	var m = Yk.mat("enmaku_jet", JET_SH)
 	var seed_a = randf() * TAU
+	var tg_w = weakref(tg)   # yakalanan düğüm silinince motor her karede uyarı basıyordu
+	var who_w = weakref(who)
 	var fn = func(dt: float) -> bool:
-		if not is_instance_valid(who) or who.is_dead():
+		var tg_ = tg_w.get_ref()
+		var who_ = who_w.get_ref()
+		if not is_instance_valid(who_) or who_.is_dead():
 			if is_instance_valid(s["mi"]):
 				s["mi"].queue_free()
 			return true
 		s["t"] += dt
 		var t: float = s["t"]
-		var p0: Vector3 = _muzzle(who)
-		var end: Vector3 = U.chest(tg) if U.alive(tg) and p0.distance_to(U.chest(tg)) < DRAGON_R else aim
+		var p0: Vector3 = _muzzle(who_)
+		var end: Vector3 = U.chest(tg_) if U.alive(tg_) and p0.distance_to(U.chest(tg_)) < DRAGON_R else aim
 		var ext = clampf(t / 0.3, 0.0, 1.0) * (1.0 - clampf((t - 0.85) / 0.2, 0.0, 1.0))
 		var dir: Vector3 = (end - p0)
 		var side = dir.cross(Vector3.UP).normalized()
@@ -219,7 +225,7 @@ static func _dragon(who: Node3D, tg: Node3D, aim: Vector3, dmg: float) -> void:
 		var nh = int(t / 0.26)
 		if nh > int(s["hit"]) and nh <= 3 and ext > 0.8:
 			s["hit"] = nh
-			for h in Combat.hit_sphere(who, pts[pts.size() - 1], 1.5, {"dmg": dmg * 0.42, "knock": 2.5, "kind": "heavy", "hitstop": 0.03, "melee": false}):
+			for h in Combat.hit_sphere(who_, pts[pts.size() - 1], 1.5, {"dmg": dmg * 0.42, "knock": 2.5, "kind": "heavy", "hitstop": 0.03, "melee": false}):
 				Doku.add(h, 1.6)
 		if t >= 1.05:
 			if is_instance_valid(s["mi"]):

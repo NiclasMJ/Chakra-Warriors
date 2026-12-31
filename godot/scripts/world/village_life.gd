@@ -293,7 +293,7 @@ func _process(dt: float) -> void:
 			if dn > 150.0:
 				far.append(n)
 			_shadow_lod(n, dn)
-	_relocate(v)
+	_relocate(v, p)
 	_update_sites(v, p)
 	_update_crowd(v, p)
 	if v.is_empty():
@@ -432,40 +432,52 @@ func _recycle(n: Node3D, streets: Array, roofs: Array, p: Vector3, prefiltered :
 	return true
 
 
-## Kurulumda (fizik yokken) konan tezgâhlar: oyuncu köydeyken bir kez açık zemine taşınır
-var _relocated := {}
+## Dünya kurulurken (köy binaları yokken) konan salonlar köy kurulunca boş yere oturtulur (ContractRealms.settle).
+## Bir kez köy bitince, bir kez de oyuncu yaklaşınca (çevredeki kaya / ağaç yüklü) denetlenir; köy yeniden kurulursa baştan.
+var _relocated := {}   # köy -> [kurulum kimliği, geçen sn, aşama]
+var _stream: Node
+var _settling := false   # arama karelere yayılır: bitmeden ikincisi başlamaz
 
 
-func _relocate(v: Dictionary) -> void:
-	if v.is_empty() or _relocated.get(v["id"], 0.0) < 0.0:
+## Köyün şu anki kurulumunun kimliği; yapıları henüz bitmediyse 0
+func _build_id(vid: String) -> int:
+	if Builder.dressing > 0:
+		return 0
+	if vid == "konoha":
+		return 1
+	if not is_instance_valid(_stream):
+		_stream = Game.world.find_child("VillageStream", true, false) if Game.world else null
+	var rec: Dictionary = _stream.built.get(vid, {}) if _stream else {}
+	return (rec["node"] as Node).get_instance_id() if rec.get("done", false) and is_instance_valid(rec["node"]) else 0
+
+
+func _relocate(v: Dictionary, p: Vector3) -> void:
+	if v.is_empty() or _settling:
 		return
-	# köye girdikten ~3 sn sonra (binaların çarpışma gövdeleri yüklenmiş olsun)
-	_relocated[v["id"]] = float(_relocated.get(v["id"], 0.0)) + 0.8
-	if float(_relocated[v["id"]]) < 3.0:
+	var vid := String(v["id"])
+	var bid := _build_id(vid)
+	if bid == 0:
 		return
-	_relocated[v["id"]] = -1.0
-	for it in Interact.items:
-		if not it.get("relocate", false) or String(it.get("village", "")) != String(v["id"]):
-			continue
-		var off: Vector3 = it.get("node_off", Vector3.ZERO)
-		var base: Vector3 = it["pos"] + off
-		# 2026-12-04: arena / akademi gibi köy yapılarının boş alanına düşmesin (Iwa'da sınav sahasının ortasındaydı): dışına it
-		var sts: Dictionary = BuildVillageStory._sites(v)
-		var avoid := []
-		for sk in sts:
-			var sp: Vector2 = sts[sk]
-			var rr := float(BuildVillageStory.CLEAR.get(sk, 40.0)) + 12.0
-			avoid.append([sp, rr + 10.0])   # salon ~10 m: merkezi sınırda olunca kenarı alana taşmasın
-			var dv := Vector2(base.x, -base.z) - sp
-			if dv.length() < rr:
-				var dn := dv.normalized() if dv.length() > 0.5 else Vector2(1, 0)
-				var np := sp + dn * rr
-				base = Vector3(np.x, Game.terrain_height(np.x, -np.y), -np.y)
-		var q = Missions.open_ground(base, 40.0, avoid)   # 2026-12-05: itilse de en düz boş yer arena sahasıydı, geri dönüyordu
-		it["pos"] = q - off
-		var n = it.get("node")
-		if n and is_instance_valid(n):
-			n.global_position = q
+	var st: Array = _relocated.get(vid, [])
+	if st.is_empty() or int(st[0]) != bid:
+		st = [bid, 0.0, 0]
+		_relocated[vid] = st
+	if int(st[2]) >= 2:
+		return
+	st[1] = float(st[1]) + 0.8
+	if float(st[1]) < 2.0:
+		return   # çarpışma gövdeleri fizik dünyasına girsin
+	var all_ok := true
+	_settling = true
+	for it in Interact.items.duplicate():
+		if it.get("relocate", false) and String(it.get("village", "")) == vid:
+			if int(st[2]) == 1 and p.distance_to(it["pos"]) > 110.0:
+				all_ok = false
+			elif not await LazyFx.g("ContractRealms").settle(it, v):
+				all_ok = false
+	_settling = false
+	if all_ok:
+		st[2] = int(st[2]) + 1
 
 
 func _stalls(v: Dictionary) -> Array:

@@ -48,7 +48,7 @@ var _mutex := Mutex.new()
 ## Kapanışta süren üretim işlerini bekle (yoksa iş parçacığı silinmiş oyun verisine erişip hata veriyordu)
 func finish_tasks() -> void:
 	for key in tasks.keys():
-		WorkerThreadPool.wait_for_task_completion(tasks[key][0])
+		preload("res://scripts/core/main_wait.gd").task(tasks[key][0])
 	tasks.clear()
 
 
@@ -384,27 +384,57 @@ func _generate(key: Vector2i, detail: bool, holder: Dictionary) -> void:
 var _trunk_cache := {}   # parça -> ağaç listesi (görev/olay noktası seçimi için; parça kurulu olmasa da deterministik üretilir)
 ## (x, z) çevresinde pad mesafede ağaç gövdesi var mı (dev orman ağaçlarının kök yayılımı dahil)
 func trunk_near(x: float, z: float, pad := 2.0) -> bool:
+	var c0 := Vector2i(floori((x - pad) / TRUNK_CELL), floori((z - pad) / TRUNK_CELL))
+	var c1 := Vector2i(floori((x + pad) / TRUNK_CELL), floori((z + pad) / TRUNK_CELL))
+	var last := Vector2i(1 << 30, 0)
 	for dz in range(-1, 2):
 		for dx in range(-1, 2):
-			var key = Vector2i(floori((x + dx * 30.0) / CH), floori((z + dz * 30.0) / CH))
-			var trees: Array
-			if chunks.has(key) and chunks[key]["detail"]:
-				trees = chunks[key]["trees"]
-			else:
-				if not _trunk_cache.has(key):
-					var h := {}
-					_generate(key, true, h)
-					_trunk_cache[key] = h.get("trees", [])
-				trees = _trunk_cache[key]
-			for tr in trees:
-				var t: int = int(tr[5])
-				var r0: float = float(radii.get(t, 0.0))
-				var r: float = r0 * float(tr[3])   # çarpışma silindiriyle aynı: yarıçap x ölçek (dev ağaçta ölçeksiz alınıyordu -> eşyalar gövdeye düşüyordu)
-				if t in [9, 5]:
-					r = maxf(r * 1.6, r0 * 3.2) + 1.5   # dev ağaç kökleri gövdeden dışarı yayılır
-				if Vector2(float(tr[0]) - x, float(tr[2]) - z).length() < r + pad:
-					return true
+			var key := Vector2i(floori((x + dx * 30.0) / CH), floori((z + dz * 30.0) / CH))
+			if key == last:
+				continue
+			last = key
+			var grid := _trunk_cells(key)
+			for cx in range(c0.x, c1.x + 1):
+				for cz in range(c0.y, c1.y + 1):
+					for tr in grid.get(Vector2i(cx, cz), []):
+						if Vector2(tr.x - x, tr.y - z).length() < tr.z + pad:
+							return true
 	return false
+
+
+const TRUNK_CELL := 8.0
+var _trunk_grid := {}   # parça -> [kaynak ağaç listesi, boyu, {hücre: [Vector3(x, z, gövde yarıçapı)]}]
+## Parçanın gövdeleri hücrelere dizili: her sorguda yüzlerce ağacı gezmek nokta başına 0.1-0.3 ms tutuyordu
+func _trunk_cells(key: Vector2i) -> Dictionary:
+	var trees: Array
+	if chunks.has(key) and chunks[key]["detail"]:
+		trees = chunks[key]["trees"]
+	else:
+		if not _trunk_cache.has(key):
+			var h := {}
+			_generate(key, true, h)
+			_trunk_cache[key] = h.get("trees", [])
+		trees = _trunk_cache[key]
+	var e: Array = _trunk_grid.get(key, [])
+	if not e.is_empty() and is_same(e[0], trees) and int(e[1]) == trees.size():
+		return e[2]
+	var g := {}
+	for tr in trees:
+		var t: int = int(tr[5])
+		var r0: float = float(radii.get(t, 0.0))
+		var r: float = r0 * float(tr[3])   # çarpışma silindiriyle aynı: yarıçap x ölçek (dev ağaçta ölçeksiz alınıyordu -> eşyalar gövdeye düşüyordu)
+		if t in [9, 5]:
+			r = maxf(r * 1.6, r0 * 3.2) + 1.5   # dev ağaç kökleri gövdeden dışarı yayılır
+		var tx := float(tr[0])
+		var tz := float(tr[2])
+		for cx in range(floori((tx - r) / TRUNK_CELL), floori((tx + r) / TRUNK_CELL) + 1):
+			for cz in range(floori((tz - r) / TRUNK_CELL), floori((tz + r) / TRUNK_CELL) + 1):
+				var c := Vector2i(cx, cz)
+				if not g.has(c):
+					g[c] = []
+				g[c].append(Vector3(tx, tz, r))
+	_trunk_grid[key] = [trees, trees.size(), g]
+	return g
 
 
 func _install(key: Vector2i, detail: bool, holder: Dictionary) -> void:

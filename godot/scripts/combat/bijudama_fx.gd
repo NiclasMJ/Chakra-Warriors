@@ -64,7 +64,7 @@ static func _mat(light := false, alpha := 1.0, hot := false) -> ShaderMaterial:
 	if hot:
 		# derinlik yazan kopya: ekran çizgisi (outline) içindeki kaya/kaktüs kenarlarını beyaz ışığın üstüne çizmesin
 		var sh = Shader.new()
-		sh.code = m.shader.code.replace("depth_draw_opaque", "depth_draw_always")
+		sh.code = Game.sh(m.shader.code.replace("depth_draw_opaque", "depth_draw_always"))
 		m.shader = sh
 		m.set_shader_parameter("deep", Color(1.0, 0.98, 0.9))
 		m.set_shader_parameter("swirl_col", Color(1.0, 1.0, 0.95))
@@ -164,7 +164,7 @@ void fragment() {
 static func _smat(code: String, key: String) -> ShaderMaterial:
 	if not _cache.has(key):
 		var sh := Shader.new()
-		sh.code = code
+		sh.code = Game.sh(code)
 		_cache[key] = sh
 	var m := ShaderMaterial.new()
 	m.shader = _cache[key]
@@ -418,12 +418,12 @@ static func gather(at: Vector3, s: float, dur: float) -> void:
 		tw.tween_interval(st)
 		tw.tween_property(orb, "scale", Vector3.ONE * sz, 0.08)
 		var spin = randf_range(1.5, 3.0) * (1.0 if k % 3 else -1.0)
-		tw.tween_method(func(u: float):
+		tw.tween_method(Combat.if_alive([orb], func(u: float):
 			if is_instance_valid(orb):
 				var a = a0 + u * spin
 				var rr = r0 * (1.0 - u)
 				orb.global_position = at + Vector3(cos(a) * rr, y0 * (1.0 - u), sin(a) * rr)
-				orb.scale = Vector3.ONE * sz * (1.0 - u * 0.6), 0.0, 1.0, maxf(0.15, dur - st - 0.05)).set_ease(Tween.EASE_IN)
+				orb.scale = Vector3.ONE * sz * (1.0 - u * 0.6)), 0.0, 1.0, maxf(0.15, dur - st - 0.05)).set_ease(Tween.EASE_IN)
 		tw.tween_callback(orb.queue_free)
 	# zemin basıncı: altındaki toprak menekşe ışıyan yarıklarla çöker, taşlar topa doğru kalkar
 	var g = Vector3(at.x, Game.ground_height(at.x, at.z), at.z)
@@ -560,16 +560,16 @@ static func charge(mouth: Node3D, diam: float, dur: float) -> void:
 	root.add_child(ball(1.0))
 	root.scale = Vector3.ONE * diam * 0.05
 	var tw = root.create_tween()
-	tw.tween_method(func(u: float):
+	tw.tween_method(Combat.if_alive([mouth, root], func(u: float):
 		if not is_instance_valid(mouth) or not is_instance_valid(root):
 			return
 		var grow = pow(clampf(u / 0.82, 0.0, 1.0), 0.7)
 		var gulp = smoothstep(0.86, 1.0, u)
 		root.scale = Vector3.ONE * diam * lerpf(0.05, 1.0, grow) * lerpf(1.0, 0.4, gulp) * (1.0 + sin(u * 60.0) * 0.03)
-		root.global_position = muzzle(mouth, diam * lerpf(1.0, 0.35, gulp)), 0.0, 1.0, dur)
+		root.global_position = muzzle(mouth, diam * lerpf(1.0, 0.35, gulp))), 0.0, 1.0, dur)
 	tw.tween_callback(root.queue_free)
 	for w in 3:
-		tree.create_timer(dur * 0.22 * w).timeout.connect(func():
+		tree.create_timer(dur * 0.22 * w).timeout.connect(Combat.if_alive([mouth], func():
 			if is_instance_valid(mouth):
-				gather(muzzle(mouth, diam), diam, dur * 0.4))
+				gather(muzzle(mouth, diam), diam, dur * 0.4)))
 	_light(muzzle(mouth, diam), Color(0.6, 0.4, 0.95), 8.0, diam * 5.0, dur)

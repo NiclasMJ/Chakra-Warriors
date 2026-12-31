@@ -58,7 +58,7 @@ static func player_use(p: Node3D) -> void:
 		return
 	p.start_flight(SRC, {"speed": 23.0, "lift": 0.0, "drain": 0.0, "vis": _vis(), "name": "Yuki Ita", "hug": true})
 	var s = {"acc": 0.0}
-	Kit.ticker(p.global_position, func(dt: float) -> bool:
+	Kit.ticker(p.global_position, Combat.if_alive([p], func(dt: float) -> bool:
 		if not is_instance_valid(p) or p.flight_source() != SRC:
 			return true
 		if not on_snow(p.global_position):
@@ -69,7 +69,7 @@ static func player_use(p: Node3D) -> void:
 		if float(s["acc"]) >= 0.1 and Vector2(p.velocity.x, p.velocity.z).length() > 4.0:
 			s["acc"] = 0.0
 			_spray(p)
-		return false)
+		return false, true))
 
 
 static func _spray(w: Node3D) -> void:

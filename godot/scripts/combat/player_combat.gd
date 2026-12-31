@@ -278,11 +278,11 @@ func _start_step() -> void:
 		if c.has("keyed_id"):
 			KEYED.on_start(c["keyed_id"], int(c["keyed_i"]), p)   # sıçrama, Samehada açılıp büyüme vb.
 		if int(c.get("rai", -1)) == COMBO.size() - 1:
-			get_tree().create_timer(0.16).timeout.connect(func():
+			get_tree().create_timer(0.16).timeout.connect(Combat.if_alive([p], func():
 				if is_instance_valid(p) and action == "attack":
 					var hand = p.global_position + Vector3.UP * 2.6
 					VFX.bolt(hand + Vector3.UP * 12.0, hand, Color(1.0, 0.88, 0.25), 0.4, 0.3, 4)
-					Sfx.play("thunder", hand, 1.3, 0.6))
+					Sfx.play("thunder", hand, 1.3, 0.6)))
 	else:
 		p.model.overlay.stop_keys()
 	# yelpaze: kombonun 4. vuruşu uzak rüzgâr dalgası (3 sn bekleme, spam yok)
@@ -290,7 +290,7 @@ func _start_step() -> void:
 		fan_cd = 3.0
 		p.chakra -= 6.0
 		var dir = p.face_dir()
-		get_tree().create_timer(0.15).timeout.connect(func():
+		get_tree().create_timer(0.15).timeout.connect(Combat.if_alive([p], func():
 			if not is_instance_valid(p):
 				return
 			var o = p.global_position + Vector3.UP * 0.3
@@ -298,7 +298,7 @@ func _start_step() -> void:
 			VFX.puffs(o + dir * 4.0 + Vector3.UP, {"amount": 40, "life": 0.6, "size": 0.7, "radius": 1.2, "vmin": 10, "vmax": 18, "dir": dir, "spread": 18.0,
 				"colors": [Color(0.85, 1.0, 0.92, 0.7), Color(0.7, 0.95, 0.85, 0)]})
 			Sfx.play("wind", o, 1.1)
-			Combat.hit_zone(p, o, dir, 16.0, 18.0, 3.0, {"dmg": 12.0 * LazyFx.g("Stats").melee_mult(Game.profile), "knock": 14.0, "launch": 3.0, "kind": "heavy", "element": "fuuton", "hitstop": 0.04, "melee": true}))
+			Combat.hit_zone(p, o, dir, 16.0, 18.0, 3.0, {"dmg": 12.0 * LazyFx.g("Stats").melee_mult(Game.profile), "knock": 14.0, "launch": 3.0, "kind": "heavy", "element": "fuuton", "hitstop": 0.04, "melee": true})))
 	# silaha özgü savuruş (kılıç "vuuşş", ağır silah "vuuum", asa "vuff"...), silahsız: yumruk savuruşu
 	var wst = String(LazyFx.g("Gear").weapon(Game.profile).get("style", "fist")) if Game.profile.get("weapon_drawn", false) else "fist"
 	if String(c.get("keyed_id", "")) in CharacterModel.ARM_WEAR:
@@ -944,13 +944,14 @@ func _chain_strike(c: Dictionary, tgt: Node3D) -> void:
 	b.add("cyl", Vector3(0, 0, -0.15), Vector3(0.03, 0.3, 0.03), Color(0.45, 0.32, 0.2), Vector3(90, 0, 0), 8)
 	b.add("box", Vector3(0, 0.09, 0.0), Vector3(0.01, 0.22, 0.04), Color(0.75, 0.78, 0.82), Vector3(-25, 0, 0))
 	var tip = MeshInstance3D.new()
+	var tip_w = Combat.weak(tip)
 	tip.mesh = b.build(LazyFx.g("Props").toon())
 	get_tree().current_scene.add_child(tip)
 	tip.global_position = hand.call()
 	var chain_mat = StandardMaterial3D.new()
 	chain_mat.albedo_color = Color(0.3, 0.3, 0.34)
 	var life = 0.5 if kind != "spin" else 0.75
-	pj.tether(hand, func(): return tip.global_position if is_instance_valid(tip) else hand.call(), 0.035, chain_mat, life)
+	pj.tether(hand, func(): return tip_w.get_ref().global_position if is_instance_valid(tip_w.get_ref()) else hand.call(), 0.035, chain_mat, life)
 	var center = p.global_position + Vector3.UP * 1.1
 	var pos_at := func(u: float) -> Vector3:   # u: 0→1 vuruş yolu
 		match kind:
@@ -963,15 +964,18 @@ func _chain_strike(c: Dictionary, tgt: Node3D) -> void:
 				var out = 1.0 - absf(u * 2.0 - 1.0)   # git-gel
 				return center.lerp(center + dir * dist, out)
 	var tw = tip.create_tween()
-	tw.tween_method(func(u):
+	tw.tween_method(Combat.if_alive([tip], func(u):
 		if is_instance_valid(tip):
 			var q: Vector3 = pos_at.call(u)
 			tip.look_at_from_position(q, q + (q - center).normalized() + Vector3.UP * 0.01, Vector3.UP)
-			tip.rotate_object_local(Vector3.RIGHT, u * 30.0), 0.0, 1.0, life)
+			tip.rotate_object_local(Vector3.RIGHT, u * 30.0)), 0.0, 1.0, life)
+	var wn_w = Combat.weak(wn)
 	tw.tween_callback(func():
-		tip.queue_free()
-		if is_instance_valid(wn):
-			wn.visible = true)
+		var wn_: Node3D = wn_w.get_ref()
+		var tip_ = tip_w.get_ref()
+		tip_.queue_free()
+		if is_instance_valid(wn_):
+			wn_.visible = true)
 	Sfx.play("whoosh", center, 1.5, 0.5)
 	var info = _hit_info(c)
 	var hit_once := {}

@@ -301,7 +301,7 @@ static func _shader(body: String, add := false, xray := false) -> Shader:
 		"ghost":
 			code = SH_GHOST
 	var s = Shader.new()
-	s.code = "shader_type spatial;\nrender_mode " + rm + ";\n" + SH_NOISE + "\n" + code
+	s.code = Game.sh("shader_type spatial;\nrender_mode " + rm + ";\n" + SH_NOISE + "\n" + code)
 	_shaders[key] = s
 	return s
 
@@ -959,11 +959,13 @@ static func _cracks(pj: PathJutsu, at: Vector3, R: float, n: int, dur: float, co
 		_crack_branch(st, at, Vector3.ZERO, Vector3(cos(a), 0.0, sin(a)), L, R * 0.045, col, 2)
 	var mat = _flat_mat()
 	var mi = _mi(st.commit(), mat)
+	var mi_w = Combat.weak(mi)
 	var tk = _tick(pj, at, func(_n, _dt, age) -> bool:
+		var mi_ = mi_w.get_ref()
 		if age >= dur:
 			return false
 		var g = clampf(age / 0.16, 0.0, 1.0)
-		mi.scale = Vector3(lerpf(0.25, 1.0, g), 1.0, lerpf(0.25, 1.0, g))
+		mi_.scale = Vector3(lerpf(0.25, 1.0, g), 1.0, lerpf(0.25, 1.0, g))
 		mat.albedo_color = Color(1, 1, 1, 1.0 - smoothstep(dur * 0.6, dur, age))
 		return true)
 	tk.add_child(mi)
@@ -1086,15 +1088,17 @@ static func _ghost_mat(tint: Color, rim: Color, bands := 0.0, glow := 0.0, xray 
 
 ## Hayalet kopyayı life sn'de söndürüp siler (rise: o sürede yukarı kayma)
 static func _fade_ghost(pj: PathJutsu, holder: Node3D, mat: ShaderMaterial, hold: float, life: float, rise := 0.0) -> void:
+	var holder_w = weakref(holder)
 	var y0 = holder.position.y
 	var tk = _tick(pj, Vector3.ZERO, func(_n, _dt, age) -> bool:
-		if not is_instance_valid(holder):
+		var holder_: Node3D = holder_w.get_ref()
+		if not is_instance_valid(holder_):
 			return false
 		if age >= hold + life:
-			holder.queue_free()
+			holder_.queue_free()
 			return false
 		mat.set_shader_parameter("fade", minf(1.0, age / 0.08) * (1.0 - clampf((age - hold) / life, 0.0, 1.0)))
-		holder.position.y = y0 + rise * minf(1.0, age / maxf(hold + life, 0.01))
+		holder_.position.y = y0 + rise * minf(1.0, age / maxf(hold + life, 0.01))
 		return true)
 	tk.name = "GhostFade"
 
@@ -1157,7 +1161,7 @@ static func _crater(pj: PathJutsu, p: Vector3, s := 1.0) -> void:
 static func _band_mat() -> ShaderMaterial:
 	if not _cache.has("omote_band"):
 		var sh = Shader.new()
-		sh.code = """
+		sh.code = Game.sh("""
 shader_type spatial;
 render_mode cull_disabled, unshaded;
 uniform vec3 base_col = vec3(0.93, 0.91, 0.85);
@@ -1179,7 +1183,7 @@ void fragment() {
 	if (!FRONT_FACING) { col *= 0.9; }
 	ALBEDO = col;
 }
-"""
+""")
 		var m = ShaderMaterial.new()
 		m.shader = sh
 		_cache["omote_band"] = m
@@ -1745,6 +1749,7 @@ static func _loop_stage(pj: PathJutsu, anchor: Vector3, dur: float) -> Dictionar
 		return true)
 	# üç tomoe: kurbanın göğsü hizasında yatay döner; her geri sarmada hızla ters döner
 	var tom = Node3D.new()
+	var tom_w = Combat.weak(tom)
 	var tmesh = _built("tomoe", func():
 		var b = MB.new()
 		b.add("sphere", Vector3.ZERO, Vector3(0.18, 0.05, 0.18), Color(0.08, 0.02, 0.03), Vector3.ZERO, 10)
@@ -1760,15 +1765,16 @@ static func _loop_stage(pj: PathJutsu, anchor: Vector3, dur: float) -> Dictionar
 	tom.global_position = anchor + Vector3.UP * 1.05
 	tom.scale = Vector3.ONE * 0.01
 	_tick(pj, anchor, func(_n, dt, age) -> bool:
-		if not is_instance_valid(tom):
+		var tom_ = tom_w.get_ref()
+		if not is_instance_valid(tom_):
 			return false
 		if age > dur + 0.4:
-			tom.queue_free()
+			tom_.queue_free()
 			return false
 		state["kick"] = maxf(0.0, float(state["kick"]) - dt * 2.5)
-		tom.rotation.y += dt * (0.9 - float(state["kick"]) * 14.0)
+		tom_.rotation.y += dt * (0.9 - float(state["kick"]) * 14.0)
 		var sc = minf(1.0, age / 0.4) * clampf((dur + 0.4 - age) / 0.4, 0.0, 1.0)
-		tom.scale = Vector3.ONE * maxf(0.01, sc)
+		tom_.scale = Vector3.ONE * maxf(0.01, sc)
 		return true)
 	return state
 
@@ -1776,9 +1782,11 @@ static func _loop_stage(pj: PathJutsu, anchor: Vector3, dur: float) -> Dictionar
 ## Atanın gözü: kızıl Sharingan pırıltısı, yanakta kan izi; süre sonunda göz kapağı gibi kapanır
 static func _closing_eye(pj: PathJutsu, c: Node3D, dur: float) -> void:
 	var hb = _bone(c, "Head")
+	var hb_w = Combat.weak(hb)
 	if hb == null:
 		return
 	var glint = _mi(_quad(), _soft_c(Color(1.0, 0.15, 0.12, 0.95), true))
+	var glint_w = Combat.weak(glint)
 	glint.position = Vector3(0.032, 0.06, 0.1)
 	glint.scale = Vector3(0.07, 0.07, 0.07)
 	hb.add_child(glint)
@@ -1788,20 +1796,24 @@ static func _closing_eye(pj: PathJutsu, c: Node3D, dur: float) -> void:
 		b.add("sphere", Vector3(0, -0.052, 0), Vector3(0.01, 0.012, 0.006), Color(0.55, 0.02, 0.04), Vector3.ZERO, 6)
 		return b)
 	var tm = _mi(tear, _solid())
+	var tm_w = Combat.weak(tm)
 	tm.position = Vector3(0.032, 0.05, 0.098)
 	tm.scale = Vector3(1.0, 0.05, 1.0)
 	hb.add_child(tm)
 	_tick(pj, Vector3.ZERO, func(_n, _dt, age) -> bool:
-		if not is_instance_valid(hb) or not is_instance_valid(glint):
+		var tm_ = tm_w.get_ref()
+		var hb_ = hb_w.get_ref()
+		var glint_ = glint_w.get_ref()
+		if not is_instance_valid(hb_) or not is_instance_valid(glint_):
 			return false
 		if age >= dur:
-			hb.queue_free()
+			hb_.queue_free()
 			return false
-		var cam = _cam(glint)
-		var p = glint.global_position
+		var cam = _cam(glint_)
+		var p = glint_.global_position
 		var close = clampf((age - (dur - 0.6)) / 0.6, 0.0, 1.0)
-		glint.global_transform = Transform3D(_face_basis(cam - p, 0.08, maxf(0.001, 0.08 * (1.0 - close)), 0.0), p)
-		tm.scale = Vector3(1.0, maxf(0.05, minf(1.0, age / 1.2)), 1.0)
+		glint_.global_transform = Transform3D(_face_basis(cam - p, 0.08, maxf(0.001, 0.08 * (1.0 - close)), 0.0), p)
+		tm_.scale = Vector3(1.0, maxf(0.05, minf(1.0, age / 1.2)), 1.0)
 		return true)
 
 
@@ -1843,7 +1855,7 @@ static func izanami(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var trail = _stripm(Color(1, 1, 1, 0.9), Color(0.7, 0.85, 0.9, 0.5), 0.4)
 	# döngü: her saniye kurban aynı ana geri sarılır — terk ettiği an donmuş ak bir kopya olarak kalır, kopyalar birikir
 	for k in 6:
-		pj.after(k * 1.0, func():
+		pj.after(k * 1.0, Combat.if_alive([tt], func():
 			if not pj.live(tt):
 				return
 			var from = tt.global_position
@@ -1863,9 +1875,9 @@ static func izanami(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				var m = tt.model
 				var tw = m.create_tween()
 				for f in 3:
-					tw.tween_callback(func(): if is_instance_valid(m): m.visible = false)
+					tw.tween_callback(Combat.if_alive([m], func(): if is_instance_valid(m): m.visible = false))
 					tw.tween_interval(0.04)
-					tw.tween_callback(func(): if is_instance_valid(m): m.visible = true)
+					tw.tween_callback(Combat.if_alive([m], func(): if is_instance_valid(m): m.visible = true))
 					tw.tween_interval(0.05)
 			stage["kick"] = 1.0
 			# geri sarma: kopyadan bedene akan ince soluk çizgiler (zamanda geri akış)
@@ -1882,7 +1894,7 @@ static func izanami(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			if tt is Player:
 				if Game.world and Game.world.env:
 					Game.world.env.screen_flash(0.35)
-			Sfx.play("genjutsu", anchor, 0.35))   # kanon: Izanami hasar vermez, yalnız hapseder
+			Sfx.play("genjutsu", anchor, 0.35)))   # kanon: Izanami hasar vermez, yalnız hapseder
 	pj.after(6.1, func():
 		for e in echoes:   # döngü kırılır: donmuş anlar soluk pullara dağılır
 			if is_instance_valid(e):
@@ -1898,10 +1910,9 @@ static func izanami(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			"size": Vector2(0.8, 1.3), "cols": [Color.WHITE]})
 		if not pj.live(tt):
 			return
-		if not (tt is Player) and not tt.has_meta("boss") and "team" in tt:
-			# kaderini kabul etti: savaşmayı bırakır
-			tt.team = "neutral"
-			tt.set("target", null)
+		if Combat.can_give_up(tt):
+			# kaderini kabul etti: savaşmayı bırakır (görev ve olaylar yenilmiş sayar)
+			Combat.give_up(tt, c if is_instance_valid(c) else null)
 			if tt.get("model"):
 				tt.model.play("idle", 0.2)
 			Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Kaderini kabul etti...", Color(0.95, 0.85, 0.85))
@@ -2021,7 +2032,7 @@ static func gedo_rinne_tensei_no_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> 
 	for f in Enemy.fallen:
 		if String(f["team"]) == team and now - float(f["t"]) < 120.0 and (f["pos"] as Vector3).distance_to(c.global_position) < 70.0:
 			targets.append(f)
-	tw.tween_callback(func():
+	tw.tween_callback(Combat.if_alive([head], func():
 		if not is_instance_valid(head):
 			return
 		var mouth: Vector3 = head.global_transform * (kh["mouth"] as Vector3)
@@ -2085,7 +2096,7 @@ static func gedo_rinne_tensei_no_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> 
 				if not back.is_empty():
 					Hud.banner("RİNNE TENSEİ", LazyFx.g("Lang").t("Ruhları geri döndü: %s") % ", ".join(back), Color(0.75, 1.0, 0.85))
 			if c is Player and targets.is_empty() and back.is_empty():
-				Hud.msg("Rinne Tensei: diriltilecek yakın zamanda ölmüş müttefik yok — müttefikler iyileşti.", Color(0.75, 1.0, 0.85)))
+				Hud.msg("Rinne Tensei: diriltilecek yakın zamanda ölmüş müttefik yok — müttefikler iyileşti.", Color(0.75, 1.0, 0.85))))
 	tw.tween_interval(1.4)
 	tw.tween_property(kh["jaw"], "rotation:x", 0.0, 0.3)
 	tw.tween_callback(func():
@@ -2136,9 +2147,11 @@ static func _snake_heap() -> ArrayMesh:
 ## Bir yılan: baş + 7 halka, yol boyunca sinüs çizerek sürünür; varınca done, 0.8 sn sonra küçülüp kaybolur
 static func _snake_run(pj: PathJutsu, a: Vector3, b: Vector3, dur: float, wiggle: float, done: Callable) -> void:
 	var root = Node3D.new()
+	var root_w = Combat.weak(root)
 	_scene(pj).add_child(root)
 	root.global_position = Vector3.ZERO
 	var hm = _solid_mi(_snake_head(), 0.008)
+	var hm_w = Combat.weak(hm)
 	root.add_child(hm)
 	var segs = []
 	for j in 7:
@@ -2155,10 +2168,12 @@ static func _snake_run(pj: PathJutsu, a: Vector3, b: Vector3, dur: float, wiggle
 		return Vector3(p.x, lerpf(gy, maxf(gy, b.y), pow(u, 4.0)), p.z)   # yerde sürünür, sonda ısırmak için kalkar
 	var st = {"bit": false}
 	_tick(pj, Vector3.ZERO, func(_n, _dt, age) -> bool:
-		if not is_instance_valid(root):
+		var root_ = root_w.get_ref()
+		var hm_ = hm_w.get_ref()
+		if not is_instance_valid(root_):
 			return false
 		if age >= 1.0:
-			root.queue_free()
+			root_.queue_free()
 			return false
 		var u = clampf(age / dur, 0.0, 1.0)
 		if u >= 1.0 and not st["bit"]:
@@ -2168,7 +2183,7 @@ static func _snake_run(pj: PathJutsu, a: Vector3, b: Vector3, dur: float, wiggle
 		var hp: Vector3 = path.call(u)
 		var hn: Vector3 = path.call(minf(1.0, u + 0.02))
 		var tg = hn - hp if u < 1.0 else (b - a)
-		hm.global_transform = Transform3D(_look_basis(tg, shrink), hp)
+		hm_.global_transform = Transform3D(_look_basis(tg, shrink), hp)
 		for j in segs.size():
 			var uj = maxf(0.0, u - (j + 1) * 0.05)
 			var pj0: Vector3 = path.call(uj)
@@ -2228,20 +2243,22 @@ static func _burrow_bulge(pj: PathJutsu, a: Vector3, b: Vector3, dur: float) -> 
 		mb.add("sphere", Vector3.ZERO, Vector3(1.2, 0.35, 1.6), Color(0.3, 0.3, 0.24), Vector3.ZERO, 12)
 		return mb)
 	var mi = _solid_mi(mound, 0.015)
+	var mi_w = Combat.weak(mi)
 	_scene(pj).add_child(mi)
 	var st = {"next": 0.0}
 	_tick(pj, a, func(_n, _dt, age) -> bool:
-		if not is_instance_valid(mi):
+		var mi_ = mi_w.get_ref()
+		if not is_instance_valid(mi_):
 			return false
 		if age >= dur:
-			mi.queue_free()
+			mi_.queue_free()
 			return false
 		var u = age / dur
 		var p = a.lerp(b, u)
 		p.y = Game.ground_height(p.x, p.z) - 0.05
 		var d = b - a
 		d.y = 0.0
-		mi.global_transform = Transform3D(_look_basis(d, 1.0).scaled(Vector3(1.0, 0.6 + 0.4 * sin(age * 18.0), 1.0)), p)
+		mi_.global_transform = Transform3D(_look_basis(d, 1.0).scaled(Vector3(1.0, 0.6 + 0.4 * sin(age * 18.0), 1.0)), p)
 		if age >= float(st["next"]):
 			st["next"] = age + 0.12
 			_ground(pj, p, 1.3, 0.5, {"mode": 0, "tint": Color(0.82, 0.86, 0.78, 0.8), "rings": 2.0, "width": 0.045})
@@ -2278,10 +2295,10 @@ static func sennyu_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var dest = pj.gp((tt.global_position - pj.fwd(c, t) * 1.5) if is_instance_valid(tt) else start + pj.fwd(c, t) * 12.0)
 	_burrow_bulge(pj, pj.gp(start), dest, 0.55)
 	pj.free_after(0.75, up_statue)   # atan bu arada ölse de kopya kalmaz
-	pj.after(0.5, func():
+	pj.after(0.5, Combat.if_alive([up_statue], func():
 		if is_instance_valid(up_statue):
-			_surface_statue(pj, up_statue, hgt, dest, false, 0.2))
-	pj.after(0.7, func():
+			_surface_statue(pj, up_statue, hgt, dest, false, 0.2)))
+	pj.after(0.7, Combat.if_alive([c], func():
 		if not is_instance_valid(c):
 			return
 		c.global_position = dest + Vector3.UP * 0.1
@@ -2295,7 +2312,7 @@ static func sennyu_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_spray(pj, hp, 8, {"mat": _streak(), "mode": "stretch", "stretch": 0.1, "radius": 0.2, "spd": Vector2(6.0, 10.0),
 				"dir": (c.face_dir() + Vector3.UP * 0.6).normalized(), "spread": 35.0, "life": Vector2(0.15, 0.25), "size": Vector2(0.3, 0.45),
 				"cols": [Color(1, 1, 1, 0.95), Color(0.9, 0.9, 0.85, 0.0)]})
-			pj.shake(0.3))
+			pj.shake(0.3)))
 	Sfx.play("earth", c.global_position, 1.3)
 
 
@@ -2303,7 +2320,9 @@ static func sennyu_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 
 ## Chakra Emme: dokunduğun hedefin chakrasını kendine çekersin (ref: hedefin bedeninden kopan mavi chakra alevleri ele akar)
 static func chakura_kyuin_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	var tt = pj.tg(c, t, 6.0)
+	var tt_w = Combat.weak(tt)
 	pj.busy(c, 1.2)
 	if tt == null:
 		return
@@ -2318,23 +2337,25 @@ static func chakura_kyuin_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	_orbit(pj, palm, 10, Vector2(0.12, 0.28), 1.15, {"mat": _soft(true, false, 0.0, INK, 0.85, 0.2), "size": 0.08, "col": Color(0.6, 0.85, 1.0, 0.9),
 		"speed": 9.0, "bob": 0.04, "tilt": 0.6, "shrink": 0.3})
 	pj.every(1.0, 0.1, func(_i, _k):
-		if pj.live(c) and pj.live(tt):
-			var a = tt.global_position + Vector3.UP * 1.2
+		var tt_ = tt_w.get_ref()
+		var c_: Node3D = c_w.get_ref()
+		if pj.live(c_) and pj.live(tt_):
+			var a = tt_.global_position + Vector3.UP * 1.2
 			# hedefin bedeninden kopan mavi chakra alev dilleri avuca çekilir
 			_spray(pj, a, 5, {"mat": flame, "radius": 0.45, "spd": Vector2(0.5, 1.5), "dir": Vector3.UP, "spread": 50.0,
 				"life": Vector2(0.45, 0.6), "size": Vector2(0.22, 0.38), "grow": 0.4, "pull": palm, "pull_k": 26.0,
 				"cols": [Color(0.5, 0.75, 1.0, 0.0), Color(0.42, 0.7, 1.0, 0.85), Color(0.7, 0.88, 1.0, 0.7), Color(0.9, 0.97, 1.0, 0.0)]})
 			if _i % 3 == 0:
-				var tw2 = weakref(tt)
+				var tw2 = weakref(tt_)
 				var src = func():
 					var y = tw2.get_ref()
 					return (y as Node3D).global_position + Vector3.UP * 1.2 if y != null and is_instance_valid(y) else null
 				for j in 3:   # ref: hedeften ele akan üç kollu dalgalı chakra akışı
 					_ribbon(pj, _arc_path(src, palm, 0.35 + j * 0.15, 0.18, 4.0 + j), 0.4, 0.07, flow_m, 14, {"reveal": 0.18, "tail": 0.7, "taper": 3, "delay": j * 0.04})
-			tt.take_hit(pj.inf(c, "chakura_kyuin_jutsu", 0.15, {"knock": 0.0, "kind": "light"}))
-			if c is Player:
-				c.chakra = minf(c.max_chakra, c.chakra + c.max_chakra * 0.04)
-			pj.st(tt, "slow", 0.3))
+			tt_.take_hit(pj.inf(c_, "chakura_kyuin_jutsu", 0.15, {"knock": 0.0, "kind": "light"}))
+			if c_ is Player:
+				c_.chakra = minf(c_.max_chakra, c_.chakra + c_.max_chakra * 0.04)
+			pj.st(tt_, "slow", 0.3))
 	Sfx.play("absorb", c.global_position, 0.8)
 
 
@@ -2614,6 +2635,7 @@ static func _expel(pj: PathJutsu, cen: Vector3, back: Vector3) -> void:
 
 ## Üç Mücevher Emip Ezme (ref: üç Chikamatsu kuklası üçgen dizilir, göğüs mekanizmalarını açar; kasırga hedefleri merkeze emer, ezer, arkadan fırlatır)
 static func sanbo_kyukai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
+	var c_w = weakref(c)
 	pj.busy(c, 1.0)
 	pj.anim(c, "cast", 1.0)
 	var tt = pj.tg(c, t, 22.0)
@@ -2632,19 +2654,25 @@ static func sanbo_kyukai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.after(0.4, func():
 		_suction(pj, cen, units, dur)
 		pj.every(dur, 0.1, func(_i, _k):
-			for e in pj.enemies_near(c, cen, 9.0):
+			var c__: Node3D = c_w.get_ref()
+			if not pj.live(c__):
+				return
+			for e in pj.enemies_near(c__, cen, 9.0):
 				var dd = cen - e.global_position
 				dd.y = 0
 				if dd.length() > 0.6 and e is CharacterBody3D:
 					e.velocity = dd.normalized() * minf(14.0, dd.length() * 4.0) + Vector3.UP * 1.5
 				if dd.length() < 1.6 and randf() < 0.25:
-					e.take_hit(pj.inf(c, "sanbo_kyukai", 0.12, {"knock": 0.0, "kind": "crush", "pierce_guard": true})), func():
+					e.take_hit(pj.inf(c__, "sanbo_kyukai", 0.12, {"knock": 0.0, "kind": "crush", "pierce_guard": true})), func():
 			# ezilen her şey arkadan fırlatılır
-			var back = (cen - c.global_position)
+			var c__: Node3D = c_w.get_ref()
+			if not pj.live(c__):
+				return
+			var back = (cen - c__.global_position)
 			back.y = 0
 			back = back.normalized()
-			for e in pj.enemies_near(c, cen, 3.0):
-				e.take_hit(pj.inf(c, "sanbo_kyukai", 0.8, {"knock": 18.0, "launch": 6.0, "dir": back, "kind": "heavy", "hitstop": 0.08}))
+			for e in pj.enemies_near(c__, cen, 3.0):
+				e.take_hit(pj.inf(c__, "sanbo_kyukai", 0.8, {"knock": 18.0, "launch": 6.0, "dir": back, "kind": "heavy", "hitstop": 0.08}))
 			_expel(pj, cen, back)
 			pj.shake(0.6)))
 
@@ -2726,20 +2754,22 @@ static func sensa_kaibyo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		b.add("sphere", Vector3.ZERO, Vector3.ONE * 0.4, Color(0.93, 0.9, 0.84), Vector3.ZERO, 14)
 		return b)
 	var ball = _solid_mi(ball_mesh, 0.012)
+	var ball_w = Combat.weak(ball)
 	var hold_end = 0.55 + 1.0 + rd.y * 0.55
 	var hid = Transform3D(Basis.from_scale(Vector3(0.0001, 0.0001, 0.0001)), Vector3(0, -500, 0))
 	var sand_cols = [SAND_D, SAND_D.darkened(0.12), SAND, Color(0.66, 0.46, 0.33)]
 	var tk = _tick(pj, ctr, func(node, _dt, age) -> bool:
+		var ball_ = ball_w.get_ref()
 		if age >= hold_end + 1.4:
 			return false
 		var cam = _cam(node) - ctr
 		# top: elden tepeye yay
 		if age < 0.55:
 			var u = age / 0.55
-			ball.visible = true
-			ball.global_position = hand0.lerp(apex, u) + Vector3.UP * sin(u * PI) * 1.5
-		elif ball.visible:
-			ball.visible = false
+			ball_.visible = true
+			ball_.global_position = hand0.lerp(apex, u) + Vector3.UP * sin(u * PI) * 1.5
+		elif ball_.visible:
+			ball_.visible = false
 			_spray(pj, apex, 26, {"mat": grain_m, "radius": 0.3, "spd": Vector2(2.0, 5.0), "dir": Vector3.DOWN, "spread": 80.0, "grav": 6.0,
 				"life": Vector2(0.4, 0.7), "size": Vector2(0.05, 0.09), "cols": [Color(SAND, 1.0), Color(SAND, 0.0)]})
 			Sfx.play("whoosh", apex, 0.8)
@@ -2818,8 +2848,12 @@ static func _mind_orb(pj: PathJutsu, f: Node3D, dur: float, size: float) -> void
 	var white = _soft_c(Color(1, 1, 1, 0.95), false, true, 0.45, LILAC, 0.9, 0.08)
 	var dot = _soft_c(Color(0.08, 0.06, 0.12, 1.0), false, true, 0.0, INK, 0.95, 0.0)
 	var a = _mi(_quad(), white)
+	var a_w = Combat.weak(a)
 	var b = _mi(_quad(), dot)
+	var b_w = Combat.weak(b)
 	_tick(pj, Vector3.ZERO, func(node, _dt, age) -> bool:
+		var b_ = b_w.get_ref()
+		var a_ = a_w.get_ref()
 		if age >= dur:
 			return false
 		var hv = hf.call()
@@ -2828,8 +2862,8 @@ static func _mind_orb(pj: PathJutsu, f: Node3D, dur: float, size: float) -> void
 		var p: Vector3 = hv
 		var cam = _cam(node)
 		var s = size * (1.0 + 0.08 * sin(age * 5.0)) * minf(1.0, age / 0.2) * clampf((dur - age) / 0.3, 0.0, 1.0)
-		a.global_transform = Transform3D(_face_basis(cam - p, s, s * 1.2), p)
-		b.global_transform = Transform3D(_face_basis(cam - p, s * 0.28, s * 0.28), p + (cam - p).normalized() * 0.01)
+		a_.global_transform = Transform3D(_face_basis(cam - p, s, s * 1.2), p)
+		b_.global_transform = Transform3D(_face_basis(cam - p, s * 0.28, s * 0.28), p + (cam - p).normalized() * 0.01)
 		return true).add_child(a)
 	a.get_parent().add_child(b)
 
@@ -2851,22 +2885,24 @@ static func kanchi_suikyu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		"cols": [Color(WATER, 0.0), Color(WATER, 0.95), Color(0.85, 0.95, 1.0, 0.9)]})
 	var bm = _mat("bubble", {"tint": Color(0.45, 0.72, 0.95, 0.35), "rim_col": Color(0.85, 0.95, 1.0, 0.9), "rings_amt": 1.0, "swirl_amt": 0.4})
 	var sph = _mi(_sphere(), bm)
+	var sph_w = Combat.weak(sph)
 	_scene(pj).add_child(sph)
 	var dur = 2.8
 	_tick(pj, Vector3.ZERO, func(_n, _dt, age) -> bool:
-		if not is_instance_valid(sph):
+		var sph_ = sph_w.get_ref()
+		if not is_instance_valid(sph_):
 			return false
 		var pv = above.call()
 		if age >= dur or pv == null:
-			var last = sph.global_position
-			sph.queue_free()
+			var last = sph_.global_position
+			sph_.queue_free()
 			_spray(pj, last, 18, {"mat": drop, "radius": 0.2, "spd": Vector2(0.5, 2.0), "dir": Vector3.UP, "spread": 120.0, "grav": 14.0, "ground": true,
 				"life": Vector2(0.5, 0.8), "size": Vector2(0.05, 0.09), "cols": [Color(WATER, 0.95), Color(WATER, 0.0)]})
 			_ground(pj, pj.gp(last), 0.9, 4.0, {"mode": 1, "tint": Color(0.18, 0.26, 0.34, 0.45), "tint2": Color(0.12, 0.18, 0.26, 0.55), "seed": randf() * 9.0}, 0.2)
 			return false
 		var g = clampf((age - 0.3) / 0.35, 0.0, 1.0)
 		var s = maxf(0.001, 0.55 * (1.0 - pow(1.0 - g, 3.0)) * (1.0 + 0.04 * sin(age * 11.0)))
-		sph.global_transform = Transform3D(Basis.from_scale(Vector3(s, s * (1.0 + 0.05 * sin(age * 7.0)), s)), pv)
+		sph_.global_transform = Transform3D(Basis.from_scale(Vector3(s, s * (1.0 + 0.05 * sin(age * 7.0)), s)), pv)
 		return true)
 	pj.after(0.6, func():
 		var x = cw.get_ref()
@@ -2893,6 +2929,7 @@ static func tomegane_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			return null
 		return (x as Node3D).global_position + Vector3.UP * 1.25 + _flat_dir(x) * 0.7
 	var root = Node3D.new()
+	var root_w = Combat.weak(root)
 	var stand = _built("crystal_stand", func():
 		var b = MB.new()
 		b.add("torus", Vector3(0, -0.22, 0), Vector3(0.38, 0.4, 0.38), Color(0.45, 0.3, 0.18), Vector3.ZERO, 16)
@@ -2923,25 +2960,28 @@ static func tomegane_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		bm.set_shader_parameter("view_tex", vp.get_texture())
 	var seen: Node3D = foes[0] if not foes.is_empty() else null
 	var sw = weakref(seen) if seen else null
+	var cam3_w = Combat.weak(cam3)
 	_tick(pj, Vector3.ZERO, func(_n, _dt, age) -> bool:
-		if not is_instance_valid(root):
+		var root_ = root_w.get_ref()
+		var cam3_: Camera3D = cam3_w.get_ref()
+		if not is_instance_valid(root_):
 			return false
 		var pv = spot.call()
 		if age >= dur or pv == null:
-			root.queue_free()
+			root_.queue_free()
 			return false
-		root.global_position = pv
-		root.scale = Vector3.ONE * (minf(1.0, age / 0.25) * clampf((dur - age) / 0.25, 0.0, 1.0) + 0.001)
+		root_.global_position = pv
+		root_.scale = Vector3.ONE * (minf(1.0, age / 0.25) * clampf((dur - age) / 0.25, 0.0, 1.0) + 0.001)
 		var va = clampf((age - 0.45) / 0.35, 0.0, 1.0) * clampf((dur - 0.3 - age) / 0.3, 0.0, 1.0)
 		bm.set_shader_parameter("swirl_amt", 1.0 - va * 0.8)
-		if cam3 and sw:
+		if cam3_ and sw:
 			var s = sw.get_ref()
 			if s != null and is_instance_valid(s):
 				var sp: Vector3 = (s as Node3D).global_position
 				var to_me = (pv - sp)
 				to_me.y = 0.0
 				to_me = to_me.normalized() if to_me.length() > 0.01 else Vector3.BACK
-				cam3.look_at_from_position(sp + to_me * 3.6 + Vector3.UP * 2.0, sp + Vector3.UP * 1.1, Vector3.UP)
+				cam3_.look_at_from_position(sp + to_me * 3.6 + Vector3.UP * 2.0, sp + Vector3.UP * 1.1, Vector3.UP)
 				bm.set_shader_parameter("view_amt", va * 0.9)
 			else:
 				bm.set_shader_parameter("view_amt", 0.0)
@@ -2954,18 +2994,20 @@ static func tomegane_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		var gl = _streak_c(Color(0.95, 0.97, 1.0, 1.0), true)
 		for k in 2:
 			var bb = _mi(_quad(), gl)
+			var bb_w = Combat.weak(bb)
 			_scene(pj).add_child(bb)
 			var st0 = {"k": k}
 			_tick(pj, Vector3.ZERO, func(node, _dt, age) -> bool:
-				if not is_instance_valid(bb):
+				var bb__ = bb_w.get_ref()
+				if not is_instance_valid(bb__):
 					return false
 				var p2 = spot.call()
 				if age >= 0.45 or p2 == null:
-					bb.queue_free()
+					bb__.queue_free()
 					return false
 				var p: Vector3 = p2 + Vector3(-0.1, 0.12, 0.0)
 				var s = sin(age / 0.45 * PI)
-				bb.global_transform = Transform3D(_face_basis(_cam(node) - p, 0.9 * s, 0.05 * s, PI * 0.5 * float(st0["k"]) + 0.3), p)
+				bb__.global_transform = Transform3D(_face_basis(_cam(node) - p, 0.9 * s, 0.05 * s, PI * 0.5 * float(st0["k"]) + 0.3), p)
 				return true))
 	if seen:
 		var sight = _stripm(Color(0.95, 0.97, 1.0, 0.8), Color(0.65, 0.75, 1.0, 0.45), 0.4, true, true, 10.0, 2.0)
@@ -2980,9 +3022,13 @@ static func _star_mark(pj: PathJutsu, f: Node3D, dur: float) -> void:
 	var hf = _head_fn(f, 1.25)
 	var gl = _streak_c(Color(0.92, 0.95, 1.0, 1.0), true, true)
 	var q1 = _mi(_quad(), gl)
+	var q1_w = Combat.weak(q1)
 	var q2 = _mi(_quad(), gl)
+	var q2_w = Combat.weak(q2)
 	var ph = randf() * TAU
 	var tk = _tick(pj, Vector3.ZERO, func(node, _dt, age) -> bool:
+		var q2_ = q2_w.get_ref()
+		var q1_ = q1_w.get_ref()
 		if age >= dur:
 			return false
 		var hv = hf.call()
@@ -2991,8 +3037,8 @@ static func _star_mark(pj: PathJutsu, f: Node3D, dur: float) -> void:
 		var p: Vector3 = hv
 		var cam = _cam(node)
 		var s = (0.45 + 0.35 * maxf(0.0, sin(age * 3.0 + ph))) * minf(1.0, age / 0.2) * clampf((dur - age) / 0.4, 0.0, 1.0)
-		q1.global_transform = Transform3D(_face_basis(cam - p, s, s * 0.08, 0.0), p)
-		q2.global_transform = Transform3D(_face_basis(cam - p, s, s * 0.08, PI * 0.5), p)
+		q1_.global_transform = Transform3D(_face_basis(cam - p, s, s * 0.08, 0.0), p)
+		q2_.global_transform = Transform3D(_face_basis(cam - p, s, s * 0.08, PI * 0.5), p)
 		return true)
 	tk.add_child(q1)
 	tk.add_child(q2)
@@ -3034,6 +3080,7 @@ static func _pendulum(pj: PathJutsu, f: Node3D, dur: float) -> void:
 	var line = _stripm(Color(1, 1, 1, 0.9), Color(0.8, 0.8, 0.85, 0.6), 0.5, false, true)
 	var egg = _soft(false, true, 0.5, Color(0.7, 0.7, 0.78), 0.95, 0.0)
 	var q = _mi(_quad(), egg)
+	var q_w = Combat.weak(q)
 	var ph = randf() * TAU
 	var piv = func():
 		var hv = hf.call()
@@ -3046,6 +3093,7 @@ static func _pendulum(pj: PathJutsu, f: Node3D, dur: float) -> void:
 		return (pv as Vector3) + Vector3(sin(sw), -cos(sw), 0.0) * 0.5
 	_ribbon(pj, _arc_path(piv, bob, 0.0), dur, 0.008, line, 4, {"taper": 0})
 	var tk = _tick(pj, Vector3.ZERO, func(node, _dt, age) -> bool:
+		var q_ = q_w.get_ref()
 		if age >= dur:
 			return false
 		var bv = bob.call()
@@ -3053,7 +3101,7 @@ static func _pendulum(pj: PathJutsu, f: Node3D, dur: float) -> void:
 			return false
 		var p: Vector3 = bv
 		var s = 0.16 * minf(1.0, age / 0.2) * clampf((dur - age) / 0.3, 0.0, 1.0)
-		q.global_transform = Transform3D(_face_basis(_cam(node) - p, s * 0.8, s), p)
+		q_.global_transform = Transform3D(_face_basis(_cam(node) - p, s * 0.8, s), p)
 		return true)
 	tk.add_child(q)
 
@@ -3063,29 +3111,37 @@ static func _pendulum(pj: PathJutsu, f: Node3D, dur: float) -> void:
 ## Jōgan gözü: sağ gözde mavi-ak çakım (açılışta büyük, sonra küçük sabit pırıltı), çevresinde ince çizgiler
 static func _jogan_eye(pj: PathJutsu, c: Node3D, dur: float) -> void:
 	var hb = _bone(c, "Head")
+	var hb_w = Combat.weak(hb)
 	if hb == null:
 		return
 	var gl = _mi(_quad(), _soft_c(Color(0.8, 0.92, 1.0, 0.95), true))
+	var gl_w = Combat.weak(gl)
 	hb.add_child(gl)
 	gl.position = Vector3(-0.032, 0.06, 0.1)
 	var sm = _streak_c(Color(JOGAN, 0.9), true)
 	var s1 = _mi(_quad(), sm)
+	var s1_w = Combat.weak(s1)
 	var s2 = _mi(_quad(), sm)
+	var s2_w = Combat.weak(s2)
 	hb.add_child(s1)
 	hb.add_child(s2)
 	_tick(pj, Vector3.ZERO, func(node, _dt, age) -> bool:
-		if not is_instance_valid(hb) or not is_instance_valid(gl):
+		var s2_ = s2_w.get_ref()
+		var s1_ = s1_w.get_ref()
+		var hb_ = hb_w.get_ref()
+		var gl_ = gl_w.get_ref()
+		if not is_instance_valid(hb_) or not is_instance_valid(gl_):
 			return false
 		if age >= dur:
-			hb.queue_free()
+			hb_.queue_free()
 			return false
-		var p = gl.global_position
+		var p = gl_.global_position
 		var cam = _cam(node)
 		var burst = maxf(0.0, 1.0 - age / 0.35)
 		var s = (0.06 + burst * 0.3) * clampf((dur - age) / 0.4, 0.0, 1.0)
-		gl.global_transform = Transform3D(_face_basis(cam - p, s, s), p)
-		s1.global_transform = Transform3D(_face_basis(cam - p, s * 4.0, s * 0.25, 0.4), p)
-		s2.global_transform = Transform3D(_face_basis(cam - p, s * 3.0, s * 0.2, 0.4 + PI * 0.5), p)
+		gl_.global_transform = Transform3D(_face_basis(cam - p, s, s), p)
+		s1_.global_transform = Transform3D(_face_basis(cam - p, s * 4.0, s * 0.25, 0.4), p)
+		s2_.global_transform = Transform3D(_face_basis(cam - p, s * 3.0, s * 0.2, 0.4 + PI * 0.5), p)
 		return true)
 
 
@@ -3202,14 +3258,16 @@ static func _critter(kind: int) -> ArrayMesh:
 ## Böcek: kenardan avuca sürünerek gelir, bekler, sonra dağılır
 static func _critter_walk(pj: PathJutsu, kind: int, from: Vector3, to: Vector3, dur: float) -> void:
 	var mi = _solid_mi(_critter(kind), 0.006)
+	var mi_w = Combat.weak(mi)
 	_scene(pj).add_child(mi)
 	var away = from + (from - to).normalized() * 1.5
 	var ph = randf() * TAU
 	_tick(pj, Vector3.ZERO, func(_n, _dt, age) -> bool:
-		if not is_instance_valid(mi):
+		var mi_ = mi_w.get_ref()
+		if not is_instance_valid(mi_):
 			return false
 		if age >= dur:
-			mi.queue_free()
+			mi_.queue_free()
 			return false
 		var p: Vector3
 		var d: Vector3
@@ -3229,7 +3287,7 @@ static func _critter_walk(pj: PathJutsu, kind: int, from: Vector3, to: Vector3, 
 		var sd = d.cross(Vector3.UP).normalized() if d.cross(Vector3.UP).length() > 0.001 else Vector3.RIGHT
 		p += sd * sin(age * 14.0 + ph) * 0.04
 		p.y = Game.ground_height(p.x, p.z) + 0.01
-		mi.global_transform = Transform3D(_look_basis(Vector3(d.x, 0.0, d.z), maxf(0.01, s)), p)
+		mi_.global_transform = Transform3D(_look_basis(Vector3(d.x, 0.0, d.z), maxf(0.01, s)), p)
 		return true)
 
 
@@ -3264,9 +3322,11 @@ static func hijutsu_mushiyose(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 ## İşaretli rakibin başı üstünde kanat çırpan küçük güve
 static func _moth_mark(pj: PathJutsu, f: Node3D, dur: float) -> void:
 	var mi = _solid_mi(_critter(5), 0.006)
+	var mi_w = Combat.weak(mi)
 	var hf = _head_fn(f, 1.15)
 	var ph = randf() * TAU
 	var tk = _tick(pj, Vector3.ZERO, func(_n, _dt, age) -> bool:
+		var mi_ = mi_w.get_ref()
 		if age >= dur:
 			return false
 		var hv = hf.call()
@@ -3275,6 +3335,6 @@ static func _moth_mark(pj: PathJutsu, f: Node3D, dur: float) -> void:
 		var a = age * 2.5 + ph
 		var p: Vector3 = (hv as Vector3) + Vector3(cos(a) * 0.35, sin(age * 7.0) * 0.08, sin(a) * 0.35)
 		var s = 1.4 * minf(1.0, age / 0.3) * clampf((dur - age) / 0.4, 0.0, 1.0)
-		mi.global_transform = Transform3D(_look_basis(Vector3(-sin(a), 0.0, cos(a)), maxf(0.01, s)).scaled(Vector3(1.0, 0.6 + 0.4 * absf(sin(age * 20.0)), 1.0)), p)
+		mi_.global_transform = Transform3D(_look_basis(Vector3(-sin(a), 0.0, cos(a)), maxf(0.01, s)).scaled(Vector3(1.0, 0.6 + 0.4 * absf(sin(age * 20.0)), 1.0)), p)
 		return true)
 	tk.add_child(mi)

@@ -82,8 +82,10 @@ static func _rope() -> Mesh:
 
 ## Sap dibindeki halkadan sarkan halat
 static func attach(node: Node3D) -> void:
-	Yk.chain(node, _rope(), func(): return node.global_transform * Vector3(0, 0, -0.84), func():
-		return node.global_transform * Vector3(0, 0, -0.84) + Vector3.DOWN * 0.5 + node.global_transform.basis.z * -0.12, INF, 9, 0.07, 0.1)
+	var node_w = weakref(node)
+	Yk.chain(node, _rope(), func(): return node_w.get_ref().global_transform * Vector3(0, 0, -0.84), func():
+		var node_: Node3D = node_w.get_ref()
+		return node_.global_transform * Vector3(0, 0, -0.84) + Vector3.DOWN * 0.5 + node_.global_transform.basis.z * -0.12, INF, 9, 0.07, 0.1)
 
 
 # ------------------------------------------------------------------ açlık
@@ -167,58 +169,66 @@ static func _hide(who: Node3D, on: bool) -> void:
 
 
 static func _throw(who: Node3D, dmg: float) -> void:
+	var who_w = weakref(who)
 	var f = Yk.face(who)
 	var a: Vector3 = Yk.hand(who)
 	var tg = U.target_of(who)
 	var end: Vector3 = U.chest(tg) if U.alive(tg) and a.distance_to(U.chest(tg)) < THROW_R else a + f * THROW_R
 	var d = (end - a).normalized()
 	var c = _copy(who)
+	var c_w = Combat.weak(c)
 	var b = Basis.looking_at(-d, Vector3.UP if absf(d.y) < 0.95 else Vector3.RIGHT)
 	_hide(who, true)
-	var rope = Yk.chain(Yk.root(), _rope(), func(): return Yk.hand(who) if is_instance_valid(who) else a, func(): return (c.global_transform * Vector3(0, 0, -0.84)) if is_instance_valid(c) else a, 0.72, 120, 0.1, 0.25)
+	var rope = Yk.chain(Yk.root(), _rope(), func(): return Yk.hand(who_w.get_ref()) if is_instance_valid(who_w.get_ref()) else a, func(): return (c_w.get_ref().global_transform * Vector3(0, 0, -0.84)) if is_instance_valid(c_w.get_ref()) else a, 0.72, 120, 0.1, 0.25)
 	var tip = TIP
 	var tw = c.create_tween()
-	tw.tween_method(func(u: float):
+	tw.tween_method(Combat.if_alive([c], func(u: float):
 		if is_instance_valid(c):
-			c.global_transform = Transform3D(b, a.lerp(end - d * tip, u)), 0.0, 1.0, 0.2)
-	tw.tween_callback(func():
+			c.global_transform = Transform3D(b, a.lerp(end - d * tip, u))), 0.0, 1.0, 0.2)
+	tw.tween_callback(Combat.if_alive([who], func():
 		if is_instance_valid(who):
 			for h in Combat.hit_sphere(who, end, 1.3, {"dmg": dmg, "knock": 1.0, "kind": "heavy", "hitstop": 0.06, "melee": false, "bleed": 2.0}):
 				on_hit(who, 3, h)
 				if h is CharacterBody3D:
 					h.velocity = (who.global_position - h.global_position).normalized() * 13.0 + Vector3.UP * 2.0
-			Sfx.play("hit_claw", end, 0.8, 0.8))
+			Sfx.play("hit_claw", end, 0.8, 0.8)))
 	tw.tween_interval(0.1)
-	tw.tween_method(func(u: float):
+	tw.tween_method(Combat.if_alive([c, who], func(u: float):
 		if is_instance_valid(c) and is_instance_valid(who):
-			c.global_position = (end - d * tip).lerp(Yk.hand(who), u), 0.0, 1.0, 0.3)
+			c.global_position = (end - d * tip).lerp(Yk.hand(who), u)), 0.0, 1.0, 0.3)
 	tw.tween_callback(func():
-		if is_instance_valid(who):
-			_hide(who, false)
+		var who_: Node3D = who_w.get_ref()
+		var c_ = c_w.get_ref()
+		if is_instance_valid(who_):
+			_hide(who_, false)
 		if is_instance_valid(rope):
 			rope.queue_free()
-		c.queue_free())
+		c_.queue_free())
 	Sfx.play("whoosh", a, 0.8, 0.8)
 
 
 ## Uyanmış marlin elden çıkar, rakipten rakibe yüzer, döner
 static func _swim(who: Node3D, dmg: float) -> void:
 	var c = _copy(who)
+	var c_w = Combat.weak(c)
 	_hide(who, true)
 	var s = {"t": 0.0, "p": Yk.hand(who), "v": Yk.face(who) * 16.0, "next": 0.0}
 	var LIFE = 1.05
+	var who_w = weakref(who)   # yakalanan düğüm silinince motor her karede uyarı basıyordu
 	var fn = func(dt: float) -> bool:
-		if not is_instance_valid(who) or who.is_dead():
-			c.queue_free()
+		var c_ = c_w.get_ref()
+		var who_ = who_w.get_ref()
+		if not is_instance_valid(who_) or who_.is_dead():
+			c_.queue_free()
 			return true
 		s["t"] += dt
 		var t: float = s["t"]
 		var p: Vector3 = s["p"]
 		var v: Vector3 = s["v"]
-		var goal: Vector3 = Yk.hand(who)
+		var goal: Vector3 = Yk.hand(who_)
 		if t < LIFE:
-			var tg = Combat.nearest_enemy(who, 16.0)
-			goal = U.chest(tg) if tg != null else who.global_position + Yk.face(who) * 8.0 + Vector3.UP * (1.3 + sin(t * 9.0))
+			var tg = Combat.nearest_enemy(who_, 16.0)
+			goal = U.chest(tg) if tg != null else who_.global_position + Yk.face(who_) * 8.0 + Vector3.UP * (1.3 + sin(t * 9.0))
 		var want: Vector3 = (goal - p).normalized() * 19.0 + Vector3.UP * sin(t * 11.0) * 2.5
 		v = v.lerp(want, minf(1.0, dt * 6.0))
 		p += v * dt
@@ -226,15 +236,15 @@ static func _swim(who: Node3D, dmg: float) -> void:
 		s["v"] = v
 		if v.length() > 0.1:
 			var d = v.normalized()
-			c.global_transform = Transform3D(Basis.looking_at(-d, Vector3.UP if absf(d.y) < 0.95 else Vector3.RIGHT), p - d * TIP)
+			c_.global_transform = Transform3D(Basis.looking_at(-d, Vector3.UP if absf(d.y) < 0.95 else Vector3.RIGHT), p - d * TIP)
 		if t >= float(s["next"]):
 			s["next"] = t + 0.2
-			_swallow(who, p)
-			for h in Combat.hit_sphere(who, p, 1.3, {"dmg": dmg * 0.34, "knock": 3.0, "kind": "heavy", "hitstop": 0.03, "melee": false}):
-				on_hit(who, 5, h)
+			_swallow(who_, p)
+			for h in Combat.hit_sphere(who_, p, 1.3, {"dmg": dmg * 0.34, "knock": 3.0, "kind": "heavy", "hitstop": 0.03, "melee": false}):
+				on_hit(who_, 5, h)
 		if t >= LIFE and p.distance_to(goal) < 1.4 or t > LIFE + 1.0:
-			_hide(who, false)
-			c.queue_free()
+			_hide(who_, false)
+			c_.queue_free()
 			return true
 		return false
 	load("res://scripts/combat/fx/alet_kit.gd").ticker(who.global_position, fn)

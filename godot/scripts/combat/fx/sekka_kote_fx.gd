@@ -79,10 +79,10 @@ static func _stone_skin(t: Node3D, dur: float) -> void:
 			if v != null and v is Color and v == r:
 				mats.append(sm)
 				sm.set_shader_parameter("tint", Color(0.5, 0.48, 0.5))
-	t.get_tree().create_timer(dur).timeout.connect(func():
+	t.get_tree().create_timer(dur).timeout.connect(Combat.if_alive([m], func():
 		if is_instance_valid(m):
 			for sm in mats:
-				sm.set_shader_parameter("tint", m._skin_ratio()))
+				sm.set_shader_parameter("tint", m._skin_ratio())))
 
 
 static func petrify(t: Node3D, n_add: int) -> void:

@@ -98,9 +98,9 @@ static func _fold(n: Node3D, to: float) -> void:
 		return
 	n.set_meta("natato_k", to)
 	var tw = e.create_tween()
-	tw.tween_method(func(k: float):
+	tw.tween_method(Combat.if_alive([e], func(k: float):
 		if is_instance_valid(e):
-			_pose(e, k), from, to, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			_pose(e, k)), from, to, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	Sfx.play("clink", n.global_position, 0.62, 0.55)
 
 
@@ -169,11 +169,11 @@ static func _throw(who: Node3D, dmg: float) -> void:
 	var land_b = Basis.looking_at(Vector3.UP + f * 0.15, side)
 	var fly_b = Basis.looking_at(-f, Vector3.UP) * Basis(Vector3.BACK, PI * 0.5)
 	var tw = c.create_tween()
-	tw.tween_method(func(u: float):
+	tw.tween_method(Combat.if_alive([c], func(u: float):
 		if is_instance_valid(c):
 			var spun = Basis(Vector3.UP, u * TAU * 2.5) * fly_b
-			c.global_transform = Transform3D(spun.slerp(land_b, u * u), from.lerp(at + Vector3.UP * 1.2, u)), 0.0, 1.0, 0.26)
-	tw.tween_callback(func():
+			c.global_transform = Transform3D(spun.slerp(land_b, u * u), from.lerp(at + Vector3.UP * 1.2, u))), 0.0, 1.0, 0.26)
+	tw.tween_callback(Combat.if_alive([who], func():
 		if not is_instance_valid(who):
 			return
 		Sfx.play("hit_heavy_weapon", at, 0.7, 0.9)
@@ -183,11 +183,11 @@ static func _throw(who: Node3D, dmg: float) -> void:
 			Sfx.play("thunder", at, 1.2, 0.7)
 			for k in 4:
 				Kit.after(who, 0.05 + k * 0.2, func():
-					_discharge(who, at, dmg)))
+					_discharge(who, at, dmg))))
 	tw.tween_interval(HOLD)
-	tw.tween_method(func(u: float):
+	tw.tween_method(Combat.if_alive([c, who], func(u: float):
 		if is_instance_valid(c) and is_instance_valid(who):
-			c.global_position = (at + Vector3.UP * 1.2).lerp(Kit.hand(who), u), 0.0, 1.0, 0.2)
+			c.global_position = (at + Vector3.UP * 1.2).lerp(Kit.hand(who), u)), 0.0, 1.0, 0.2)
 	tw.tween_callback(func():
 		if n != null and is_instance_valid(n):
 			n.visible = true

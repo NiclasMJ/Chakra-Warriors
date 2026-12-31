@@ -111,12 +111,12 @@ static func _throw(who: Node3D, dmg: float) -> void:
 		if is_instance_valid(c) and is_instance_valid(who):
 			c.global_position = end.lerp(Yk.hand(who), u)   # sahibine döner
 	tw.tween_method(go, 0.0, 1.0, 0.2)
-	tw.tween_callback(func():
+	tw.tween_callback(Combat.if_alive([who], func():
 		if is_instance_valid(who):
 			for k in 5:
 				var dir = Vector3.FORWARD.rotated(Vector3.UP, k * TAU / 5.0)
 				_wave(who, k, dmg * 0.34, end, dir, 2.4)
-			Sfx.play("boom", end, 1.5, 0.6))
+			Sfx.play("boom", end, 1.5, 0.6)))
 	tw.tween_interval(0.14)
 	tw.tween_method(back, 0.0, 1.0, 0.24)
 	tw.tween_callback(func():

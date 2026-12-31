@@ -100,7 +100,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	key = "mat:" + key
 	if not _c.has(key):
 		var s = Shader.new()
-		s.code = code
+		s.code = Game.sh(code)
 		var m = ShaderMaterial.new()
 		m.shader = s
 		_c[key] = m
@@ -134,7 +134,7 @@ static func _sparks(p: Vector3, d: Vector3, n: int, sp: float) -> void:
 	mi.global_transform = Transform3D.IDENTITY
 	var T = 0.26
 	var tw = mi.create_tween()
-	tw.tween_method(func(t: float):
+	tw.tween_method(Combat.if_alive([mi], func(t: float):
 		if not is_instance_valid(mi):
 			return
 		for i in n:
@@ -142,7 +142,7 @@ static func _sparks(p: Vector3, d: Vector3, n: int, sp: float) -> void:
 			var z = v.normalized()
 			var x = (Vector3.UP if absf(z.y) < 0.95 else Vector3.RIGHT).cross(z).normalized()
 			mm.set_instance_transform(i, Transform3D(Basis(x, z.cross(x), z * 0.3 * (1.0 - t / T)), p + (data[i] as Vector3) * t + Vector3.DOWN * 8.0 * t * t))
-			mm.set_instance_color(i, Color(1.0, 0.86, 0.6, 1.0 - t / T)), 0.0, T, T)
+			mm.set_instance_color(i, Color(1.0, 0.86, 0.6, 1.0 - t / T))), 0.0, T, T)
 	tw.tween_callback(mi.queue_free)
 
 
@@ -221,7 +221,7 @@ static func spin_throw(who: Node3D, dmg: float) -> void:
 	var done: Array = []
 	var st = {"tick": -1}
 	var tw = pivot.create_tween()
-	tw.tween_method(func(k: float):
+	tw.tween_method(Combat.if_alive([pivot, who], func(k: float):
 		if not is_instance_valid(pivot) or not is_instance_valid(who):
 			return
 		var hand = who.global_position + Vector3.UP * 1.2 + _face(who) * 0.7
@@ -240,7 +240,7 @@ static func spin_throw(who: Node3D, dmg: float) -> void:
 			var hits = Combat.hit_sphere(who, p, 1.25, {"dmg": dmg, "knock": 5.0, "kind": "heavy", "hitstop": 0.06, "melee": true}, done)
 			done.append_array(hits)
 			for h in hits:
-				_fell(who, h, dmg, aim), 0.0, 1.0, T)
+				_fell(who, h, dmg, aim)), 0.0, 1.0, T)
 	tw.tween_callback(func():
 		if is_instance_valid(pivot):
 			pivot.queue_free()

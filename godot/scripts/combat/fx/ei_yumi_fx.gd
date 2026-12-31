@@ -140,9 +140,9 @@ static func _ring(p: Vector3, size: float, t: float) -> void:
 	mi.extra_cull_margin = size
 	holder.add_child(mi)
 	var tw = holder.create_tween()
-	tw.tween_method(func(v: float):
+	tw.tween_method(Combat.if_alive([mi], func(v: float):
 		if is_instance_valid(mi):
-			mi.set_instance_shader_parameter("prog", v), 0.0, 1.0, t)
+			mi.set_instance_shader_parameter("prog", v)), 0.0, 1.0, t)
 	tw.tween_callback(holder.queue_free)
 
 
