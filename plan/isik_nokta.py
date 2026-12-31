@@ -15,6 +15,10 @@ KAGE = {'konoha_hokage_tower', 'kumo_raikage_tower', 's2_kazekage', 'ki_mizukage
 GUC = {'konoha_meydan_fener': 1.5}      # yüksek meydan feneri: ışığı ve menzili bu kadar kat
 
 
+# modelin kendi dosyasında yeri belli taş / kâğıt fenerler (talim_saha.py: blender x, y, z -> oyun x, z, -y)
+EL = {'k2_talim_saha': [[x, 1.5, -y, .5] for x, y in ((-3.8, -34), (3.8, -26), (-12.5, -11.5), (12.5, -11.5), (-13, 11), (13, 11), (-30.5, 9.5), (-37.5, 9.5), (2.4, 19.), (27, 14.5), (38.5, 12.5), (-34, -17), (24, -11.5))] + [[-3., 3.4, 42., .5], [3., 3.4, 42., .5], [-27., 2.4, 26., .5]]}
+
+
 def mat(n):
     if 'matrix' in n: return np.array(n['matrix'], float).reshape(4, 4).T
     x, y, z, w = n.get('rotation', (0, 0, 0, 1)); M = np.eye(4)
@@ -113,6 +117,7 @@ if __name__ == '__main__':
     O = {}
     for a, f, w in S:
         if a in GUC: f = [[*x, GUC[a]] for x in f]
+        if a in EL: f = EL[a]
         if f or w: O[a] = {k: v for k, v in (('f', f), ('p', w)) if v}
     open(K + 'data/world/isik_nokta.json', 'w', newline='\n').write('{\n' + ',\n'.join('%s:%s' % (json.dumps(a), json.dumps(O[a], separators=(',', ':'))) for a in sorted(O)) + '\n}\n')
     print(len(L), 'model; fenerli', sum('f' in v for v in O.values()), 'nokta', sum(len(v.get('f', [])) for v in O.values()), '| pencereli', sum('p' in v for v in O.values()), 'nokta', sum(len(v.get('p', [])) for v in O.values()))

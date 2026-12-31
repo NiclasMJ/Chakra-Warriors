@@ -61,6 +61,20 @@ static func step_need(tier: int) -> float:
 static func max_tier(pr: Dictionary) -> int:
 	if bound(pr):
 		return 5 if float(config(pr).get("mastery", 0.0)) >= step_need(5) else 4
+	return goz_kademe(pr)
+
+
+## Takılı gözlerden en az biri Mangekyō / Ebedi mi
+static func tek_ms(pr: Dictionary) -> bool:
+	for yuva in ["sag_goz", "sol_goz"]:
+		var g: Dictionary = LazyFx.g("Gear").equipped(pr, yuva)
+		if not g.is_empty() and int(LazyFx.g("Gear").item(g["id"]).get("eye", {}).get("kind", 0)) in [4, 5]:
+			return true
+	return false
+
+
+## Yalnız takılı gözlerin verdiği kademe (gözsüz Susanoo hakkı sayılmaz): iki göz de şart
+static func goz_kademe(pr: Dictionary) -> int:
 	var r = LazyFx.g("Gear").equipped(pr, "sag_goz"); var l = LazyFx.g("Gear").equipped(pr, "sol_goz")
 	if r.is_empty() or l.is_empty():
 		return 0

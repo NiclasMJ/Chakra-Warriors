@@ -289,8 +289,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		if input_locked > 0.0:
 			return
 		if not _uzun_acik():   # uzun atlama Hız 80'de açılır (2026-12-31 kullanıcı); işaretli dala / çatıya dokunuş herkeste
-			if not ((grounded or limb_on) and dal != null and not dal.hedef.is_empty() and dal._hemen()) and Game.now() > _no_leap_msg:
-				_no_leap_msg = Game.now() + 4.0
+			if not ((grounded or limb_on) and dal != null and not dal.hedef.is_empty() and dal._hemen()) and Game.settings.get("super_zipla", true) and not Game.profile.get("flags", {}).get("uzun_atlama_soylendi", false):
+				Game.profile.get_or_add("flags", {})["uzun_atlama_soylendi"] = true   # karakter başına bir kez (oyuncu: "sürekli çıkıyor")
 				Hud.msg(LazyFx.g("Lang").t("Uzun atlama Hız ustalığı 80'de açılır (şu an %d).") % int(Mastery.get_v(Game.profile, "hiz")), Color(1.0, 0.85, 0.5), 3.5)
 			return
 		if (grounded or swimming) and wall_n == Vector3.ZERO:
@@ -594,6 +594,8 @@ func _ninja_dash() -> bool:
 
 
 func _uzun_acik() -> bool:
+	if not Game.settings.get("super_zipla", true):   # Ayarlar > Genel
+		return false
 	return LazyFx.g("Stats").has_unlock(Game.profile, "uzun_atlama")
 
 
@@ -777,9 +779,23 @@ func _notification(what: int) -> void:
 		sprint_t = 0.0
 
 
+## Son geçerli konum: hız / konum geçersiz sayıya dönerse (kamera ve çizim de bozulup oyun çöküyordu) oyuncu buraya döner
+var son_saglam := Vector3.INF
+func _konum_denet() -> void:
+	if Game.yer_saglam(global_position) and velocity.is_finite():
+		son_saglam = global_position
+		return
+	print("KONUM bozuldu: yer %s hız %s son %s eylem %s uçuş '%s'" % [global_position, velocity, son_saglam, combat.get("action") if combat != null else "", fly_src])
+	velocity = Vector3.ZERO
+	global_position = son_saglam if son_saglam.is_finite() else Progress.home_spawn()
+	if not global_basis.is_finite():
+		global_basis = Basis.IDENTITY
+
+
 func _physics_process(dt: float) -> void:
 	if Game.paused:
 		return
+	_konum_denet()
 	dt *= Combat.player_comp()   # Sharingan algısı: dünya yavaş, oyuncu normal hızda
 	Cheats.tick(self)   # Ayarlar > Hileler (ölümsüzlük, sınırsız chakra, beklemesiz...)
 	# depar sayacı her hareket kipinde sıfırlanır (duvar/ip/tutunmada Shift bırakılınca kalıyordu -> kısa basışta tam hız);
@@ -925,6 +941,8 @@ func _ground_air_move(dt: float) -> void:
 		last_air_vy = velocity.y
 	var pre_pos = global_position
 	var _bas_v := Vector3(velocity.x, 0, velocity.z)   # çarpma hızı kesmeden önceki yürüyüş
+	if not velocity.is_finite():   # geçersiz hız fiziği kilitliyordu
+		_konum_denet()
 	move_and_slide()
 	if cam_giant and wish.length() > 0.1 and combat != null and combat.modes != null and combat.modes.cloak != null and combat.modes.cloak.level == 6:
 		combat.modes.cloak.ez(pre_pos, _bas_v, dt)
@@ -951,7 +969,7 @@ func _ground_air_move(dt: float) -> void:
 				return
 	# dik arazi (uçurum) = duvar: üstüne ışınlanma yok; içine doğru koşuyorsan duvar koşusuna geç
 	# dev canavar: köyün sekisi / teras kenarı onu durdurmaz (her karede geri atıyordu); gerçek uçurumu cloak.ez kendi boyuna göre keser
-	var steep_n = _steep_block(pre_pos) if not (cam_giant and combat.modes.cloak.gecer(pre_pos, _bas_v)) else Vector3.ZERO
+	var steep_n = _steep_block(pre_pos) if not has_meta("noclip") and not (cam_giant and combat.modes.cloak.gecer(pre_pos, _bas_v)) else Vector3.ZERO
 	if steep_n != Vector3.ZERO and wall_cd <= 0.0 and not swimming and not cam_giant and wish.dot(-steep_n) > 0.35:
 		_enter_wall(steep_n, true)
 		return
@@ -1143,6 +1161,8 @@ func _fly_move(dt: float) -> void:
 	velocity = velocity.lerp(target, k)
 	if combat and combat.has_method("move_override") and combat.move_override(dt):
 		pass
+	if not velocity.is_finite():   # geçersiz hız fiziği kilitliyordu
+		_konum_denet()
 	move_and_slide()
 	var g = Game.ground_height(global_position.x, global_position.z)
 	if fly_cfg.get("hug", false):   # kar kayağı: zemine yapışır
@@ -1385,6 +1405,8 @@ func _wall_move(dt: float) -> void:
 		up_amt = 0.0
 	velocity = move - n * 3.0  # duvara bastır
 	var pre = global_position
+	if not velocity.is_finite():   # geçersiz hız fiziği kilitliyordu
+		_konum_denet()
 	move_and_slide()
 	# saçak/balkon/korkuluk altında yukarı ilerleyemiyorsan: üstüne tırman (ya da duvardan bırak, sonsuza dek yapışma)
 	if up_amt > 0.2 and global_position.y - pre.y < spd * up_amt * dt * 0.3:
@@ -1905,6 +1927,13 @@ func _update_camera(dt: float) -> void:
 		if cp.y < Game.terrain_height(cp.x, cp.z) + 0.4:
 			want = maxf(tb, t - want / 8.0)
 			break
+	# suyun üstündeyken yukarı bakınca kamera su yüzeyinin altına dalıyordu (2026-12-31 Tanigakure): yüzeyin üstünde kalır
+	var pv := cam_pivot.global_position
+	if not cam_giant and back.y < -0.01:
+		var uc: Vector3 = pv + back * want
+		var wy: float = maxf(Game.water_level(pv.x, pv.z), Game.water_level(uc.x, uc.z))
+		if wy > -1e6 and pv.y > wy + 0.3 and uc.y < wy + 0.25:
+			want = maxf(tb, (pv.y - wy - 0.25) / -back.y)
 	# gizleyici kutusunun içine düşme: Godot içinde kalınan gizleyicinin arkasını tümden gizler ("binaya yaklaşınca etraf
 	# yok oluyor"). Ev gizleyicisi saçaklı ev kaydından kurulduğu için duvardan taşabiliyor: kamera kutunun dışına çekilir
 	var occ_hit := false
@@ -2218,6 +2247,9 @@ static func profil_gorunusu() -> Dictionary:
 	look["age"] = age_for_rank(int(Game.profile.get("rank", 0)))
 	if not Game.profile.is_empty():
 		Aging.dress_player(look)
+	if preload("res://scripts/combat/omori.gd").takili(Game.profile):   # bacak ağırlığı her kıyafetin üstüne
+		look["omori"] = true
+		look["omori_off"] = bool(Game.profile.get("omori_off", false))
 	look["own_hair"] = true   # oyuncunun seçtiği saç (NPC saç eşlemesi uygulanmaz)
 	var kh = Game.profile.get("kakuzu_hearts", [])
 	if kh is Array and not kh.is_empty():

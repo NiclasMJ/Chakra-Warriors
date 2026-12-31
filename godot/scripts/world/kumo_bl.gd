@@ -673,6 +673,72 @@ func _fix_new() -> void:
 		print("Yeni Kumo: sonradan eklenen %d nokta tepeye taşındı" % n)
 
 
+## Akademi avlusu ve kuklaları: eski köyün avlusundan taşınırken her kukla başka bir binanın yanına gidiyor, avluda kukla kalmıyordu
+## (ilk görev bitmiyordu, 2026-12-31 oyuncu). Akademinin tepesinde binasız düz bir yer aranır, dört kukla oraya sıralanır.
+func _avlu(sites: Array) -> void:
+	var ak: Array = _bld.get("kumo_academy", [])
+	var yer = null
+	for s in sites:
+		if String(s.get("type", "")) == "academy_yard":
+			yer = s
+	if ak.is_empty() or yer == null:
+		return
+	var a: Vector3 = ak[0][0]
+	var best = null
+	var bd := 1e9
+	for i in 24:
+		for r in [9.0, 13.0, 17.0, 22.0, 28.0, 35.0]:
+			var p: Vector3 = a + Vector3(cos(i * TAU / 24.0), 0, sin(i * TAU / 24.0)) * r
+			var cost: float = r
+			var h0 := height_local(p.x - O.x, p.z - O.z)
+			if is_nan(h0) or absf(O.y + h0 - a.y) > 2.5:
+				continue
+			for k in 8:   # 8 m çevresi aynı düzlükte
+				var h1 := height_local(p.x - O.x + cos(k * TAU / 8.0) * 8.0, p.z - O.z + sin(k * TAU / 8.0) * 8.0)
+				if is_nan(h1) or absf(h1 - h0) > 0.4:
+					cost += 1000.0
+			for nm in _bld:
+				var ad: String = nm.get_slice("#", 0)
+				var ufak: bool = ad in ["kumo_lamp", "kumo_bench", "kumo_planter", "kumo_signpost"]
+				for e in _bld[nm]:
+					var xf: Transform3D = e[1]
+					VBL._prep(ad)
+					var fr: float = VBL._foot_r(ad) * xf.basis.get_scale().x if VBL._aabb.has(ad) else 8.0
+					var bos := Vector2(xf.origin.x - p.x, xf.origin.z - p.z).length() - fr - (0.0 if ufak else 7.0)
+					if absf(xf.origin.y - p.y) < 15.0 and bos < 0.0:
+						cost += 20.0 if ufak else 100.0 - bos * 10.0
+			if cost < bd:
+				bd = cost
+				best = Vector3(p.x, O.y + h0 + 0.1, p.z)
+	if best == null:
+		return
+	var eski: Vector3 = yer["pos"]
+	yer["pos"] = best
+	if yer.get("front") is Vector3:
+		yer["front"] = best + (yer["front"] - eski) * Vector3(1, 0, 1)
+	var yon: Vector3 = (a - best) * Vector3(1, 0, 1)
+	var yan := yon.normalized().cross(Vector3.UP)
+	# kuklalar köy kurulmadan önce, eski zeminde yaratılmış oluyor (bulutun altında kalıyorlardı): düğümün kendisi avluya taşınır
+	var yerler: Array = []
+	for i in 4:
+		yerler.append(best + yan * (i - 1.5) * 3.2)
+	var agac := Engine.get_main_loop() as SceneTree
+	var sira := 0
+	for d in agac.get_nodes_in_group("fighters"):
+		if d is TrainingDummy and _off(d.global_position) and Vector2(d.global_position.x - O.x, d.global_position.z - O.z).length() < 700.0:
+			d._anchor = null
+			d.global_position = yerler[sira % 4] - yon.normalized() * 3.0 * (sira / 4)   # dörtten fazlası arka sıraya
+			sira += 1
+	while sira < 4:   # köy açılışta kurulduysa henüz kukla yok: sıraya yazılır; oyun içinde kurulduysa hemen dikilir
+		if Game.player == null:
+			Spawner.pending.append(["dummy", yerler[sira], false])
+		else:
+			var y := TrainingDummy.new()
+			agac.current_scene.add_child(y)
+			y.global_position = yerler[sira]
+		sira += 1
+
+
 func _relink() -> void:
 	var LK = load("res://scripts/world/konoha_bl_link.gd")
 	_anchor.clear()
@@ -726,6 +792,7 @@ func _relink() -> void:
 				s3["front"] = s3["pos"] + ((s3["front"] as Vector3) - o3) * Vector3(1, 0, 1)
 		sites.append(s3)
 	VL.sites["kumo"] = sites
+	_avlu(sites)
 	# akşam eve girenler: yeni ev kapıları
 	var doors: Array = []
 	for nm in HOUSES:

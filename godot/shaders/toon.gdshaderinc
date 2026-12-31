@@ -2,6 +2,7 @@
 // DirectX 11 (uyumluluk çizicisi) derleyicisi bütün kiplerin tek gölgelendiricide olmasını kaldırmıyor (ilk derleme 60 sn):
 // orada karakter renk paleti ayrı dosyada (toon_palette), hiç kullanılmayan göz kipi derlenmez. Vulkan / DirectX 12: hepsi birlikte, eskisi gibi.
 #include "res://shaders/hair_mask.gdshaderinc"
+#include "res://shaders/yara.gdshaderinc"
 
 global uniform float g_dark_night;
 global uniform float g_shade;   // güneş gölgesinin koyuluğu: gündüz < 1 (gölge tabanı kısılır), akşam / gece 1
@@ -1352,6 +1353,15 @@ void fragment() {
 	}
 	if (layer == 0 && keep_col.r >= 0.0 && hand_box.x > -50.0 && rest.y < hand_box.x && rest.y > hand_keep.x && abs(rest.x) < hand_keep.y) {
 		c.rgb = mix(c.rgb, keep_col, smoothstep(hand_box.x - 0.002, hand_box.x - mix(0.012, 0.035, smoothstep(0.025, 0.05, rest.z)), rest.y) * max(smoothstep(0.05, 0.025, rest.z), smoothstep(hand_keep.y - 0.14, hand_keep.y - 0.1, abs(rest.x))) * smoothstep(0.35, 0.6, texture(keep_mask, vec2(rest.x / 0.64 + 0.5, (rest.z - keep_mz) / 0.32 + 0.5)).r));   // ön göğüs (yaka açıklığı) ten kalır
+	}
+	if (yr_n > 0 || yt_n > 0) {   // yara izi (tende) ve kıyafet yırtığı (kumaşta)
+		if (skin0.w > 0.5) {
+			if (distance(COLOR.rgb, skin0.rgb) < 0.09) c.rgb = yara_ten(c.rgb, rest);
+			else c.rgb = yirtik_bez(c.rgb, rest, skin_now.w > 0.5 ? skin_now.rgb : (skin_to.w > 0.5 ? skin_to.rgb : skin0.rgb));
+		}
+#ifdef TOON_PALETTE
+		else if (layer == 0 && palette_mode && (slot_ov > 0.5 ? int(slot_ov + 0.5) : cloth_slot(rest)) == 0) c.rgb = yara_ten(c.rgb, rest);
+#endif
 	}
 	ALBEDO = mix(c.rgb, vec3(1.0), hit_flash);
 	ROUGHNESS = 0.8;

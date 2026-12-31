@@ -119,6 +119,22 @@ func _room_for_cam() -> void:
 	var hf = space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, eye + f * 12.0, 1, [pl.get_rid()]))
 	var front = eye.distance_to(hf["position"]) if not hf.is_empty() else 12.0
 	var move = clampf(4.5 - back, 0.0, maxf(0.0, front - 2.0))
+	# önündeki alçak eşya (sofra, minder yığını) göz hizasındaki ışına görünmez: evde yeni oyuncu masanın üstünde başlıyordu
+	var kap := PhysicsShapeQueryParameters3D.new()
+	var kaps := CapsuleShape3D.new()
+	kaps.radius = 0.4
+	kaps.height = 1.3
+	kap.shape = kaps
+	kap.collision_mask = 1
+	kap.exclude = [pl.get_rid()]
+	var git := 0.0
+	while git < move:
+		var son := minf(move, git + 0.15)
+		kap.transform = Transform3D(Basis.IDENTITY, pl.global_position + f * son + Vector3.UP * 0.85)
+		if not space.intersect_shape(kap, 1).is_empty():
+			break
+		git = son
+	move = git
 	if move > 0.1:
 		var to = pl.global_position + f * move
 		pl.global_position = to
@@ -170,6 +186,9 @@ func enter(it: Dictionary) -> void:
 	var op: Vector3 = it.get("out", it["pos"])
 	origin = Vector3(op.x, Game.terrain_height(op.x, op.z) + ALT, op.z)
 	var kind: String = it.get("room", "home")
+	# Demir Ülkesi'nin büyük salonu: zirve oradayken aynı kapı zirve salonuna açılır (planlı köyde ayrı zirve kapısı kalmamıştı)
+	if kind == "kage" and LazyFx.g("KageSummit").tetsu_salonu(it):
+		kind = "summit"
 	# köy alarmdayken (kan döküldü / kuşatma) ya da kaçak olarak girilen köy binasında içeride kimse olmaz: Kage masasında
 	# oturup adamlarıyla beklemez, dükkâncı tezgâhta durmaz (2026-11-28). Kendi evin ve sığınaklar hariç.
 	var dvid = String(LazyFx.g("VillageFall").vid_at(op, 1.08))
@@ -7442,6 +7461,8 @@ func _hospital() -> void:
 
 func _home(player_home: bool) -> void:
 	var W = 8.0 + rng.randf_range(-1.0, 1.0); var D = 8.0 + rng.randf_range(-1.0, 1.5); var H = 3.0
+	if _bl_room_ad("home_player" if player_home else "home") != "":   # Blender evleri 8 x 8 m kurulu (plan/blender/assets/_vint.py); rastgele boy sofrayı, yatağı
+		W = 8.0; D = 8.0                                             # ve oturanları modelin masasından kaydırıyordu (2026-12-31 twqre.png)
 	if player_home and _k2_ev():   # Konoha ve Suna'daki oyuncu evi: Blender odasının ölçüsü (plan/blender/konoha2/ic_ev.py)
 		W = 11.0; D = 11.0; H = 3.6
 	var walls = [Color(0.94, 0.9, 0.8), Color(0.9, 0.86, 0.74), Color(0.96, 0.93, 0.86)]
@@ -7513,11 +7534,18 @@ func _home_rest(player_home: bool, W: float, D: float, H: float) -> void:
 				continue   # bebek beşikte; akademi öğrencisi ders saatinde okulda (dönünce HomeLife._donenler getirir)
 			var fem = String(kid.get("gender", "m")) == "f"
 			person("kid", -1.4 + ki * 1.1, 3.2 + (ki % 2) * 0.8, 0.0, String(kid["name"]),
-				["%s! Bugün ne yaptın? Bana da shuriken atmayı öğret!" % ("Anne" if String(Game.profile.get("gender", "m")) == "f" else "Baba"),
+				["%s! Bugün ne yaptın? Bana da shuriken atmayı öğret!" % LazyFx.g("KidLife").parent_word(kid),
 				"Büyüyünce senin gibi ninja olacağım!", "Akademiye ne zaman başlayacağım?" if not fem else "Saçımı senin gibi yapar mısın?"], {"wander_r": 1.2, "look_extra": LazyFx.g("KidLife").look(kid, "child")})
 			ki += 1
 	else:
 		var fam = rng.randi_range(1, 3)
+		if _bl_room_ad("home") == "int_home":   # odalı ev (plan/blender/assets/int_home.py): sofra sol ön odada, banyo ve yatak arkada; kişiler sofranın iki minderinde
+			person("sitter", -2.51, 2.84, 0.0, "Ev Sahibi", ["Hoş geldin! Çay ister misin?", "Ninjalar köyü koruduğu için huzurluyuz.", "Oğlum da akademiye gidiyor."], {"floor_sit": true})
+			if fam > 1:
+				person("sitter", -2.51, 0.86, 180.0, "", [], {"floor_sit": true})
+			if fam > 2:
+				person("kid", 0.2, 3.4, 0.0, "", [], {"wander_r": 0.7})
+			return
 		person("sitter", 0.95, D * 0.5 + 0.5, 90.0, "Ev Sahibi", ["Hoş geldin! Çay ister misin?", "Ninjalar köyü koruduğu için huzurluyuz.", "Oğlum da akademiye gidiyor."], {"floor_sit": true})
 		if fam > 1:
 			person("sitter", -0.95, D * 0.5 + 0.5, -90.0, "", [], {"floor_sit": true})
@@ -7768,10 +7796,11 @@ func _teahouse() -> void:
 		cushion(-3.7, d)
 		cushion(-1.9, d)
 		bench(2.8, d, 1.8)
+		var tabure := _bl_room_ad("teahouse") == "int_teahouse"   # modelde bank değil iki ayrı tabure var: ortası boşluk
 		if rng.randf() < 0.6 and (k < 2 or not pair_seats.is_empty()):   # son bank: hiç boş bank kalmadıysa boş kalır (arkadaşla yemekte oturacak yer hep olsun)
-			person("customer", 2.8, d - 0.35, 0.0, "", [], {"eat_mode": true})
+			person("customer", 2.4 if tabure else 2.8, d - (0.1 if tabure else 0.35), 0.0, "", [], {"eat_mode": true})
 		else:   # boş bank: yan yana iki yer (arkadaşla çay)
-			pair_seats.append({"a": L(2.4, 0.05, d - 0.35), "fa": PI, "b": L(3.2, 0.05, d - 0.35), "fb": PI})
+			pair_seats.append({"a": L(2.4, 0.05, d - (0.1 if tabure else 0.35)), "fa": PI, "b": L(3.2, 0.05, d - (0.1 if tabure else 0.35)), "fb": PI})
 	paper_lantern(-2.8, H - 0.6, 3.0, Color(1.0, 0.75, 0.5))
 	paper_lantern(2.8, H - 0.6, 5.0, Color(1.0, 0.75, 0.5))
 	scroll(-3.5, 1.8, D - 0.05, 0.0, Color(0.95, 0.9, 0.8))
@@ -7808,7 +7837,7 @@ func _inn() -> void:
 		paper_lantern(-4.5 + k * 4.5, H - 0.6, D * 0.5)
 	lamp(-2, H - 0.6, 4.0, Color(1.0, 0.82, 0.58), 1.3, 11.0)
 	lamp(3, H - 0.6, 7.0, Color(1.0, 0.82, 0.58), 1.1, 10.0)
-	person("keeper", -3.0, 3.8, 0.0, "Han Sahibi", ["Yorgun yolcuya sıcak oda!", "Kaplıcamız yok ama futonlarımız yumuşak.", "Bir gece 30 Ryō."])
+	person("keeper", -3.0, 3.61, 0.0, "Han Sahibi", ["Yorgun yolcuya sıcak oda!", "Kaplıcamız yok ama futonlarımız yumuşak.", "Bir gece 30 Ryō."])
 	person("sitter", -3.9, 7.5, 90.0, "Yolcu", ["Suna'dan geldim, yol çok uzundu.", "Bu köyde yemekler harika."], {"floor_sit": true})
 	act(-3.0, 2.1, 2.2, "inn_sleep", "[F] Han sahibiyle konuş (yemek, oda)")
 

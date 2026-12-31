@@ -2067,6 +2067,7 @@ func _cast_move(dt: float) -> bool:
 
 
 # ------------------------------------------------------------------ hasar alma
+const DAYAN_HASAR := 5.0   # tam can barı kadar hasar ~0,7 puan (2026-12-31 oyuncu Furail: 1,2 iken 0,17 idi; tek orta jutsu 0,09 veriyor)
 func take_hit(info: Dictionary) -> void:
 	if invuln > 0.0 or p.hp <= 0.0 or is_instance_valid(Ceremony.cur) or Cheats.on("god"):   # tören sahnesi sürerken kimse vuramaz; hile: ölümsüzlük
 		if modes and modes.eyes and modes.eyes.phasing:
@@ -2190,6 +2191,7 @@ func take_hit(info: Dictionary) -> void:
 		dmg = minf(dmg, maxf(p.hp - 1.0, 0.0))
 	p.hp -= dmg
 	LazyFx.g("Istatistik").yedi(info, dmg)
+	LazyFx.g("Yara").vuruldu(p, info, dmg)
 	Combat.note_jutsu_dmg(atk, info, dmg)
 	if p.hp <= 0.0:
 		# ölüm kontrolü hemen burada: aşağıdaki düz vuruş / hafif darbe dalları erken dönüyordu, ölümcül darbede
@@ -2199,7 +2201,7 @@ func take_hit(info: Dictionary) -> void:
 		if not LazyFx.g("ClanMech").try_extra_life():
 			Progress.on_player_died()
 		return
-	LazyFx.g("Mastery").gain(Game.profile, "dayaniklilik", clampf(dmg / maxf(1.0, p.max_hp), 0.0, 0.5) * 1.2)
+	LazyFx.g("Mastery").gain(Game.profile, "dayaniklilik", clampf(dmg / maxf(1.0, p.max_hp), 0.0, 0.5) * (1.2 if atk is TsuriMaruta else DAYAN_HASAR))
 	LazyFx.g("Limbs").on_hit(p, info, dmg)   # nadir: ağır darbe kol / bacak koparır ya da kırar (NPC ile aynı kural)   # dayak yedikçe dayanıklılık (2026-11-22: 0.4 çok yavaştı)
 	last_hit_t = 0.0
 	# Jashin laneti: çemberdeyken sana gelen acı bağlı hedefe de gelir

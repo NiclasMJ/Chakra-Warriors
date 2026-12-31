@@ -241,6 +241,13 @@ func _reward(ryo: int, xp: int, txt: String) -> void:
 	Hud.banner("KARŞILAŞMA", "%s  (+%d Ryō)" % [txt, ryo] if ryo > 0 else txt, Color(0.95, 0.85, 0.5))
 
 
+## Yol kişisiyle iş bitti: ödül bir kez. Kişi yolda yürürken her konuşmada ödülü yeniden veriyordu (2026-12-31 oyuncu)
+func _isi_bitti(n: Node) -> void:
+	if is_instance_valid(n) and n is EncounterNPC and not n.dead:
+		n.set_deferred("on_talk", func(x):   # konuşma sürerken değişmesin
+			Hud.dialog(x.display, "Yolun açık olsun, ninja.", []))
+
+
 func finish(delay := 25.0) -> void:
 	if cur.is_empty() or cur.get("done", false):
 		return
@@ -379,7 +386,7 @@ func _start_merchant(c: Vector3) -> void:
 	_marker(c, "!")
 	Hud.msg("%s bir çığlık duydun: \"İmdat! Haydutlar!\"" % _dir_text(c).capitalize(), Color(1, 0.75, 0.5))
 	m.on_talk = func(n):
-		if _alive(cur.get("foes", [])).is_empty():
+		if _alive(bandits).is_empty():
 			if not n.claim(THANKS):
 				return
 			var ryo := 120 + _lv() * 12
@@ -431,6 +438,7 @@ func _start_wounded(c: Vector3) -> void:
 				FX.burst(n.global_position + Vector3.UP, {"amount": 30, "life": 1.0, "size": 0.5, "vmin": 0.5, "vmax": 2.0, "gravity": Vector3(0, 2, 0),
 					"colors": [Color(0.5, 1.0, 0.6, 1), Color(0.3, 0.9, 0.5, 0)]})
 				n.mode = "idle"
+				_isi_bitti(n)
 				_reward(60 + _lv() * 6, 50 + _lv() * 8, "Yaralı ninjayı iyileştirdin")
 				remember({"k": "contact", "name": "Chūnin " + ["Ibuki", "Sōsuke", "Kagari", "Tōya", "Nagisa", "Yoshino"].pick_random()})
 				_hint_bounty(n)
@@ -518,6 +526,7 @@ func _start_wounded_rogue(c: Vector3) -> void:
 				FX.burst(n.global_position + Vector3.UP, {"amount": 30, "life": 1.0, "size": 0.5, "vmin": 0.5, "vmax": 2.0, "gravity": Vector3(0, 2, 0),
 					"colors": [Color(0.5, 1.0, 0.6, 1), Color(0.3, 0.9, 0.5, 0)]})
 				n.mode = "idle"
+				_isi_bitti(n)
 				_reward(60 + _lv() * 6, 50 + _lv() * 8, "Yaralı kaçağı iyileştirdin")
 				remember({"k": "contact", "name": "Kaçak " + ["Ibuki", "Sōsuke", "Kagari", "Tōya", "Nagisa", "Yoshino"].pick_random()})
 				if randf() < 0.45:

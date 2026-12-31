@@ -394,6 +394,14 @@ static func _close() -> void:
 
 
 # ------------------------------------------------------------------ davet
+## Zirve Demir Ülkesi'ndeyken köyün büyük salonunun kapısı mı
+static func tetsu_salonu(it: Dictionary) -> bool:
+	if String(it.get("room", "")) != "kage" or String(cur().get("host", "")) != "tetsu":
+		return false
+	var v: Dictionary = Game.village("tetsu")
+	return not v.is_empty() and Game.to_map(it["pos"]).distance_to(Vector2(v["x"], v["y"])) < float(v["r"])
+
+
 static func host_door(host: String) -> Dictionary:
 	var best := {}
 	for it in Interact.items:
@@ -401,7 +409,7 @@ static func host_door(host: String) -> Dictionary:
 			continue
 		var room := String(it.get("room", ""))
 		if host == "tetsu":
-			if room == "summit":
+			if room == "summit" or tetsu_salonu(it):
 				return it
 			continue
 		if room.begins_with("kage") or room == "hokage":
@@ -449,6 +457,7 @@ static func _mark(host: String) -> void:
 
 static var _rem_t := 0.0
 static var _marked_door := false
+static var _kapi_t := 0.0
 
 
 ## Zirve sürerken: işaret yerinde kalsın (köy yaklaşınca kapıya iner), arada hatırlatma
@@ -459,9 +468,14 @@ static func _remind(dt: float) -> void:
 		return
 	var wp = Game.profile.get("waypoint")
 	var ours: bool = wp is Array and wp.size() > 3 and String(wp[3]) == L().t("Kage Zirvesi — %s") % _hn(host)
-	if not _marked_door and not host_door(host).is_empty():
-		_marked_door = true
-		if ours or not (wp is Array):
+	# köy kurulurken kapı önce geçici yere yazılır, sonra binasına taşınır; bir kez okunan işaret pazarın ortasında kalıyordu
+	# (2026-12-31 hmm.png, Suna). İşaret bizimse kapının o anki yerini izler
+	_kapi_t -= dt
+	if _kapi_t <= 0.0:
+		_kapi_t = 1.0
+		var dr := host_door(host)
+		if not dr.is_empty() and (ours and Vector3(float(wp[0]), float(wp[1]), float(wp[2])).distance_to(dr["pos"]) > 1.0 or not _marked_door and not (wp is Array)):
+			_marked_door = true
 			_mark(host)
 	if _rem_t > 0.0:
 		return
@@ -1289,12 +1303,26 @@ static func _envoy_what(vid: String) -> void:
 	Hud.dialog(L().t("Diplomasi Elçisi"), L().t("%s'ye ne götüreyim?") % WR().vn(vid), opts)
 
 
+## Elçi olabilecekler: boşta duran chūnin ve üstü; küçük köyde hiç yoksa genin (2026-12-31 Ame Kage'si: yalnız jōnin aranıyordu,
+## 8 ninjalı köyde neredeyse hep "kimse kalmadı" çıkıyordu). Yoldaki elçi ikinci kez gönderilmez.
+static func elci_adaylari(home: String) -> Array:
+	var yolda: Array = (_dk()["envoys"] as Array).map(func(e): return String(e["wid"]))
+	var ps: Array = WR()._people(home, 0).filter(func(p): return not String(p["id"]) in yolda)
+	if ps.is_empty() and not home in WorldPeople.MAJOR and not home in WorldPeople.MINOR:   # Yu, Shimo, Tani gibi köylerin isimli ninjaları tutulmuyor: köyden biri çıkar
+		var yeni: Dictionary = WorldPeople.new_person(home, 1)
+		if not yeni.is_empty():
+			ps = [yeni]
+	var usta := ps.filter(func(p): return int(p["rank"]) >= 1)
+	return usta if not usta.is_empty() else ps
+
+
 ## Elçi: köyün gerçek bir ninjası; yol süresi köyler arası mesafeden
 static func send_envoy(vid: String, kind: String) -> void:
 	var home := Progress.home()
-	var ps: Array = WR()._people(home, 2)
+	var ps := elci_adaylari(home)
 	if ps.is_empty():
-		Hud.dialog(L().t("Diplomasi Elçisi"), L().t("Elçi olarak gönderebileceğimiz bir chūnin ya da jōnin kalmadı."), [])
+		var mesgul: int = WorldPeople.all().values().filter(func(p): return String(p["village"]) == home and WorldPeople.alive(p) and not WorldPeople.is_rogue(p) and not p.has("kage")).size()
+		Hud.dialog(L().t("Diplomasi Elçisi"), L().t("Ninjalarımızın hepsi (%d kişi) görevde, yolda ya da yaralı. Biri dönünce onu yollarız.") % mesgul if mesgul > 0 else L().t("Elçi olarak gönderebileceğimiz bir ninja kalmadı."), [])
 		return
 	if kind == "hediye":
 		if int(Kage.st()["funds"]) < HEDIYE:

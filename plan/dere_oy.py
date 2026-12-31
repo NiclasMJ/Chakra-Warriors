@@ -11,6 +11,8 @@ for k in P['kare']:
     for s in k['dere']:
         a = np.array(s, float)
         SEG.extend(np.c_[a[:-1], a[1:]])          # x0 z0 lv0 g0 x1 z1 lv1 g1
+# Genis nehrin icindeki elle yapilmis adalar (Kiri limani, parseller/p03_sis_halici.py ADA): kazilmaz. 2026-12-31: kaziliyordu, evler havada kaliyordu
+ADA = [(30385., 6800., 50.), (30706., 6952., 25.), (30596., 6806., 11.), (30560., 6925., 15.), (30770., 6820., 17.), (30480., 6905., 12.), (30655., 6985., 10.), (30850., 6870., 12.), (30520., 6745., 13.), (30735., 6765., 10.)]
 SEG = np.unique(np.round(np.array(SEG), 2), axis=0)
 EN = {}
 for q in SEG:
@@ -68,6 +70,8 @@ for j in P['kare']:
             s = h[b0:b1, a0:a1]
             # yalniz su duzeyinin az ustunde kalan yer: tepe icinden / koprudeki yuksek zemine dokunulmaz
             m = (e < 0) & (s > hedef) & (s - lv < 2.5)
+            for ax, az, ar in ADA:
+                if abs(ax - x0) < ar * 1.5 + r + 60 and abs(az - z0) < ar * 1.5 + r + 60: m &= np.hypot(X - ax, Z - az) > ar * 1.5
             s[m] = hedef[m]
             # suyun altinda ve dibinde ot bitmez, zemin camur
             islak = (e < 1.2) & (s < lv + .3)

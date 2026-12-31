@@ -346,9 +346,9 @@ const EXTRA_JUTSU := {
 		"seals": [], "desc": "İplikli el göğse dalar ve kalbi söker: güçlü hedefin kalbi (canı %30 altına inen ya da ölen) senin olur. En fazla 4 çalınmış kalp: her biri sahibinin doğasının maskeli tekniğini açar ve seni bir kez ölümden döndürür."},
 	"hiraishin_kunai": {"name": "Hiraishin Kunai (Uçan Yıldırım Kunaisi)", "cost": 20, "cd": 6, "element": "", "level": 16, "rank": 2, "tier": 3, "shape": "projectile", "learn": "path:hiraishin", "category": "ninjutsu",
 		"seals": [], "desc": "Mühürlü üç kollu kunai nişangâhın gösterdiği yere uçar: vurduğu hedefi işaretler, yere ya da duvara saplanırsa işaret olarak kalır (en çok 5; altıncısı en eskisini siler). Hiraishin no Jutsu baktığın kunaiye ne kadar uzakta olursa olsun ışınlar."},
-	"hiraishin_ranbu": { "dmg_k": 2.0,"name": "Hiraishin Ranbu (Uçan Yıldırım Dansı)", "cost": 40, "cd": 14, "element": "", "level": 20, "rank": 3, "tier": 4, "shape": "melee", "learn": "path:hiraishin", "category": "ninjutsu",
+	"hiraishin_ranbu": { "dmg_k": 1.3,"name": "Hiraishin Ranbu (Uçan Yıldırım Dansı)", "cost": 40, "cd": 14, "element": "", "level": 20, "rank": 3, "tier": 4, "shape": "melee", "learn": "path:hiraishin", "category": "ninjutsu",
 		"seals": [], "desc": "Çevredeki düşmanlar arasında sarı şimşek gibi zıplayıp her birini art arda kesersin."},
-	"hiraishin_rasengan": {"name": "Hiraishin Rasengan (Uçan Yıldırım Rasengan)", "cost": 50, "cd": 16, "element": "", "level": 26, "rank": 4, "tier": 5, "shape": "melee", "learn": "path:hiraishin", "category": "ninjutsu",
+	"hiraishin_rasengan": {"dmg_k": 0.55, "name": "Hiraishin Rasengan (Uçan Yıldırım Rasengan)", "cost": 50, "cd": 16, "element": "", "level": 26, "rank": 4, "tier": 5, "shape": "melee", "learn": "path:hiraishin", "category": "ninjutsu",
 		"seals": [], "desc": "Elinde Rasengan yoğrulur, hedefin arkasına ışınlanıp çarparsın."},
 	"chidori_ranbu": {"name": "Chidori Ranbu (Chidori Kılıç Dansı)", "cost": 35, "cd": 12, "element": "raiton", "level": 20, "rank": 3, "tier": 4, "shape": "melee", "learn": "path:chidori", "category": "ninjutsu",
 		"seals": [], "desc": "Kılıca akan Chidori ile beş hızlı kesik; her kesik şimşek yarığı bırakır."},
@@ -586,6 +586,14 @@ func quest_done(m: Dictionary, ok: bool) -> void:
 	Game.save_soon()
 
 
+## Bu ustanın sınavı gerçekten elde mi (süren ya da araya giren iş yüzünden bekleyen görev)
+static func _sinav_elde(pid: String) -> bool:
+	for m in [Missions.active()] + (Game.profile.get("bekleyen_gorev", []) as Array):
+		if String((m as Dictionary).get("path", "")) == pid:
+			return true
+	return false
+
+
 # ------------------------------------------------------------------ usta diyaloğu
 static func interact(it: Dictionary) -> void:
 	var pid: String = it.get("path", "")
@@ -605,6 +613,10 @@ static func interact(it: Dictionary) -> void:
 		title = LazyFx.g("Lang").t("Dikicinin Notları")
 	var lv = int(pr().get("level", 1))
 	var s = state(pid)
+	if s < JOINED and (s == TRIAL or String(st_of(pid).get("q", "")) != "") and not _sinav_elde(pid):
+		st_of(pid)["s"] = FOUND   # sınav görevi bırakılmış / silinmiş: usta yeniden verir (eski kayıtlar da buradan kurtulur)
+		st_of(pid)["q"] = ""
+		s = FOUND
 	if s < JOINED:
 		if s == TRIAL or String(st_of(pid).get("q", "")) != "":
 			Hud.dialog(title, "\"Sınavın bitmedi. Sözünü tut.\"", [])

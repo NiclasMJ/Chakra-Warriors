@@ -25,7 +25,40 @@ static func rank_label(f: Dictionary) -> String:
 		return "Nukenin (%s-rank)" % ROGUE_CLASS[rk]
 	if f.get("anbu", false):
 		return "ANBU"   # maskeli Ansatsu Senjutsu Tokushu Butai (Discord bug.png: kendini Genin diye tanıtıyordu)
+	if String(f.get("kin", "")) == "kardeş" and rk == 0 and Aging.person_years(f) < 9.0:
+		return "Akademi Öğrencisi"
 	return RANKS[rk]
+
+
+## Yaşının izin verdiği en yüksek rütbe: 7 yaşındaki kardeş jōnin oluyordu (2026-12-31 tyewr.png). Dâhiler animede de
+## 12'de chūnin, 15'te jōnin
+static func yas_rutbe(f: Dictionary) -> int:
+	var y: float = Aging.person_years(f)
+	if dahi(f):   # kanon: Kakashi 6'da chūnin, 12'de jōnin
+		return 0 if y < 6.0 else 1 if y < 12.0 else 2 if y < 18.0 else 3
+	return 0 if y < 12.0 else 1 if y < 15.0 else 2 if y < 22.0 else 3
+
+
+## Dâhi kardeş: nadir doğar, yaşıtlarından erken yükselir (2026-12-31 oyuncu önerisi, kullanıcı "yapalım")
+static func dahi(f: Dictionary) -> bool:
+	return String(f.get("kin", "")) == "kardeş" and bool(f.get("dahi", Aging._h(String(f.get("id", f.get("name", "?"))), 21) < 0.06))
+
+
+## Kardeşin Gücü en az rütbesinin alt sınırı: Güç 11'lik jōnin çıkıyordu
+static func rutbe_gucu(f: Dictionary) -> void:
+	if String(f.get("kin", "")) == "kardeş" and int(f.get("rank", 0)) > 0:
+		f["pupil_lv"] = maxf(float(f.get("pupil_lv", 6.0)), float(WorldPeople.RANK_LV[clampi(int(f["rank"]), 0, 3)][0]))
+
+
+## Eski kayıtlar: yaşından önce yükselmiş kardeş dâhi sayılır, rütbesi kalır; Gücü rütbesine yetişir
+static func rutbe_onar() -> void:
+	for f in all().values():
+		if f is Dictionary and String(f.get("kin", "")) == "kardeş":
+			if int(f.get("rank", 0)) > yas_rutbe(f):
+				f["dahi"] = true
+			rutbe_gucu(f)
+
+
 ## Kaçak mı: rogue bayrağı ya da köyden kaçmış durumu (eskiden kaçış yalnız status yazıyordu: Chūnin/Jōnin görünüyor,
 ## köydeki gibi akademi/aile haberleri anlatıyordu)
 static func is_rogue(f: Dictionary) -> bool:
@@ -1627,7 +1660,7 @@ func _life_event() -> void:
 			_betrayal_event(id)
 		elif r < defect_p:
 			_defect(id)
-		elif r < defect_p + 0.3 and rank < 3 and randf() < [0.9, 0.6, 0.35][rank] \
+		elif r < defect_p + 0.3 and rank < 3 and rank < yas_rutbe(f) and randf() < [0.9, 0.6, 0.35][rank] \
 				and (not f.get("child", false) or float(f.get("pupil_lv", 6.0)) >= [30.0, 90.0, 150.0][rank]):   # kendi çocuğun: terfi eğitimiyle gelen Güçten (sebepsiz chūnin oluyordu)
 			f["rank"] = rank + 1
 			if f.get("rogue", false):
@@ -1638,6 +1671,9 @@ func _life_event() -> void:
 			else:
 				log_event(f, "%s oldu" % RANKS[rank + 1])
 				f["news"] = "Duydun mu? Artık %s oldum! Yeleği giyince insan bir tuhaf oluyor." % RANKS[rank + 1]
+				rutbe_gucu(f)
+				if dahi(f) and Aging.person_years(f) < [12.0, 15.0, 22.0][rank]:
+					f["news"] = LazyFx.g("Lang").t("Bu yaşta %s oldum! Hocalar bana dâhi diyor. Yeleğin en küçüğü bile bol geldi.") % RANKS[rank + 1]
 				Hud.msg("Haber: %s %s oldu!" % [f["name"], RANKS[rank + 1]], Color(0.6, 1.0, 0.75), 5.0)
 		elif r < defect_p + 0.33 and randf() < 0.4 and not spouse and rank >= 1 and romance_of(id) == "" and not likes_you(f) and not String(f.get("kin", "")) in ["baba", "anne"] and LazyFx.g("Lineage").gen_of(f) == 0 and Aging.person_years(f) >= LazyFx.g("Lineage").WED_AGE:   # evlilik: arada bir (eskiden olayların %12si)
 			var fem = String(f["look"].get("gender", "m")) == "f"
@@ -2602,7 +2638,7 @@ static func on_mission_done(rank: String) -> void:
 			f0["sm"] = int(f0.get("sm", 0)) + {"D": 1, "C": 1, "B": 2, "A": 3, "S": 4}.get(rank, 1)
 			var need = [6, 20, 45]
 			var rk = int(f0.get("rank", 0))
-			if rk < 3 and int(f0["sm"]) >= int(need[rk]):
+			if rk < 3 and rk < yas_rutbe(f0) and int(f0["sm"]) >= int(need[rk]):
 				f0["rank"] = rk + 1
 				log_event(f0, "Senin eğitimin sayesinde %s oldu" % rank_label(f0))
 				Hud.banner("ÖĞRENCİN %s OLDU" % rank_label(f0).to_upper(), "%s seninle çıktığı görevlerde büyüdü." % f0["name"], Color(0.7, 0.9, 1.0))
@@ -3459,7 +3495,7 @@ func graduation() -> void:
 				all()[id]["title"] = ("Teyzen" if fem else "Dayın") if au == "anne" else (("Halan" if fem else "Amcan") if au == "baba" else "Akraban")
 				all()[id]["family"] = []
 			log_event(all()[id], "Akademiden mezun oldu! Alın koruyucusunu sana gösterdi")
-			names.append(LazyFx.g("Lang").t("%s (senin %s)") % [kid["name"], LazyFx.g("Lang").t("kızın" if fem else "oğlun")])   # listede birleşiyor: parça parça çevrilir
+			names.append(("%s (%s)" % [kid["name"], LazyFx.g("Lang").t(LazyFx.g("FamilyTab").cocuk_yakinlik(kid))] if kid.get("sib", false) or kid.has("aunt") else LazyFx.g("Lang").t("%s (senin %s)") % [kid["name"], LazyFx.g("Lang").t("kızın" if fem else "oğlun")]))   # listede birleşiyor: parça parça çevrilir
 	names.append_array(LazyFx.g("Lineage").graduate_all(now, CHILD_GROW))   # torunların: gerçek tanıdık kaydı olur
 	for id in all():
 		var f: Dictionary = all()[id]

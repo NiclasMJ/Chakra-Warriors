@@ -552,6 +552,8 @@ static func _tab_gorev(v: VBoxContainer) -> void:
 				_yenile("gorev"), 180))
 			if not ids.is_empty():
 				hr.add_child(UI.label(String(yr[0]), 15, yr[1]))
+		else:
+			hr.add_child(UI.label(L().t("Bu işte ekibin başında olman şart"), 14, Color(0.8, 0.8, 0.85)))
 		if String(oo["tur"]) == "darbe" and int(d.get("destek", 0)) < int(OS_().DARBE_DESTEK):
 			hr.get_child(0).disabled = true
 			cv.add_child(UI.label(L().t("Önce köyde destek topla: %d / %d") % [int(d.get("destek", 0)), OS_().DARBE_DESTEK], 14, Color(0.95, 0.6, 0.45)))
@@ -615,5 +617,5 @@ static func _tab_rehine(v: VBoxContainer) -> void:
 			cv.add_child(UI.button(L().t("Sorgula"), func(): _after(func(): K._interrogate(rr), "rehine"), 240))
 		if bool(rr["ninja"]):
 			cv.add_child(UI.button(L().t("Yanına geçmeye ikna et"), func(): _after(func(): K._persuade(rr), "rehine"), 240))
-		cv.add_child(UI.button(L().t("Serbest bırak"), func(): _after(func(): K._release(rr, true), "rehine"), 240))
+		cv.add_child(UI.button(L().t("Rehineyi serbest bırak"), func(): _after(func(): K._release(rr, true), "rehine"), 240))
 		g.add_child(c)

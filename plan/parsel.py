@@ -909,7 +909,7 @@ if ISCI < 0 and not ELM:
             h_ = nd.minimum_filter1d(yer0(P[:, 0], P[:, 1])[0], 5); lv = np.maximum(np.minimum.accumulate(h_ - (2. if sl_ else 1.1)), .05); hw = np.clip(P[:, 2], 2.6 if sl_ == 0 else 10, 34) / 2; hw = hw * (1 + .2 * np.sin(np.arange(len(P)) * .83) + .14 * np.sin(np.arange(len(P)) * .34)) if sl_ == 0 else hw; rd, ri = ANA[3].query(P[:, :2]); kes = [k for k in range(1, len(P) - 1) if rd[k] < 6 and rd[k] <= rd[k - 1] and rd[k] <= rd[k + 1]]
             for k in kes:
                 p, tt_, yh = ANA[0][ri[k]], ANA[2][ri[k]], float(ANA[1][ri[k]])
-                if any(math.hypot(p[0] - a, p[1] - b) < 60 for a, b in NKOP): continue
+                if any(math.hypot(p[0] - a, p[1] - b) < 28 for a, b in NKOP): continue   # 60 idi: yolu 44 m arayla iki kez kesen kivrimin ikinci koprusu atlaniyordu (2026-12-31)
                 NKOP.append((p[0], p[1])); u = U[ulke(p[0], p[1])]; o = OLC[u['kop']]; bx = (o[2] - o[1]) >= (o[6] - o[5]); uz = max(o[2] - o[1], o[6] - o[5]); koy(u['kop'], p[0], p[1], math.atan2(tt_[0], tt_[1]) + (math.pi / 2 if bx else 0), max(1., (hw[k] * 2 + 17) / uz), ('yol', yh)); lv[max(0, k - 3):] = np.minimum(lv[max(0, k - 3):], yh - 3.4)
             DERE.append(np.c_[P[:, :2], lv, hw])
             if sl_ == 0: dere_selaleleri(P, lv, hw)

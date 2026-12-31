@@ -2690,6 +2690,8 @@ func die(info: Dictionary) -> void:
 		take_hit(info)   # hedef saldırandan güçlü: anında ölüm yerine kırpılmış darbe (cap_one_shot)
 		return
 	var bayin: bool = LazyFx.g("Bayilma").olur_mu(self, info)   # son darbe ölümcül değil: bayılır, kaydı yaşar
+	if bayin or has_meta("teammate"):
+		LazyFx.g("Yara").kisi_dustu(self, info)
 	if has_meta("pain_path"):   # Pein bedeni: ağır yıkımla düşerse (büyük darbe, Amaterasu, Jinton, patlama) kalıcı yok olur
 		var el := String(info.get("element", ""))
 		if float(info.get("dmg", 0.0)) >= max_hp * 0.35 or el in ["jinton", "bakuton", "amaterasu"] or bool(info.get("amaterasu", false)):

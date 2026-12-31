@@ -1027,10 +1027,6 @@ static func creator(main: Node, state: Dictionary, on_change: Callable, on_start
 				state["ironman"] = false
 			var irc: VBoxContainer = carousel.call("Oyun Modu", "ironman", [false, true], ["Normal", "Ironman"])
 			note.call(irc, "Ironman: ölüm kalıcıdır. Karakterin ölünce kayıt silinir; yalnız yolunu devralacak bir çocuğun varsa oyun onunla sürer." if state["ironman"] else "Normal: yenilince hastanede uyanırsın.", LazyFx.g("UI").ACCENT if state["ironman"] else LazyFx.g("UI").CREAM)
-			if not state.get("yil_dk") in Aging.YIL_DK:
-				state["yil_dk"] = 80
-			var yc: VBoxContainer = carousel.call("Ömür", "yil_dk", Aging.YIL_DK, ["40 dakikada 1 yıl", "60 dakikada 1 yıl", "80 dakikada 1 yıl"])
-			note.call(yc, {40: "Hızlı yaşlanma: bir ömür yaklaşık 50 saat oyun sürer.", 60: "Orta hız: bir ömür yaklaşık 75 saat oyun sürer.", 80: "Yavaş yaşlanma: bir ömür yaklaşık 100 saat oyun sürer."}[int(state["yil_dk"])])
 			var vids = Progress.HOME_VILLAGES.keys()
 			var vc: VBoxContainer = carousel.call("Köy", "village", vids, vids.map(func(x): return Game.village(x).get("name", x)))
 			var vinfo = Progress.HOME_VILLAGES.get(state.get("village", "konoha"), {})
@@ -1289,7 +1285,7 @@ static func _tab_relations(main: Node, body: Control) -> void:
 		for k in kids:
 			var cl: Array = k.get("clans", [])
 			var mix = ("  [%s melezi]" % " × ".join(cl.map(func(c): return ClanWorld.clan_name(c)))) if cl.size() >= 2 and cl[0] != cl[1] else ""
-			var rel = "Kızın" if k["gender"] == "f" else "Oğlun"
+			var rel = LazyFx.g("FamilyTab").cocuk_yakinlik(k)   # yol çocuğa geçince evde kalan küçükler kardeş / teyze / amca
 			var kname = String(k["name"])
 			var kfid = ""
 			if k.get("grad", false):
@@ -1418,6 +1414,8 @@ static func _friends_card(main: Node, left: Control) -> void:
 		st_txt = "  •  " + LazyFx.g("Lang").t(String(LazyFx.g("Friends").JOB_NAMES.get(LazyFx.g("Friends").job_of(f), "Evde")))
 	if LazyFx.g("BeastTransfer").holds(f, String(id)):
 		st_txt += "  •  " + LazyFx.g("Lang").t("Jinchūriki: %s") % TailedBeasts._bname(String(f["beast"]))
+	if LazyFx.g("Friends").dahi(f):
+		st_txt += "  •  " + LazyFx.g("Lang").t("Dâhi")
 	var rm = LazyFx.g("Friends").romance_of(id)
 	if rm != "":
 		st_txt += "  •  %s ♥" % LazyFx.g("Lang").t(String({"eş": "Eşin", "sevgili": "Sevgilin", "flört": "Flört"}.get(rm, rm)))
@@ -2698,6 +2696,16 @@ static func settings(back: Callable) -> void:
 					Hud.msg(LazyFx.g("Lang").t("Bu yere yazılamıyor, kayıt yeri değişmedi."), Color(1.0, 0.45, 0.35)), true, Vector2i(sdi, sdo.size()))
 			note.call(g, "Kayıt yeri: diskin doluysa ya da kayıtların silinmesin istiyorsan başka bir sürücü seç. Mevcut kayıtların oraya kopyalanır.")
 			toggle.call(g, "Kan efekti", "blood", true)
+			choose.call(g, "Mini harita", "mm_zoom", [0, 1, 2], ["Geniş", "Yakın", "Çok yakın"], 0)
+			if Game.player != null:   # yaşlanma hızı karaktere ait: kayıtla saklanır, istediğin an değişir (2026-12-31)
+				var yi := maxi(0, Aging.YIL_DK.find(int(Game.profile.get("yil_dk", 80))))
+				pick.call(g, "Yaşlanma hızı", ["40 dakikada 1 yıl", "60 dakikada 1 yıl", "80 dakikada 1 yıl"][yi], func(d):
+					Game.profile["yil_dk"] = Aging.YIL_DK[clampi(yi + d, 0, 2)], false, Vector2i(yi, 3))
+				note.call(g, "Yaşlanma hızı: sen, ailen ve dünyadaki herkes bu hızla yaşlanır. İstediğin an değiştir; geçmiş yaşlar değişmez.")
+			toggle.call(g, "Ctrl ile süper zıplama", "super_zipla", true)
+			note.call(g, "Kapatırsan Ctrl'yi basılı tutunca süper zıplama olmaz. Dala ve çatıya atlama ile duvar atılışı çalışmaya devam eder.")
+			toggle.call(g, "Ctrl ile dala ve çatıya atlama", "dal_atlama", true)
+			note.call(g, "Kapatırsan ağaca, dala ya da çatıya kendiliğinden atlamazsın.")
 			if LazyFx.g("DiscordPresence").enabled():
 				toggle.call(g, "Discord'da göster", "discord", true)
 			choose.call(g, "Atlama işareti", "leap_mark", [0, 1, 2], ["Halka ve tuş", "Yalnız halka", "Gizli"], 0)
@@ -2757,6 +2765,10 @@ static func settings(back: Callable) -> void:
 			toggle.call(g, "Anime çizgileri", "outline", true)
 			choose.call(g, "Saç / kumaş fiziği", "dangle_phys", [true, false], ["Açık", "Kapalı (sabit)"], true)
 			note.call(g, "Saç, kıyafet eteği, alın bandı kuyruğu, pelerin gibi sarkan parçaların sallanması. Kapalıyken sabit durur; kalabalıkta işlemci yükü azalır.")
+			toggle.call(g, "Yara izleri", "yara_izi", true)
+			note.call(g, "Yenilgilerden kalan kalıcı yara izleri görünsün mü. Kapatırsan hiç kimsede görünmez; yeniden açınca geri gelir.")
+			toggle.call(g, "Kıyafet yırtılması", "yirtilma", true)
+			note.call(g, "Dövüşte yenen darbeler kıyafeti yırtar ya da yakar. Yalnız görünüştür; evinde uyuyunca ya da terziye uğrayınca onarılır.")
 			toggle.call(g, "Yumuşak filtre", "dreamy", false)
 			choose.call(g, "Atmosfer", "atmosphere_quality", [0, 1, 2], ["Klasik", "Sinematik", "Hacimsel ışık"], 1)
 			note.call(g, "Sinematik: güneş ve uzak pus. Hacimsel ışık: gerçek ışık huzmeleri (Forward+, daha yüksek GPU yükü).")
@@ -3087,7 +3099,7 @@ static func _tab_inventory(main: Node, body: Control) -> void:
 		for nj in JC.notlar():
 			if JC.parsomen(nj) == "":
 				entries.append({"type": "item", "id": "not_" + nj, "jutsu": nj, "name": String(Data.jutsu[nj]["name"]), "count": 1, "kind": "scroll", "desc": String(Data.jutsu[nj].get("desc", ""))})
-	var sirala := ["scroll", "throw", "use", "clan", "senju", "misc", "gear"]
+	var sirala := ["scroll", "throw", "wear", "use", "clan", "senju", "misc", "gear"]
 	entries.sort_custom(func(a, b):
 		var ka := sirala.find(a["kind"]) if a["kind"] in sirala else 5
 		var kb := sirala.find(b["kind"]) if b["kind"] in sirala else 5
@@ -3097,7 +3109,7 @@ static func _tab_inventory(main: Node, body: Control) -> void:
 	var sel = {}
 	var son_bolum := ""
 	for e in entries:
-		var bad: String = {"scroll": "Parşömenler ve çalışmalar", "throw": "Aletler", "use": "İlaçlar", "gear": "Ekipman"}.get(e["kind"], "Diğer")
+		var bad: String = {"scroll": "Parşömenler ve çalışmalar", "throw": "Aletler", "use": "İlaçlar", "wear": "Aletler", "gear": "Ekipman"}.get(e["kind"], "Diğer")
 		if bad != son_bolum and _inv_filter == "all":   # her bölüm kendi başlığıyla yeni satırdan başlar
 			son_bolum = bad
 			var bh = LazyFx.g("UI").label(bad, 18, LazyFx.g("UI").GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
@@ -3197,6 +3209,14 @@ static func _tab_inventory(main: Node, body: Control) -> void:
 				ninja_menu(main, "inv"), 380, "swap"))
 		elif sel["kind"] == "senju":
 			dv.add_child(LazyFx.g("UI").primary("Nakil (Gözler sekmesi)", func(): ninja_menu(main, "eyes"), 380, "eye"))
+		elif sel["kind"] == "wear":
+			var OM = load("res://scripts/combat/omori.gd")
+			var tk: bool = OM.takili(pr)
+			dv.add_child(LazyFx.g("UI").primary("Çıkar" if tk else "Ayağına tak", func():
+				OM.kusan(not tk)
+				ninja_menu(main, "inv"), 380, "swap" if tk else "check"))
+			if tk:
+				dv.add_child(LazyFx.g("UI").label(LazyFx.g("Lang").t("Takılı. Oyunda [%s] ile yere bırakır, yine aynı tuşla takarsın.") % Keys.name("omori"), 14, LazyFx.g("UI").GOOD))
 		elif sel["kind"] == "use":
 			dv.add_child(LazyFx.g("UI").primary("Kullan", func():
 				main.use_item(sel["id"])
@@ -3389,10 +3409,6 @@ static func _tab_wardrobe(main: Node, body: Control) -> void:
 			pr["band_wear"] = wears[i]
 			LazyFx.g("Gear").apply_look(pr)
 			refresh.call()))
-		if pr.get("flags", {}).get("rogue", false) and not pr["flags"].get("band_cizik", true):
-			dv.add_child(LazyFx.g("UI").primary("Köyünün sembolünü çiz", func():
-				main.resume()
-				Orgs.band_ciz(), 380, "scroll"))
 	var list = LazyFx.g("Gear").owned_for(pr, _eq_slot)
 	if list.is_empty():
 		dv.add_child(LazyFx.g("UI").label("Bu yuvaya uygun eşyan yok. Dükkânlardan alabilir, görevlerden kazanabilirsin.", 15, LazyFx.g("UI").MUTED))
@@ -4482,7 +4498,7 @@ static func _tab_skills(_main: Node, body: Control) -> void:
 	var how = {"ninjutsu": "Jutsu attıkça (mühür bozulsa da biraz). Yüksek rütbe teknikler için gerekli; mühür hızı.",
 		"taijutsu": "Yumrukla vurdukça; antrenman kuklası 2 kat.", "kenjutsu": "Silahla vurdukça; antrenman kuklası 2 kat.",
 		"chakra": LazyFx.g("Lang").t("Jutsu attıkça, %s ile meditasyon, duvar/ağaç tırmanma, su üstünde yürüme. Chakra rezervi ve dolum hızı.") % Keys.name("charge"),
-		"dayaniklilik": "Hasar aldıkça, taijutsu tekniği yaptıkça, asılı kütükle (Tsuri Maruta) ve kaya tırmanarak. Can ve stamina.",
+		"dayaniklilik": "Hasar aldıkça, darbe blokladıkça, taijutsu tekniği yaptıkça, asılı kütükle (Tsuri Maruta) ve kaya tırmanarak. Can ve stamina.",
 		"hiz": LazyFx.g("Lang").t("Ninja koşusunda (%s) koştukça, kaçış / atılma / süper zıplamayla ve ağırlıkla yürüyünce. Hareket hızı.") % Keys.name("dash"),
 		"genjutsu": "Genjutsu yaptıkça. Genjutsu gücü + sana atılan genjutsunun etkisi azalır.", "fuinjutsu": "Mühürleme teknikleri yaptıkça. Fūinjutsu gücü.", "iryo": "Tıbbi teknikler yaptıkça (Shōsen...). İyileştirme gücü.",
 		"senjutsu": "Senjutsu teknikleri yaptıkça. Senjutsu gücü + Sage Modu güçlenir.", "kuchiyose": "Çağırma teknikleri yaptıkça. Çağrının canı ve hasarı artar.", "shurikenjutsu": "Kunai, shuriken, senbon ve shurikenjutsu teknikleri attıkça. Atış hasarı artar, alet ve teknik bekleme süresi kısalır.", "gizlilik": "Fark edilmeden sızdıkça, şüpheden sıyrıldıkça, sorgudan kurtuldukça, sessiz suikastla. Lay Low hızlanır, sessizleşir, chakra izin küçülür; sorguda inandırıcı olursun."}
@@ -4584,7 +4600,7 @@ static func _tab_missions(main: Node, body: Control) -> void:
 		if sqd.get("on_mission", false):
 			tv.add_child(LazyFx.g("UI").label("Takım görevde, yanında. Görev bitince dağılırsınız.", 13, LazyFx.g("UI").MUTED))
 		elif sqd.has("meet"):
-			tv.add_child(LazyFx.g("UI").label("Buluşma: antrenman alanı — oraya gidince görev başlar.", 13, LazyFx.g("UI").GOLD))
+			tv.add_child(LazyFx.g("UI").label("Takımın buluşma yerinde bekliyor; haritada işaretli. Oraya gidince görev başlar.", 13, LazyFx.g("UI").GOLD))
 		else:
 			tv.add_child(LazyFx.g("UI").button("Hocana haber gönder (görev iste)", func():
 				main.resume()

@@ -253,6 +253,9 @@ func _lines() -> Array:
 
 
 func talk() -> void:
+	if has_meta("captive"):   # bağlı rehinen: yolda bırakılabilir
+		LazyFx.g("Kidnap").yolda(self)
+		return
 	# 2026-12-09 kullanıcı: "kaçakken jinchūriki'lere saldıramıyorsun, F'ye basınca kaçıyorlar". Köyün jinchūriki'si ninjadır:
 	# kaçaktan kaçmaz, seni tanıyıp karşına dikilir; saldırı seçeneği açık (köy NPC'si gibi sohbet etmez)
 	if has_meta("jinchuriki_of") and Orgs.is_rogue() and not interior:

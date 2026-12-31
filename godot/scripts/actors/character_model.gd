@@ -2769,12 +2769,7 @@ static func ten_yaz(mat: ShaderMaterial, ad: String, deger) -> void:
 	if not mi.has_meta("ten_ozel"):
 		if not acik:
 			return
-		mi.set_meta("ten_ozel", true)
-		if mt == ort:   # ortak malzeme: bu kişi kendi kopyasını alır
-			mt = mt.duplicate()
-			mi.material_override = mt
-		var s0: Color = mi.mesh.get_meta("skin0", Color(0.9, 0.72, 0.58))
-		mt.set_shader_parameter("skin0", Vector4(s0.r, s0.g, s0.b, 1.0))
+		mt = _ten_ozel(mi)
 	if ad == "tint":
 		mt.set_shader_parameter("skin_now", yeni)
 	else:
@@ -2783,9 +2778,35 @@ static func ten_yaz(mat: ShaderMaterial, ad: String, deger) -> void:
 		_ten_konum(mi, acik)
 
 
+static func _ten_ozel(mi: MeshInstance3D) -> ShaderMaterial:
+	var mt: ShaderMaterial = mi.material_override
+	if mi.has_meta("ten_ozel"):
+		return mt
+	mi.set_meta("ten_ozel", true)
+	if mt == SetEl.set_toon():   # ortak malzeme: bu kişi kendi kopyasını alır
+		mt = mt.duplicate()
+		mi.material_override = mt
+	var s0: Color = mi.mesh.get_meta("skin0", Color(0.9, 0.72, 0.58))
+	mt.set_shader_parameter("skin0", Vector4(s0.r, s0.g, s0.b, 1.0))
+	return mt
+
+
+## Yara izi / yırtık (Yara): kıyafetin kişiye özel, dinlenme konumlu kopyası. ac = false: hiç açılmadıysa dokunulmaz
+static func kiyafet_ozel(mi: MeshInstance3D, ac: bool) -> ShaderMaterial:
+	var mt: ShaderMaterial = mi.material_override
+	if mt.shader != SetEl.set_toon().shader or (not ac and not mi.has_meta("yarali")):
+		return null
+	mi.set_meta("yarali", true)
+	mt = _ten_ozel(mi)
+	_ten_konum(mi, true)
+	return mt
+
+
 ## Desen tende sabit dursun diye kıyafetin dinlenme konumu gerekir: desen açıkken konumlu kopya takılır, kapanınca asıl model geri gelir
 static func _ten_konum(mi: MeshInstance3D, ac: bool) -> void:
 	if not ac:
+		if mi.has_meta("yarali"):
+			return   # yara / yırtık da bu konumu kullanır
 		if mi.has_meta("ten_asil"):
 			mi.mesh = mi.get_meta("ten_asil")
 			mi.remove_meta("ten_asil")
@@ -2821,6 +2842,7 @@ func ten_kiyafet(mi: MeshInstance3D) -> void:
 	for q in materials:
 		if q is ShaderMaterial:
 			q.set_meta("kiyafet", weakref(mi))
+	LazyFx.g("Yara").uygula.call_deferred(self)
 
 
 ## Ten rengini geçici boyar (Sekiz Kapı kızarması, lanet mührü...): k=0 normal, 1 = tamamen col
@@ -12429,6 +12451,8 @@ func _attachments() -> void:
 		_leg_warmers(look["leg_warmers"])
 	if look.get("neck_warmer") is Color:
 		_neck_warmer(look["neck_warmer"])
+	if look.get("omori") == true:
+		load("res://scripts/combat/omori.gd").tak(self)
 
 
 # ------------------------------------------------------------------ silahlar: tutuş, kın, çekme/sokma
@@ -15017,7 +15041,7 @@ static func _svg_symbol(village: String, slashed: bool) -> ImageTexture:
 	if slashed:
 		for x in w:
 			var yy := int(h * 0.5 - (x - w * 0.5) * 0.45 * float(h) / float(w) * 2.0)
-			for t in range(-2, 3):
+			for t in range(-4, 5):
 				if yy + t >= 0 and yy + t < h:
 					img.set_pixel(x, yy + t, ink)
 	var out := ImageTexture.create_from_image(img)

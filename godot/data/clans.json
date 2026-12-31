@@ -159,7 +159,7 @@
  },
  "uzumaki": {
   "name": "Uzumaki",
-  "desc": "Olağanüstü yaşam gücü: canı yüksektir, yaraları üç kat hızlı kapanır, chakrası da hızlı dolar. Fūinjutsu ustası; Kongō Fūsa mühür zincirleri ve mühür teknikleri.",
+  "desc": "Bütün klanların en büyük chakra rezervi ve en hızlı chakra dolumu. Yaşam gücü de olağanüstüdür: canı yüksektir, yaraları üç kat hızlı kapanır. Fūinjutsu ustası; Kongō Fūsa mühür zincirleri ve mühür teknikleri.",
   "kg": "Exceptional life force and chakra; master sealing techniques (fuinjutsu); rare A",
   "eye": [
    0.25,
@@ -172,8 +172,8 @@
   "villages": [
    "konoha"
   ],
-  "reserve": 1.9,
-  "regen": 1.5
+  "reserve": 2.3,
+  "regen": 2.2
  },
  "kaguya": {
   "name": "Kaguya",

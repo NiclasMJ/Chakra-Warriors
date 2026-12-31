@@ -1,3 +1,29 @@
+CHAKRA WARRIORS 0.706.0 (1 January 2027)
+Changes since 0.703.0
+
+NEW
+  - Scars: losing a fight can leave a permanent scar that matches the blow (cut, burn, lightning or stitched wound). At most 5 per person. People you know can get them too. The hospital removes them for 1,500 Ryo each.
+  - Torn clothes: heavy hits tear or burn outfits. It only changes the look. Sleep at home or visit a tailor to mend them.
+  - Both can be turned off in Settings, Graphics.
+  - New Ten-Tails model.
+  - New look for wings.
+  - New open training ground in Konoha.
+  - 58 clan crests to choose from.
+  - New jutsu: Oboro Bunshin.
+  - Super jump settings and minimap zoom.
+
+FIXED
+  - Rogue ninja wear a scratched headband again, and the scratch is easier to see.
+  - The super jump message no longer keeps popping up.
+  - On the clan page you now choose which member to train, and it says why when nobody can be trained yet.
+  - Furniture and family seating inside houses.
+  - Small villages also send envoys.
+  - The door of the summit building in Tetsu.
+  - Hiraishin damage numbers.
+  - When several actions share the F key, you can choose which one you want.
+  - Aging speed, Kumogakure, rivers and terrain fixes.
+
+
 CHAKRA WARRIORS 0.703.0 (1 January 2027)
 Changes since 0.702.0
 

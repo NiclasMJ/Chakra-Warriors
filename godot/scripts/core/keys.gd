@@ -18,7 +18,7 @@ const GROUPS := [
 	["Eşya ve etkileşim", [["interact", "Etkileşim / konuş", [KEY_F]], ["salve", "Merhem", [KEY_H]], ["pill", "Hap", [KEY_Y]],
 		["pill_next", "Hapı değiştir", [KEY_O]]]],
 	["Menüler", [["menu", "Ninja menüsü", [KEY_TAB]], ["inventory", "Envanter", [KEY_I]], ["skills", "Jutsular", [KEY_K]],
-		["map", "Harita", [KEY_M]], ["track_next", "Harita işaretçisini değiştir", [KEY_L]], ["notify_log", "Bildirim kutusu (büyüt: kaydır, türe göre süz)", [KEY_X]], ["hide_ui", "Çekim: bütün arayüzü gizle / göster", [KEY_F11]]]],
+		["map", "Harita", [KEY_M]], ["mm_zoom", "Mini haritayı yakınlaştır / uzaklaştır", [KEY_EQUAL]], ["track_next", "Harita işaretçisini değiştir", [KEY_L]], ["notify_log", "Bildirim kutusu (büyüt: kaydır, türe göre süz)", [KEY_X]], ["hide_ui", "Çekim: bütün arayüzü gizle / göster", [KEY_F11]]]],
 	["Jutsu yuvaları", [["slot1", "Yuva 1", [KEY_1]], ["slot2", "Yuva 2", [KEY_2]], ["slot3", "Yuva 3", [KEY_3]], ["slot4", "Yuva 4", [KEY_4]],
 		["slot5", "Yuva 5", [KEY_5]], ["slot6", "Yuva 6", [KEY_6]], ["slot7", "Yuva 7", [KEY_7]], ["slot8", "Yuva 8", [KEY_8]], ["slot9", "Yuva 9", [KEY_9]],
 		["build_prev", "Önceki kurulum (jutsu çubuğu)", [KEY_QUOTELEFT]], ["build_next", "Sonraki kurulum (jutsu çubuğu)", [KEY_0]]]],

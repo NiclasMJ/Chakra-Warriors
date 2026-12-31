@@ -3536,6 +3536,7 @@ func _mist_clones(c: Node3D, center: Vector3, n: int, life: float, spread: float
 		var d = decoy(c, at, life, func(pos):
 			VFX.puffs(pos + Vector3.UP, {"amount": 30, "life": 0.8, "size": 1.4, "radius": 0.6, "vmin": 1, "vmax": 3, "dir": Vector3.UP, "spread": 80.0, "add": false,
 				"colors": [Color(0.9, 0.93, 0.97, 0.7), Color(0.85, 0.9, 0.95, 0)]}))
+		d.set_meta("pus_sahip", c.get_instance_id())
 		VFX.smoke_ring(gp(at) + Vector3.UP * 0.1, 1.5, Color(0.85, 0.9, 0.95))
 
 
@@ -3544,10 +3545,21 @@ func p_kasumi_jusha_no_jutsu(c: Node3D, t: Node3D) -> void:
 	LazyFx.g("IntonV2B").kasumi_jusha_no_jutsu(self, c, t)
 
 
-## Pus Klonu: üç titreşen pus kopyası etrafa dağılır
+## Pus Klonu (kanon): yalnız hayal — savurur ama zarar vermez, asıl beden aralarında saklanır. Yeniden atınca öncekiler dağılır
+## (2026-12-31 oyuncu: üst üste atılınca onlarca klon birikip tek başına dövüş kazanıyordu)
 func p_oboro_bunshin_no_jutsu(c: Node3D, t: Node3D) -> void:
 	busy(c, 0.4)
+	var gr := "oboro_%d" % c.get_instance_id()
+	for x in get_tree().get_nodes_in_group(gr):
+		x.vanish()
 	_mist_clones(c, c.global_position, 3, 6.0, 3.0)
+	for x in get_tree().get_nodes_in_group("fighters"):
+		if x is ShadowClone and x.has_meta("pus_sahip") and int(x.get_meta("pus_sahip")) == c.get_instance_id() and not x.dead:
+			x.add_to_group(gr)
+			x.set_meta("illusion", true)
+	for e in enemies_near(c, c.global_position, 30.0):   # usta ve dōjutsu sahibi kanmaz (Bunshin ile aynı kural)
+		if e is Enemy and e.target is ShadowClone and e.target.is_in_group(gr) and (float(e.skill) >= 0.6 or (e.has_meta("eyes") and int(e.get_meta("eyes").get("kind", 0)) in SEES_ILLUSION)):
+			e.target = c
 	Sfx.play("poof", c.global_position, 1.2)
 
 

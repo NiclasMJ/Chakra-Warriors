@@ -71,7 +71,43 @@ func _vpos(id: String, dx := 0.0, dy := 0.0) -> Vector3:
 
 ## [x, y] harita noktası -> dünya
 func _w(p) -> Vector3:
-	return Game.from_map(Vector2(float(p[0]), float(p[1])))
+	var q: Vector3 = Game.from_map(Vector2(float(p[0]), float(p[1])))
+	# Kumo iğne tepelerin üstünde: tepelerin arasına düşen görev noktası bulutun altında kalıyordu (2026-12-31 oyuncular); en yakın tepeye
+	if _bulutta(q.x, q.z):
+		q = Game.kumo_bl._onto(q)
+	return q
+
+
+## Kumo'nun tepeleri arasındaki boşluk (altı bulut): görev, kişi, eşya konmaz
+static func _bulutta(x: float, z: float) -> bool:
+	var kb = Game.kumo_bl
+	return kb != null and Vector2(x - kb.O.x, z - kb.O.z).length() < 650.0 and is_nan(kb.height_local(x - kb.O.x, z - kb.O.z))
+
+
+## "Kage'ye rapor ver" adımının yeri: Kage kulesinin gerçek kapısı (Kumo'da merdivenin dibi). Eskiden köyün ortasından ölçülen bir
+## noktaydı, yeni köylerde yapının içine düşüp görev bitmiyordu (2026-12-31 tyerwq.png). Eski kayıtlardaki görev de böyle düzelir
+var _rapor_c := {}
+func _goto_yeri(s: Dictionary) -> Vector3:
+	if String(s.get("name", "")) != "Kage Kulesi":
+		return _w(s["at"])
+	var vid := String(active().get("village", Progress.home()))
+	var c: Array = _rapor_c.get(vid, [])
+	if c.is_empty() or Game.now() > float(c[1]) or Game.now() < float(c[1]) - 5.0:
+		var dr: Dictionary = LazyFx.g("KageSummit").host_door(vid)
+		var p: Vector3 = _w(s["at"]) if dr.is_empty() else (dr["pos"] as Vector3)
+		if vid == "kumo" and not dr.is_empty() and Game.kumo_bl != null and Game.kumo_bl._kage_out != Vector3.ZERO:
+			p = Game.kumo_bl._kage_out
+		c = [p, Game.now() + 1.0]
+		_rapor_c[vid] = c
+	return c[0]
+
+
+## Rapor makamda da verilir: kuleye girip Kage'nin karşısına çıkan oyuncu kapıya dönmek zorunda kalmaz
+func _makamda(s: Dictionary) -> bool:
+	if String(s.get("name", "")) != "Kage Kulesi" or Interiors.inst == null:
+		return false
+	var oda := String(Interiors.inst.inside)
+	return (oda.begins_with("kage") or oda == "hokage") and Interiors.inst._door_vid() == String(active().get("village", Progress.home()))
 
 
 static func _hex(c: Color) -> String:
@@ -116,10 +152,10 @@ func _spot(vid: String, dmin: float, dmax: float) -> Array:
 ## Son çare: seçim tutmadıysa verilen yerin çevresinde halka halka ağaçsız / evsiz / kayasız en yakın yer
 func _temiz(p: Array) -> Array:
 	var PR = load("res://scripts/world/parsel.gd")
-	for h in 24:
+	for h in 60:
 		for k in 12:
 			var q := Vector2(p[0], p[1]) + Vector2.from_angle(k * TAU / 12.0 + h * 0.26) * (h * 6.0)
-			if Game.terrain_height(q.x, -q.y) > 0.6 and not Game.in_village_wall(q.x, -q.y) and not PR.engel(q.x, -q.y):
+			if Game.terrain_height(q.x, -q.y) > 0.6 and not Game.in_village_wall(q.x, -q.y) and not Game.islak(q.x, -q.y) and not PR.engel(q.x, -q.y):
 				return [q.x, q.y]
 			if h == 0:
 				break
@@ -160,11 +196,11 @@ func _way_out(q: Vector2, dir: Vector2) -> bool:
 func _open_ground(x: float, z: float) -> bool:
 	var h0: float = Game.terrain_height(x, z)
 	var PR = load("res://scripts/world/parsel.gd")
-	if h0 < 0.8 or PR.dolu(x, z) or PR.engel(x, z, 2.0):
+	if h0 < 0.8 or Game.islak(x, z) or _bulutta(x, z) or PR.dolu(x, z) or PR.engel(x, z, 2.0):
 		return false
 	for k in 8:
 		var a := TAU * k / 8.0
-		if absf(Game.terrain_height(x + cos(a) * 6.0, z + sin(a) * 6.0) - h0) > 3.2:
+		if absf(Game.terrain_height(x + cos(a) * 6.0, z + sin(a) * 6.0) - h0) > 3.2 or Game.islak(x + cos(a) * 6.0, z + sin(a) * 6.0):
 			return false
 	var pl = Game.player
 	if pl == null or not is_instance_valid(pl) or not pl.is_inside_tree():
@@ -1294,10 +1330,45 @@ func accept(m) -> void:
 	m["count"] = m["steps"].size()
 	m["flags"] = {}
 	m["type"] = "quest"
+	_beklet()
 	Game.profile["active_mission"] = m
 	Game.profile["track"] = ""   # yeni görev alınınca ok ona dönsün
 	Hud.banner("GÖREV: %s" % m["title"], "%s-rank" % m["rank"], Color(1, 0.75, 0.35))
 	_setup(m)
+
+
+## Araya giren iş (sınır baskını, Kage çağrısı) eldeki görevi silmez: görev bekler, araya giren bitince kaldığı adımdan sürer.
+## (2026-12-31 oyuncu: baskın usta sınavının üstüne yazıyordu, usta "sınavın bitmedi" deyip kalıyordu)
+func _beklet() -> void:
+	var e := active()
+	if e.is_empty() or String(e.get("type", "")) != "quest":
+		return
+	var esya := {}
+	for k in ["package", "ipucu", "yabani ot"]:   # temizlik bunları çantadan alır
+		if Game.profile.get("inventory", {}).has(k):
+			esya[k] = Game.profile["inventory"][k]
+	e["bekleyen_esya"] = esya
+	(Game.profile.get_or_add("bekleyen_gorev", []) as Array).append(e)
+	_cleanup()
+	Hud.msg(LazyFx.g("Lang").t("Elindeki görev beklemeye alındı: %s. Bu iş bitince kaldığın yerden sürer.") % LazyFx.g("Lang").t(String(e.get("title", ""))), Color(1, 0.85, 0.6), 6.0)
+
+
+func _bekleyeni_ac() -> void:
+	var l: Array = Game.profile.get("bekleyen_gorev", [])
+	if l.is_empty():
+		return
+	var m: Dictionary = l.pop_back()
+	var esya: Dictionary = m.get("bekleyen_esya", {})
+	m.erase("bekleyen_esya")
+	for k in esya:
+		Game.profile["inventory"][k] = esya[k]
+	if l.is_empty():
+		Game.profile.erase("bekleyen_gorev")
+	Game.profile["active_mission"] = m
+	Hud.banner("GÖREV: %s" % m["title"], LazyFx.g("Lang").t("Kaldığın yerden"), Color(1, 0.75, 0.35))
+	_setup(m)
+	Hud.objective_changed()
+	Game.save_soon()
 
 
 ## Panodan/Kage'den alınan görevde köy içindeki aracıya uğramak yok: ilk "git konuş" adımı köyün içindeyse
@@ -1393,6 +1464,21 @@ func _key() -> String:
 var site_node: Node3D = null
 
 
+## Eski kayıtta suyun içine düşmüş görev yerleri en yakın kuru yere taşınır (aynı yeri kullanan adımlar birlikte)
+func _kuruya_al(m: Dictionary) -> void:
+	if m.get("_kuru", false):
+		return
+	m["_kuru"] = true
+	var tasinan := {}
+	for s in m.get("steps", []):
+		var at = s.get("at")
+		if at is Array and at.size() >= 2 and String(s.get("name", "")) != "Kage Kulesi" and Game.islak(float(at[0]), -float(at[1])):
+			var k := "%.1f,%.1f" % [float(at[0]), float(at[1])]
+			if not tasinan.has(k):
+				tasinan[k] = _temiz([float(at[0]), float(at[1])])
+			s["at"] = (tasinan[k] as Array).duplicate()
+
+
 ## Görev mekânı (mezra, han, harabe...) bütün ayak iziyle boş yere oturur; aynı yerdeki adımlar da onunla kayar. Bir kez.
 func _settle_site(m: Dictionary) -> void:
 	var sd: Dictionary = m["site"]
@@ -1423,6 +1509,7 @@ func _camp_site(s: Dictionary, c: Vector3) -> Vector3:
 
 
 func _begin_step() -> void:
+	_kuruya_al(active())
 	var m = active()
 	if String(m.get("hook", "")) == "Kage.summit_done":
 		Kage.eski_zirve.call_deferred()   # eski kayıt: ayakta gezilen zirve görevi yerine masalı zirve
@@ -1479,7 +1566,7 @@ func _begin_step() -> void:
 	var root = get_tree().current_scene
 	match s["kind"]:
 		"goto":
-			target_marker = _w(s["at"])
+			target_marker = _goto_yeri(s)
 		"talk":
 			var npc = _ensure_npc(s)
 			if npc:
@@ -1854,13 +1941,15 @@ func _resettle(s: Dictionary, pl: Node3D) -> void:
 	if s.get("_settled", false) or not s.has("at") or pl == null:
 		return
 	var c: Vector3 = _w(s["at"])
-	if Vector2(pl.global_position.x - c.x, pl.global_position.z - c.z).length() > 110.0:
+	var uzak := Vector2(pl.global_position.x - c.x, pl.global_position.z - c.z).length()
+	if uzak > 110.0 or (s.get("_settled1", false) and uzak > 45.0):
 		return
-	s["_settled"] = true
+	s["_settled1"] = true
+	s["_settled"] = uzak <= 45.0   # büyük kayaların çarpışması yaklaşınca yüklenir: 45 m'de bir kez daha bakılır
 	var space = Game.world.get_world_3d().direct_space_state if Game.world and Game.world.is_inside_tree() else null
 	if space == null:
 		return
-	if String(s.get("kind", "")) in ["goto", "collect"] and not _og_ok(c, space):
+	if String(s.get("kind", "")) in ["goto", "collect"] and String(s.get("name", "")) != "Kage Kulesi" and not _og_ok(c, space):
 		var q := open_ground(c, 20.0)
 		var mq = Game.to_map(q)
 		s["at"] = [mq.x, mq.y]
@@ -1871,6 +1960,8 @@ func _resettle(s: Dictionary, pl: Node3D) -> void:
 			var np: Vector3 = (n as Node3D).global_position
 			if not _og_ok(np, space):
 				var q2 := open_ground(np, 12.0)
+				if not _og_ok(q2, space):   # geniş kayanın ortası: kenarına kadar ara
+					q2 = open_ground(np, 60.0)
 				(n as Node3D).global_position = q2 + (Vector3.UP * (np.y - Game.ground_height(np.x, np.z)) if n is Pickup else Vector3.ZERO)
 				if n.has_meta("it"):
 					n.get_meta("it")["pos"] = q2 + Vector3.UP * 0.2
@@ -1996,6 +2087,8 @@ static func _in_avoid(q: Vector3, avoid: Array) -> bool:
 ## Bu nokta boş zemin mi: köy suru, ağaç gövdesi/kökü, bina/çatı/kaya (ışın + gövde boyu çakışma)
 static func _og_ok(q: Vector3, space) -> bool:
 	var gh = Game.ground_height(q.x, q.z)
+	if _bulutta(q.x, q.z) or Game.islak(q.x, q.z):   # göl / nehir: görev kampı suyun dibine kuruluyordu (2026-12-31 gewdf.png)
+		return false
 	if Game.in_village_wall(q.x, q.z):  # Suna/Kiri kayalık suru: içine/üstüne görev noktası düşmesin
 		return false
 	if Game.world and Game.world.vegetation and Game.world.vegetation.trunk_near(q.x, q.z, 2.5):
@@ -2008,7 +2101,7 @@ static func _og_ok(q: Vector3, space) -> bool:
 	if space == null:
 		return true
 	# yukarıdan aşağı ışın: zeminden yüksek bir şeye çarparsa (bina, çatı, duvar) burası dolu
-	var hit = space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(q.x, gh + 60.0, q.z), Vector3(q.x, gh - 1.0, q.z), 1))
+	var hit = space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(q.x, gh + 260.0, q.z), Vector3(q.x, gh - 1.0, q.z), 1))   # 260: 60 m'den yüksek kayanın içi açık sanılıyordu (odunlar dağın içinde, 2026-12-31 oyuncu)
 	# üstte 25 m'ye kadar bir şey varsa dolu (bina, kubbe ev, çatı, kaya); içi boş binalarda gövde testi
 	# çakışma bulamaz, o yüzden yüksek kubbe çatılar (Suna 12-18 m) da dolu sayılır
 	# (2026-11-16: sınır 25 m idi -> Kazekage kubbesi / Mizukage binası (38 m) gibi yüksek, içi boş kabukların içi "açık
@@ -2017,7 +2110,7 @@ static func _og_ok(q: Vector3, space) -> bool:
 		return false
 	# içeriden yukarı ışın: tek yüzlü kabuk binalar (Kazekage / Mizukage, pişmiş köy gövdesi) yukarıdan inen ışına görünmez,
 	# içerisi "açık" sanılıyordu (köy merkezi Suna'da 2 m, Kiri'de 38 m tavanın altı). Üstü 60 m içinde kapalıysa dolu.
-	var up = space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(q.x, gh + 0.6, q.z), Vector3(q.x, gh + 60.0, q.z), 1))
+	var up = space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(q.x, gh + 0.6, q.z), Vector3(q.x, gh + 260.0, q.z), 1))
 	if not up.is_empty() and not (up["collider"] is CharacterBody3D):
 		return false
 	if up.is_empty() and _in_mountain(q, gh, space):
@@ -2994,6 +3087,9 @@ func _retire(x: Node) -> void:
 	if not (x is Node3D) or x.has_meta("qp") or x.has_meta("ui_mark") or not x.is_inside_tree():
 		x.queue_free()
 		return
+	if x is QuestNPC and x.mode in ["follow", "escort"] and active().is_empty():
+		x.mode = "idle"
+		MissionWork.I().walk_off(x)
 	if x is Enemy and not x.dead:
 		x.blind_t = 0.0   # gizlilik görevinin kör nöbetçisi artık sıradan düşman
 	var t := 0.0
@@ -3008,6 +3104,9 @@ func _retire(x: Node) -> void:
 
 func _linger(x: Node3D) -> void:
 	if x is QuestNPC:
+		if x.mode in ["follow", "escort"]:   # görev bitti / bırakıldı: peşinden gelen kişi 20 dk daha izliyordu (2026-12-31 bagz.png)
+			x.mode = "idle"
+			MissionWork.I().walk_off(x)
 		x.line = ["Tekrar sağ ol, ninja.", "Eline sağlık. Köy seninle gurur duyuyor.", "Bir dahaki sefere yine seni isteyeceğim."].pick_random()
 		x.quest_tag = ""
 	var t := 0.0
@@ -3661,6 +3760,9 @@ func _process_steps(dt: float) -> void:
 		return
 	_bingo_tick(dt)
 	var m = active()
+	if m.is_empty() and Game.profile.has("bekleyen_gorev") and Game.player != null and not Game.ui_open and not Game.paused and not Hud.dialog_open() and not quiet():
+		_bekleyeni_ac()
+		m = active()
 	if m.is_empty():
 		var tb = _tracked_bounty()
 		if not tb.is_empty():
@@ -3705,9 +3807,9 @@ func _process_steps(dt: float) -> void:
 	_resettle(s, pl)
 	match s["kind"]:
 		"goto":
-			var tp = _w(s["at"])
+			var tp = _goto_yeri(s)
 			target_marker = tp
-			if pl.global_position.distance_to(tp) < float(s.get("r", 8.0)):
+			if pl.global_position.distance_to(tp) < float(s.get("r", 8.0)) or _makamda(s):
 				if s.get("followers", false):
 					for k in npcs:
 						var n = npcs[k]

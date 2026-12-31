@@ -596,7 +596,7 @@ func load_slot(slot: int) -> void:
 	LazyFx.g("Journal").migrate(Game.profile)   # eski kayıtlardaki Naruto hikâye adımları -> serbest oyun
 	var pos = Game.profile.get("pos")
 	var p: Vector3
-	if pos != null and float(pos[1]) < 3000.0:   # eski kayıt zihin dünyasında (y 7000) kalmışsa evde başla
+	if Game.yer_saglam(pos) and float(pos[1]) < 3000.0:   # eski kayıt zihin dünyasında (y 7000) kalmışsa evde başla
 		p = Vector3(pos[0], pos[1], pos[2])
 	else:
 		p = Progress.home_spawn()
@@ -932,6 +932,9 @@ func _route(e: InputEvent) -> void:
 		return
 	if Game.ui_open and not Game.paused:
 		return
+	if e.is_action_pressed("mm_zoom") and not e.is_echo() and player != null and not Game.paused:
+		Hud.mm_yakinlastir()
+		return
 	if e.is_action_pressed("menu"):   # son açık bırakılan sekmeden devam
 		_toggle_panel(func(): LazyFx.g("Menus").ninja_menu(self, LazyFx.g("Menus").last_tab()))
 	elif e.is_action_pressed("inventory"):
@@ -951,12 +954,9 @@ func _route(e: InputEvent) -> void:
 	elif e.is_action_pressed("interact") and LazyFx.g("GedoWalker").ride_toggle(player):
 		pass   # çağırdığın Gedō Mazō'nun kafasına bin / in
 	elif e.is_action_pressed("interact"):
-		var it = Interact.nearest(player.global_position)
+		var sec: Dictionary = Hud.f_hedef(player)   # ekrandaki yazıyla aynı seçim: baktığın şey
 		# önce yerdeki dōjutsu sahibinin gözleri (yakındaki etkileşimler F'yi yutuyordu)
 		var ey = player.combat.modes.eyes if player.combat and player.combat.modes else null
-		# görevin konuşulacak kişisi yakındaysa önce o (kapı/görev masası alanının içinde duruyorsa F onu yutuyordu)
-		var qn = Missions.talk_target_near(player.global_position, 4.0)
-		var corpse = Hud._near_catchable(player)   # ekranda "Üstünü ara" yazıyorsa F önce cesedi arar (yakındaki NPC'yle konuşmaz)
 		var tdk = LazyFx.g("Awareness").td_target
 		if tdk != null and is_instance_valid(tdk) and not tdk.is_dead():
 			LazyFx.g("Awareness").takedown(player, tdk)   # fark etmemiş düşmanın arkasında: sessiz suikast
@@ -964,17 +964,16 @@ func _route(e: InputEvent) -> void:
 			ey._steal(ey.steal_target)
 		elif ey and ey.cell_target != null and is_instance_valid(ey.cell_target):
 			ey._take_cells(ey.cell_target)
-		elif corpse:
-			corpse.catch()
+		elif sec["tur"] == "al":
+			sec["n"].catch()
 		elif LazyFx.g("IniLab").hedef() != null:
 			LazyFx.g("IniLab").al(LazyFx.g("IniLab").hedef())   # yılan ininin sahibi: bedeni tabakhaneye gönder
 		elif LazyFx.g("SixPaths").corpse_target != null and is_instance_valid(LazyFx.g("SixPaths").corpse_target):
 			LazyFx.g("SixPaths").take(LazyFx.g("SixPaths").corpse_target)   # Rinnegan: cesede kara alıcı sapla (Pein bedeni)
-		elif qn != null:
-			Hud.konus(qn)
-		elif it.get("back", false) and Hud._near_talker(player):
-			Hud.konus(Hud._near_talker(player))   # sığınak kurma yazısı peşindeyken de yanındaki kişiyle konuşulur
-		elif not it.is_empty():
+		elif sec["tur"] == "konus":
+			Hud.konus(sec["n"])
+		elif sec["tur"] == "is":
+			var it: Dictionary = sec["it"]
 			# hizmet bir kişiye bağlıysa: o kişi sana döner ve konuşur (masayla konuşmak yok)
 			var who = it.get("npc")
 			if who != null and is_instance_valid(who):
@@ -989,14 +988,6 @@ func _route(e: InputEvent) -> void:
 				var back: Vector3 = who.global_position - player.global_position
 				player.facing = atan2(-back.x, -back.z)
 			Progress.interact(it)
-		else:
-			var c = Hud._near_catchable(player)
-			if c:
-				c.catch()
-			else:
-				var tk = Hud._near_talker(player)
-				if tk:
-					Hud.konus(tk)
 	elif e.is_action_pressed("tool_next"):
 		PlayerCombat.next_tool()   # liste eşya verisinden (Bijūgan dahil her "throw" türü)
 	elif e.is_action_pressed("salve"):

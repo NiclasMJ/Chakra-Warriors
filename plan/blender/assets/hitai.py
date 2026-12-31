@@ -43,6 +43,20 @@ def arma(koy, SH=SH, SWMAX=SWMAX):
     me = bpy.data.meshes.new("arma"); bm.to_mesh(me); bm.free(); ob = bpy.data.objects.new("arma", me); bpy.context.scene.collection.objects.link(ob); return ob
 
 
+CZ_EN, CZ_ACI = .0052, math.radians(-7)          # kaçak çiziği: en, eğim
+
+
+def yarik(PW, en):
+    L = PW / 2 - BEV - .0015; ust = [(-L, .0002), (-L * .55, .8), (0, 1.0), (L * .6, .75), (L, .0002)]
+    bm = bmesh.new(); R = []
+    for x, k in ust:
+        h = en / 2 * k if k > .01 else .0003; R.append([bm.verts.new((x, h, .003)), bm.verts.new((x, h * .55, -.0022)), bm.verts.new((x, -h * .55, -.0022)), bm.verts.new((x, -h, .003))])
+    for p, q in zip(R, R[1:]):
+        for i in range(4): bm.faces.new((p[i], p[(i + 1) % 4], q[(i + 1) % 4], q[i]))
+    bm.faces.new(R[0]); bm.faces.new(R[-1][::-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new("yarik"); bm.to_mesh(me); bm.free(); ob = bpy.data.objects.new("yarik", me); bpy.context.scene.collection.objects.link(ob); ob.rotation_euler = (0, 0, CZ_ACI); return ob
+
+
 def plaka(koy, kacak, PW=PW, PH=PH, SH=SH, SWMAX=SWMAX):
     temiz()
     bpy.ops.mesh.primitive_cube_add(size=1); pl = bpy.context.active_object; pl.scale = (PW, PH, PT); bpy.ops.object.transform_apply(scale=True); pl.location = (0, 0, PT / 2); bpy.ops.object.transform_apply(location=True)
@@ -50,7 +64,8 @@ def plaka(koy, kacak, PW=PW, PH=PH, SH=SH, SWMAX=SWMAX):
     ar = arma(koy, SH, SWMAX); so = ar.modifiers.new("kal", "SOLIDIFY"); so.thickness = OY + .004; so.offset = 0; bpy.context.view_layer.objects.active = ar; bpy.ops.object.modifier_apply(modifier="kal"); ar.location.z = PT
     kes = [ar]
     if kacak:                                                                                       # kaçak ninja: armanın üstünden bıçakla çizilmiş çapraz çizik
-        bpy.ops.mesh.primitive_cube_add(size=1); cz = bpy.context.active_object; cz.scale = (PW * .86, .0016, .004); cz.rotation_euler = (0, 0, math.radians(-14)); cz.location = (0, .001, PT); kes.append(cz)
+        # 2027-01-01 kullanıcı "rogue olunca çizik yok": 1,6 mm'lik çizik uzaktan görünmüyordu; anime gibi levhayı boydan boya yaran, uçları sivrilen derin yarık
+        cz = yarik(PW, CZ_EN * PH / .037); cz.location.z = PT; kes.append(cz)
     for k in kes:
         b = pl.modifiers.new("oy", "BOOLEAN"); b.operation = "DIFFERENCE"; b.object = k; b.solver = "EXACT"; bpy.context.view_layer.objects.active = pl; bpy.ops.object.modifier_apply(modifier="oy")
     for k in kes: bpy.data.objects.remove(k)
@@ -59,7 +74,8 @@ def plaka(koy, kacak, PW=PW, PH=PH, SH=SH, SWMAX=SWMAX):
     for f in bm.faces:
         n = f.normal; oyuk = all(p.co.z < PT - 2e-4 for p in f.verts) and n.z > -.2 and all(abs(p.co.x) < PW / 2 - BEV and abs(p.co.y) < PH / 2 - BEV for p in f.verts)
         kenar = n.z < .9 and not oyuk
-        col = tuple(s * (.42 if oyuk else .80 if kenar else 1.0) for s in STEEL)
+        c_ = f.calc_center_median(); ciz = kacak and oyuk and abs(-math.sin(CZ_ACI) * c_.x + math.cos(CZ_ACI) * c_.y) < CZ_EN * PH / .037 / 2 + 1e-4 and c_.z < PT - .0004
+        col = tuple(s * (.16 if ciz else .42 if oyuk else .80 if kenar else 1.0) for s in STEEL)
         for p in f.verts:
             sn = (0.0, 0.0, 1.0) if (not kenar and n.z > .9) else (p.normal if kenar and not oyuk else n)          # yüz ve oyuk tabanı düz, pah yumuşak, oyuk duvarı keskin
             I.append(len(V)); V.append(p.co[:]); N.append(tuple(sn)); C.append(col + (0.0,))

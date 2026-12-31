@@ -339,8 +339,8 @@ static func _goz_nabiz(dt: float) -> void:
 				if not ilk and LazyFx.g("KinDrama").is_family(String(id)):
 					_yas(String(id), f)
 			continue
-		if String(f.get("kin", "")) in ["baba", "anne", "bakıcı"] and float(f["pupil_lv"]) < float(WorldPeople.RANK_LV[clampi(int(f.get("rank", 0)), 0, 3)][1]) + 25.0:
-			f["pupil_lv"] = float(f["pupil_lv"]) + 3.0 / 1500.0
+		if String(f.get("kin", "")) in ["baba", "anne", "bakıcı"] and float(f.get("pupil_lv", 6.0)) < float(WorldPeople.RANK_LV[clampi(int(f.get("rank", 0)), 0, 3)][1]) + 25.0:
+			f["pupil_lv"] = float(f.get("pupil_lv", 6.0)) + 3.0 / 1500.0
 		if randf() < 3.0 / 7200.0:   # çalışarak: iki saatte bir kadar, Gücü yetiyorsa
 			goz_ilerle(f, "calisma")
 

@@ -13,12 +13,15 @@ const SAY_HEAD := 40
 const DUES := [0, 20, 40, 80]
 const JOBS := {"D": {"n": 2, "need": 30.0, "t": 150.0, "pay": 600, "risk": 0.0}, "C": {"n": 3, "need": 90.0, "t": 240.0, "pay": 1600, "risk": 0.04},
 	"B": {"n": 3, "need": 240.0, "t": 360.0, "pay": 4200, "risk": 0.12}}
-const CRESTS := ["Üç Yaprak", "Dağ ve Ay", "Çift Dalga", "Çan", "Kırık Halka", "Tohum", "Merdiven", "Kanat"]
+const CRESTS := ["Üç Yaprak", "Dağ ve Ay", "Çift Dalga", "Çan", "Kırık Halka", "Tohum", "Merdiven", "Kanat",
+	"Ay Pençesi", "Dikenli Çiçek", "Kamış Kapı", "İkiz Akıntı", "Kor Pervane", "Kırık Çakmaktaşı", "Yağmur Zambağı", "Fırtına Kancası", "Gece Nöbeti", "Kırağı Geçidi", "İkiz Diken", "Demir Düğüm", "Batık Güneş", "Yarık Tüy", "Yürek Ateşi", "Taş Çan", "Diken Taç", "Yarık Diş", "İğne Yağmuru", "Çatal Kuyruk", "Ejder", "Anka", "Grifon",
+	"Şafak Balıkçılı", "Resif Yengeci", "Gelgit Vatozu", "Alacakaranlık Yarasası", "Engerek", "Rüzgâr Bambusu", "Kış Çamı", "Köpüren Dalga", "Fırtına Şimşeği", "Buz Sarkıtı", "Yıldız Kunai", "Demir Halka", "Bora Yayı", "Kanca Bıçak", "Savaş Miğferi", "Mürekkep Parşömeni", "Kâğıt Fener", "Güneş Kırığı", "Sis Süseni", "Yankı Davulu", "Irmak Kaplumbağası", "Kızıl Dikenler", "Yağmur Şemsiyesi", "Gök Sazanı", "Oni", "Kraken", "Pegasus"]   # son 50 arma: oyuncu XenoGilly çizdi
 const COLS := [["Kiremit", Color(0.72, 0.3, 0.2)], ["Çivit", Color(0.22, 0.32, 0.58)], ["Çam", Color(0.2, 0.44, 0.32)], ["Hardal", Color(0.8, 0.62, 0.22)],
 	["Erik", Color(0.45, 0.24, 0.42)], ["Kül", Color(0.5, 0.5, 0.52)], ["Turkuaz", Color(0.2, 0.58, 0.58)], ["Kar", Color(0.9, 0.9, 0.88)]]
 static var form := false     # Kage izin verdi: Tab > Klan'da kuruluş sayfası açık
 static var _f := {"name": "", "crest": 0, "col": 0}
 static var _rank := 0
+static var _yetis := ""   # klan ekranında yetiştirilmek üzere seçili üye
 static var _t := 3.0
 static var _pt := 60.0
 
@@ -358,21 +361,57 @@ static func send(vid: String, c: String, rank: String) -> String:
 	return T("%s yola çıktı.") % ", ".join(tm.map(func(p): return String(p["g"])))
 
 
-static func raise(vid: String, c: String) -> String:
+## "Üye yetiştir"in şu anki hâli: kim yetişir, kaça; olmuyorsa neden ve ne zaman (düğmenin altında durur)
+static func raise_state(vid: String, c: String) -> String:
+	var l := lead()
+	var gun := Aging.YEAR / 365.0
+	if Aging.clock() < float(l.get("raise_at", 0.0)):
+		return T("Üye yetiştirme: bu mevsim birini yetiştirdin. %d gün sonra yine yapabilirsin.") % maxi(1, int(ceil((float(l["raise_at"]) - Aging.clock()) / gun)))
+	var yakin := {}
+	var kalan := INF
+	for q in [[1, 14.0, 1500], [2, 19.0, 6000]]:
+		for p in ninjas_free(vid, c):
+			if int(p["r"]) != int(q[0]):
+				continue
+			var eksik: float = float(q[1]) - CF().years(p)
+			if eksik <= 0.0:
+				var ne: String = T("chūnin") if int(q[0]) == 1 else T("jōnin")
+				if int(l["cash"]) < int(q[2]):
+					return T("Üye yetiştirme: %s, %s olmaya hazır; kasada %d Ryō olmalı.") % [CF().pname(p, c), ne, int(q[2])]
+				return T("Üye yetiştirme: %s, %s olmaya hazır (%d Ryō).") % [CF().pname(p, c), ne, int(q[2])]
+			if eksik < kalan:
+				kalan = eksik
+				yakin = p
+	if yakin.is_empty():
+		return T("Üye yetiştirme: boşta genin ya da chūnin yok. Jōninler daha fazla yetişmez.")
+	return T("Üye yetiştirme: hazır kimse yok. Genin 14, chūnin 19 yaşında yetişir. Sıradaki: %s (%d yaşında).") % [CF().pname(yakin, c), int(CF().years(yakin))]
+
+
+## Şu an yetişebilecek üyeler: [kişi, yeni rütbe, ücret]
+static func raisable(vid: String, c: String) -> Array:
+	var out := []
+	for q in [[1, 14.0, 1500], [2, 19.0, 6000]]:
+		for p in ninjas_free(vid, c):
+			if int(p["r"]) == int(q[0]) and CF().years(p) >= float(q[1]):
+				out.append([p, int(q[0]) + 1, int(q[2])])
+	return out
+
+
+## Seçilen üyeyi (kayıt numarası) bir rütbe yükseltir
+static func raise(vid: String, c: String, id: String) -> String:
 	var l := lead()
 	if Aging.clock() < float(l.get("raise_at", 0.0)):
 		return T("Bu mevsim bir üyeyi zaten yetiştirdin.")
-	for q in [[1, 14.0, 1500], [2, 19.0, 6000]]:
-		var cs: Array = ninjas_free(vid, c).filter(func(p): return int(p["r"]) == int(q[0]) and CF().years(p) >= float(q[1]))
-		if cs.is_empty():
+	for x in raisable(vid, c):
+		if String(x[0]["id"]) != id:
 			continue
-		if int(l["cash"]) < int(q[2]):
-			return T("Kasada bunun için %d Ryō olmalı.") % int(q[2])
-		l["cash"] = int(l["cash"]) - int(q[2])
+		if int(l["cash"]) < int(x[2]):
+			return T("Kasada bunun için %d Ryō olmalı.") % int(x[2])
+		l["cash"] = int(l["cash"]) - int(x[2])
 		l["raise_at"] = Aging.clock() + SEASON
-		cs[0]["r"] = int(q[0]) + 1
+		x[0]["r"] = int(x[1])
 		say_add(c, 3)
-		return T("%s artık %s.") % [CF().pname(cs[0], c), T("chūnin") if int(q[0]) == 1 else T("jōnin")]
+		return T("%s artık %s.") % [CF().pname(x[0], c), T("chūnin") if int(x[1]) == 2 else T("jōnin")]
 	return T("Şu an yetiştirilecek üye yok.")
 
 
@@ -751,8 +790,22 @@ static func lead_card(main: Node, vid: String, c: String) -> Control:
 	var a = U.hbox(10)
 	v.add_child(a)
 	a.add_child(U.button(T("Ninja gönder"), func(): act.call(send(vid, c, ks[_rank])), 190))
-	a.add_child(U.button(T("Üye yetiştir"), func(): act.call(raise(vid, c)), 190))
 	a.add_child(U.button(T("Yeni hane al (3.000)"), func(): act.call(household(vid, c)), 230))
+	var ad: Array = raisable(vid, c)
+	if ad.is_empty() or Aging.clock() < float(l.get("raise_at", 0.0)):
+		v.add_child(U.label(raise_state(vid, c), 14, U.MUTED))
+	else:
+		var sec := 0
+		for k in ad.size():
+			if String(ad[k][0]["id"]) == _yetis:
+				sec = k
+		var kim := String(ad[sec][0]["id"])
+		v.add_child(Menus._arrow_row("Yetiştir", ad.map(func(x): return T("%s (%d yaşında): %s, %d Ryō") % [CF().pname(x[0], c), int(CF().years(x[0])), T("chūnin") if int(x[1]) == 2 else T("jōnin"), int(x[2])]), sec, func(i):
+			_yetis = String(ad[i][0]["id"])
+			Menus.ninja_menu(main, "clan")))
+		var yb = U.button(T("Üye yetiştir"), func(): act.call(raise(vid, c, kim)), 190)
+		yb.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		v.add_child(yb)
 	var b = U.hbox(10)
 	v.add_child(b)
 	b.add_child(U.button(T("Toplantı yap (1.000)"), func(): act.call(gather(vid, c)), 230))

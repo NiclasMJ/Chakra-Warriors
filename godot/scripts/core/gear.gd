@@ -333,7 +333,7 @@ const SETS := {
 	"set_matsuri": {"feet": "yalin", "name": "Matsuri Yukata", "slot": "set", "price": 150, "rank": 0, "desc": "Çizgili yukata ve hasır zori. Festival akşamları için; savaşta koruması az.",
 		"stats": {"def": 2, "chakra": 10, "speed": 0.02}, "c1": Color(0.28, 0.36, 0.62), "c2": Color(0.9, 0.86, 0.78),
 		"parts": [["zori", Color(0.7, 0.6, 0.42), null]]},
-	"set_goken": {"feet": "yalin", "name": "Gōken Shōzoku", "slot": "set", "price": 50, "rank": 0, "agirlik": true, "desc": "Yeşil kolsuz tulum, sargılı ön kollar, turuncu boyunluk ve içi ağırlıklı turuncu tozluklar. Giyiliyken yavaşlarsın ama koştukça bedenin dayanıklılaşır (Gōken ustalarının antrenmanı). Ağırlıkları çıkarınca birden çok hızlanırsın; yere düşen levhalar orada kalır.",
+	"set_goken": {"feet": "yalin", "name": "Gōken Shōzoku", "slot": "set", "price": 50, "rank": 0, "agirlik": true, "desc": "Yeşil kolsuz tulum, sargılı ön kollar, turuncu boyunluk ve turuncu tozluklar. Gōken ustalarının idman kıyafeti.",
 		"stats": {"def": 3, "melee": 0.03}, "c1": Color(0.16, 0.36, 0.2), "c2": Color(0.16, 0.36, 0.2),
 		"parts": [["sandalet", Color(0.18, 0.2, 0.3), Color(0.92, 0.92, 0.9)]]},
 	"set_kurenai_kenpo": {"feet": "yalin", "name": "Akai Kenpō Shōzoku", "slot": "set", "price": 380, "rank": 1, "desc": "Kızıl dövüş ceketi, siyah taktik pantolon, parmaksız eldiven, bağcıklı bilek botu.",
@@ -2403,10 +2403,9 @@ static func apply_look(p: Dictionary) -> void:
 	if set_hd != "":
 		set_head(L, set_hd)   # setin kendi başlığı / yalınayak
 	# kaçak ninja: alın bandının sembolü çizik
-	# köyden bant takılı değilken / kaçarken ayrıldıysa bandı henüz çizilmemiştir: Ekipman > kafa > "Sembolü çiz" (Discord 2026-12-29)
-	if p.get("flags", {}).get("rogue", false) and p["flags"].get("band_cizik", true) and L.get("band") != null and String(L.get("band_style", "none")) != "none":
+	if p.get("flags", {}).get("rogue", false) and L.get("band") != null and String(L.get("band_style", "none")) != "none":
 		L["band_style"] = "slashed"
-	L["plaka_cizik"] = bool(p.get("flags", {}).get("rogue", false)) and bool(p["flags"].get("band_cizik", true))   # kıyafetteki plaka da (kural 29)
+	L["plaka_cizik"] = bool(p.get("flags", {}).get("rogue", false))   # kıyafetteki plaka da (kural 29)
 
 
 ## Takılı parçaların toplam istatistiği

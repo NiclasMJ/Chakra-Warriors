@@ -658,6 +658,8 @@ func note_block(target: Node3D, info: Dictionary) -> void:
 		return
 	if denge_ekle(target, DENGE_BLOK * (2.0 if String(info.get("kind", "light")) == "heavy" else 1.0)):
 		target.apply_status("stun", COMBO_STUN)   # blokta ezildi
+	if target == Game.player and not atk is TsuriMaruta:   # gelen darbeyi tutmak da bedeni pişirir (kütük kendi payını veriyor)
+		Mastery.gain(Game.profile, "dayaniklilik", 0.08 * (2.0 if String(info.get("kind", "light")) == "heavy" else 1.0))
 	var back: Vector3 = atk.global_position - target.global_position
 	back.y = 0.0
 	if back.length() > 0.01:

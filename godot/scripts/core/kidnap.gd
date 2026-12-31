@@ -267,7 +267,7 @@ static func _captive(i: int) -> void:
 		opts.append({"label": L().t("Sorgula"), "cb": func(): _interrogate(r)})
 	if bool(r["ninja"]):
 		opts.append({"label": L().t("Yanına geçmeye ikna et"), "cb": func(): _persuade(r)})
-	opts.append({"label": L().t("Serbest bırak"), "cb": func(): _release(r, true)})
+	opts.append({"label": L().t("Rehineyi serbest bırak"), "cb": func(): _release(r, true)})
 	var st: String = L().t("Fidye mektubu yolda; köyünün cevabı bekleniyor.") if r.has("ransom") else L().t("İplerle bağlı, sana öfkeyle bakıyor.")
 	Hud.dialog(L().t("%s (rehine)") % nm, st, opts)
 
@@ -562,6 +562,29 @@ static func _persuade(r: Dictionary) -> void:
 		var id: String = LazyFx.g("Friends").add_person(nm, lk, int(r.get("rank", 2)), "patrol", vid, Game.player.global_position, L().t("Eski rehinen"))
 		LazyFx.g("Friends").all()[id]["bond"] = 30
 	Hud.dialog(nm, L().t("...Köyüm beni kurtarmaya bile gelmedi. Peki. Seninleyim."), [])
+
+
+## Yoldaki rehineyle konuşma: sığınağa varmadan da bırakılabilir (2026-12-31 bagz.png: kurtulmanın yolu yoktu)
+static func yolda(v: Node3D) -> void:
+	var r: Dictionary = D()["carry"]
+	if r.is_empty():
+		return
+	Hud.dialog(L().t("%s (rehine)") % String(r["name"]), L().t("Bırak beni! Köyüm bunu yanına bırakmaz!"), [
+		{"label": L().t("Rehineyi serbest bırak"), "cb": func():
+			D()["carry"] = {}
+			node = null
+			var wp = Game.profile.get("waypoint")
+			if wp is Array and wp.size() > 3 and String(wp[3]) == L().t("Rehineyi götür"):
+				Game.profile.erase("waypoint")
+				Game.profile["track"] = ""
+			_release(r, true)
+			Game.save_soon()
+			if is_instance_valid(v):
+				v.remove_meta("captive")
+				await MissionWork.I().walk_off(v)
+				if is_instance_valid(v):
+					v.queue_free()},
+		{"label": L().t("Rehineyi götür"), "cb": func(): _mark_home()}])
 
 
 static func _release(r: Dictionary, by_hand: bool) -> void:

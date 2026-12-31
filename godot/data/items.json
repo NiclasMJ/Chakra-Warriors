@@ -233,6 +233,7 @@
   "kind": "throw",
   "desc": "Kuyruklu chakra pelerini veren kapsül. Chakran ne kadar doluysa o kadar kuyruk açılır; kuyruklar darbeleri savuşturur. Süreli; sersemlersen söner. Tek kullanımlık."
  },
+ "omori": {"name": "Omori", "price": 300, "kind": "wear", "desc": "Bacak ağırlığı: inciklere bağlanan, 根性 (azim) yazılı ağır levhalar; her kıyafetin üstüne takılır. Takılıyken yavaşlarsın ama koştukça dayanıklılığın ve hızın gelişir. Çıkarıp yere bırakınca beden birden hafifler, çok hızlanırsın."},
  "kamp_takimi": {
   "name": "Kamp Takımı",
   "price": 180,

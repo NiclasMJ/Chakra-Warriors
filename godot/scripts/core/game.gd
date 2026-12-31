@@ -23,6 +23,9 @@ var settings := {
 	"master": 1.0,   # ana ses düzeyi (müzik ve efektlerin üstünde)
 	"ui_vol": 1.0, "bg_mute": false,   # arayüz tık sesleri; pencere arka plandayken sessiz
 	"save_dir": "",   # 2026-12-04: kayıt klasörü (boş = AppData; C dolu oyuncu için başka sürücü seçilebilir)
+	"super_zipla": true,   # Ctrl basılı tutmalı süper zıplama; kapalı = hiç olmaz (dal / çatı atlayışı ve duvar atılışı ayrı)
+	"dal_atlama": true,   # Ctrl'ye kısa basınca işaretli dala / çatıya atlama; kapalı = Ctrl yalnız süper zıplama
+	"yara_izi": true, "yirtilma": true,   # yara izleri / kıyafet yırtılması görünsün mü (yalnız görünüş)
 	"leap_mark": 0,   # daldan dala / çatıya atlama işareti: 0 halka + tuş, 1 yalnız halka, 2 gizli (atlayış yine çalışır)
 	"autosave": 10, "shake": 2, "cam_style": 0,   # otomatik kayıt (dakika, 0: kapalı); kamera sarsıntısı (0 kapalı, 1 az, 2 normal)
 	"discord": true,   # Discord etkinliğinde göster
@@ -1384,7 +1387,7 @@ func ayak_yeri(p: Vector3) -> float:
 
 ## Burada su var mı (köprünün üstü kuru sayılır): köylü suya konmaz, suyun üstünden yürümez
 func islak(x: float, z: float) -> bool:
-	return ground_height(x, z) > ground_height(x, z, false) + 0.35
+	return maxf(ground_height(x, z), _PAR.su_y(x, z)) > ground_height(x, z, false) + 0.35   # yüklenmemiş göl / dere de bilinir
 
 
 ## Yakındaki köprüler: [[uç, uç]] (kayıtlı tabliyelerden)
@@ -2823,6 +2826,8 @@ func apply_settings() -> void:
 	get_tree().root.content_scale_factor = float(settings.get("ui_scale", 1.0))   # arayüz ölçeği (yalnız 2B arayüz; 3B görüntü etkilenmez)
 	apply_frame()
 	apply_graphics()   # tam ekranda çözünürlük = 3B çizim ölçeği
+	if player != null:
+		LazyFx.g("Yara").hepsi()   # yara izi / yırtık ayarı
 
 
 ## Arayüz dili: ayardaki; ilk kurulumda İngilizce (load_settings), eski kayıtta boşsa bilgisayarın dili
@@ -2967,13 +2972,26 @@ func delete_slot(slot: int) -> void:
 
 ## Kayda yazılan konum: iç mekândaysa (oda dünyanın üstünde kurulur, yüklemede yoktur) kapının dışı — eskiden Hokage
 ## binasında kaydedip yükleyen gökte doğuyordu
-func _save_pos() -> Array:
+## Konum dünyanın içinde mi (nan / sonsuz / dev sayı değil). Bozuk konum kayda yazılırsa yükleme %2'de sonsuza dek donuyordu (2026-12-31 iTz Traffy)
+static func yer_saglam(v) -> bool:
+	if v is Array:
+		if v.size() < 3 or not v.all(func(x): return x is float or x is int):
+			return false
+		v = Vector3(v[0], v[1], v[2])
+	return v is Vector3 and v.is_finite() and absf(v.x) < 60000.0 and absf(v.z) < 60000.0 and absf(v.y) < 20000.0
+
+
+func _save_pos():
 	var p: Vector3 = player.global_position
 	if TailedBeasts.mind != null:   # zihin dünyasında kayıt: dışarıdaki gerçek yerin yazılır (yüklemede gökteki kafeste açılmasın)
 		p = TailedBeasts.mind_return
 	if Interiors.inst != null and Interiors.inst.inside != "" and not Interiors.inst.door.is_empty():
 		var d: Dictionary = Interiors.inst.door
 		p = Interiors.inst._exit_floor(d.get("out", d["pos"]))
+	if not yer_saglam(p):
+		p = player.son_saglam
+		if not yer_saglam(p):
+			return null   # yüklemede evde başlar
 	return [p.x, p.y + 0.5, p.z]
 
 
@@ -3153,6 +3171,8 @@ func load_game(slot: int) -> bool:
 		profile["pos"] = null  # dünya ölçeği değişti: eski konum anlamsız, köyde başla
 		profile["world_ver"] = WORLD_VERSION
 	_migrate_jutsu_ids()
+	load("res://scripts/combat/omori.gd").eski_kayit(profile)
+	LazyFx.g("Friends").rutbe_onar()
 	# doğum zamanı eksik çocuk (eski kayıt): her denetimde "şimdi doğdu" sayılıp akademide takılı kalıyordu; bir kez yazılır
 	for kid in profile.get("children", []):
 		if kid is Dictionary and not (kid.get("born") is float or kid.get("born") is int):

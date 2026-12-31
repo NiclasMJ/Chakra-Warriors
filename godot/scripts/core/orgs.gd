@@ -370,23 +370,9 @@ func defect() -> void:
 	# sakin bir andaysan ve alnında bant varsa: çözüp sembolün üstüne kunaiyle çizik atarsın (kovalanırken / dövüşte sahnesiz)
 	var lk: Dictionary = p().get("look", {})
 	if Ceremony.calm() and lk.get("band") != null and String(lk.get("band_style", "none")) in ["head", "slashed"]:
-		flags()["band_cizik"] = true
 		Ceremony.start("rogue", {"vid": Progress.home(), "grant": _defect_apply})
 	else:
-		flags()["band_cizik"] = false   # törensiz ayrılış: çiziği sonra kendin atarsın
-		_defect_apply()
-
-
-## Kaçakken bandının sembolünü kendi elinle çizmek (aynı sahne, vedasız)
-func band_ciz() -> void:
-	if not Ceremony.calm():
-		Hud.msg("Bunun için sakin ve açık bir yerde olmalısın.", Color(1, 0.6, 0.5))
-		return
-	Ceremony.start("rogue", {"vid": String(flags().get("rogue_from", Progress.home())), "vedasiz": true, "grant": func():
-		flags()["band_cizik"] = true
-		LazyFx.g("Gear").apply_look(p())
-		if Game.player:
-			Game.player.rebuild_model()})
+		_defect_apply()   # kovalanırken / bant takılı değilken sahnesiz; çizik yine atılmış olur (2027-01-01 kullanıcı: "rogue olunca çizik yok")
 
 
 func _defect_apply() -> void:
@@ -734,7 +720,7 @@ func rogue_shop(kind: String) -> void:
 				{"label": "Aynayı ve makası ver, görünüşümü değiştireceğim", "cb": func(): LazyFx.g("Berber").I().ac({"kendin": true})}])
 		"rogue_weapons":
 			Hud.dialog("Kara Silahçı", "Ucuz değil, ama kimse nereden aldığını sormaz.", [
-				{"label": "Ninja aletleri", "cb": func(): Hud.shop("Kara Silahçı", ["kunai", "shuriken", "mushu_dokugiri", "kosho_mimikazari", "hiko_tsubasa", "yuki_ita", "toge_dama", "kemuri_fuda", "chusha_bari", "senbon", "tag", "makibishi", "smoke", "kemuri_senkodan", "okarina", "agiz_kozu", "aobiko", "inochi_kare", "genjutsu_kosui", "genjutsu_yaku", "hikaridama", "togarashi_dama", "doku", "gedokuyaku", "kibaku_dama", "hyodama", "raizutsu", "suzu", "boenkyo", "bakusaidama", "kibaku_fuda", "kosen", "sode_kunai", "nuno_maki", "fuin_fuda", "kekkai_fuda", "salve"])},
+				{"label": "Ninja aletleri", "cb": func(): Hud.shop("Kara Silahçı", ["kunai", "shuriken", "omori", "mushu_dokugiri", "kosho_mimikazari", "hiko_tsubasa", "yuki_ita", "toge_dama", "kemuri_fuda", "chusha_bari", "senbon", "tag", "makibishi", "smoke", "kemuri_senkodan", "okarina", "agiz_kozu", "aobiko", "inochi_kare", "genjutsu_kosui", "genjutsu_yaku", "hikaridama", "togarashi_dama", "doku", "gedokuyaku", "kibaku_dama", "hyodama", "raizutsu", "suzu", "boenkyo", "bakusaidama", "kibaku_fuda", "kosen", "sode_kunai", "nuno_maki", "fuin_fuda", "kekkai_fuda", "salve"])},
 				{"label": "Silahlar", "cb": func(): Hud.gear_shop("Kara Silahçı", LazyFx.g("Gear").shop_stock("w", tag))}])
 		"rogue_scrolls":
 			var r = rogue_rank()

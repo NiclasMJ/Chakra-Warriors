@@ -155,6 +155,9 @@ func _insa() -> void:
 	var k := kayit()
 	if k.is_empty():
 		return
+	if Game.islak(float(k["at"][0]), -float(k["at"][1])):   # eski kayıt: suyun dibine kurulmuş görev kampı kuru yere (gewdf.png)
+		k["at"] = Missions._temiz([float(k["at"][0]), float(k["at"][1])])
+		k["dal"] = (k["dal"] as Array).map(func(d): return Missions._temiz([float(d[0]), float(d[1])]) if Game.islak(float(d[0]), -float(d[1])) else d)
 	var at := _yer()
 	kok = Node3D.new()
 	kok.name = "OyuncuKampi"

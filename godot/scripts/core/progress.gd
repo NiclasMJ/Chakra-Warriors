@@ -926,6 +926,8 @@ func on_player_died() -> void:
 	Orgs.on_player_defeated()
 	var rogue = Orgs.is_rogue()
 	var pr = p()
+	if not sinavda:
+		LazyFx.g("Yara").oyuncu_dustu()
 	var lost = int(int(pr["ryo"]) * 0.1)
 	if lost > 0:
 		add_ryo(-lost)
@@ -1272,6 +1274,7 @@ func interact(it: Dictionary) -> void:
 		"gizli":
 			LazyFx.g("AnbuGizli").I().f(it)
 		"tailor":
+			LazyFx.g("Yara").onar()   # terzi, üstündeki yırtıkları konuşurken diker
 			Hud.gear_shop("Terzi", LazyFx.g("Gear").shop_stock("c", String(it.get("village", home()))))
 		"kg_site":
 			LazyFx.g("KgPaths").interact_site(it)
@@ -1291,6 +1294,7 @@ func interact(it: Dictionary) -> void:
 			var opts = []
 			if int(pr["level"]) >= 4 and not "shousen" in pr["learned"]:
 				opts.append({"label": "Tıbbi ninjutsu öğren (200 Ryō)", "cb": func(): _buy_learn("shousen", 200)})
+			LazyFx.g("Yara").hastane(opts)
 			opts.append_array(LazyFx.g("Limbs").hospital_options(String(it.get("vid", home()))))   # uzuv: kırık sarılır, protez / yenileme
 			opts.append_array(trainer_options(["hospital"], 5))
 			# kanon: köy hastanesi başkasının dōjutsusunu takmaz (klan gözü klanın malıdır; nakiller sahada ya da gizlice yapılır)
@@ -1330,12 +1334,12 @@ Tıbbi ninja kavanozuna bakıp başını salladı: \"Başkasının gözünü bur
 				Hud.dialog("Kapı Nöbetçisi", LazyFx.g("Talk").keeper("gate"), gopts)
 		"shop_weapons":
 			Hud.dialog("Silah Dükkânı", LazyFx.g("Talk").keeper("weapon"), [
-				{"label": "Ninja aletleri", "cb": func(): Hud.shop("Silah Dükkânı", ["kunai", "shuriken", "kamp_takimi", "mushu_dokugiri", "kosho_mimikazari", "hiko_tsubasa", "yuki_ita", "toge_dama", "kemuri_fuda", "chusha_bari", "senbon", "tag", "makibishi", "smoke", "kemuri_senkodan", "okarina", "agiz_kozu", "aobiko", "inochi_kare", "hikaridama", "togarashi_dama", "doku", "gedokuyaku", "kibaku_dama", "hyodama", "raizutsu", "suzu", "boenkyo", "bakusaidama", "kibaku_fuda", "kosen", "sode_kunai", "nuno_maki", "fuin_fuda", "kekkai_fuda"])},
+				{"label": "Ninja aletleri", "cb": func(): Hud.shop("Silah Dükkânı", ["kunai", "shuriken", "omori", "kamp_takimi", "mushu_dokugiri", "kosho_mimikazari", "hiko_tsubasa", "yuki_ita", "toge_dama", "kemuri_fuda", "chusha_bari", "senbon", "tag", "makibishi", "smoke", "kemuri_senkodan", "okarina", "agiz_kozu", "aobiko", "inochi_kare", "hikaridama", "togarashi_dama", "doku", "gedokuyaku", "kibaku_dama", "hyodama", "raizutsu", "suzu", "boenkyo", "bakusaidama", "kibaku_fuda", "kosen", "sode_kunai", "nuno_maki", "fuin_fuda", "kekkai_fuda"])},
 				{"label": "Silahlar (temel kılıçlar hep var, kalanı değişir)", "cb": func(): Hud.gear_shop("Silahçı", LazyFx.g("Gear").shop_stock("w", String(it.get("village", home()))))},
 				{"label": "Kıyafet setleri", "cb": func(): Hud.gear_shop("Terzi", LazyFx.g("Gear").shop_stock("c", String(it.get("village", home()))))},
 			])
 		"shop_weapons_old":
-			Hud.shop("Silah Dükkânı", ["kunai", "shuriken", "kamp_takimi", "tag", "smoke", "scroll_katon_housenka", "scroll_suiton_suijinheki", "scroll_fuuton_daitoppa", "scroll_doton_doryuheki"])
+			Hud.shop("Silah Dükkânı", ["kunai", "shuriken", "omori", "kamp_takimi", "tag", "smoke", "scroll_katon_housenka", "scroll_suiton_suijinheki", "scroll_fuuton_daitoppa", "scroll_doton_doryuheki"])
 		"shop_items":
 			Hud.shop("Eczane", ["salve", "zoketsugan", "smoke"])
 		"shop_scrolls":
@@ -1647,8 +1651,7 @@ var _wt_last := Vector3.INF
 var _wt_dist := 0.0
 ## Bacak ağırlıkları: hız %25 düşer; yerde koşulan her 25 m dayanıklılık (+ az hız) ustalığı verir
 func _weights_tick() -> void:
-	var gs: Dictionary = LazyFx.g("Gear").equipped(p(), "set")
-	if gs.is_empty() or not LazyFx.g("Gear").item(String(gs["id"])).get("agirlik", false):   # ağırlıklı tozluklu set (Gōken Shōzoku)
+	if not preload("res://scripts/combat/omori.gd").takili(p()):   # ayrı alet: hangi kıyafet olursa olsun
 		_wt_last = Vector3.INF
 		return
 	var pl = Game.player

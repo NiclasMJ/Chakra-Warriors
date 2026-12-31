@@ -1307,6 +1307,9 @@ func shop(title: String, items: Array) -> void:
 			elif it.get("jutsu", "") in Game.profile["learned"]:
 				locked = true
 				lock_text = "Bunu zaten biliyorsun."
+		elif it.get("kind", "") == "wear" and int(Game.profile["inventory"].get(id, 0)) > 0:
+			locked = true
+			lock_text = "Bu zaten sende. Tab > Envanter'den takılır."
 		var iid = id
 		entries.append({"id": id, "name": it["name"], "price": LazyFx.g("Stats").price(int(it["price"])), "desc": it.get("desc", ""), "stats": "",
 			"locked": locked, "lock_text": lock_text, "owned": int(Game.profile["inventory"].get(id, 0)), "unlimited": LazyFx.g("Stats").unlimited(id), "rarity": 1 if it.get("kind", "") == "scroll" else 0,
@@ -1388,6 +1391,12 @@ func _buy(id: String, title: String, items: Array) -> void:
 			Progress.add_ryo(-LazyFx.g("Stats").price(int(it["price"])))
 			Sfx.play("coin")
 			msg("Parşömen çantanda. Öğrenmek için: Tab > Envanter > Aç ve çalış", Color(0.6, 1, 0.6))
+		elif it["kind"] == "wear":   # takılan alet: bir tane yeter
+			if int(Game.profile["inventory"].get(id, 0)) <= 0:
+				Progress.add_ryo(-LazyFx.g("Stats").price(int(it["price"])))
+				Game.profile["inventory"][id] = 1
+				Sfx.play("coin")
+				msg(LazyFx.g("Lang").t("%s alındı! Takmak için: Tab > Envanter") % LazyFx.g("Lang").t(String(it["name"])), Color(0.6, 1, 0.6))
 		elif LazyFx.g("Stats").unlimited(id):
 			# tekrar kullanılan araç: bir kez alınır
 			var is_throw = String(it.get("kind", "")) == "throw"   # merhem de sınırsız ama fırlatma aleti değil: alet yuvasına girmez
@@ -1657,17 +1666,17 @@ func _process(dt: float) -> void:
 		var r: Vector4 = rm.local_rect
 		var gp = pl.global_position
 		sm.set_shader_parameter("center", Vector2((gp.x - r.x) / r.z, (gp.z - r.y) / r.z))
-		sm.set_shader_parameter("zoom", 900.0 / r.z)
+		sm.set_shader_parameter("zoom", mm_cap() / r.z)
 	else:
 		var m = Game.to_map(pl.global_position)
 		var W = Game.hw * Game.res
 		var H = Game.hh * Game.res
 		sm.set_shader_parameter("center", Vector2((m.x - Game.x0) / W, (Game.y1 - m.y) / H))
-		sm.set_shader_parameter("zoom", 900.0 / W)
+		sm.set_shader_parameter("zoom", mm_cap() / W)
 	sm.set_shader_parameter("rot", deg_to_rad(pl.yaw) * -1.0)
 	if Engine.get_process_frames() % 3 == 1:   # yalnız görüntü değişince: dururken yarım saniyede bir (düşman noktaları)
 		var imza := [pl.global_position.snapped(Vector3.ONE * 0.4), snappedf(pl.yaw, 0.5), snappedf(pl.facing, 0.05), Missions.target_marker if Missions.has_marker else Vector3.INF,
-			Time.get_ticks_msec() / (150 if _mm_dusman else 500)].hash()
+			mm_cap(), Time.get_ticks_msec() / (150 if _mm_dusman else 500)].hash()
 		if imza != _mm_imza:
 			_mm_imza = imza
 			(minimap.get_meta("over") as Control).queue_redraw()
@@ -1675,15 +1684,10 @@ func _process(dt: float) -> void:
 
 ## yakındaki [F] işinin yazısı
 func _f_yazisi(pl) -> void:
-	# F ile AYNI sıra (main.gd): ceset / yakalanacak -> görevde konuşulacak kişi -> hizmet -> baktığın kişi
-	var catch = _near_catchable(pl)
-	var qn = Missions.talk_target_near(pl.global_position, 4.0) if not catch else null
-	var it = Interact.nearest(pl.global_position) if not catch and qn == null else {}
-	var tk = _near_talker(pl) if (it.is_empty() or it.get("back", false)) and not catch and qn == null else null
-	if tk != null and it.get("back", false):
-		it = {}   # sığınak kurma yazısı yanındaki kişiyi örtmesin (main.gd F sırası ile aynı)
-	if qn != null:
-		tk = qn
+	var sec := f_hedef(pl)   # F tuşu ile aynı seçim (main.gd)
+	var catch = sec["n"] if sec["tur"] == "al" else null
+	var tk = sec["n"] if sec["tur"] == "konus" else null
+	var it: Dictionary = sec["it"] if sec["tur"] == "is" else {}
 	var ptxt = (String(catch.get("catch_label")) if catch.get("catch_label") != null else "Yakala!") if catch else (it.get("label", "") if not it.is_empty() else (LazyFx.g("Lang").t("Konuş: %s") % LazyFx.g("Lang").t(String(tk.display)) if tk else ""))
 	# önce tam metin çevrilir (sözlükte "[F] ..." ile kayıtlı), sonra [F] atılır — eskiden önce atılıyor, çeviri bulunmuyordu
 	var ptr = LazyFx.g("Lang").t(String(ptxt))
@@ -1755,10 +1759,71 @@ func _near_talker(pl: Node3D) -> Node:
 
 
 func _near_catchable(pl: Node3D) -> Node:
+	var best: Node = null
+	var bs := 1e9
 	for c in get_tree().get_nodes_in_group("catchables"):
-		if c.global_position.distance_to(pl.global_position) < 2.5:
-			return c
-	return null
+		if not is_instance_valid(c) or c.global_position.distance_to(pl.global_position) > 5.0:
+			continue
+		var p := _f_yeri(c)
+		if minf(p.distance_to(pl.global_position), c.global_position.distance_to(pl.global_position)) < 2.8:
+			var sc := _f_puan(pl, p)
+			if sc < bs:
+				bs = sc
+				best = c
+	return best
+
+
+## Yerde yatan kişinin yeri bedeninin ortası (düğümü ayak ucunda kalıyor: cesedin üstünde durunca yağma yazısı çıkmıyordu)
+func _f_yeri(c: Node3D) -> Vector3:
+	var m = c.get("model")
+	if (c.has_meta("loot") or c.has_meta("bayin")) and m != null and is_instance_valid(m) and m.get("skel") != null:
+		var b: int = m.skel.find_bone("Hips")
+		if b >= 0:
+			return (m.skel.global_transform * m.skel.get_bone_global_pose(b)).origin
+	return c.global_position
+
+
+## F adayının puanı (küçük = önce): nişangâha açısı, sonra yakınlığı
+func _f_puan(pl: Node3D, p: Vector3) -> float:
+	var d: float = p.distance_to(pl.global_position)
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return d
+	var fw := -cam.global_transform.basis.z   # yalnız yatay yön: kamera yukarıda, yakındaki kişi "aşağıda" kaldığı için geri düşüyordu
+	var to := p - cam.global_position
+	return d * 0.6 + absf(Vector2(fw.x, fw.z).angle_to(Vector2(to.x, to.z))) * 4.0
+
+
+## F neyle ilgilenecek: yakındaki ceset / hayvan, görev kişisi, iş (dükkân, kapı, masa) ve kişiler tek puanla yarışır, baktığın
+## kazanır (2026-12-31 oyuncu: "birbirine yakın çok şey varken F tombala, takım arkadaşı varken ölü yağmalanmıyor").
+## Ekrandaki yazı da F tuşu da bunu kullanır. {"tur": "al" | "konus" | "is" | "", "n": düğüm, "it": iş}
+func f_hedef(pl: Node3D) -> Dictionary:
+	var c := _near_catchable(pl)
+	var qn: Node = Missions.talk_target_near(pl.global_position, 4.0)
+	var it: Dictionary = Interact.nearest(pl.global_position)
+	var tk := _near_talker(pl)
+	var out := {"tur": ""}
+	var bs := 1e9
+	if c != null:
+		out = {"tur": "al", "n": c}
+		bs = _f_puan(pl, _f_yeri(c)) - (0.4 if c.has_meta("loot") or c.has_meta("bayin") else 0.0)
+	if qn != null:
+		var sc := _f_puan(pl, qn.global_position) - 2.0
+		if sc < bs:
+			bs = sc
+			out = {"tur": "konus", "n": qn}
+	if not it.is_empty() and not it.get("back", false):
+		var sc := _f_puan(pl, it["pos"])
+		if sc < bs:
+			bs = sc
+			out = {"tur": "is", "it": it}
+	if tk != null and tk != qn and not (not it.is_empty() and not it.get("back", false) and (it.get("npc") == tk or (it["pos"] as Vector3).distance_to(tk.global_position) < 1.6)):
+		var yan: bool = bool(tk.get_meta("teammate", false)) or (tk.get("follow") != null and is_instance_valid(tk.get("follow")))
+		if _f_puan(pl, tk.global_position) + (0.5 if yan else 0.4) < bs:
+			out = {"tur": "konus", "n": tk}
+	if out["tur"] == "" and not it.is_empty():
+		out = {"tur": "is", "it": it}   # "back": yer seçimi, yakında başka şey yoksa
+	return out
 
 
 ## Kamui Kūkan mini haritası: kara boşluk üstünde kütlelerin tepeden ayak izleri (yükseldikçe açık), tutsaklar, çıkış girdabı,
@@ -1817,12 +1882,24 @@ func draw_kamui_map(c: Control, pl: Node3D, C: Vector2, R: float, span_m: float)
 	c.draw_polyline(PackedVector2Array([tip, l, r2, tip]), Color(0.1, 0.05, 0.0), 2.0)
 
 
+## Mini haritanın gösterdiği çap (m): Ayarlar > Genel ya da tuşla üç kademe (2026-12-31 oyuncu: köyde işaretler üst üste)
+const MM_CAP := [900.0, 450.0, 225.0]
+func mm_cap() -> float:
+	return MM_CAP[clampi(int(Game.settings.get("mm_zoom", 0)), 0, 2)]
+
+
+func mm_yakinlastir() -> void:
+	Game.settings["mm_zoom"] = (int(Game.settings.get("mm_zoom", 0)) + 1) % MM_CAP.size()
+	Game.save_settings()
+	Sfx.play("click", null, 1.4, 0.4)
+
+
 func _draw_minimap_markers(c: Control) -> void:
 	var pl = Game.player
 	if pl == null:
 		return
 	var R = 120.0
-	var scale = R / 450.0  # 900 m çap
+	var scale = R / (mm_cap() * 0.5)
 	var rot = deg_to_rad(pl.yaw)
 	var to_mm = func(wp: Vector3) -> Vector2:
 		var d = Vector2(wp.x - pl.global_position.x, wp.z - pl.global_position.z)
