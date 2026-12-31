@@ -25,7 +25,6 @@ var settings := {
 	"save_dir": "",   # 2026-12-04: kayıt klasörü (boş = AppData; C dolu oyuncu için başka sürücü seçilebilir)
 	"leap_mark": 0,   # daldan dala / çatıya atlama işareti: 0 halka + tuş, 1 yalnız halka, 2 gizli (atlayış yine çalışır)
 	"autosave": 10, "shake": 2, "cam_style": 0,   # otomatik kayıt (dakika, 0: kapalı); kamera sarsıntısı (0 kapalı, 1 az, 2 normal)
-	"parlaklik": 1.0, "gece_isik": 0.0,   # Ayarlar > Grafik; varsayılan görüntüyü değiştirmez
 	"discord": true,   # Discord etkinliğinde göster
 	"lang": "",   # arayüz dili: "tr" / "en" ("": bilgisayarın diline göre)
 	# ayrıntılı grafik (kalite ön ayarı bunları birlikte kurar; tek tek de değişir)
@@ -2465,6 +2464,11 @@ func load_settings() -> void:
 			settings["frame_v"] = 1
 		if not cf.has_section_key(sec, "aa"):   # ayrıntılı grafik öncesi kayıt: ayrıntılar kalite ön ayarından
 			_quality_details(int(settings["quality"]))
+		# v0.702'ye kadarki parlaklık / gece aydınlığı seçicileri: oyuncunun seçimi kaydırıcılara geçer (dosya yeniden yazılınca eski adlar kalkar)
+		if cf.has_section_key(sec, "parlaklik") and is_equal_approx(float(settings["brightness"]), 1.0):
+			settings["brightness"] = clampf(float(cf.get_value(sec, "parlaklik")), 0.5, 1.8)
+		if cf.has_section_key(sec, "gece_isik") and is_equal_approx(float(settings["night_light"]), 1.0):
+			settings["night_light"] = clampf(snappedf(1.0 + float(cf.get_value(sec, "gece_isik")) / 1.7, 0.05), 1.0, 2.0)
 		var sd: String = preload("res://scripts/core/one_copy.gd").move_custom_saves(str(settings.get("save_dir", "")))
 		if sd != str(settings.get("save_dir", "")):
 			settings["save_dir"] = sd

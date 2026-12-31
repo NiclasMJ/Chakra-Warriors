@@ -14,6 +14,8 @@ var points: PackedVector3Array = PackedVector3Array()   # elle eklenen fenerler 
 var t := 0.0
 var _nokta_n := 0
 var _nokta_t := 0.0
+var _nokta_kare := {}   # Vector2i (96 m) -> [karedeki elle eklenen fenerler, o sıradaki model ışığı sayısı]
+var _nokta_sira := {}   # kurulmayı bekleyen kareler
 var _hucre := {}     # Vector2i -> kayıtlar: [yer, tür 0 fener 1 pencere, sahibi binanın yeri, güç, çizim düğümü, sıra, ilk fenerin yeri, öbekteki fener sayısı]
 var _sahip := {}     # kaynak adı ("v:kiri", "p:120") -> [kayıtlar, çizim düğümleri]
 var _havuz := [[], []]   # tür -> [ışık, hedef parlaklık, kayıt]
@@ -67,11 +69,13 @@ static func model(nm: String, xf: Transform3D, liste: Array) -> void:
 
 
 ## Bir kaynağın (köy, harita karesi) bütün ışıkları; aynı ad yeniden gelirse eskisinin yerine geçer
-func kaydet(ad: String, liste: Array) -> void:
+## obekli: liste _obekle'den geçmiş (köy kurucusu arka planda yapar)
+func kaydet(ad: String, liste: Array, obekli := false) -> void:
 	sil(ad)
 	if liste.is_empty():
 		return
-	liste = _obekle(liste)
+	if not obekli:
+		liste = _obekle(liste)
 	var ob := {}
 	for e in liste:
 		var h := _hc(e[0])
@@ -231,6 +235,8 @@ func _process(dt: float) -> void:
 				l.visible = l.light_energy > 0.01   # enerjisi 0 olan ışık da kümeye giriyordu
 	if _mat:
 		_mat.set_shader_parameter("oyuncu", Game.player.global_position)
+	if not _nokta_sira.is_empty():
+		_nokta_isle(2500)
 	t -= dt
 	if t > 0.0:
 		return
@@ -261,20 +267,60 @@ func _process(dt: float) -> void:
 		_mat.set_shader_parameter("ortam", Vector3(oc.r, oc.g, oc.b))
 
 
+## Elle eklenen fenerler 96 m'lik karelere ayrılır, yalnız değişen kareler sıraya girer. Eskiden her köy bitişinde bütün dünyanın fenerleri tek
+## karede baştan kuruluyordu: 230-360 ms donma (2026-12-31)
 func _nokta_kur() -> void:
 	_nokta_n = points.size()
 	_nokta_t = 0.0
-	sil("nokta")
-	var l := []
+	var yeni := {}
 	for p in points:
-		var var_mi := false
-		for e in _hucre.get(_hc(p), []):   # modelden ölçülen fener zaten burada
-			if e[1] == 0 and (e[0] as Vector3).distance_squared_to(p) < 9.0:
-				var_mi = true
-				break
-		if not var_mi:
-			l.append([p, 0, p, 1.0, null, 0])
-	kaydet("nokta", l)
+		var k := Vector2i(floori(p.x / (HC * 2.0)), floori(p.z / (HC * 2.0)))
+		if not yeni.has(k):
+			yeni[k] = []
+		yeni[k].append(p)
+	for k in _nokta_kare:
+		if not yeni.has(k):
+			_nokta_sira[k] = []
+	for k in yeni:
+		if not _nokta_kare.has(k) or _nokta_kare[k][0] != yeni[k] or _nokta_kare[k][1] != _model_say(k):
+			_nokta_sira[k] = yeni[k]
+		else:
+			_nokta_sira.erase(k)
+
+
+## Karedeki, modelden ölçülen (elle eklenmemiş) ışık sayısı
+func _model_say(k: Vector2i) -> int:
+	var n := 0
+	for x in 2:
+		for y in 2:
+			n += (_hucre.get(k * 2 + Vector2i(x, y), []) as Array).size()
+	var ad := "nokta:%d,%d" % [k.x, k.y]
+	return n - ((_sahip[ad][0] as Array).size() if _sahip.has(ad) else 0)
+
+
+## Sıradaki fener karelerini kur (us: bu karede en çok bu kadar)
+func _nokta_isle(us: int) -> void:
+	var son := Time.get_ticks_usec() + us
+	while not _nokta_sira.is_empty() and Time.get_ticks_usec() < son:
+		var k: Vector2i = _nokta_sira.keys()[0]
+		var pl: Array = _nokta_sira[k]
+		_nokta_sira.erase(k)
+		var ad := "nokta:%d,%d" % [k.x, k.y]
+		sil(ad)
+		if pl.is_empty():
+			_nokta_kare.erase(k)
+			continue
+		_nokta_kare[k] = [pl, _model_say(k)]
+		var l := []
+		for p in pl:
+			var var_mi := false
+			for e in _hucre.get(_hc(p), []):   # modelden ölçülen fener zaten burada
+				if e[1] == 0 and (e[0] as Vector3).distance_squared_to(p) < 9.0:
+					var_mi = true
+					break
+			if not var_mi:
+				l.append([p, 0, p, 1.0, null, 0])
+		kaydet(ad, l)
 
 
 ## En yakın ışıkları havuza dağıtır; döner: gerçek ışığın bittiği uzaklık (uzak ışık oradan başlar). Aynı fener aynı ışıkta kalır, sınıra yaklaşan

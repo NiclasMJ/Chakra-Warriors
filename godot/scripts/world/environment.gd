@@ -569,12 +569,15 @@ func _bright() -> float:
 	return clampf(float(Game.settings.get("brightness", 1.0)), 0.5, 1.8)
 
 
-## Gece aydınlatması payı: 0 = eski karanlık gece (%50), 1 = varsayılan (%100), 2 = en aydınlık (%200). Zifiri seçiliyse 0.
+## Gecenin temel ay ışığı payı. Zifiri seçiliyse 0.
 func _night_lift(night: float) -> float:
-	if bool(Game.settings.get("dark_night", false)):
-		return 0.0
+	return 0.0 if bool(Game.settings.get("dark_night", false)) else night
+
+
+## Oyuncunun gece aydınlığı ayarı: -0.5 = en karanlık (%50), 0 = varsayılan (%100), 1.7 = en aydınlık (%200)
+func _night_extra() -> float:
 	var v := clampf(float(Game.settings.get("night_light", 1.0)), 0.5, 2.0)
-	return ((v - 0.5) * 2.0 if v < 1.0 else v) * night
+	return (v - 1.0) * (1.7 if v > 1.0 else 1.0)
 
 
 ## Duraklatmada _process durur: ayar değişince görünümü zamanı ilerletmeden bir kez yenile
@@ -592,7 +595,7 @@ func _process(dt: float) -> void:
 	var p = _pal(time_of_day)
 	var night = 1.0 - smoothstep(0.2, 0.3, time_of_day) + smoothstep(0.72, 0.82, time_of_day)
 	night = clampf(night, 0.0, 1.0)
-	env.tonemap_exposure = lerpf(0.8, 0.72, night) * _bright()
+	env.tonemap_exposure = lerpf(0.8, 0.72, night)
 	# Gökteki disk ve DirectionalLight aynı yörüngeyi kullanır.
 	var ang: float = (time_of_day - 0.25) * TAU
 	var phase: float = sin(ang)
@@ -711,14 +714,14 @@ func _process(dt: float) -> void:
 		env.ambient_light_color = env.ambient_light_color.lerp(Color(0.86, 0.95, 0.78).lerp(Color(0.42, 0.58, 0.72), night), 0.9 * orman_k)
 		env.ambient_light_sky_contribution = lerpf(env.ambient_light_sky_contribution, lerpf(0.3, 0.05, night), orman_k)
 		env.tonemap_exposure = lerpf(env.tonemap_exposure, lerpf(0.88, 1.0, night), orman_k)
-	# Ayarlar > Grafik parlaklık seçenekleri: varsayılanda (1.0 / 0) hiçbir değere dokunulmaz
-	var gece_ek := float(Game.settings.get("gece_isik", 0.0))
-	if gece_ek > 0.0 and dark_night <= 0.0 and not space and not (indoors and MAGARA_ISIK.has(Interiors.inst.inside)):
+	# Ayarlar > Görüntü parlaklık / gece aydınlığı: köy, orman ve iç mekân ışığından SONRA tek yerde; varsayılanda hiçbir değere dokunulmaz
+	var gece_ek := _night_extra()
+	if gece_ek != 0.0 and dark_night <= 0.0 and not space and not (indoors and MAGARA_ISIK.has(Interiors.inst.inside)):
 		env.ambient_light_energy *= 1.0 + gece_ek * night
 		env.tonemap_exposure *= 1.0 + gece_ek * 0.35 * night
 		if not indoors:
 			sun.light_energy *= 1.0 + gece_ek * 0.5 * night
-	env.adjustment_brightness = float(Game.settings.get("parlaklik", 1.0))
+	env.tonemap_exposure *= _bright()
 	# Tonemap/ekrana karartma uygulama: meşale, fener ve jutsu ışıkları karanlığı gerçekten delmeli.
 	RenderingServer.global_shader_parameter_set("g_dark_night", dark_night)
 	sky_mat.set_shader_parameter("dark_night", dark_night)

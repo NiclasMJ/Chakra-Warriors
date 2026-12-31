@@ -151,8 +151,7 @@ func height_world(x: float, z: float) -> float:
 ## köy kareler boyunca kurulur (tek karede 5 sn donuyordu): dilim dolunca bir kare nefes. false: köy bu arada boşaltıldı
 var _t_dilim := 0
 func _nefes(root: Node3D) -> bool:
-	var m = Engine.get_main_loop().current_scene
-	if Time.get_ticks_msec() - _t_dilim < (70 if m != null and m.get("loading") != null else 8):
+	if Time.get_ticks_msec() - _t_dilim < BuildSites.dilim("kumo", 8):
 		return true
 	await Engine.get_main_loop().process_frame
 	_t_dilim = Time.get_ticks_msec()

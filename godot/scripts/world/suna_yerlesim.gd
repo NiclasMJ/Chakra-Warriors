@@ -38,6 +38,41 @@ func _plan_al() -> Dictionary:
 
 
 ## işlevli binanın planda ayrılmış yeri (aynı türden ikinci kapı ikinci yeri alır); plan dışı oda en yakın cepheye
+func ayar_talim() -> String:   # talim sahasının modeli
+	return ""
+
+
+func _on_adlar() -> Array:
+	var ad := {ev_ad: true, kage_ad: true, "s2_tel": true, "s2_direk_cati": true, "s2_kopru": true, "s2_kopru_ayak": true, "s2_korkuluk": true, "s2_kanyon": true}
+	var pl := _plan_al()
+	if ayar_talim() != "":
+		ad[ayar_talim()] = true
+	for k in ["yapi", "esya", "kaya"]:
+		for e in pl.get(k, []):
+			ad[String(e[0])] = true
+	for k in pl["oda"]:
+		ad[String(pl["oda"][k][0])] = true
+	var out: Array = ad.keys().map(func(n): return "" if String(n).begins_with("sk_") else _yol_bul(n))
+	var so := {}
+	for k in ["esya", "asma", "ip"]:
+		for e in (pl.get("sokak", {}) as Dictionary).get(k, []):
+			so[String(e[0])] = true
+			if k == "ip" and String(e[7]) != "":
+				so[String(e[7])] = true
+	for n in so:
+		var p := SOKAK + vid + "/" + String(n) + ".glb"
+		if ResourceLoader.exists(p):
+			out.append(p)
+	var F = load("res://scripts/world/flora_bl.gd")
+	var ag := {}
+	for e in pl.get("agac", []) + pl.get("dam", []):
+		ag[String(e[0])] = true
+	for n in ag:
+		if not F._cache.has(n):
+			out.append(F._path(n))
+	return out
+
+
 func _slot(nm: String, p: Vector2) -> Array:
 	var o: Dictionary = _plan_al()["oda"]
 	for k in o:
@@ -79,6 +114,8 @@ func _kopruler() -> void:
 	var yer := {}
 	var atla := 0
 	for e in _plan_al()["yapi"]:
+		if not await _nefes():
+			return
 		var nm: String = e[0]
 		var x := float(e[1])
 		var z := float(e[2])
@@ -96,6 +133,8 @@ func _kopruler() -> void:
 		if e["nm"] == "s2_kazekage":
 			yer["0.00|-66.00"] = e
 	for b in plan["baglar"]:
+		if not await _nefes():
+			return
 		var k1 := "%.2f|%.2f" % [float(b[0]), float(b[1])]
 		var k2 := "%.2f|%.2f" % [float(b[2]), float(b[3])]
 		if yer.has(k1) and yer.has(k2):
@@ -129,6 +168,8 @@ func _ortak_esya(nm: String, x: float, z: float, yaw: float) -> bool:
 func _tezgahlar() -> void:
 	var n := 0
 	for e in _plan_al()["esya"]:
+		if not await _nefes():
+			return
 		var nm: String = e[0]
 		if nm == "s2_mezarlik":
 			_koy(nm, Transform3D(Basis(Vector3.UP, float(e[3])), Vector3(float(e[1]), gy(float(e[1]), float(e[2])), float(e[2]))))
@@ -149,10 +190,12 @@ func _tezgahlar() -> void:
 
 func _sokak_ustu() -> void:
 	plan = _plan_al()
-	_sokak()
+	await _sokak(true)
 	var ng := 0
 	var ns := 0
 	for y in yollar:
+		if not await _nefes():
+			return
 		var cv := Curve2D.new()
 		for p in (y[0] as PackedVector2Array):
 			if p.length() < 900.0:
@@ -231,6 +274,8 @@ func _agaclar() -> void:
 	var F = load("res://scripts/world/flora_bl.gd")
 	var n := 0
 	for e in _plan_al()["agac"]:
+		if not await _nefes():
+			return
 		var nm: String = e[0]
 		var x := float(e[1])
 		var z := float(e[2])
@@ -309,18 +354,23 @@ func _sokak_isik(o: Dictionary, xf: Transform3D) -> void:
 		_ekle("sk_buhar", false, _model("sk_buhar")["y"], xf * Transform3D(Basis.IDENTITY, Vector3(q[0], q[1], q[2])), Color(0, 0, 0, 1))
 
 
-func _sokak() -> void:
+## bekle: kareler boyunca (köy kurucuları); Konoha ve Kumo hemen yerleştirir (sokak_bl.gd)
+func _sokak(bekle := false) -> void:
 	var so: Dictionary = plan.get("sokak", {})
 	if so.is_empty():
 		return
 	var n := 0
 	for e in so["esya"]:
+		if bekle and not await _nefes():
+			return
 		if _sokak_parca(e[0], float(e[1]), float(e[2]), float(e[3])):
 			n += 1
 		else:
 			sokak_yok.append(Vector2(float(e[1]), float(e[2])))
 	var na := 0
 	for e in so["asma"]:      # duvara asılı: orijin kancada, yükseklik zeminden
+		if bekle and not await _nefes():
+			return
 		var p := Vector2(float(e[1]), float(e[3]))
 		var yaw := float(e[4])
 		if not _ic(p - Vector2(sin(yaw), cos(yaw)) * 0.8, ["bina"], 0.9):
@@ -331,6 +381,8 @@ func _sokak() -> void:
 		na += 1
 	var ni := 0
 	for e in so["ip"]:      # sokağın iki yakasındaki duvarlar arasında kablo; ortasında afiş
+		if bekle and not await _nefes():
+			return
 		var a := Vector3(float(e[1]), gy(float(e[1]), float(e[3])) + float(e[2]), float(e[3]))
 		var b := Vector3(float(e[4]), gy(float(e[4]), float(e[6])) + float(e[5]), float(e[6]))
 		var d := Vector2(b.x - a.x, b.z - a.z)
@@ -387,7 +439,7 @@ func _sokak_saticilar(pazar_koy: bool) -> void:
 
 func _gece_kur() -> void:
 	super._gece_kur()
-	Lights.kaydet("v:suna", _isik)
+	Lights.kaydet("v:suna", _isik, true)
 	for p in sokak_fener:
 		Lights.add(p)
 	_sokak_saticilar(false)

@@ -778,16 +778,38 @@ func _ilk_kullanim() -> void:
 	print("AÇILIŞ ilk kullanım hazırlığı %d ms" % (Time.get_ticks_msec() - t0))
 
 
-func _settle_world(en_cok := 25000) -> void:
+## Işınlanmada ekran yalnız yakın çevreyi bekler: zemin, yapılar, ağaçlar. Köylüler, klan üyeleri ve uzak bölgeler ekran kapanınca yerleşir
+const YOL_YAKIN := 350.0
+func _yol_mesgul(gecen: int, en_cok: int) -> bool:
+	if world.stream.yakin_mesgul(YOL_YAKIN) or Builder.dressing > 0 or Builder.resting > 0:
+		return true
+	if gecen > en_cok:
+		return false
+	var rm = world.get("road_map")   # hızlı bilgisayarda ekran yol dokusundan önce kalkıyor, köyün yolu bir an çimen görünüyordu (2026-12-31)
+	if rm != null and not rm.hazir(player.global_position):
+		return true
+	var pr = world.get_node_or_null("Parsel")
+	return pr != null and not pr.hazir(YOL_YAKIN)
+
+
+## yolculuk: ışınlanma. Çevre zaten kuruluysa ekran hiç açılmaz; jutsu efektleri beklenmez, en az bekleme süresi yok
+## (oyuncu 2026-12-31: "why are the loadings here now, tping to konoha was instant")
+func _settle_world(en_cok := 25000, yolculuk := false) -> void:
 	var ws = world.stream if world and "stream" in world else null
 	if ws == null:
 		return
+	if yolculuk and loading == null:
+		ws._t = 0.0   # yeni yerin eksik bölgeleri hemen sıraya girsin: hazır mı sorusu yarım saniyelik taramayı beklemesin
+		for i in 2:
+			await get_tree().process_frame
+		if not _yol_mesgul(0, en_cok):
+			return
 	if loading == null:
 		_show_loading()
 	player.set_physics_process(false)
 	BuildSites.boost = true
 	CharacterModel.hizli = true
-	ShaderWarm.fast = true   # menüde bitmediyse efekt gölgelendiricileri burada tam hızla biter (oyunda derlenmez)
+	ShaderWarm.fast = not yolculuk   # menüde bitmediyse efekt gölgelendiricileri burada tam hızla biter (oyunda derlenmez)
 	# oyuncunun içinde bulunduğu köy de beklenir: beklenmeyince ev kapısı henüz yokken oyun başlıyor, yeni oyuncu evinde değil
 	# yarım kurulmuş köyün sokağında uyanıyordu (Konoha dışındaki bütün köyler)
 	var vrec := {}
@@ -809,14 +831,17 @@ func _settle_world(en_cok := 25000) -> void:
 		await get_tree().process_frame
 		if ses != _session:
 			return   # yükleme sürerken menüye dönüldü: ekranı to_main_menu kaldırdı
-		var busy: bool = _cevre_mesgul(Time.get_ticks_msec() - t0, en_cok) or not bool(vrec.get("done", true))
+		var gecen := Time.get_ticks_msec() - t0
+		var busy: bool = (_yol_mesgul(gecen, en_cok) if yolculuk else _cevre_mesgul(gecen, en_cok)) or not bool(vrec.get("done", true))
 		quiet = 0 if busy else quiet + 1
 		_mesgul_say(son)
 		son = Time.get_ticks_msec()
 		_perde_arkasi(busy)   # iş bitince son kareler yeniden çizilir: ilk görüntünün gölgelendiricileri perde arkasında hazırlanır
+		if yolculuk and quiet > 4:
+			break
 		if quiet > 20 and Time.get_ticks_msec() - t0 > 1500 and not ShaderWarm.busy():
 			break
-		if busy or not ShaderWarm.busy():
+		if yolculuk or busy or not ShaderWarm.busy():
 			_loading_progress(clampf((Time.get_ticks_msec() - t0) / 20000.0, 0.05, 0.97), "Çevre hazırlanıyor")
 		else:
 			if isin_t0 == 0:
@@ -1177,6 +1202,8 @@ func free_from_rock() -> void:
 func _wait_village(vid: String) -> bool:
 	var vs = world.find_child("VillageStream", true, false) if world else null
 	var rec: Dictionary = vs.request(vid) if vs and vid != "konoha" else {"done": true}
+	BuildSites.yol_koyu = vid
+	BuildSites.yol_son = Time.get_ticks_msec() + 9000   # varıştaki çevre beklemesi en çok 8 sn
 	if vs:
 		vs.hold_until = Time.get_ticks_msec() + 30000   # oyuncu inene dek köy silinmesin (yer seçimi dağları görmeli)
 	if rec.get("done", true):
@@ -1194,6 +1221,7 @@ func _wait_village(vid: String) -> bool:
 	while not rec.get("done", false) and _village_alive(rec, alive):
 		_loading_progress(clampf((Time.get_ticks_msec() - t0) / 15000.0, 0.05, 0.95), LazyFx.g("Lang").t("%s kuruluyor") % Game.village(vid)["name"])
 		vs.hold_until = Time.get_ticks_msec() + 30000
+		BuildSites.yol_son = Time.get_ticks_msec() + 9000
 		await get_tree().process_frame
 		if ses != _session:
 			BuildSites.budget_ms = 8.0
@@ -1234,7 +1262,8 @@ func hira_git(p: Vector3) -> void:
 	player.velocity = Vector3.ZERO
 	player.global_position = p
 	player.reset_physics_interpolation()
-	await _settle_world(8000)
+	await _settle_world(8000, true)
+	BuildSites.yol_son = 0
 
 
 ## Bilinen bir noktaya (sığınak, gizli yer) ışınlanma: içinde olunan oda önce kapanır
@@ -1243,6 +1272,7 @@ func isinlan(p: Vector3, r := 8.0) -> void:
 	_leave_interior()
 	if not await wait_villages(Game.to_map(p)):   # hedefin köyü kurulmadan inilirse zemin boş çıkıyordu
 		return
+	BuildSites.yol_son = 0
 	player.respawn(Missions.open_ground(p, r))
 
 
@@ -1257,7 +1287,8 @@ func fast_travel(vid: String, sub := "Hızlı seyahat", title := "") -> void:
 	if vid == "kumo" and Game.kumo_bl != null:
 		dest = Game.kumo_bl.arrival()   # yeni Kumo: köy kaya iğnelerinin tepesinde, varış pazar caddesi (güney yarı çapı vadi tabanı)
 	player.respawn(dest + Vector3.UP * 0.5)   # binaların arasına sıkışmasın
-	await _settle_world(8000)   # arazi, ağaç ve köylüler yükleme ekranında kurulur (varınca bir dakika kasıyordu)
+	await _settle_world(8000, true)   # yakın arazi, yapı ve ağaçlar yükleme ekranında kurulur
+	BuildSites.yol_son = 0
 	Hud.banner(title if title != "" else v["name"], sub, Color(0.8, 0.95, 1.0))
 
 

@@ -84,6 +84,7 @@ func _ready() -> void:
 		e.time_of_day = 0.0
 		s["brightness"] = 1.0
 		s["night_light"] = 2.0
+		await _w(4.0)   # fenerler gündüzden geceye yavaş yanar: yanmaları bitmeden çekilen kare ayarın etkisi sanılıyordu
 		var z = await shot(place + "_zifiri_200")
 		s["night_light"] = 0.5
 		var z2 = await shot(place + "_zifiri_050")
@@ -121,8 +122,8 @@ func _ready() -> void:
 	var ex0 = e.env.tonemap_exposure
 	var am0 = e.env.ambient_light_energy
 	sl[0].value = 1.5
-	sl[1].value = 2.0
 	ok(is_equal_approx(e.env.tonemap_exposure, ex0 * 1.5), "duraklatmada parlaklık anında (%.2f -> %.2f)" % [ex0, e.env.tonemap_exposure])
+	sl[1].value = 2.0   # gece aydınlığı da pozlamayı oynatır: parlaklık denetlendikten sonra
 	ok(e.env.ambient_light_energy > am0 * 1.3, "duraklatmada gece aydınlığı anında (%.2f -> %.2f)" % [am0, e.env.ambient_light_energy])
 	await shot("menu")
 	sl[1].drag_started.emit()

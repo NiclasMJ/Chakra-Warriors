@@ -205,6 +205,9 @@ _nl = '\r\n' if '\r\n' in presets_orig2 else '\n'
 presets_orig2 = presets_orig2.replace('application/company_name=', 'application/file_version="%s.0"%sapplication/product_version="%s.0"%sapplication/company_name=' % (version, _nl, version, _nl), 1)
 assert 'exclude_filter="tests/*' in presets_orig2, 'export_presets.cfg dışarıda bırakma satırı değişmiş'
 open(presets, 'w', encoding='utf8', newline='').write(presets_orig2.replace('exclude_filter="tests/*', 'exclude_filter="%s' % ', '.join(excl), 1))
+# Godot çevirdiği malzemeleri (.tres -> .res) saklar ve yalnız .tres değişince yeniler: doku dosyası yokken çevrilen malzeme, doku sonradan
+# gelse de pakete DOKUSUZ giriyordu (2026-12-31: 46 köy malzemesi). Saklanan çeviriler her derlemede baştan yapılır (~60 dosya).
+shutil.rmtree(os.path.join(PROJ, '.godot', 'exported'), ignore_errors=True)
 try:
     subprocess.run([GODOT, '--log-file', os.path.join(ROOT, '_tmp', 'test_godot.log'), '--headless', '--path', PROJ, '--import'], capture_output=True)
     if _kartli:

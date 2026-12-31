@@ -70,6 +70,10 @@ func kur(v: String) -> RefCounted:
 	return self
 
 
+func ayar_talim() -> String:
+	return String(ayar.get("talim", ""))
+
+
 func boya(x: float, z: float) -> Color:
 	var l: Array = ayar["sivalar"]
 	return Color(0, float(l[absi(hash(Vector2i(roundi(x * 7.0), roundi(z * 7.0)))) % l.size()]), 0, 1)
@@ -100,64 +104,113 @@ func _model(nm: String) -> Dictionary:
 	var p := _yol_bul(nm)
 	if p.begins_with(dizin) or p == "":
 		return super._model(nm)
-	var d := {"y": null, "u": null, "sh": [], "hep": []}
-	var n: Node3D = (load(p) as PackedScene).instantiate()
-	var yuz := [{}, {}]
-	var lod := false
-	for mi in n.find_children("*", "MeshInstance3D", true, false):
-		lod = lod or String(mi.name).contains("_lod1")
-	for mi in n.find_children("*", "MeshInstance3D", true, false):
-		var ad := String(mi.name)
-		if mi.mesh == null or ad.contains("_col_") or ad.ends_with("only"):
-			continue
-		var xf := _ust(mi, n)
-		for si in mi.mesh.get_surface_count():
-			if mi.mesh.surface_get_primitive_type(si) != Mesh.PRIMITIVE_TRIANGLES:
-				continue
-			var mat: Material = mi.get_surface_override_material(si)
-			if mat == null:
-				mat = mi.mesh.surface_get_material(si)
-			if vid != "kiri" and nm.contains("karst") and mat != null and not String(mat.resource_name).contains("rock"):
-				continue   # büyütülünce yaprakları dev levha oluyor; kayanın ağaçları plandan (gerçek ağaç)
-			if nm.contains("karst") and ayar.has("kaya_renk") and mat is BaseMaterial3D:
-				if not _kaya_mat.has(mat):
-					var m2: BaseMaterial3D = mat.duplicate()
-					m2.albedo_color *= ayar["kaya_renk"]
-					_kaya_mat[mat] = m2
-				mat = _kaya_mat[mat]
-			elif nm.contains("karst") and ayar.has("kaya_renk") and _kaya_mat.is_empty():
-				_kaya_mat[mat] = mat
-				print("KAYA malzemesi: ", mat.get_class() if mat else "yok")
-			if mat is StandardMaterial3D and not mat.vertex_color_use_as_albedo and mat.albedo_texture == null and mi.mesh.surface_get_format(si) & Mesh.ARRAY_FORMAT_COLOR:   # rengi köşelerinde taşıyan parça (kaya çamı) beyaz çıkıyordu
-				if not _kose_mat.has(mat):
-					_kose_mat[mat] = mat.duplicate()
-					_kose_mat[mat].vertex_color_use_as_albedo = true
-				mat = _kose_mat[mat]
-			var a: Array = mi.mesh.surface_get_arrays(si).duplicate()
-			a[Mesh.ARRAY_BONES] = null
-			a[Mesh.ARRAY_WEIGHTS] = null
-			var am := ArrayMesh.new()
-			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-			for t in 2:
-				if lod and ((t == 0) == ad.contains("_lod1")) and not ad.contains("pine"):
-					continue
-				var k := "%d|%s" % [mat.get_rid().get_id() if mat else 0, a[Mesh.ARRAY_COLOR] != null]
-				if not yuz[t].has(k):
-					yuz[t][k] = [SurfaceTool.new(), mat]
-				(yuz[t][k][0] as SurfaceTool).append_from(am, 0, xf)
+	var h := _mb_ac(nm, p)
+	for mi in h["mi"]:
+		_mb_ekle(h, mi)
 	for t in 2:
-		if t == 1 and not lod:
-			break
-		var me := ArrayMesh.new()
-		for k in yuz[t]:
-			(yuz[t][k][0] as SurfaceTool).commit(me)
-			me.surface_set_material(me.get_surface_count() - 1, yuz[t][k][1])
-		d["u" if t == 1 else "y"] = me
+		_mb_bitir(h, t)
+	return _mb_son(h)
+
+
+## Modelin birleştirilmesi adım adım (kurulum aralarda bir kare bekleyebilsin): aç, düğüm düğüm ekle, bitir, sakla
+func _mb_ac(nm: String, p: String) -> Dictionary:
+	var n: Node3D = (load(p) as PackedScene).instantiate()
+	var mi: Array = n.find_children("*", "MeshInstance3D", true, false)
+	return {"nm": nm, "n": n, "mi": mi, "lod": mi.any(func(m): return String(m.name).contains("_lod1")), "yuz": [{}, {}],
+		"d": {"y": null, "u": null, "sh": [], "hep": []}}
+
+
+func _mb_ekle(h: Dictionary, mi: MeshInstance3D) -> void:
+	var nm: String = h["nm"]
+	var lod: bool = h["lod"]
+	var yuz: Array = h["yuz"]
+	var ad := String(mi.name)
+	if mi.mesh == null or ad.contains("_col_") or ad.ends_with("only"):
+		return
+	var xf := _ust(mi, h["n"])
+	for si in mi.mesh.get_surface_count():
+		if mi.mesh.surface_get_primitive_type(si) != Mesh.PRIMITIVE_TRIANGLES:
+			continue
+		var mat: Material = mi.get_surface_override_material(si)
+		if mat == null:
+			mat = mi.mesh.surface_get_material(si)
+		if vid != "kiri" and nm.contains("karst") and mat != null and not String(mat.resource_name).contains("rock"):
+			continue   # büyütülünce yaprakları dev levha oluyor; kayanın ağaçları plandan (gerçek ağaç)
+		if nm.contains("karst") and ayar.has("kaya_renk") and mat is BaseMaterial3D:
+			if not _kaya_mat.has(mat):
+				var m2: BaseMaterial3D = mat.duplicate()
+				m2.albedo_color *= ayar["kaya_renk"]
+				_kaya_mat[mat] = m2
+			mat = _kaya_mat[mat]
+		elif nm.contains("karst") and ayar.has("kaya_renk") and _kaya_mat.is_empty():
+			_kaya_mat[mat] = mat
+			print("KAYA malzemesi: ", mat.get_class() if mat else "yok")
+		if mat is StandardMaterial3D and not mat.vertex_color_use_as_albedo and mat.albedo_texture == null and mi.mesh.surface_get_format(si) & Mesh.ARRAY_FORMAT_COLOR:   # rengi köşelerinde taşıyan parça (kaya çamı) beyaz çıkıyordu
+			if not _kose_mat.has(mat):
+				_kose_mat[mat] = mat.duplicate()
+				_kose_mat[mat].vertex_color_use_as_albedo = true
+			mat = _kose_mat[mat]
+		var a: Array = mi.mesh.surface_get_arrays(si).duplicate()
+		a[Mesh.ARRAY_BONES] = null
+		a[Mesh.ARRAY_WEIGHTS] = null
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		for t in 2:
+			if lod and ((t == 0) == ad.contains("_lod1")) and not ad.contains("pine"):
+				continue
+			var k := "%d|%s" % [mat.get_rid().get_id() if mat else 0, a[Mesh.ARRAY_COLOR] != null]
+			if not yuz[t].has(k):
+				yuz[t][k] = [SurfaceTool.new(), mat]
+			(yuz[t][k][0] as SurfaceTool).append_from(am, 0, xf)
+
+
+func _mb_bitir(h: Dictionary, t: int) -> void:
+	if t == 1 and not h["lod"]:
+		return
+	var yuz: Array = h["yuz"]
+	var me := ArrayMesh.new()
+	for k in yuz[t]:
+		(yuz[t][k][0] as SurfaceTool).commit(me)
+		me.surface_set_material(me.get_surface_count() - 1, yuz[t][k][1])
+	h["d"]["u" if t == 1 else "y"] = me
+
+
+func _mb_son(h: Dictionary) -> Dictionary:
+	var n: Node3D = h["n"]
 	for cs in n.find_children("*", "CollisionShape3D", true, false):
-		d["sh"].append([cs.shape, _ust(cs, n)])
+		h["d"]["sh"].append([cs.shape, _ust(cs, n)])
 	n.free()
-	_m[nm] = d
-	return d
+	_m[h["nm"]] = h["d"]
+	return h["d"]
+
+
+## planın kit modelleri yerleşimden önce kareler boyunca birleştirilir (oyuncu evi, han, lokanta tek karede 160 ms takıyordu)
+func _on_bekle() -> bool:
+	if not await super._on_bekle():
+		return false
+	var ad := {kage_ad: true, String(ayar.get("talim", "")): true}
+	for k in plan["oda"]:
+		ad[String(plan["oda"][k][0])] = true
+	for k in ["yapi", "kaya", "esya"]:
+		for e in plan.get(k, []):
+			ad[String(e[0])] = true
+	for nm in ad:
+		var p := _yol_bul(nm)
+		if _m.has(nm) or p == "" or p.begins_with(dizin) or nm.begins_with("sk_"):
+			continue
+		var h := _mb_ac(nm, p)
+		for mi in h["mi"]:
+			_mb_ekle(h, mi)
+			if not await _nefes():
+				h["n"].free()
+				return false
+		for t in 2:
+			_mb_bitir(h, t)
+			if not await _nefes():
+				h["n"].free()
+				return false
+		_mb_son(h)
+	return true
 
 
 static func _ust(n: Node3D, kok: Node) -> Transform3D:
@@ -256,6 +309,8 @@ func _kopruler() -> void:
 			if _bos(r0):
 				_bina(o[0], float(o[1]), float(o[2]), float(o[3]), r0)
 	for e in plan["yapi"]:
+		if not await _nefes():
+			return
 		var r := _rect(float(e[1]), float(e[2]), float(e[3]), O2["FP"][e[0]], -0.2)
 		var ramp := String(e[0]).ends_with("rampa")
 		if not ramp and (not _bos(r, ["nokta"]) or not _duz(r, gy(float(e[1]), float(e[2])))):
@@ -263,6 +318,8 @@ func _kopruler() -> void:
 			continue
 		_bina(e[0], float(e[1]), float(e[2]), float(e[3]), r, not ramp)
 	for e in plan["kaya"]:
+		if not await _nefes():
+			return
 		var s := float(e[4])
 		var sy := float(e[5]) if e.size() > 5 else s
 		var x := float(e[1])
@@ -281,6 +338,8 @@ func _kopruler() -> void:
 			Steam.add(Vector3(C.x + x, gy(x, z) + 1.0, C.z + z))
 		_isaret(_rect(x, z, float(e[3]), _kaya_iz(e[0], s)), "bina")
 	sayim["atlanan"] = atla
+	if not await _nefes():
+		return
 	_yariklar()
 
 
@@ -351,6 +410,8 @@ func _yariklar() -> void:
 func _tezgahlar() -> void:
 	var n := 0
 	for e in plan["esya"]:
+		if not await _nefes():
+			return
 		var nm: String = e[0]
 		var x := float(e[1])
 		var z := float(e[2])
@@ -371,7 +432,7 @@ func _tezgahlar() -> void:
 			if nm.contains("stall"):
 				tezgah_xf.append(Transform3D(Basis(Vector3.UP, yaw), Vector3(C.x + x, gy(x, z), C.z + z)))
 	sayim["plan_esya"] = n
-	_sokak()
+	await _sokak(true)
 
 
 func _sokak_ustu() -> void:
@@ -387,10 +448,12 @@ func _teller() -> bool:
 
 
 func _agaclar() -> void:
-	super._agaclar()
+	await super._agaclar()
 	var F = load("res://scripts/world/flora_bl.gd")
 	var n := 0
 	for e in plan.get("dam", []):   # kule damındaki ağaçlar (kulesi kurulmadıysa yok)
+		if not await _nefes():
+			return
 		var x := float(e[1])
 		var z := float(e[2])
 		if e.size() < 7 and not _ic(Vector2(x, z), ["bina"]):
@@ -411,7 +474,7 @@ func _kanyon(_v: Dictionary) -> void:
 
 func _gece_kur() -> void:
 	sonlar[vid] = self
-	Lights.kaydet("v:" + vid, _isik)
+	Lights.kaydet("v:" + vid, _isik, true)
 	for p in sokak_fener:      # _noktalar köyün eski fener listesini sildikten sonra
 		Lights.add(p)
 	_saticilar()

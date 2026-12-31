@@ -151,6 +151,9 @@ func _rect(x: float, z: float, yaw: float, f: Array, pay := 0.0) -> Dictionary:
 
 static func _carp(a: Dictionary, b: Dictionary) -> bool:
 	var d: Vector2 = b["c"] - a["c"]
+	var enc: float = a["hx"] + a["hz"] + b["hx"] + b["hz"]
+	if d.length_squared() > enc * enc:   # köşegenleri bile değmez
+		return false
 	for e in [a["u"], a["v"], b["u"], b["v"]]:
 		var ra: float = a["hx"] * absf((a["u"] as Vector2).dot(e)) + a["hz"] * absf((a["v"] as Vector2).dot(e))
 		var rb: float = b["hx"] * absf((b["u"] as Vector2).dot(e)) + b["hz"] * absf((b["v"] as Vector2).dot(e))
@@ -208,12 +211,8 @@ func yol(x: float, z: float) -> float:
 
 
 func _yol_kur() -> bool:
-	ym.resize(YM_N * YM_N)
-	ym.fill(-9.0)
 	var c2 := Vector2(C.x, -C.z)
 	for rl in Game.roads:
-		if not await _nefes():
-			return false
 		var pts: PackedVector2Array = rl["pts"]
 		var hw: float = {"road": 7.2, "street": 8.1, "path": 2.4, "lane": 4.2}.get(String(rl["kind"]), 7.2)
 		var run := PackedVector2Array()
@@ -221,22 +220,56 @@ func _yol_kur() -> bool:
 			var q := Vector2(p.x - c2.x, -(p.y - c2.y))
 			if q.length() < 1500.0:
 				run.append(q)
-		if run.size() < 2:
-			continue
-		yollar.append([run, hw, String(rl["kind"])])
+		if run.size() >= 2:
+			yollar.append([run, hw, String(rl["kind"])])
+	# ızgara yatay bantlara bölünür, bantlar arka planda yan yana hesaplanır
+	var n := clampi(OS.get_processor_count() - 1, 1, 8)
+	var bant: Array = []
+	bant.resize(n)
+	var kilit := Mutex.new()
+	var g := WorkerThreadPool.add_group_task(_yol_bandi.bind(n, yollar, bant, kilit), n, -1, true)
+	while not WorkerThreadPool.is_group_task_completed(g):
+		await Engine.get_main_loop().process_frame
+	WorkerThreadPool.wait_for_group_task_completion(g)
+	for b in bant:
+		ym.append_array(b)
+	return await _nefes()
+
+
+## yol haritasının i. bandı (iş parçacığında): yalnız sokağın dokunduğu hücreler gezilir
+static func _yol_bandi(i: int, n: int, yl: Array, bant: Array, kilit: Mutex) -> void:
+	var z0 := YM_N * i / n
+	var z1 := YM_N * (i + 1) / n
+	var m := PackedFloat32Array()
+	m.resize((z1 - z0) * YM_N)
+	m.fill(-9.0)
+	for y in yl:
+		var run: PackedVector2Array = y[0]
+		var hw: float = y[1]
 		var pad := hw + 9.0
 		for k in run.size() - 1:
 			var a := run[k]
 			var ab := run[k + 1] - a
 			var l2 := maxf(ab.length_squared(), 0.001)
-			for zi in range(maxi(0, int((minf(a.y, a.y + ab.y) - pad + YM_R) * 0.5)), mini(YM_N - 1, int((maxf(a.y, a.y + ab.y) + pad + YM_R) * 0.5) + 1) + 1):
-				for xi in range(maxi(0, int((minf(a.x, a.x + ab.x) - pad + YM_R) * 0.5)), mini(YM_N - 1, int((maxf(a.x, a.x + ab.x) + pad + YM_R) * 0.5) + 1) + 1):
+			for zi in range(maxi(z0, int((minf(a.y, a.y + ab.y) - pad + YM_R) * 0.5)), mini(z1 - 1, int((maxf(a.y, a.y + ab.y) + pad + YM_R) * 0.5) + 1) + 1):
+				var t0 := 0.0
+				var t1 := 1.0
+				if absf(ab.y) > 0.01:   # parçanın bu satıra yetişen bölümü
+					var u0 := (zi * 2 - YM_R - pad - 1.0 - a.y) / ab.y
+					var u1 := (zi * 2 - YM_R + pad + 1.0 - a.y) / ab.y
+					t0 = clampf(minf(u0, u1), 0.0, 1.0)
+					t1 = clampf(maxf(u0, u1), 0.0, 1.0)
+				var xa := a.x + ab.x * t0
+				var xb := a.x + ab.x * t1
+				var o0 := (zi - z0) * YM_N
+				for xi in range(maxi(0, int((minf(xa, xb) - pad + YM_R) * 0.5)), mini(YM_N - 1, int((maxf(xa, xb) + pad + YM_R) * 0.5) + 1) + 1):
 					var q := Vector2(xi * 2 - YM_R, zi * 2 - YM_R) - a
 					var v := hw - (q - ab * clampf(q.dot(ab) / l2, 0.0, 1.0)).length()
-					var o := zi * YM_N + xi
-					if v > ym[o]:
-						ym[o] = v
-	return true
+					if v > m[o0 + xi]:
+						m[o0 + xi] = v
+	kilit.lock()
+	bant[i] = m
+	kilit.unlock()
 
 
 func _yolsuz(r: Dictionary, pay := 0.0) -> bool:
@@ -336,15 +369,18 @@ func _agaclar() -> void:
 # ------------------------------------------------------------------ kurulum
 var _t_dilim := 0
 ## köy kareler boyunca kurulur: dilim dolunca bir kare nefes (yükleme ekranındaysa dilim uzun). false: köy bu arada silindi
+var _olu := false
 func _nefes() -> bool:
+	if _olu:
+		return false
 	if Time.get_ticks_msec() - _t_dilim < _dilim_ms:
 		return true
 	await Engine.get_main_loop().process_frame
 	_t_dilim = Time.get_ticks_msec()
 	if not is_instance_valid(root) or not root.is_inside_tree():
+		_olu = true
 		return false
-	var m = root.get_tree().current_scene
-	_dilim_ms = 70 if m != null and m.get("loading") != null else 9
+	_dilim_ms = BuildSites.dilim(vid)
 	return true
 
 
@@ -370,39 +406,95 @@ func build(node: Node3D, v: Dictionary, doors: Array) -> void:
 	root.name = "SunaBL"
 	node.add_child(root)
 	root.global_position = Vector3(C.x, 0.0, C.z)
+	_on_iste()
 	if not await _yol_kur():
+		return
+	if not await _on_bekle():
 		return
 	var t1 := Time.get_ticks_msec()
 	_buyukler(v)
-	_kapilar(doors)
+	await _kapilar(doors)
+	if not await _nefes():
+		return
 	_noktalar_ayir()
-	_kopruler()
-	_tezgahlar()
+	await _kopruler()
+	await _tezgahlar()
+	if not await _nefes():
+		return
 	_tezgah_noktalari()
 	if not await _cepheler():
 		return
 	if not await _dolgu():
 		return
 	var t2 := Time.get_ticks_msec()
-	_sokak_ustu()
+	await _sokak_ustu()
 	if not await _esyalar():
 		return
-	_agaclar()
+	await _agaclar()
 	if not await _arsalar():
 		return
 	if not await _teller():
 		return
-	_kanyon(v)
+	await _kanyon(v)
+	if not await _nefes():
+		return
 	var t3 := Time.get_ticks_msec()
 	_noktalar(node)
 	if not await _bas():
 		return
+	if not await _isik_obekle():
+		return
 	_gece_kur()
-	_kisiler(node)
+	await _kisiler(node)
+	if not await _nefes():
+		return
+	_on.clear()
 	if OS.get_environment("S2D") != "":
 		denetle()
 	son = self
 	print("SUNA BL: %d bina, %s | yol %d, yerleşim %d, eşya %d, çizim %d ms" % [binalar.size(), sayim, t1 - t0, t2 - t1, t3 - t2, Time.get_ticks_msec() - t3])
+
+
+# ------------------------------------------------------------------ ön yükleme: planın modelleri yol haritası hesaplanırken arka planda okunur
+var _on: Array = []        # yüklenen sahneler (kurulum bitene dek bellekte)
+var _on_yol := {}
+
+
+## modelin dosyası ("" = yok)
+func _yol_bul(nm: String) -> String:
+	var p := dizin + nm + ".glb"
+	return p if ResourceLoader.exists(p) else ""
+
+
+## planda adı geçen modeller (yerleşim betiği doldurur)
+func _on_adlar() -> Array:
+	return []
+
+
+func _on_iste() -> void:
+	for p in _on_adlar():
+		if p != "" and not _on_yol.has(p) and ResourceLoader.load_threaded_request(p, "PackedScene") == OK:
+			_on_yol[p] = true
+
+
+func _on_bekle() -> bool:
+	for p in _on_yol:
+		while ResourceLoader.load_threaded_get_status(p) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			await Engine.get_main_loop().process_frame
+		_on.append(ResourceLoader.load_threaded_get(p))
+	_on_yol.clear()
+	return await _nefes()
+
+
+## ışıkların öbeklenmesi (köyde binlerce): arka planda
+func _isik_obekle() -> bool:
+	var out: Array = []
+	var g := WorkerThreadPool.add_task(func() -> void: out.append(Lights._obekle(_isik)), true)
+	while not WorkerThreadPool.is_task_completed(g):
+		await Engine.get_main_loop().process_frame
+	WorkerThreadPool.wait_for_task_completion(g)
+	_isik = out[0]
+	return await _nefes()
 
 
 ## genel temizliğin bıraktığı kod yapımı parçalar: havada asılı tabela yazıları, sözleşme salonunun eski kulübesi
@@ -471,6 +563,8 @@ func _kapilar(doors: Array) -> void:
 	var yerler: Array = []
 	var yerine := {}
 	for it in sira:
+		if not await _nefes():
+			return
 		var room := String(it.get("room", ""))
 		oda_simdi = room
 		var nm := ""
@@ -691,6 +785,13 @@ func _teller() -> bool:
 		if not ix.has(k):
 			ix[k] = []
 		ix[k].append(i)
+	_kop_ix.clear()
+	for r in rects:
+		if r["tur"] == "kopru":
+			for k in _hucre(r):
+				if not _kop_ix.has(k):
+					_kop_ix[k] = []
+				_kop_ix[k].append(r)
 	var dip := func(e: Dictionary, to: Vector3) -> Vector3:
 		if e["m"] != null:
 			return e["m"]
@@ -746,25 +847,38 @@ func _teller() -> bool:
 	return true
 
 
+var _kop_ix := {}          # 24 m hücre -> köprüler
+var _tel_r := {}           # bina türü -> telin değebileceği en büyük uzaklık
 func _tel_acik(pa: Vector3, pb: Vector3, sark: float, a: Dictionary, b: Dictionary) -> bool:
+	var qs := PackedVector3Array()
 	for s in range(1, 12):
 		var t := s / 12.0
 		var q := pa.lerp(pb, t) + Vector3.UP * (2.0 - 4.0 * t * (1.0 - t) * sark)
-		for r in grid.get(Vector2i(floori(q.x / 24.0), floori(q.z / 24.0)), []):
-			if r["tur"] == "kopru" and _carp({"c": Vector2(q.x, q.z), "u": Vector2.RIGHT, "v": Vector2.DOWN, "hx": 0.8, "hz": 0.8}, r):
+		qs.append(q)
+		for r in _kop_ix.get(Vector2i(floori(q.x / 24.0), floori(q.z / 24.0)), []):
+			if _carp({"c": Vector2(q.x, q.z), "u": Vector2.RIGHT, "v": Vector2.DOWN, "hx": 0.8, "hz": 0.8}, r):
 				return false
-		var yakin: Array = []
-		for dx in [-1, 0, 1]:
-			for dz in [-1, 0, 1]:
-				yakin.append_array(ix.get(Vector2i(floori(q.x / 36.0) + dx, floori(q.z / 36.0) + dz), []))
-		for ei in yakin:
-			var e: Dictionary = binalar[ei]
-			if is_same(e, a) or is_same(e, b) or (e["xf"] as Transform3D).origin.distance_squared_to(q) > 900.0:
-				continue
-			var l: Vector3 = (e["xf"] as Transform3D).affine_inverse() * q
-			var f: Array = O2.FP[e["nm"]]
-			if l.x > float(f[0]) - 0.8 and l.x < float(f[1]) + 0.8 and l.z < float(f[3]) and l.z > -float(f[2]) - 0.8 and l.y < float(O2.YUK[e["nm"]]) + 0.4:
-				return false
+	var a2 := Vector2(pa.x, pa.z)
+	var b2 := Vector2(pb.x, pb.z)
+	for cx in range(floori((minf(a2.x, b2.x) - 30.0) / 36.0), floori((maxf(a2.x, b2.x) + 30.0) / 36.0) + 1):
+		for cz in range(floori((minf(a2.y, b2.y) - 30.0) / 36.0), floori((maxf(a2.y, b2.y) + 30.0) / 36.0) + 1):
+			for ei in ix.get(Vector2i(cx, cz), []):
+				var e: Dictionary = binalar[ei]
+				var xf: Transform3D = e["xf"]
+				var o2 := Vector2(xf.origin.x, xf.origin.z)
+				var nm: String = e["nm"]
+				var f: Array = O2.FP[nm]
+				if not _tel_r.has(nm):
+					_tel_r[nm] = minf(30.0, Vector2(maxf(absf(f[0]), absf(f[1])) + 0.8, maxf(absf(f[3]), absf(f[2]) + 0.8)).length()) + 0.05
+				if Geometry2D.get_closest_point_to_segment(o2, a2, b2).distance_to(o2) > float(_tel_r[nm]) or is_same(e, a) or is_same(e, b):
+					continue
+				var ters := xf.affine_inverse()
+				for q in qs:
+					if xf.origin.distance_squared_to(q) > 900.0:
+						continue
+					var l: Vector3 = ters * q
+					if l.x > float(f[0]) - 0.8 and l.x < float(f[1]) + 0.8 and l.z < float(f[3]) and l.z > -float(f[2]) - 0.8 and l.y < float(O2.YUK[nm]) + 0.4:
+						return false
 	return true
 
 
@@ -798,6 +912,8 @@ func _korkuluk() -> void:
 	for e in binalar:
 		if not O2.KOPRU.has(e["nm"]):
 			continue
+		if not await _nefes():
+			return
 		var h := _hub(e)
 		var R: float = float(h[1]) - 0.12
 		var n := roundi(TAU * R / 1.5)
@@ -812,7 +928,9 @@ func _korkuluk() -> void:
 
 
 func _kanyon(v: Dictionary) -> void:
-	_korkuluk()
+	await _korkuluk()
+	if not await _nefes():
+		return
 	var kb := StaticBody3D.new()
 	kb.name = "Kanyon"
 	root.add_child(kb)
@@ -972,7 +1090,30 @@ func _noktalar(node: Node3D) -> void:
 func _kisiler(node: Node3D) -> void:
 	var n := 0
 	var kn := 0
-	for b in node.get_tree().root.find_children("*", "CharacterBody3D", true, false):
+	# sahne ağacı parça parça taranır (tek seferde ~90 ms sürüyordu)
+	var dal: Array = [node.get_tree().root]
+	var kisi: Array = []
+	for kademe in 4:
+		var alt: Array = []
+		for d in dal:
+			if d.get_child_count() > 400:
+				alt.append(d)
+				continue
+			for c in d.get_children():
+				if c is CharacterBody3D:
+					kisi.append(c)
+				alt.append(c)
+		dal = alt
+	for d in dal:
+		if not await _nefes():
+			return
+		if is_instance_valid(d):
+			kisi.append_array(d.find_children("*", "CharacterBody3D", true, false))
+	for b in kisi:
+		if not await _nefes():
+			return
+		if not is_instance_valid(b) or not b.is_inside_tree():
+			continue
 		var p: Vector3 = b.global_position
 		if Vector2(p.x - C.x, p.z - C.z).length() > 1000.0 or p.y - C.y > 4.0 or b is TrainingDummy:
 			continue
@@ -1102,6 +1243,8 @@ func _bas() -> bool:
 		g["mi"] = mi
 	var golge := 0
 	for k in _g:
+		if not await _nefes():
+			return false
 		if not k[2] and _g.has([k[0], k[1], true]) and not String(k[1]).begins_with("agac_") \
 			and (not String(k[1]).begins_with("sk_") or _g[k]["mi"].cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON) \
 			and load("res://scripts/world/golge_bl.gd").tak(_g[k]["mi"], _g[[k[0], k[1], true]]["mi"], SK_YAKIN if String(k[1]).begins_with("sk_") else NEAR):

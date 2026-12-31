@@ -129,6 +129,11 @@ static func add_lane(a: Vector2, e: Vector2, half := 2.4, dirt := false) -> void
 	lanes_dirty = true
 
 
+## Bu yerin yol / çimen dokusu çizilmiş mi (değilse arazi hâlâ önceki yerin yollarını gösterir)
+func hazir(p: Vector3) -> bool:
+	return _pending == 0 and texture != null and Vector2(p.x, p.z).distance_to(center) < RECENTER + 100.0
+
+
 func _process(dt: float) -> void:
 	if _pending > 0:
 		return

@@ -125,12 +125,20 @@ class VillageStream extends Node3D:
 		var cam = get_viewport().get_camera_3d()
 		var p: Vector3 = Game.player.global_position if Game.player else (cam.global_position if cam else Vector3.ZERO)
 		var m = Vector2(p.x, -p.z)
-		for v in Game.world_info["villages"]:
+		# Yolculukta yalnız gidilen köy kurulur, komşusu varıştan sonra. Oyun sürerken köyler sırayla (önce en yakını) kurulur:
+		# ikisi birden kurulunca her kareden iki dilim yiyordu.
+		var ana = get_tree().current_scene
+		var yukl: bool = ana != null and ana.get("loading") != null
+		var bekle: bool = Time.get_ticks_msec() < BuildSites.yol_son or (not yukl and built.values().any(func(r): return not r["done"]))
+		var sirali: Array = Game.world_info["villages"].duplicate()
+		sirali.sort_custom(func(a, b): return m.distance_squared_to(Vector2(a["x"], a["y"])) < m.distance_squared_to(Vector2(b["x"], b["y"])))
+		for v in sirali:
 			var id: String = v["id"]
 			if id == "konoha" or not Game.KURULU.has(id):
 				continue
 			var d = m.distance_to(Vector2(v["x"], v["y"])) - float(v["r"])
-			if d < VILLAGE_BUILD_R and not built.has(id):
+			if d < VILLAGE_BUILD_R and not built.has(id) and not bekle:
+				bekle = not yukl
 				var node = Node3D.new()
 				node.name = "Koy_" + id
 				add_child(node)
@@ -318,6 +326,18 @@ static var _ylast := 0
 ## Oyun sırasında kareye yayılan tüm kurulumların (bölge yapıları, peyzaj) ORTAK bütçesi: her iş kendi payını ayrı alınca
 ## 12 bölge aynı anda kurulurken kare ~140 ms'ye çıkıyordu (yükleme sonrası 2 dk FPS 7)
 const FRAME_BUDGET_MS := 2.5   # 8 ms'de çizimle birlikte kare 16 ms'yi aşıyor, FPS 35'e iniyordu
+## Yolculuğun hedef köyü ve yolculuğun en geç bitişi (msn; kendiliğinden geçer): o sürede başka köy kurulmaya başlamaz,
+## yarım kalmış olan da yükleme ekranının geniş payını almaz
+static var yol_koyu := ""
+static var yol_son := 0
+## köy kurucusunun bir karede kullanabileceği süre (msn)
+static func dilim(vid: String, oyunda := 9) -> int:
+	var m = Engine.get_main_loop().current_scene
+	if m == null or m.get("loading") == null:
+		return oyunda
+	return oyunda if vid != yol_koyu and Time.get_ticks_msec() < yol_son else 70
+
+
 static var boost := false   # yükleme ekranı: bütçe büyük (oyun akmıyor)
 static var _bf := -1
 static var _bf_t := 0
