@@ -810,7 +810,7 @@ l_english:
  world_awakening: "AWAKENING"
  world_withered_along_with_divine_tree: "Withered along with the Divine Tree"
  world_roots_divine_tree: "Roots of the Divine Tree"
- world_revival_needs_rinnegan_all_nine: "The revival requires the Rinnegan and all nine Tailed Beasts (sealed in a jar, sealed inside you, or bound with the Mangekyō)."
+ world_revival_needs_rinnegan_all_nine: "The revival requires the Rinnegan and all nine Tailed Beasts (sealed in a jar, sealed inside you, bound with the Mangekyō, or sealed in the statue while you lead the Akatsuki)."
  world_nine_eyes_gedo_mazo_opened: "The nine eyes of the Gedō Mazō opened and the statue turned into the Ten-Tails. With Rikudō Jūbi Kyūin you can draw it into your body."
  world_i_joined_nine_beasts_gedo: "I joined the nine beasts in the Gedō Mazō and revived the Ten-Tails."
  world_ninja_2: "A ninja"
@@ -1166,3 +1166,4 @@ l_english:
  world_no_longer_part_two_villages_can: "{x} is no longer part of {x2}. The two villages can go to war again."
  world_broke_away: "{x} broke away from {x2}."
  world_log_fought_off_pursuers: "Fought off the pursuers and got away alive"
+ world_old_age_news: "{who} died of old age at {n}."

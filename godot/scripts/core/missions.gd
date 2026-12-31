@@ -44,6 +44,8 @@ func quiet() -> bool:
 		return true   # arena deneme sürümü: araya olay / doğuş girmez
 	if Game.has_meta("kamui_space"):
 		return true   # oyuncu Kamui boyutunda: dünyada olay / doğuş yok
+	if Game.has_meta("time_skip"):
+		return true   # zaman atlanıyor: dünya yalnız kayıtta işler, sahne / ulak / doğuş yok
 	if Game.has_meta("etkinlik_suruyor"):
 		return true   # şenlik oyunu / köy müsabakası sürüyor
 	if LazyFx.g("Friends").toren():

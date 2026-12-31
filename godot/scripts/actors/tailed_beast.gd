@@ -212,6 +212,12 @@ func _wild_foe() -> Node3D:
 	return _wf
 
 
+## Saldırı menzili: hedef bundan uzaktaysa canavar yalnız peşinden koşar. Bazı teknikler doğrudan hedefin altında patlar
+## (Funkatsu, Kazan-u...): menzil yokken kilometrelerce uzaktaki canavarın lavı oyuncunun ayağının dibinde çıkıyordu (2026-12-30)
+func reach() -> float:
+	return maxf(160.0, height * 4.0)
+
+
 ## Saldırılacak hedef: vahşi canavar _wild_foe; müttefik canavar sahibinin komutuna göre (varsayılan: en yakın düşman)
 func _foe() -> Node3D:
 	if ally_owner == null:
@@ -235,7 +241,8 @@ func _foe() -> Node3D:
 	if ally_owner is Enemy:
 		# düşman jinchūriki'nin canavar formu sahibinin hedefine saldırır (en yakındaki antrenman kuklasına dönüyordu)
 		var ot = ally_owner.target
-		if ot != null and is_instance_valid(ot) and not ot.is_dead() and Combat.hostile(self, ot):
+		# hedef gerçekten uzaklaştıysa bırakır: dönüşen taşıyıcının kendi takip sınırı bu sırada işlemiyor, canavar sonsuza dek kovalıyordu
+		if ot != null and is_instance_valid(ot) and not ot.is_dead() and Combat.hostile(self, ot) and global_position.distance_to(ot.global_position) < reach() * 2.0:
 			return ot
 	var best = null
 	var bd = 160.0
@@ -389,7 +396,7 @@ func _physics_process(dt: float) -> void:
 	else:
 		rig.run_target = 0.0
 		rig.move_speed = move_toward(rig.move_speed, 0.0, dt * 2.0)
-	if atk_cd <= 0.0:
+	if atk_cd <= 0.0 and dist <= reach():
 		_choose(dist)
 
 
@@ -715,6 +722,8 @@ func _element_attack() -> void:
 	if pl == null:
 		return
 	var dist = (pl.global_position - global_position).length()
+	if dist > reach():
+		return   # hazırlanırken hedef uzaklaştı (Hiraishin, hızlı yolculuk)
 	# teknik ölçeği: dev ama oyuncunun ekranını kaplamayacak kadar (alan teknikleri oyuncunun çevresine iner)
 	var ts = height / 8.0   # oyuncunun tam dönüşümüyle aynı (eskiden 3.5'te kesiliyordu: 115 m Kurama'nın teknikleri gövdesinin üçte biri, "küçücük alan")
 	var key = elem_key if elem_key != "" else LazyFx.g("BijuuArts").pick_key(id, dist, ts)

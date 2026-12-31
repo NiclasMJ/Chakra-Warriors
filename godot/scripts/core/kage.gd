@@ -1590,13 +1590,24 @@ func _process(dt: float) -> void:
 			Exams.flags().erase("kage_elect")
 			inaugurate()
 		return
-	var k = st()
-	_ensure_squads()
 	_decor_t -= dt
 	if _decor_t <= 0.0:
 		_decor_t = 2.0
 		if not is_instance_valid(_decor):
 			decorate()
+	_office_days(dt)
+
+
+## Zaman atlama (TimeSkip): sahnesiz yönetim akışı — Kage değişimleri, oyuncu Kage ise takımlar ve köyün günleri
+func skip_tick(dt: float) -> void:
+	_reign_tick(dt)
+	if is_kage():
+		_office_days(dt)
+
+
+func _office_days(dt: float) -> void:
+	var k = st()
+	_ensure_squads()
 	k["t"] = float(k["t"]) + dt
 	for sq in k["squads"]:
 		if sq["status"] == "hazır":

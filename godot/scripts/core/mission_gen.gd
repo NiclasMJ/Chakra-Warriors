@@ -162,10 +162,14 @@ static func specs(here: String, ranks: Array, n: int) -> Array:
 	return out
 
 
+## Rütbeye göre çıkabilen görev kalıpları (zaman atlama da buradan okur)
+const PATS := {"D": ["collect", "collect", "defend", "chase"], "C": ["collect", "defend", "camp", "escort", "rescue", "patrol", "chase", "investigate", "duel"],
+	"B": ["camp", "escort", "rescue", "stealth", "investigate", "defend", "duel", "patrol"], "A": ["camp", "escort", "stealth", "defend", "duel", "rescue"],
+	"S": ["camp", "stealth"]}
+
+
 static func _one(here: String, r: String, rng: RandomNumberGenerator) -> Dictionary:
-	var pats = {"D": ["collect", "collect", "defend", "chase"], "C": ["collect", "defend", "camp", "escort", "rescue", "patrol", "chase", "investigate", "duel"],
-		"B": ["camp", "escort", "rescue", "stealth", "investigate", "defend", "duel", "patrol"], "A": ["camp", "escort", "stealth", "defend", "duel", "rescue"],
-		"S": ["camp", "stealth"]}[r]
+	var pats: Array = PATS[r]
 	var p: String = _rand(pats, rng)
 	var foe = _foe(r, here, rng)
 	var giver = _person(rng)

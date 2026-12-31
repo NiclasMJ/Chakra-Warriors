@@ -68,6 +68,8 @@ static func add(text: String, col: Color, cat := "") -> void:
 	if cat == "":
 		cat = classify(raw)
 	var shown := Keys.fix(Lang.t(raw))
+	if Game.has_meta("time_skip"):
+		LazyFx.g("TimeSkip").on_log(shown, cat, col)
 	if not entries.is_empty():
 		var last: Dictionary = entries[-1]
 		if String(last["text"]) == shown and now_s() - float(last["at"]) < 30.0:

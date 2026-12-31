@@ -187,6 +187,9 @@ static func on_death(p: Dictionary) -> void:
 		var q: Dictionary = r[0]
 		if not WorldPeople.alive(q):
 			continue
+		if p.get("natural", false):   # yaşlılık: yalnız kayda geçer
+			WorldPeople.log_event(q, Lang.f("family_died_2", {"inverse": _inverse(r[1], p), "who": Lang.who(p)}))
+			continue
 		q["grief"] = true
 		# yasın ağırlığı (2026-11-25): çocuğunu kaybeden en ağır, kardeş / eş, sonra ebeveynini kaybeden
 		var gw = float({"babası": 1.0, "annesi": 1.0, "kardeşi": 0.9, "eşi": 0.9, "oğlu": 0.8, "kızı": 0.8}.get(String(r[1]), 0.7))

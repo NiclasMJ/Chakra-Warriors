@@ -61,7 +61,7 @@ l_english:
  friends_news_was_injured_mission_hospital: "News: {who} was injured on a mission and is in the hospital."
  friends_died_mission: "{who} ({rel}) died on a mission"
  friends_didnt_come_back_from_mission: "{who}... never came back from a mission. {who?He|She|They} fought for this village. I'll do the same... I think."
- friends_news_lost_their_life_mission: "News: {who}'s {rel} lost their life on a mission."
+ friends_news_lost_their_life_mission: "News: {who} lost {rel} on a mission."
  friends_fled_from: "Fled from {who}"
  friends_news_ninja_has_deserted_village: "News: a ninja has deserted the village — {who} (Bingo Book)"
  friends_used_be: "Used to be your {bond}"

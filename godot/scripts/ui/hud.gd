@@ -824,6 +824,9 @@ func _haber_gelsin(text: String) -> bool:
 
 
 func msg(text: String, col := Color(1, 1, 1), dur := 3.5) -> void:
+	if Game.has_meta("time_skip"):   # zaman atlama: ekranda değil, konsolda
+		LazyFx.g("NotifyLog").add(text, col)
+		return
 	var haber := Lang.src(text).begins_with("Haber: ")
 	if haber and not _haber_gelsin(text):
 		return
@@ -837,6 +840,8 @@ func msg(text: String, col := Color(1, 1, 1), dur := 3.5) -> void:
 
 
 func float_text(text: String, col: Color) -> void:
+	if Game.has_meta("time_skip"):
+		return
 	var l = LazyFx.g("UI").label(text, 24, col, HORIZONTAL_ALIGNMENT_CENTER)
 	l.add_theme_constant_override("outline_size", 8)
 	l.set_anchors_preset(Control.PRESET_CENTER)
@@ -874,6 +879,8 @@ func banner(title: String, sub: String, col: Color, kayda := true) -> void:
 	banner_kare = Engine.get_process_frames()
 	if kayda:
 		LazyFx.g("NotifyLog").add(("%s — %s" % [title, sub]) if sub != "" else title, col, "important")
+	if Game.has_meta("time_skip"):
+		return
 	for c in banner_box.get_children():
 		c.queue_free()
 	if _region_tw != null and _region_tw.is_valid():
@@ -979,6 +986,9 @@ var forced_speaker: Node3D = null   # hizmet noktasının bağlı olduğu kişi 
 var last_dialog := ""   # son diyalog metni (testler ve hata ayıklama)
 var last_options: Array = []
 func dialog(title: String, text: String, options: Array) -> void:
+	if Game.has_meta("time_skip"):   # zaman atlama: karar isteyen konuşma sorulur, gerisi konsola yazılır
+		LazyFx.g("TimeSkip").on_dialog(title, text, options)
+		return
 	if is_instance_valid(Ceremony.cur) and not Ceremony.cur.dialogs_ok:
 		Ceremony.cur.queued.append([title, text, options])   # tören sürerken açılan pencere (takım haberi vb.) törenden sonra
 		return

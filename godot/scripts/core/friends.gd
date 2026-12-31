@@ -1003,7 +1003,7 @@ static func _romance_opts(id: String) -> Array:
 			need2.append(Lang.tf("friends_bond_85", {"n": b}))
 		if dating < 1800.0:
 			need2.append(Lang.tf("friends_more_min_together", {"dating": int((1800.0 - dating) / 60.0)}))
-		if spouse_id() != "":
+		if spouse_id() != "" and String((all().get(spouse_id(), {}) as Dictionary).get("status", "")) != "öldü":   # dul yeniden evlenebilir
 			need2.append(Lang.t("$friends_youre_already_married$"))
 		if Wedding.pending():
 			if String(pr()["wedding"].get("id", "")) == id:
@@ -2508,18 +2508,23 @@ func _betrayal_event(id: String) -> void:
 
 
 ## Birlikte görev / öldürme bağı artırır (takımdakiler)
+## Takımındaki öğrencinin görev tecrübesi: yeterince görevden sonra rütbesi yükselir (zaman atlama da bunu çağırır)
+static func student_mission(f0: Dictionary, rank: String) -> void:
+	f0["sm"] = int(f0.get("sm", 0)) + {"D": 1, "C": 1, "B": 2, "A": 3, "S": 4}.get(rank, 1)
+	var need = [6, 20, 45]
+	var rk = int(f0.get("rank", 0))
+	if rk < 3 and int(f0["sm"]) >= int(need[rk]):
+		f0["rank"] = rk + 1
+		log_event(f0, Lang.f("friends_became_thanks_training", {"rank_label": rank_label(f0)}))
+		Hud.banner(Lang.f("friends_student_became", {"rank_label": rank_label(f0).to_upper()}), Lang.f("friends_grew_up_missions_they_went", {"who": Lang.who(f0)}), Color(0.7, 0.9, 1.0))
+
+
 static func on_mission_done(rank: String) -> void:
 	var risk: Array = {"D": [0.0, 0.03], "C": [0.005, 0.08], "B": [0.012, 0.12], "A": [0.025, 0.18], "S": [0.04, 0.22]}.get(rank, [0.01, 0.1])
 	for id in party_ids():
 		var f0: Dictionary = all()[id]
 		if f0.get("student", false):
-			f0["sm"] = int(f0.get("sm", 0)) + {"D": 1, "C": 1, "B": 2, "A": 3, "S": 4}.get(rank, 1)
-			var need = [6, 20, 45]
-			var rk = int(f0.get("rank", 0))
-			if rk < 3 and int(f0["sm"]) >= int(need[rk]):
-				f0["rank"] = rk + 1
-				log_event(f0, Lang.f("friends_became_thanks_training", {"rank_label": rank_label(f0)}))
-				Hud.banner(Lang.f("friends_student_became", {"rank_label": rank_label(f0).to_upper()}), Lang.f("friends_grew_up_missions_they_went", {"who": Lang.who(f0)}), Color(0.7, 0.9, 1.0))
+			student_mission(f0, rank)
 		var r = randf()
 		if r < float(risk[0]):
 			LazyFx.g("KinDrama").slain_far(String(id), Lang.f("friends_lost_their_life_rank_mission", {"rank": rank}))
@@ -2952,7 +2957,7 @@ static func revive(id: String) -> void:
 	if f.is_empty() or String(f.get("status", "")) != "öldü":
 		return
 	f["status"] = ""
-	for k in ["buried", "died_t", "killer"]:
+	for k in ["buried", "died_t", "killer", "life"]:
 		f.erase(k)
 	log_event(f, "$friends_gedo_brought_back_life_with$")
 

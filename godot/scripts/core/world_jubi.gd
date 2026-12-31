@@ -47,6 +47,12 @@ static func stage() -> String:
 	return String(D()["stage"])
 
 
+## On Kuyruk dünyayı tehdit ediyor mu: diriliyor, köyleri vuruyor, ağaç dikili ya da rüya sürüyor. Oyuncunun bedenindeyken ("host")
+## ya da emrindeyken ("mine") tehdit yok
+static func threat() -> bool:
+	return stage() in ["revive", "boss", "tree", "dream"]
+
+
 ## Dokuz canavar ve Rinnegan sende: heykeli çağırma tekniği Güç şartı aranmadan öğrenilir (yoksa On Kuyruk hiç gelmiyordu)
 static func _heykel_ogret() -> void:
 	var ln: Array = Game.profile.get("learned", [])
@@ -339,6 +345,11 @@ static func _tint(a: float) -> void:
 static func _revive() -> void:
 	var d = D()
 	var p = collector()
+	if p.is_empty() and WorldAkatsuki.player_leads():   # diriliş beklerken oyuncu başa geçti: dolu heykel ona kalır
+		d["by"] = "player"
+		d["stage"] = "gather"
+		_unmark()
+		return
 	if p.is_empty():
 		WorldNews.headline("$world_owner_gedo_mazo_died_before$", Color(0.8, 0.9, 1.0))
 		_release()

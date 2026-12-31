@@ -324,10 +324,10 @@ static func _bond_death(p: Dictionary) -> void:
 		match String(b[1]):
 			"hocası":
 				WorldPeople.log_event(q, Lang.f("world_their_student_died", {"who": Lang.who(p)}))
-				q["grief"] = true
+				q["grief"] = q.get("grief", false) or not p.get("natural", false)
 			"öğrencisi":
 				WorldPeople.log_event(q, Lang.f("world_their_teacher_died", {"who": Lang.who(p)}))
-				q["grief"] = true
+				q["grief"] = q.get("grief", false) or not p.get("natural", false)
 			"rakibi":
 				WorldPeople.log_event(q, Lang.f("world_their_rival_died_theres_no", {"who": Lang.who(p)}))
 				q.erase("behind")
@@ -731,7 +731,7 @@ static func on_death(p: Dictionary, why: String) -> void:
 	var kv = String(p.get("kage", ""))
 	if kv != "":
 		p.erase("kage")
-		Kage.succeed(kv, "öldü")   # Kage olan gerçek kişi öldü: köy halef seçer
+		Kage.succeed(kv, why if p.get("natural", false) else "öldü")   # Kage olan gerçek kişi öldü: köy halef seçer
 	var fid = friend_of(String(p["id"]))
 	if fid == "":
 		return

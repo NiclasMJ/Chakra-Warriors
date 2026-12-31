@@ -2891,6 +2891,8 @@ func _save_pos() -> Array:
 func save_game() -> bool:
 	if profile.is_empty():
 		return false
+	if has_meta("time_skip"):
+		return true   # zaman atlama başında ve sonunda kaydeder, ortasında yarım kayıt yok
 	_flush_saves()   # süren arka plan yazması bitsin: aynı yuvaya iki yazıcı aynı .tmp / .bak'ı kullanmasın
 	_save_gen += 1
 	if player:
@@ -2996,7 +2998,7 @@ func _flush_saves() -> void:
 
 
 func save_game_async(notify := false) -> void:
-	if profile.is_empty() or _save_busy:
+	if profile.is_empty() or _save_busy or has_meta("time_skip"):
 		return
 	var t0 := Time.get_ticks_usec()
 	if player:

@@ -810,7 +810,7 @@ l_turkish:
  world_awakening: "UYANIŞ"
  world_withered_along_with_divine_tree: "Tanrı Ağacı'yla birlikte kurudu"
  world_roots_divine_tree: "Tanrı Ağacı'nın kökleri"
- world_revival_needs_rinnegan_all_nine: "Diriliş için Rinnegan ve dokuz canavar gerekli (mühür kabında, kendi içinde ya da Mangekyō ile boyun eğdirilmiş)."
+ world_revival_needs_rinnegan_all_nine: "Diriliş için Rinnegan ve dokuz canavar gerekli (mühür kabında, kendi içinde, Mangekyō ile boyun eğdirilmiş ya da Akatsuki'nin lideriyken heykele mühürlenmiş)."
  world_nine_eyes_gedo_mazo_opened: "Gedō Mazō'nun dokuz gözü açıldı ve heykel On Kuyruk'a dönüştü. Rikudō Jūbi Kyūin ile onu bedenine çekebilirsin."
  world_i_joined_nine_beasts_gedo: "Dokuz canavarı Gedō Mazō'da birleştirip On Kuyruk'u dirilttim."
  world_ninja_2: "Bir ninja"
@@ -1166,3 +1166,4 @@ l_turkish:
  world_no_longer_part_two_villages_can: "{x} artık {x2}'in parçası değil. İki köy arasında yeniden savaş çıkabilir."
  world_broke_away: "{x}, {x2}'den ayrıldı."
  world_log_fought_off_pursuers: "Peşine düşenleri püskürtüp sağ kurtuldu"
+ world_old_age_news: "{who}, {n} yaşında yaşlılıktan öldü."

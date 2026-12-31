@@ -1780,7 +1780,7 @@ static func pause(main: Node) -> void:
 	root.add_child(LazyFx.g("UI").spacer(0, 26, false))
 	var items = [["$missions_continue$", "play", func(): main.resume()], ["$menus_ninja_menu_2$", "bag", func(): ninja_menu(main, last_tab())],
 		["$menus_equipment_outfits$", "armor", func(): ninja_menu(main, "wardrobe")], ["$menus_jutsu$", "scroll", func(): ninja_menu(main, "jutsu")],
-		["$menus_map$", "map", func(): region_map(main)], ["Ayarlar", "settings", func(): settings(func(): pause(main))],
+		["$menus_map$", "map", func(): region_map(main)], ["$timeskip_title$", "hourglass", func(): LazyFx.g("TimeSkipMenu").setup(main)], ["Ayarlar", "settings", func(): settings(func(): pause(main))],
 		["$menus_save$", "save", func():
 			if Game.save_game():
 				Hud.msg("$menus_game_saved$", Color(0.6, 1, 0.6))],
@@ -2152,7 +2152,7 @@ const SET_SEALS := {"Ayarlar": "設", "Kontroller": "操", "Genel": "基", "Gör
 	"Oyun": "遊", "Ekran": "映", "Grafik": "彩", "Dünya": "界", "Kamera": "眼", "Kare Hızı": "速", "Ses Düzeyi": "音",
 	"Fare ve Tuşlar": "操", "Hareket": "走", "Dövüş": "闘", "Modlar ve çağrı": "術", "Eşya ve etkileşim": "具",
 	"Menüler": "巻", "Jutsu yuvaları": "印", "Sabit": "固", "Hileler": "秘", "Hile Kuralları": "秘", "Nasıl Yapılır": "書", "Anında": "急", "Göz Ver": "眼",
-	"Jutsu Aç": "術", "Güç ve Rütbe": "力", "Kuyruklu Canavar": "獣", "Eşya Ver": "具", "Işınlanma ve Dünya": "界"}
+	"Jutsu Aç": "術", "Güç ve Rütbe": "力", "Kuyruklu Canavar": "獣", "Eşya Ver": "具", "Işınlanma ve Dünya": "界", "$timeskip_title$": "時"}
 static var _set_tab := "general"
 static var _set_focus := -1          # klavye / kol ile seçili satır (yeniden çizimde korunur)
 static var _diamond: Texture2D = null

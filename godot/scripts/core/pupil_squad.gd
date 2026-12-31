@@ -216,7 +216,8 @@ static func _grow(f: Dictionary, amt: float) -> void:
 	var before = float(f.get("pupil_lv", 6.0))
 	var nv = before + amt
 	f["pupil_lv"] = nv
-	if int(nv) > int(before):
+	var every := 5.0 if Game.has_meta("time_skip") else 1.0   # zaman atlamada konsol dolmasın: 5 Güçte bir
+	if int(nv / every) > int(before / every):
 		Hud.msg(Lang.f("misc_improved_power", {"who": Lang.who(f), "n": int(nv)}), Color(0.7, 0.95, 0.7))
 	chunin_check(f)
 
@@ -238,16 +239,34 @@ static func arch_of(f: Dictionary) -> Dictionary:
 	return LazyFx.g("Friends").arch(f)
 
 
+## Emrinde bir genin takımı var mı (jōnin ve üstü, kaçak değil)
+static func has_team() -> bool:
+	return String(data().get("state", "")) == "active" and int(pr().get("rank", 0)) >= 3 and not Orgs.is_rogue()
+
+
+## Takım bu rütbedeki göreve gelir mi: yalnız D/C/B (öğrencileri A/S'ye götürmezsin)
+static func comes_on(rank: String) -> bool:
+	return has_team() and bool(data().get("follow", true)) and rank in MISSION_GAIN
+
+
+## Birlikte bitirilen görevin öğrencilere kazandırdığı. mul: tecrübe payı (zaman atlamada kısa süren görev daha az öğretir)
+static func reward(rank: String, mul := 1.0) -> void:
+	for id in ids():
+		var f: Dictionary = LazyFx.g("Friends").all().get(id, {})
+		if _in_team(f):
+			_grow(f, float(MISSION_GAIN.get(rank, 0.6)) * mul)
+			if mul >= 1.0 or randf() < mul:
+				LazyFx.g("Friends").add_bond(id, 3, true)
+	data()["missions"] = int(data().get("missions", 0)) + 1
+
+
 # ------------------------------------------------------------------ dünyada eşlik
 func _active() -> bool:
-	var d = data()
-	if d.is_empty() or d.get("state", "") != "active" or not bool(d.get("follow", true)):
-		return false
-	if Game.player == null or not is_instance_valid(Game.player) or int(pr().get("rank", 0)) < 3 or Orgs.is_rogue():
+	if Game.player == null or not is_instance_valid(Game.player):
 		return false
 	var m = Missions.active()
-	if m.is_empty() or not String(m.get("rank", "")) in MISSION_GAIN:
-		return false   # yalnız D/C/B görevlerinde (öğrencileri A/S'ye götürmezsin)
+	if m.is_empty() or not comes_on(String(m.get("rank", ""))):
+		return false
 	if Exams.cur != "" or int(ChuninExam.stage) != 0:
 		return false
 	if Interiors.inst and Interiors.inst.inside != "":
@@ -351,13 +370,7 @@ func _mission_end_tick() -> void:
 		return
 	if _mkey != "" and m.is_empty():
 		if tot >= _mdone:
-			var g = float(MISSION_GAIN.get(_mkey, 0.6))
-			for id in ids():
-				var f: Dictionary = LazyFx.g("Friends").all().get(id, {})
-				if _in_team(f):
-					_grow(f, g)
-					LazyFx.g("Friends").add_bond(id, 3, true)
-			data()["missions"] = int(data().get("missions", 0)) + 1
+			reward(_mkey)
 			Hud.msg("$misc_students_returned_from_mission_with$", Color(0.7, 0.95, 0.7), 4.0)
 		_mkey = ""
 		_mdone = 0

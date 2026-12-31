@@ -46,7 +46,7 @@ static func tarz() -> String:
 
 ## Haber beklemeye alındıysa true: çağıran hiçbir şey göstermez, zamanı gelince aynı kapıdan yeniden verilir
 static func beklet(tur: String, metin: String, col: Color, ek := "") -> bool:
-	if _ac or Game.profile.is_empty() or Game.player == null or tarz() != "yol":
+	if _ac or Game.has_meta("time_skip") or Game.profile.is_empty() or Game.player == null or tarz() != "yol":
 		return false
 	var hepsi := Lang.src(metin) + " " + Lang.src(ek)
 	var ad := String(Game.profile.get("name", ""))

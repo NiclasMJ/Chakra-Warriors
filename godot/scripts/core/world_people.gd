@@ -429,6 +429,7 @@ static func vname(vid: String) -> String:
 
 # ------------------------------------------------------------------ dünya döngüsü
 func world_tick() -> void:
+	LazyFx.g("OldAge").tick()   # ömrü dolanlar
 	var ids = all().keys().filter(func(k): return alive(all()[k]))
 	if ids.is_empty():
 		return
@@ -561,6 +562,9 @@ static func _die(p: Dictionary, why: String, kesin := false) -> void:
 		return
 	var c: Dictionary = all()[cid]
 	if not alive(c):
+		return
+	if p.get("natural", false):   # yaşlılık: yas kaçırmaz, göz uyandırmaz
+		log_event(c, Lang.f("world_lost_their_relative", {"who": Lang.who(p)}))
 		return
 	c["grief"] = true
 	log_event(c, Lang.f("world_lost_their_relative", {"who": Lang.who(p)}))

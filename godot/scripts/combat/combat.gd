@@ -1820,7 +1820,7 @@ func _pop_ok(pos: Vector3) -> bool:
 var _pop_tok := 6.0
 var _pop_ms := 0
 func popup_text(pos: Vector3, text: String, col := Color(1, 1, 1)) -> void:
-	if quiet:
+	if quiet or Game.has_meta("time_skip"):
 		return
 	if not _pop_ok(pos):
 		return

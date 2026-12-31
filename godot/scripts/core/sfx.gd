@@ -90,6 +90,8 @@ var _last_ms := {}
 var _pf_frame := -1
 var _pf_n := 0
 func play(name: String, pos = null, pitch := 1.0, vol := 1.0) -> void:
+	if name != "click" and Game.has_meta("time_skip"):
+		return   # zaman atlama: yılların para / seviye sesleri üst üste çalmasın
 	if pos != null:
 		# duyulmayacak ses kurulmaz (kalabalık savaş ölçümü: çalma başına çözücü kurulumu): duyma sınırının (120 m) dışı ve
 		# aynı karede 6'dan fazla yeni konumlu ses (üst üste binen vuruşlar tek tek ayırt edilmiyor)

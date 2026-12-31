@@ -90,7 +90,7 @@ static func gain(p: Dictionary, key: String, amount: float) -> void:
 			Combat.popup_text(Game.player.global_position + Vector3.UP * 2.1, "%s %.2f" % [NAMES.get(key, key), nv], Color(0.55, 0.85, 0.95))
 	# ikinci / üçüncü chakra doğası: ninjutsu 40 / 75'te seçim (eski yetenek ağacı düğümü yerine)
 	# (her tam puanda bakılır: eski kayıtta eşiği çoktan geçmiş ya da seçimi kapatmış oyuncu da hakkını alır)
-	if key == "ninjutsu" and int(nv) > int(v) and p == Game.profile and el_bekliyor(p):
+	if key == "ninjutsu" and int(nv) > int(v) and p == Game.profile and el_bekliyor(p) and not Game.has_meta("time_skip"):   # zaman atlamada seçim bitince sorulur
 		# dövüşün ortasında pencere açılmaz (tıklarken kapanıp hak kayboluyordu): haber verilir, seçim Ustalık sekmesinde durur
 		if Game.player and is_instance_valid(Game.player) and Game.player.in_fight():
 			Hud.msg("$misc_new_chakra_nature_has_opened_pick$", Color(0.6, 0.95, 1.0), 7.0)
@@ -157,12 +157,18 @@ static func rakip_gor(lv: float) -> void:
 
 
 static func rakip_kat(p: Dictionary) -> float:
-	var g := float(power(p))
-	if Game.now() - _rakip_t > RAKIP_SN:
+	if Game.has_meta("time_skip"):
+		return 1.0   # zaman atlama rakibini kendi hesaplar (TimeSkip._add)
+	return oran(float(power(p)), _rakip_lv if Game.now() - _rakip_t <= RAKIP_SN else 0.0)
+
+
+## g Gücündeki ninjaya, lv Gücündeki rakip ne kadar öğretir (lv 0 = rakipsiz çalışma)
+static func oran(g: float, lv: float) -> float:
+	if lv <= 0.0:
 		return lerpf(1.0, 0.05, clampf((g - 30.0) / 70.0, 0.0, 1.0))
 	if g < 15.0:
 		return 1.0
-	var r := _rakip_lv / g
+	var r := lv / g
 	return lerpf(0.08, 1.0, clampf((r - 0.4) / 0.5, 0.0, 1.0)) if r < 0.9 else clampf(1.0 + (r - 0.9) * 1.25, 1.0, 1.75)
 
 

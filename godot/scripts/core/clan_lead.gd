@@ -462,7 +462,7 @@ static func tick(dt: float) -> void:
 		Game.profile.erase("clan_lead")
 		Hud.banner(T("$clans_clan_chose_new_head$"), T("$clans_elders_no_longer_listen_former_head$"), Color(1, 0.6, 0.5))
 		return
-	if Kage.is_kage():
+	if Kage.is_kage() or Game.has_meta("time_skip"):   # zaman atlama: cevap veremeyeceğin istek gelmez
 		return
 	var q: Dictionary = l.get("req", {})
 	if q.is_empty():

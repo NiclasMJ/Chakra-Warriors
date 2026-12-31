@@ -337,6 +337,9 @@ static func _coup(vid: String, c: String) -> void:
 	var r := rec(vid, c)
 	r["plot"] = 2
 	if player_kage_of(vid):
+		if Game.has_meta("time_skip"):
+			LazyFx.g("TimeSkip").on_coup(vid, c)   # zaman atlanıyor: dur ve sor
+			return
 		var at_home: bool = LazyFx.g("VillageFall").vid_at(Game.player.global_position, 1.1) == vid
 		if at_home and not Game.player.is_dead():
 			_live_start(vid, c)

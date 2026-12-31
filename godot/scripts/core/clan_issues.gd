@@ -94,6 +94,9 @@ static func _rep_of(vid: String, c: String) -> String:
 
 ## Köydeysen klanın bir üyesi yanına yürüyüp haber verir ve Kage kulesini işaretler (iç mekânda / köy dışında haber kulede bekler)
 static func messenger(vid: String, c: String, msg: String, anbu := false, wp_vid := "", who := "", look := {}, opts := []) -> void:
+	if Game.has_meta("time_skip"):   # zaman atlama: ulak yürümez, sözü iletilir
+		Hud.dialog(who if who != "" and who != "klan" else ("$clans_anbu_messenger$" if anbu else CP().cn(c)), msg, opts)
+		return
 	while LazyFx.g("Friends").toren():   # cenazede kimse iş konuşmaya gelmez (2026-12-25: elçinin penceresi vedayı kapatıyordu)
 		await Game.get_tree().create_timer(2.0).timeout
 	var pl = Game.player

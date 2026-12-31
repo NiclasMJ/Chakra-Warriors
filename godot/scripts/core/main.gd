@@ -817,6 +817,10 @@ func _route(e: InputEvent) -> void:
 			return
 	if mode != "game":
 		return
+	if LazyFx.g("TimeSkipMenu").open():   # zaman atlama ekranı: Esc kendi işini yapar, öbür kısayollar bekler
+		if e.is_action_pressed("pause"):
+			LazyFx.g("TimeSkipMenu").escape()
+		return
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_F3, KEY_F4, KEY_F5]:   # performans paneli
 		if perf_panel == null:
 			_make_perf_panel()
