@@ -32,9 +32,9 @@ static func ac() -> void:
 	bg.add_child(kok)
 	var v: VBoxContainer = U.vbox(14)
 	kok.add_child(v)
-	v.add_child(U.header(T("Dosya: %s") % String(o["ad"]), 26))
+	v.add_child(U.header(Lang.tf("misc_case", {"who": String(o["ad"])}), 26))
 	var kalan := maxi(0, int(TK().SURE) - (int(TK().bugun()) - int(d["gun"])))
-	v.add_child(U.label(T("Dosya sende. Kalan süre: %d gün. Yanılma hakkın: %d.") % [kalan, int(d["hak"])], 16, U.MUTED))
+	v.add_child(U.label(Lang.tf("menus_case_yours_days_left_wrong_accusations", {"n": kalan, "n2": int(d["hak"])}), 16, U.MUTED))
 	var orta: HBoxContainer = U.hbox(22)
 	orta.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(orta)
@@ -61,27 +61,27 @@ static func _sol(o: Dictionary, d: Dictionary) -> Control:
 	var c: VBoxContainer = U.vbox(10)
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.add_child(c)
-	c.add_child(U.label(T("Yaptıkları"), 18, U.GOLD, HORIZONTAL_ALIGNMENT_LEFT, true))
+	c.add_child(U.label(T("$menus_what_they_did$"), 18, U.GOLD, HORIZONTAL_ALIGNMENT_LEFT, true))
 	for x in o["olay"]:
 		var g := int(TK().bugun()) - int(x["gun"])
-		c.add_child(_yazi((T("Bugün") if g <= 0 else T("%d gün önce") % g) + ": " + String(x["tx"]), 15, U.TEXT, 405))
-	c.add_child(U.label(T("İzler"), 18, U.GOLD, HORIZONTAL_ALIGNMENT_LEFT, true))
+		c.add_child(_yazi((T("$menus_today$") if g <= 0 else Lang.tf("world_d_ago", {"n": g})) + ": " + String(x["tx"]), 15, U.TEXT, 405))
+	c.add_child(U.label(T("$menus_traces$"), 18, U.GOLD, HORIZONTAL_ALIGNMENT_LEFT, true))
 	for s in d["delil"]:
 		c.add_child(_yazi("•  " + String(TK().delil_yazi(String(s[0]), s[1])), 16, Color(0.8, 0.93, 1.0), 405))
-	c.add_child(U.label(T("Sözler"), 18, U.GOLD, HORIZONTAL_ALIGNMENT_LEFT, true))
+	c.add_child(U.label(T("$menus_statements$"), 18, U.GOLD, HORIZONTAL_ALIGNMENT_LEFT, true))
 	if not TK()._g(o, "tanik"):
-		c.add_child(_yazi(T("O gece sokakta olan iki kişi var, daha dinlemedin."), 15, U.MUTED, 405))
+		c.add_child(_yazi(T("$menus_two_people_out_street_night_have$"), 15, U.MUTED, 405))
 	else:
 		var sira := [0, 1] if int(d["sira"]) == 0 else [1, 0]
 		for i in sira:
 			var s: Array = d["soz"][i]
 			if not bool(s[3]) and TK()._g(o, "yalan"):
-				c.add_child(_yazi(T("%s: yalan söylediğini kabul etti.") % String(s[4]), 15, U.MUTED, 405))
+				c.add_child(_yazi(Lang.tf("menus_admitted_lying", {"x": String(s[4])}), 15, U.MUTED, 405))
 				continue
 			c.add_child(_yazi("%s: «%s»" % [String(s[4]), String(TK().soz_yazi(String(s[0]), s[1]))], 16, Color(1.0, 0.9, 0.72), 405))
 			if not TK()._g(o, "vurdu"):
 				var ix: int = i
-				var b: Button = U.button(T("Bu söz izlerle çelişiyor, yüzüne vur"), func(): TK().yuzune_vur(o, ix), 360)
+				var b: Button = U.button(T("$menus_contradicts_traces_confront$"), func(): TK().yuzune_vur(o, ix), 360)
 				b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 				c.add_child(b)
 	return sc
@@ -91,7 +91,7 @@ static func _sag(o: Dictionary, d: Dictionary, sag: VBoxContainer) -> void:
 	var U = LazyFx.g("UI")
 	var sup: Array = d["sup"]
 	_sec = clampi(_sec, 0, sup.size() - 1)
-	sag.add_child(U.label(T("O kapıya eli uzanan beş kişi"), 18, U.GOLD, HORIZONTAL_ALIGNMENT_LEFT, true))
+	sag.add_child(U.label(T("$menus_five_who_could_reach_door$"), 18, U.GOLD, HORIZONTAL_ALIGNMENT_LEFT, true))
 	var h: HBoxContainer = U.hbox(12)
 	sag.add_child(h)
 	for i in sup.size():
@@ -99,49 +99,49 @@ static func _sag(o: Dictionary, d: Dictionary, sag: VBoxContainer) -> void:
 	var bitti := String(d["son"]) != ""
 	var adlar := sup.map(func(id): return String(WorldPeople.get_p(String(id)).get("name", "?")))
 	if not bitti:
-		sag.add_child(LazyFx.g("Menus")._arrow_row("Şüpheli", adlar, _sec, func(i: int):
+		sag.add_child(LazyFx.g("Menus")._arrow_row("$menus_suspect$", adlar, _sec, func(i: int):
 			_sec = i
 			ac.call_deferred()))
 	else:
-		sag.add_child(_yazi({"tutuk": T("Köstebek bulundu ve tutuklandı."), "cift": T("Köstebek artık senin yazdığını götürüyor. Yuvada nöbet az."), "kac": T("Köstebek köyden çıktı. Borcunu yuvanın yerini söyleyerek ödedi.")}[String(d["son"])], 17, Color(0.75, 0.95, 0.8), 620))
+		sag.add_child(_yazi({"tutuk": T("$menus_mole_found_arrested$"), "cift": T("$menus_mole_now_carries_what_write_hideout$"), "kac": T("$menus_mole_left_village_paid_debt_telling$")}[String(d["son"])], 17, Color(0.75, 0.95, 0.8), 620))
 	var sid := String(sup[_sec])
 	var mesgul: bool = not Missions.active().is_empty()
 	var git := func(tur: String, kim := ""):
 		if not Missions.active().is_empty():
-			Hud.msg(T("Elindeki görevi bitir, sonra."), Color(1, 0.8, 0.5))
+			Hud.msg(T("$kage_finish_current_mission_first$"), Color(1, 0.8, 0.5))
 			return
 		Hud.close_dialog()
 		Missions.accept(TK().gorev(o, tur, kim))
 	var r1: HBoxContainer = U.hbox(12)
 	sag.add_child(r1)
 	if not bitti:
-		r1.add_child(U.button(T("Kartı geri al") if d["ele"].get(sid, false) else T("Bu kişiyi ele"), func():
+		r1.add_child(U.button(T("$menus_restore_card$") if d["ele"].get(sid, false) else T("$menus_rule_one_out$"), func():
 			d["ele"][sid] = not bool(d["ele"].get(sid, false))
 			ac.call_deferred(), 240))
-		r1.add_child(U.primary(T("Bununla yüzleş"), func(): git.call("yuzles", sid), 260))
+		r1.add_child(U.primary(T("$menus_confront_one$"), func(): git.call("yuzles", sid), 260))
 	sag.add_child(U.spacer(0, 4, false))
-	sag.add_child(U.label(T("Yapılacaklar"), 18, U.GOLD, HORIZONTAL_ALIGNMENT_LEFT, true))
+	sag.add_child(U.label(T("$menus_next_steps$"), 18, U.GOLD, HORIZONTAL_ALIGNMENT_LEFT, true))
 	var r2: HBoxContainer = U.hbox(12)
 	sag.add_child(r2)
 	if not TK()._g(o, "tanik"):
-		r2.add_child(U.button(T("Tanıkları dinle"), func(): git.call("tanik"), 230))
+		r2.add_child(U.button(T("$menus_hear_witnesses$"), func(): git.call("tanik"), 230))
 	if not TK()._g(o, "defter"):
-		r2.add_child(U.button(T("Nöbet defterini oku"), func():
+		r2.add_child(U.button(T("$menus_read_watch_book$"), func():
 			if LazyFx.g("VillageFall").vid_at(Game.player.global_position, 1.0) != String(o["vid"]):
-				Hud.msg(T("Defter köyde, Kage binasında."), Color(1, 0.8, 0.5))
+				Hud.msg(T("$menus_book_village_kage_building$"), Color(1, 0.8, 0.5))
 				return
 			TK().defter(o)
 			Sfx.play("pickup", Game.player.global_position, 0.5, 1.3)
 			ac.call_deferred(), 260))
 	if not TK()._g(o, "kurye"):
-		r2.add_child(U.button(T("Gece kuryeyi izle"), func(): git.call("kurye"), 250))
+		r2.add_child(U.button(T("$menus_follow_night_courier$"), func(): git.call("kurye"), 250))
 	var y := int(d["yuva"])
 	if y > 0:
-		r2.add_child(U.primary(T("Yuvaya baskın"), func(): git.call("baskin"), 230))
-	sag.add_child(_yazi([T("Yuvanın yeri bilinmiyor. Kuryeyi izle, yalancıyı konuştur ya da köstebeği bul."), T("Yuvanın yeri biliniyor ama örgüt tetikte: başları orada olmayabilir. Kuryeyi görünmeden izlersen emin olursun."),
-		T("Yuvanın yeri biliniyor, başları içeride. Baskın gece yapılır.")][y], 15, U.MUTED, 620))
+		r2.add_child(U.primary(T("$menus_raid_hideout$"), func(): git.call("baskin"), 230))
+	sag.add_child(_yazi([T("$menus_hideout_has_not_found_follow_courier$"), T("$menus_hideout_known_but_organisation_alert_their$"),
+		T("$menus_hideout_known_their_leader_inside_raids$")][y], 15, U.MUTED, 620))
 	if mesgul:
-		sag.add_child(_yazi(T("Elinde bir görev var; bitince buradan devam edersin."), 15, Color(1, 0.8, 0.55), 620))
+		sag.add_child(_yazi(T("$menus_mission_continue_here_when_done$"), 15, Color(1, 0.8, 0.55), 620))
 
 
 static func _kart(o: Dictionary, d: Dictionary, id: String, secili: bool) -> Control:
@@ -172,7 +172,7 @@ static func _kart(o: Dictionary, d: Dictionary, id: String, secili: bool) -> Con
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		v.add_child(l)
 	if WorldDay.friend_of(id) != "":
-		v.add_child(U.label(T("Dostun"), 14, Color(0.6, 0.95, 0.7), HORIZONTAL_ALIGNMENT_CENTER))
+		v.add_child(U.label(T("$menus_friend$"), 14, Color(0.6, 0.95, 0.7), HORIZONTAL_ALIGNMENT_CENTER))
 	if TK()._g(o, "defter"):
 		var n: Label = U.label(String(TK().defter_yazi(o, id)), 13, Color(0.65, 0.95, 0.7) if TK().temiz(o, id) else Color(1, 0.75, 0.5), HORIZONTAL_ALIGNMENT_CENTER)
 		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -61,7 +61,7 @@ func _ready() -> void:
 		if String(it.get("room", "")) == "kage" and String(it.get("vid", "")) == "tani":
 			hall = it
 	for it in Interact.items:
-		if String(it.get("vid", "")) == "tani" and String(it.get("label", "")).contains("Meclis"):
+		if String(it.get("vid", "")) == "tani" and Lang.src(String(it.get("label", ""))).contains("Meclis"):
 			hall = it
 	if not hall.is_empty():
 		var hp: Vector3 = hall["pos"]

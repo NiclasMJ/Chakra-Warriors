@@ -1290,7 +1290,7 @@ static func jugo_ofke(pj, c: Node3D, _t: Node3D) -> void:
 	var mods = {"melee": 1.35, "speed": 1.12, "armor": 0.8} if stage == 1 else {"melee": 1.7, "speed": 1.25, "armor": 0.65}
 	if is_p:
 		Buffs.remove("jugo_senninka")
-		Buffs.add(key, DUR, mods.merged({"_name": "Senninka %d. aşama" % stage, "_desc": "doğa enerjisiyle dönüşmüş beden; öldürme nöbetleri gelebilir"}))
+		Buffs.add(key, DUR, mods.merged({"_name": Lang.f("combat_senninka_stage", {"stage": stage}), "_desc": "$combat_body_transformed_by_natural_energy$"}))
 	elif c.has_method("add_buff"):
 		c.add_buff(key, DUR, mods)
 	LazyFx.g("ModlarV3").izle(pj, c, key, "ju1" if stage == 1 else "jug", "jug", DUR)   # görünüş 2026-12-31: 1. aşama sağ kol, 2. aşama bütün gövde (Blender)
@@ -1308,7 +1308,7 @@ static func jugo_ofke(pj, c: Node3D, _t: Node3D) -> void:
 			if dd < bd:
 				bd = dd
 				near = f
-		Combat.popup_text(c.global_position + UP * 2.8, "Öldürme dürtüsü!", Color(0.9, 0.25, 0.15))
+		Combat.popup_text(c.global_position + UP * 2.8, "$combat_urge_kill$", Color(0.9, 0.25, 0.15))
 		c.set_meta("jugo_nobet", Time.get_ticks_msec())   # plaka yarıkları kızarır
 		kasil(c.global_position, 0.8)
 		if is_p:

@@ -5,28 +5,28 @@ extends Node
 ## Karakter yaratmada seçilemeyen soylar (Ōtsutsuki: tanrısal soy, oyuncu olamaz)
 const UNPLAYABLE_CLANS := ["otsutsuki"]
 const HOME_VILLAGES := {
-	"konoha": {"kage": "Hokage", "s1": "Hoshino-sensei", "s2": "Kurogane-sensei", "band": Color(0.15, 0.22, 0.55), "vest": Color(0.38, 0.48, 0.28), "element": "katon", "lookout": "Hokage Kayası", "dir": "köyün kuzeybatısı"},
-	"suna": {"kage": "Kazekage", "s1": "Takeru-sensei", "s2": "Saji-sensei", "band": Color(0.42, 0.33, 0.22), "vest": Color(0.72, 0.62, 0.45), "element": "fuuton", "lookout": "Gözetleme Kulesi", "dir": "köyün içindeki Akademi yerleşkesi"},
-	"kiri": {"kage": "Mizukage", "s1": "Nagisa-sensei", "s2": "Shiozaki-sensei", "band": Color(0.2, 0.26, 0.38), "vest": Color(0.42, 0.5, 0.45), "element": "suiton", "lookout": "Sis Kulesi", "dir": "köyün içindeki Akademi yerleşkesi"},
-	"kumo": {"kage": "Raikage", "s1": "Raizo-sensei", "s2": "Kumoji-sensei", "band": Color(0.12, 0.12, 0.14), "vest": Color(0.85, 0.85, 0.82), "element": "raiton", "lookout": "Bulut Kayası", "dir": "köyün içindeki Akademi yerleşkesi"},
-	"ame": {"kage": "Ame no Osa", "s1": "Kirisame-sensei", "s2": "Tsuyu-sensei", "band": Color(0.28, 0.3, 0.34), "vest": Color(0.32, 0.34, 0.38), "element": "suiton", "lookout": "Gözetleme Kulesi", "dir": "köyün içindeki Akademi yerleşkesi"},
-	"tani": {"kage": "Tani no Osa", "s1": "Kawase-sensei", "s2": "Iwatani-sensei", "band": Color(0.36, 0.26, 0.18), "vest": Color(0.6, 0.48, 0.3), "element": "doton", "lookout": "Gözetleme Kulesi", "dir": "köyün içindeki Akademi yerleşkesi"},
-	"shimo": {"kage": "Shimo no Osa", "s1": "Shimotsuki-sensei", "s2": "Hyōga-sensei", "band": Color(0.26, 0.32, 0.4), "vest": Color(0.42, 0.48, 0.56), "element": "suiton", "lookout": "Gözetleme Kulesi", "dir": "köyün içindeki Akademi yerleşkesi"},
-	"yu": {"kage": "Yu no Osa", "s1": "Yuge-sensei", "s2": "Atsumi-sensei", "band": Color(0.22, 0.26, 0.34), "vest": Color(0.56, 0.3, 0.24), "element": "suiton", "lookout": "Gözetleme Kulesi", "dir": "köyün içindeki Akademi yerleşkesi"},
-	"oto": {"kage": "Oto no Osa", "s1": "Kagura-sensei", "s2": "Hibiki-sensei", "band": Color(0.2, 0.18, 0.24), "vest": Color(0.6, 0.58, 0.64), "element": "fuuton", "lookout": "Gözetleme Kulesi", "dir": "köyün içindeki Akademi yerleşkesi"},
-	"taki": {"kage": "Taki no Osa", "s1": "Kiyose-sensei", "s2": "Minase-sensei", "band": Color(0.24, 0.3, 0.3), "vest": Color(0.46, 0.48, 0.42), "element": "suiton", "lookout": "Gözetleme Kulesi", "dir": "köyün içindeki Akademi yerleşkesi"},
-	"kusa": {"kage": "Kusa no Osa", "s1": "Kayano-sensei", "s2": "Kusamaru-sensei", "band": Color(0.3, 0.38, 0.26), "vest": Color(0.44, 0.48, 0.36), "element": "katon", "lookout": "Gözetleme Kulesi", "dir": "köyün içindeki Akademi yerleşkesi"},
-	"iwa": {"kage": "Tsuchikage", "s1": "Ganseki-sensei", "s2": "Tsuchiya-sensei", "band": Color(0.45, 0.18, 0.15), "vest": Color(0.55, 0.25, 0.2), "element": "doton", "lookout": "Taş Kule", "dir": "köyün içindeki Akademi yerleşkesi"},
+	"konoha": {"kage": "Hokage", "s1": "Hoshino-sensei", "s2": "Kurogane-sensei", "band": Color(0.15, 0.22, 0.55), "vest": Color(0.38, 0.48, 0.28), "element": "katon", "lookout": "$progress_hokage_rock$", "dir": "$progress_northwest_village$"},
+	"suna": {"kage": "Kazekage", "s1": "Takeru-sensei", "s2": "Saji-sensei", "band": Color(0.42, 0.33, 0.22), "vest": Color(0.72, 0.62, 0.45), "element": "fuuton", "lookout": "Gözetleme Kulesi", "dir": "$progress_academy_grounds_inside_village$"},
+	"kiri": {"kage": "Mizukage", "s1": "Nagisa-sensei", "s2": "Shiozaki-sensei", "band": Color(0.2, 0.26, 0.38), "vest": Color(0.42, 0.5, 0.45), "element": "suiton", "lookout": "$progress_mist_tower$", "dir": "$progress_academy_grounds_inside_village$"},
+	"kumo": {"kage": "Raikage", "s1": "Raizo-sensei", "s2": "Kumoji-sensei", "band": Color(0.12, 0.12, 0.14), "vest": Color(0.85, 0.85, 0.82), "element": "raiton", "lookout": "$progress_cloud_rock$", "dir": "$progress_academy_grounds_inside_village$"},
+	"ame": {"kage": "Ame no Osa", "s1": "Kirisame-sensei", "s2": "Tsuyu-sensei", "band": Color(0.28, 0.3, 0.34), "vest": Color(0.32, 0.34, 0.38), "element": "suiton", "lookout": "Gözetleme Kulesi", "dir": "$progress_academy_grounds_inside_village$"},
+	"tani": {"kage": "Tani no Osa", "s1": "Kawase-sensei", "s2": "Iwatani-sensei", "band": Color(0.36, 0.26, 0.18), "vest": Color(0.6, 0.48, 0.3), "element": "doton", "lookout": "Gözetleme Kulesi", "dir": "$progress_academy_grounds_inside_village$"},
+	"shimo": {"kage": "Shimo no Osa", "s1": "Shimotsuki-sensei", "s2": "Hyōga-sensei", "band": Color(0.26, 0.32, 0.4), "vest": Color(0.42, 0.48, 0.56), "element": "suiton", "lookout": "Gözetleme Kulesi", "dir": "$progress_academy_grounds_inside_village$"},
+	"yu": {"kage": "Yu no Osa", "s1": "Yuge-sensei", "s2": "Atsumi-sensei", "band": Color(0.22, 0.26, 0.34), "vest": Color(0.56, 0.3, 0.24), "element": "suiton", "lookout": "Gözetleme Kulesi", "dir": "$progress_academy_grounds_inside_village$"},
+	"oto": {"kage": "Oto no Osa", "s1": "Kagura-sensei", "s2": "Hibiki-sensei", "band": Color(0.2, 0.18, 0.24), "vest": Color(0.6, 0.58, 0.64), "element": "fuuton", "lookout": "Gözetleme Kulesi", "dir": "$progress_academy_grounds_inside_village$"},
+	"taki": {"kage": "Taki no Osa", "s1": "Kiyose-sensei", "s2": "Minase-sensei", "band": Color(0.24, 0.3, 0.3), "vest": Color(0.46, 0.48, 0.42), "element": "suiton", "lookout": "Gözetleme Kulesi", "dir": "$progress_academy_grounds_inside_village$"},
+	"kusa": {"kage": "Kusa no Osa", "s1": "Kayano-sensei", "s2": "Kusamaru-sensei", "band": Color(0.3, 0.38, 0.26), "vest": Color(0.44, 0.48, 0.36), "element": "katon", "lookout": "Gözetleme Kulesi", "dir": "$progress_academy_grounds_inside_village$"},
+	"iwa": {"kage": "Tsuchikage", "s1": "Ganseki-sensei", "s2": "Tsuchiya-sensei", "band": Color(0.45, 0.18, 0.15), "vest": Color(0.55, 0.25, 0.2), "element": "doton", "lookout": "$progress_stone_tower$", "dir": "$progress_academy_grounds_inside_village$"},
 }
 
 ## Akademi başlangıcı (0..3) metinleri; sonrası serbest oyun (Journal). Köye göre {kage}, {vn}, {s1}... doldurulur.
 const STORY_T := [
-	"Ninja Akademisi'ne git ve hocan {s1} ile konuş. (Akademi, {dir})",
-	"Akademi avlusundaki kuklalara 25 darbe vur, sonra hocana dön.",
-	"Hocandan Henge no Jutsu'yu öğren ve bir kez kullan [slot 1].",
-	"Mezuniyet Sınavı: hocanla konuş (yazılı + sınav odasında Bunshin/Henge + bahçede Kawarimi ve atış), ardından jōnin hocan {s2} ile takım sınavı.",
+	"$progress_go_ninja_academy_talk_teacher$",
+	"$progress_land_25_hits_dummies_academy$",
+	"$progress_learn_henge_no_jutsu_from$",
+	"$progress_graduation_exam_talk_teacher_written$",
 	# 4: serbest oyun — sabit ana hikâye yok; metin Journal.objective_text() ile oyuncunun kendi hedeflerinden kurulur
-	"Yolun açık.",
+	"$progress_path_open$",
 ]
 var STORY: Array = []
 
@@ -53,7 +53,7 @@ func home_info() -> Dictionary:
 func kage_title(vid: String) -> String:
 	if LazyFx.g("VillageRise").is_city(vid):
 		return String(LazyFx.g("VillageRise").CITY_TITLE.get(vid, "Kage"))   # gizli köy ilan edilmiş küçük köy
-	return HOME_VILLAGES.get(vid, {}).get("kage", "Köy Lideri")
+	return HOME_VILLAGES.get(vid, {}).get("kage", "$progress_village_leader$")
 
 
 ## Hikâye metinlerini oyuncunun köyüne göre yeniden kurar (yeni oyun / kayıt yükleme)
@@ -105,8 +105,8 @@ func set_story(i: int) -> void:
 	p()["story"] = i
 	if i == LazyFx.g("Journal").FREE and prev < LazyFx.g("Journal").FREE:
 		# mezuniyet: bundan sonrası oyuncunun kendi hikâyesi
-		LazyFx.g("Journal").add("Akademiden mezun oldun ve alın koruyucunu taktın. Bundan sonrasını sen yazacaksın.", "milestone")
-		Hud.banner("YOLUN AÇIK", "Sabit bir hikâye yok — Tab > Görevler > Yolun", Color(1, 0.85, 0.45))
+		LazyFx.g("Journal").add("$progress_graduated_from_academy_put_forehead$", "milestone")
+		Hud.banner("$progress_path_open_2$", "$progress_theres_no_fixed_story_tab$", Color(1, 0.85, 0.45))
 	Hud.objective_changed()
 	Sfx.play("levelup", null, 1.3, 0.5)
 	Game.save_soon()
@@ -131,15 +131,15 @@ func objective_text() -> String:
 	var t: String = STORY[mini(s, STORY.size() - 1)] if not STORY.is_empty() else ""
 	var pr = p()
 	if s == 3 and pr.get("flags", {}).get("academy_passed", false):
-		t = "Mezun oldun! Takım sınavı: Antrenman Alanı'na git ve jōnin hocan %s ile konuş (oku takip et)." % LazyFx.g("GeninSquad").sensei_name()
+		t = Lang.f("progress_graduated_team_test_go_training", {"sensei_name": LazyFx.g("GeninSquad").sensei_name()})
 	elif s == 3:
-		t = "Mezuniyet Sınavı: Akademi'de hocan %s ile konuş (Güç %d/5)." % [home_info()["s1"], int(pr.get("level", 1))]
+		t = Lang.f("progress_graduation_exam_talk_teacher_at", {"home_info": home_info()["s1"], "level": int(pr.get("level", 1))})
 	return t
 
 
 func new_profile(opts: Dictionary) -> Dictionary:
 	var pr = {
-		"slot": opts.get("slot", 1), "name": opts.get("name", "İsimsiz"), "gender": opts.get("gender", "m"),
+		"slot": opts.get("slot", 1), "name": opts.get("name", "$progress_nameless$"), "gender": opts.get("gender", "m"),
 		"clan": opts.get("clan", "none"), "soy": opts.get("soy", ""), "sand_line": opts.get("sand_line", "suna") if opts.get("clan", "none") == "sabaku" else "", "elements": [opts.get("element", "katon")], "element_known": false,
 		"look": opts.get("look", {}), "level": 1, "xp": 0, "rank": 0, "ryo": 150, "sp": 0, "skills": [],
 		"learned": [], "slots": ["", "", "", "", "", "", "", "", ""], "inventory": {"kunai": 20, "shuriken": 20, "salve": 3, "pill": 2}, "alet_sayili": true,
@@ -215,8 +215,8 @@ func clan_unlocks(announce := true) -> void:
 		if Mastery.sart_var(pr, Data.jutsu[jid]) and element_block(jid) == "":
 			learn(jid, false)
 			if announce:
-				Hud.msg("Ailen sana %s tekniğini öğretti." % String(Data.jutsu[jid].get("name", jid)), Color(0.85, 0.9, 0.7), 5.0)
-				LazyFx.g("Journal").add("Ailemden %s tekniğini öğrendim." % String(Data.jutsu[jid].get("name", jid)), "milestone")
+				Hud.msg(Lang.f("progress_family_taught_technique", {"who": String(Data.jutsu[jid].get("name", jid))}), Color(0.85, 0.9, 0.7), 5.0)
+				LazyFx.g("Journal").add(Lang.f("progress_i_learned_technique_from_my", {"who": String(Data.jutsu[jid].get("name", jid))}), "milestone")
 
 
 # ------------------------------------------------------------------ doğalar (element + kekkei genkai) ve öğrenme şartları
@@ -246,18 +246,18 @@ func element_block(jid: String) -> String:
 	# kana bağlı teknik: nakil hücreyle değil, yalnız o soyun kanıyla (Hashirama seviyesi Mokuton)
 	var bl = String(j.get("blood", ""))
 	if bl != "" and String(p().get("clan", "")) != bl:
-		return "%s yalnız %s kanı taşıyanlara açılır." % [String(j.get("name", jid)).split(" (")[0], String(Data.clans.get(bl, {}).get("name", bl))]
+		return Lang.f("progress_only_available_those_with_blood", {"who": Lang.head(String(j.get("name", jid)), " ("), "who2": String(Data.clans.get(bl, {}).get("name", bl))})
 	# Kazekage ailesi: başka soyun tekniği ("Jiton gerekli" diyordu; asıl sebep soy farkı — Gaara'nın kumu Jiton taşımaz)
 	var cln0 := String(p().get("clan", ""))
 	if cln0 == "sabaku" and not ClanWorld.sand_ok(cln0, String(p().get("sand_line", "")), jid):
 		var Lg = LazyFx.g("Lang")
-		return Lg.t("%s %s soyunun tekniği; senin soyun %s. (Kazekage ailesinin soyu karakter oluştururken seçilir.)") % [String(j.get("name", jid)).split(" (")[0], Lg.t(String(ClanWorld.SAND_LINE_NAMES.get(ClanWorld.sand_line_of(jid), ""))), Lg.t(String(ClanWorld.SAND_LINE_NAMES.get(String(p().get("sand_line", "suna")) if String(p().get("sand_line", "")) != "" else "suna", "")))]
+		return Lang.tf("progress_belongs_lineage_lineage_kazekage_family", {"who": Lang.head(String(j.get("name", jid)), " ("), "jid": Lg.t(String(ClanWorld.SAND_LINE_NAMES.get(ClanWorld.sand_line_of(jid), ""))), "suna": Lg.t(String(ClanWorld.SAND_LINE_NAMES.get(String(p().get("sand_line", "suna")) if String(p().get("sand_line", "")) != "" else "suna", "")))})
 	var els: Array = j.get("elements", [])
 	if els.is_empty() and String(j.get("element", "")) != "":
 		els = [String(j["element"])]
 	for el in els:
 		if not has_nature(el):
-			return "%s için %s doğası gerekli." % [String(j.get("name", jid)).split(" (")[0], LazyFx.g("Elements").NAMES.get(el, el)]
+			return Lang.f("progress_requires_nature", {"who": Lang.head(String(j.get("name", jid)), " ("), "names": LazyFx.g("Elements").NAMES.get(el, el)})
 	return ""
 
 
@@ -275,7 +275,7 @@ func awaken_nature(n: String, announce := true) -> void:
 		pr["natures"] = []
 	pr["natures"].append(n)
 	if announce:
-		Hud.banner("KEKKEI GENKAI UYANDI", LazyFx.g("Elements").NAMES.get(n, n.capitalize()), Color(0.9, 0.75, 0.3))
+		Hud.banner("$progress_kekkei_genkai_awakened$", LazyFx.g("Elements").NAMES.get(n, n.capitalize()), Color(0.9, 0.75, 0.3))
 		Sfx.play("levelup", null, 0.6)
 	clan_unlocks(announce)
 
@@ -298,14 +298,14 @@ func _check_kg_awaken(announce: bool) -> void:
 		if n == "mokuton" and not (has_nature("doton") and has_nature("suiton")):
 			if announce and int(pr["level"]) >= int(sn[1]) and not pr.get("flags", {}).get("mokuton_hint", false):
 				pr["flags"]["mokuton_hint"] = true
-				Hud.msg("Senju kanında Ağaç uyuyor: Doton ve Suiton doğalarını birlikte taşırsan Mokuton uyanır.", Color(0.6, 0.85, 0.45), 6.0)
+				Hud.msg("$progress_wood_sleeps_senju_blood_if$", Color(0.6, 0.85, 0.45), 6.0)
 			continue
 		if int(pr["level"]) >= int(sn[1]) and not has_nature(n):
 			if not pr.has("natures"):
 				pr["natures"] = []
 			pr["natures"].append(n)
 			if announce:
-				Hud.banner("KEKKEI GENKAI UYANDI", LazyFx.g("Elements").NAMES.get(n, n.capitalize()), Color(0.9, 0.75, 0.3))
+				Hud.banner("$progress_kekkei_genkai_awakened$", LazyFx.g("Elements").NAMES.get(n, n.capitalize()), Color(0.9, 0.75, 0.3))
 
 
 func has_eye(kind: String) -> bool:
@@ -322,7 +322,7 @@ func has_eye(kind: String) -> bool:
 ## Bir jutsuyu şu an öğrenebilir mi? "" = evet, değilse sebep
 ## Göz kimliğinin oyuncuya görünen adı (jutsu şartlarında)
 func eye_name(id: String) -> String:
-	return String({"sharingan": "Sharingan", "mangekyo": "Mangekyō Sharingan", "ems": "Ebedi Mangekyō Sharingan", "rinnegan": "Rinnegan",
+	return String({"sharingan": "Sharingan", "mangekyo": "Mangekyō Sharingan", "ems": "$menus_eternal_mangekyo_sharingan$", "rinnegan": "Rinnegan",
 		"byakugan": "Byakugan", "tenseigan": "Tenseigan", "jogan": "Jōgan"}.get(id, id.capitalize()))
 
 
@@ -330,88 +330,71 @@ func can_learn(jid: String) -> String:
 	var pr = p()
 	var j: Dictionary = Data.jutsu.get(jid, {})
 	if j.is_empty():
-		return "Bilinmeyen jutsu"
+		return "$progress_unknown_jutsu$"
 	if jid in pr["learned"]:
-		return "Zaten biliyorsun"
+		return "$progress_already_know$"
 	if (pr.get("calisma", {}).get(jid, {}) as Dictionary).get("hoca", false):
-		return "Çantanda: çalışman sürüyor"
+		return "$progress_bag_still_practicing$"
 	var creq = LegendPaths.canon_req(jid)   # kanon şartı (jinchūriki vb.) — hocalar da öğretemez
 	if creq != "":
 		return creq.left(1).to_upper() + creq.substr(1)
 	if Eyes.ms_tracked(jid) and not Eyes.ms_allowed(pr, jid):
 		for st in Eyes.MS_STYLES:
 			if jid in Eyes.MS_STYLES[st]["eyes"]:
-				return "Göz tekniği (%s, sağ/sol göz yuvası)" % Eyes.MS_STYLES[st]["name"]
+				return Lang.f("progress_eye_technique_right_left_eye", {"ms_styles": Eyes.MS_STYLES[st]["name"]})
 			if jid in Eyes.MS_STYLES[st]["jutsu"]:
-				return "%s Mangekyō'su gerekir" % Eyes.MS_STYLES[st]["name"]
+				return Lang.f("progress_requires_mangekyo", {"ms_styles": Eyes.MS_STYLES[st]["name"]})
 	if Eyes.ketsu_gozden(pr, jid):
 		var ku := Eyes.ketsu_ustalik(pr)
 		if ku < int(Eyes.KETSU_USTALIK[jid]):
-			return LazyFx.g("Lang").t("Ketsuryūgan gerekir (göz ustalığı %d)") % int(Eyes.KETSU_USTALIK[jid])
-		return "" if Mastery.sart_var(pr, j) else "%s %d gerekli" % [Mastery.sart_ad(j), Mastery.sart_sayi(j)]
+			return Lang.tf("progress_requires_ketsuryugan_eye_mastery", {"n": int(Eyes.KETSU_USTALIK[jid])})
+		return "" if Mastery.sart_var(pr, j) else Lang.f("progress_need", {"what": Mastery.sart_ad(j), "n": Mastery.sart_sayi(j)})
 	# başka klanın hiden tekniği: seviyeden önce (Sharingan "Ustalık" eksikliğini aşar, klanı aşamaz)
 	var jc = String(j.get("clan", ""))
 	if jc != "" and jc != String(pr.get("clan", "")) and (String(j.get("learn", "")) == "clan" or String(j.get("category", "")) == "hiden"):
-		return "Klan tekniği (%s)" % String(Data.clans.get(jc, {}).get("name", jc.capitalize()))
+		return Lang.f("progress_clan_technique", {"who": String(Data.clans.get(jc, {}).get("name", jc.capitalize()))})
 	if not Mastery.sart_var(pr, j):
-		return "%s %d gerekli" % [Mastery.sart_ad(j), Mastery.sart_sayi(j)]
+		return Lang.f("progress_need", {"what": Mastery.sart_ad(j), "n": Mastery.sart_sayi(j)})
 	if not String(j.get("learn", "")).begins_with("kg:") and LazyFx.g("Gear").eff_rank(pr) < int(j.get("rank", 0)):
-		return "%s rütbesi gerekli" % Data.RANKS[int(j.get("rank", 0))]
+		return Lang.f("gear_requires_rank", {"ranks": Data.RANKS[int(j.get("rank", 0))]})
 	for el in j.get("elements", []):
 		if not has_nature(el):
-			return "%s doğası gerekli" % LazyFx.g("Elements").NAMES.get(el, el)
+			return Lang.f("progress_requires_nature_2", {"names": LazyFx.g("Elements").NAMES.get(el, el)})
 	var lp = String(j.get("learn", ""))
 	if lp.begins_with("kg:") and not has_nature(lp.substr(3)):
-		return "Kekkei genkai gerekli: %s" % LazyFx.g("Menus")._el_name(lp.substr(3))
+		return Lang.f("progress_requires_kekkei_genkai", {"substr": LazyFx.g("Menus")._el_name(lp.substr(3))})
 	if lp.begins_with("eye:") and not has_eye(lp.substr(4)):
-		return "%s gözü gerekir" % eye_name(lp.substr(4))
+		return Lang.f("progress_requires_eye", {"substr": eye_name(lp.substr(4))})
 	if lp.begins_with("clan:") and lp.substr(5) != pr.get("clan", ""):
-		return "Klan tekniği"
+		return "$progress_clan_technique_2$"
 	if lp == "sage:any" and not "sage" in pr.get("skills", []):
-		return "Sennin modu gerekli"
+		return "$progress_requires_sage_mode$"
 	if lp == "sage:any" and not LazyFx.g("Contracts").sage_art_ok(jid):
-		return "Sennin modu gerekli"
+		return "$progress_requires_sage_mode$"
 	if lp.begins_with("weapon:"):
-		return "%s ele geçirilince öğrenilir" % String(LazyFx.g("Gear").item(lp.substr(7)).get("name", lp.substr(7)))
+		return Lang.f("progress_learned_when_captured", {"who": String(LazyFx.g("Gear").item(lp.substr(7)).get("name", lp.substr(7)))})
 	if lp.begins_with("beast:"):
-		return "%s jinchūriki'si olmalısın" % String(LazyFx.g("BeastModels").INFO.get(lp.substr(6), {}).get("name", lp.substr(6))).split(" —")[0]
+		return Lang.f("progress_must_be_jinchuriki", {"who": Lang.head(String(LazyFx.g("BeastModels").INFO.get(lp.substr(6), {}).get("name", lp.substr(6))), " —")})
 	if lp.begins_with("contract:"):
-		return "%s gerekli" % String(LazyFx.g("Contracts").DEFS.get(lp.substr(9), {}).get("name", "Çağırma sözleşmesi"))
+		return Lang.f("progress_requires", {"who": String(LazyFx.g("Contracts").DEFS.get(lp.substr(9), {}).get("name", "$progress_summoning_contract$"))})
 	if lp == "kinjutsu":
-		return "Yasak teknik: Yeraltı Simsarı'ndan parşömenin izini al, saklandığı yerden çıkar"
+		return "$progress_forbidden_technique_buy_scrolls_trail$"
 	if lp == "shrine:uzumaki":
-		return "Uzushio harabesindeki Uzumaki maske tapınağı (Uzumaki klanı ya da Kage)"
+		return "$progress_uzumaki_mask_shrine_uzushio_ruins$"
 	if lp == "shrine:hozuki":
-		return "Hōzuki-jō'nun yer altı laboratuvarında saklı (Tenrō klanı ya da Kusa'nın Osa'sı)"
+		return "$progress_hidden_underground_laboratory_hozuki_castle$"
 	if lp.begins_with("quest:"):
-		return "Özel görevle öğrenilir"
+		return "$progress_learned_through_special_mission$"
 	if lp.begins_with("locked:"):
-		return "Şu an öğrenilemez"
+		return "$progress_cannot_be_learned_right_now$"
 	if lp.begins_with("path:"):
-		return "Efsane Yolu: %s ustası öğretir" % LegendPaths.PATHS.get(lp.substr(5), {}).get("name", "bir yolun")
+		return Lang.f("progress_legendary_path_taught_by_master", {"who": LegendPaths.PATHS.get(lp.substr(5), {}).get("name", "$progress_paths$")})
 	return ""
 
 
-## can_learn sebebinin oyuncuya görünen hâli: sebep Türkçe üretilir (başka sistemler bu metne bakar), çeviri gösterirken kalıptan
-## yapılır ("Güç 40 gerekli" -> "Güç %d gerekli" kalıbı -> İngilizce). Kalıp tanınmazsa olduğu gibi.
-const REASON_PAT := [["Güç ", " gerekli", "Güç %d gerekli", true], ["Taijutsu ustalığı ", " gerekli", "Taijutsu ustalığı %d gerekli", true],
-	["Genjutsu ustalığı ", " gerekli", "Genjutsu ustalığı %d gerekli", true], ["", " rütbesi gerekli", "%s rütbesi gerekli", false], ["", " doğası gerekli", "%s doğası gerekli", false],
-	["Kekkei genkai gerekli: ", "", "Kekkei genkai gerekli: %s", false], ["", " gözü gerekir", "%s gözü gerekir", false], ["Klan tekniği (", ")", "Klan tekniği (%s)", false],
-	["", " Mangekyō'su gerekir", "%s Mangekyō'su gerekir", false], ["", " ele geçirilince öğrenilir", "%s ele geçirilince öğrenilir", false],
-	["", " jinchūriki'si olmalısın", "%s jinchūriki'si olmalısın", false], ["Efsane Yolu: ", " ustası öğretir", "Efsane Yolu: %s ustası öğretir", false],
-	["Göz tekniği (", ", sağ/sol göz yuvası)", "Göz tekniği (%s, sağ/sol göz yuvası)", false], ["", " gerekli", "%s gerekli", false]]
+## can_learn sebebinin oyuncuya görünen hâli
 func reason_text(why: String) -> String:
-	var L = LazyFx.g("Lang")
-	var t: String = L.t(why)
-	if t != why or not L.is_en():
-		return t
-	for pt in REASON_PAT:
-		var a := String(pt[0])
-		var b := String(pt[1])
-		if why.begins_with(a) and why.ends_with(b) and why.length() > a.length() + b.length():
-			var mid := why.substr(a.length(), why.length() - a.length() - b.length())
-			return L.t(String(pt[2])) % (int(mid) if bool(pt[3]) else L.t(mid))
-	return why
+	return Lang.t(why)
 
 
 ## Eğitmen seçenekleri: kinds = ["konoha", "jonin", "taijutsu", ...] -> Hud.dialog seçenekleri
@@ -487,7 +470,7 @@ func _ensure_scroll_items() -> void:
 		var j: Dictionary = Data.jutsu[jid]
 		var lp = String(j.get("learn", ""))
 		if (lp == "scroll" or lp.begins_with("trainer:") and lp.substr(8) in SCROLL_TRAINERS or jid in SCROLL_EXTRA) and scroll_sellable(jid):
-			Data.items["scroll_" + jid] = {"name": LazyFx.g("Lang").t("Parşömen: %s" % String(j["name"])), "kind": "scroll", "jutsu": jid, "_auto": true,
+			Data.items["scroll_" + jid] = {"name": LazyFx.g("Lang").t(Lang.f("misc_scroll", {"jid": Lang.who(j)})), "kind": "scroll", "jutsu": jid, "_auto": true,
 				"price": [200, 200, 400, 800, 1600, 3000][clampi(int(j.get("tier", 2)), 0, 5)], "desc": String(j.get("desc", ""))}
 
 
@@ -586,20 +569,20 @@ func _yeni_duyur() -> void:
 		return
 	var LL = LazyFx.g("Lang")
 	var ad := l.map(func(j): return String((Data.jutsu.get(j, {}) as Dictionary).get("name", j)))
-	var bas := "YENİ JUTSU"
+	var bas := "$progress_new_jutsu$"
 	var alt := ", ".join(ad)
 	var col := Color(0.5, 0.85, 1.0)
 	if l.size() == 1 and LazyFx.g("Modes").is_mode_jutsu(l[0]):
-		bas = "YENİ MOD"
-		alt = LL.t("%s  —  Tab > Modlar, [B] ile aç") % ad[0]
+		bas = "$progress_new_mode$"
+		alt = Lang.tf("progress_tab_modes_open_with_b", {"jid": ad[0]})
 		col = Color(1.0, 0.8, 0.4)
 	elif l.size() > 1:
-		bas = LL.t("%d YENİ JUTSU") % l.size()
+		bas = Lang.tf("progress_new_jutsu_2", {"n": l.size()})
 	if Hud.banner_kare == Engine.get_process_frames():   # aynı karede daha önemli bir afiş çıktı (doğa uyanışı gibi): onu ezme
 		Hud.news(bas, alt, col)
 	elif l.size() > 4:   # afişte ilk dördü, tam liste sol alttaki kutuda
 		Hud.news(bas, alt, col)
-		Hud.banner(bas, LL.t("%s ve %d teknik daha") % [", ".join(ad.slice(0, 4)), l.size() - 4], col, false)
+		Hud.banner(bas, Lang.tf("progress_more_techniques", {"who": ", ".join(ad.slice(0, 4)), "n": l.size() - 4}), col, false)
 	else:
 		Hud.banner(bas, alt, col)
 	Sfx.play("levelup", null, 0.8)
@@ -618,12 +601,12 @@ func clan_starter_kit(pr: Dictionary) -> void:
 		if String(pr.get("clan", "")) == "hatake" and not "hakko_chakura_to" in LazyFx.g("Gear").owned_ids(pr):
 			LazyFx.g("Gear").grant(pr, "hakko_chakura_to", "sag" if LazyFx.g("Gear").equipped(pr, "sag").is_empty() else "")
 			LazyFx.g("Gear").apply_look(pr)
-			Hud.msg("Aile yadigârı: Hakkō Chakura Tō (babandan kalan tantō)  [Tab > Ekipman]", Color(0.85, 0.9, 1.0), 6.0)
+			Hud.msg("$progress_family_heirloom_hakko_chakura_tanto$", Color(0.85, 0.9, 1.0), 6.0)
 	if not pr["flags"].get("senju_kolye", false):   # Senju yadigârı (kanon: Hashirama'dan torunlarına); parayla satılmaz
 		pr["flags"]["senju_kolye"] = true
 		if str(pr.get("clan", "")) == "senju" and not "shodai_kubikazari" in LazyFx.g("Gear").owned_ids(pr):
 			LazyFx.g("Gear").grant(pr, "shodai_kubikazari")
-			Hud.msg("Aile yadigârı: İlk Hokage'nin kolyesi  [Tab > Ekipman]", Color(0.7, 0.95, 0.9), 6.0)
+			Hud.msg("$progress_family_heirloom_first_hokages_necklace$", Color(0.7, 0.95, 0.9), 6.0)
 	if String(pr.get("clan", "")) == "shiranui" and not pr.get("flags", {}).get("shiranui_kasa", false):
 		# eski kayıtlardaki Shiranui'ye de senbon şemsiyesi (Amagasa) verilir: senbonla ikisinden birini seçer
 		if not pr.has("flags"):
@@ -631,7 +614,7 @@ func clan_starter_kit(pr: Dictionary) -> void:
 		pr["flags"]["shiranui_kasa"] = true
 		if not "amagasa" in LazyFx.g("Gear").owned_ids(pr):
 			LazyFx.g("Gear").grant(pr, "amagasa")
-			Hud.msg("Aile silahı: Amagasa (senbon şemsiyesi) çantanda — senbon ya da şemsiye, istediğini kuşan  [Tab > Ekipman]", Color(0.7, 0.95, 0.9), 7.0)
+			Hud.msg("$progress_family_weapon_amagasa_senbon_umbrella$", Color(0.7, 0.95, 0.9), 7.0)
 	if pr.get("flags", {}).get("clan_kit", false):
 		return
 	if not pr.has("flags"):
@@ -696,7 +679,7 @@ func _rank_set(id: String, fallback: String) -> void:
 		id = fallback
 	LazyFx.g("Gear").grant(pr, id, "set")
 	pr["flags"]["rank_outfit_%d" % int(pr["rank"])] = true
-	Hud.msg("Yeni kıyafet: %s  [Tab > Ekipman]" % LazyFx.g("Gear").item(id).get("name", id), Color(0.6, 0.9, 1.0))
+	Hud.msg(Lang.f("progress_new_outfit_tab_equipment", {"who": LazyFx.g("Gear").item(id).get("name", id)}), Color(0.6, 0.9, 1.0))
 	if Game.player and is_instance_valid(Game.player):
 		Game.player.rebuild_model()
 
@@ -710,7 +693,7 @@ func promote(rank: int) -> void:
 	match rank:
 		1:
 			LazyFx.g("Gear").grant(pr, "alin_koruyucu", "kafa", hi["band"])
-			Hud.msg("Yeni ekipman: Alın Koruyucu  [Tab > Ekipman]", Color(0.6, 0.9, 1.0))
+			Hud.msg("$progress_new_equipment_forehead_protector_tab$", Color(0.6, 0.9, 1.0))
 		2:
 			LazyFx.g("GeninSquad").disband()
 			# kıyafetler set yuvasında (eski "zirh" yuvası kalktı: yelek verilip görünmüyordu) — köyün Chūnin seti giydirilir
@@ -721,16 +704,16 @@ func promote(rank: int) -> void:
 		4:
 			_rank_set(LazyFx.g("Gear").anbu_set_of(home()), "set_anbu")
 		5:
-			Hud.msg("Kage adaylığın resmen ilan edildi.", Color(1, 0.85, 0.5))
+			Hud.msg("$progress_kage_candidacy_has_been_officially$", Color(1, 0.85, 0.5))
 		6:
 			pass  # Kage.inaugurate cübbe ve şapkayı verir
 	# chūnin olan herkes Kage Bunshin bilir (2026-12-10 Discord oyuncusu: "chūnin'de ver, kanonda o seviyede çoğu kişi yapabiliyor";
 	# eski Yasak Parşömen görevi kalkınca tekniği öğrenmenin yolu kalmamıştı)
 	if rank >= 2 and not "bunshin" in pr["learned"]:
 		if learn("bunshin", false):
-			Hud.msg(LazyFx.g("Lang").t("Chūnin olarak Kage Bunshin no Jutsu'yu öğrendin."), Color(0.6, 0.9, 1.0))
+			Hud.msg(LazyFx.g("Lang").t("$progress_as_chunin_learned_kage_bunshin$"), Color(0.6, 0.9, 1.0))
 	LazyFx.g("Gear").apply_look(pr)
-	Hud.banner(Data.RANKS[rank].to_upper(), "Rütbe atladın!", Color(1, 0.6, 0.25))
+	Hud.banner(Data.RANKS[rank].to_upper(), "$progress_youve_been_promoted$", Color(1, 0.6, 0.25))
 	Sfx.play("levelup", null, 0.7)
 	if Game.player:
 		Game.player.rebuild_model()
@@ -794,17 +777,17 @@ func _check_rinnegan_path(dt: float) -> void:
 	f["rinne_offer"] = true
 	var tomb = Missions._spot("ame", 1800, 3200)
 	var t2 = [tomb[0] + 40.0, tomb[1] + 20.0]
-	Hud.dialog("Gözlerindeki Ses", "Ebedi Mangekyō'nun derinliklerinde bir halka belirdi... Altı Yol'un Bilgesi'nin mirası seni çağırıyor. Mezarını bul, bekçilerini yen ve altı mühür taşını uyandır: gözlerin bir sonraki aşamaya geçecek.", [
-		{"label": "Mezarı ara (S-rank görev)", "cb": func():
-			Missions.accept({"title": "Altı Yolun Mirası", "rank": "S", "village": home(), "hook": "Progress.rinnegan_done", "giver": "Gözlerindeki Ses",
-				"brief": "Altı Yol'un Bilgesi'nin unutulmuş mezarını bul. Mirasını koruyan bekçileri yen, altı yolun mühür taşlarını uyandır.",
+	Hud.dialog("$eyes_voice_eyes$", "$progress_ring_has_appeared_depths_eternal$", [
+		{"label": "$progress_search_for_tomb_rank_mission$", "cb": func():
+			Missions.accept({"title": "$progress_legacy_six_paths$", "rank": "S", "village": home(), "hook": "Progress.rinnegan_done", "giver": "$eyes_voice_eyes$",
+				"brief": "$progress_find_forgotten_tomb_sage_six$",
 				"steps": [
-					{"kind": "goto", "at": tomb, "r": 30.0, "name": "Altı Yol Mezarı", "text": "Yağmur Ülkesi'nin ötesindeki unutulmuş mezarı bul."},
+					{"kind": "goto", "at": tomb, "r": 30.0, "name": "$progress_tomb_six_paths$", "text": "$progress_find_forgotten_tomb_beyond_land$"},
 					{"kind": "kill", "at": tomb, "enemy": "rogue", "n": 4, "camp": true,
-						"boss": {"name": "Mezar Bekçisi Ōgen", "hp": 9000.0, "level": 80, "power": 3.6, "style": "fuin"}, "text": "Mirası koruyan bekçileri yen."},
-					{"kind": "points", "at": t2, "n": 6, "spread": 18, "label": "[F] Yolun mühür taşını uyandır", "fx": "seal", "text": "Altı yolun mühür taşlarını uyandır (6)."},
+						"boss": {"name": "$progress_ogen_tomb_guardian$", "hp": 9000.0, "level": 80, "power": 3.6, "style": "fuin"}, "text": "$progress_defeat_guardians_protecting_legacy$"},
+					{"kind": "points", "at": t2, "n": 6, "spread": 18, "label": "$progress_f_awaken_paths_seal_stone$", "fx": "seal", "text": "$progress_awaken_seal_stones_six_paths$"},
 				]})},
-		{"label": "Şimdi değil", "cb": func(): f["rinne_offer"] = false}])
+		{"label": "$progress_not_now$", "cb": func(): f["rinne_offer"] = false}])
 
 
 func rinnegan_done(m: Dictionary, ok: bool) -> void:
@@ -822,7 +805,7 @@ func rinnegan_done(m: Dictionary, ok: bool) -> void:
 		Game.player.rebuild_model()
 		FX.aura(Game.player, Color(0.7, 0.6, 1.0), 2.0, Vector3(0, 0.9, 0), 3.0)
 		FX.ring(Game.player.global_position + Vector3.UP, Color(0.8, 0.75, 1.0), 14.0, 0.8)
-	Hud.banner("RINNEGAN UYANDI", "Altı Yol'un gözleri artık senin. Rinnegan teknikleri açıldı [Tab > Jutsu]", Color(0.75, 0.65, 1.0))
+	Hud.banner("$progress_rinnegan_awakened$", "$progress_eyes_six_paths_now_yours$", Color(0.75, 0.65, 1.0))
 	Sfx.play("genjutsu", null, 0.6)
 	Game.save_soon()
 
@@ -840,7 +823,7 @@ func on_dummy_hit(_d: Node, _dmg: float) -> void:
 	LazyFx.g("Mastery").gain(pr, "kenjutsu" if armed else "taijutsu", 0.02)   # kukla: normal isabetin (0.02) üstüne -> toplam 2 kat
 	if story() == 1:
 		pr["flags"]["dummy_hits"] = int(pr["flags"].get("dummy_hits", 0)) + 1
-		Hud.objective_progress("Kukla darbeleri: %d/25" % pr["flags"]["dummy_hits"])
+		Hud.objective_progress(Lang.f("progress_dummy_hits_25", {"dummy_hits": pr["flags"]["dummy_hits"]}))
 	if pr["flags"].get("grad_exam", false):
 		pass
 
@@ -852,7 +835,7 @@ func on_dummy_broken(_d: Node) -> void:
 		add_xp(25)
 	if story() == 3:
 		pr["flags"]["grad_broken"] = int(pr["flags"].get("grad_broken", 0)) + 1
-		Hud.objective_progress("Devrilen kukla: %d/3" % pr["flags"]["grad_broken"])
+		Hud.objective_progress(Lang.f("progress_dummies_knocked_down_3", {"grad_broken": pr["flags"]["grad_broken"]}))
 	Missions.on_dummy_broken()
 	Exams.on_dummy_broken(_d)
 
@@ -862,7 +845,7 @@ func on_technique_used(id: String) -> void:
 	ChuninExam.on_technique(id)
 	if story() == 2 and id == "henge":
 		p()["flags"]["henge_used"] = true
-		Hud.objective_progress("Henge kullanıldı! Hocana dön.")
+		Hud.objective_progress("$progress_henge_used_return_teacher$")
 
 
 func on_player_died() -> void:
@@ -884,7 +867,7 @@ func on_player_died() -> void:
 				if Game.player:
 					Game.player.hp = 0.0
 				Progress.on_player_died()),
-			func(): Hud.banner(LazyFx.g("Lang").t("KIZIL BULUTLAR"), LazyFx.g("Lang").t("Bilincin kayarken kızıl bulutlu pelerinler seni sürüklüyor..."), Color(0.85, 0.15, 0.18)))
+			func(): Hud.banner(LazyFx.g("Lang").t("$progress_red_clouds$"), LazyFx.g("Lang").t("$progress_as_lose_consciousness_cloaks_with$"), Color(0.85, 0.15, 0.18)))
 		return
 	# yakalanma kararı en başta: aşağıda av-ninjaları "ölü sanıp" siliniyor, sonra seni yenen kimse kalmıyordu
 	var cap_vid: String = LazyFx.g("Capture").should_capture()
@@ -898,13 +881,13 @@ func on_player_died() -> void:
 	if sinavda:
 		cap_vid = ""
 	if not int(ChuninExam.stage) in [0, 9]:   # 9 = ev sahibi köye yolculuk (henüz sınav yok)
-		ChuninExam._fail("Sınavda ağır yaralandın; gözetmenler seni alandan çıkardı. Sınav senin için bitti — bir sonraki dönem yeniden katılabilirsin.")
+		ChuninExam._fail("$progress_were_badly_wounded_exam_proctors$")
 	elif Exams.cur == "bell":
 		Exams._clear_nodes()
 		Exams._bell_result(false, "dead")
 	# ölüm = yenilgi (eskiden olay sürüyordu: dirilip aynı düşmana 4-5 kez dönülüyordu)
 	if not Missions.active().is_empty():
-		Missions.fail("Ağır yaralandın ve bayıldın. Görev senin için bitti.")
+		Missions.fail("$progress_were_badly_wounded_passed_out$")
 	Kage.lose_raid()
 	LazyFx.g("WorldAssault").player_defeated()
 	Orgs.on_player_defeated()
@@ -919,14 +902,14 @@ func on_player_died() -> void:
 	if bool(pr.get("ironman", false)) and not sinavda:
 		var old_name = String(pr.get("name", ""))
 		if not Legacy.heir_pool().is_empty():
-			Legacy.choose_heir(LazyFx.g("Lang").t("%s savaşta düştü.") % old_name, func(heir_id: String):
+			Legacy.choose_heir(Lang.tf("progress_fell_battle", {"old_name": old_name}), func(heir_id: String):
 				var pass_on = func():
 					var pos2 = _hospital_pos()
 					_calm_after_death(pos2)
 					Legacy.fallen(heir_id)
 					Game.player.respawn(pos2)
-					Hud.banner("YENİ NESİL", "%s — %s'in yolu sende yaşıyor" % [String(p()["name"]), old_name.split(" ")[-1]], Color(1.0, 0.85, 0.45))
-				DeathScene.start(pass_on, func(): Hud.banner("ÖLDÜN", "%s savaşta düştü. Alın koruyucusu çocuğuna kalıyor..." % old_name, Color(0.9, 0.3, 0.3))))
+					Hud.banner("$misc_new_generation$", Lang.f("family_path_lives", {"who": String(p()["name"]), "old_name": old_name.split(" ")[-1]}), Color(1.0, 0.85, 0.45))
+				DeathScene.start(pass_on, func(): Hud.banner("$misc_died$", Lang.f("progress_fell_battle_forehead_protector_passes", {"old_name": old_name}), Color(0.9, 0.3, 0.3))))
 		else:
 			var slot_i = int(pr.get("slot", 1))
 			var ozet: Dictionary = LazyFx.g("Istatistik").ozet()   # kayıt silinmeden önce: hayatının dökümü
@@ -938,11 +921,11 @@ func on_player_died() -> void:
 					mn.to_main_menu()
 				Game.delete_slot(slot_i)
 				LazyFx.g("SonEkran").ac(ozet)
-			DeathScene.start(over, func(): Hud.banner("OYUN BİTTİ", "%s öldü. Yolunu devralacak kimse yok; hikâyesi burada sona erdi." % old_name, Color(0.9, 0.3, 0.3)))
+			DeathScene.start(over, func(): Hud.banner("$misc_game_over$", Lang.f("progress_dead_there_no_one_inherit", {"old_name": old_name}), Color(0.9, 0.3, 0.3)))
 		return
 	# kaçak, yasanın adamına yenildiyse ihtimalle yakalanır: zincir, müsadere, hapishaneye taşıma (Capture)
 	if cap_vid != "":
-		DeathScene.start(func(): LazyFx.g("Capture").begin(cap_vid), func(): Hud.banner(LazyFx.g("Lang").t("YENİLDİN"), LazyFx.g("Lang").t("Karanlığın içinde zincir sesleri duyuyorsun..."), Color(0.9, 0.3, 0.3)))
+		DeathScene.start(func(): LazyFx.g("Capture").begin(cap_vid), func(): Hud.banner(LazyFx.g("Lang").t("$progress_defeated$"), LazyFx.g("Lang").t("$progress_darkness_hear_rattle_chains$"), Color(0.9, 0.3, 0.3)))
 		return
 	# ölüm ara sahnesi (sendeleme -> diz çökme -> yığılma -> karanlık); yeniden doğuş karanlıkta olur
 	var wake = func():
@@ -951,9 +934,9 @@ func on_player_died() -> void:
 		_calm_after_death(pos)   # sen baygınken olur: uyandığında kimse başında değildir
 		Game.player.respawn(pos)
 		if lost > 0:   # uyanınca fark edersin
-			Hud.msg("Bayılınca kesendeki paranın %%10'u kayboldu (%d Ryō)." % lost, Color(1, 0.6, 0.5), 8.0)
+			Hud.msg(Lang.f("progress_when_passed_out_10_money", {"lost": lost}), Color(1, 0.6, 0.5), 8.0)
 	# yazı ara sahnede ekran kararırken çıkar
-	var title = func(): Hud.banner("YENİLDİN", "Sığınağında, ateşin başında uyanıyorsun..." if rogue else ("Hastane seni kabul etmedi; köyün dışında uyanıyorsun..." if kapali else "Hastanede uyanıyorsun..."), Color(0.9, 0.3, 0.3))
+	var title = func(): Hud.banner("$progress_defeated$", "$progress_wake_up_at_hideout_beside$" if rogue else ("$progress_hospital_turned_away_wake_up_outside$" if kapali else "$progress_wake_up_hospital$"), Color(0.9, 0.3, 0.3))
 	DeathScene.start(wake, title)
 
 
@@ -1029,8 +1012,8 @@ func _process(_dt: float) -> void:
 	for v in Game.world_info["villages"]:
 		if not v["id"] in p()["visited"] and m.distance_to(Vector2(v["x"], v["y"])) < float(v["r"]):
 			p()["visited"].append(v["id"])
-			Hud.banner(v["name"], "Keşfedildi — haritadan hızlı seyahat açıldı", Color(0.8, 0.95, 1.0))
-			LazyFx.g("Journal").add("%s'ye ilk kez ayak bastın." % v["name"], "travel")
+			Hud.banner(v["name"], "$progress_discovered_fast_travel_unlocked_map$", Color(0.8, 0.95, 1.0))
+			LazyFx.g("Journal").add(Lang.f("progress_set_foot_for_first_time", {"who": Lang.who(v)}), "travel")
 			add_xp(60)
 	_gizli_t -= _dt
 	if _gizli_t <= 0.0:
@@ -1060,13 +1043,13 @@ func _gizli_yer_bak() -> void:
 	p()["gizli_yer"] = bul
 	if WorldAkatsuki.player_in():
 		return   # üye zaten biliyordu: duyuru yok
-	Hud.banner("GİZLİ YER BULUNDU", "%s — haritana işlendi" % _magara_adi(), Color(0.95, 0.35, 0.35))
-	LazyFx.g("Journal").add("Nehir Ülkesi'nin kanyonunda gizli bir mağara buldum.", "travel")
+	Hud.banner("$paths_hidden_place_found$", Lang.f("progress_marked_map", {"x": _magara_adi()}), Color(0.95, 0.35, 0.35))
+	LazyFx.g("Journal").add("$progress_found_hidden_cave_canyon_land_rivers$", "travel")
 	add_xp(60)
 
 
 func _magara_adi() -> String:
-	return "Akatsuki Mağarası" if WorldAkatsuki.exists() else "Gedō Mazō'nun mağarası"
+	return "Akatsuki Mağarası" if WorldAkatsuki.exists() else "$menus_cave_gedo_statue$"
 
 
 ## Haritada kalıcı görünen gizli yerler: [{pos, name, glyph, col, important, git}]  (git: ışınlanınca varılan yer)
@@ -1088,17 +1071,17 @@ func gizli_yerler() -> Array:
 func _note_line() -> String:
 	var gs = LazyFx.g("Journal").goals()
 	if gs.is_empty():
-		return "Yolumu kendim çizeceğim."
-	return "Hedeflerim: " + ", ".join(gs.map(func(g): return String(LazyFx.g("Journal").GOALS[g]["name"])))
+		return "$progress_ill_forge_my_own_path$"
+	return "$progress_my_goals$" + ", ".join(gs.map(func(g): return String(LazyFx.g("Journal").GOALS[g]["name"])))
 
 
 func _check_story_levels() -> void:
 	var lv = int(p()["level"])
 	var rk = int(p()["rank"])
 	if story() >= LazyFx.g("Journal").FREE and rk == 1 and lv == 30:
-		Hud.msg("Chūnin Sınavı'na başvurabilirsin (Stadyum ya da %s Kulesi) — istersen." % home_info()["kage"], Color(1, 0.8, 0.4))
+		Hud.msg(Lang.f("progress_can_apply_for_chunin_exam", {"kage": home_info()["kage"]}), Color(1, 0.8, 0.4))
 	if rk == 2 and lv >= 90 and int(p()["missions_done"].get("A", 0)) >= 4 and int(p()["missions_done"].get("B", 0)) >= 6:
-		Hud.msg("Jōnin terfi değerlendirmesine başvurabilirsin (%s Kulesi)." % home_info()["kage"], Color(1, 0.8, 0.4))
+		Hud.msg(Lang.f("progress_can_apply_for_jonin_promotion", {"kage": home_info()["kage"]}), Color(1, 0.8, 0.4))
 
 
 # ------------------------------------------------------------------ etkileşimler [F]
@@ -1221,7 +1204,7 @@ func interact(it: Dictionary) -> void:
 			LazyFx.g("Gamble").sit(it)
 		"exit":
 			if Interiors.inst and Interiors.inst.inside == "chunin_hall" and ChuninExam.stage == 3 and ChuninExam._duel_live() and not ChuninExam.st["duel"].is_dead():
-				Hud.msg(Lang.t("Maç sürüyor: bitmeden salondan çıkamazsın."), Color(1, 0.8, 0.5), 3.0)
+				Hud.msg(Lang.t("$progress_match_still_cant_leave_hall_until$"), Color(1, 0.8, 0.5), 3.0)
 			elif Interiors.inst:
 				Interiors.inst.exit()
 		"cradle":
@@ -1229,11 +1212,11 @@ func interact(it: Dictionary) -> void:
 		"bed":
 			if HomeLife.on_bed():
 				return
-			_sleep(0, LazyFx.g("Lang").t("Futonuna uzanıp gözlerini kapattın... Sabah oldu. (Oyun kaydedildi)") + LazyFx.g("EvEsya").uyandi())
+			_sleep(0, LazyFx.g("Lang").t("$progress_lay_down_futon_closed_eyes$") + LazyFx.g("EvEsya").uyandi())
 		"inn_sleep", "inn":
-			Hud.dialog(it.get("title", "Han Sahibi"), LazyFx.g("Talk").keeper("inn"), [
-				{"label": "Akşam yemeği ye (30 Ryō) — can + chakra", "cb": func(): _eat(30, "Pirinç, miso çorbası ve ızgara balık... Karnın doydu!", "Han Sahibi")},
-				{"label": "Oda tut ve uyu (40 Ryō) — sabaha kadar, kaydet", "cb": func(): _sleep(40, "Han odasında rahat bir gece geçirdin. Sabah oldu! (Oyun kaydedildi)")},
+			Hud.dialog(it.get("title", "$missions_innkeeper$"), LazyFx.g("Talk").keeper("inn"), [
+				{"label": "$progress_eat_dinner_30_ryo_health$", "cb": func(): _eat(30, "$progress_rice_miso_soup_grilled_fish$", "$missions_innkeeper$")},
+				{"label": "$progress_rent_room_sleep_40_ryo$", "cb": func(): _sleep(40, "$progress_spent_restful_night_inn_room$")},
 			])
 		"uzumaki_shrine":
 			_uzumaki_shrine()
@@ -1241,16 +1224,16 @@ func interact(it: Dictionary) -> void:
 			LazyFx.g("UchihaLife").interact(kind)
 		"shrine":
 			if Eyes.clear_hatred():
-				Hud.banner("HUZUR", "Dua ederken içindeki nefret çözüldü. Kaybını taşıyabilirsin artık.", Color(0.8, 0.85, 1.0))
+				Hud.banner("$progress_peace$", "$progress_as_prayed_hatred_inside_dissolved$", Color(0.8, 0.85, 1.0))
 			Buffs.add("shrine", 300.0, {"armor": 0.9, "melee": 1.05})
 			Game.player.chakra = Game.player.max_chakra
 			Game.save_soon()
-			Hud.dialog("Tapınak", "Ellerini birleştirip dua ettin. İçin huzurla doldu: 5 dakika boyunca güç +%5. Chakran yenilendi. (Oyun kaydedildi)", [])   # "Yeteneklerini sıfırla" kalktı (2026-12-14 Discord): yetenek ağacı yok, para alıp hiçbir şey yapmıyordu
+			Hud.dialog("$progress_shrine$", "$progress_joined_hands_prayed_heart_filled$", [])   # "Yeteneklerini sıfırla" kalktı (2026-12-14 Discord): yetenek ağacı yok, para alıp hiçbir şey yapmıyordu
 		"trainer":
 			var vid: String = it.get("village", home())
 			var topts = trainer_options(it["kinds"]) if it.has("kinds") else village_trainer_options(vid)
-			var ttxt = "Hangi tekniği öğrenmek istersin? Ryō karşılığında öğretirim." if not topts.is_empty() else "Şu an sana öğretebileceğim yeni bir teknik yok. Biraz daha güçlen, sonra gel."
-			Hud.dialog(it.get("title", "Eğitmen"), ttxt, topts)
+			var ttxt = "$progress_which_technique_would_like_learn$" if not topts.is_empty() else "$progress_theres_no_new_technique_i$"
+			Hud.dialog(it.get("title", "$progress_trainer$"), ttxt, topts)
 		"berber":
 			LazyFx.g("Berber").I().konus(it)
 		"gizli":
@@ -1263,32 +1246,29 @@ func interact(it: Dictionary) -> void:
 			LegendPaths.interact(it)
 		"home_note":
 			var lv = int(pr["level"])
-			Hud.dialog("Notlar", "Kendi el yazınla: \"%s\"\nGüç %d • %s • %d Ryō\nGörevler: D%d C%d B%d A%d S%d" % [_note_line(), lv, Orgs.rank_title(), int(pr["ryo"]),
-				pr["missions_done"]["D"], pr["missions_done"]["C"], pr["missions_done"]["B"], pr["missions_done"]["A"], pr["missions_done"]["S"]] + HomeLife.note_text() + LazyFx.g("KidLife").note_text(), [
-				{"label": "Evi döşe", "cb": func(): LazyFx.g("EvEsya").ac()},
-				{"label": "Mülklerin (dükkânlar)", "cb": func(): LazyFx.g("MulkPanel").liste()}])
+			Hud.dialog("$progress_notes$", Lang.f("progress_own_handwriting_power_ryo_missions", {"note_line": _note_line(), "level": lv, "rank_title": Orgs.rank_title(), "ryo": int(pr["ryo"]), "missions_done": pr["missions_done"]["D"], "missions_done2": pr["missions_done"]["C"], "missions_done3": pr["missions_done"]["B"], "missions_done4": pr["missions_done"]["A"], "missions_done5": pr["missions_done"]["S"]}) + HomeLife.note_text() + LazyFx.g("KidLife").note_text(), [
+				{"label": "$progress_furnish_house$", "cb": func(): LazyFx.g("EvEsya").ac()},
+				{"label": "$progress_properties_shops$", "cb": func(): LazyFx.g("MulkPanel").liste()}])
 		"bbq":
-			_eat(80, "Yakiniku! Can ve chakra doldu, 60sn boyunca +%20 güç.", "Garson")
+			_eat(80, "$progress_yakiniku_health_chakra_restored_20$", "$progress_waiter$")
 			Buffs.add("bbq", 60.0, {"melee": 1.2})
 		"hospital":
 			Game.player.hp = Game.player.max_hp
 			var opts = []
 			if int(pr["level"]) >= 4 and not "shousen" in pr["learned"]:
-				opts.append({"label": "Tıbbi ninjutsu öğren (200 Ryō)", "cb": func(): _buy_learn("shousen", 200)})
+				opts.append({"label": "$progress_learn_medical_ninjutsu_200_ryo$", "cb": func(): _buy_learn("shousen", 200)})
 			opts.append_array(LazyFx.g("Limbs").hospital_options(String(it.get("vid", home()))))   # uzuv: kırık sarılır, protez / yenileme
 			opts.append_array(trainer_options(["hospital"], 5))
 			# kanon: köy hastanesi başkasının dōjutsusunu takmaz (klan gözü klanın malıdır; nakiller sahada ya da gizlice yapılır)
 			var jar = not EyeSurgery.options("black").is_empty()
-			Hud.dialog("Hastane", "Yaraların sarıldı. Tamamen iyileştin." + ("
-
-Tıbbi ninja kavanozuna bakıp başını salladı: \"Başkasının gözünü burada takmayız — klan gözü klanın malıdır. Bunu bir daha göstermesen iyi olur.\"" if jar else ""), opts)
+			Hud.dialog("$kage_hospital$", "$progress_wounds_were_dressed_youre_fully$" + ("\n\n" + "$progress_medic_refuses_eye_jar$" if jar else ""), opts)
 		"training":
 			_training_ground()
 		"swing":
 			Game.player.sit(it["pos"])
 		"lookout":
 			Game.save_soon()
-			Hud.dialog(home_info()["lookout"], "Köy ayaklarının altında. Köyünü koruma iraden güçleniyor... (Oyun kaydedildi)", [])
+			Hud.dialog(home_info()["lookout"], "$progress_village_lies_at_feet_will$", [])
 		"rogue_broker":
 			Orgs.broker_dialog()
 		"rogue_hut":
@@ -1297,26 +1277,26 @@ Tıbbi ninja kavanozuna bakıp başını salladı: \"Başkasının gözünü bur
 			if Missions.active().is_empty():
 				Hud.show_mission_board(LazyFx.g("RogueJobs").BOARD)
 			else:
-				Hud.msg("Önce elindeki işi bitir.", Color(1, 0.85, 0.6))
+				Hud.msg("$family_finish_what_youre_doing_first$", Color(1, 0.85, 0.6))
 		"rogue_tailor", "rogue_weapons", "rogue_scrolls", "rogue_summoner", "rogue_surgeon":
 			Orgs.rogue_shop(kind)
 		"plaque":   # yazıt / levha: köyün lore'unu anlatan yer (Taki Kahraman Suyu köşkü...)
 			Hud.dialog(String(it.get("title", "")), String(it.get("text", "")), [])
 		"memorial":
-			Hud.dialog("Anıt Taşı", "Köy için canını veren shinobilerin isimleri burada yazılı. Bir an saygıyla eğiliyorsun.", [])
+			Hud.dialog("$progress_memorial_stone$", "$progress_names_shinobi_who_gave_their$", [])
 		"gate":
 			var gopts = []
 			if Orgs.is_rogue():
 				Orgs.pardon_prompt()
 			else:
 				if _in_home(it) and int(pr["rank"]) >= 1 and int(pr["rank"]) < 6:
-					gopts.append({"label": "Köyü terk et (kaçak ninja ol)", "cb": Orgs.defect_prompt})
-				Hud.dialog("Kapı Nöbetçisi", LazyFx.g("Talk").keeper("gate"), gopts)
+					gopts.append({"label": "$progress_leave_village_become_rogue_ninja$", "cb": Orgs.defect_prompt})
+				Hud.dialog("$talk_gate_guard$", LazyFx.g("Talk").keeper("gate"), gopts)
 		"shop_weapons":
 			Hud.dialog("Silah Dükkânı", LazyFx.g("Talk").keeper("weapon"), [
-				{"label": "Ninja aletleri", "cb": func(): Hud.shop("Silah Dükkânı", ["kunai", "shuriken", "kamp_takimi", "mushu_dokugiri", "kosho_mimikazari", "hiko_tsubasa", "yuki_ita", "toge_dama", "kemuri_fuda", "chusha_bari", "senbon", "tag", "makibishi", "smoke", "kemuri_senkodan", "okarina", "agiz_kozu", "aobiko", "inochi_kare", "hikaridama", "togarashi_dama", "doku", "gedokuyaku", "kibaku_dama", "hyodama", "raizutsu", "suzu", "boenkyo", "bakusaidama", "kibaku_fuda", "kosen", "sode_kunai", "nuno_maki", "fuin_fuda", "kekkai_fuda"])},
-				{"label": "Silahlar (temel kılıçlar hep var, kalanı değişir)", "cb": func(): Hud.gear_shop("Silahçı", LazyFx.g("Gear").shop_stock("w", String(it.get("village", home()))))},
-				{"label": "Kıyafet setleri", "cb": func(): Hud.gear_shop("Terzi", LazyFx.g("Gear").shop_stock("c", String(it.get("village", home()))))},
+				{"label": "$akatsuki_ninja_tools$", "cb": func(): Hud.shop("Silah Dükkânı", ["kunai", "shuriken", "kamp_takimi", "mushu_dokugiri", "kosho_mimikazari", "hiko_tsubasa", "yuki_ita", "toge_dama", "kemuri_fuda", "chusha_bari", "senbon", "tag", "makibishi", "smoke", "kemuri_senkodan", "okarina", "agiz_kozu", "aobiko", "inochi_kare", "hikaridama", "togarashi_dama", "doku", "gedokuyaku", "kibaku_dama", "hyodama", "raizutsu", "suzu", "boenkyo", "bakusaidama", "kibaku_fuda", "kosen", "sode_kunai", "nuno_maki", "fuin_fuda", "kekkai_fuda"])},
+				{"label": "$progress_weapons_basic_blades_always_stock_rest$", "cb": func(): Hud.gear_shop("Silahçı", LazyFx.g("Gear").shop_stock("w", String(it.get("village", home()))))},
+				{"label": "$progress_outfit_sets$", "cb": func(): Hud.gear_shop("Terzi", LazyFx.g("Gear").shop_stock("c", String(it.get("village", home()))))},
 			])
 		"shop_weapons_old":
 			Hud.shop("Silah Dükkânı", ["kunai", "shuriken", "kamp_takimi", "tag", "smoke", "scroll_katon_housenka", "scroll_suiton_suijinheki", "scroll_fuuton_daitoppa", "scroll_doton_doryuheki"])
@@ -1325,9 +1305,9 @@ Tıbbi ninja kavanozuna bakıp başını salladı: \"Başkasının gözünü bur
 		"shop_scrolls":
 			var sc = scroll_shop_items(999)   # liste kayar: doğana uygun tüm parşömenler
 			if sc.is_empty():
-				Hud.dialog("Parşömenci", "Şu an doğana uygun yeni bir element parşömenim yok. Gücün arttıkça ya da yeni bir doğa uyandırdıkça tekrar gel.", [])
+				Hud.dialog("$progress_scroll_seller$", "$progress_i_dont_have_new_element$", [])
 			else:
-				Hud.shop("Parşömenci — Element Jutsuları", sc)
+				Hud.shop("$progress_scroll_seller_element_jutsu$", sc)
 		"chunin_exam":
 			ChuninExam.apply()
 		"fod_tower":
@@ -1335,11 +1315,11 @@ Tıbbi ninja kavanozuna bakıp başını salladı: \"Başkasının gözünü bur
 		"quest", "bounty_board":
 			pass  # Missions.on_interact ele alır
 		"teahouse":
-			_eat(20, "Sıcak yeşil çay ve dango... Dinlendin, can ve chakra doldu.", "Çay Evi Sahibi")
+			_eat(20, "$progress_hot_green_tea_dango_youve$", "$progress_teahouse_owner$")
 		"onsen":
 			Game.player.hp = Game.player.max_hp
 			Game.player.chakra = Game.player.max_chakra
-			Hud.dialog("Kaplıca", "Sıcak su tüm yorgunluğunu aldı. Tamamen iyileştin.", [])
+			Hud.dialog("Kaplıca", "$progress_hot_water_washed_away_all$", [])
 		"sage":
 			_sage_falls()
 		"contract_realm":
@@ -1351,7 +1331,7 @@ Tıbbi ninja kavanozuna bakıp başını salladı: \"Başkasının gözünü bur
 		"anbu":
 			Exams.anbu_offer()
 		_:
-			Hud.dialog(it.get("label", "").replace("[F] ", ""), "Burada şimdilik yapacak bir şey yok.", [])
+			Hud.dialog(it.get("label", "").replace("[F] ", ""), "$progress_nothing_do_here_for_now$", [])
 	Missions.on_interact(it)
 
 
@@ -1441,7 +1421,7 @@ func _sit_at(seats: Array, face := 0.0) -> void:
 ## Uyu: sabaha atla, iyileş, kaydet (ekran kararır)
 func _sleep(price: int, text: String) -> void:
 	if price > 0 and int(p()["ryo"]) < price:
-		Hud.dialog("Han Sahibi", "Bir gece %d Ryō, kusura bakma." % price, [])
+		Hud.dialog("$missions_innkeeper$", Lang.f("progress_one_night_ryo_sorry", {"cost": price}), [])
 		return
 	if price > 0:
 		add_ryo(-price)
@@ -1457,18 +1437,18 @@ func _sleep(price: int, text: String) -> void:
 	if Interiors.inst:
 		await get_tree().create_timer(0.6).timeout
 		await Interiors.inst._fade(0.0, 0.8)
-	Hud.dialog("Uyku", text, [])
+	Hud.dialog("$progress_sleep$", text, [])
 
 
 ## Kaçak sığınağının kazanı (2026-12-14: kaçağın da yemek yeri olsun): boş banka oturup kâseyle içilir
 func _rogue_stew(it: Dictionary) -> void:
 	if int(p()["ryo"]) < 20:
-		Hud.dialog("Kazan", "Kazanın başındaki kaçak omuz silker: \"Burada da bedava yok. 20 Ryō.\"", [])
+		Hud.dialog("$progress_pot$", "$progress_rogue_by_pot_shrugs_nothings$", [])
 		return
 	if Game.player.get_node_or_null("EatAnim"):
 		return
 	add_ryo(-20)
-	Game.player.set_meta("eat_text", "Çorba içiyorsun... (%d sn)")
+	Game.player.set_meta("eat_text", "$progress_eating_soup$")
 	_sit_at(it.get("seats", []), float(it.get("seat_face", 0.0)))
 	var ea = LazyFx.g("EatAnim").start(Game.player, LazyFx.g("BuildKonoha").RAMEN_STOOL_H)
 	await ea.done
@@ -1480,13 +1460,13 @@ func _rogue_stew(it: Dictionary) -> void:
 	pl.chakra = minf(pl.max_chakra, pl.chakra + pl.max_chakra * 0.5)
 	Aging.feed(0.03)
 	LazyFx.g("ClanMech").on_eat()
-	Hud.msg("Duman kokulu, tuzlu bir çorba... ama karnın doydu.", Color(1, 0.85, 0.6))
+	Hud.msg("$progress_smoky_salty_stew_but_stomach$", Color(1, 0.85, 0.6))
 
 
 ## Ramen: taburede oturup gerçekten yer (EatAnim: Itadakimasu, çubuklarla lokmalar, suyunu içme); yemek bitince doyar
 func _ramen(it: Dictionary) -> void:
 	if int(p()["ryo"]) < 50:
-		Hud.dialog("Ramen Ustası", "Kusura bakma, 50 Ryō lazım.", [])
+		Hud.dialog("$progress_ramen_chef$", "$progress_sorry_need_50_ryo$", [])
 		return
 	if Game.player.get_node_or_null("EatAnim"):
 		return
@@ -1498,7 +1478,7 @@ func _ramen(it: Dictionary) -> void:
 	Game.player.chakra = Game.player.max_chakra
 	Aging.feed(0.05)
 	LazyFx.g("ClanMech").on_eat()
-	Hud.dialog("Ramen Ustası", LazyFx.g("Talk").keeper("ramen"), [])
+	Hud.dialog("$progress_ramen_chef$", LazyFx.g("Talk").keeper("ramen"), [])
 
 
 ## Sokak tezgâhı (2026-12-05): köyün kendi yemeği; satın alınca ayakta gerçekten yenir (StreetEat), bitince can + chakra %35 dolar
@@ -1507,14 +1487,14 @@ func _street_food(it: Dictionary) -> void:
 	var id := String(it.get("food", "onigiri"))
 	var inf: Array = SF.info(id)
 	var price := int(inf[2])
-	Hud.dialog("Tezgâhçı", "%s — %s" % [inf[0], String(inf[1])], [
-		{"label": "Al ve ye (%d Ryō) — can + chakra" % price, "cb": func(): _street_eat(id, price)},
+	Hud.dialog("$progress_vendor$", "%s — %s" % [inf[0], String(inf[1])], [
+		{"label": Lang.f("progress_buy_eat_ryo_health_chakra", {"cost": price}), "cb": func(): _street_eat(id, price)},
 	])
 
 
 func _street_eat(id: String, price: int) -> void:
 	if int(p()["ryo"]) < price:
-		Hud.dialog("Tezgâhçı", "Kusura bakma, %d Ryō lazım." % price, [])
+		Hud.dialog("$progress_vendor$", Lang.f("missions_sorry_need_ryo", {"cost": price}), [])
 		return
 	if Game.player.get_node_or_null("EatAnim"):
 		return
@@ -1532,7 +1512,7 @@ func _street_eat(id: String, price: int) -> void:
 
 func _eat(price: int, text: String, who: String) -> void:
 	if int(p()["ryo"]) < price:
-		Hud.dialog(who, "Kusura bakma, %d Ryō lazım." % price, [])
+		Hud.dialog(who, Lang.f("missions_sorry_need_ryo", {"cost": price}), [])
 		return
 	add_ryo(-price)
 	Game.player.hp = Game.player.max_hp
@@ -1544,7 +1524,7 @@ func _eat(price: int, text: String, who: String) -> void:
 
 func _buy_learn(jid: String, price: int) -> void:
 	if int(p()["ryo"]) < price:
-		Hud.msg("Yeterli Ryō yok.", Color(1, 0.5, 0.4))
+		Hud.msg("$combat_not_enough_ryo$", Color(1, 0.5, 0.4))
 		return
 	if LazyFx.g("JutsuCalisma").ogret(jid):   # hoca sırayı gösterir, çalışması oyuncuya kalır
 		add_ryo(-price)
@@ -1557,7 +1537,7 @@ func _academy() -> void:
 	var vn = String(Game.village(home()).get("name", "Konoha"))
 	var ders: Array = LazyFx.g("TakimAntrenman").ders_secenek()
 	if s in [1, 2, 3] and not ders.is_empty():   # öğrenci: sabah dersi, hikâye konuşması yanında durur
-		Hud.dialog(sensei, "Günaydın %s. Sınıf birazdan derse başlıyor." % pr["name"], ders + [{"label": "Başka bir şey soracaktım", "cb": func(): _academy_hikaye(s, sensei, vn)}])
+		Hud.dialog(sensei, Lang.f("progress_good_morning_class_about_start", {"who": pr["name"]}), ders + [{"label": "$progress_wanted_ask_something_else$", "cb": func(): _academy_hikaye(s, sensei, vn)}])
 		return
 	_academy_hikaye(s, sensei, vn)
 
@@ -1566,30 +1546,30 @@ func _academy_hikaye(s: int, sensei: String, vn: String) -> void:
 	var pr = p()
 	match s:
 		0:
-			Hud.dialog(sensei, "Hoş geldin %s! Bir ninja olmak için önce temeli sağlam atmalısın. Avludaki kuklalara 25 darbe vur [Sol tık], kombolarını çalış. Kawarimi [Q] ile kaçmayı da unutma!" % pr["name"], [])
+			Hud.dialog(sensei, Lang.f("progress_welcome_become_ninja_must_first", {"who": Lang.who(pr)}), [])
 			set_story(1)
 		1:
 			if int(pr["flags"].get("dummy_hits", 0)) >= 25:
-				Hud.dialog(sensei, "Güzel taijutsu! Şimdi sana Akademi'nin üç temel tekniğinden birini öğreteceğim: Henge. Mühürler: Köpek - Domuz - Koç.", [])
+				Hud.dialog(sensei, "$progress_nice_taijutsu_now_ill_teach$", [])
 				learn("henge")
 				set_story(2)
 			else:
-				Hud.dialog(sensei, "Daha %d darbe kaldı. Tembellik yok!" % (25 - int(pr["flags"].get("dummy_hits", 0))), [])
+				Hud.dialog(sensei, Lang.f("progress_hits_go_no_slacking", {"dummy_hits": (25 - int(pr["flags"].get("dummy_hits", 0)))}), [])
 		2:
 			if pr["flags"].get("henge_used", false):
-				Hud.dialog(sensei, "Mükemmel dönüşüm! Mezuniyet sınavına hazırsın: yazılı sınav, üç akademi tekniği ve hedef parkuru. Hazır olduğunda benimle konuş.", [])
+				Hud.dialog(sensei, "$progress_perfect_transformation_youre_ready_for$", [])
 				pr["flags"]["grad_broken"] = 0
 				set_story(3)
 			else:
-				Hud.dialog(sensei, "Henge'yi [1] tuşuyla kullan ve bana göster.", [])
+				Hud.dialog(sensei, "$progress_use_henge_with_1_key$", [])
 		3:
 			Exams.academy_talk()
 		_:
 			var opts: Array = LazyFx.g("TakimAntrenman").ders_secenek()   # sabah dersi günüyse
 			if int(pr["level"]) >= 3 and not "shunshin" in pr["learned"]:
-				opts.append({"label": "Shunshin öğren (150 Ryō)", "cb": func(): _buy_learn("shunshin", 150)})
+				opts.append({"label": "$progress_learn_shunshin_150_ryo$", "cb": func(): _buy_learn("shunshin", 150)})
 			if int(pr["level"]) >= 5 and not "narakumi" in pr["learned"]:
-				opts.append({"label": "Genjutsu dersi: Narakumi (250 Ryō)", "cb": func():
+				opts.append({"label": "$progress_genjutsu_lesson_narakumi_250_ryo$", "cb": func():
 					if not "genjutsu" in pr["skills"]:
 						pr["skills"].append("genjutsu")
 					_buy_learn("narakumi", 250)})
@@ -1604,27 +1584,27 @@ func _academy_hikaye(s: int, sensei: String, vn: String) -> void:
 					continue
 				_ac += 1
 				var aid := String(ajid)
-				opts.append({"label": Lang.t("Akademi dersi: %s") % String(aj.get("name", aid)), "tip": String(aj.get("desc", "")), "cb": func(): LazyFx.g("JutsuCalisma").ogret(aid)})
+				opts.append({"label": Lang.tf("progress_academy_lesson", {"who": String(aj.get("name", aid))}), "tip": String(aj.get("desc", "")), "cb": func(): LazyFx.g("JutsuCalisma").ogret(aid)})
 			opts.append_array(LazyFx.g("Friends")._teacher_opts())   # Chūnin+: akademide öğretmenlik (başla / ders ver / bırak)
-			var line = Lang.t("Seninle gurur duyuyorum %s. Yolun açık olsun — hangi yolu seçersen seç, temeli unutma.") % pr["name"]   # önce çevir sonra ad: ad eklenmiş cümle çeviride eşleşmiyordu (yarım Türkçe kalıyordu)
+			var line = Lang.tf("progress_im_proud_safe_travels_whatever", {"who": Lang.who(pr)})   # önce çevir sonra ad: ad eklenmiş cümle çeviride eşleşmiyordu (yarım Türkçe kalıyordu)
 			if int(pr.get("rank", 0)) < 2:
-				line += " " + Lang.t("Chūnin olduğunda gel; burada ders verebilirsin.")
+				line += " " + Lang.t("$progress_come_back_when_youre_chunin$")
 			Hud.dialog(sensei, line, opts)
 
 
 ## Yetenek ağacını sıfırlama (tapınak / antrenman alanı): puanlar geri verilir
 func respec_option() -> Dictionary:
 	var cost = int(Data.skills.get("respec_cost", 500)) * maxi(1, int(p()["level"]) / 10)
-	return {"label": "Yeteneklerini sıfırla (%d Ryō)" % cost, "cb": func():
+	return {"label": Lang.f("progress_reset_skills_ryo", {"cost": cost}), "cb": func():
 		var pr = p()
 		if int(pr["ryo"]) < cost:
-			Hud.msg("Yeterli Ryō yok.", Color(1, 0.5, 0.4))
+			Hud.msg("$combat_not_enough_ryo$", Color(1, 0.5, 0.4))
 			return
 		add_ryo(-cost)
 		var back = LazyFx.g("Stats").respec(pr)
 		if Game.player:
 			Game.player.apply_profile_stats()
-		Hud.msg("Yetenekler sıfırlandı: %d puan geri döndü." % back, Color(0.7, 1, 0.7))}
+		Hud.msg(Lang.f("progress_skills_reset_points_returned", {"back": back}), Color(0.7, 1, 0.7))}
 
 
 var _wt_last := Vector3.INF
@@ -1638,9 +1618,9 @@ func _weights_tick() -> void:
 	var pl = Game.player
 	if bool(p().get("omori_off", false)):   # Omori çıkarıldı: yavaşlatma ve antrenman yok, beden hafif
 		_wt_last = Vector3.INF
-		Buffs.add("omori_serbest", 0.5, {"speed": preload("res://scripts/combat/omori.gd").FREE_SPEED, "_name": "Omori Çıktı", "_desc": "ağırlıklar yerde: çok hızlısın"})
+		Buffs.add("omori_serbest", 0.5, {"speed": preload("res://scripts/combat/omori.gd").FREE_SPEED, "_name": "$progress_omori_off$", "_desc": "$progress_weights_ground_youre_very_fast$"})
 		return
-	Buffs.add("agirlik", 0.5, {"speed": 0.75, "_name": "Bacak Ağırlıkları", "_desc": "yavaşsın; koştukça dayanıklılık artar"})
+	Buffs.add("agirlik", 0.5, {"speed": 0.75, "_name": "$paths_leg_weights$", "_desc": "$progress_youre_slower_endurance_rises_as$"})
 	var pos = pl.global_position
 	if _wt_last != Vector3.INF and pl.grounded and pl.input_locked <= 0.0:
 		var d = Vector2(pos.x - _wt_last.x, pos.z - _wt_last.z).length()
@@ -1654,47 +1634,47 @@ func _weights_tick() -> void:
 
 
 const TALIM := {   # her köyün talim sahası: adı ve orada ne çalışılır (modeller plan/blender/talim)
-	"konoha": ["Antrenman Alanı 3", "Kütükler, kuklalar ve orman kenarı: takım talimi için."],
-	"suna": ["Suna no Keikoba", "Kum saha: ağır zeminde ayak çalış, hedef tahtalarına kunai at."],
-	"kiri": ["Muchū no Hashira", "Sis içinde taş direkten taş direğe atla; hedefi görmeden bul."],
-	"kumo": ["Raimei no Dai", "İğne tepenin üstünde talim: denge ve çeviklik."],
-	"iwa": ["Ishiwari no Ba", "Gülle taş kaldırılır, blok taş yumrukla kırılır; arkadaki kayalık tırmanış duvarıdır."],
-	"kusa": ["Kinoko no Hiroba", "Dev mantarların şapkasından şapkasına çık; bambu sırası kılıç talimi içindir."],
-	"ame": ["Haikan no Ba", "Boruların sırtında koş, çelik panolarda duvar koşusu çalış."],
-	"taki": ["Ne no Hiroba", "Dev köklerin sırtında koş, sarkan kütüklere sıçra."],
-	"oto": ["Hibiki no Niwa", "Çanlı iplerin altından ses çıkarmadan geç; duvardaki borular her sesi geri verir."],
-	"yu": ["Yukemuri no Kui", "Buharlı havuzdaki kazıkların üstünde denge talimi."],
-	"shimo": ["Hyōchū no Niwa", "Buz sütunlarına tırman, sonra ateş çukurunda ısın."],
-	"tani": ["Wareme no Ba", "Yarık duvarlarına iple tırman, ip köprüyü koşarak geç."],
-	"nami": ["Hobashira no Hama", "Karaya çekilmiş teknenin ağına tırman, direğin tepesine çık."],
-	"uzushio": ["Uzu no Niwa", "Eski mühür ustalarının girdap avlusu; kızıl direklerde hâlâ mühür kâğıtları asılı."],
-	"tetsu": ["Tameshigiri no Ba", "Hasır rulo kesme sahası: samurayların kılıç talimi."],
+	"konoha": ["$progress_training_ground_3$", "$progress_stumps_dummies_forest_edge_made_team$"],
+	"suna": ["Suna no Keikoba", "$progress_sand_court_work_footing_heavy_ground$"],
+	"kiri": ["Muchū no Hashira", "$progress_leap_pillar_pillar_mist_find_target$"],
+	"kumo": ["Raimei no Dai", "$progress_training_top_needle_peak_balance_agility$"],
+	"iwa": ["Ishiwari no Ba", "$progress_lift_round_stones_break_blocks_fists$"],
+	"kusa": ["Kinoko no Hiroba", "$progress_climb_cap_cap_giant_mushrooms_bamboo$"],
+	"ame": ["Haikan no Ba", "$progress_run_along_pipes_practise_wall_runs$"],
+	"taki": ["Ne no Hiroba", "$progress_run_along_giant_roots_leap_hanging$"],
+	"oto": ["Hibiki no Niwa", "$progress_pass_under_bell_ropes_without_sound$"],
+	"yu": ["Yukemuri no Kui", "$progress_balance_training_posts_above_steaming_pool$"],
+	"shimo": ["Hyōchū no Niwa", "$progress_climb_ice_pillars_then_warm_up$"],
+	"tani": ["Wareme no Ba", "$progress_climb_ravine_walls_rope_cross_rope$"],
+	"nami": ["Hobashira no Hama", "$progress_climb_net_beached_boat_up_top$"],
+	"uzushio": ["Uzu no Niwa", "$progress_spiral_court_old_seal_masters_seal$"],
+	"tetsu": ["Tameshigiri no Ba", "$progress_straw_roll_cutting_ground_sword_practice$"],
 }
 func _training_ground() -> void:
 	var pr = p()
 	var s = story()
 	if s == 3 and pr["flags"].get("academy_passed", false):
-		Hud.dialog(LazyFx.g("GeninSquad").sensei_name(), "Demek mezun oldun. Ben takımımı kendi sınavımla seçerim. Hazır mısın?", [{"label": "Takım sınavına başla", "cb": Exams.bell_start}, {"label": "Biraz sonra", "cb": func(): pass}])
+		Hud.dialog(LazyFx.g("GeninSquad").sensei_name(), "$progress_so_graduated_i_choose_my$", [{"label": "$progress_start_team_test$", "cb": Exams.bell_start}, {"label": "$progress_bit$", "cb": func(): pass}])
 		return
 	# chakra kâğıdı testi: mezun olmuş ama doğasını bilmeyen herkes isteğe bağlı yapabilir
 	if s >= LazyFx.g("Journal").FREE and not pr.get("element_known", false):
 		var el: String = pr["elements"][0]
-		var names = {"katon": "kâğıt yanıp kül oldu: ATEŞ (Katon)", "suiton": "kâğıt ıslandı: SU (Suiton)", "fuuton": "kâğıt ikiye bölündü: RÜZGAR (Fuuton)",
-			"doton": "kâğıt ufalandı: TOPRAK (Doton)", "raiton": "kâğıt buruştu: YILDIRIM (Raiton)"}
+		var names = {"katon": "$progress_paper_burned_ash_fire_katon$", "suiton": "$progress_paper_got_wet_water_suiton$", "fuuton": "$progress_paper_split_two_wind_fuuton$",
+			"doton": "$progress_paper_crumbled_earth_doton$", "raiton": "$progress_paper_crinkled_lightning_raiton$"}
 		pr["element_known"] = true
-		Hud.dialog(LazyFx.g("GeninSquad").sensei_name(), "Chakra kâğıdına chakranı akıt... %s! İlk element tekniğini öğretiyorum." % names[el], [])
+		Hud.dialog(LazyFx.g("GeninSquad").sensei_name(), Lang.f("progress_channel_chakra_into_chakra_paper", {"names": names[el]}), [])
 		var starter = {"katon": "katon_goukakyuu", "suiton": "suiton_suikoudan", "fuuton": "fuuton_shinkuu", "doton": "doton_doryuusou", "raiton": "raiton_nagashi"}[el]
 		learn(starter)
-		LazyFx.g("Journal").add("Chakra kâğıdı doğanı gösterdi: %s." % el.capitalize(), "milestone")
+		LazyFx.g("Journal").add(Lang.f("progress_chakra_paper_revealed_nature", {"text": el.capitalize()}), "milestone")
 		return
 	var opts = []
 	if LazyFx.g("Gear").eff_rank(pr) >= 2 and int(pr["level"]) >= 25 and "raiton" in pr["elements"] and not "raiton_chidori" in pr["learned"]:
-		opts.append({"label": "Chidori eğitimi (800 Ryō)", "cb": func(): _buy_learn("raiton_chidori", 800)})
+		opts.append({"label": "$progress_chidori_training_800_ryo$", "cb": func(): _buy_learn("raiton_chidori", 800)})
 	if LazyFx.g("Gear").eff_rank(pr) >= 2 and int(pr["level"]) >= 30 and "katon" in pr["elements"] and not "katon_karyuu" in pr["learned"]:
-		opts.append({"label": "Karyuu Endan eğitimi (1200 Ryō)", "cb": func(): _buy_learn("katon_karyuu", 1200)})
+		opts.append({"label": "$progress_karyuu_endan_training_1200_ryo$", "cb": func(): _buy_learn("katon_karyuu", 1200)})
 	opts.append_array(village_trainer_options(home()))
 	var ts: Array = TALIM.get(LazyFx.g("VillageFall").vid_at(Game.player.global_position, 1.3), TALIM["konoha"])
-	Hud.dialog(String(ts[0]), Lang.t(String(ts[1])) + "\n" + Lang.t("Kuklalarla kombolarını çalışabilirsin. Chakra yoğurma [C], blok [Sağ tık], Kawarimi [Q]."), opts)
+	Hud.dialog(String(ts[0]), Lang.t(String(ts[1])) + "\n" + Lang.t("$progress_can_practise_combos_dummies_chakra_kneading$"), opts)
 
 
 ## Sonun Vadisi meditasyonu: Güç 35'te bir kez, iki heykelin arasında ikinci chakra doğası uyanır (oyuncu 2026-12-12: "meditasyon hiçbir şey yapmıyor").
@@ -1716,9 +1696,9 @@ func _valley_meditate() -> void:
 	if pl.model:
 		pl.model.play("idle", 0.3)
 	if not ready:
-		var txt := "İki dev heykelin arasında nehir köpürüyor. Burada bir zamanlar büyük bir savaş olmuş... Suyun sesinde chakran duruldu ve doldu."
+		var txt := "$progress_river_roars_between_two_giant$"
 		if int(pr["level"]) < 35:
-			txt += " (Güç 35'te gizli bir uyanış seni bekliyor)"
+			txt += "$progress_hidden_awakening_awaits_at_power$"
 		Hud.dialog("Sonun Vadisi", txt, [])
 		return
 	var opts = []
@@ -1735,65 +1715,65 @@ func _valley_meditate() -> void:
 			clan_unlocks(true)
 			if Game.player:
 				Game.player.apply_profile_stats()
-			Hud.banner("YENİ CHAKRA DOĞASI", String(LazyFx.g("Elements").NAMES.get(e, e.capitalize())), Color(0.9, 0.75, 0.3))
+			Hud.banner("$progress_new_chakra_nature$", String(LazyFx.g("Elements").NAMES.get(e, e.capitalize())), Color(0.9, 0.75, 0.3))
 			Sfx.play("levelup", null, 0.6)
 			Game.save_soon()})
-	Hud.dialog("Sonun Vadisi", "İki heykelin gölgesinde chakran ikiye ayrılıp yeniden birleşti: içinde ikinci bir doğa kıpırdıyor. Hangisini uyandıracaksın?", opts)
+	Hud.dialog("Sonun Vadisi", "$progress_shadow_two_statues_chakra_split$", opts)
 
 
 func _sage_falls() -> void:
 	var pr = p()
 	var opts = []
 	if LazyFx.g("Gear").eff_rank(pr) >= 2 and int(pr["level"]) >= 25 and not "rasengan" in pr["learned"]:
-		opts.append({"label": "Rasengan eğitimi (3 aşama)", "cb": func(): RasenganTraining.start()})
+		opts.append({"label": "$progress_rasengan_training_3_stages$", "cb": func(): RasenganTraining.start()})
 	if LazyFx.g("Gear").eff_rank(pr) >= 2 and int(pr["level"]) >= 22 and not "kuchiyose" in pr["learned"]:
-		opts.append({"label": "Kurbağa sözleşmesini imzala", "cb": func(): LazyFx.g("Contracts").sign("kurbağa")})
+		opts.append({"label": "$progress_sign_toad_contract$", "cb": func(): LazyFx.g("Contracts").sign("kurbağa")})
 	if LazyFx.g("Gear").eff_rank(pr) >= 2 and int(pr["level"]) >= 40 and not "sage" in pr["skills"]:
-		opts.append({"label": "Sennin eğitimi (doğa enerjisi meditasyonu)", "cb": func():
+		opts.append({"label": "$progress_sage_training_natural_energy_meditation$", "cb": func():
 			if Game.player and Game.player.combat and Game.player.combat.modes:
 				Game.player.combat.modes.start_sage_training("kurbağa")})
 	opts.append_array(LazyFx.g("SageOgret").bilge_opts())
-	Hud.dialog("Yaşlı Kurbağa Bilge", "Doğanın enerjisini dinle genç... Sabırlı olanlar burada güç bulur." if opts.is_empty() else "Hazırsın. Ne öğrenmek istersin?", opts)
+	Hud.dialog("$progress_elder_toad_sage$", "$progress_listen_natures_energy_youngster_those$" if opts.is_empty() else "$progress_youre_ready_what_would_like$", opts)
 
 
 func _mission_board(it: Dictionary) -> void:
 	var pr = p()
 	var s = story()
 	if Orgs.is_rogue() and _in_home(it):
-		Hud.dialog(home_info()["kage"] + " Kulesi", "Kaçak bir ninjaya bu köyde görev yok. Muhafızlar seni izliyor...", [])
+		Hud.dialog(home_info()["kage"] + "$progress_tower$", "$progress_there_no_missions_for_rogue$", [])
 		return
 	if _in_home(it):
 		var rk = int(pr["rank"])
 		if rk >= 6:
-			Hud.dialog(home_info()["kage"] + " Kulesi", "Masan seni bekliyor, %s." % home_info()["kage"], [
-				{"label": "Kage masasına otur", "cb": func(): LazyFx.g("KageOffice").desk_sit()},
-				{"label": "Görev panosuna bak", "cb": func(): Missions.open_board(it)}])
+			Hud.dialog(home_info()["kage"] + "$progress_tower$", Lang.f("progress_desk_awaits", {"kage": home_info()["kage"]}), [
+				{"label": "$progress_sit_at_kages_desk$", "cb": func(): LazyFx.g("KageOffice").desk_sit()},
+				{"label": "$progress_look_at_mission_board$", "cb": func(): Missions.open_board(it)}])
 			return
 		var opts = []
 		if rk == 2 and int(pr["level"]) >= 90:
-			opts.append({"label": "Jōnin terfi değerlendirmesi", "cb": func(): Exams.jonin_offer()})
+			opts.append({"label": "$progress_jonin_promotion_review_2$", "cb": func(): Exams.jonin_offer()})
 		if rk >= 2 and int(pr["level"]) >= 70 and String(pr.get("specialty", "")) == "":
-			opts.append({"label": "Tokubetsu Jōnin uzmanlığı seç", "cb": func(): Exams.specialty_offer()})
+			opts.append({"label": "$progress_choose_tokubetsu_jonin_specialty$", "cb": func(): Exams.specialty_offer()})
 		if rk in [3, 4] and int(pr["level"]) >= 180:
-			opts.append({"label": "%s adaylığı" % home_info()["kage"], "cb": func(): Kage.offer_candidacy()})
+			opts.append({"label": Lang.f("progress_candidacy", {"kage": home_info()["kage"]}), "cb": func(): Kage.offer_candidacy()})
 		if s >= LazyFx.g("Journal").FREE and int(pr["level"]) >= 30 and rk == 1:
-			opts.append({"label": "Chūnin Sınavına başvur", "cb": func(): ChuninExam.apply()})
+			opts.append({"label": "$progress_apply_for_chunin_exam$", "cb": func(): ChuninExam.apply()})
 		if it.get("kage_office", false):
 			opts.append_array(LazyFx.g("Friends")._kage_teach_opts())   # isteğe bağlı öğretmenlik / genin takımı
 		if it.has("giver"):
 			opts.append_array(LazyFx.g("ClanLead").kage_opts(it))   # klan kurma izni / klan başı olarak huzura çıkma
 		if not opts.is_empty():
-			opts.push_front({"label": "Görevleri göster" if it.has("giver") else "Görev panosu", "cb": func(): Missions.open_board(it)})
+			opts.push_front({"label": "$progress_show_missions$" if it.has("giver") else "$progress_mission_board$", "cb": func(): Missions.open_board(it)})
 			if it.has("giver"):
 				Hud.dialog(it["giver"], _kage_greet(it, true), opts)
 			else:
-				Hud.dialog(home_info()["kage"] + " Kulesi", "Ne için geldin?", opts)
+				Hud.dialog(home_info()["kage"] + "$progress_tower$", "$progress_what_brings_here$", opts)
 			return
 	# Kage ofisinde görevleri Kage'nin kendisi verir
 	if it.has("giver"):
 		Hud.dialog(it["giver"], _kage_greet(it, _in_home(it)), [
-			{"label": "Görevleri göster", "cb": func(): Missions.open_board(it)},
-			{"label": "Şimdilik bir şey yok", "cb": func(): pass}])
+			{"label": "$progress_show_missions$", "cb": func(): Missions.open_board(it)},
+			{"label": "$progress_nothing_for_now$", "cb": func(): pass}])
 		return
 	Missions.open_board(it)
 
@@ -1802,25 +1782,25 @@ func _mission_board(it: Dictionary) -> void:
 func _kage_greet(it: Dictionary, home_v: bool) -> String:
 	var nm = String(p().get("name", "ninja"))
 	if not home_v and int(p().get("rank", 0)) >= 6:
-		return "Bir Kage'yi ofisimde ağırlamak onurdur, %s-dono. Köylerimiz arasındaki işler için masam her zaman açık." % nm
+		return Lang.f("progress_its_honour_host_kage_my", {"who": nm})
 	if not home_v:
-		var vn = String(Game.village(String(it.get("vid", ""))).get("name", "köyümüz"))
-		return "%s'ye hoş geldin, yabancı ninja. Köyümüzün itibarını kazanmak istiyorsan, sana uygun işler var. Ama unutma: burada misafirsin." % vn
+		var vn = String(Game.village(String(it.get("vid", ""))).get("name", "$progress_our_village$"))
+		return Lang.f("progress_welcome_foreign_ninja_if_want", {"village": vn})
 	var rk = int(p().get("rank", 0))
 	var lines = []
 	match rk:
 		0, 1:
-			lines = ["Ah, %s! Genç bir genin için her görev bir derstir — kayıp kedi bile." % nm,
-				"Hevesini görüyorum %s. D-rank işler sıkıcı gelebilir ama köy onlarla ayakta durur." % nm,
-				"Takımınla uyumun nasıl? Görevler sizi birbirinize bağlayacak, %s." % nm]
+			lines = [Lang.f("progress_ah_for_young_genin_every", {"who": nm}),
+				Lang.f("progress_i_see_enthusiasm_d_rank", {"who": nm}),
+				Lang.f("progress_how_getting_along_with_team", {"who": nm})]
 		2:
-			lines = ["Chūnin %s. Artık sadece emir uygulamıyorsun; takımını da düşünmek zorundasın." % nm,
-				"Sınırlarda hareketlilik var %s. Sana güvenebileceğim işler hazırladım." % nm]
+			lines = [Lang.f("progress_chunin_no_longer_just_follow", {"who": nm}),
+				Lang.f("progress_theres_movement_at_borders_ive", {"who": nm})]
 		3, 4:
-			lines = ["%s, köyün en güvendiğim ninjalarındansın. Zor bir dönemden geçiyoruz." % nm,
-				"Masamdaki raporların yarısı senin adını taşıyor %s. Sıradaki görev daha da ağır." % nm]
+			lines = [Lang.f("progress_youre_one_village_ninja_i", {"who": nm}),
+				Lang.f("progress_half_reports_my_desk_bear", {"who": nm})]
 		_:
-			lines = ["%s, hoş geldin. Köyün geleceği senin gibilerin omzunda." % nm]
+			lines = [Lang.f("progress_welcome_villages_future_rests_shoulders", {"who": nm})]
 	return lines.pick_random()
 
 
@@ -1846,8 +1826,8 @@ func orphan_setup() -> void:
 			var f: Dictionary = Friends.all()[id]
 			f["status"] = "öldü"
 			f["party"] = false
-			f["news"] = "Savaşta, Ame'nin sokaklarında öldü"
-	LazyFx.g("Journal").add("Annem ve babam savaşta öldü. Gözlerimde mor halkalar var; insanlar bakmaktan korkuyor.", "milestone")
+			f["news"] = "$progress_died_war_streets_ame$"
+	LazyFx.g("Journal").add("$progress_my_mother_father_died_war$", "milestone")
 	LazyFx.g("OrphanPath").start()   # akademi yok: yetim yolu (barınak, hayatta kalma, gezgin sennin)
 
 
@@ -1862,14 +1842,14 @@ func hozuki_master_ok() -> bool:
 func _hozuki_gate() -> void:
 	var L = LazyFx.g("Lang")
 	if not hozuki_master_ok():
-		Hud.msg(L.t("Hōzuki-jō'nun demir kapısı kapalı. Buraya ancak zincirle girilir."), Color(0.85, 0.7, 0.6), 5.0)
+		Hud.msg(L.t("$progress_hozuki_castles_iron_gate_shut$"), Color(0.85, 0.7, 0.6), 5.0)
 		return
-	Hud.dialog(L.t("Hōzuki-jō"), L.t("Nöbetçiler seni tanıyıp başlarını eğiyor. Kale Kusagakure'nindir; efendinin dairesi kulenin tepesinde."), [
-		{"label": L.t("Efendinin dairesine çık"), "cb": func():
+	Hud.dialog(L.t("$misc_hozuki_castle_2$"), L.t("$progress_guards_recognise_bow_castle_belongs$"), [
+		{"label": L.t("$progress_go_up_masters_quarters$"), "cb": func():
 			var H = load("res://scripts/world/hozuki_castle.gd")
 			var gp: Vector3 = H.gate_pos()
 			Interiors.inst.enter({"kind": "enter", "room": "hozuki_keep", "vid": "kusa", "pos": gp, "out": gp})},
-		{"label": L.t("Vazgeç"), "cb": func(): pass}])
+		{"label": L.t("$beasts_cancel$"), "cb": func(): pass}])
 
 
 ## Kitaplığın arkasındaki gizli merdiven (Blood Prison: kutu, efendinin odasındaki kitaplığın arkasından inilen yer altı laboratuvarında)
@@ -1878,7 +1858,7 @@ func _hozuki_bookcase(it: Dictionary) -> void:
 	if I == null:
 		return
 	if bool(it.get("down", true)):
-		Hud.msg(LazyFx.g("Lang").t("Kitaplık yana kayıyor: arkasında taş bir merdiven aşağı iniyor..."), Color(0.85, 0.75, 0.6), 4.0)
+		Hud.msg(LazyFx.g("Lang").t("$progress_bookcase_slides_aside_behind_stone$"), Color(0.85, 0.75, 0.6), 4.0)
 		I._teleport(I.L(40.0 - 5.5, 0.1, 2.6), 0.0)
 	else:
 		I._teleport(I.L(5.2, 0.05, 11.0), 180.0)
@@ -1890,34 +1870,34 @@ func _hozuki_box() -> void:
 	var jd: Dictionary = Data.jutsu.get("gokuraku_no_hako", {})
 	var ttl: String = L.t("Gokuraku no Hako")
 	if "gokuraku_no_hako" in pr["learned"]:
-		Hud.dialog(ttl, L.t("Kutu mühürlü kaidesinde duruyor. Zincirleri seni tanıyor; onu çağırdığında Satori'nin eli yine uzanacak."), [])
+		Hud.dialog(ttl, L.t("$progress_box_rests_its_sealed_pedestal$"), [])
 		return
 	if int(pr["level"]) < int(jd.get("level", 90)):
-		Hud.dialog(ttl, L.t("Kutunun mühürleri seni itiyor. Onu açmaya yetecek güç sende yok. (Güç %d gerekli)") % int(jd.get("level", 90)), [])
+		Hud.dialog(ttl, Lang.tf("progress_boxs_seals_push_back_lack", {"level": int(jd.get("level", 90))}), [])
 		return
-	Hud.dialog(ttl, L.t("Yüce Mutluluk Kutusu. Altı Yolun Bilgesi'nin zamanından kalma; eski Kusagakure onunla güçlüydü, onunla yıkıldı. Açmak için bir jinchūriki'nin ya da devasa bir chakranın gücü gerekir. İçindeki şey (Satori) her şeyi yutar."), [
-		{"label": L.t("Kutunun mührünü kendi chakrana bağla"), "cb": func():
+	Hud.dialog(ttl, L.t("$progress_box_ultimate_bliss_dates_back$"), [
+		{"label": L.t("$progress_bind_boxs_seal_own_chakra$"), "cb": func():
 			learn("gokuraku_no_hako")
-			Hud.banner("GOKURAKU NO HAKO", L.t("Kutunun zincirleri chakrana bağlandı. Artık onu çağırabilirsin."), Color(0.85, 0.55, 0.4))
-			LazyFx.g("Journal").add("Hōzuki-jō'nun altında Yüce Mutluluk Kutusu'nu kendi chakrama bağladım.", "milestone")},
-		{"label": L.t("Dokunma"), "cb": func(): pass}])
+			Hud.banner("GOKURAKU NO HAKO", L.t("$progress_boxs_chains_bound_chakra_can$"), Color(0.85, 0.55, 0.4))
+			LazyFx.g("Journal").add("$progress_beneath_hozuki_castle_i_bound$", "milestone")},
+		{"label": L.t("$progress_dont_touch$"), "cb": func(): pass}])
 
 
 func _uzumaki_shrine() -> void:
 	var pr = p()
 	var jd: Dictionary = Data.jutsu.get("shiki_fujin", {})
 	if "shiki_fujin" in pr["learned"]:
-		Hud.dialog("Uzumaki Maske Tapınağı", "Duvarlardaki iblis maskeleri sessiz. Shinigami maskesinin boş çivisi, onunla yaptığın anlaşmayı hatırlatıyor.", [])
+		Hud.dialog("$progress_uzumaki_mask_shrine$", "$progress_demon_masks_walls_silent_empty$", [])
 		return
 	var ok_blood = String(pr.get("clan", "")) == "uzumaki" or Kage.is_kage()
 	if not ok_blood:
-		Hud.dialog("Uzumaki Maske Tapınağı", "Kapı Uzumaki mühürleriyle kapalı. Sarmal arma, kanı ya da bir Kage'nin yetkisi olmayanlara açılmıyor.", [])
+		Hud.dialog("$progress_uzumaki_mask_shrine$", "$progress_door_sealed_with_uzumaki_seals$", [])
 		return
 	if int(pr["level"]) < int(jd.get("level", 28)):
-		Hud.dialog("Uzumaki Maske Tapınağı", "Mühürler açıldı ama maskelerin önündeki chakra seni geri itiyor. (Güç %d gerekli)" % int(jd.get("level", 28)), [])
+		Hud.dialog("$progress_uzumaki_mask_shrine$", Lang.f("progress_seals_opened_but_chakra_front", {"level": int(jd.get("level", 28))}), [])
 		return
-	Hud.dialog("Uzumaki Maske Tapınağı", "Loş odada duvar boyu iblis maskeleri asılı. En ortadaki — boynuzlu, ağzında bıçak tutan — Ölüm Tanrısı'nın maskesi. Onu takan, Shinigami ile ruhu üzerine anlaşma yapar.", [
-		{"label": "Shinigami maskesini tak", "cb": func():
+	Hud.dialog("$progress_uzumaki_mask_shrine$", "$progress_demon_masks_hang_along_walls$", [
+		{"label": "$progress_put_shinigami_mask$", "cb": func():
 			if Game.player:
 				var pl = Game.player
 				var sg = LazyFx.g("Shinigami").spawn(pl.get_tree().current_scene, pl.global_position - pl.face_dir() * 1.4, atan2(-pl.face_dir().x, -pl.face_dir().z))
@@ -1927,6 +1907,6 @@ func _uzumaki_shrine() -> void:
 						sg.fade(0.0, 0.6)
 						pl.get_tree().create_timer(0.7).timeout.connect(func(): if is_instance_valid(sg): sg.queue_free()))
 			learn("shiki_fujin")
-			Hud.banner("SHİKİ FŪJİN", "Ölüm Tanrısı arkanda belirdi. Bedeli biliyorsun: kullandığın gün ruhun da yutulacak.", Color(0.7, 0.6, 0.85))
-			LazyFx.g("Journal").add("Uzumaki tapınağında Shinigami maskesini taktım: Shiki Fūjin.", "milestone")},
-		{"label": "Dokunma", "cb": func(): pass}])
+			Hud.banner("$progress_shiki_fujin$", "$progress_god_death_appeared_behind_know$", Color(0.7, 0.6, 0.85))
+			LazyFx.g("Journal").add("$progress_i_put_shinigami_mask_at$", "milestone")},
+		{"label": "$progress_dont_touch$", "cb": func(): pass}])

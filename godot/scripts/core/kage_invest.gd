@@ -7,15 +7,15 @@ extends RefCounted
 ## işaretlenir. Yapılar köyün kaydında kalır: Kage değişse de köyündür.
 const P := {
 	# ortak: her köyde
-	"ichiba": {"name": "Ichiba", "desc": "Pazar sokağı: tezgâhlar, tüccarlar", "cost": 30000, "days": 2, "inc": 1800, "w": 15.0, "d": 9.0, "ring": [0.2, 0.55]},
-	"ryokan": {"name": "Ryokan", "desc": "Han: yolcular, tüccarlar, elçiler konaklar", "cost": 50000, "days": 3, "inc": 2500, "w": 14.0, "d": 13.0, "ring": [0.3, 0.65], "rep": 4},
-	"dojo": {"name": "Dōjō", "desc": "Eğitim salonu: takımların gücü artar, öğrenci ücretleri", "cost": 40000, "days": 3, "inc": 800, "w": 16.0, "d": 17.0, "ring": [0.35, 0.75], "squad": 6},
+	"ichiba": {"name": "Ichiba", "desc": "$kage_market_street_stalls_merchants$", "cost": 30000, "days": 2, "inc": 1800, "w": 15.0, "d": 9.0, "ring": [0.2, 0.55]},
+	"ryokan": {"name": "Ryokan", "desc": "$kage_inn_travelers_merchants_envoys_stay$", "cost": 50000, "days": 3, "inc": 2500, "w": 14.0, "d": 13.0, "ring": [0.3, 0.65], "rep": 4},
+	"dojo": {"name": "Dōjō", "desc": "$kage_training_hall_stronger_squads_student$", "cost": 40000, "days": 3, "inc": 800, "w": 16.0, "d": 17.0, "ring": [0.35, 0.75], "squad": 6},
 	# köyün kendi teması
-	"hatake": {"name": "Hatake", "desc": "Pirinç ve sebze tarlaları (Ateş Ülkesi'nin bereketli toprağı)", "cost": 25000, "days": 2, "inc": 1500, "w": 22.0, "d": 17.0, "ring": [0.6, 0.9], "only": "konoha"},
-	"oashisu": {"name": "Oashisu", "desc": "Vaha sarnıcı ve hurma bahçesi (çölde su altından değerli)", "cost": 35000, "days": 3, "inc": 1800, "w": 18.0, "d": 18.0, "ring": [0.35, 0.8], "only": "suna", "rep": 3},
-	"uogashi": {"name": "Uogashi", "desc": "Balık hali: Su Ülkesi'nin sisli denizinden gelen av", "cost": 30000, "days": 2, "inc": 2000, "w": 18.0, "d": 9.0, "ring": [0.35, 0.85], "only": "kiri"},
-	"kajiba": {"name": "Kajiba", "desc": "Demirhane: Yıldırım Ülkesi'nin dağ demirinden silah", "cost": 40000, "days": 3, "inc": 2200, "w": 14.0, "d": 12.0, "ring": [0.3, 0.8], "only": "kumo"},
-	"ishikiriba": {"name": "Ishikiriba", "desc": "Taş ocağı: Toprak Ülkesi'nin kayasından yapı taşı", "cost": 35000, "days": 3, "inc": 2200, "w": 18.0, "d": 16.0, "ring": [0.45, 0.9], "only": "iwa"},
+	"hatake": {"name": "Hatake", "desc": "$kage_rice_vegetable_fields_fertile_soil$", "cost": 25000, "days": 2, "inc": 1500, "w": 22.0, "d": 17.0, "ring": [0.6, 0.9], "only": "konoha"},
+	"oashisu": {"name": "Oashisu", "desc": "$kage_oasis_cistern_date_grove_desert$", "cost": 35000, "days": 3, "inc": 1800, "w": 18.0, "d": 18.0, "ring": [0.35, 0.8], "only": "suna", "rep": 3},
+	"uogashi": {"name": "Uogashi", "desc": "$kage_fish_market_catch_from_misty$", "cost": 30000, "days": 2, "inc": 2000, "w": 18.0, "d": 9.0, "ring": [0.35, 0.85], "only": "kiri"},
+	"kajiba": {"name": "Kajiba", "desc": "$kage_forge_weapons_from_mountain_iron$", "cost": 40000, "days": 3, "inc": 2200, "w": 14.0, "d": 12.0, "ring": [0.3, 0.8], "only": "kumo"},
+	"ishikiriba": {"name": "Ishikiriba", "desc": "$kage_quarry_building_stone_from_rock$", "cost": 35000, "days": 3, "inc": 2200, "w": 18.0, "d": 16.0, "ring": [0.45, 0.9], "only": "iwa"},
 }
 const KANJI := {"ichiba": "市", "ryokan": "宿", "dojo": "道", "hatake": "畑", "oashisu": "泉", "uogashi": "魚", "kajiba": "鍛", "ishikiriba": "石"}
 const STYLE := {"konoha": "konoha", "suna": "suna", "kiri": "kiri", "kumo": "kumo", "iwa": "iwa"}
@@ -48,11 +48,11 @@ static func D(vid: String) -> Dictionary:
 
 ## Klan mahallesi işleri (ClanScene: klan kararının dünyadaki yapısı); gelir getirmez, kalıcıdır
 const WORK := {
-	"okul": ["Klan okulu", 12.0, 10.0, "学"], "kanal": ["Su kanalı", 4.0, 16.0, "水"], "kuyu": ["Kuyu", 4.0, 4.0, "井"],
-	"ev": ["Yeni evler", 10.0, 9.0, "家"], "dukkan": ["Klan dükkânı", 10.0, 9.0, "店"], "yasli": ["Yaşlılar evi", 12.0, 10.0, "老"],
-	"tapinak": ["Ata tapınağı", 8.0, 10.0, "社"], "kule": ["Nöbet kulesi", 5.0, 5.0, "見"], "yol": ["Taş yol", 4.0, 22.0, "道"],
-	"kovan": ["Böcek kovanları", 10.0, 8.0, "蟲"], "duvar": ["Kum fırtınası duvarı", 20.0, 3.0, "壁"], "atolye": ["Kukla atölyesi", 11.0, 9.0, "傀"],
-	"maden": ["Maden girişi", 10.0, 8.0, "鉱"], "salon": ["Klan meclis salonu", 14.0, 11.0, "会"], "restoran": ["Klan lokantası", 11.0, 9.0, "食"],
+	"okul": ["$kage_clan_school$", 12.0, 10.0, "学"], "kanal": ["$kage_water_channel$", 4.0, 16.0, "水"], "kuyu": ["$kage_well$", 4.0, 4.0, "井"],
+	"ev": ["$kage_new_houses$", 10.0, 9.0, "家"], "dukkan": ["$kage_clan_shop$", 10.0, 9.0, "店"], "yasli": ["$kage_elders_home$", 12.0, 10.0, "老"],
+	"tapinak": ["$kage_ancestral_shrine$", 8.0, 10.0, "社"], "kule": ["$kage_watchtower$", 5.0, 5.0, "見"], "yol": ["$kage_stone_road$", 4.0, 22.0, "道"],
+	"kovan": ["$clans_insect_hives$", 10.0, 8.0, "蟲"], "duvar": ["$clans_sandstorm_wall$", 20.0, 3.0, "壁"], "atolye": ["$clans_puppet_workshop$", 11.0, 9.0, "傀"],
+	"maden": ["$kage_mine_entrance$", 10.0, 8.0, "鉱"], "salon": ["$kage_clan_assembly_hall$", 14.0, 11.0, "会"], "restoran": ["$kage_clan_restaurant$", 11.0, 9.0, "食"],
 }
 
 
@@ -80,7 +80,7 @@ static func add_work(vid: String, c: String, sub: String) -> void:
 	if sp.is_empty():
 		return
 	D(vid)[pid] = {"state": "insaat", "left": 1, "x": sp["x"], "n": sp["n"], "yaw": sp["yaw"], "work": sub, "clan": c, "harita": HARITA}
-	Hud.msg(L().t("%s mahallesinde inşaat başladı: %s (haritada ◆).") % [LazyFx.g("ClanPolitics").cn(c), L().t(String(w[0]))], Color(1, 0.85, 0.5), 5.0)
+	Hud.msg(Lang.tf("kage_construction_began_district_map", {"clan": LazyFx.g("ClanPolitics").cn(c), "text": L().t(String(w[0]))}), Color(1, 0.85, 0.5), 5.0)
 	refresh(vid)
 
 
@@ -129,15 +129,15 @@ static func upgrade(vid: String, pid: String, who: String) -> void:
 	var c := up_cost(pid, lv)
 	var k = Kage.st()
 	if int(k["funds"]) < c:
-		Hud.dialog(who, L().t("Hazinede yeterli para yok, Kage-sama: %s geliştirmesi %d Ryō, hazinede %d var.") % [P[pid]["name"], c, int(k["funds"])], [])
+		Hud.dialog(who, Lang.tf("kage_not_enough_money_treasury_kage", {"pid": Lang.who(P[pid]), "n": c, "funds": int(k["funds"])}), [])
 		return
 	k["funds"] = int(k["funds"]) - c
 	var r: Dictionary = D(vid)[pid]
 	r["state"] = "insaat"
 	r["left"] = int(P[pid]["days"]) + lv
 	r["up"] = lv + 1
-	Kage.add_log(L().t("Yatırım: %s %d. kademeye geliştiriliyor (−%d Ryō).") % [P[pid]["name"], lv + 1, c])
-	Hud.dialog(who, L().t("İskeleler kuruluyor. %s %d gün sonra %d. kademede açılır; geliştirme sürerken gelir getirmez.") % [P[pid]["name"], int(r["left"]), lv + 1], [])
+	Kage.add_log(Lang.tf("kage_investment_being_upgraded_tier_ryo", {"pid": Lang.who(P[pid]), "level": lv + 1, "n": c}))
+	Hud.dialog(who, Lang.tf("kage_scaffolding_going_up_reopens_days", {"pid": Lang.who(P[pid]), "left": int(r["left"]), "level": lv + 1}), [])
 	refresh(vid)
 	Game.save_soon()
 
@@ -150,16 +150,16 @@ static func squad_bonus(vid: String) -> int:
 # ------------------------------------------------------------------ İmar Sorumlusu
 static func talk() -> void:
 	var vid := Progress.home()
-	var who: String = L().t("İmar Sorumlusu")
+	var who: String = L().t("$kage_head_public_works$")
 	var d: Dictionary = D(vid)
 	var lines := []
 	for k in d:
 		var r: Dictionary = d[k]
 		if r.has("work"):
 			continue
-		lines.append(L().t("%s: inşaatta, %d gün kaldı") % [P[k]["name"], int(r["left"])] if String(r["state"]) == "insaat" else L().t("%s (%d. kademe): günlük +%d Ryō, bakım −%d") % [P[k]["name"], lvl(vid, k), inc_of(k, lvl(vid, k)), int(float(P[k]["cost"]) * 0.015 * lvl(vid, k))])
+		lines.append(Lang.tf("kage_under_construction_days_left", {"text": Lang.who(P[k]), "left": int(r["left"])}) if String(r["state"]) == "insaat" else Lang.tf("kage_tier_ryo_day_upkeep", {"text": Lang.who(P[k]), "village": lvl(vid, k), "village2": inc_of(k, lvl(vid, k)), "village3": int(float(P[k]["cost"]) * 0.015 * lvl(vid, k))}))
 	var kst: Dictionary = Kage.st()
-	var txt: String = L().t("Köyün yatırımları, Kage-sama. Hazinede %d Ryō var; köyün günlük net geliri %d Ryō (takım maaşları −%d, bina bakımı −%d dahil).") % [int(kst["funds"]), Kage.daily_income(), (kst["squads"] as Array).reduce(func(acc, q): return acc + (Kage.SQUAD_WAGE if String(q.get("status", "")) == "görevde" else Kage.IDLE_WAGE), 0), upkeep(vid)]
+	var txt: String = Lang.tf("kage_villages_investments_kage_sama_treasury", {"funds": int(kst["funds"]), "daily_income": Kage.daily_income(), "status": (kst["squads"] as Array).reduce(func(acc, q): return acc + (Kage.SQUAD_WAGE if String(q.get("status", "")) == "görevde" else Kage.IDLE_WAGE), 0), "village": upkeep(vid)})
 	if not lines.is_empty():
 		txt += "\n" + "\n".join(PackedStringArray(lines))
 	var opts := []
@@ -168,17 +168,17 @@ static func talk() -> void:
 			continue
 		var pid: String = k
 		var p: Dictionary = P[k]
-		opts.append({"label": L().t("%s — %s (%d Ryō, %d gün, günlük +%d)") % [p["name"], L().t(String(p["desc"])), int(p["cost"]), int(p["days"]), int(p["inc"])], "cb": func(): order(vid, pid, who)})
+		opts.append({"label": Lang.tf("kage_ryo_days_per_day", {"who": Lang.who(p), "desc": L().t(String(p["desc"])), "cost": int(p["cost"]), "days": int(p["days"]), "inc": int(p["inc"])}), "cb": func(): order(vid, pid, who)})
 	for k in d:   # açık yatırımların geliştirilmesi
 		var r2: Dictionary = d[k]
 		if r2.has("work") or not P.has(k) or String(r2["state"]) != "hazir" or lvl(vid, k) >= MAX_LV:
 			continue
 		var uk: String = k
 		var lv2 := lvl(vid, k)
-		opts.append({"label": L().t("Geliştir: %s → %d. kademe (%d Ryō, günlük +%d)") % [P[k]["name"], lv2 + 1, up_cost(k, lv2), inc_of(k, lv2 + 1) - inc_of(k, lv2)], "cb": func(): upgrade(vid, uk, who)})
+		opts.append({"label": Lang.tf("kage_upgrade_tier_ryo_day", {"text": Lang.who(P[k]), "lv2": lv2 + 1, "lv22": up_cost(k, lv2), "lv23": inc_of(k, lv2 + 1) - inc_of(k, lv2)}), "cb": func(): upgrade(vid, uk, who)})
 	if opts.is_empty():
-		txt += "\n" + L().t("Şimdilik yapılacak her şey yapıldı.")
-	opts.append({"label": L().t("Kendi cebinden hazineye koy (bugün en çok %d Ryō daha)") % deposit_left(), "cb": func(): deposit_menu(who)})
+		txt += "\n" + L().t("$kage_everything_that_can_be_built$")
+	opts.append({"label": Lang.tf("kage_put_money_from_own_pocket", {"deposit_left": deposit_left()}), "cb": func(): deposit_menu(who)})
 	Hud.dialog(who, txt, opts)
 
 
@@ -200,7 +200,7 @@ static func deposit_menu(who: String) -> void:
 	var left := deposit_left()
 	var ryo := int(Game.profile.get("ryo", 0))
 	if left <= 0:
-		Hud.dialog(who, L().t("Bugün hazineye yeterince koydunuz, Kage-sama. Yarın yine konuşalım."), [])
+		Hud.dialog(who, L().t("$kage_have_put_enough_into_treasury$"), [])
 		return
 	var opts := []
 	var last := -1
@@ -210,15 +210,15 @@ static func deposit_menu(who: String) -> void:
 			continue
 		last = a
 		var aa := a
-		opts.append({"label": L().t("%d Ryō koy") % aa, "cb": func(): _deposit(who, aa)})
-	opts.append({"label": L().t("Vazgeç"), "cb": func(): pass})
-	Hud.dialog(who, L().t("Cebinizde %d Ryō var. Hazineye bugün en çok %d Ryō daha koyabilirsiniz.") % [ryo, left], opts)
+		opts.append({"label": Lang.tf("kage_put_ryo", {"n": aa}), "cb": func(): _deposit(who, aa)})
+	opts.append({"label": L().t("$beasts_cancel$"), "cb": func(): pass})
+	Hud.dialog(who, Lang.tf("kage_have_ryo_can_put_up", {"ryo": ryo, "left": left}), opts)
 
 
 static func _deposit(who: String, amt: int) -> void:
 	var kst: Dictionary = Kage.st()
 	if int(Game.profile.get("ryo", 0)) < amt:
-		Hud.dialog(who, L().t("Cebinizde o kadar para yok, Kage-sama."), [])
+		Hud.dialog(who, L().t("$kage_dont_have_that_much_money$"), [])
 		return
 	amt = mini(amt, deposit_left())
 	if amt <= 0:
@@ -231,27 +231,27 @@ static func _deposit(who: String, amt: int) -> void:
 	Progress.add_ryo(-amt)
 	kst["funds"] = int(kst["funds"]) + amt
 	Sfx.play("coin")
-	Kage.add_log(L().t("Kage kendi cebinden hazineye %d Ryō koydu.") % amt)
-	Hud.dialog(who, L().t("%d Ryō hazineye geçti. Hazinede artık %d Ryō var.") % [amt, int(kst["funds"])], [])
+	Kage.add_log(Lang.tf("kage_kage_put_ryo_their_own", {"amt": amt}))
+	Hud.dialog(who, Lang.tf("kage_ryo_went_into_treasury_treasury", {"amt": amt, "funds": int(kst["funds"])}), [])
 
 
 static func order(vid: String, pid: String, who: String) -> void:
 	var p: Dictionary = P[pid]
 	var k = Kage.st()
 	if int(k["funds"]) < int(p["cost"]):
-		Hud.dialog(who, L().t("Hazinede yeterli para yok, Kage-sama: %s için %d Ryō gerekiyor, hazinede %d var.") % [p["name"], int(p["cost"]), int(k["funds"])], [])
+		Hud.dialog(who, Lang.tf("kage_treasury_short_kage_sama_needs", {"who": Lang.who(p), "cost": int(p["cost"]), "funds": int(k["funds"])}), [])
 		return
 	var sp := find_spot(vid, pid)
 	if sp.is_empty():
-		Hud.dialog(who, L().t("Köyde %s için uygun boş arsa bulamadık, Kage-sama. (Köye yakınken yeniden deneyin.)") % p["name"], [])
+		Hud.dialog(who, Lang.tf("kage_we_couldnt_find_suitable_empty", {"who": Lang.who(p)}), [])
 		return
 	k["funds"] = int(k["funds"]) - int(p["cost"])
 	D(vid)[pid] = {"state": "insaat", "left": int(p["days"]), "x": sp["x"], "n": sp["n"], "yaw": sp["yaw"], "harita": HARITA}
 	var wp := world_pos(vid, pid)
-	Game.profile["waypoint"] = [wp.x, wp.y, wp.z, L().t("İnşaat: %s") % p["name"]]
+	Game.profile["waypoint"] = [wp.x, wp.y, wp.z, Lang.tf("kage_construction", {"who": Lang.who(p)})]
 	Game.profile["track"] = "waypoint"
-	Kage.add_log(L().t("Yatırım: %s inşaatı başladı (−%d Ryō).") % [p["name"], int(p["cost"])])
-	Hud.dialog(who, L().t("Ustalar işe başlıyor. %s %d gün içinde açılır; yeri haritada işaretledim.") % [p["name"], int(p["days"])], [])
+	Kage.add_log(Lang.tf("kage_investment_construction_began_ryo", {"who": Lang.who(p), "cost": int(p["cost"])}))
+	Hud.dialog(who, Lang.tf("kage_builders_getting_work_will_open", {"who": Lang.who(p), "days": int(p["days"])}), [])
 	refresh(vid)
 	Game.save_soon()
 
@@ -269,17 +269,17 @@ static func day() -> void:
 			if r.has("up"):   # geliştirme bitti
 				r["lv"] = int(r["up"])
 				r.erase("up")
-				Hud.banner(L().t("GELİŞTİRME TAMAMLANDI"), L().t("%s artık %d. kademede: günlük +%d Ryō.") % [P[k]["name"], int(r["lv"]), inc_of(k, int(r["lv"]))], Color(1, 0.85, 0.4))
+				Hud.banner(L().t("$kage_upgrade_complete$"), Lang.tf("kage_now_tier_ryo_day", {"text": Lang.who(P[k]), "lv": int(r["lv"]), "lv2": inc_of(k, int(r["lv"]))}), Color(1, 0.85, 0.4))
 				refresh(vid)
 				continue
 			if r.has("work"):
-				Hud.msg(L().t("%s tamamlandı.") % String(spec(vid, k)["name"]), Color(1, 0.85, 0.5), 5.0)
+				Hud.msg(Lang.tf("kage_complete", {"village": String(spec(vid, k)["name"])}), Color(1, 0.85, 0.5), 5.0)
 				refresh(vid)
 				continue
 			if P[k].has("rep"):
 				Missions._rep(vid, int(P[k]["rep"]))
-			Hud.banner(L().t("YATIRIM TAMAMLANDI"), L().t("%s açıldı: köyün günlük geliri +%d Ryō.") % [P[k]["name"], int(P[k]["inc"])], Color(1, 0.85, 0.4))
-			Kage.add_log(L().t("%s açıldı (günlük +%d Ryō).") % [P[k]["name"], int(P[k]["inc"])])
+			Hud.banner(L().t("$kage_investment_complete$"), Lang.tf("kage_open_villages_daily_income_ryo", {"text": Lang.who(P[k]), "inc": int(P[k]["inc"])}), Color(1, 0.85, 0.4))
+			Kage.add_log(Lang.tf("kage_opened_ryo_per_day", {"text": Lang.who(P[k]), "inc": int(P[k]["inc"])}))
 			refresh(vid)
 
 
@@ -542,7 +542,7 @@ static func _spawn(vid: String, pid: String, par: Node) -> void:
 	b.finish()
 	# etkileşim + harita işareti: yapının önünde
 	var f: Vector2 = Builder.rot(0.0, float(sp["d"]) * 0.5 + 1.5, yaw)
-	var lbl: String = L().t("[F] %s — inşaat (%d gün kaldı)") % [sp["name"], int(r["left"])] if String(r["state"]) == "insaat" else (L().t("[F] %s") % sp["name"] if r.has("work") else L().t("[F] %s (köy yatırımı)") % sp["name"])
+	var lbl: String = Lang.tf("kage_f_under_construction_days_left", {"who": Lang.who(sp), "left": int(r["left"])}) if String(r["state"]) == "insaat" else (L().t("[F] %s") % sp["name"] if r.has("work") else Lang.tf("kage_f_village_investment", {"who": Lang.who(sp)}))
 	var ip: Vector3 = b.w(Vector3(x + f.x, 0.0, n + f.y))
 	ip.y = Game.ground_height(ip.x, ip.z)
 	Interact.add({"pos": ip, "radius": 3.0, "kind": "invest_site", "label": lbl, "invest": key, "pid": pid, "vid": vid})
@@ -557,11 +557,11 @@ static func site_talk(it: Dictionary) -> void:
 	var p: Dictionary = spec(vid, pid)
 	var r: Dictionary = D(vid)[pid]
 	if String(r["state"]) == "insaat":
-		Hud.dialog(L().t("Usta"), L().t("%s yükseliyor. %d gün sonra açılır; temel atıldı, kirişler yerinde.") % [p["name"], int(r["left"])], [])
+		Hud.dialog(L().t("$kage_master$"), Lang.tf("kage_going_up_opens_days_foundation", {"who": Lang.who(p), "left": int(r["left"])}), [])
 	elif r.has("work"):
-		Hud.dialog(String(p["name"]), L().t("%s klanının mahallesi için yapıldı; klan halkı burayı kullanıyor.") % LazyFx.g("ClanPolitics").cn(String(r["clan"])), [])
+		Hud.dialog(String(p["name"]), Lang.tf("kage_built_for_clans_district_clans", {"clan": LazyFx.g("ClanPolitics").cn(String(r["clan"]))}), [])
 	else:
-		Hud.dialog(String(p["name"]), L().t("%s. Köyün hazinesine her gün %d Ryō giriyor.") % [L().t(String(p["desc"])), int(p["inc"])], [])
+		Hud.dialog(String(p["name"]), Lang.tf("kage_brings_ryo_into_village_treasury", {"desc": L().t(String(p["desc"])), "inc": int(p["inc"])}), [])
 
 
 # ------------------------------------------------------------------ yapı çizimleri (yerel: önü +n, yaw ile döner)

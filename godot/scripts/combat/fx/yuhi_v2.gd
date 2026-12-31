@@ -128,7 +128,7 @@ static func yuhi_hanabira(pj, c: Node3D, t: Node3D) -> void:
 	if trapped:
 		for k in ["stun", "bind", "sleep"]:
 			c.statuses.erase(k)
-		Combat.popup_text(c.global_position + UP * 2.6, "Yapraklara dağıldı!", YUHI)
+		Combat.popup_text(c.global_position + UP * 2.6, "$paths_scattered_into_leaves$", YUHI)
 	const N := 230
 	var S := _yuzey(pj, c, N)
 	_ip(pj, p0, pj.body_scale(c), 1.0 if trapped else 0.0)

@@ -358,7 +358,7 @@ static func rikudo_no_yo_no_chikara(pj, c: Node3D, _t: Node3D) -> void:
 		I.nokta(pj, avuc.call(), 0.42, I.YANG, 0.04, 0.08, 0.35)
 		pj.heal(c, c.max_hp * 0.7)
 		if c is Player:
-			Buffs.add("rikudo_yo", 6.0, {"armor": 0.4, "_name": "Yang Gücü", "_desc": "yaşam enerjisi: hasar azalır"}))
+			Buffs.add("rikudo_yo", 6.0, {"armor": 0.4, "_name": "$combat_yang_power$", "_desc": "$combat_life_energy_damage_reduced$"}))
 	Sfx.play("heal", c.global_position, 0.7)
 
 
@@ -534,7 +534,7 @@ static func cho_baika_no_jutsu(pj, c: Node3D, _t: Node3D) -> void:
 				_toz(pj, ay + Vector3(cos(a), 0.3, sin(a)) * 1.6, 1.6, 0.9, Vector3(cos(a), 0.2, sin(a)) * 2.4)
 			pj.hit(x, p + UP, 8.0, pj.inf(x, ID, 0.5, {"knock": 8.0, "launch": 3.0, "kind": "heavy"}))
 			pj.shake(0.35), Callable())
-	Hud.msg("Chō Baika! (15 sn dağ gibi)", Color(1, 0.8, 0.5))
+	Hud.msg("$clans_cho_baika_15_huge_as$", Color(1, 0.8, 0.5))
 
 
 # ================================================================== 713 Chōharite
@@ -671,7 +671,7 @@ static func banbutsu_sozo_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 		sm.facing = c.facing if c.get("facing") != null else 0.0
 		sm.say("...", 1.5)
 		var h = float(pick[2].get("h", 2.0))
-		Combat.popup_text(core_p + UP * 1.5, "Yaratıldı: %s" % String(pick[2].get("name", "")), Color(0.6, 1.0, 0.65))
+		Combat.popup_text(core_p + UP * 1.5, Lang.f("combat_created", {"who": String(pick[2].get("name", ""))}), Color(0.6, 1.0, 0.65))
 		# taslak varlığın boyuna büyür; katlar beden olur
 		var tw = bos.create_tween()
 		tw.tween_property(bos, "scale", Vector3(h * 0.62, h * 0.56, h * 0.62), 0.30).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -700,8 +700,8 @@ static func banbutsu_sozo_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 # ================================================================== 732 Suika
 static func suika(_j, c: Node3D, _t: Node3D) -> void:
 	if c is Player:
-		Buffs.add("suika", 15.0, {"_desc": "Hafif darbeler içinden geçer (chakra yer), ağır darbe yarı hasar; Raiton 2x hasar ve bedeni dağıtır"})
-		Hud.msg("Suika no Jutsu: 15 sn hafif darbeler içinden geçer (chakra harcar). Raiton'a karşı çok zayıf!", Color(0.5, 0.75, 1))
+		Buffs.add("suika", 15.0, {"_desc": "$combat_light_blows_pass_through_eats$"})
+		Hud.msg("$combat_suika_no_jutsu_for_15$", Color(0.5, 0.75, 1))
 	else:
 		c.set_meta("suika_until", Time.get_ticks_msec() / 1000.0 + 15.0)
 	su_beden(c, 15.0)
@@ -896,7 +896,7 @@ static func magen_kijo_no_rokaku(pj, c: Node3D, _t: Node3D) -> void:
 					_toz(pj, m.global_position + UP * (0.4 + k * 0.5), 0.9, 0.9, Vector3(randf_range(-0.8, 0.8), 0.2, randf_range(-0.8, 0.8)), BUHAR, 0.6)
 				m.queue_free()
 		if broken:
-			Combat.popup_text(at + UP * 2.0, "İstiridye düştü: yanılsama bozuldu!", Color(0.8, 0.9, 1.0))
+			Combat.popup_text(at + UP * 2.0, "$combat_oyster_dropped_illusion_broke$", Color(0.8, 0.9, 1.0))
 		elif is_instance_valid(clam) and not clam.dead:
 			buhar.call(1.0)
 			clam.vanish()

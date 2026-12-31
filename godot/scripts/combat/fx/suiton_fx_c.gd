@@ -623,7 +623,7 @@ static func hozuki_mizu_muchi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				if not pj.live(tt):
 					return
 				_whip_current(pj, c, tt, 0.6)
-				Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "Kırbaçtan şimşek!", Color(0.8, 0.9, 1.0))
+				Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "$combat_lightning_from_whip$", Color(0.8, 0.9, 1.0))
 				tt.take_hit(pj.inf(c, "hozuki_mizu_muchi", 0.9, {"knock": 0.0, "kind": "heavy", "element": "raiton", "stun": 1.0}))))
 	Sfx.play("water", c.global_position, 1.3)
 

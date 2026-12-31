@@ -64,7 +64,7 @@ static func suisairin(pj, c: Node3D, t: Node3D) -> void:
 	var cs = pj._crab_of(c)
 	if cs.is_empty():
 		if c is Player:
-			Hud.msg("Önce Kuchiyose: Shiomaneki ile kıskacı çağır.", Color(1, 0.75, 0.45))
+			Hud.msg("$combat_summon_claw_first_with_kuchiyose$", Color(1, 0.75, 0.45))
 		return
 	var tt = pj.tg(c, t, 26.0)
 	pj.busy(c, 0.8)
@@ -131,7 +131,7 @@ static func _yelpaze(pj, c: Node3D) -> void:
 			root.queue_free())
 	if c is Player:
 		c.chakra = maxf(0.0, c.chakra - c.max_chakra * 0.15)
-		Combat.popup_text(c.global_position + Vector3.UP * 2.4, "Bashōsen chakranı emiyor!", Color(0.95, 0.85, 0.5))
+		Combat.popup_text(c.global_position + Vector3.UP * 2.4, "$combat_bashosen_draining_chakra$", Color(0.95, 0.85, 0.5))
 	pj.busy(c, 1.1)
 	pj.anim(c, "slash_a", 1.0)
 
@@ -250,7 +250,7 @@ static func mizu_muchi(pj, c: Node3D, t: Node3D) -> void:
 						var u = i / 23.0
 						o.append(a.lerp(b, u) + Vector3.UP * sin(u * PI) * 0.25)
 					return o)
-				Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "Kırbaçtan şimşek!", Color(0.8, 0.9, 1.0))
+				Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "$combat_lightning_from_whip$", Color(0.8, 0.9, 1.0))
 				Sfx.play("zap", tt.global_position, 1.0)
 				tt.take_hit(pj.inf(c, ID, 0.9, {"knock": 0.0, "kind": "heavy", "element": "raiton", "stun": 1.0}))))
 	Sfx.play("water", c.global_position, 1.3)
@@ -310,7 +310,7 @@ static func gyojin(pj, c: Node3D, _t: Node3D) -> void:
 		if ap2:
 			parts.append(ap2)
 	if c is Player:
-		Buffs.add("gyojin", LazyFx.g("Modes").mode_s("gyojin"), {"melee": 1.4, "speed": 1.18, "armor": 0.7, "lifesteal": 0.15, "_name": "Samehada Yūgō", "_desc": "köpekbalığı-insan: ısırık can ve chakra çalar, suda çok hızlı"})
+		Buffs.add("gyojin", LazyFx.g("Modes").mode_s("gyojin"), {"melee": 1.4, "speed": 1.18, "armor": 0.7, "lifesteal": 0.15, "_name": "Samehada Yūgō", "_desc": "$combat_shark_human_bites_steal_health$"})
 	elif c.has_method("add_buff"):
 		c.add_buff("gyojin", LazyFx.g("Modes").mode_s("gyojin"), {"melee": 1.4, "speed": 1.18, "armor": 0.7})
 	c.set_meta("gyojin", true)   # Combat.hit_sphere: Samehada ısırığı chakra emer (oyuncu + NPC)
@@ -318,7 +318,7 @@ static func gyojin(pj, c: Node3D, _t: Node3D) -> void:
 		# kanon: suda köpekbalığı hızı (Kisame, Suirō Same Odori içinde)
 		if is_instance_valid(c) and (c.get("swimming") == true or Game.terrain_height(c.global_position.x, c.global_position.z) < -0.3):
 			if c is Player:
-				Buffs.add("gyojin_su", 0.7, {"speed": 1.6, "melee": 1.2, "_name": "Köpekbalığı hızı", "_desc": "suda çok hızlı"})
+				Buffs.add("gyojin_su", 0.7, {"speed": 1.6, "melee": 1.2, "_name": "$combat_shark_speed$", "_desc": "$combat_very_fast_water$"})
 			elif c.has_method("add_buff"):
 				c.add_buff("gyojin_su", 0.7, {"speed": 1.6, "melee": 1.2}), func():
 		if is_instance_valid(c):

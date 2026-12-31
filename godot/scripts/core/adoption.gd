@@ -96,8 +96,8 @@ static func world_tick(_dt: float) -> void:
 			if k.get("orphan", false):
 				var wr: Dictionary = LazyFx.g("WarHome").rec(vid)
 				wr["orphans"] = maxi(0, int(wr["orphans"]) - 1)
-			WorldPeople.log_event(p, "%s adlı yetimi evlat edindi" % String(k["name"]))
-			WorldPeople.log_event(sp, "%s adlı yetimi evlat edindi" % String(k["name"]))
+			WorldPeople.log_event(p, Lang.f("family_adopted_orphan", {"who": Lang.who(k)}))
+			WorldPeople.log_event(sp, Lang.f("family_adopted_orphan", {"who": Lang.who(k)}))
 			break
 
 
@@ -153,14 +153,14 @@ static func _spawn() -> void:
 	# bakıcı: yuva annesi (Shūdō Zukin)
 	var cg = Villager.new()
 	cg.role = "teacher"
-	cg.display_override = L().t("Yuva Annesi")
+	cg.display_override = L().t("$family_orphanage_matron$")
 	var cl = CharacterModel.default_look()
 	cl["gender"] = "f"
 	cl["age"] = "adult"
 	cl.merge((Gear.ITEMS["shudo_zukin"]["look"] as Dictionary).duplicate(), true)   # yetimhane rahibelerinin başlığı
 	cg.look_extra = cl
-	cg.lines_override = [L().t("Bu çocukların kimsesi yok. Biri onlarla oynasa yüzleri güler."), L().t("Her biri bir savaşın, bir görevin bıraktığı yük... Ama hepsi umut dolu."),
-		L().t("Bir çocuğu evlat edinmek istersen önce seni tanısın, sana güvensin.")] if not list.is_empty() else [L().t("Şu an yuvada çocuk yok, hepsi bir yuvaya kavuştu. Köyde biri kimsesiz kalırsa buraya gelir.")]
+	cg.lines_override = [L().t("$family_these_children_have_no_one$"), L().t("$family_each_one_what_war_or$"),
+		L().t("$family_if_want_adopt_child_let$")] if not list.is_empty() else [L().t("$family_there_no_children_here_right$")]
 	tree.current_scene.add_child(cg)
 	cg.global_position = _spot
 	cg.home = _spot
@@ -218,12 +218,12 @@ static func _kid_lines(k: Dictionary) -> Array:
 		var q: Dictionary = WorldPeople.get_p(pid)
 		if not q.is_empty():
 			who.append(String(q["name"]).split(" ")[-1])
-	var par = (L().t("Annemle babamı hatırlıyorum... %s.") % L().t(" ve ").join(who)) if not who.is_empty() else L().t("Annemle babamı hiç tanımadım.")
+	var par = (Lang.tf("family_i_remember_my_parents", {"who": L().t("$family_and$").join(who)})) if not who.is_empty() else L().t("$family_i_never_knew_my_parents$")
 	if b >= BOND_ADOPT:
-		return [L().t("Yine mi geldin? Yaşasın!"), L().t("Keşke... keşke seninle yaşasam."), par]
+		return [L().t("$family_came_again_yay$"), L().t("$family_i_wish_i_wish_i$"), par]
 	if b >= 25:
-		return [L().t("Bugün oynayalım mı? Bu sefer beni yakalayamazsın!"), par]
-	return [L().t("Sen kimsin? ...Ninja mısın?"), L().t("Yuva annesi yabancılarla konuşma dedi."), par]
+		return [L().t("$family_want_play_today_wont_catch$"), par]
+	return [L().t("$family_who_ninja$"), L().t("$family_matron_said_not_talk_strangers$"), par]
 
 
 static func kid_of(v: Node) -> Dictionary:
@@ -239,26 +239,26 @@ static func opts(v: Node) -> Array:
 	var kid_id = String(k["id"])
 	var o: Array = []
 	var b = bond(kid_id)
-	o.append({"label": L().t("Kovalamaca oyna (bağ %d / %d)") % [b, BOND_ADOPT], "tip": L().t("Çocuk kaçar; %d saniye içinde yakala.") % int(TAG_TIME), "cb": func():
+	o.append({"label": Lang.tf("family_play_tag_bond", {"n": b, "bond_adopt": BOND_ADOPT}), "tip": Lang.tf("family_child_runs_catch_them_within", {"tag_time": int(TAG_TIME)}), "cb": func():
 		if not _cd_ok(kid_id, "play", PLAY_CD):
-			v.say(L().t("Yoruldum... biraz sonra yine oynarız!"))
+			v.say(L().t("$family_im_tired_lets_play_again$"))
 			return
 		_start_tag(v, kid_id)})
-	o.append({"label": L().t("Dango ısmarla (%d Ryō)") % SNACK_COST, "cb": func():
+	o.append({"label": Lang.tf("family_buy_them_dango_ryo", {"snack_cost": SNACK_COST}), "cb": func():
 		if not _cd_ok(kid_id, "snack", SNACK_CD):
-			v.say(L().t("Daha karnım tok!"))
+			v.say(L().t("$family_im_still_full$"))
 			return
 		if int(pr().get("ryo", 0)) < SNACK_COST:
-			Hud.msg(L().t("Yeterli Ryō yok."), Color(1, 0.5, 0.45))
+			Hud.msg(L().t("$combat_not_enough_ryo$"), Color(1, 0.5, 0.45))
 			return
 		pr()["ryo"] = int(pr()["ryo"]) - SNACK_COST
 		_mark(kid_id, "snack")
 		add_bond(kid_id, 8)
 		v.model.play("yes", 0.2)
-		v.say(L().t("Dango! Teşekkürler!"))
-		Hud.msg(L().t("%s ile bağın: %d") % [String(k["name"]).split(" ")[-1], bond(kid_id)], Color(1, 0.8, 0.88))})
+		v.say(L().t("$family_dango_thank$"))
+		Hud.msg(Lang.tf("family_bond_with", {"who": Lang.who(k, true), "kid_id": bond(kid_id)}), Color(1, 0.8, 0.88))})
 	if b >= BOND_ADOPT:
-		o.append({"label": L().t("Evlat edin ♥"), "tip": L().t("Evine taşınır, kendi çocuğun gibi büyür; mezun olunca mirasçın olabilir."), "cb": func(): _ask_adopt(v, k)})
+		o.append({"label": L().t("$family_adopt$"), "tip": L().t("$family_they_move_into_home_grow$"), "cb": func(): _ask_adopt(v, k)})
 	return o
 
 
@@ -267,8 +267,8 @@ static func _start_tag(v: Node, kid_id: String) -> void:
 	_tag = {"node": v, "kid_id": kid_id, "t": TAG_TIME}
 	v.speed = 4.6
 	v.wait = 0.0
-	v.say(L().t("Yakala beni!"))
-	Hud.msg(L().t("Kovalamaca! %d saniye içinde yakala.") % int(TAG_TIME), Color(1, 0.85, 0.5))
+	v.say(L().t("$family_catch_me$"))
+	Hud.msg(Lang.tf("family_tag_catch_them_within_seconds", {"tag_time": int(TAG_TIME)}), Color(1, 0.85, 0.5))
 
 
 static func _tag_tick(dt: float) -> void:
@@ -283,22 +283,22 @@ static func _tag_tick(dt: float) -> void:
 		v.speed = 2.6
 		v.wait = 2.0
 		v.model.play("yes", 0.2)
-		v.say(L().t("Ahh, yakalandım! Bir daha oynayalım!"))
-		Hud.msg(L().t("Yakaladın! %s ile bağın: %d") % [String(v.display_override).split(" ")[-1], bond(kid_id)], Color(1, 0.8, 0.88))
+		v.say(L().t("$family_aww_got_me_lets_play$"))
+		Hud.msg(Lang.tf("family_caught_bond_with", {"display_override": String(v.display_override).split(" ")[-1], "kid_id": bond(kid_id)}), Color(1, 0.8, 0.88))
 		_tag = {}
 	elif float(_tag["t"]) <= 0.0:
 		add_bond(kid_id, 6)
 		v.speed = 2.6
-		v.say(L().t("Hah! Beni yakalayamadın!"))
-		Hud.msg(L().t("Kaçtı ama çok eğlendi. Bağınız: %d") % bond(kid_id), Color(1, 0.85, 0.6))
+		v.say(L().t("$family_ha_couldnt_catch_me$"))
+		Hud.msg(Lang.tf("family_they_got_away_but_had", {"kid_id": bond(kid_id)}), Color(1, 0.85, 0.6))
 		_tag = {}
 
 
 static func _ask_adopt(v: Node, k: Dictionary) -> void:
 	var nm = String(k["name"])
-	Hud.dialog(L().t("Yuva Annesi"), L().t("%s seni çok sevdi. Onu evine alıp kendi çocuğun gibi büyütecek misin? Bu bir ömürlük söz.") % nm, [
-		{"label": L().t("Evet, artık benim çocuğum"), "cb": func(): adopt(k, v)},
-		{"label": L().t("Biraz daha düşüneyim"), "cb": func(): Hud.close_dialog()}])
+	Hud.dialog(L().t("$family_orphanage_matron$"), Lang.tf("family_has_grown_very_fond_will", {"who": nm}), [
+		{"label": L().t("$family_yes_they_my_child_now$"), "cb": func(): adopt(k, v)},
+		{"label": L().t("$family_let_me_think_little_more$"), "cb": func(): Hud.close_dialog()}])
 
 
 ## Evlat edin: dünya çocuğu kaydından çıkar, senin çocuğun olur (KidLife evreleri, HomeLife evde, mezuniyette mirasçı)
@@ -332,14 +332,14 @@ static func adopt(k: Dictionary, v: Node = null) -> Dictionary:
 	(pr().get("orphan_bond", {}) as Dictionary).erase(String(k["id"]))
 	var sid = Friends.spouse_id()
 	if sid != "" and Friends.all().has(sid):
-		Friends.log_event(Friends.all()[sid], "%s adlı yetimi birlikte evlat edindiniz" % String(k["name"]))
+		Friends.log_event(Friends.all()[sid], Lang.f("family_adopted_orphan_together", {"who": Lang.who(k)}))
 	if is_instance_valid(v):
 		v.model.play("yes", 0.2)
-		v.say(L().t("Gerçekten mi?! ...Evim olacak!"), 3.5)
+		v.say(L().t("$family_really_ill_have_home$"), 3.5)
 		nodes.erase(v)
 		var tw = v.create_tween()
 		tw.tween_interval(3.5)
 		tw.tween_callback(v.queue_free)
-	Hud.msg(L().t("%s artık senin çocuğun. Evinde seni bekliyor.") % String(k["name"]), Color(1, 0.75, 0.85), 7.0)
+	Hud.msg(Lang.tf("family_child_now_they_waiting_for", {"who": Lang.who(k)}), Color(1, 0.75, 0.85), 7.0)
 	Game.save_soon()
 	return kid

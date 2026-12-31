@@ -794,7 +794,7 @@ func _kare(_dt: float) -> void:   # modun kendi betiği: vuruş pozları (hedef4
 
 
 ## Zayıflık: modun durumu (ıslak, yanık, mühürlü) gücü kısar; geçince toparlar
-var ZAYIF := ["wet", "Lav soğudu!"]
+var ZAYIF := ["wet", "$combat_lava_cooled$"]
 func _islak(dt: float) -> void:
 	var su: bool = who.has_method("has_status") and who.has_status(ZAYIF[0])
 	var once := catlak

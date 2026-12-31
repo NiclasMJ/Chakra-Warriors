@@ -5,8 +5,8 @@ extends Node
 ## Dövüş dostça: canı dörtte bire inen pes eder, kimse ölmez. "Mühürlü" turda hakem herkesin chakrasını kapatır, yalnız taijutsu.
 ## Kimin kime vurduğu: "mac_takim" işareti (Combat._hostile); arenadakiler dışında kimse karışmaz.
 const RENK := [Color(0.93, 0.33, 0.27), Color(0.38, 0.62, 1.0), Color(0.47, 0.84, 0.43), Color(0.98, 0.8, 0.32)]
-const TAKIM := ["Kızıl", "Mavi", "Yeşil", "Sarı"]
-const TUR := {16: "Birinci tur", 8: "Çeyrek final", 4: "Yarı final", 2: "Final"}
+const TAKIM := ["$akatsuki_crimson$", "Mavi", "Yeşil", "$misc_yellow$"]
+const TUR := {16: "$misc_first_round$", 8: "$misc_quarterfinal$", 4: "$world_semifinal$", 2: "Final"}
 const BAHIS := [0, 50, 100, 200, 400]
 const SURE := 150.0
 const BEN := "ben"
@@ -31,7 +31,7 @@ static func T(s: String) -> String:
 
 
 static func ad(id: String) -> String:
-	return String(Game.profile.get("name", "Sen")) if id == BEN else String(WorldPeople.get_p(id).get("name", "?"))
+	return String(Game.profile.get("name", "$combat_you$")) if id == BEN else String(WorldPeople.get_p(id).get("name", "?"))
 
 
 static func guc(id: String) -> int:
@@ -67,10 +67,10 @@ static func sampiyonlar(v: String) -> String:
 	var ls: Array = z.keys().filter(func(id): return id == BEN or not WorldPeople.get_p(String(id)).is_empty())
 	ls.sort_custom(func(a, b): return int(z[a]) > int(z[b]))
 	if ls.is_empty():
-		return T("Bu köyde henüz kimse turnuva kazanmadı.")
+		return T("$misc_no_one_has_won_tournament_village$")
 	var s: Array = []
 	for i in mini(8, ls.size()):
-		s.append("%d.  %s  ·  %s" % [i + 1, ad(String(ls[i])), T("%d kez birinci") % int(z[ls[i]])])
+		s.append("%d.  %s  ·  %s" % [i + 1, ad(String(ls[i])), Lang.tf("misc_wins", {"n": int(z[ls[i]])})])
 	return "\n".join(s)
 
 
@@ -158,7 +158,7 @@ func baslat(v: String, rakip: Array, katil: bool) -> void:
 						kazanc += g - yatan
 						Game.profile["ryo"] = int(Game.profile["ryo"]) + g
 						if yatan > 0:
-							Hud.msg(T("Bahis tuttu: +%d Ryō") % g, Color(1.0, 0.85, 0.5), 5.0)
+							Hud.msg(Lang.tf("misc_bet_paid_off_ryo", {"n": g}), Color(1.0, 0.85, 0.5), 5.0)
 					else:
 						kazanc -= yatan
 					yatan = 0
@@ -196,7 +196,7 @@ func _sec_bekle() -> void:
 				sec = {"is": "cik"}
 				break
 			var d := {"k": ""}
-			Hud.dialog(T("Hakem"), T("Turnuvadan çekiliyor musun?"), [{"label": T("Çekiliyorum"), "cb": func(): d["k"] = "cik"}, {"label": T("Hayır, devam"), "cb": func(): d["k"] = "don"}])
+			Hud.dialog(T("$world_referee$"), T("$misc_withdrawing_tournament$"), [{"label": T("$misc_withdraw$"), "cb": func(): d["k"] = "cik"}, {"label": T("$misc_no_stay$"), "cb": func(): d["k"] = "don"}])
 			while d["k"] == "" and Hud.dialog_open():
 				await get_tree().process_frame
 			if d["k"] == "cik":
@@ -277,8 +277,8 @@ func _dovus(m: Dictionary) -> Array:
 		if not is_instance_valid(E.kok):
 			break
 	if not benim:
-		Hud.objective_progress(T("[F] Maçı atla"))
-	Hud.float_text(T("BAŞLA!"), Color(1.0, 0.9, 0.5))
+		Hud.objective_progress(T("$misc_skip_match$"))
+	Hud.float_text(T("$menus_begin$"), Color(1.0, 0.9, 0.5))
 	for n in savas:
 		if is_instance_valid(n):
 			n.set_physics_process(true)
@@ -307,7 +307,7 @@ func _dovus(m: Dictionary) -> Array:
 	var kaz := _sonuc(m, atla or t >= SURE)
 	Hud.objective_progress("")
 	if t >= SURE:
-		Hud.msg(T("Süre doldu, hakem karar verdi."), Color(1, 0.85, 0.6), 4.0)
+		Hud.msg(T("$misc_time_up_referee_has_decided$"), Color(1, 0.85, 0.6), 4.0)
 	Sfx.play("applause", E.c, randf_range(0.95, 1.05), 0.95)
 	Sfx.play("crowd", E.c, 1.05, 0.8)
 	for n in savas:
@@ -316,9 +316,9 @@ func _dovus(m: Dictionary) -> Array:
 			n.set_physics_process(false)
 			n.model.play("idle", 0.25)
 	if benim:
-		Hud.banner(T("TUR ATLADIN") if BEN in kaz else T("ELENDİN"), ", ".join(kaz.map(func(x): return ad(String(x)))), Color(0.7, 1.0, 0.7) if BEN in kaz else Color(1.0, 0.65, 0.5))
+		Hud.banner(T("$misc_advance$") if BEN in kaz else T("$misc_out$"), ", ".join(kaz.map(func(x): return ad(String(x)))), Color(0.7, 1.0, 0.7) if BEN in kaz else Color(1.0, 0.65, 0.5))
 	else:
-		Hud.banner(T("Kazanan"), ", ".join(kaz.map(func(x): return ad(String(x)))), Color(1.0, 0.85, 0.5))
+		Hud.banner(T("$misc_winner$"), ", ".join(kaz.map(func(x): return ad(String(x)))), Color(1.0, 0.85, 0.5))
 	if not atla:
 		var tb := 0.0
 		while tb < 2.2:
@@ -346,7 +346,7 @@ func _dovus(m: Dictionary) -> Array:
 		for y in yer:
 			if y[0] != BEN:
 				var p: Dictionary = WorldPeople.get_p(y[0])
-				WorldPeople.log_event(p, "Köy turnuvasında %s ile aynı sahaya çıktı" % ad(BEN))
+				WorldPeople.log_event(p, Lang.f("misc_shared_field_village_tournament", {"who": ad(BEN)}))
 				var fid: String = WorldDay.friend_of(y[0])
 				if fid != "":
 					LazyFx.g("Friends").add_bond(fid, 2, true)
@@ -391,14 +391,14 @@ func _saha(dt: float) -> void:
 		var dis: float = savas[n]["dis"]
 		if n == pl:
 			if dis > 0.0 and dis - dt <= 0.0:
-				Hud.msg(T("Hakem: sahaya dön! Altı saniyen var."), Color(1, 0.7, 0.5), 4.0)
+				Hud.msg(T("$misc_referee_back_field_have_six_seconds$"), Color(1, 0.7, 0.5), 4.0)
 			if dis > 6.0 or pl.hp < pl.max_hp * 0.25:
 				savas[n]["cikti"] = true
 				pl.remove_meta("mac_takim")
 				pl.hp = maxf(pl.hp, pl.max_hp * 0.3)
 				Sfx.play("crowd", E.c, 0.9, 0.9)
 				if _kalan_taraf().size() > 1:
-					Hud.msg(T("Yere serildin. Takım arkadaşın hâlâ dövüşüyor.") if (savas.keys() as Array).any(func(x): return is_instance_valid(x) and x != pl and savas[x]["takim"] == savas[pl]["takim"] and not x.is_dead()) else T("Yere serildin."), Color(1, 0.75, 0.55), 5.0)
+					Hud.msg(T("$misc_down_teammate_still_fighting$") if (savas.keys() as Array).any(func(x): return is_instance_valid(x) and x != pl and savas[x]["takim"] == savas[pl]["takim"] and not x.is_dead()) else T("$misc_down$"), Color(1, 0.75, 0.55), 5.0)
 					_kenara()
 		elif dis > 6.0:
 			savas[n]["cikti"] = true
@@ -445,7 +445,7 @@ func _sonuc(m: Dictionary, karar: bool) -> Array:
 
 func _baslik(m: Dictionary) -> String:
 	var s := "  –  ".join((m["taraf"] as Array).map(func(t): return " + ".join((t as Array).map(func(x): return ad(String(x))))))
-	return s + ("\n" + T("Mühürlü tur: yalnız taijutsu") if m["kural"] == "muhurlu" else "")
+	return s + ("\n" + T("$misc_sealed_round_taijutsu_only$") if m["kural"] == "muhurlu" else "")
 
 
 ## İzleme kamerası: sahanın kenarından, dövüşenlerin ortasına; yavaşça döner
@@ -499,12 +499,12 @@ func _bitir(hy: Vector3, cikti: bool) -> void:
 		if odul != "":
 			LazyFx.g("Gear").grant(Game.profile, odul)
 			od_ad = T(String(LazyFx.g("Gear").item(odul)["name"]))
-		Hud.banner(T("TURNUVA BİRİNCİSİ"), T("Tribünler adını haykırıyor. Ödülün: %s, +%d Ryō") % [od_ad, od], Color(1.0, 0.85, 0.4))
+		Hud.banner(T("$misc_tournament_champion$"), Lang.tf("misc_stands_shouting_name_prize_ryo", {"who": od_ad, "n": od}), Color(1.0, 0.85, 0.4))
 		Sfx.play("crowd", E.c, 1.0, 1.0)
 		Sfx.play("applause", E.c, 1.0, 0.9)
-		LazyFx.g("Journal").add(T("%s turnuvasında birinci oldum.") % WorldPeople.vname(vid), "milestone")
+		LazyFx.g("Journal").add(Lang.tf("misc_won_tournament", {"village": WorldPeople.vname(vid)}), "milestone")
 	elif bir != "" and not cikti:
-		Hud.banner(T("TURNUVA BİTTİ"), T("Birinci: %s") % ad(bir), Color(1.0, 0.85, 0.55))
+		Hud.banner(T("$misc_tournament_over$"), Lang.tf("misc_champion", {"who": ad(bir)}), Color(1.0, 0.85, 0.55))
 		Sfx.play("applause", E.c, 1.0, 0.9)
 	pl.hp = maxf(pl.hp, pl.max_hp * 0.6)
 	Game.save_soon()

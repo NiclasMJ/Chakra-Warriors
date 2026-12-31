@@ -171,7 +171,7 @@ static func _tick(s: Dictionary, dt: float) -> bool:
 		return true
 	if not bool(s["done"]):
 		if (t.global_position - (s["p"] as Vector3)).length() > 4.5:   # kanon: bitmeden sökülebilir (yer değiştirme etiketi geride bırakır)
-			Combat.popup_text(t.global_position + Vector3.UP * 2.3, "Etiket düştü", Color(0.85, 0.8, 0.75))
+			Combat.popup_text(t.global_position + Vector3.UP * 2.3, "$combat_tag_fell_off$", Color(0.85, 0.8, 0.75))
 			_clear(s)
 			return true
 		s["p"] = t.global_position
@@ -195,7 +195,7 @@ static func _tick(s: Dictionary, dt: float) -> bool:
 static func _complete(s: Dictionary) -> bool:
 	var t = s["t"]
 	Sfx.play("seal", t.global_position, 0.85, 0.9)
-	Combat.popup_text(t.global_position + Vector3.UP * (Yk.height_of(t) + 0.5), "Mühürlendi!", Color(0.85, 0.2, 0.28))
+	Combat.popup_text(t.global_position + Vector3.UP * (Yk.height_of(t) + 0.5), "$combat_sealed$", Color(0.85, 0.2, 0.28))
 	if t is Summon:
 		_clear(s)
 		t.dismiss()

@@ -6,15 +6,15 @@ extends RefCounted
 ## haraççı dükkânın gerçek kapısında bekler, gidip çözersin. Köyünden kaçarsan mallarına el konur; ölünce mirasçına kalır.
 const GUN := 1200.0   # bir oyun günü (sn)
 const TUR := {
-	"teahouse": {"ad": "Dango ve Çay Evi", "bedel": 12000, "gelir": 620},
+	"teahouse": {"ad": "$interiors_dango_teahouse$", "bedel": 12000, "gelir": 620},
 	"tailor": {"ad": "Terzi", "bedel": 16000, "gelir": 800},
 	"pharmacy": {"ad": "Eczane", "bedel": 18000, "gelir": 900},
-	"scrolls": {"ad": "Parşömenci", "bedel": 24000, "gelir": 1150},
+	"scrolls": {"ad": "$progress_scroll_seller$", "bedel": 24000, "gelir": 1150},
 	"weapon_shop": {"ad": "Silah Dükkânı", "bedel": 30000, "gelir": 1400},
-	"inn": {"ad": "Han (Ryokan)", "bedel": 36000, "gelir": 1650},
+	"inn": {"ad": "$interiors_inn_ryokan$", "bedel": 36000, "gelir": 1650},
 }
 const BUYUK := ["konoha", "suna", "kiri", "kumo", "iwa"]
-const FIYAT := ["Ucuz", "Normal", "Pahalı"]
+const FIYAT := ["$misc_cheap$", "Normal", "$misc_expensive$"]
 const KASA_GUN := 6.0   # kasa bu kadar günlük geliri tutar; dolunca fazlası boşa gider (uğra ya da işletmeci tut)
 const ITIBAR_EN_AZ := 10
 const BAG_EN_AZ := 25
@@ -88,9 +88,9 @@ static func oda(I: Node, tur: String) -> void:
 		n.rotation.y = float(yer["a"])
 		n.scale = Vector3(0.62, 0.86, 0.8)
 		load("res://scripts/world/villages_bl.gd").vcol_fix(n)
-	I.act(float(yer["x"]), float(yer["d"]), 1.5, "mulk", T("[F] Dükkânının defteri") if not r.is_empty() else T("[F] İlan: dükkân devren satılık"), {"vid": vid, "tur": tur})
+	I.act(float(yer["x"]), float(yer["d"]), 1.5, "mulk", T("$misc_shops_ledger$") if not r.is_empty() else T("$misc_notice_shop_sale$"), {"vid": vid, "tur": tur})
 	if not r.is_empty():
-		Hud.msg(T("Hoş geldin, patron. Kasada %d Ryō var.") % int(r["kasa"]), Color(1, 0.88, 0.6), 4.0)
+		Hud.msg(Lang.tf("misc_welcome_back_boss_there_ryo_till", {"n": int(r["kasa"])}), Color(1, 0.88, 0.6), 4.0)
 
 
 static func _koy_of(I: Node) -> String:
@@ -140,13 +140,13 @@ static func pano(it: Dictionary) -> void:
 ## "" = alınabilir, yoksa sebebi
 static func neden_alinmaz(vid: String, tur: String) -> String:
 	if Orgs.is_rogue() and String(Game.profile.get("village", "")) == vid:
-		return T("Bu köyün kaçağısın: burada mal sahibi olamazsın.")
+		return T("$misc_missing_nin_village_cant_own_property$")
 	if vid != Progress.home() and LazyFx.g("WorldRelations").at_war(vid, Progress.home()):
-		return T("Köyün bu köyle savaşta: yabancıya dükkân satılmaz.")
+		return T("$misc_village_war_one_no_shop_sold$")
 	if Missions.rep(vid) < ITIBAR_EN_AZ:
-		return T("Dükkân sahibi seni yeterince tanımıyor: bu köydeki itibarın %d olmalı (şu an %d).") % [ITIBAR_EN_AZ, Missions.rep(vid)]
+		return Lang.tf("misc_owner_doesnt_know_well_enough_reputation", {"n": ITIBAR_EN_AZ, "n2": Missions.rep(vid)})
 	if int(Game.profile.get("ryo", 0)) < bedel(vid, tur):
-		return T("Yeterli Ryō yok.")
+		return T("$combat_not_enough_ryo$")
 	return ""
 
 
@@ -157,9 +157,9 @@ static func al(vid: String, tur: String) -> bool:
 	var kp: Vector3 = _kapi_bul(vid, tur)
 	var r := {"vid": vid, "tur": tur, "kasa": 0, "fiyat": 1, "yon": "", "kor": "", "toplam": 0, "defter": [], "dert": {}, "kapi": [kp.x, kp.y, kp.z] if kp != Vector3.INF else []}
 	hepsi()[anahtar(vid, tur)] = r
-	yaz(r, T("Dükkânı devraldın"), 0)
+	yaz(r, T("$misc_took_over_shop$"), 0)
 	Sfx.play("coin")
-	Hud.banner(T("DÜKKÂN SENİN"), ad(r), Color(1, 0.85, 0.5))
+	Hud.banner(T("$misc_shop_yours$"), ad(r), Color(1, 0.85, 0.5))
 	Game.save_soon()
 	return true
 
@@ -229,14 +229,14 @@ static func adaylar(vid: String, rol: String) -> Array:
 			continue
 		if rol == "kor" and not f.get("ninja", true):
 			continue
-		out.append({"fid": fid, "ad": String(f["name"]), "guc": guc(fid), "ucret": ucret(fid, rol), "not": T("Tanıdığın")})
+		out.append({"fid": fid, "ad": String(f["name"]), "guc": guc(fid), "ucret": ucret(fid, rol), "not": T("$misc_someone_know$")})
 	var kisi: Array = WorldPeople.all().values().filter(func(p): return WorldPeople.alive(p) and not WorldPeople.is_rogue(p) and String(p.get("village", "")) == vid \
 		and int(p.get("rank", 0)) <= 1 and String(p.get("kage", "")) == "" and WorldDay.friend_of(String(p["id"])) == "")
 	var g := int(Aging.clock() / GUN)
 	kisi.sort_custom(func(a, b): return hash("%s%d" % [a["id"], g]) < hash("%s%d" % [b["id"], g]))   # her gün başkaları iş arar
 	for p in kisi.slice(0, 3):
 		var u: int = 60 + int(p["level"]) * 2 if rol == "kor" else 130
-		out.append({"wid": String(p["id"]), "ad": String(p["name"]), "guc": int(p["level"]), "ucret": u, "not": T("İş arıyor")})
+		out.append({"wid": String(p["id"]), "ad": String(p["name"]), "guc": int(p["level"]), "ucret": u, "not": T("$misc_looking_work$")})
 	return out
 
 
@@ -252,8 +252,8 @@ static func ise_al(k: String, rol: String, a: Dictionary) -> void:
 	cikar(k, rol)
 	r[rol] = fid
 	F().all()[fid]["dukkan"] = k + "|" + rol
-	F().log_event(F().all()[fid], T("Dükkânında işe başladı: %s") % ad(r))
-	yaz(r, T("%s işe başladı") % String(F().all()[fid]["name"]), 0)
+	F().log_event(F().all()[fid], Lang.tf("misc_started_working_shop", {"who": ad(r)}))
+	yaz(r, Lang.tf("misc_started_work", {"who": String(F().all()[fid]["name"])}), 0)
 	Game.save_soon()
 
 
@@ -276,7 +276,7 @@ static func _bosalt(r: Dictionary) -> void:
 static func _tanis(p: Dictionary) -> String:
 	if p.is_empty():
 		return ""
-	var fid: String = F()._make_friend(String(p["name"]), String(p["clan"]), WorldPeople.look_of(p), 15, T("Dükkânında çalışıyor"))
+	var fid: String = F()._make_friend(String(p["name"]), String(p["clan"]), WorldPeople.look_of(p), 15, T("$friends_works_shop$"))
 	var f: Dictionary = F().all()[fid]
 	f["wid"] = String(p["id"])
 	f["eye"] = (p.get("eye", [0, 0]) as Array).duplicate()
@@ -312,12 +312,12 @@ static func is_yeri(f: Dictionary) -> Vector3:
 static func kapali(r: Dictionary) -> String:
 	var vid := String(r["vid"])
 	if vid != Progress.home() and LazyFx.g("WorldRelations").at_war(vid, Progress.home()):
-		return "Savaş var: yabancının dükkânı mühürlendi"
+		return "$misc_war_outsiders_shop_has_sealed$"
 	if Orgs.blood_on(vid):
-		return "Köy alarmda: sokaklar boş"
+		return "$misc_village_alert_streets_empty$"
 	var q := kapi(r)
 	if q != Vector3.INF and not (LazyFx.g("VillageBlast").yikik(q) as Dictionary).is_empty():
-		return "Bina yıkık, ustalar onarıyor"
+		return "$misc_building_ruins_builders_repairing$"
 	return ""
 
 
@@ -331,7 +331,7 @@ static func gun(k: String) -> void:
 			continue
 		var f: Dictionary = F().all().get(fid, {})
 		if f.is_empty() or String(f.get("status", "")) != "" or String(f.get("village", vid)) != vid:
-			yaz(r, T("%s artık çalışmıyor") % String(f.get("name", "?")), 0)
+			yaz(r, Lang.tf("misc_no_longer_works_here", {"who": String(f.get("name", "?"))}), 0)
 			cikar(k, rol)
 	var nd := kapali(r)
 	if nd != "":
@@ -361,7 +361,7 @@ static func gun(k: String) -> void:
 			masraf += ucret(String(r[rol]), rol)
 	var net := int(g) - masraf
 	r["toplam"] = int(r["toplam"]) + net
-	yaz(r, T("Günün kazancı") if (r["dert"] as Dictionary).is_empty() else T("Günün kazancı (haraççılar payını aldı)"), net)
+	yaz(r, T("$misc_days_earnings$") if (r["dert"] as Dictionary).is_empty() else T("$misc_days_earnings_extortionists_took_their_cut$"), net)
 	if yon != "" and F().available(F().all()[yon]):
 		Progress.add_ryo(net + int(r["kasa"]))
 		r["kasa"] = 0
@@ -380,20 +380,20 @@ static func _bela(k: String, r: Dictionary, kor: String) -> void:
 	if kor != "" and F().available(f):
 		var fark := guc(kor) - lv
 		if randf() < clampf(0.5 + fark * 0.03, 0.15, 0.97):
-			yaz(r, T("%s kapıdaki belalıları kovdu") % String(f["name"]), 0)
+			yaz(r, Lang.tf("misc_drove_off_troublemakers_door", {"who": String(f["name"])}), 0)
 			F().add_bond(kor, 1)
 			return
-		F().injure(kor, T("Dükkânını korurken"))
-		yaz(r, T("%s dükkânı korurken yaralandı") % String(f["name"]), 0)
+		F().injure(kor, T("$misc_while_guarding_shop$"))
+		yaz(r, Lang.tf("misc_injured_guarding_shop", {"who": String(f["name"])}), 0)
 	if randf() < 0.45:
 		var c := int(maxf(int(r["kasa"]) * 0.5, gelir(r) * 0.5))
 		r["kasa"] = maxi(0, int(r["kasa"]) - c)
-		yaz(r, T("Gece hırsız girdi"), -c)
-		Hud.msg(T("%s: gece hırsız girmiş, %d Ryō gitmiş. Koruma tutarsan zor girerler.") % [ad(r), c], Color(1, 0.65, 0.5), 7.0)
+		yaz(r, T("$misc_burgled_night$"), -c)
+		Hud.msg(Lang.tf("misc_burgled_last_night_ryo_gone_guard", {"who": ad(r), "n": c}), Color(1, 0.65, 0.5), 7.0)
 	else:
 		r["dert"] = {"lv": lv, "n": 2 if lv < 26 else 3}
-		yaz(r, T("Haraççılar dükkâna dadandı"), 0)
-		Hud.msg(T("%s: haraççılar kapına dadanmış, kazancının çoğunu alıyorlar. Gidip yüzleşmen gerek.") % ad(r), Color(1, 0.6, 0.45), 8.0)
+		yaz(r, T("$misc_extortionists_preying_shop$"), 0)
+		Hud.msg(Lang.tf("misc_extortionists_door_taking_most_what_earn", {"who": ad(r)}), Color(1, 0.6, 0.45), 8.0)
 
 
 static func tick(dt: float) -> void:
@@ -409,13 +409,13 @@ static func tick(dt: float) -> void:
 		var r: Dictionary = hepsi()[k]
 		var why := ""
 		if LazyFx.g("VillageFall").down(String(r["vid"])):
-			why = "%s: köyle birlikte yok oldu."
+			why = "$misc_destroyed_along_village$"
 		elif Orgs.is_rogue() and String(r["vid"]) == String(Game.profile.get("village", "")):
-			why = "%s: köyünden kaçtığın için mallarına el kondu."
+			why = "$misc_seized_because_deserted_village$"
 		if why != "":
 			_bosalt(r)
 			hepsi().erase(k)
-			Hud.msg(T(why) % ad(r), Color(1, 0.6, 0.5), 8.0)
+			Hud.msg(Lang.t(Lang.fmt(why, ad(r))), Color(1, 0.6, 0.5), 8.0)
 	var g := int(Aging.clock() / GUN)
 	if g > int(d.get("gun", g)):
 		var n := mini(g - int(d["gun"]), 3)
@@ -425,7 +425,7 @@ static func tick(dt: float) -> void:
 			for k in hepsi().keys():
 				gun(k)
 		if int(d["gelen"]) != 0:
-			Hud.msg(T("Dükkânlarından bugün gelen: %d Ryō.") % int(d["gelen"]), Color(1, 0.88, 0.55), 6.0)
+			Hud.msg(Lang.tf("misc_sent_shops_today_ryo", {"n": int(d["gelen"])}), Color(1, 0.88, 0.55), 6.0)
 		Game.save_soon()
 	elif g < int(d.get("gun", g)):
 		d["gun"] = g   # yeni nesil: takvim değişti
@@ -461,7 +461,7 @@ static func _sahne_kur(k: String, r: Dictionary, q: Vector3) -> void:
 	for i in int(r["dert"]["n"]):
 		var a: Dictionary = Enemy.archetype("bandit", i)
 		a["respawn"] = false
-		a["name"] = T("Haraççı")
+		a["name"] = T("$misc_extortionist$")
 		LazyFx.g("Stats").npc_ninja(a, lv, 0.8)
 		var e := Enemy.new()
 		e.setup(a)
@@ -508,39 +508,39 @@ static func _sahne_yurut(pl) -> void:
 		"kavga":
 			if _diri().is_empty():
 				r["dert"] = {}
-				yaz(r, T("Haraççıları kapıdan kovdun"), 0)
+				yaz(r, T("$misc_drove_extortionists_door$"), 0)
 				Missions._rep(String(r["vid"]), 4)
 				if String(r["yon"]) != "":
 					F().add_bond(String(r["yon"]), 4)
-				Hud.banner(T("DÜKKÂNIN TEMİZ"), T("%s: haraççılar bir daha uğramaz. Sokak seni alkışlıyor.") % ad(r), Color(0.7, 0.95, 0.6))
+				Hud.banner(T("$misc_shop_safe$"), Lang.tf("misc_extortionists_wont_back_street_applauds", {"who": ad(r)}), Color(0.7, 0.95, 0.6))
 				_sahne = {}
 				Game.save_soon()
 
 
 static func _konus(r: Dictionary) -> void:
 	var pay := int(gelir(r) * 3.0)
-	var ops := [{"label": T("Defolun. Bu dükkân benim."), "cb": func(): _kavga(Game.player)}]
+	var ops := [{"label": T("$misc_get_lost_shop_mine$"), "cb": func(): _kavga(Game.player)}]
 	if maxi(LazyFx.g("Renown").fame(), LazyFx.g("Renown").infamy()) >= 45:
-		ops.append({"label": T("Karşınızda kimin durduğunu biliyor musunuz?"), "cb": func():
+		ops.append({"label": T("$misc_do_know_who_youre_talking$"), "cb": func():
 			if randf() < maxi(LazyFx.g("Renown").fame(), LazyFx.g("Renown").infamy()) / 100.0:
-				Hud.msg(T("Seni tanıdılar. Tek kelime etmeden dağıldılar."), Color(0.8, 0.95, 0.7), 5.0)
+				Hud.msg(T("$misc_they_recognised_they_scattered_without_word$"), Color(0.8, 0.95, 0.7), 5.0)
 				r["dert"] = {}
-				yaz(r, T("Haraççılar adını duyunca kaçtı"), 0)
+				yaz(r, T("$misc_extortionists_ran_when_they_heard_name$"), 0)
 				_sahne_sil()
 				Game.save_soon()
 			else:
-				Hud.msg(T("\"Kim olursan ol, burada parayı biz toplarız!\""), Color(1, 0.65, 0.5), 4.0)
+				Hud.msg(T("$misc_whoever_we_collect_money_around_here$"), Color(1, 0.65, 0.5), 4.0)
 				_kavga(Game.player)})
 	if int(Game.profile.get("ryo", 0)) >= pay:
-		ops.append({"label": T("Alın şunu, bir daha gelmeyin (%d Ryō)") % pay, "cb": func():
+		ops.append({"label": Lang.tf("misc_take_dont_come_back_ryo", {"ryo": pay}), "cb": func():
 			Progress.add_ryo(-pay)
-			yaz(r, T("Haraççılara para verdin"), -pay)
+			yaz(r, T("$misc_paid_extortionists$"), -pay)
 			r["dert"] = {}
 			Missions._rep(String(r["vid"]), -2)
-			Hud.msg(T("Parayı sayıp gittiler. Sokaktakiler başını çevirdi."), Color(0.9, 0.8, 0.6), 5.0)
+			Hud.msg(T("$misc_they_counted_money_left_people_street$"), Color(0.9, 0.8, 0.6), 5.0)
 			_sahne_sil()
 			Game.save_soon()})
-	Hud.dialog(T("Haraççı"), T("Demek sahibi sensin. Bu sokakta dükkân işletmenin bedeli var, ya öde ya kapat."), ops)
+	Hud.dialog(T("$misc_extortionist$"), T("$misc_so_youre_owner_running_shop_street$"), ops)
 
 
 static func _kavga(pl) -> void:

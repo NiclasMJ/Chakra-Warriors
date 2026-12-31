@@ -92,10 +92,10 @@ static func change(a: String, b: String, n: int) -> void:
 	# ittifak ilişki çökünce bozulur
 	if String(D()["pact"].get(k, "")) == "ittifak" and rel(a, b) < 20:
 		D()["pact"].erase(k)
-		_hist("%s ile %s arasındaki ittifak bozuldu." % [vn(a), vn(b)])
+		_hist(Lang.f("world_alliance_between_has_broken", {"village": vn(a), "village2": vn(b)}))
 		for p in [[a, b], [b, a]]:
 			if annexed(p[0]) == p[1]:
-				secede(p[0], Lang.t("ittifak bozuldu"))
+				secede(p[0], Lang.t("$world_alliance_collapsed$"))
 	elif String(D()["pact"].get(k, "")) == "ticaret" and rel(a, b) < 0:
 		D()["pact"].erase(k)
 
@@ -128,9 +128,9 @@ static func break_treaty(breaker: String, victim: String) -> void:
 		if o != breaker and o != victim:
 			change(breaker, o, -8)
 	var L = LazyFx.g("Lang")
-	_news(L.t("%s, %s ile imzaladığı antlaşmayı bozdu! Diğer köyler artık onun sözüne güvenmiyor.") % [vn(breaker), vn(victim)], Color(1, 0.5, 0.4))
+	_news(Lang.f("world_broke_its_treaty_with_other", {"village": vn(breaker), "village2": vn(victim)}), Color(1, 0.5, 0.4))
 	if Kage.is_kage() and breaker == Progress.home():
-		Kage.add_log(L.t("Antlaşma bozuldu: %s. Tüm Kage'lerin güveni sarsıldı.") % vn(victim))
+		Kage.add_log(Lang.tf("world_treaty_broken_trust_every_kage", {"village": vn(victim)}))
 
 
 ## Düşmanca olay antlaşmaya takılır mı: antlaşma varken yalnız çok atılgan Kage ara sıra sözünü çiğner
@@ -175,10 +175,10 @@ static func state(a: String, b: String) -> String:
 	if r <= -40:
 		return "Düşmanca"
 	if r <= TENSE_AT:
-		return "Gergin"
+		return "$world_tense$"
 	if r >= TRADE_AT:
 		return "Dostane"
-	return "Barışçıl"
+	return "$world_peaceful$"
 
 
 static func vn(v: String) -> String:
@@ -358,37 +358,37 @@ static func _event(k: String) -> void:
 				return
 			var s: Dictionary = spies.pick_random()
 			if randf() < 0.5:
-				WorldPeople._die(s, "%s'de casuslukla yakalandı ve idam edildi" % vn(b))
+				WorldPeople._die(s, Lang.f("world_caught_spying_executed", {"village": vn(b)}))
 				change(a, b, -10)
-				_news("%s, topraklarında yakaladığı bir %s casusunu (%s) idam etti." % [vn(b), vn(a), String(s["name"])], Color(1, 0.65, 0.55))
+				_news(Lang.f("world_executed_spy_caught_its_soil_2", {"village": vn(b), "village2": vn(a), "who": Lang.who(s)}), Color(1, 0.65, 0.55))
 			else:
-				WorldPeople.log_event(s, "%s topraklarına sızıp sırlarını çaldı" % vn(b))
+				WorldPeople.log_event(s, Lang.f("world_infiltrated_territory_stole_its_secrets", {"village": vn(b)}))
 				change(a, b, -4)
 				if b == home:
 					LazyFx.g("KageOrders").bizden_cal(a)   # planlarımız bir yıl onlarda (cephede üstünlük); ANBU kampı dağıtınca biter
-				_hist("Söylenti: %s karargâhından gizli belgeler çalınmış." % vn(b))
+				_hist(Lang.f("world_rumor_secret_documents_were_stolen", {"village": vn(b)}))
 		"kacirma":
 			_kidnap(a, b, false)
 		"elci":
 			_envoy(a, b, randf() < 0.6)
 		"sinav":
 			change(a, b, 8)
-			_news("%s ve %s ortak bir Chūnin Sınavı düzenledi; iki köyün gençleri aynı arenada yarıştı." % [vn(a), vn(b)], Color(0.75, 0.95, 1.0))
+			_news(Lang.f("world_held_joint_chunin_exam_young", {"village": vn(a), "village2": vn(b)}), Color(0.75, 0.95, 1.0))
 		"ticaret":
 			set_pact(a, b, "ticaret")
 			change(a, b, 5)
-			_news("%s ile %s ticaret anlaşması imzaladı." % [vn(a), vn(b)], Color(0.75, 0.95, 0.75))
+			_news(Lang.f("world_signed_trade_agreement", {"village": vn(a), "village2": vn(b)}), Color(0.75, 0.95, 0.75))
 		"ittifak":
 			set_pact(a, b, "ittifak")
 			change(a, b, 10)
 			var mn = a if a in MINOR else (b if b in MINOR else "")
 			if mn != "":
 				D()["sway"][mn] = other(key(a, b), mn)
-				_news("%s, %s himayesine girdi." % [vn(mn), vn(other(key(a, b), mn))], Color(0.75, 0.95, 1.0))
+				_news(Lang.f("world_came_under_protection", {"village": vn(mn), "village2": vn(other(key(a, b), mn))}), Color(0.75, 0.95, 1.0))
 			else:
-				_news("%s ile %s resmi ittifak kurdu!" % [vn(a), vn(b)], Color(0.7, 1.0, 0.7))
+				_news(Lang.f("world_formed_official_alliance", {"village": vn(a), "village2": vn(b)}), Color(0.7, 1.0, 0.7))
 			if home in [a, b]:
-				Hud.news("İTTİFAK", "%s ile %s artık müttefik." % [vn(a), vn(b)], Color(0.7, 1.0, 0.7))
+				Hud.news("$world_alliance$", Lang.f("world_now_allies", {"village": vn(a), "village2": vn(b)}), Color(0.7, 1.0, 0.7))
 
 
 ## Sınır çatışması: iki köyün gerçek ninjaları karşılaşır; biri (bazen ikisi) ölür
@@ -404,14 +404,14 @@ static func _border_clash(a: String, b: String, by_player: bool) -> void:
 	if randf() < 0.5:
 		# yaralı döner (hastanede yatar); kan dökülmediği için gerilim daha az artar
 		lose["hurt_t"] = Aging.clock() + randf_range(400.0, 800.0)
-		WorldPeople.log_event(lose, "%s sınırında %s ninjası %s ile çatıştı; ağır yaralı döndü" % [vn(b), vn(String(win["village"])), String(win["name"])])
+		WorldPeople.log_event(lose, Lang.f("world_clashed_with_ninja_border_came", {"village": vn(b), "village2": vn(String(win["village"])), "who": Lang.who(win)}))
 		change(a, b, -randi_range(4, 8))
-		_news("Sınırda çatışma: %s ninjası %s, %s ninjası %s ile çatışmada ağır yaralandı." % [vn(String(lose["village"])), String(lose["name"]), vn(String(win["village"])), String(win["name"])], Color(1, 0.7, 0.55))
+		_news(Lang.f("world_border_clash_ninja_was_badly", {"village": vn(String(lose["village"])), "who": Lang.who(lose), "village2": vn(String(win["village"])), "who2": Lang.who(win)}), Color(1, 0.7, 0.55))
 		return
-	WorldPeople._die(lose, "%s sınırında %s ninjası %s ile çatışmada öldü" % [vn(b), vn(String(win["village"])), String(win["name"])])
-	WorldPeople.log_event(win, "Sınırda %s ninjası %s öldürdü" % [vn(String(lose["village"])), WorldNews.sfx(String(lose["name"]), "i")])
+	WorldPeople._die(lose, Lang.f("world_killed_clash_border_with_ninja", {"village": vn(b), "village2": vn(String(win["village"])), "who": Lang.who(win)}))
+	WorldPeople.log_event(win, Lang.f("world_killed_ninja_border", {"village": vn(String(lose["village"])), "who": Lang.who(lose)}))
 	change(a, b, -randi_range(8, 15))
-	_news("Sınırda çatışma: %s ninjası %s, %s ninjası %s tarafından öldürüldü." % [vn(String(lose["village"])), String(lose["name"]), vn(String(win["village"])), String(win["name"])], Color(1, 0.6, 0.5))
+	_news(Lang.f("world_border_clash_ninja_was_killed", {"village": vn(String(lose["village"])), "who": Lang.who(lose), "village2": vn(String(win["village"])), "who2": Lang.who(win)}), Color(1, 0.6, 0.5))
 
 
 ## Kan soyu kaçırma (kanon: Hyūga olayı). a kaçıran, b kurban köy
@@ -423,10 +423,10 @@ static func _kidnap(a: String, b: String, _by_player: bool) -> void:
 	var v: Dictionary = vic.pick_random()
 	var k: Dictionary = kid.pick_random()
 	if float(v["level"]) + 40.0 > float(k["level"]) * randf_range(0.8, 1.5):
-		WorldPeople._die(k, "%s'de %s kaçırmaya kalkıştı; yakalanıp öldürüldü" % [vn(b), WorldNews.sfx(String(v["name"]), "i")])
-		WorldPeople.log_event(v, "%s ninjası %s onu kaçırmaya kalktı; kurtarıldı" % [vn(a), String(k["name"])])
+		WorldPeople._die(k, Lang.f("world_tried_abduct_someone_was_caught", {"village": vn(b), "who": Lang.who(v)}))
+		WorldPeople.log_event(v, Lang.f("world_ninja_tried_abduct_them_they", {"village": vn(a), "who": Lang.who(k)}))
 		change(a, b, -15)
-		_news("%s'de kaçırma girişimi: %s ninjası %s, %s kaçırmaya çalışırken öldürüldü. %s her şeyi inkâr ediyor." % [vn(b), vn(a), String(k["name"]), WorldNews.sfx(String(v["name"]), "i"), vn(a)], Color(1, 0.6, 0.5))
+		_news(Lang.f("world_abduction_attempt_ninja_was_killed", {"village": vn(b), "village2": vn(a), "who": Lang.who(k), "who2": Lang.who(v), "village3": vn(a)}), Color(1, 0.6, 0.5))
 	else:
 		taken(v, a, String(k["name"]))
 		change(a, b, -25)
@@ -437,8 +437,8 @@ static func taken(v: Dictionary, to: String, by: String) -> void:
 	var from = String(v["village"])
 	v["village"] = to
 	v["loyalty"] = 30
-	WorldPeople.log_event(v, "%s tarafından kaçırılıp %s topraklarına götürüldü" % [by, vn(to)])
-	_news("%s ninjası %s kaçırıldı! Kanı artık %s için akacak." % [vn(from), String(v["name"]), vn(to)], Color(1, 0.5, 0.45))
+	WorldPeople.log_event(v, Lang.f("world_abducted_by_taken", {"text": by, "village": vn(to)}))
+	_news(Lang.f("world_ninja_was_abducted_their_blood", {"village": vn(from), "who": Lang.who(v), "village2": vn(to)}), Color(1, 0.5, 0.45))
 
 
 ## Barış elçisi: a'nın elçisi b'ye gider
@@ -449,12 +449,12 @@ static func _envoy(a: String, b: String, ok: bool) -> void:
 	var e: Dictionary = env.pick_random()
 	if ok:
 		change(a, b, 15)
-		WorldPeople.log_event(e, "%s ile barış görüşmesine gitti; görüşme olumlu geçti" % vn(b))
-		_news("%s elçisi %s, %s ile görüştü: iki köy arasında yumuşama." % [vn(a), String(e["name"]), vn(b)], Color(0.75, 0.95, 1.0))
+		WorldPeople.log_event(e, Lang.f("world_went_peace_talks_with_talks", {"village": vn(b)}))
+		_news(Lang.f("world_envoy_met_with_relations_between", {"village": vn(a), "who": Lang.who(e), "village2": vn(b)}), Color(0.75, 0.95, 1.0))
 	else:
-		WorldPeople._die(e, "%s ile barış görüşmesine giderken pusuya düşürüldü" % vn(b))
+		WorldPeople._die(e, Lang.f("world_ambushed_way_peace_talks_with", {"village": vn(b)}))
 		change(a, b, -12)
-		_news("%s barış elçisi %s, %s yolunda öldürüldü. Kimin yaptığı belli değil." % [vn(a), String(e["name"]), vn(b)], Color(1, 0.6, 0.5))
+		_news(Lang.f("world_peace_envoy_was_killed_road", {"village": vn(a), "who": Lang.who(e), "village2": vn(b)}), Color(1, 0.6, 0.5))
 
 
 # ====================================================================== savaş
@@ -489,16 +489,16 @@ static func declare_war(a: String, b: String) -> void:
 		return
 	for p in [[a, b], [b, a]]:
 		if annexed(p[0]) == p[1]:
-			secede(p[0], Lang.t("aralarında savaş çıktı"))   # 2026-12-27 Discord: ilhaklı köy ittifaktan ayrılınca savaş bir daha açılamıyordu
+			secede(p[0], Lang.t("$world_war_broke_out_between_them$"))   # 2026-12-27 Discord: ilhaklı köy ittifaktan ayrılınca savaş bir daha açılamıyordu
 	d["pact"].erase(k)
 	d["pairs"][k] = mini(int(d["pairs"].get(k, 0)), WAR_AT)
 	var fr = front_of(a, b)
 	d["war"][k] = {"since": Aging.clock(), "turns": 0, "dead": {a: 0, b: 0}, "front": fr, "intel": ""}
 	var home = Progress.home()
-	var txt = "%s ile %s arasında savaş başladı! Cephe: %s." % [vn(a), vn(b), vn(fr) if fr != "" else "sınır"]
+	var txt = Lang.f("world_war_has_broken_out_between", {"village": vn(a), "village2": vn(b), "village3": vn(fr) if fr != "" else "$world_border$"})
 	_news(txt, Color(1, 0.4, 0.35))
 	if home in [a, b]:
-		Hud.banner("SAVAŞ İLAN EDİLDİ", "%s ile köyün savaşta. Cephe %s topraklarında." % [vn(b if a == home else a), vn(fr) if fr != "" else "sınır"], Color(1, 0.35, 0.3))
+		Hud.banner("$world_war_declared$", Lang.f("world_village_at_war_with_front", {"village": vn(b if a == home else a), "village2": vn(fr) if fr != "" else "$world_border$"}), Color(1, 0.35, 0.3))
 		Journal.add(txt, "milestone")
 	# müttefikler taraf tutar (kanon: ittifak savaşta birlikte durur)
 	for side in [a, b]:
@@ -525,30 +525,30 @@ static func _end_war(k: String, why: String, loser := "") -> void:
 	var winner = other(k, loser) if loser != "" else ""
 	var out = []
 	if winner != "":
-		out.append(Lang.t("%s savaşı kazandı") % vn(winner))
+		out.append(Lang.tf("world_won_war", {"village": vn(winner)}))
 		if loser in GREAT and winner in GREAT:
-			out.append(Lang.t("%s tazminat ödeyecek") % vn(loser))
+			out.append(Lang.tf("world_will_pay_reparations", {"village": vn(loser)}))
 		var fr = String(w.get("front", ""))
 		if fr != "" and fr != winner:
 			var was = sway_of(fr)
 			d["sway"][fr] = winner
 			if was != winner:
-				out.append(Lang.t("%s artık %s hakimiyetinde") % [vn(fr), vn(winner)])
+				out.append(Lang.tf("world_now_under_control", {"village": vn(fr), "village2": vn(winner)}))
 		if loser in GREAT and not (Kage.is_kage() and loser == home) and randf() < 0.35:
-			Kage.succeed(loser, "savaşı kaybettiği için şapkasını bıraktı")
-	_news(Lang.t("%s ile %s ateşkes imzaladı: %s%s") % [vn(ab[0]), vn(ab[1]), why, (" " + ", ".join(PackedStringArray(out)) + ".") if not out.is_empty() else ""], Color(0.75, 0.95, 0.75))
+			Kage.succeed(loser, "$world_stepped_down_after_losing_war$")
+	_news(Lang.f("world_signed_ceasefire", {"village": vn(ab[0]), "village2": vn(ab[1]), "why": why, "is_empty": (" " + ", ".join(PackedStringArray(out)) + ".") if not out.is_empty() else ""}), Color(0.75, 0.95, 0.75))
 	if home in ab and winner == home and loser != "" and Kage.is_kage():
 		fate_ask(loser)
 	if home in ab:
 		var won = winner == home
 		var lost = loser == home
-		Hud.banner("ATEŞKES", (Lang.t("Savaşı kazandık! ") if won else (Lang.t("Savaşı kaybettik. ") if lost else "")) + (Lang.t("%s ile savaş sona erdi.") % vn(other(k, home))), Color(0.75, 0.95, 0.75) if not lost else Color(1, 0.7, 0.55))
+		Hud.banner("$world_ceasefire$", (Lang.t("$world_we_won_war$") if won else (Lang.t("$world_we_lost_war$") if lost else "")) + (Lang.tf("world_war_with_over", {"village": vn(other(k, home))})), Color(0.75, 0.95, 0.75) if not lost else Color(1, 0.7, 0.55))
 		Missions._rep(home, 10 if won else (-5 if lost else 0))
 		if Kage.is_kage() and winner in GREAT and loser in GREAT:
 			var kk = Kage.st()
 			kk["funds"] = maxi(0, int(kk["funds"]) + (REPARATION if won else (-REPARATION if lost else 0)))
 			if won or lost:
-				Kage.add_log("%s ile savaş bitti: %s tazminat (%s%d Ryō)." % [vn(other(k, home)), "alınan" if won else "ödenen", "+" if won else "−", REPARATION])
+				Kage.add_log(Lang.f("world_war_with_over_reparations_ryo", {"village": vn(other(k, home)), "won": "$world_received_2$" if won else "$world_paid$", "won2": "+" if won else "−", "reparation": REPARATION}))
 
 
 ## Savaşı kazanan Kage (oyuncu) yenilen köyün kaderini seçer (2026-12-03 Discord önerisi):
@@ -560,10 +560,10 @@ static func fate_ask(loser: String) -> void:
 	if loser == "" or Game.village(loser).is_empty() or LazyFx.g("VillageFall").down(loser):
 		return
 	var n := vn(loser)
-	Hud.dialog(Lang.t("Savaş Konseyi"), Lang.t("%s teslim oldu. Danışmanlar kararını bekliyor, %s-sama: bu köyün kaderi ne olacak?") % [n, Progress.kage_title(Progress.home())], [
-		{"label": Lang.t("İlhak et: köyümüzün parçası olsun"), "cb": func(): annex(loser, Progress.home())},
-		{"label": Lang.t("Yok et: geriye yalnız yıkıntı kalsın"), "cb": func(): LazyFx.g("VillageFall").destroy(loser)},
-		{"label": Lang.t("Barış: ateşkes yeter"), "cb": func(): _news(Lang.t("%s, %s'e dokunmadı: ateşkes sürüyor.") % [vn(Progress.home()), n])},
+	Hud.dialog(Lang.t("$world_war_council$"), Lang.tf("world_has_surrendered_advisors_await_decision", {"text": n, "title": Progress.kage_title(Progress.home())}), [
+		{"label": Lang.t("$world_annex_make_part_our_village$"), "cb": func(): annex(loser, Progress.home())},
+		{"label": Lang.t("$world_destroy_leave_nothing_but_ruins$"), "cb": func(): LazyFx.g("VillageFall").destroy(loser)},
+		{"label": Lang.t("$world_peace_ceasefire_enough$"), "cb": func(): _news(Lang.f("world_left_untouched_ceasefire_holds", {"village": vn(Progress.home()), "text": n}))},
 	])
 
 
@@ -582,10 +582,10 @@ static func secede(v: String, why := "") -> void:
 	d["pact"].erase(key(v, by))
 	if String(d["sway"].get(v, "")) == by:
 		d["sway"].erase(v)
-	_news(Lang.t("%s, %s'den ayrılıp bağımsızlığını ilan etti: %s.") % [vn(v), vn(by), why], Color(1, 0.7, 0.45))
+	_news(Lang.tf("world_broke_away_declared_independence", {"x": vn(v), "x2": vn(by), "why": why}), Color(1, 0.7, 0.45))
 	if Progress.home() in [v, by]:
-		Hud.banner(Lang.t("BAĞIMSIZLIK"), Lang.t("%s artık %s'in parçası değil. İki köy arasında yeniden savaş çıkabilir.") % [vn(v), vn(by)], Color(1, 0.7, 0.45))
-		Journal.add(Lang.t("%s, %s'den ayrıldı.") % [vn(v), vn(by)], "milestone")
+		Hud.banner(Lang.t("$world_independence$"), Lang.tf("world_no_longer_part_two_villages_can", {"x": vn(v), "x2": vn(by)}), Color(1, 0.7, 0.45))
+		Journal.add(Lang.tf("world_broke_away", {"x": vn(v), "x2": vn(by)}), "milestone")
 
 
 static func annex(v: String, by: String) -> void:
@@ -602,10 +602,10 @@ static func annex(v: String, by: String) -> void:
 			d["sway"][m] = by   # yenilenin hakimiyetindeki küçük ülkeler de geçer
 	if v in MINOR:
 		d["sway"][v] = by
-	Kage.succeed(v, "köy %s'e katıldı" % vn(by))
-	Hud.news(Lang.t("%s İLHAK EDİLDİ") % vn(v).to_upper(), Lang.t("%s artık %s'in parçası. Ninjaları bizim üniformamızı giyecek.") % [vn(v), vn(by)], Color(0.95, 0.8, 0.4))
-	Journal.add(Lang.t("%s'i ilhak ettim; artık köyümüzün parçası.") % vn(v), "milestone")
-	_hist(Lang.t("%s, %s'i ilhak etti.") % [vn(by), vn(v)])
+	Kage.succeed(v, Lang.f("world_village_joined_other", {"village": vn(by)}))
+	Hud.news(Lang.tf("world_annexed", {"village": vn(v).to_upper()}), Lang.tf("world_now_part_its_ninja_will", {"village": vn(v), "village2": vn(by)}), Color(0.95, 0.8, 0.4))
+	Journal.add(Lang.f("world_i_annexed_part_our_village", {"village": vn(v)}), "milestone")
+	_hist(Lang.tf("world_annexed_2", {"village": vn(by), "village2": vn(v)}))
 
 
 ## Muharebe: iki köyden gerçek ninjalar cephede karşılaşır; kayıplar gerçek
@@ -623,11 +623,11 @@ static func _war_turn(k: String) -> void:
 	var da = int((w["dead"] as Dictionary).get(a, 0))
 	var db = int((w["dead"] as Dictionary).get(b, 0))
 	if maxi(da, db) >= WAR_DEAD:
-		_end_war(k, "%s ağır kayıplar verdi ve barış istedi." % vn(a if da >= db else b))
+		_end_war(k, Lang.f("world_suffered_heavy_losses_sued_for", {"village": vn(a if da >= db else b)}))
 		return
 	var calm = -minf(leader(a).x, leader(b).x) + maxf(leader(a).y, leader(b).y)
 	if int(w["turns"]) >= 3 and randf() < 0.08 + 0.12 * maxf(0.0, calm):
-		_end_war(k, "Kage'ler masaya oturdu.")
+		_end_war(k, "$world_kage_sat_down_at_table$")
 		return
 	var home = Progress.home()
 	if home in [a, b]:
@@ -681,27 +681,27 @@ static func battle(a: String, b: String, bonus := {}) -> Dictionary:
 	var ls: Array = sb if win == a else sa
 	var ws: Array = sa if win == a else sb
 	var fr = String(w.get("front", ""))
-	var place = vn(fr) if fr != "" else "sınır"
+	var place = vn(fr) if fr != "" else "$world_border$"
 	var dead = []
 	for i in mini(ls.size(), randi_range(1, 2)):
-		WorldPeople._die(ls[i], "%s–%s savaşında, %s cephesinde düştü" % [vn(a), vn(b), place])
+		WorldPeople._die(ls[i], Lang.f("world_fell_war_front", {"village": vn(a), "village2": vn(b), "place": place}))
 		LazyFx.g("WarHome").on_war_dead(ls[i], lose)   # klanı kırılır, çocukları yetim kalabilir
 		dead.append(String(ls[i]["name"]))
 	if randf() < 0.4:
-		WorldPeople._die(ws[0], "%s–%s savaşında, %s cephesinde düştü" % [vn(a), vn(b), place])
+		WorldPeople._die(ws[0], Lang.f("world_fell_war_front", {"village": vn(a), "village2": vn(b), "place": place}))
 		LazyFx.g("WarHome").on_war_dead(ws[0], win)
 		_add_dead(k, win, 1)
 	_add_dead(k, lose, dead.size())
 	for p in ws:
 		if WorldPeople.alive(p):
-			WorldPeople.log_event(p, "%s cephesinde %s ile savaştı" % [place, vn(lose)])
-	_news("%s cephesi: %s üstün geldi. %s kayıpları: %s." % [place, vn(win), vn(lose), ", ".join(dead)], Color(1, 0.55, 0.45))
+			WorldPeople.log_event(p, Lang.f("world_fought_front", {"place": place, "village": vn(lose)}))
+	_news(Lang.f("world_front_prevailed_losses", {"place": place, "village": vn(win), "village2": vn(lose), "dead": ", ".join(dead)}), Color(1, 0.55, 0.45))
 	# savaş yabancı bir ülkede: o ülkenin insanları arada kalır (kanon: Ame'nin savaş yetimleri)
 	if fr in MINOR and not fr in [a, b] and randf() < 0.3:
 		var loc = _people(fr, 0)
 		if not loc.is_empty():
 			var vic: Dictionary = loc.pick_random()
-			WorldPeople._die(vic, "%s–%s savaşının ortasında, kendi ülkesinde öldü" % [vn(a), vn(b)])
+			WorldPeople._die(vic, Lang.f("world_died_their_own_land_caught", {"village": vn(a), "village2": vn(b)}))
 			change(fr, a, -4)
 			change(fr, b, -4)
 	return {"win": win, "dead": dead}

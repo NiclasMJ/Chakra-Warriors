@@ -47,7 +47,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 	var tt8 = pj.tg(c, t, 8.0)
 	var tt = pj.tg(c, t, 5.0)
 	if tt == null:
-		Hud.msg("Kajūgan: hedefe dokunmalısın (5 m)", Color(0.85, 0.8, 0.7))
+		Hud.msg("$clans_kajugan_must_touch_target_5$", Color(0.85, 0.8, 0.7))
 	else:
 		pj.anim(c, "cross", 1.4)
 		pj.st(tt, "slow", 8.0)

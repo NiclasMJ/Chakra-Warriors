@@ -273,7 +273,7 @@ static func tesso_kusari(pj, c: Node3D, t: Node3D) -> void:
 		if tt and pj.live(tt):
 			pj.hit(c, to, tt.radius + 0.5, pj.inf(c, "tesso_kusari", 0.7, {"knock": 0.0, "kind": "heavy", "hitstop": 0.06}))
 			pj.st(tt, "bind", 0.6)
-			Combat.popup_text(to + UP, "Zincirlendi!", Color(0.85, 0.85, 0.9))
+			Combat.popup_text(to + UP, "$combat_chained$", Color(0.85, 0.85, 0.9))
 			_kirik(pj, to, dv, true)
 			pj.after(0.15, func():
 				if pj.live(tt) and is_instance_valid(c):

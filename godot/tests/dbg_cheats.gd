@@ -60,7 +60,7 @@ func _ready() -> void:
 	await _w(0.4)
 	var pressed := false
 	for l in Hud.dialog_layer.find_children("*", "Label", true, false):
-		if l.text == "Ölümsüzlük":
+		if Lang.src(l.text) == "Ölümsüzlük":
 			var row = l.get_parent().get_parent()
 			var bs = row.find_children("*", "Button", true, false)
 			if not bs.is_empty():

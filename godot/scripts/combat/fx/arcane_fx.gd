@@ -1779,7 +1779,7 @@ static func izanami(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 20.0)
 	if tt == null:
 		if c is Player:
-			Hud.msg("Izanami: döngüye alınacak hedef yok.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_izanami_no_target_put_into$", Color(0.8, 0.8, 0.8))
 		return
 	var gm = Eyes.genjutsu_land(c, tt, true)
 	if gm <= 0.0:
@@ -1860,17 +1860,17 @@ static func izanami(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			Missions.yola_geldi(tt)
 			if tt.get("model"):
 				tt.model.play("idle", 0.2)
-			Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Kaderini kabul etti...", Color(0.95, 0.85, 0.85))
+			Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_samsaras_price$", Color(0.95, 0.85, 0.85))
 		else:
 			pj.st(tt, "stun", 2.5)
 			pj.st(tt, "fear", 4.0)
-			Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Döngüden kurtuldu", Color(0.95, 0.85, 0.85)))
+			Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_escaped_loop$", Color(0.95, 0.85, 0.85)))
 	# kanon bedeli: bir göz sonsuza dek kararır (Izanagi ile aynı sistem; düşman da gözünü kaybeder)
 	if c is Player and c.combat and c.combat.modes and c.combat.modes.eyes:
-		c.combat.modes.eyes.izanagi_cost("İzanami")
+		c.combat.modes.eyes.izanagi_cost("$combat_izanami$")
 	elif c.has_meta("eyes"):
 		c.remove_meta("eyes")
-		Combat.popup_text(c.global_position + Vector3.UP * 2.6, "Gözü karardı", Color(0.7, 0.2, 0.25))
+		Combat.popup_text(c.global_position + Vector3.UP * 2.6, "$combat_eye_went_dark$", Color(0.7, 0.2, 0.25))
 
 
 # ═════════════════════════════════════════ 3) Gedō — Rinne Tensei ═════════════════════════════════════════
@@ -2009,7 +2009,7 @@ static func gedo_rinne_tensei_no_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> 
 			_spray(pj, e.global_position, 14, {"mat": _streak(), "mode": "stretch", "stretch": 0.1, "radius": 0.6, "flat": true, "delay": Vector2(0.5, 0.8),
 				"spd": Vector2(3.0, 6.0), "dir": Vector3.UP, "spread": 8.0, "life": Vector2(0.5, 0.8), "size": Vector2(0.3, 0.5),
 				"cols": [Color(0.7, 1.0, 0.85, 0.9), Color(0.4, 0.95, 0.7, 0.0)]})
-			Combat.popup_text(e.global_position + Vector3.UP * 2.6, "Dirildi", green)
+			Combat.popup_text(e.global_position + Vector3.UP * 2.6, "$combat_gedo_no_target_range$", green)
 			Enemy.fallen.erase(f)
 		# müttefikler tam iyileşir
 		for a2 in pj.get_tree().get_nodes_in_group("fighters"):
@@ -2025,10 +2025,10 @@ static func gedo_rinne_tensei_no_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> 
 				"spd": Vector2(0.6, 1.4), "dir": Vector3.UP, "spread": 25.0, "life": Vector2(1.2, 1.8), "size": Vector2(0.25, 0.45), "grow": 2.0,
 				"cols": [Color(0.8, 0.8, 0.82, 0.0), Color(0.75, 0.75, 0.78, 0.55), Color(0.6, 0.6, 0.62, 0.0)]})
 			if c is Player:
-				Buffs.add("rinne_bedel", 60.0, {"speed": 0.6, "melee": 0.6, "no_heal": 1.0, "_name": "Samsara Bedeli", "_desc": "yaşamını verdin: iyileşemezsin, ağırlaştın"})
+				Buffs.add("rinne_bedel", 60.0, {"speed": 0.6, "melee": 0.6, "no_heal": 1.0, "_name": "$combat_revived_2$", "_desc": "$combat_gave_life_cannot_heal_weighed$"})
 			else:
 				c.set_meta("rinne_bedel", true)
-			Combat.popup_text(c.global_position + Vector3.UP * 2.8, "Yaşamın bedeli ödendi", Color(0.9, 0.9, 0.9))
+			Combat.popup_text(c.global_position + Vector3.UP * 2.8, "$combat_price_life_was_paid$", Color(0.9, 0.9, 0.9))
 			# kanon (Obito, Madara'yı yıllar sonra diriltti): ruhu çağrılan ölü AİLEN de geri döner — anne, baba, kardeş, eş, çocuk.
 			# Mezardan kalkar, köyündeki evinde yeniden yaşar (İlişkiler'de görünür).
 			var back: Array = []
@@ -2039,9 +2039,9 @@ static func gedo_rinne_tensei_no_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> 
 						FR.revive(String(fid))
 						back.append(String(FR.all()[fid].get("name", "?")))
 				if not back.is_empty():
-					Hud.banner("RİNNE TENSEİ", LazyFx.g("Lang").t("Ruhları geri döndü: %s") % ", ".join(back), Color(0.75, 1.0, 0.85))
+					Hud.banner("$combat_rinne_tensei$", Lang.tf("combat_their_souls_have_returned", {"back": ", ".join(back)}), Color(0.75, 1.0, 0.85))
 			if c is Player and targets.is_empty() and back.is_empty():
-				Hud.msg("Rinne Tensei: diriltilecek yakın zamanda ölmüş müttefik yok — müttefikler iyileşti.", Color(0.75, 1.0, 0.85)))
+				Hud.msg("$combat_rinne_tensei_no_recently_dead$", Color(0.75, 1.0, 0.85)))
 	tw.tween_interval(1.4)
 	tw.tween_property(kh["jaw"], "rotation:x", 0.0, 0.3)
 	tw.tween_callback(func():
@@ -2230,7 +2230,7 @@ static func sennyu_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	if c.get("model"):
 		c.model.visible = false
 	if c is Player:
-		Buffs.add("sennyu", 0.9, {"stealth": 1.0, "armor": 0.0, "_desc": "yüzeyin içindesin"})
+		Buffs.add("sennyu", 0.9, {"stealth": 1.0, "armor": 0.0, "_desc": "$combat_inside_surface$"})
 	var dest = pj.gp((tt.global_position - pj.fwd(c, t) * 1.5) if is_instance_valid(tt) else start + pj.fwd(c, t) * 12.0)
 	_burrow_bulge(pj, pj.gp(start), dest, 0.55)
 	pj.free_after(0.75, up_statue)   # atan bu arada ölse de kopya kalmaz
@@ -3080,7 +3080,7 @@ static func jogan_kanpa(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	if c is Player:
 		for s in ["stun", "fear", "confuse"]:
 			c.statuses.erase(s)
-		Buffs.add("jogan_icgoru", 10.0, {"melee": 1.15, "jutsu": 1.07, "_name": "Jōgan İçgörü", "_desc": "zayıf noktalar görünür, genjutsu işlemez"})
+		Buffs.add("jogan_icgoru", 10.0, {"melee": 1.15, "jutsu": 1.07, "_name": "$combat_jogan_insight$", "_desc": "$combat_weak_points_become_visible_genjutsu$"})
 		for f in _targets(c, 50.0):
 			_weak_points(pj, f, 10.0)
 	Sfx.play("genjutsu", c.global_position, 1.4)
@@ -3183,7 +3183,7 @@ static func hijutsu_mushiyose(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			if c is Player:
 				_moth_mark(pj, e, 12.0)
 		if c is Player:
-			Hud.msg("Böcekler %d düşmanın yerini fısıldadı (işaretlendi)." % n, Color(0.6, 0.85, 1.0)))
+			Hud.msg(Lang.f("combat_insects_whispered_position_enemies_marked", {"n": n}), Color(0.6, 0.85, 1.0)))
 
 
 ## İşaretli rakibin başı üstünde kanat çırpan küçük güve

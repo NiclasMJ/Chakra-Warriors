@@ -109,7 +109,7 @@ static func mokuton_mokujoheki(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			ML.dust(pj, ML.floor_at(at + bz * s * Rm) + Vector3.UP * 0.3, 1.0, 0.8, {"col": dc}))
 	_crack_zone(at, 2.2 * 2.0)
 	if c is Player:
-		Buffs.add("mokujoheki", 5.0, {"armor": 0.15, "_name": "Ahşap Kubbe", "_desc": "ahşap kubbe seni koruyor"})
+		Buffs.add("mokujoheki", 5.0, {"armor": 0.15, "_name": "$combat_wooden_dome$", "_desc": "$combat_wooden_dome_protects$"})
 	elif c.has_method("add_buff"):
 		c.add_buff("mokujoheki", 5.0, {"armor": 0.15})   # AI aynı koruma
 	# kanon: yakındaki düşman kubbenin içinde kapana kısılır
@@ -622,7 +622,7 @@ static func mokuton_henge(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		Buffs.add("henge", 25.0, {"stealth": 1.0})
 		ML.leaves(pj, c.global_position + Vector3.UP * 3.2, 14, 3.0, {"size": 0.3, "rad": 1.0})
 		ML.chips(pj, c.global_position + Vector3.UP * 1.0, 10, 4.0, {"size": 0.22})
-		Hud.msg("Mokuton Henge: ağaca dönüştün. Saldırırsan bozulur.", Color(0.8, 0.9, 0.65)))
+		Hud.msg("$combat_mokuton_henge_turned_into_tree$", Color(0.8, 0.9, 0.65)))
 
 
 # ================================================================== Kagerō
@@ -913,7 +913,7 @@ static func mokuton_mokuryu_no_jutsu(J, c: Node3D, t: Node3D) -> void:
 		Combat.hit_sphere(c, p, 4.5, J._inf(c, "mokuton_mokuryu_no_jutsu", 0.6, {"knock": 0.0}))
 		if tg and is_instance_valid(tg):
 			tg.apply_status("bind", 3.6)
-			Combat.popup_text(tg.global_position + Vector3.UP * 2.6, "Mokuryū sardı!", Color(0.8, 0.75, 0.5))
+			Combat.popup_text(tg.global_position + Vector3.UP * 2.6, "$combat_mokuryu_wrapped_around$", Color(0.8, 0.75, 0.5))
 		if Game.world: Game.world.env.add_shake(0.8))
 	# sarma: baş rakibin çevresinde iki tur yükselerek döner, gövde sarmal halka olur; sonra ısırır
 	var ctr = {"p": Vector3.ZERO}
@@ -953,7 +953,7 @@ static func mokuton_mokuryu_no_jutsu(J, c: Node3D, t: Node3D) -> void:
 				_drain_wisps(J, tg.global_position + Vector3.UP * 1.2, head)   # emilen chakra ağza akar
 				if k == 5 or now <= mx * 0.15:
 					tg.apply_status("sealed", 3.0)   # chakrası çekildi: jutsu yapamaz
-					Combat.popup_text(tg.global_position + Vector3.UP * 2.8, "Chakra emildi — jutsu yapamaz!", Color(0.6, 0.9, 0.5))
+					Combat.popup_text(tg.global_position + Vector3.UP * 2.8, "$combat_chakra_drained_cant_cast_jutsu$", Color(0.6, 0.9, 0.5))
 				elif before > now:
 					Combat.popup_text(tg.global_position + Vector3.UP * 2.4, "-%d chakra" % int(before - now), Color(0.55, 0.85, 0.5)))
 	tw.tween_callback(drain)

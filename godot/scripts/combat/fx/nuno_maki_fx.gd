@@ -278,7 +278,7 @@ static func block(who: Node3D, info: Dictionary) -> bool:
 	var wet = who.has_method("has_status") and who.has_status("wet")
 	if str(info.get("element", "")) in FIRE and not wet:
 		who.set_meta("nuno_until", 0.0)   # kuru kumaş tutuşur: darbe geçer
-		Combat.popup_text(who.global_position + Vector3.UP * 2.3, "Kumaş Yandı!", Color(1.0, 0.6, 0.3))
+		Combat.popup_text(who.global_position + Vector3.UP * 2.3, "$combat_cloth_burned$", Color(1.0, 0.6, 0.3))
 		Sfx.play("fire", who.global_position + Vector3.UP, 1.1, 0.8)
 		return false
 	var cost = 2 if str(info.get("kind", "light")) in ["heavy", "launch"] else 1
@@ -286,7 +286,7 @@ static func block(who: Node3D, info: Dictionary) -> bool:
 	who.set_meta("nuno_left", left)
 	if left <= 0:
 		who.set_meta("nuno_until", 0.0)
-		Combat.popup_text(who.global_position + Vector3.UP * 2.3, "Kumaş Yırtıldı!", Color(0.95, 0.85, 0.65))
+		Combat.popup_text(who.global_position + Vector3.UP * 2.3, "$combat_cloth_torn$", Color(0.95, 0.85, 0.65))
 	Sfx.play("hit_fan", who.global_position + Vector3.UP, 0.8, 0.8)
 	return left >= 0
 

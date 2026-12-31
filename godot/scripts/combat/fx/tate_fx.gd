@@ -199,7 +199,7 @@ static func block(who: Node3D, info: Dictionary) -> bool:
 			var w2 = _gear(who)
 			if not w2.is_empty():
 				_set_mesh(w2, LazyFx.g("Gear").base_id(String(w2["id"]))))
-		Combat.popup_text(who.global_position + Vector3.UP * 2.3, "Kalkan Düştü!", Color(1.0, 0.6, 0.35))
+		Combat.popup_text(who.global_position + Vector3.UP * 2.3, "$combat_shield_down$", Color(1.0, 0.6, 0.35))
 		Sfx.play("hit_heavy", c, 0.7, 0.9)
 		_splinters(c, to.normalized(), 18)
 		if who.has_method("apply_status"):
@@ -211,7 +211,7 @@ static func block(who: Node3D, info: Dictionary) -> bool:
 	if who is CharacterBody3D:
 		who.velocity += -to.normalized() * (0.8 if perfect else 2.0 + maxi(tier, 0) * 1.2)
 	if bool(info.get("melee", false)) and is_instance_valid(atk) and atk is Node3D and perfect:
-		Combat.popup_text(who.global_position + Vector3.UP * 2.3, "Kusursuz Blok!", Color(0.85, 0.95, 1.0))
+		Combat.popup_text(who.global_position + Vector3.UP * 2.3, "$combat_perfect_block$", Color(0.85, 0.95, 1.0))
 		if atk.has_method("stagger"):
 			atk.stagger(0.7)
 		elif atk.has_method("apply_status"):
@@ -235,7 +235,7 @@ static func _counter(who: Node3D) -> void:
 	var c = who.global_position + Vector3.UP * 1.1 + f * 1.25
 	var dmg = float(who.get_meta("tate_dmg", 10.0))
 	Combat.hit_sphere(who, c, 1.25, {"dmg": dmg * 1.45, "knock": 8.0, "stun": 0.75, "kind": "heavy", "hitstop": 0.09, "melee": true})
-	Combat.popup_text(who.global_position + Vector3.UP * 2.3, "Karşı Vuruş!", Color(1.0, 0.85, 0.5))
+	Combat.popup_text(who.global_position + Vector3.UP * 2.3, "$combat_counterattack$", Color(1.0, 0.85, 0.5))
 	Sfx.play("hit_heavy_weapon", c, 1.05, 0.9)
 	_splinters(c, f, 6)
 

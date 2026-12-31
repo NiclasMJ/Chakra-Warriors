@@ -20,7 +20,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 14.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Raikiri: Sōraishin: hedef yok", Color(0.8, 0.9, 1.0))
+			Hud.msg("$combat_raikiri_soraishin_no_target$", Color(0.8, 0.9, 1.0))
 		return
 	pj.busy(c, 2.5)
 	var h := {"c": c, "tt": tt}

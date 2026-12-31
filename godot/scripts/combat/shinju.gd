@@ -7,7 +7,7 @@ var gudo: Array = []
 func _yap() -> void:
 	KOMBO = [["sap", 2], ["kamci", 3], ["supur", 10], ["sap", 4], ["yukari", 4], ["cekic", 10]]
 	iz_renk = Color(0.66, 0.42, 1.0)
-	ZAYIF = ["sealed", "Kökler kurudu!"]
+	ZAYIF = ["sealed", "$combat_roots_withered$"]
 	var dr := _ortu(10, Vector3(0.050, 0.042, 0.055), Vector3(0.62, 0.45, 1.0), 0.35, Color(0.66, 0.50, 1.0), Color(0.36, 0.12, 0.85), Color(0.82, 0.55, 1.0), 0.20)
 	parca(100)
 	_kuyruklar([["jubi_kuyruk", parca(100, true)]])

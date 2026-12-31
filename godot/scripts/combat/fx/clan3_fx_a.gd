@@ -1794,7 +1794,7 @@ static func tsuchigumo_tenchi_kaibyaku(pj: PathJutsu, c: Node3D, _t: Node3D) -> 
 			return
 		if float(c_can.get("hp")) < hp0 - 1.0:
 			if c_can is Player:
-				Hud.msg("Toplama bozuldu — vuruldun.", Color(1, 0.6, 0.45))
+				Hud.msg("$combat_gathering_broken_were_hit$", Color(1, 0.6, 0.45))
 			# bozulan çember: kararır, hızla söner
 			_all(circ, "c1", Color(0.35, 0.1, 0.06))
 			_fade_free(circ, 0.1, 0.4)
@@ -1809,7 +1809,7 @@ static func tsuchigumo_tenchi_kaibyaku(pj: PathJutsu, c: Node3D, _t: Node3D) -> 
 		_fade_free(circ, 0.8, 1.2)
 		_fade_free(rays, 0.3, 0.8)
 		if c_can is Player:
-			Hud.msg("Doğa enerjisi toplandı: Dohatsuten 60 sn hazır.", Color(1.0, 0.85, 0.5), 5.0)
+			Hud.msg("$combat_natural_energy_gathered_dohatsuten_ready$", Color(1.0, 0.85, 0.5), 5.0)
 	pj.every(4.0, 0.12, tick, done)
 	Sfx.play("wind", c.global_position, 0.6)
 
@@ -2351,7 +2351,7 @@ static func _seal_points(pj: PathJutsu, t: Node3D, dur: float, col: Color) -> vo
 	if not pj.live(t):
 		return
 	pj.st(t, "sealed", dur)
-	Combat.popup_text(t.global_position + Vector3.UP * (_h(t) + 1.0), "Chakra noktaları kapandı!", col)
+	Combat.popup_text(t.global_position + Vector3.UP * (_h(t) + 1.0), "$clans_chakra_points_sealed$", col)
 	var band = _seal_quad(Vector2(0.9, 0.12), {"kind": 2.0, "aspect": 7.5, "c3": INK, "c1": col, "glow": 0.6, "seed": randf() * 9.0, "nf": 1.0})
 	_stick(pj, t, band, dur, "Chest", 0.2, false, 0.05)
 	_tp(band, "glow", 0.6, 0.0, minf(dur, 3.0))
@@ -2385,7 +2385,7 @@ static func _script_band(pj: PathJutsu, t: Node3D, r: float, dur: float, col: Co
 static func chakra_chains(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var m = Jutsu._mult(c)
 	if t == null or c.global_position.distance_to(t.global_position) > 28.0:
-		Hud.msg("Chakra zincirleri: hedef çok uzak", Color(1, 0.85, 0.4))
+		Hud.msg("$combat_chakra_chains_target_too_far$", Color(1, 0.85, 0.4))
 		return
 	var root = Node3D.new()
 	pj.get_tree().current_scene.add_child(root)
@@ -2428,7 +2428,7 @@ static func chakra_chains(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	if t.has_method("apply_status"):
 		t.apply_status("bind", 5.0)
 	Combat.hit_sphere(c, t.global_position + Vector3.UP, 1.4, {"dmg": 12.0 * m, "knock": 0.0, "kind": "light"})
-	Combat.popup_text(t.global_position + Vector3.UP * 2.6, "Mühürlendi!", Color(1, 0.85, 0.4))
+	Combat.popup_text(t.global_position + Vector3.UP * 2.6, "$combat_sealed$", Color(1, 0.85, 0.4))
 	# dağılış: zincirler noktalı söner, altın zerreler
 	var rw = weakref(root)
 	var dissolve = func():
@@ -2458,7 +2458,7 @@ static func hakke_no_fuin_shiki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_finger_flame(pj, c, side + f, 0.9, 1.0, f == "IndexDistal")
 	var tt = pj.tg(c, t, 6.0)
 	if tt == null:
-		Hud.msg("Sekiz Trigram Mühürü: hedefe 6 metre içinde dokunmalısın", Color(0.9, 0.8, 0.6))
+		Hud.msg("$combat_eight_trigrams_seal_must_touch$", Color(0.9, 0.8, 0.6))
 		return
 	var altar = _decal(pj, tt.global_position, 7.0, {"kind": 6.0, "c1": SEAL_BLUE, "c3": Color(0.08, 0.08, 0.12), "reveal": 0.0, "glow": 0.6, "seed": randf() * 4.0})
 	_tp(altar, "reveal", 0.0, 1.0, 0.3)
@@ -2484,7 +2484,7 @@ static func hakke_no_fuin_shiki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		_pop(pj, bp, 1.6, {"kind": 16.0, "c1": Color(0.85, 0.93, 1.0), "c2": SEAL_BLUE, "c3": Color(0.15, 0.25, 0.6), "nf": 1.0}, 0.3, 2.2)
 		_burst(pj, bp, {"n": 14, "v0": 1.5, "v1": 3.5, "g": 0.0, "damp": 3.0, "life": 0.45, "spread": 180.0, "add": true, "mesh": "streak", "align": true,
 			"s0": 0.1, "s1": 0.2, "cols": [Color(0.9, 0.95, 1.0), SEAL_BLUE, Color(0.2, 0.4, 1.0, 0)]})
-		Combat.popup_text(tt.global_position + Vector3.UP * 2.8, "Mühürlendi: güç yarıya indi", Color(0.9, 0.9, 1))
+		Combat.popup_text(tt.global_position + Vector3.UP * 2.8, "$combat_sealed_power_halved$", Color(0.9, 0.9, 1))
 		Sfx.play("seal", tt.global_position, 0.7)
 	pj.after(0.25, press)
 
@@ -2498,7 +2498,7 @@ static func shikoku_fuin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	_finger_flame(pj, c, "RightIndexDistal", 1.3, 1.0)
 	var tt = pj.tg(c, t, 6.0)
 	if tt == null:
-		Hud.msg("Mühür için hedefe dokunacak kadar yaklaş (6 m)", Color(0.9, 0.8, 0.6))
+		Hud.msg("$combat_get_close_enough_touch_target$", Color(0.9, 0.8, 0.6))
 	else:
 		c.global_position = pj.gp(tt.global_position - (tt.global_position - c.global_position).normalized() * (tt.radius + 0.9))
 		pj.anim(c, "cross", 1.4)
@@ -2594,7 +2594,7 @@ static func fuka_hoin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			mark2.position = Vector3(0, 0, -0.012)
 			mark2.rotation.y = PI
 			_tp(paper, "glow", 0.0, 1.0, 0.25)
-			Combat.popup_text(scroll_can.global_position + Vector3.UP * 0.6, "Ateş mühürlendi", Color(1, 0.8, 0.5))
+			Combat.popup_text(scroll_can.global_position + Vector3.UP * 0.6, "$combat_fire_sealed$", Color(1, 0.8, 0.5))
 			_fire_release(pj, c, t, scroll_can, 1.0 + store["fire"] * 0.3, 4.0 * pj.mult(c) * store["fire"])
 		if is_instance_valid(scroll_can):
 			var sw = weakref(scroll_can)
@@ -2762,7 +2762,7 @@ static func uzumaki_fuinjutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			pj.st(e, "sealed", 6.0)
 			_seal_points(pj, e, 6.0, Color(0.8, 0.85, 1.0))
 			_script_band(pj, e, 0.6, 2.5, Color(0.75, 0.85, 1.0), INK)
-			Combat.popup_text(e.global_position + Vector3.UP * 2.6, "Mühürlendi!", Color(0.8, 0.85, 1.0))
+			Combat.popup_text(e.global_position + Vector3.UP * 2.6, "$combat_sealed$", Color(0.8, 0.85, 1.0))
 		for p in pj.get_tree().get_nodes_in_group("projectiles"):
 			if is_instance_valid(p) and p.get("shooter") != c and Vector2(p.global_position.x - cen.x, p.global_position.z - cen.z).length() < 3.3:
 				_burst(pj, p.global_position, {"n": 10, "v0": 1.0, "v1": 3.0, "g": 6.0, "life": 0.5, "spread": 180.0, "mesh": "flake", "s0": 0.06, "s1": 0.12,

@@ -92,7 +92,7 @@ static func build_tab(body: Control, lw: float, _pick: Callable, _redraw: Callab
 	var bt := _lbl("Chakra Warriors", 26, Color.WHITE, true)
 	bt.autowrap_mode = TextServer.AUTOWRAP_OFF
 	head.add_child(bt)
-	var hint := _lbl(LazyFx.g("Lang").t("Karta tıkla: ayrıntısı açılır. Sağa kaydırarak bütün listeleri gör."), 15, Color(1, 1, 1, 0.75))
+	var hint := _lbl(LazyFx.g("Lang").t("$menus_click_card_open_scroll_sideways$"), 15, Color(1, 1, 1, 0.75))
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -173,7 +173,7 @@ static func _pan_input(e: InputEvent) -> bool:
 static func _card(c: Dictionary, list_name: String, body: Control) -> Control:
 	var k := String(c.get("k", ""))
 	if GIZLI.has(k) and load("res://scripts/core/uchiha_life.gd").tablet_tier(Game.profile) < int(GIZLI[k]):
-		c = {"t": LazyFx.g("Lang").t("Henüz keşfetmedin"), "d": LazyFx.g("Lang").t("Bu kartın anlattığı şeyi karakterin henüz bilmiyor. Oyunda kendin keşfedince açılır.")}
+		c = {"t": LazyFx.g("Lang").t("$menus_not_discovered_yet$"), "d": LazyFx.g("Lang").t("$menus_character_does_not_know_what_card$")}
 	var p := PanelContainer.new()
 	p.mouse_filter = Control.MOUSE_FILTER_STOP
 	p.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -235,11 +235,11 @@ static func _open(c: Dictionary, list_name: String, body: Control) -> void:
 	v.add_theme_constant_override("separation", 10)
 	panel.add_child(v)
 	var top := HBoxContainer.new()
-	var ln := _lbl(LazyFx.g("Lang").t("Liste: %s") % list_name, 15, SUB)
+	var ln := _lbl(Lang.tf("menus_list", {"list_name": list_name}), 15, SUB)
 	ln.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(ln)
 	var close := Button.new()
-	close.text = LazyFx.g("Lang").t("Kapat")
+	close.text = LazyFx.g("Lang").t("$menus_close$")
 	close.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	close.pressed.connect(func(): layer.queue_free())
 	top.add_child(close)

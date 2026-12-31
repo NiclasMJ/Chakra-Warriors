@@ -258,7 +258,7 @@ static func jiton_jakuho_no_sojin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			var pr = pj.shot(c, from, aim.rotated(Vector3.UP, (k - 2) * 0.17), 30.0, _cark(0.95 if buyuk else 0.34), pj.inf(c, "jiton_jakuho_no_sojin", 1.1, {"knock": 2.0, "kind": "light", "element": "jiton", "bleed": 2.0}), null, false, 2.4,
 				func(_p, e):
 					if pj.live(e):
-						JitonLib.magnetize(pj, c, e, 10.0, "Mıknatıslandı!", 0))
+						JitonLib.magnetize(pj, c, e, 10.0, "$combat_magnetised$", 0))
 			pr.spin = Vector3(0, 30.0, 0)
 			pr.radius = 0.5
 			if buyuk:
@@ -269,7 +269,7 @@ static func jiton_jakuho_no_sojin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				if p.homing != null:
 					return
 				for e in pj.enemies_near(c, p.global_position, 2.2):
-					JitonLib.magnetize(pj, c, e, 10.0, "Mıknatıslandı!", 0)   # sıyırması bile yeter
+					JitonLib.magnetize(pj, c, e, 10.0, "$combat_magnetised$", 0)   # sıyırması bile yeter
 					break
 		# iki çark arasında çekim yayı: yaklaştıkça kalınlaşır, hedefi geçince rotalarını birbirine büker
 		var a_ref = weakref(cark[0])
@@ -307,7 +307,7 @@ static func satetsu_no_makingu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 28.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("İşaretlenecek hedef yok", Color(1, 0.7, 0.5))
+			Hud.msg("$combat_no_target_mark$", Color(1, 0.7, 0.5))
 		return
 	var from = pj.hand_pos(c, true)
 	JitonLib.gather(pj, from, 0.8, 30, 0.2)
@@ -323,7 +323,7 @@ static func satetsu_no_makingu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		func(p, e):
 			JitonLib.grains(pj, p, 26, {"dir": Vector3.UP, "spread": 90.0, "vmin": 3.0, "vmax": 6.0, "g": 4.0, "damp": 3.0, "life": 0.45, "size": 0.07})
 			if pj.live(e):
-				JitonLib.magnetize(pj, c, e, 15.0, "Demir kumu işareti", 1))
+				JitonLib.magnetize(pj, c, e, 15.0, "$combat_iron_sand_mark$", 1))
 	pr.homing_turn = 6.0
 	JitonLib.grains(pj, Vector3.ZERO, 40, {"loop": true, "parent": pr, "r": 0.12, "dir": Vector3.UP, "spread": 180.0, "vmin": 0.2, "vmax": 0.8, "g": 2.0, "life": 0.35, "size": 0.06})
 	Sfx.play("throw", from, 1.2)
@@ -645,7 +645,7 @@ static func satetsu_soso(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 18.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Demir kumunun kavrayacağı hedef yok", Color(1, 0.7, 0.5))
+			Hud.msg("$combat_no_target_for_iron_sand$", Color(1, 0.7, 0.5))
 		return
 	# hedefin altından yükselen demir kumu sütunu (onu yukarı taşır)
 	var col_m = JitonLib.gi(JitonLib.tube_mesh([Vector3.ZERO, Vector3(0, 0.35, 0), Vector3(0, 0.7, 0), Vector3(0, 1.0, 0)], [1.0, 0.7, 0.5, 0.4], 9, 0.25, 3), JitonLib.iron_mat(0.04, 3.0))
@@ -917,7 +917,7 @@ static func jitetsu_ryufusho(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		tw.tween_callback(shell.queue_free)
 		JitonLib.gather(pj, to, 2.2, 90, 0.35)
 		pj.st(tt, "bind", 3.8)
-		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Demir kumuyla kilitlendi!", Color(0.6, 0.6, 0.7)))
+		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_locked_with_iron_sand$", Color(0.6, 0.6, 0.7)))
 	Sfx.play("earth", c.global_position, 1.3)
 
 
@@ -959,9 +959,9 @@ static func satetsu_kurogane_no_tsubasa(pj: PathJutsu, c: Node3D, _t: Node3D) ->
 	JitonLib.grains(pj, c.global_position + Vector3.UP * 1.3, 140, {"r": 1.2, "dir": Vector3.UP, "spread": 120.0, "vmin": 2.0, "vmax": 6.0, "g": 4.0, "life": 0.9, "size": 0.09})
 	JitonLib.gather(pj, c.global_position + Vector3.UP * 1.3, 2.4, 70, 0.4)
 	if c is Player:
-		Buffs.add("kurogane_tsubasa", 15.0, {"armor": 0.75, "_name": "Kara Demir Kanatlar", "_desc": "demir kum kanatlar: hasar azalır, uçabilirsin"})
+		Buffs.add("kurogane_tsubasa", 15.0, {"armor": 0.75, "_name": "$combat_black_iron_wings$", "_desc": "$combat_iron_sand_wings_damage_reduced$"})
 		if c.has_method("start_flight"):
-			c.start_flight("satetsu", {"drain": 0.0, "speed": 18.0, "dur": 15.0, "name": "Kara Demir Kanatlar"})
+			c.start_flight("satetsu", {"drain": 0.0, "speed": 18.0, "dur": 15.0, "name": "$combat_black_iron_wings$"})
 	var c_kutu := [c]
 	var kat_d := {"v": 0.0}
 	pj.every(14.4, 1.0 / 30.0, func(_i, _k):

@@ -119,7 +119,7 @@ static func _exterior(at: Vector3) -> void:
 	if not WorldAkatsuki.exists():
 		# kurulmamış: ağız açık, mühür / etiket / torii yok; içi boş ve karanlık
 		b.box(Vector3(0, g0 + 9.0, 12.0), Vector3(22.0, 20.0, 1.0), Color(0.03, 0.03, 0.04), 0.0, false)
-		b.interact(Vector3(0, g0 + 1.0, 2.0), 6.0, "enter", "[F] Mağaraya gir", {"room": "akatsuki_cave", "out": b.w(Vector3(0, g0 + 0.5, -6.0))})
+		b.interact(Vector3(0, g0 + 1.0, 2.0), 6.0, "enter", "$akatsuki_f_enter_cave$", {"room": "akatsuki_cave", "out": b.w(Vector3(0, g0 + 0.5, -6.0))})
 		b.finish()
 		_bl_ext(b, g, false, Vector3.INF)
 		return
@@ -135,7 +135,7 @@ static func _exterior(at: Vector3) -> void:
 	b.box(Vector3(0, gt + 14.7, -20.0), Vector3(21.5, 0.6, 2.0), Color(0.16, 0.14, 0.15), 0.0, false)
 	b.box(Vector3(0, gt + 10.6, -20.0), Vector3(16.5, 0.8, 0.9), RED, 0.0, false)
 	b.box(Vector3(0, gt + 12.2, -20.0), Vector3(1.6, 2.2, 0.5), Color(0.16, 0.14, 0.15), 0.0, false)
-	b.interact(Vector3(0, g0 + 1.0, -1.5), 6.0, "aka_gate", "[F] Mühürlü kaya")
+	b.interact(Vector3(0, g0 + 1.0, -1.5), 6.0, "aka_gate", "$akatsuki_f_sealed_rock$")
 	# Gofū Kekkai'nin dört dış etiketi: kanondaki gibi geniş alana dağılır (manga 263: biri girişin 500 m kuzeydoğusunda, biri 800 m
 	# güneybatısında; diğer ikisi yaylanın ormanında ve karşı ovada). Her biri bir kayanın üstünde; yer dünyaya göre (kapının dönüşünden bağımsız)
 	for k in 4:
@@ -146,7 +146,7 @@ static func _exterior(at: Vector3) -> void:
 		var gy: float = g.call(x, n)
 		b.boulder(Vector3(x, gy + 2.2, n), Vector3(7.0, 6.5, 6.0), EXT_ROCK.darkened(0.1), k + 9, true, k * 50.0)
 		_tag(b, Vector3(x, gy + 3.0, n - 3.2), 0.42)
-		b.interact(Vector3(x, gy + 0.8, n - 4.6), 8.5, "aka_tag", "[F] Etiketi sök (禁)", {"idx": k})
+		b.interact(Vector3(x, gy + 0.8, n - 4.6), 8.5, "aka_tag", "$akatsuki_f_tear_off_tag$", {"idx": k})
 	# nöbet kampı (2026-12-08 Discord): torii'nin yanında küçük ateş; ava çıkmamış 1-2 üye dışarıda nöbet tutar / ateş başında oturur
 	var fire_l := Vector3(18.0, 0.0, -12.0)   # kıyıda, torii'nin yanı (nehir 23 m önde)
 	fire_l.y = g.call(fire_l.x, fire_l.z)
@@ -206,20 +206,20 @@ static func _guards(b: Builder, g: Callable, fire_w: Vector3) -> void:
 static func tear(it: Dictionary) -> void:
 	var k = int(it.get("idx", 0))
 	if broken:
-		Hud.msg("Bariyer zaten düştü; kaya kapı açık.", Color(0.9, 0.8, 0.6))
+		Hud.msg("$akatsuki_barrier_has_already_fallen_rock$", Color(0.9, 0.8, 0.6))
 		return
 	_expire()
 	if torn.has(k):
-		Hud.msg("Bu etiket zaten söküldü (%d/4)." % torn.size(), Color(0.9, 0.8, 0.6))
+		Hud.msg(Lang.f("akatsuki_this_tag_has_already_been", {"torn": torn.size()}), Color(0.9, 0.8, 0.6))
 		return
 	if is_instance_valid(copies.get(k)):
-		Hud.msg("Önce etiketten çıkan kopyanı yen.", Color(1, 0.7, 0.5))
+		Hud.msg("$akatsuki_first_defeat_copy_that_came$", Color(1, 0.7, 0.5))
 		return
 	Sfx.play("seal", Game.player.global_position, 0.7)
 	_mark_gate()   # ölüp uzakta doğarsan ok mühürlü kayayı gösterir (2026-11-30 kullanıcı: "öldüm, kayayı bulamıyorum")
 	var tag_at: Vector3 = it.get("pos", Game.player.global_position)
 	copies[k] = _spawn_copy(tag_at, k)
-	Hud.banner("GOFŪ KEKKAI", "Etikete dokundun: bariyer senin kopyanı yarattı. Onu yenmeden etiket sökülmez.", Color(0.9, 0.55, 0.4))
+	Hud.banner("GOFŪ KEKKAI", "$akatsuki_touched_tag_barrier_created_copy$", Color(0.9, 0.55, 0.4))
 
 
 ## Hedef oku mühürlü kayaya (sınav / etiketler sürerken)
@@ -248,9 +248,9 @@ static func _copy_down(k: int) -> void:
 	if torn.size() >= 4:
 		broken = true
 		Game.world.env.add_shake(0.5)
-		Hud.banner("GOFŪ KEKKAI DÜŞTÜ", "Dört etiket birlikte söküldü. Kaya kapıdaki mühür artık tutmuyor.", Color(0.9, 0.75, 0.4))
+		Hud.banner("$akatsuki_gofu_kekkai_fell$", "$akatsuki_four_tags_were_torn_off$", Color(0.9, 0.75, 0.4))
 	else:
-		Hud.msg("Etiket söküldü (%d/4). Hepsi %d saniye içinde sökülmezse sökülenler yeniden yapışır." % [torn.size(), int(TAG_WINDOW)], Color(0.9, 0.8, 0.6))
+		Hud.msg(Lang.f("akatsuki_tag_torn_off_4_if", {"torn": torn.size(), "tag_window": int(TAG_WINDOW)}), Color(0.9, 0.8, 0.6))
 
 
 ## Oyuncunun kopyası: aynı görünüş, aynı Güç, yuvalardaki teknikler, o anki can ve chakra oranı
@@ -260,7 +260,7 @@ static func _spawn_copy(tag_at: Vector3, k: int) -> Enemy:
 	var lv = int(pr.get("level", 1))
 	var a = Enemy.archetype("rogue", 0)
 	a["respawn"] = false
-	a["name"] = "%s (Kekkai kopyası)" % String(pr.get("name", ""))
+	a["name"] = Lang.f("akatsuki_barrier_copy", {"who": Lang.who(pr)})
 	a["element"] = String((pr.get("elements", ["katon"]) as Array)[0])
 	LazyFx.g("Stats").npc_ninja(a, lv)
 	# kopya SENİN gerçek hâlin (kanon): canı senin azami canın, vuruşu gerçek ustalığından gelen gücün. Eskiden kayıttaki Güç
@@ -322,7 +322,7 @@ class CopyWatch extends Node:
 			foe.queue_free()
 			AkatsukiCave.copies.erase(k)
 			if pl != null and not AkatsukiCave.broken and is_instance_valid(AkatsukiCave.ext):
-				Hud.msg("Kopyadan uzaklaştın: kopya dağıldı, etiket yerinde kaldı.", Color(0.9, 0.8, 0.6))
+				Hud.msg("$akatsuki_moved_away_from_copy_dissolved$", Color(0.9, 0.8, 0.6))
 			queue_free()
 
 
@@ -452,9 +452,9 @@ static func interior(I: Interiors) -> void:
 	I.lamp(0, 24.0, 58.0, Color(0.82, 0.74, 0.96), 8.5, 70.0, false)       # heykelin yüzü
 	I.lamp(0, 46.0, 112.0, Color(0.45, 0.54, 1.0), 4.5, 50.0, false)       # kütüklerin arkasından vuran ışık: siluet ayrılsın
 	I.lamp(0, 5.0, 5.0, Color(0.95, 0.85, 0.72), 1.6, 26.0, false)
-	I.act(0, 3.0, 3.0, "exit", "[F] Dışarı çık")
+	I.act(0, 3.0, 3.0, "exit", "$akatsuki_f_go_outside$")
 	if not WorldAkatsuki.exists():   # örgüt yok: heykel yerin altında; Rinnegan sahibi onu çağırabilir
-		I.act(0, STATUE_D - 30.0, 8.0, "gedo_summon", "[F] Gedō Mazō'yu çağır (Rinnegan)")
+		I.act(0, STATUE_D - 30.0, 8.0, "gedo_summon", "$akatsuki_f_summon_gedo_statue_rinnegan$")
 		return
 	_statue(I, false)
 	_dress.call_deferred(I)   # yüzük ışıkları + üyelerin gölgeleri
@@ -481,15 +481,15 @@ static func summon(I: Interiors) -> void:
 	if WorldAkatsuki.exists():
 		return
 	if not Progress.has_eye("rinnegan"):
-		Hud.dialog(L.t("Boş mağara"), L.t("Kayaların altında çok eski, devasa bir şey uyuyor. Onu ancak Rinnegan'ın gözleri çağırabilir."), [])
+		Hud.dialog(L.t("$akatsuki_empty_cave$"), L.t("$akatsuki_something_ancient_enormous_sleeps_beneath$"), [])
 		return
 	if float(pl.max_chakra) < WorldAkatsuki.SUMMON_CHAKRA:
-		Hud.dialog(L.t("Boş mağara"), L.t("Rinnegan'ın yeraltındaki dev bedeni görüyor ama onu kaldıracak chakra yok. En az %d chakra gerekir (sende %d).") % [int(WorldAkatsuki.SUMMON_CHAKRA), int(pl.max_chakra)], [])
+		Hud.dialog(L.t("$akatsuki_empty_cave$"), Lang.tf("akatsuki_rinnegan_can_see_giant_body", {"summon_chakra": int(WorldAkatsuki.SUMMON_CHAKRA), "max_chakra": int(pl.max_chakra)}), [])
 		return
 	pl.input_locked = maxf(pl.input_locked, 7.0)
 	pl.chakra = maxf(0.0, pl.chakra - WorldAkatsuki.SUMMON_CHAKRA * 0.5)
 	Interact.items = Interact.items.filter(func(x): return String(x.get("kind", "")) != "gedo_summon")
-	Hud.banner(L.t("GEDŌ MAZŌ"), L.t("Ellerini yere koyuyorsun: \"Gedō Mazō!\""), Color(0.6, 0.5, 0.9))
+	Hud.banner(L.t("GEDŌ MAZŌ"), L.t("$akatsuki_press_hands_ground_gedo_mazo$"), Color(0.6, 0.5, 0.9))
 	Sfx.play("seal", pl.global_position, 0.6)
 	Game.world.env.add_shake(1.2)
 	WorldAkatsuki.found_by_player()
@@ -499,7 +499,7 @@ static func summon(I: Interiors) -> void:
 		if is_instance_valid(I) and I.inside == "akatsuki_cave":
 			_dress(I)
 			WorldAkatsuki.inside_built(I)
-			Hud.banner(LazyFx.g("Lang").t("AKATSUKI"), LazyFx.g("Lang").t("Gedō Mazō uyandı. Kızıl bulutlar artık senin: heykelden üye aday et, kasayı doldur, sonra kuyruklu canavarları topla."), Color(0.85, 0.15, 0.18)))
+			Hud.banner(LazyFx.g("Lang").t("AKATSUKI"), LazyFx.g("Lang").t("$akatsuki_gedo_statue_has_awakened_red$"), Color(0.85, 0.15, 0.18)))
 
 
 ## Yüzükler + üyeler: sahipli her yüzüğün parmağında yeşil kanji yanar. Oyuncu örgüttense yaşayan bütün üyeler sırayla kendi parmağında

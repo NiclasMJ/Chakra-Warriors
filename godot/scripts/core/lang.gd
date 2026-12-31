@@ -1,31 +1,151 @@
 class_name Lang
 extends Translation
-## Dil: Türkçe kaynak yazı -> İngilizce (data/i18n/en.json). Godot'nun kendi çeviri sistemine bağlı: ekrandaki her
-## Label / Button / RichTextLabel kendiliğinden çevrilir. Biçimli yazılar ("Konuş: %s") şablon olarak eşlenir:
-## ekrandaki "Konuş: Hana" -> "Talk: Hana". Türkçe seçiliyken bu sınıf hiç sorulmaz (sıfır maliyet).
+## Dil sistemi: data/localization/<dil>/<konu>_l_<dil>.yml. Kodda yazı değil ANAHTAR durur:
+##   "$menus_settings$"                                       -> düz yazı (sabit tablolarda da kullanılır)
+##   Lang.f("news_x_joined_y", {"who": Lang.who(p), "n": 3})  -> değişkenli cümle
+## Anahtar ekrana çıkarken seçili dile çözülür (Label / Button / RichTextLabel kendiliğinden; çizilen yazılar için Lang.t).
+## Kayıtlara da anahtar yazılır: dil değişince eski haberler de yeni dilde okunur.
+## Şablonda: {n}  {n|d} {x|.1f}  {who|gen} (Türkçe ek: acc dat gen loc abl)  {who?he|she|they}  {n#day|days}
+## Eski kayıtlardaki hazır Türkçe cümleler (anahtarsız) İngilizcede kaynak yazıdan geri bulunur (_legacy).
+## Öbür diller İngilizcenin ÜSTÜNE biner (oyunun geri kalanı için "İngilizce"dirler), eksik yazı İngilizce görünür. Sıra:
+##   İngilizce yml -> oyunla gelen dilin yml'i (DAHIL) -> oyuncunun languages/<kod>.json dosyası -> oyun içi düzeltmeler
 
-const PATH := "res://data/i18n/en.json"
+const DIR := "res://data/localization/"
+const FOLDER := {"tr": "turkish", "en": "english", "cs": "czech", "de": "german", "es_es": "spanish_spain", "es_419": "spanish_latin", "fa": "persian",
+	"fr": "french", "hu": "hungarian", "it": "italian", "ja": "japanese", "ko": "korean", "pl": "polish", "pt_br": "portuguese_brazil",
+	"pt_pt": "portuguese_portugal", "ru": "russian", "sv": "swedish", "th": "thai", "uk": "ukrainian", "zh_cn": "chinese_simplified", "zh_tw": "chinese_traditional"}
 const NAMES := {"tr": "Türkçe", "en": "English"}
 const CODES := ["tr", "en"]
-## Oyunla gelen diller (2026-12-31, bir oyuncunun hazırladığı 18 dilli paket). data/i18n/dil/<kod>.json: Türkçe kaynak yazı -> çeviri.
-## Pakette olmayan (sonradan eklenen) yazı İngilizce görünür. Oyuncunun languages klasöründeki aynı kodlu dosyası bunun üstüne biner.
-const DAHIL_YOL := "res://data/i18n/dil/%s.json"
+## Oyunla gelen diller (2026-12-31, bir oyuncunun hazırladığı 18 dilli paket)
 const DAHIL := {"cs": "Čeština", "de": "Deutsch", "es_es": "Español (España)", "es_419": "Español (Latinoamérica)", "fa": "فارسی", "fr": "Français",
 	"hu": "Magyar", "it": "Italiano", "ja": "日本語", "ko": "한국어", "pl": "Polski", "pt_br": "Português (Brasil)",
 	"pt_pt": "Português (Portugal)", "ru": "Русский", "sv": "Svenska", "th": "ไทย", "uk": "Українська", "zh_cn": "简体中文", "zh_tw": "繁體中文"}
+const DUZELT := preload("res://scripts/ui/ceviri/kayit.gd")
+const A := "\uE000"   # değişkenli cümle: A anahtar (B ad=değer)* C
+const B := "\uE001"
+const C := "\uE002"
+const G := "\uE003"   # kişi değeri: ad G cinsiyet
+const CASES := ["acc", "dat", "gen", "loc", "abl"]
 
 static var inst: Lang = null
-static var paket_kod := ""     # seçili oyuncu çevirisi ("fr" gibi; "" = İngilizcenin kendisi)
-static var _paket := {}        # İngilizce yazı -> çeviri
-static var _kaynak := {}       # oyunla gelen dil: Türkçe kaynak -> çeviri
-static var _paketler := {}     # kod -> {ad, yol}
+static var _files := {}      # dil -> {anahtar: yazı}
+static var _parsed := {}     # yazı -> çözümlenmiş parçalar
+static var _tok_rx: RegEx = null
+static var _tr_rx: RegEx = null
+static var _ph_rx: RegEx = null
+static var _raw := {}        # kodda / veride Türkçe duran değerler ("öldü", "kaçak"...): kaynak yazı -> anahtar
+static var _raw_low := {}   # aynı değerler küçük harfle ("annemi")
+static var _src := {}        # kaynak yazı -> anahtar (hepsi)
+static var _src_low := {}
+static var _old: Array = []  # eski kayıt cümle kalıpları
+static var paket_kod := ""     # seçili öbür dil ("fr" gibi; "" = İngilizcenin / Türkçenin kendisi)
+static var _ust := {}          # İngilizce yazı -> seçili dildeki karşılığı (anahtarsız yazılar için: rehber, jutsu anlamı)
+static var _paketler := {}     # oyuncu dosyaları: kod -> {ad, yol}
 static var _tarandi := false
-static var hatali: Array = []  # yer tutucusu (%s, %d) uymadığı için alınmayan satırlar
+static var _katman := "en"     # table("en") şu an hangi dille örtülü
+static var _zorla := false     # düzeltme kaydedildi: aynı dil yeniden okunur
+static var hatali: Array = []  # değişkeni uymadığı için alınmayan satırlar
+var _cache := {}
 
 
+## Dili uygula (açılışta ve Ayarlar'dan)
+static func apply(code: String) -> void:
+	tara()   # klasöre yeni konan / düzenlenen dil dosyası yeniden başlatmadan görünsün
+	code = code if code in kodlar() else "en"
+	var pk := code if code != "tr" and code != "en" else ""
+	if code != "tr" and (_zorla or code != _katman or _paketler.has(code) or not _files.has("en")):
+		_zorla = false
+		_katman_kur(code)
+	paket_kod = pk
+	if code != "tr":
+		code = "en"
+	if inst != null:
+		TranslationServer.remove_translation(inst)
+	inst = Lang.new()
+	inst.locale = code
+	table(code)
+	TranslationServer.add_translation(inst)
+	TranslationServer.set_locale(code)
+	load("res://scripts/ui/sagdan_sola.gd").ayarla(paket_kod)
+	var ml = Engine.get_main_loop()
+	var pg = ml.root.get_node_or_null("Progress") if ml is SceneTree else null
+	var gm = ml.root.get_node_or_null("Game") if ml is SceneTree else null
+	if pg and gm and not gm.profile.is_empty():
+		pg.refresh_story()   # hikâye hedef yazıları
+		var hud = ml.root.get_node_or_null("Hud")
+		if hud and hud.has_method("objective_changed"):
+			hud.objective_changed()
+
+
+## Oyun kapanırken: çeviri sunucusu betikli çeviriyi kapanışta tutmasın (çökme)
+static func shutdown() -> void:
+	if inst != null:
+		TranslationServer.remove_translation(inst)
+	inst = null
+
+
+static func code() -> String:
+	return inst.locale if inst != null else "tr"
+
+
+## Türkçe dışındaki her dil (öbür diller İngilizcenin üstüne biner)
+static func is_en() -> bool:
+	return code() == "en"
+
+
+## Tuş ataması değişince: çözülmüş yazılar yeniden kurulsun
+static func flush() -> void:
+	if inst != null:
+		inst._cache.clear()
+
+
+# ---------------------------------------------------------------------- dosyalar
+static func table(lang_code: String) -> Dictionary:
+	if _files.has(lang_code):
+		return _files[lang_code]
+	_files[lang_code] = _klasor_oku(lang_code)
+	return _files[lang_code]
+
+
+static func _klasor_oku(lang_code: String) -> Dictionary:
+	var out := {}
+	var dir: String = DIR + String(FOLDER[lang_code]) + "/"
+	var names := Array(DirAccess.get_files_at(dir))
+	names.sort()
+	for fn in names:
+		if String(fn).ends_with(".yml"):
+			_read(dir + String(fn), out)
+	if out.is_empty():
+		push_error("Lang: yazı dosyası bulunamadı: " + dir)
+	return out
+
+
+## Satır biçimi:  anahtar: "yazı"   (\n satır sonu, \" tırnak, \\ ters bölü; # ile başlayan satır açıklama)
+static func _read(path: String, out: Dictionary) -> void:
+	for line in FileAccess.get_file_as_string(path).split("\n", false):
+		var q := line.find(": \"")
+		if q <= 0 or line.strip_edges(true, false).begins_with("#"):
+			continue
+		var e := line.rfind("\"")
+		if e <= q + 2:
+			continue
+		var v := line.substr(q + 3, e - q - 3)
+		if v.contains("\\"):
+			v = v.replace("\\\\", "\uE00F").replace("\\n", "\n").replace("\\t", "\t").replace("\\\"", "\"").replace("\uE00F", "\\")
+		out[line.substr(0, q).strip_edges()] = v
+
+
+static func _text(key: String, lang_code: String) -> String:
+	var tb := table(lang_code)
+	if tb.has(key):
+		return tb[key]
+	return String(table("tr").get(key, table("en").get(key, key)))
+
+
+# ---------------------------------------------------------------------- öbür diller
 ## Oyuncu çevirileri (2026-12-30, oyuncu Crown'un isteği: "çevirmek isteyen kolay çevirsin"): oyunun yanındaki "languages" klasörüne
 ## konan her <kod>.json yeni bir dildir. İçi: {"_name": "Français", "English text": "çevirisi", ...}. Boş / eksik satır İngilizce görünür.
-## "en.json" konursa oyunun İngilizcesini düzeltir. Türkçe -> İngilizce -> çeviri: bütün kalıp / parça eşleme aynı yoldan çalışır.
+## "en.json" konursa oyunun İngilizcesini düzeltir.
 static func klasor() -> String:
 	if OS.has_feature("editor") or OS.has_feature("android"):
 		return ProjectSettings.globalize_path("user://languages")
@@ -38,15 +158,15 @@ static func tara() -> void:
 	for k in [ProjectSettings.globalize_path("user://languages"), klasor()]:
 		if not DirAccess.dir_exists_absolute(k):
 			continue
-		for f in DirAccess.get_files_at(k):
-			if f.get_extension().to_lower() != "json" or f.begins_with("_"):
+		for fn in DirAccess.get_files_at(k):
+			if fn.get_extension().to_lower() != "json" or fn.begins_with("_"):
 				continue
-			var d = JSON.parse_string(FileAccess.get_file_as_string(String(k).path_join(f)))
+			var d = JSON.parse_string(FileAccess.get_file_as_string(String(k).path_join(fn)))
 			if d is Dictionary:
-				var kod := f.get_basename().to_lower()
-				_paketler[kod] = {"ad": String(d.get("_name", kod)), "yol": String(k).path_join(f)}
+				var kod := fn.get_basename().to_lower()
+				_paketler[kod] = {"ad": String(d.get("_name", kod)), "yol": String(k).path_join(fn)}
 			else:
-				push_warning("Dil dosyası okunamadı: %s" % f)
+				push_warning("Dil dosyası okunamadı: %s" % fn)
 
 
 static func kodlar() -> Array:
@@ -61,40 +181,127 @@ static func adi(kod: String) -> String:
 	return String(NAMES[kod]) if NAMES.has(kod) else String(_paketler.get(kod, {}).get("ad", kod))
 
 
-static func _tutucu(s: String) -> Array:
-	var rx := RegEx.create_from_string("%(?:%|[-+ 0#]*\\d*(?:\\.\\d+)?[sdfixXc])")
-	return rx.search_all(s).map(func(m): return m.get_string())
-
-
-static func _paket_oku(kod: String) -> void:
-	_paket = {}
+## table("en")'i seçili dille ört
+static func _katman_kur(kod: String) -> void:
+	if not _files.has("en0"):
+		_files["en0"] = _klasor_oku("en")
+	var en: Dictionary = _files["en0"]
+	var out := en.duplicate()
 	hatali = []
-	paket_kod = kod
-	_kaynak = {}
 	if DAHIL.has(kod):
-		var dk = JSON.parse_string(FileAccess.get_file_as_string(DAHIL_YOL % kod))
-		if dk is Dictionary:
-			_kaynak = dk
-	if not _paketler.has(kod):
-		return
-	var d = JSON.parse_string(FileAccess.get_file_as_string(String(_paketler[kod]["yol"])))
+		var dy := _klasor_oku(kod)
+		for k in dy:
+			if en.has(k):
+				out[k] = dy[k]
+	if _paketler.has(kod):
+		_oyuncu_paketi(String(_paketler[kod]["yol"]), en, out)
+	DUZELT.taban = out.duplicate()
+	var duz: Dictionary = DUZELT.new().read(kod)["rows"]
+	for k in duz:
+		var key := String(k)
+		if not en.has(key):   # v0.702.0'ın düzeltmeleri Türkçe kaynak yazıyla kayıtlıydı
+			_index()
+			key = String(_src.get(key, ""))
+		if en.has(key) and String(duz[k]).strip_edges() != "" and _uyar(String(en[key]), String(duz[k])):
+			out[key] = String(duz[k])
+	_ust = {}
+	for k in en:
+		if out[k] != en[k]:
+			_ust[en[k]] = out[k]
+	if _paketler.has(kod):   # rehber kartları ve jutsu anlamlarının anahtarı yok: İngilizcesinden bulunur
+		var d = JSON.parse_string(FileAccess.get_file_as_string(String(_paketler[kod]["yol"])))
+		if d is Dictionary:
+			for k in d:
+				if not String(k).begins_with("_") and d[k] is String and String(d[k]).strip_edges() != "" and not _ust.has(k):
+					_ust[String(k)] = String(d[k])
+	_files["en"] = out
+	_katman = kod
+	load("res://scripts/ui/howto.gd")._board.erase("en")
+
+
+static func _oyuncu_paketi(yol: String, en: Dictionary, out: Dictionary) -> void:
+	var d = JSON.parse_string(FileAccess.get_file_as_string(yol))
 	if not d is Dictionary:
 		return
-	for k in d:
-		if String(k).begins_with("_") or not d[k] is String or String(d[k]).strip_edges() == "":
+	for k in en:
+		var e := String(en[k])
+		var v := ""
+		if d.has(e):
+			v = str(d[e])
+			if v.strip_edges() != "" and not _uyar(e, v):
+				hatali.append(e)   # yanlış değişken: o satır İngilizce kalır
+				continue
+		elif e.contains("{"):   # eski biçimli dosya (%s, %d)
+			var y := _yuzdeli(e)
+			if y[0] != "" and d.has(y[0]):
+				v = _adli(str(d[y[0]]), y[1])
+				if v == "" and str(d[y[0]]).strip_edges() != "":
+					hatali.append(e)
+		if v.strip_edges() != "":
+			out[k] = v
+
+
+## Çeviri yalnız asıl yazının değişkenlerini kullanabilir
+static func _uyar(asil: String, ceviri: String) -> bool:
+	if ceviri.count("{") != ceviri.count("}"):
+		return false
+	var var_ad := _parts(asil).filter(func(p): return p is Array).map(func(p): return p[0])
+	return _parts(ceviri).all(func(p): return p is String or (p[0] in var_ad and (p[1] != "|" or String(p[2]) in ["low", "up", "cap", "ord"] or _bicim(String(p[2])))))
+
+
+static func _bicim(s: String) -> bool:
+	return RegEx.create_from_string("^[+-]?0?\\d*(\\.\\d+)?[dfs]$").search(s) != null
+
+
+## "{who} won {n|d}" -> ["%s won %d", [["{who}", "%s"], ["{n|d}", "%d"]]]; çoğul / cinsiyet seçenekli yazıda ["", []]
+static func _yuzdeli(e: String) -> Array:
+	var s := ""
+	var yer: Array = []
+	for p in _parts(e):
+		if p is String:
+			s += String(p).replace("%", "%%")
 			continue
-		if "%" in String(k) and _tutucu(String(k)) != _tutucu(String(d[k])):
-			hatali.append(String(k))   # yanlış yer tutucu oyunu bozar: o satır İngilizce kalır
+		if p[1] in ["?", "#"]:
+			return ["", []]
+		var b := "%s" if p[1] == "" or not _bicim(String(p[2])) else "%" + String(p[2])
+		s += b
+		yer.append(["{%s%s}" % [p[0], "|" + String(p[2]) if p[1] == "|" else ""], b])
+	return [s, yer]
+
+
+static func _adli(v: String, yer: Array) -> String:
+	var rx := RegEx.create_from_string("%(?:%|[-+ 0#]*\\d*(?:\\.\\d+)?[sdf])")
+	var o := ""
+	var pos := 0
+	var i := 0
+	for m in rx.search_all(v):
+		o += v.substr(pos, m.get_start() - pos)
+		pos = m.get_end()
+		if m.get_string() == "%%":
+			o += "%"
 			continue
-		_paket[String(k)] = String(d[k])
+		if i >= yer.size() or yer[i][1] != m.get_string():
+			return ""
+		o += String(yer[i][0])
+		i += 1
+	return o + v.substr(pos) if i == yer.size() else ""
 
 
 ## Hazır İngilizce yazının seçili dildeki karşılığı (rehber kartları, jutsu anlamları)
 static func paket(s: String) -> String:
-	return String(_paket.get(s, s))
+	return String(_ust.get(s, s))
 
 
-## Çevirmenler için dosya: oyundaki bütün İngilizce yazılar, karşısı boş. Bir oyuncu çevirisi seçiliyken onun dolu satırları da gelir,
+## Oyun içi çeviri düzeltme penceresi (Ayarlar > Dil). Türkçe oyunun asıl yazısıdır, orada açılmaz
+static func duzelt_ac(ust: Node) -> Window:
+	if not is_en() or not _files.has("en0"):
+		return null
+	return load("res://scripts/ui/ceviri/editor.gd").open_editor(ust, _katman, _files["en0"], DUZELT.taban, func(k):
+		_zorla = true
+		apply(k))
+
+
+## Çevirmenler için dosya: oyundaki bütün İngilizce yazılar, karşısı boş. Öbür dillerden biri seçiliyken onun dolu satırları da gelir,
 ## böylece yeni sürümde yalnız eksikler doldurulur. Dönen: yazılan dosyanın yolu ("" = yazılamadı)
 static func sablon_yaz() -> String:
 	var k := klasor()
@@ -104,11 +311,12 @@ static func sablon_yaz() -> String:
 	var out := {"_name": adi(paket_kod) if paket_kod != "" else "Language name", "_author": ""}
 	var ekle := func(s: String):
 		if s.strip_edges() != "" and not out.has(s):
-			out[s] = String(_paket.get(s, ""))
-	var d = JSON.parse_string(FileAccess.get_file_as_string(PATH))
-	if d is Dictionary:
-		for q in d:
-			ekle.call(String(d[q]))
+			out[s] = String(_ust.get(s, "")) if paket_kod != "" else ""
+	if not _files.has("en0"):
+		_files["en0"] = _klasor_oku("en")
+	for q in _files["en0"]:
+		if not String(q).begins_with("legacy_"):
+			ekle.call(String(_files["en0"][q]))
 	for id in Data.jutsu:
 		if Data.jutsu[id] is Dictionary:
 			ekle.call(String(Data.jutsu[id].get("name_en", "")))
@@ -120,14 +328,14 @@ static func sablon_yaz() -> String:
 				ekle.call(String(c["t"]))
 				ekle.call(String(c["d"]))
 	var yol := k.path_join("_template.json" if paket_kod == "" else "_%s_update.json" % paket_kod)
-	var f := FileAccess.open(yol, FileAccess.WRITE)
-	if f == null:
+	var fl := FileAccess.open(yol, FileAccess.WRITE)
+	if fl == null:
 		return ""
 	var sat: PackedStringArray = []
 	for q in out:
 		sat.append(JSON.stringify(String(q)) + ": " + JSON.stringify(String(out[q])))
-	f.store_string("{\n" + ",\n".join(sat) + "\n}\n")
-	f.close()
+	fl.store_string("{\n" + ",\n".join(sat) + "\n}\n")
+	fl.close()
 	var o := FileAccess.open(k.path_join("_HOW_TO_TRANSLATE.txt"), FileAccess.WRITE)
 	if o:
 		o.store_string(NASIL)
@@ -142,8 +350,12 @@ const NASIL := """HOW TO TRANSLATE CHAKRA WARRIORS
 4. Every other line looks like this:   "English text": ""
    Write your translation between the empty quotes on the right. Never change the left side.
 5. Lines you leave empty stay in English, so you can translate little by little.
-6. Keep %s, %d, %.1f and %% exactly as they are and in the same order. The game fills in names and numbers there.
-   A line with missing or extra ones is ignored. \\n is a new line. Write a quote inside the text as \\"
+6. Words in curly braces are filled in by the game: {who}, {n}, {place}. Keep them exactly as they are, but put them
+   wherever your language needs them. A line with an unknown or broken one is ignored.
+     {n#day|days}         singular | plural, picked by the number n. Translate the two words.
+     {who?he|she|they}    picked by the person. Translate the words, or leave the whole thing out.
+   \\n is a new line. Write a quote inside the text as \\"
+   Files made for older versions (%s, %d) still work.
 7. Keep the file in this "languages" folder. In the game open Settings > General > Dil / Language and pick your language.
    Edited the file while the game was open? Switch to another language and back.
 
@@ -157,211 +369,589 @@ Do the same, but name the file en.json. Only the lines you fill in are replaced.
 SHARING
 Just send your .json file. Others put it in their "languages" folder.
 """
-var exact := {}          # kaynak -> çeviri
-
-const DUZELT := preload("res://scripts/ui/ceviri/kayit.gd")
-static var _zorla := false     # düzeltme kaydedildi: aynı dil yeniden okunur
-static var _ing := {}          # Türkçe kaynak -> İngilizce (düzeltme penceresi)
 
 
-## Oyun içi çeviri düzeltme penceresi (Ayarlar > Dil). Türkçe oyunun asıl yazısıdır, orada açılmaz
-static func duzelt_ac(ust: Node) -> Window:
-	if not is_en() or _ing.is_empty():
-		return null
-	return load("res://scripts/ui/ceviri/editor.gd").open_editor(ust, paket_kod if paket_kod != "" else "en", _ing, DUZELT.taban, func(k):
-		_zorla = true
-		apply(k))
-var templates := []      # [RegEx, çeviri şablonu, kaynak şablonu]
-var _cache := {}         # biçimli yazı sonuçları (her karede değişen sayılar için sınırlı)
-
-
-## Dili uygula (açılışta ve Ayarlar'dan)
-static func apply(code: String) -> void:
-	tara()   # klasöre yeni konan / düzenlenen dil dosyası yeniden başlatmadan görünsün
-	code = code if code in kodlar() else "en"
-	var pk := code if _paketler.has(code) or DAHIL.has(code) else ""
-	if code != "tr" and (_zorla or pk != paket_kod or _paketler.has(pk)):
-		_zorla = false
-		if inst != null and TranslationServer.get_loaded_locales().has("en"):
-			TranslationServer.remove_translation(inst)
-		inst = null
-		_paket_oku(pk)
-		load("res://scripts/ui/howto.gd")._board.erase("en")
-	if code != "tr":
-		code = "en"   # oyuncu çevirisi İngilizcenin üstüne biner; oyunun geri kalanı için "İngilizce"dir
-	if inst == null:
-		inst = Lang.new()
-		inst.locale = "en"
-		inst._load()
-	# Türkçe'de çeviri sunucudan çıkarılır: yoksa Godot'nun yedek dili (en) Türkçe'de de devreye giriyor
-	var has := TranslationServer.get_loaded_locales().has("en")
-	if code == "en" and not has:
-		TranslationServer.add_translation(inst)
-	elif code != "en" and has:
-		TranslationServer.remove_translation(inst)
-	TranslationServer.set_locale(code)
-	load("res://scripts/ui/sagdan_sola.gd").ayarla(paket_kod if code != "tr" else "")
-	var ml = Engine.get_main_loop()
-	var data = ml.root.get_node_or_null("Data") if ml is SceneTree else null
-	if data and not data.jutsu.is_empty():
-		data.apply_lang()   # veri yazıları (açıklamalar, eşya adları)
-	var pg = ml.root.get_node_or_null("Progress") if ml is SceneTree else null
-	var gm = ml.root.get_node_or_null("Game") if ml is SceneTree else null
-	if pg and gm and not gm.profile.is_empty():
-		pg.refresh_story()   # hikâye hedef yazıları
-		var hud = ml.root.get_node_or_null("Hud")
-		if hud and hud.has_method("objective_changed"):
-			hud.objective_changed()
-
-
-## Oyun kapanırken: çeviri sunucusu betikli çeviriyi kapanışta tutmasın (çökme)
-static func shutdown() -> void:
-	if inst != null and TranslationServer.get_loaded_locales().has("en"):
-		TranslationServer.remove_translation(inst)
-	inst = null
-
-
-static func is_en() -> bool:
-	return TranslationServer.get_locale() == "en" and inst != null
-
-
-## Büyük harf: Türkçe'de i -> İ
-static func upper(s: String) -> String:
-	return s.to_upper() if is_en() else s.replace("i", "İ").to_upper()
-
-
-## Kod içinden çeviri (Label dışı yerler: 3B yazılar, çizilen yazılar)
+# ---------------------------------------------------------------------- kod içinden
+## Yazıyı seçili dilde çöz (Label dışı yerler: 3B yazılar, çizilen yazılar)
 static func t(s: String) -> String:
-	if not is_en():
-		return s
+	if inst == null:
+		return resolve(s, "tr")
 	var r = inst._get_message(StringName(s), &"")
 	return s if r == &"" else String(r)
 
 
-var _seg_rx: RegEx
-var _sen_rx: RegEx
-var _pc_cache := {}
-var derived := {}        # "Ad: Açıklama" → "Açıklama", "Ad (ek)" → "Ad" (ekranda bölünerek gösterilenler)
-var lower := {}          # küçük harfli anahtar → çeviri (BÜYÜK / küçük yazılan başlıklar)
+## Yazının Türkçe kaynağı (oyun mantığı sözcük ararken; seçili dilden bağımsız)
+static func src(s: String) -> String:
+	return resolve(s, "tr")
 
 
-func _load() -> void:
-	var f := FileAccess.open(PATH, FileAccess.READ)
-	if f == null:
-		return
-	var d = JSON.parse_string(f.get_as_text())
+## Değişkenli cümle; ekrana çıkarken çözülür, kayda da böyle yazılır. args: {ad: değer} ya da sırayla [değerler] / tek değer
+static func f(key: String, args: Variant = {}) -> String:
+	var o := A + _key(key)
+	if args is Dictionary:
+		for k in args:
+			var v = args[k]
+			if v is Array and v.size() == 1 and args.size() == 1:
+				v = v[0]
+			o += B + String(k) + "=" + _val(v)
+	elif args is Array:
+		for i in args.size():
+			o += B + str(i + 1) + "=" + _val(args[i])
+	else:
+		o += B + "1=" + _val(args)
+	return o + C
+
+
+## Değişkenli cümle, hemen seçili dilde
+static func tf(key: String, args: Variant = {}) -> String:
+	return t(f(key, args))
+
+
+## `kalıp % değerler` yerine: kalıp anahtar da olabilir ("$x$"), düz yazı da; sayı ise olağan kalan işlemi
+static func fmt(tmpl: Variant, args: Variant) -> Variant:
+	if tmpl is String or tmpl is StringName:
+		var s := String(tmpl)
+		if s.length() > 2 and s.begins_with("$") and s.ends_with("$"):
+			return f(s, args)
+		if _ph_rx == null:
+			_ph_rx = RegEx.create_from_string("%(?!%)[-+0 ]*\\d*(?:\\.\\d+)?[sdf]")
+		var n := _ph_rx.search_all(s).size()
+		if n == 0:
+			return s
+		return s % (args.slice(0, n) if args is Array else args)
+	return tmpl % args
+
+
+## Yazının ayraçtan önceki bölümü ("Shukaku — Tek Kuyruk" -> "Shukaku"); anahtarsa ekrana çıkarken bölünür
+static func head(s: Variant, sep: String) -> String:
+	var x := str(s)
+	return f("@head", {"x": x, "sep": sep}) if has_token(x) else x.split(sep)[0]
+
+
+## Ayraçtan sonraki son bölüm ("Katon: Gōkakyū" -> "Gōkakyū")
+static func tail(s: Variant, sep: String) -> String:
+	var x := str(s)
+	return f("@tail", {"x": x, "sep": sep}) if has_token(x) else x.split(sep)[-1]
+
+
+## Sonda noktalama yoksa nokta koyar
+static func dot(s: String) -> String:
+	return f("@dot", {"x": s}) if has_token(s) else _dot(s)
+
+
+static func _dot(s: String) -> String:
+	s = s.strip_edges()
+	return s if s.is_empty() or s[-1] in [".", "!", "?", "…"] else s + "."
+
+
+## Çözülmüş yazıda sözcük değiştirir ("Hokage" -> "Kazekage")
+static func swap(s: String, a: String, b: String) -> String:
+	return f("@swap", {"x": s, "a": a, "b": b})
+
+
+## Anahtarı olmayan iki dilli değer (jutsu adının anlamı gibi)
+static func pick(tr_text: String, en_text: String) -> String:
+	return f("@pick", {"tr": tr_text, "en": en_text})
+
+
+## Kalıp bu değişkeni istiyor mu ("{gift}")
+static func needs(s: String, arg: String) -> bool:
+	return src(s).contains("{" + arg)
+
+
+static func _key(k: String) -> String:
+	return k.substr(1, k.length() - 2) if k.begins_with("$") else k
+
+
+static func _val(v: Variant) -> String:
+	return str(v)
+
+
+## Kişi (kayıttaki sözlük): adı ve cinsiyeti birlikte taşınır; şablonda {who?he|she|they} çalışır. last: yalnız ön ad
+static func who(d: Variant, last := false) -> String:
+	if d is Object:
+		return str(d.get("name"))
 	if not d is Dictionary:
+		return str(d)
+	var n := str(d.get("name", ""))
+	if last:
+		n = n.split(" ")[-1]
+	var g := String(d.get("gender", ""))
+	if g == "" and d.get("look") is Dictionary:
+		g = String(d["look"].get("gender", ""))
+	return n + G + g if g in ["m", "f"] else n
+
+
+## Kişinin kendi günlüğüne yazılan cümle: {me?his|her|their} o kişinin cinsiyetiyle çözülür
+static func about(text: String, p: Dictionary) -> String:
+	if not has_token(text) or text.contains(B + "me="):
+		return text
+	var w := who(p)
+	if not w.contains(G):
+		return text
+	if text.begins_with(A) and not text.begins_with(A + "@") and _close(text, 0) == text.length() - 1:
+		return text.left(-1) + B + "me=" + w + C
+	if text.begins_with("$") and text.ends_with("$") and text.count("$") == 2:
+		return f(text, {"me": w})
+	return text
+
+
+## Büyük / küçük harf işlemleri de ekrana çıkarken uygulanır (anahtarın kendisi bozulmasın)
+static func cap(s: String) -> String:
+	return f("@cap", {"x": s})
+
+
+static func low(s: String) -> String:
+	return f("@low", {"x": s})
+
+
+## Cümle içine giren cümle: yalnız ilk harf küçülür ("Konoha'da elendi" özel adları korunur)
+static func decap(s: String) -> String:
+	return f("@decap", {"x": s})
+
+
+static func upper(s: String) -> String:
+	return f("@up", {"x": s})
+
+
+# ---------------------------------------------------------------------- çözme
+func _get_message(src_text: StringName, _ctx: StringName) -> StringName:
+	var s := String(src_text)
+	if s.length() < 2:
+		return &""
+	if _cache.has(s):
+		return _cache[s]
+	var r := resolve(s, locale)
+	if _cache.size() > 4000:
+		_cache.clear()
+	_cache[s] = StringName(r) if r != s else &""
+	return _cache[s]
+
+
+static func has_token(s: String) -> bool:
+	return s.contains(A) or s.contains("$")
+
+
+static func resolve(s: String, lc: String) -> String:
+	if not has_token(s):
+		return s if lc == "tr" else _legacy(s, lc)
+	if _tok_rx == null:
+		_tok_rx = RegEx.create_from_string("\\$([A-Za-z0-9_]+)\\$")
+	# değişkenli cümleler (iç içe olabilir)
+	var out := ""
+	var pos := 0
+	while true:
+		var a := s.find(A, pos)
+		if a < 0:
+			break
+		var e := _close(s, a)
+		if e < 0:
+			break
+		out += _plain(s.substr(pos, a - pos), lc)
+		out += _render(s.substr(a + 1, e - a - 1), lc)
+		pos = e + 1
+	return out + _plain(s.substr(pos), lc)
+
+
+static func _close(s: String, a: int) -> int:
+	var depth := 0
+	var i := a
+	while i < s.length():
+		var ch := s[i]
+		if ch == A:
+			depth += 1
+		elif ch == C:
+			depth -= 1
+			if depth == 0:
+				return i
+		i += 1
+	return -1
+
+
+## "$anahtar$" geçen düz yazı; anahtarlar arasında kalan Türkçe değerler de çevrilir
+static var _me_rx: RegEx
+
+
+static func _plain(s: String, lc: String) -> String:
+	if s == "":
+		return s
+	var out := ""
+	var pos := 0
+	if s.contains("$"):
+		for m in _tok_rx.search_all(s):
+			var k := m.get_string(1)
+			var lk := k.to_lower()
+			if not table("tr").has(lk) and not table("en").has(lk):
+				continue
+			out += _between(s.substr(pos, m.get_start() - pos), lc)
+			var v := _text(lk, lc)
+			if v.contains("{me?"):   # kişisi verilmemiş yaşam olayı: cinsiyetsiz söylenir
+				if _me_rx == null:
+					_me_rx = RegEx.create_from_string("\\{me\\?(?:[^{}|]*\\|)*([^{}|]*)\\}")
+				v = _me_rx.sub(v, "$1", true)
+			out += _up(v, lc) if k != lk else v
+			pos = m.get_end()
+	return out + _between(s.substr(pos), lc)
+
+
+static func _between(s: String, lc: String) -> String:
+	if lc == "tr" or s == "":
+		return s
+	var c := s.strip_edges()
+	if c == "" or not _is_tr(c):
+		return s
+	var r := _legacy(c, lc)
+	return s.replace(c, r) if r != c else s
+
+
+static func _is_tr(s: String) -> bool:
+	if _tr_rx == null:
+		_tr_rx = RegEx.create_from_string("[çğıöşüÇĞİÖŞÜ]")
+	return _tr_rx.search(s) != null
+
+
+static func _up(s: String, lc: String) -> String:
+	return s.to_upper() if lc != "tr" else s.replace("i", "İ").to_upper()
+
+
+static func _lo(s: String, lc: String) -> String:
+	return s.to_lower() if lc != "tr" else s.replace("I", "ı").replace("İ", "i").to_lower()
+
+
+static func _render(body: String, lc: String) -> String:
+	# üst düzeydeki B ayraçlarına böl
+	var parts: PackedStringArray = []
+	var depth := 0
+	var last := 0
+	for i in body.length():
+		var ch := body[i]
+		if ch == A:
+			depth += 1
+		elif ch == C:
+			depth -= 1
+		elif ch == B and depth == 0:
+			parts.append(body.substr(last, i - last))
+			last = i + 1
+	parts.append(body.substr(last))
+	var raw_key := String(parts[0])
+	var key := raw_key.to_lower()
+	var args := {}
+	for i in range(1, parts.size()):
+		var eq := parts[i].find("=")
+		if eq > 0:
+			args[parts[i].substr(0, eq).to_lower()] = parts[i].substr(eq + 1)
+	if key.begins_with("@"):
+		var x := resolve(String(args.get("x", "")), lc)
+		match key:
+			"@cap": return x.substr(0, 1).to_upper() + x.substr(1) if lc != "tr" else _up(x.substr(0, 1), lc) + x.substr(1)
+			"@low": return _lo(x, lc)
+			"@decap": return _lo(x.substr(0, 1), lc) + x.substr(1) if x.length() > 1 and x[1] == x[1].to_lower() else x
+			"@up": return _up(x, lc)
+			"@head": return x.split(String(args.get("sep", " (")))[0]
+			"@tail": return x.split(String(args.get("sep", ": ")))[-1]
+			"@dot": return _dot(x)
+			"@swap": return x.replace(resolve(String(args.get("a", "")), lc), resolve(String(args.get("b", "")), lc))
+			"@pick": return paket(String(args.get("en", ""))) if lc == "en" else String(args.get(lc, args.get("en", "")))
+		return x
+	var out := ""
+	var pos_i := 0
+	var ord := args.values()
+	for p in _parts(_text(key, lc)):
+		if p is String:
+			out += p
+			continue
+		var nm: String = p[0]
+		var v := ""
+		if args.has(nm):
+			v = args[nm]
+		elif nm.is_valid_int() and int(nm) <= ord.size():
+			v = ord[int(nm) - 1]
+		elif args.has(str(int(p[3]) + 1)):   # sıralı değerlerle çağrılan adlı şablon
+			v = args[str(int(p[3]) + 1)]
+		out += _apply(v, p, lc)
+		pos_i += 1
+	return _up(out, lc) if raw_key != key else out
+
+
+## Şablonu parçala: düz yazı (String) ya da [ad, işlem, veri, sıra]
+static func _parts(tmpl: String) -> Array:
+	if _parsed.has(tmpl):
+		return _parsed[tmpl]
+	var out: Array = []
+	var order: Array = []
+	var pos := 0
+	while true:
+		var a := tmpl.find("{", pos)
+		if a < 0:
+			break
+		var e := tmpl.find("}", a)
+		if e < 0:
+			break
+		if a > pos:
+			out.append(tmpl.substr(pos, a - pos))
+		var body := tmpl.substr(a + 1, e - a - 1)
+		var op := ""
+		var nm := body
+		var data: Variant = null
+		for c in body.length():
+			if body[c] in "|?#":
+				op = body[c]
+				nm = body.substr(0, c)
+				data = body.substr(c + 1)
+				break
+		nm = nm.to_lower()
+		if not nm in order:
+			order.append(nm)
+		if op == "?" or op == "#":
+			data = Array(String(data).split("|"))
+		out.append([nm, op, data, order.find(nm)])
+		pos = e + 1
+	if pos < tmpl.length():
+		out.append(tmpl.substr(pos))
+	_parsed[tmpl] = out
+	return out
+
+
+static func _apply(v: String, p: Array, lc: String) -> String:
+	var g := ""
+	var gi := v.find(G) if not v.contains(A) else -1   # iç cümlenin kişisi bu değerin cinsiyeti değildir
+	var person := gi >= 0
+	if person:
+		g = v.substr(gi + 1, 1).to_lower()
+		v = v.substr(0, gi)
+	match String(p[1]):
+		"?":
+			var o: Array = p[2]
+			var i := 0 if g == "m" else (1 if g == "f" else o.size() - 1)
+			return String(o[mini(i, o.size() - 1)])
+		"#":
+			var o2: Array = p[2]
+			return String(o2[0] if absf(resolve(v, lc).to_float()) == 1.0 else o2[o2.size() - 1])
+		"|":
+			var spec := String(p[2])
+			if spec in CASES:
+				return sfx(v if person else _value(v, lc), spec)
+			if spec == "cap":
+				var cv := _value(v, lc)
+				return (cv.substr(0, 1).to_upper() if lc != "tr" else _up(cv.substr(0, 1), lc)) + cv.substr(1)
+			if spec == "ord":
+				return ordinal(int(v.to_float()), lc)
+			if spec == "up":
+				return _up(_value(v, lc), lc)
+			if spec == "low":
+				return _lo(_value(v, lc), lc)
+			if spec.ends_with("d"):
+				return ("%" + spec) % int(v.to_float())
+			if spec.ends_with("f"):
+				return ("%" + spec) % v.to_float()
+			return ("%" + spec) % _value(v, lc)
+	return v if person else _value(v, lc)
+
+
+## Cümleye giren değer: anahtarsa çözülür; kodda Türkçe duran bilinen değerse çevrilir; özel ad olduğu gibi kalır
+static func _value(v: String, lc: String) -> String:
+	if v == "" or v.is_valid_float():
+		return v
+	if has_token(v):
+		return resolve(v, lc)
+	if lc == "tr":
+		return v
+	_index()
+	return _legacy(v, lc) if _raw.has(v) or _raw_low.has(v) or _is_tr(v) else v
+
+
+## Rakamla biten değerin okunuşu (ek ona göre gelir: 3'te, 6'da, 40'ta)
+static func _spoken(s: String) -> String:
+	if s == "" or not s[-1].is_valid_int():
+		return s
+	if s[-1] != "0":
+		return ["", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz"][int(s[-1])]
+	var d := s.right(2)
+	if d == "00":
+		return "bin" if s.ends_with("000") else "yüz"
+	return {"10": "on", "20": "yirmi", "30": "otuz", "40": "kırk", "50": "elli", "60": "altmış", "70": "yetmiş", "80": "seksen", "90": "doksan"}.get(d, "sıfır")
+
+
+## Sıra sayısı: 5. / 5th
+static func ordinal(n: int, lc: String) -> String:
+	if lc != "en" or paket_kod != "":
+		return "%d." % n
+	return "%d%s" % [n, "th" if (n / 10) % 10 == 1 else ["th", "st", "nd", "rd", "th", "th", "th", "th", "th", "th"][n % 10]]
+
+
+const OWNED := ["ülkesi", "köyü", "vadisi", "ormanı", "dağı", "kalesi", "tapınağı", "gölü", "nehri", "akademisi", "hastanesi", "takımı", "çetesi", "klanı"]
+
+
+## Türkçe hâl eki (büyük / küçük ünlü uyumu, kaynaştırma, sert ünsüz): "Reika" gen -> "Reika'nın"
+static func sfx(name: String, kind: String) -> String:
+	var lw := _spoken(_lo(name, "tr"))
+	var last := ""
+	for i in range(lw.length() - 1, -1, -1):
+		if lw[i] in "aıoueiöüāīūēōâîû":
+			last = lw[i]
+			break
+	if last == "":
+		last = "e"
+	var back := last in "aıouāūōâû"
+	var rounded := last in "ouöüūōû"
+	var v := ("u" if rounded else "ı") if back else ("ü" if rounded else "i")
+	var w := "a" if back else "e"
+	var end := lw.right(1)
+	var ev := end in "aıoueiöüāīūēōâîû"
+	var d := "t" if end in "fstkçşhp" else "d"
+	if lw.get_slice_count(" ") > 1 and lw.split(" ")[-1] in OWNED:   # tamlama: "Ateş Ülkesi'nde", "Ülkesi'ni"
+		match kind:
+			"acc": return "%s'n%s" % [name, v]
+			"dat": return "%s'n%s" % [name, w]
+			"loc": return "%s'nd%s" % [name, w]
+			"abl": return "%s'nd%sn" % [name, w]
+	match kind:
+		"acc": return "%s'%s%s" % [name, "y" if ev else "", v]
+		"dat": return "%s'%s%s" % [name, "y" if ev else "", w]
+		"gen": return "%s'%s%sn" % [name, "n" if ev else "", v]
+		"loc": return "%s'%s%s" % [name, d, w]
+		"abl": return "%s'%s%sn" % [name, d, w]
+	return name
+
+
+# ---------------------------------------------------------------------- Türkçe kaynak yazıdan geri bulma
+static func _index() -> void:
+	if not _src.is_empty():
 		return
-	var fmt := RegEx.new()
-	fmt.compile("%(?:%|[-+ 0#]*\\d*(?:\\.\\d+)?[sdfixXc])")
-	var ek := {}
-	_ing = d
-	var taban := {}
-	var duz: Dictionary = DUZELT.new().read(paket_kod if paket_kod != "" else "en")["rows"]
-	for k in d:
-		var v := String(d[k])
-		if v == "":
+	var tb := table("tr")
+	for k in tb:
+		var v := String(tb[k])
+		if v == "" or v.contains("{"):
 			continue
-		var key := String(k)
-		if _paket.has(v):
-			v = String(_paket[v])
-		elif _kaynak.has(key):
-			var ce := String(_kaynak[key])
-			if ce != "" and (not "%" in key or _tutucu(key) == _tutucu(ce)):
-				ek[v] = ce   # rehber, jutsu anlamı ve çeviri dosyası İngilizceden arar
-				v = ce
-		taban[key] = v
-		if duz.has(key):
-			var dz := String(duz[key])
-			if dz.strip_edges() != "" and (not "%" in key or _tutucu(key) == _tutucu(dz)):
-				ek[String(d[k])] = dz
-				v = dz
-		exact[key] = v
-		if not "%" in key:
+		if not _src.has(v):
+			_src[v] = k
+		var lw := _fold(v)
+		if not _src_low.has(lw):
+			_src_low[lw] = k
+		if String(k).begins_with("value_"):
+			_raw[v] = k
+			if v.substr(0, 1) != v.substr(0, 1).to_lower() and not v.contains(" "):
+				_raw_low[_lo(v.substr(0, 1), "tr") + v.substr(1)] = k
+
+
+static func _fold(s: String) -> String:
+	return s.to_lower().replace("ı", "i").replace("i̇", "i")
+
+
+## Anahtarsız yazı: kodda Türkçe duran değerler ve eski kayıtların cümleleri. Türkçe harf taşımayan yazıya (özel ad, zaten
+## çevrilmiş İngilizce) yalnız bilinen değerse dokunulur: "Ten" (cilt), "At", "Kazan" gibi sözcükler bir daha çevrilmez.
+static func _legacy(s: String, lc: String) -> String:
+	_index()
+	if _raw.has(s):
+		return _text(_raw[s], lc)
+	if _raw_low.has(s):   # "annemi" (tabloda "Annemi"): karşılığı da küçük harfle başlar
+		var rl := _text(_raw_low[s], lc)
+		return rl.substr(0, 1).to_lower() + rl.substr(1)
+	if not _is_tr(s):
+		return s
+	if _src.has(s):
+		return _text(_src[s], lc)
+	var st := s.strip_edges()
+	if st != s:
+		return s.replace(st, _legacy(st, lc)) if st != "" else s
+	var lw := _fold(s)
+	if _src_low.has(lw):
+		var v := _text(_src_low[lw], lc)
+		return v.to_upper() if s == s.to_upper() else v
+	if "\n" in s:
+		var ls := s.split("\n")
+		for i in ls.size():
+			ls[i] = _legacy(ls[i], lc)
+		return "\n".join(ls)
+	var r := _old_match(s, lc)
+	if r != "":
+		return r
+	var o := ""
+	var pos := 0
+	for m in _split_rx().search_all(s):
+		o += _legacy(s.substr(pos, m.get_start() - pos), lc) + m.get_string()
+		pos = m.get_end()
+	return o + _legacy(s.substr(pos), lc) if pos > 0 else s
+
+
+static var _sp: RegEx = null
+static func _split_rx() -> RegEx:
+	if _sp == null:
+		_sp = RegEx.create_from_string("(?<=[.!?…])\\s+|\\s*(?:•|—|: |, |\\(|\\)|\\||«|»|\"|→)\\s*")
+	return _sp
+
+
+static func _old_match(s: String, lc: String) -> String:
+	if _old.is_empty():
+		_build_old()
+	for o in _old:
+		if not s.begins_with(o[2]) or not s.ends_with(o[3]) or s.find(o[4]) < 0:
 			continue
-		key = key.strip_edges()
-		v = v.strip_edges()
-		# şablon: yer tutucular yakalayan gruba dönüşür
+		if o[0] is String:
+			var made := RegEx.create_from_string(o[0])
+			o[0] = made
+		var m: RegExMatch = (o[0] as RegEx).search(s)
+		if m == null:
+			continue
+		var args := A + String(o[1])
+		var gi := 1
+		for n in o[5]:
+			args += B + String(n) + "=" + m.get_string(gi)
+			gi += 1
+		return resolve(args + C, lc)
+	return ""
+
+
+static func _build_old() -> void:
+	var tb := table("tr")
+	for k in tb:
+		var v := String(tb[k])
+		if not v.contains("{"):
+			continue
 		var pat := "^"
-		var last := 0
-		var n := 0
-		var pieces: Array = []   # yer tutucular arasındaki sabit parçalar (hızlı ön eleme)
-		for m in fmt.search_all(key):
-			pieces.append(key.substr(last, m.get_start() - last))
-			pat += _esc(key.substr(last, m.get_start() - last))
-			var spec := m.get_string()
-			if spec == "%%":
-				pat += "%"
-			elif spec.ends_with("d") or spec.ends_with("i"):
-				pat += "(-?\\d+)"
-				n += 1
+		var names: Array = []
+		var head := ""
+		var foot := ""
+		var longest := ""
+		var letters := 0
+		var ps := _parts(v)
+		for i in ps.size():
+			var p = ps[i]
+			if p is String:
+				pat += _esc(p)
+				letters += _count(p)
+				if i == 0:
+					head = p
+				if i == ps.size() - 1:
+					foot = p
+				if p.length() > longest.length():
+					longest = p
+				continue
+			if p[1] in ["?", "#"]:
+				pat += ".*?"
+				continue
+			names.append(p[0])
+			var spec := String(p[2]) if p[1] == "|" else ""
+			if spec.ends_with("d"):
+				pat += "([-+]?\\d+)"
 			elif spec.ends_with("f"):
-				pat += "(-?[\\d.]+)"
-				n += 1
+				pat += "([-+]?[\\d.]+)"
+			elif spec in CASES:
+				pat += "(.*?)'[a-zıöüşçğ]{1,4}"
 			else:
 				pat += "(.*?)"
-				n += 1
-			last = m.get_end()
-		pat += _esc(key.substr(last)) + "$"
-		pieces.append(key.substr(last))
-		var lit := fmt.sub(key, "", true)
-		if n == 0 or lit.to_lower() == lit.to_upper():
-			continue   # harfi olmayan şablon ("%s: %s") her şeye uyar: alma
-		var rx := RegEx.new()
-		if rx.compile(pat) == OK:
-			# yer tutucudan sonra yalnız cümle sonu ("Benim adım %s!", "Ben %s."): yer tutucu birden çok cümle yutamaz
-			var tail := key.substr(last).strip_edges()
-			# 2026-12-09 takılma: her yeni dinamik yazı binlerce kalıbın düzenli ifadesine sokuluyordu (~35 ms / satır; Kage Zirvesi
-			# haberleri 130-500 ms). Ön eleme: yazı kalıbın sabit başıyla başlamalı, sonuyla bitmeli, en uzun sabit parçasını içermeli
-			var head: String = String(pieces[0]).replace("%%", "%")
-			var foot: String = String(pieces[pieces.size() - 1]).replace("%%", "%") if pieces.size() > 1 else ""
-			var longest := ""
-			for pc in pieces:
-				var pcs: String = String(pc).replace("%%", "%")
-				if pcs.length() > longest.length():
-					longest = pcs
-			templates.append([rx, v, key, tail != "" and tail.length() <= 3 and tail.lstrip(".!?…") == "", head, foot, longest])
-	_paket.merge(ek, true)
-	DUZELT.taban = taban
-	_kaynak = {}
-	for k in exact:
-		var key := String(k)
-		var v := String(exact[k])
-		if "%" in key:
+		if letters < 3:
 			continue
-		var lo := _low(key)
-		if not lower.has(lo):
-			lower[lo] = v
-		# kenarları soyulmuş hâli: "Ganimet: " → "Ganimet", " (chakra tükendi)" → "chakra tükendi"
-		var sk := key.strip_edges()
-		var sv := v.strip_edges()
-		for pass_i in 3:
-			if sk != key and sk.length() > 2 and not exact.has(sk) and not derived.has(sk):
-				derived[sk] = sv
-			if sk.ends_with(":") and sv.ends_with(":"):
-				sk = sk.left(-1).strip_edges()
-				sv = sv.left(-1).strip_edges()
-			elif sk.begins_with("(") and sk.ends_with(")") and sv.begins_with("(") and sv.ends_with(")"):
-				sk = sk.substr(1, sk.length() - 2)
-				sv = sv.substr(1, sv.length() - 2)
-			else:
-				break
-			if sk.length() > 2 and not exact.has(sk) and not derived.has(sk):
-				derived[sk] = sv
-		var ci := key.find(": ")
-		var vi := v.find(": ")
-		if ci > 0 and vi > 0:
-			var tk := key.substr(ci + 2)
-			if not exact.has(tk) and not derived.has(tk):
-				derived[tk] = v.substr(vi + 2)
-		var pi := key.find(" (")
-		var pv := v.find(" (")
-		if pi > 0 and pv > 0:
-			var hk := key.substr(0, pi)
-			if not exact.has(hk) and not derived.has(hk):
-				derived[hk] = v.substr(0, pv)
-	# uzun (daha özgül) şablonlar önce
-	templates.sort_custom(func(a, b): return a[2].length() > b[2].length())
+		_old.append([pat + "$", k, head, foot, longest, names])
+	_old.sort_custom(func(a, b): return String(a[4]).length() > String(b[4]).length())
+
+
+static func _count(s: String) -> int:
+	var n := 0
+	for ch in s:
+		if ch.to_lower() != ch.to_upper():
+			n += 1
+	return n
 
 
 static func _esc(s: String) -> String:
@@ -373,275 +963,15 @@ static func _esc(s: String) -> String:
 	return o
 
 
-func _get_message(src: StringName, _ctx: StringName) -> StringName:
-	var s := String(src)
-	if exact.has(s):
-		return StringName(exact[s])
-	if s.length() < 2 or _cache.has(s):
-		return _cache.get(s, &"")
-	var r := _translate(s)
-	if _cache.size() > 4000:
-		_cache.clear()
-	_cache[s] = StringName(r) if r != s else &""
-	return _cache[s]
-
-
-func _translate(s: String) -> String:
-	if exact.has(s):
-		return exact[s]
-	# çok satırlı birleşik yazı: satır satır
-	if "\n" in s:
-		var whole := _one_c(s.strip_edges())
-		if whole != "":
-			return s.replace(s.strip_edges(), whole)
-		var lines := s.split("\n")
-		var changed := false
-		var i := 0
-		while i < lines.size():
-			# birkaç satıra yayılan bilinen yazı (en uzun öbek önce)
-			var hit := false
-			for j in range(mini(lines.size() - 1, i + 5), i, -1):
-				var blk := "\n".join(lines.slice(i, j + 1)).strip_edges()
-				var tb := _span(blk)
-				if tb != "":
-					lines[i] = tb
-					for k in range(j, i, -1):
-						lines.remove_at(k)
-					changed = true
-					hit = true
-					break
-			if not hit:
-				var tl := _translate(lines[i]) if lines[i].strip_edges() != "" else lines[i]
-				if tl != lines[i]:
-					lines[i] = tl
-					changed = true
-			i += 1
-		return "\n".join(lines) if changed else s
-	# baştaki / sondaki boşluk korunur
-	var st := s.strip_edges()
-	if st != s and st != "":
-		var tt := _translate(st)
-		return s.replace(st, tt) if tt != st else s
-	var one := _one(s)
-	if one != "":
-		return one
-	return _pieces(s)
-
-
-## Tek parça: tam eşleşme → türetilmiş (":" sonrası / "(" öncesi) → harf büyüklüğü farkı → şablon. Bulamazsa "".
-func _one(s: String) -> String:
-	if exact.has(s):
-		return exact[s]
-	if derived.has(s):
-		return derived[s]
-	var lo := _low(s)
-	if lower.has(lo):
-		var v := String(lower[lo])
-		if s == s.to_upper() and s != lo:
-			return v.to_upper()
-		if s == s.to_lower():
-			return v.to_lower() if v.length() > 1 and v.substr(1) == v.substr(1).to_lower() else v
-		return v
-	var r := _tmpl(s)
-	if r != "":
-		return r
-	# sona eklenen noktalama: "Kabuk Kalkanı!" → "Shell Shield!" (bağırış, soru, üç nokta)
-	var core := s.rstrip("!?.…")
-	if core != s and core.length() >= 3 and not core.ends_with(" "):
-		var tc := _one(core)
-		if tc != "":
-			return tc + s.substr(core.length())
-	return ""
-
-
-## Parça sonuçları saklanır (her yeni birleşik yazıda bütün şablonlar yeniden denenmesin)
-func _one_c(s: String) -> String:
-	if _pc_cache.has(s):
-		return _pc_cache[s]
-	var r := _one(s)
-	if _pc_cache.size() > 6000:
-		_pc_cache.clear()
-	_pc_cache[s] = r
-	return r
-
-
-## Küçük harfe indirger; Türkçe i / ı / İ / I ayrımı kalkar ("SICAK SU ÜLKESI" ile "Sıcak Su Ülkesi" eşleşsin)
-static func _low(s: String) -> String:
-	return s.to_lower().replace("ı", "i").replace("i̇", "i")
-
-
-var _sfx_rx: RegEx
-## Yer tutucuya giren addaki Türkçe hâl eki ('yı, 'nin, 'den, 'e...) İngilizcede atılır
-func _drop_sfx(a: String) -> String:
-	if _sfx_rx == null:
-		_sfx_rx = RegEx.create_from_string("^(.+?)'(y?[ıiuü]|n?[ıiuü]n|y?[ae]|[dt][ae]n?|n?[ıiuü]n[ıiuü]?|[ıiuü]n[ıiuü])$")
-	var m := _sfx_rx.search(a)
-	return m.get_string(1) if m else a
-
-
-var _send: RegEx
-
-
-func _send_rx() -> RegEx:
-	if _send == null:
-		_send = RegEx.create_from_string("[.!?…]\\s")
-	return _send
-
-
-func _tmpl(s: String) -> String:
-	for tp in templates:
-		if not s.begins_with(tp[4]) or not s.ends_with(tp[5]) or (tp[6] != "" and s.find(tp[6]) < 0):
-			continue
-		var m: RegExMatch = tp[0].search(s)
-		if m == null:
-			continue
-		# "Benim adım %s!" birleşik konuşmanın tamamına uyuyordu ("Sayuri! Suyun üstünde ...") -> yarım çeviri. Bu tür kalıpta
-		# son yer tutucu cümle sonu içeriyorsa eşleşme reddedilir; yazı cümlelere bölünüp parça parça çevrilir.
-		if tp.size() > 3 and tp[3] and m.get_group_count() > 0 and _send_rx().search(m.get_string(m.get_group_count())) != null:
-			continue
-		var out: String = tp[1]
-		var res := ""
-		var gi := 1
-		var fmt_i := 0
-		while fmt_i < out.length():
-			var c := out[fmt_i]
-			if c == "%" and fmt_i + 1 < out.length():
-				if out[fmt_i + 1] == "%":
-					res += "%"
-					fmt_i += 2
-					continue
-				# yer tutucunun sonuna kadar atla
-				var j := fmt_i + 1
-				while j < out.length() and not out[j] in "sdfixXc":
-					j += 1
-				var arg := m.get_string(gi) if gi <= m.get_group_count() else ""
-				arg = _drop_sfx(arg)   # "Reika'yı" -> "Reika": Türkçe hâl eki İngilizcede kalmasın
-				res += _translate(arg) if arg != "" else arg
-				gi += 1
-				fmt_i = j + 1
-				continue
-			res += c
-			fmt_i += 1
-		return res
-	return ""
-
-
-## Birleşik yazı: önce cümle cümle ("Cümle. Cümle."), eşleşmeyen cümle ince ayraçlarla ("Hız +15%, Menzil +10%", "Kunai ×3"),
-## o da olmazsa baştaki / sondaki bilinen söz öbeğiyle ("Kaçak Sunagakure"). Eşleşen parçalar çevrilir, kalan olduğu gibi kalır.
-func _pieces(s: String) -> String:
-	if _sen_rx == null:
-		_sen_rx = RegEx.create_from_string("(?<=[.!?…])\\s+")
-		_seg_rx = RegEx.create_from_string("\\s*(?:  +|•|—|:|,|;|\\(|\\)|\\[|\\]|\\||×|/|«|»|\"|→)\\s*|\\s*[-+]?\\d+[\\d.,]*%?\\s*")
-	var ms := _sen_rx.search_all(s)
-	if ms.is_empty():
-		return _fine(s)
-	return _join(s, ms, _sent)
-
-
-func _sent(s: String) -> String:
-	if s.length() < 2:
-		return s
-	var r := _one_c(s)
-	return r if r != "" else _fine(s)
-
-
-func _fine(s: String) -> String:
-	var ms := _seg_rx.search_all(s)
-	if ms.is_empty():
-		return _words(s)
-	return _join(s, ms, _part)
-
-
-## Ayraçlarla bölünmüş yazı: her konumda, ayraçlarıyla birlikte en uzun bilinen öbek çevrilir ("Süre doldu. Tek başına koştunuz."
-## iki cümlelik tek kayıt; "Bir yem/klon ile ..." içinde ayraç geçen kayıt); eşleşmeyen tek parça yaprak işleve gider.
-func _join(s: String, ms: Array, leaf: Callable) -> String:
-	var a: Array = []   # parça başlangıcı
-	var e: Array = []   # parça sonu
-	var pos := 0
-	for m in ms:
-		a.append(pos)
-		e.append(m.get_start())
-		pos = m.get_end()
-	a.append(pos)
-	e.append(s.length())
-	var out := ""
-	var i := 0
-	var n := a.size()
-	while i < n:
-		var hit := false
-		for j in range(mini(n - 1, i + 8), i, -1):
-			var r := _span(s.substr(a[i], e[j] - a[i]))
-			if r != "":
-				out += r
-				i = j
-				hit = true
-				break
-		if not hit:
-			out += leaf.call(s.substr(a[i], e[i] - a[i]))
-		if i < n - 1:
-			out += s.substr(e[i], a[i + 1] - e[i])
-		i += 1
-	return out
-
-
-## Öbek için ucuz arama (şablon denemez): tam / türetilmiş / harf büyüklüğü farkı
-func _span(s: String) -> String:
-	if s.length() < 3:
-		return ""
-	if exact.has(s):
-		return exact[s]
-	if derived.has(s):
-		return derived[s]
-	var lo := _low(s)
-	if lower.has(lo):
-		var v := String(lower[lo])
-		return v.to_upper() if s == s.to_upper() and s != lo else v
-	return ""
-
-
-func _part(s: String) -> String:
-	if s.length() < 2:
-		return s
-	var r := _one_c(s)
-	return r if r != "" else _words(s)
-
-
-## Kısa söz öbeği: baştaki ya da sondaki en uzun bilinen parça çevrilir ("Kaçak Sunagakure", "Hokage Kulesi")
-func _words(s: String) -> String:
-	var w := s.split(" ")
-	if w.size() < 2 or w.size() > 6:
-		return s
-	for n in range(w.size() - 1, 0, -1):
-		var head := " ".join(w.slice(0, n))
-		var rest := " ".join(w.slice(n))
-		var th := _plain(head)
-		if th != "":
-			var tr2 := _plain(rest)
-			if tr2 == "" and not _is_name(rest):
-				continue   # kalan Türkçe söz: yarım çeviri ("Single başına") yerine dokunma
-			return th + " " + (tr2 if tr2 != "" else rest)
-	for n in range(1, w.size()):
-		var tail := " ".join(w.slice(n))
-		var tt := _plain(tail)
-		if tt != "" and _is_name(" ".join(w.slice(0, n))):
-			return " ".join(w.slice(0, n)) + " " + tt
-	return s
-
-
-## Çevrilmeden kalabilecek parça: özel ad / romaji (her sözcük büyük harfle ya da harf dışıyla başlar)
-func _is_name(s: String) -> bool:
-	for x in s.split(" ", false):
-		var ch := x.substr(0, 1)
-		if ch != ch.to_upper() or ch == ch.to_lower() and not ch.is_valid_int() and x.length() > 2:
-			return false
-	return true
-
-
-func _plain(s: String) -> String:
-	if s.length() < 3:
-		return ""
-	if exact.has(s):
-		return exact[s]
-	if derived.has(s):
-		return derived[s]
-	return ""
+## Eski kayıt: metin tablolarından gelmiş Türkçe yazılar anahtara çevrilir ki bugünkü tablolarla eşleşsin (adlara dokunmaz)
+static func migrate(v: Variant, field := "") -> Variant:
+	_index()
+	if v is Dictionary:
+		for k in v.keys():
+			v[k] = migrate(v[k], str(k))
+	elif v is Array:
+		for i in v.size():
+			v[i] = migrate(v[i], field)
+	elif v is String and field != "name" and v.length() > 2 and _src.has(v) and not _raw.has(v) and _is_tr(v):
+		return "$" + String(_src[v]) + "$"
+	return v

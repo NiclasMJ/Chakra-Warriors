@@ -89,17 +89,17 @@ func _fit_photo() -> void:
 static func tips() -> Array:
 	var k = func(a: String) -> String: return Keys.name(a) if Keys.binds.has(a) else a
 	return [
-		["Kawarimi", "%s ile darbe gelmeden yerine kütük bırakıp kaçarsın. Sol üstteki kütükler kalan hakkını gösterir. Genjutsu'ya düştüğünde aynı tuş Kai olur." % k.call("substitute")],
-		["Chakra kontrolü", "Chakran kendiliğinden dolar; hızını chakra kontrolün belirler. Jutsu attıkça ve %s ile meditasyon yaptıkça gelişir." % k.call("charge")],
-		["Çağrı tuşu", "Bir hayvanla sözleşmen varsa %s ile yanına çağırırsın; aynı tuş onu geri gönderir. %s ile emir verirsin." % [k.call("summon"), k.call("summon_cmd")]],
-		["Uzun atlayış", "%s tuşuna kısa basınca işaretli yere atlarsın. Basılı tutarsan işaret uzaklaşır, bırakınca oraya sıçrarsın; hız ustalığın arttıkça daha uzağa gidersin." % k.call("leap")],
-		["Duvar atılımı", "Duvardayken %s ile chakra harcayıp atılırsın. Duvar ve ağaç tırmanmak chakra kontrolünü geliştirir." % k.call("leap")],
-		["Ustalık", "Yaptıkça gelişirsin: yumrukla vurdukça taijutsu, silahla vurdukça kenjutsu ilerler. Antrenman kuklasına vurmak iki kat sayılır."],
-		["Klan teknikleri", "Klanının gizli teknikleri Güç'ün arttıkça kendiliğinden öğrenilir. Doğana uymayan teknikler, o doğayı ikinci doğa olarak alınca açılır."],
-		["Görev masası", "Köyündeki görev masasından görev alırsın. Takip ettiğin hedefi %s ile değiştirebilirsin; ok ve ışık sütunu yolu gösterir." % k.call("track_next")],
-		["Bingo Kitabı", "Kaçak ninjaların başında ödül var. Bingo Kitabı'ndan birini takibe alıp avlayabilirsin."],
-		["Hızlı seyahat", "Haritadan keşfettiğin köylere, bölgelere ve yerlere ışınlanabilirsin."],
-		["Ninja koşusu", "%s ile ninja koşusuna geçersin; havadayken aynı tuş seni ileri atar." % k.call("dash")],
+		["Kawarimi", Lang.f("menus_with_leave_log_place_before", {"substitute": k.call("substitute")})],
+		["$family_chakra_control$", Lang.f("menus_chakra_recovers_own_chakra_control_sets", {"charge": k.call("charge")})],
+		["$menus_summon_key$", Lang.f("menus_if_have_contract_with_animal", {"summon": k.call("summon"), "summon_cmd": k.call("summon_cmd")})],
+		["$menus_long_leap$", Lang.f("menus_tap_leap_marked_spot_hold_mark", {"leap": k.call("leap")})],
+		["$menus_wall_dash$", Lang.f("menus_wall_press_spend_chakra_dash", {"leap": k.call("leap")})],
+		["$menus_mastery_2$", "$menus_improve_by_doing_punching_raises$"],
+		["$menus_clan_techniques$", "$menus_clans_secret_techniques_learned_automatically$"],
+		["$menus_mission_desk_2$", Lang.f("menus_take_missions_from_mission_desk", {"track_next": k.call("track_next")})],
+		["$akatsuki_bingo_book$", "$menus_rogue_ninja_have_bounties_their$"],
+		["$misc_fast_travel$", "$menus_can_teleport_villages_regions_places$"],
+		["$menus_ninja_run$", Lang.f("menus_press_switch_ninja_run_air", {"dash": k.call("dash")})],
 	]
 
 
@@ -213,7 +213,7 @@ func _init() -> void:
 		_spin.modulate = LazyFx.g("UI").ACCENT
 	_spin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	br.add_child(_spin)
-	var l = LazyFx.g("UI").label("Dünya yükleniyor...", 20, LazyFx.g("UI").TEXT, HORIZONTAL_ALIGNMENT_RIGHT, true)
+	var l = LazyFx.g("UI").label("$menus_loading_world$", 20, LazyFx.g("UI").TEXT, HORIZONTAL_ALIGNMENT_RIGHT, true)
 	l.name = "L"
 	l.position = Vector2(0, 14)
 	l.size = Vector2(394, 32)
@@ -284,7 +284,7 @@ func _show_tip(fade: bool) -> void:
 			c.queue_free()
 		var head = LazyFx.g("UI").hbox(10)
 		head.add_child(LazyFx.g("UI").seal("知", 26.0))
-		var hl = LazyFx.g("UI").label("İPUCU", 14, Color(0.62, 0.16, 0.08), HORIZONTAL_ALIGNMENT_LEFT, true)
+		var hl = LazyFx.g("UI").label("$menus_tip$", 14, Color(0.62, 0.16, 0.08), HORIZONTAL_ALIGNMENT_LEFT, true)
 		hl.add_theme_constant_override("shadow_outline_size", 0)
 		hl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
 		head.add_child(hl)

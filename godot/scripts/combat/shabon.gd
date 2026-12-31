@@ -5,7 +5,7 @@ const KM := preload("res://scripts/combat/kuyruk_mod.gd")
 func _yap() -> void:
 	KOMBO = [["sap", 2], ["kamci", 2], ["kamci", 2], ["cekic", 3], ["supur", 6]]
 	iz_renk = Color(0.66, 0.60, 1.0)
-	ZAYIF = ["burn", "Sümük kurudu!"]
+	ZAYIF = ["burn", "$combat_slime_dried_out$"]
 	var dr := _ortu(6, Vector3(0.20, 0.17, 0.34), Vector3(0.62, 0.55, 1.0), 0.9, Color(0.62, 0.55, 1.0), Color(0.40, 0.75, 0.95), Color(0.55, 1.0, 0.85), 0.22)
 	parca(60)
 	_kuyruklar([["rokubi_kuyruk", parca(60, true)]])

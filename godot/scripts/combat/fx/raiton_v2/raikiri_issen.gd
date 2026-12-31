@@ -20,7 +20,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 	var tgn = Jutsu._tg(c, t, 26.0)
 	if tgn == null:
 		if c is Player:
-			Hud.msg("Raikiri Issen: hedef yok.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_raikiri_issen_no_target$", Color(0.8, 0.8, 0.8))
 		return
 	var d: Vector3 = MsArts._turn(c, tgn.global_position)
 	var H := float(tgn.get("height")) if tgn.get("height") != null else 1.8

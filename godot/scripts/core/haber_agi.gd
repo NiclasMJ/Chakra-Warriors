@@ -48,7 +48,7 @@ static func tarz() -> String:
 static func beklet(tur: String, metin: String, col: Color, ek := "") -> bool:
 	if _ac or Game.profile.is_empty() or Game.player == null or tarz() != "yol":
 		return false
-	var hepsi := metin + " " + ek
+	var hepsi := Lang.src(metin) + " " + Lang.src(ek)
 	var ad := String(Game.profile.get("name", ""))
 	if ad.length() > 2 and ad in hepsi:
 		return false
@@ -227,7 +227,7 @@ static func bilinen(bid: String) -> Dictionary:
 
 static func once(t: float) -> String:
 	var g := (Aging.clock() - t) / GUN
-	return L().t("az önce") if g < 0.15 else L().t("bugün") if g < 1.0 else L().t("%d gün önce") % int(g)
+	return L().t("$world_just_now$") if g < 0.15 else L().t("$world_today$") if g < 1.0 else Lang.tf("world_d_ago", {"n": int(g)})
 
 
 ## Dünya haritası: bilinen jinchūriki'nin son duyulan yerine git
@@ -235,9 +235,9 @@ static func izle(bid: String) -> void:
 	var b := bilinen(bid)
 	if b.is_empty():
 		return
-	Game.profile["waypoint"] = [float(b["x"]), Game.ground_height(float(b["x"]), float(b["z"])), float(b["z"]), L().t("İz: %s") % String(b["kim"]), "iz:" + bid]
+	Game.profile["waypoint"] = [float(b["x"]), Game.ground_height(float(b["x"]), float(b["z"])), float(b["z"]), Lang.tf("world_trail", {"who": String(b["kim"])}), "iz:" + bid]
 	Game.profile["track"] = "waypoint"
-	Hud.msg(L().t("%s en son %s civarında görülmüş (%s). Oraya git, izini ara.") % [String(b["kim"]), String(b["ad"]), once(float(b["t"]))], Color(1, 0.8, 0.5), 5.0)
+	Hud.msg(Lang.tf("world_last_seen_around_go_there_look", {"who": String(b["kim"]), "who2": String(b["ad"]), "x": once(float(b["t"]))}), Color(1, 0.8, 0.5), 5.0)
 
 
 # ====================================================================== iz sürme
@@ -271,12 +271,12 @@ static func iz_nokta(key: String, gercek: Vector3, alan: float) -> Vector3:
 static func yon(a: Vector3, b: Vector3) -> String:
 	var d := b - a
 	var i := posmod(roundi(atan2(d.x, -d.z) / (TAU / 8.0)), 8)
-	return L().t(["kuzeye", "kuzeydoğuya", "doğuya", "güneydoğuya", "güneye", "güneybatıya", "batıya", "kuzeybatıya"][i])
+	return L().t(["$world_north_2$", "$world_northeast_2$", "$world_east_2$", "$world_southeast_2$", "$world_south_2$", "$world_southwest_2$", "$world_west_2$", "$world_northwest_2$"][i])
 
 
 static func _iz_sozu(p: Vector3, g: Vector3, n: int) -> String:
-	var s: String = ["Sönmüş bir kamp ateşi buldun; küller soğuk. Ayak izleri %s gidiyor.", "Ezilmiş ot, taze ayak izi: %s gitmiş. Çok yakında olmalı."][n]
-	return L().t(s) % yon(p, g)
+	var s: String = ["$world_found_dead_campfire_ashes_cold_footprints$", "$world_crushed_grass_fresh_footprints_heading_they$"][n]
+	return Lang.t(Lang.fmt(s, yon(p, g)))
 
 
 ## Hedef oku (Missions._apply_track, "iz:<canavar>"): Vector3.INF = iz bitti (artık taşıyıcı değil)
@@ -295,7 +295,7 @@ static func hedef(bid: String) -> Vector3:
 		var pl: Player = Game.player
 		if pl != null and Vector2(pl.global_position.x - son.x, pl.global_position.z - son.z).length() < 60.0:
 			ogren(bid)   # duyulan yerden ayrılmış: buradakiler nereye gittiğini söyler
-			Hud.msg(L().t("%s buradan ayrılmış. Görenler %s, %s yönüne gittiğini söylüyor.") % [String(b["kim"]), yon(son, ger), String(y["ad"])], Color(1, 0.8, 0.5), 6.0)
+			Hud.msg(Lang.tf("world_has_left_place_witnesses_say_they", {"who": String(b["kim"]), "ger": yon(son, ger), "who2": String(y["ad"])}), Color(1, 0.8, 0.5), 6.0)
 		else:
 			son.y = Game.ground_height(son.x, son.z)
 			return son
@@ -307,7 +307,7 @@ static func hedef(bid: String) -> Vector3:
 
 # ====================================================================== birini sormak (köylü konuşması)
 static func sor_secenek(v: Node, nm: String) -> Dictionary:
-	return {"label": L().t("Birini arıyorum..."), "cb": func(): _sor_liste(v, nm)}
+	return {"label": L().t("$world_im_looking_someone$"), "cb": func(): _sor_liste(v, nm)}
 
 
 static func _sor_liste(v: Node, nm: String) -> void:
@@ -318,9 +318,9 @@ static func _sor_liste(v: Node, nm: String) -> void:
 			o.append({"label": String(b["kim"]), "cb": func(): _sor(v, nm, "jin:" + String(bid), 0)})
 	var tb: Dictionary = Missions._tracked_bounty()
 	if not tb.is_empty():
-		o.append({"label": L().t("Aranan: %s") % String(tb["alias"]), "cb": func(): _sor(v, nm, "bb:%d" % int(tb["id"]), 0)})
-	o.append({"label": L().t("Bu civarda bir jinchūriki gören oldu mu?"), "cb": func(): _sor(v, nm, "jin", 0)})
-	Hud.dialog(nm, L().t("Kimi arıyorsun?"), o)
+		o.append({"label": Lang.tf("missions_wanted_2", {"alias": String(tb["alias"])}), "cb": func(): _sor(v, nm, "bb:%d" % int(tb["id"]), 0)})
+	o.append({"label": L().t("$world_has_anyone_seen_jinchuriki_around_here$"), "cb": func(): _sor(v, nm, "jin", 0)})
+	Hud.dialog(nm, L().t("$world_who_looking$"), o)
 
 
 ## Bilme olasılığı kişiye ve hedefin uzaklığına bağlı; aynı kişi aynı soruya hep aynı cevabı verir. para: verilen Ryō
@@ -354,11 +354,11 @@ static func _sor(v: Node, nm: String, key: String, para: int) -> void:
 		if not tb.is_empty():
 			g = Game.from_map(Vector2(tb["hide"][0], tb["hide"][1]))
 	if g == Vector3.INF:
-		Hud.dialog(nm, L().t("Hiç duymadım. Kusura bakma."), [])
+		Hud.dialog(nm, L().t("$world_never_heard_them_sorry$"), [])
 		return
 	if para > 0:
 		if int(Game.profile.get("ryo", 0)) < para:
-			Hud.msg(L().t("Yeterli Ryō yok."), Color(1, 0.5, 0.4))
+			Hud.msg(L().t("$combat_not_enough_ryo$"), Color(1, 0.5, 0.4))
 			return
 		Progress.add_ryo(-para)
 	var uz := Vector2(g.x - Game.player.global_position.x, g.z - Game.player.global_position.z).length()
@@ -366,20 +366,20 @@ static func _sor(v: Node, nm: String, key: String, para: int) -> void:
 	var zar := float(posmod(hash("%s|%s|%d|%d" % [nm, key, int(g.x), int(g.z)]), 1000)) / 1000.0
 	if zar > sans:
 		if para > 0:
-			Hud.dialog(nm, L().t("Para için sağ ol ama gerçekten bir şey görmedim. Yolculara, hancılara sor."), [])
+			Hud.dialog(nm, L().t("$world_thanks_money_but_really_didnt_see$"), [])
 		else:
-			Hud.dialog(nm, L().t("Bilmiyorum... Belki biraz düşünsem hatırlarım."), [{"label": L().t("Al, 300 Ryō"), "cb": func(): _sor(v, nm, key, 300)}, {"label": L().t("Boş ver."), "cb": func(): pass}])
+			Hud.dialog(nm, L().t("$world_dont_know_maybe_id_remember_if$"), [{"label": L().t("$world_here_300_ryo$"), "cb": func(): _sor(v, nm, key, 300)}, {"label": L().t("$world_never_mind$"), "cb": func(): pass}])
 		return
 	if bid != "":
 		var b := ogren(bid)
-		Hud.dialog(nm, L().t("%s mı? İçinde %s olan... %s taraflarında görmüşler. Yanına herkes yaklaşamaz, dikkat et.") % [String(b["kim"]), TailedBeasts._bname(bid), String(b["ad"])],
-			[{"label": L().t("İzini sür"), "cb": func(): izle(bid)}, {"label": L().t("Sağ ol."), "cb": func(): pass}])
+		Hud.dialog(nm, Lang.tf("world_one_carrying_people_saw_them_around", {"who": String(b["kim"]), "beast": TailedBeasts._bname(bid), "who2": String(b["ad"])}),
+			[{"label": L().t("$world_follow_trail$"), "cb": func(): izle(bid)}, {"label": L().t("$world_thanks$"), "cb": func(): pass}])
 	else:
 		var k := "bb:%d" % int(tb["id"])
 		iz_nokta(k, g, float(tb["known"]))
 		var iz: Dictionary = (D()["iz"] as Dictionary)[k]
 		iz["n"] = mini(2, int(iz["n"]) + 1)
-		Hud.dialog(nm, L().t("O tarife uyan biri buradan geçti, %s gitti. Haritandaki arama bölgesi daraldı.") % yon(Game.player.global_position, g), [])
+		Hud.dialog(nm, Lang.tf("world_someone_like_passed_through_here_heading", {"global_position": yon(Game.player.global_position, g)}), [])
 
 
 # ====================================================================== tanık ve soruşturma
@@ -412,7 +412,7 @@ static func dosya_ac(vid: String, kim: String, puan: int, ne: String, at: Vector
 			return
 	(D()["dosya"] as Array).append({"vid": vid, "kim": kim, "puan": puan, "ne": ne, "yer": [at.x, at.y, at.z], "agir": agir, "acik": false,
 		"t": Aging.clock() + GUN * randf_range(1.0, 2.5) * (1.3 - agir)})
-	Hud.msg(L().t("Kimse görmedi. Ama %s yokluğunu er geç fark eder.") % WorldPeople.vname(vid), Color(0.75, 0.8, 0.95), 5.0)
+	Hud.msg(Lang.tf("world_nobody_saw_but_sooner_later_will", {"village": WorldPeople.vname(vid)}), Color(0.75, 0.8, 0.95), 5.0)
 
 
 static func _dosyalar() -> void:
@@ -425,7 +425,7 @@ static func _dosyalar() -> void:
 			x["acik"] = true
 			x["t"] = Aging.clock() + GUN * randf_range(0.6, 1.4)
 			if evim:
-				Hud.news(L().t("SORUŞTURMA"), L().t("%s günlerdir kayıp. Köy izini sürüyor.") % String(x["kim"]), Color(0.85, 0.8, 0.6))
+				Hud.news(L().t("$world_investigation$"), Lang.tf("world_has_missing_days_village_searching", {"who": String(x["kim"])}), Color(0.85, 0.8, 0.6))
 			continue
 		(D()["dosya"] as Array).erase(x)
 		var at := Vector3(float(x["yer"][0]), float(x["yer"][1]), float(x["yer"][2]))
@@ -433,21 +433,21 @@ static func _dosyalar() -> void:
 		var p := clampf(0.12 + float(x["agir"]) * 0.5 + ayni * 0.08 + Crime.heat() * 0.003 - float(LazyFx.g("Stats").skill(Game.profile, "stealth")) * 0.3, 0.05, 0.9)
 		D()["suc_sayi"][vid] = ayni + 1
 		if randf() < p:
-			Hud.news(L().t("SORUŞTURMA SONUÇLANDI"), L().t("%s: izler %s civarında bulundu ve sana çıktı.") % [String(x["kim"]), Game.region_name(at)], Color(1, 0.45, 0.35))
+			Hud.news(L().t("$world_investigation_concluded$"), Lang.tf("world_tracks_found_around_they_led", {"who": String(x["kim"]), "x": Game.region_name(at)}), Color(1, 0.45, 0.35))
 			soylenti("suc", false)
 			x["bulundu"] = true
 			LazyFx.g("Kidnap").soruldu(String(x["kim"]), vid)
 			Crime.commit(int(x["puan"]), String(x["ne"]), at, vid)
 		elif evim:
-			Hud.news(L().t("SORUŞTURMA KAPANDI"), L().t("%s: izler %s civarında bitti. Faili bulunamadı.") % [String(x["kim"]), Game.region_name(at)], Color(0.75, 0.8, 0.9))
+			Hud.news(L().t("$world_investigation_closed$"), Lang.tf("world_trail_ended_around_culprit_never_found", {"who": String(x["kim"]), "x": Game.region_name(at)}), Color(0.75, 0.8, 0.9))
 
 
 # ====================================================================== söylenti
 const SOZ := {
-	"gorev_iyi": ["Zor bir görevden alnının akıyla dönmüşsün, herkes onu konuşuyor.", "Şu büyük görevi bitiren sen misin? Çocuklar oyununu oynuyor."],
-	"gorev_kotu": ["Son görevin yarım kalmış diyorlar... Olur öyle, canın sağ olsun.", "Duyduk ki görevi batırmışsın. Millet konuşuyor işte."],
-	"uzuv": ["Ne olmuş sana böyle... Savaşta uzvunu kaybeden sendin demek.", "O yarayla hâlâ görev alıyormuşsun. Kimi deli diyor, kimi kahraman."],
-	"suc": ["Hakkında kötü şeyler anlatıyorlar. Ben bir şey demedim.", "Çocuğumu senden uzak tutmam söylendi, kusura bakma."]}
+	"gorev_iyi": ["$world_came_back_hard_mission_honour_everyone$", "$world_one_who_finished_big_mission_children$"],
+	"gorev_kotu": ["$world_they_say_last_mission_left_unfinished$", "$world_we_heard_botched_mission_people_talk$"],
+	"uzuv": ["$world_what_happened_so_youre_one_who$", "$world_they_say_still_take_missions_wound$"],
+	"suc": ["$world_they_say_bad_things_about_didnt$", "$world_told_keep_child_away_sorry$"]}
 
 
 static func soylenti(tur: String, iyi: bool) -> void:

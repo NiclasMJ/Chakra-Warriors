@@ -214,7 +214,7 @@ static func _add(who: Node3D, n: int) -> void:
 	who.set_meta("kyo_ses", mini(MAX_SES, ses(who) + n))
 	who.set_meta("kyo_t", Game.now())
 	if who is Player:
-		Combat.popup_text(who.global_position + Vector3.UP * 2.1, "Yankı %d" % ses(who), WAVE)
+		Combat.popup_text(who.global_position + Vector3.UP * 2.1, Lang.f("combat_echo", {"who": ses(who)}), WAVE)
 
 
 static func _vent(who: Node3D) -> Vector3:
@@ -230,7 +230,7 @@ static func deafen(t: Node3D, s: float) -> void:
 	t.apply_status("slow", 1.6 + s * 2.0)
 	if s >= 0.5:
 		t.apply_status("stun", 0.35 + s * 0.8)
-		Combat.popup_text(t.global_position + Vector3.UP * 2.3, "Denge bozuldu!", WAVE)
+		Combat.popup_text(t.global_position + Vector3.UP * 2.3, "$combat_off_balance$", WAVE)
 	_ears(t, 0.8 + s)
 	if t is Player and t == Game.player:
 		_dizzy_screen(clampf(0.35 + s * 0.55, 0.0, 1.0), 1.0 + s * 1.5)

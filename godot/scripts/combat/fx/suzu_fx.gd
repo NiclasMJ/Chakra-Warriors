@@ -230,7 +230,7 @@ static func _arcs(root: Node3D, p: Vector3) -> void:
 static func _daze(who: Node3D, f: Node3D) -> void:
 	if f.has_method("apply_status"):
 		f.apply_status("stun", STUN)
-	Combat.popup_text(f.global_position + Vector3.UP * (Kit.height_of(f) + 0.3), "Çın çın...", Color(0.95, 0.9, 0.6))
+	Combat.popup_text(f.global_position + Vector3.UP * (Kit.height_of(f) + 0.3), "$combat_clang_clang$", Color(0.95, 0.9, 0.6))
 	var pj = PathJutsu.get_pinst()
 	if pj == null or who.get("model") == null:
 		return

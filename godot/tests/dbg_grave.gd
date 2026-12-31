@@ -15,7 +15,7 @@ func _ready() -> void:
 	f["status"] = "öldü"
 	await get_tree().create_timer(1.5).timeout
 	for b in Hud.dialog_layer.find_children("*", "Button", true, false):
-		if String(b.text).begins_with("Katılacağım"):
+		if Lang.src(String(b.text)).begins_with("Katılacağım"):
 			b.pressed.emit()
 	Menus.clear()
 	print("GRAVE died_t=", f.has("died_t"), " waypoint=", Game.profile.get("waypoint"))
@@ -42,7 +42,7 @@ func _ready() -> void:
 	await main.shot("grave_funeral")
 	await get_tree().create_timer(20.0).timeout
 	for b in Hud.dialog_layer.find_children("*", "Button", true, false):
-		if String(b.text).begins_with("Tütsü"):
+		if Lang.src(String(b.text)).begins_with("Tütsü"):
 			b.pressed.emit()
 	Menus.clear()
 	await get_tree().create_timer(2.5).timeout

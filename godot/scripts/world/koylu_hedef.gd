@@ -20,7 +20,7 @@ var facing := 0.0
 var velocity := Vector3.ZERO
 var statuses := {}
 var model = null
-var display := "Köylü"
+var display := "$misc_villager$"
 
 var kal: Node                         # şehir kalabalığı
 var kisi := -1                        # kalabalıktaki sırası (-1: konuşulan köylü)
@@ -119,7 +119,7 @@ func _ready() -> void:
 		height = 1.62 * kal.boy[kisi]
 	else:
 		hp = 40.0
-		display = str(v.get("display")) if v.get("display") != null else "Köylü"
+		display = str(v.get("display")) if v.get("display") != null else "$misc_villager$"
 	max_hp = hp
 	_can = hp
 	global_position = _yer()

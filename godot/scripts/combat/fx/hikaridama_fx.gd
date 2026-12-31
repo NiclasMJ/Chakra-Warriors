@@ -109,7 +109,7 @@ static func burst(who: Node3D, pos: Vector3) -> void:
 	Sfx.play("boom", pos, 2.1, 0.5)
 	Game.set_meta("hikari_kage_until", Game.now() + SHADOW_T)   # Jutsu.shadow_k bunu okur: gölge tekniklerinin menzili uzar
 	if is_instance_valid(who) and Kit.clan_of(who) == "nara":
-		Combat.popup_text(who.global_position + Vector3.UP * 2.4, "Gölge uzadı!", Color(0.7, 0.68, 0.9))
+		Combat.popup_text(who.global_position + Vector3.UP * 2.4, "$combat_shadow_extended$", Color(0.7, 0.68, 0.9))
 	var kemuri = load(KEMURI_PATH)
 	for f in Kit.fighters():
 		if f.is_dead() or not f.has_method("apply_status"):
@@ -154,7 +154,7 @@ static func _blind(f: Node3D, t: float, pos: Vector3) -> void:
 	elif f.has_method("lose_target"):
 		f.lose_target(t)
 		f.apply_status("stun", t * 0.35)
-		Combat.popup_text(f.global_position + Vector3.UP * (Kit.height_of(f) + 0.6), "KÖR!", Color(1, 1, 0.7))
+		Combat.popup_text(f.global_position + Vector3.UP * (Kit.height_of(f) + 0.6), "$beasts_blinded$", Color(1, 1, 0.7))
 
 
 static func _white(pl: Node3D, t: float, pos: Vector3) -> void:

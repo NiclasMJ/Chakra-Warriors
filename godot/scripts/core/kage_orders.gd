@@ -8,12 +8,12 @@ extends RefCounted
 ##  · Klanı köye katmak: başka köyde Kage'sine küsmüş klana sığınma teklifi; klan gerçekten taşınır (ClanFolk.move_clan).
 ##  · Klanı yok etme emri (kanon: Uchiha katliamı): ANBU bir gecede yapar; sağ kalan kaçar, öteki klanlar korkar, sızarsa halk döner.
 const OPS := {
-	"teisatsu": {"name": "Teisatsu (casusluk)", "rank": "B", "days": 2, "catch": 0.35, "rel": -15,
-		"desc": "Hedef köyün Kage'si, savaşları, müttefikleri ve gizli hazırlıkları öğrenilir; o köyle savaşta takımların bir yıl üstün."},
-	"bōryaku": {"name": "Bōryaku (sabotaj)", "rank": "A", "days": 2, "catch": 0.45, "rel": -25,
-		"desc": "Depolar, köprüler, kervanlar: hedef köyün cephesi bir yıl zayıflar; müttefikleri suçu birbirine atar."},
-	"ansatsu": {"name": "Ansatsu (suikast)", "rank": "S", "days": 3, "catch": 0.55, "rel": -40,
-		"desc": "Hedef köyün gerçek bir ninjası öldürülür. Yakalanırsa savaş çıkar."},
+	"teisatsu": {"name": "$kage_teisatsu_espionage$", "rank": "B", "days": 2, "catch": 0.35, "rel": -15,
+		"desc": "$kage_learn_target_villages_kage_wars$"},
+	"bōryaku": {"name": "$kage_boryaku_sabotage$", "rank": "A", "days": 2, "catch": 0.45, "rel": -25,
+		"desc": "$kage_depots_bridges_caravans_target_villages$"},
+	"ansatsu": {"name": "$kage_ansatsu_assassination$", "rank": "S", "days": 3, "catch": 0.55, "rel": -40,
+		"desc": "$kage_real_ninja_target_village_killed$"},
 }
 ## Akatsuki istihbaratı (2026-12-27 Discord önerisi): ANBU takımı ya da tek bir jōnin yollanır; takım güçlü ama göze batar, jōnin
 ## sessiz ama yalnız. Bilgi üç kademe: üyeler -> av hedefleri -> sığınak. Ölebilir, pusuya düşebilir ya da örgütün teklifine kanabilir.
@@ -47,24 +47,24 @@ static func war_options(vid: String) -> Array:
 			continue
 		var vv: String = v
 		var unjust: bool = WR().rel(vid, vv) > -40
-		var lab: String = L().t("%s'ye savaş ilan et") % WR().vn(vv)
+		var lab: String = Lang.tf("kage_declare_war", {"village": WR().vn(vv)})
 		if unjust:
-			lab += L().t(" (gerekçesiz: halk ve klanlar tepki verir)")
+			lab += L().t("$kage_unprovoked_people_clans_will_react$")
 		if WR().annexed(vv) == vid:
-			lab += L().t(" (ilhaklı köy: bağımsızlığını ilan eder)")
+			lab += L().t("$kage_annexed_village_will_declare_independence$")
 		if WR().treaty(vid, vv) != "":
-			lab += L().t(" (antlaşmayı bozar!)")
+			lab += L().t("$kage_breaks_treaty$")
 		opts.append({"label": lab, "cb": func(): _confirm_war(vid, vv, unjust)})
 	return opts
 
 
 static func _confirm_war(vid: String, foe: String, unjust: bool) -> void:
-	var txt: String = L().t("%s ile savaş, Kage-sama? Ninjalarımız ölecek, cephe köyleri yanacak.") % WR().vn(foe)
+	var txt: String = Lang.tf("kage_war_with_kage_sama_our", {"village": WR().vn(foe)})
 	if unjust:
-		txt += "\n" + L().t("Ortada bir saldırı yok: konsey, klanlar ve halk bunu haksız bir savaş sayacak; öteki köyler bizi saldırgan bilecek.")
-	Hud.dialog(L().t("ANBU Komutanı"), txt, [
-		{"label": L().t("Savaş ilan et"), "cb": func(): declare(vid, foe, unjust)},
-		{"label": L().t("Vazgeç"), "cb": func(): pass}])
+		txt += "\n" + L().t("$kage_there_has_been_no_attack$")
+	Hud.dialog(L().t("$clans_anbu_commander$"), txt, [
+		{"label": L().t("$kage_declare_war_2$"), "cb": func(): declare(vid, foe, unjust)},
+		{"label": L().t("$beasts_cancel$"), "cb": func(): pass}])
 
 
 static func declare(vid: String, foe: String, unjust: bool) -> void:
@@ -78,8 +78,8 @@ static func declare(vid: String, foe: String, unjust: bool) -> void:
 		for v in WR().GREAT:
 			if v != vid and v != foe:
 				WR().change(v, vid, -8)   # saldırgan damgası
-		Kage.add_log(L().t("%s'ye gerekçesiz savaş ilan edildi: klanlar huzursuz, öteki köyler bizi saldırgan sayıyor.") % WR().vn(foe))
-	Hud.banner(L().t("SAVAŞ"), L().t("%s'ye savaş ilan edildi.") % WR().vn(foe), Color(0.95, 0.3, 0.25))
+		Kage.add_log(Lang.tf("kage_unprovoked_war_was_declared_clans", {"village": WR().vn(foe)}))
+	Hud.banner(L().t("SAVAŞ"), Lang.tf("kage_war_has_been_declared", {"village": WR().vn(foe)}), Color(0.95, 0.3, 0.25))
 
 
 ## Savaş gücüne katkı (WorldRelations.battle bonusu): casusluk ve sabotaj
@@ -117,8 +117,8 @@ static func ops_menu(vid: String) -> void:
 		var vv: String = v
 		var st: String = WR().state(vid, vv)
 		opts.append({"label": "%s (%s, %+d)" % [WR().vn(vv), L().t(st), WR().rel(vid, vv)], "cb": func(): _op_pick(vid, vv)})
-	opts.append({"label": L().t("Vazgeç"), "cb": func(): pass})
-	Hud.dialog(L().t("ANBU Komutanı"), L().t("Hangi köye gizli operasyon, Kage-sama? Yakalanırsak bütün yük köyümüzün omzuna biner."), opts)
+	opts.append({"label": L().t("$beasts_cancel$"), "cb": func(): pass})
+	Hud.dialog(L().t("$clans_anbu_commander$"), L().t("$kage_which_village_covert_operation_against$"), opts)
 
 
 static func _op_pick(vid: String, tgt: String) -> void:
@@ -131,8 +131,8 @@ static func _op_pick(vid: String, tgt: String) -> void:
 				_target_pick(vid, tgt)
 			else:
 				_squad_pick(vid, tgt, kk, "")})
-	opts.append({"label": L().t("Vazgeç"), "cb": func(): pass})
-	Hud.dialog(L().t("ANBU Komutanı"), L().t("%s'de ne yapılsın?") % WR().vn(tgt), opts)
+	opts.append({"label": L().t("$beasts_cancel$"), "cb": func(): pass})
+	Hud.dialog(L().t("$clans_anbu_commander$"), Lang.tf("kage_what_should_be_done", {"village": WR().vn(tgt)}), opts)
 
 
 ## Suikast hedefi: o köyün gerçek ninjaları (en güçlü jōnin'ler; Kage en zor)
@@ -147,12 +147,12 @@ static func _target_pick(vid: String, tgt: String) -> void:
 	for p in targets(tgt):
 		var pid := String(p["id"])
 		var kg: bool = String(p.get("kage", "")) != ""
-		opts.append({"label": "%s%s (Güç %d)" % [String(p["name"]), L().t(" — Kage") if kg else "", int(p["level"])], "cb": func(): _squad_pick(vid, tgt, "ansatsu", pid)})
+		opts.append({"label": Lang.f("kage_power", {"who": Lang.who(p), "text": L().t(" — Kage") if kg else "", "level": int(p["level"])}), "cb": func(): _squad_pick(vid, tgt, "ansatsu", pid)})
 	if opts.is_empty():
-		Hud.dialog(L().t("ANBU Komutanı"), L().t("O köyde hedef alınacak bilinen bir ninja yok."), [])
+		Hud.dialog(L().t("$clans_anbu_commander$"), L().t("$kage_there_no_known_ninja_that$"), [])
 		return
-	opts.append({"label": L().t("Vazgeç"), "cb": func(): pass})
-	Hud.dialog(L().t("ANBU Komutanı"), L().t("Kim?"), opts)
+	opts.append({"label": L().t("$beasts_cancel$"), "cb": func(): pass})
+	Hud.dialog(L().t("$clans_anbu_commander$"), L().t("$kage_who$"), opts)
 
 
 static func _diff(op: String, pid: String) -> int:
@@ -174,12 +174,12 @@ static func _squad_pick(vid: String, tgt: String, op: String, pid: String) -> vo
 		var ii: int = i
 		var job := {"op": op, "tgt": tgt, "pid": pid, "diff": diff, "rank": String(OPS[op]["rank"]), "title": "", "pay": 0}
 		var ch: float = Kage.success_chance(sq, job)
-		opts.append({"label": L().t("%s (güç %d, başarı ~%%%d)") % [String(sq["name"]), int(sq["power"]), int(ch * 100.0)], "cb": func(): send(vid, ii, tgt, op, pid)})
+		opts.append({"label": Lang.tf("kage_power_success", {"who": Lang.who(sq), "power": int(sq["power"]), "chance": int(ch * 100.0)}), "cb": func(): send(vid, ii, tgt, op, pid)})
 	if opts.is_empty():
-		Hud.dialog(L().t("ANBU Komutanı"), L().t("Hazır takım yok, Kage-sama. Görevden dönmelerini bekleyin."), [])
+		Hud.dialog(L().t("$clans_anbu_commander$"), L().t("$kage_no_team_ready_kage_sama$"), [])
 		return
-	opts.append({"label": L().t("Vazgeç"), "cb": func(): pass})
-	Hud.dialog(L().t("ANBU Komutanı"), L().t("Hangi takım gitsin? Zorluk %d.") % diff, opts)
+	opts.append({"label": L().t("$beasts_cancel$"), "cb": func(): pass})
+	Hud.dialog(L().t("$clans_anbu_commander$"), Lang.tf("kage_which_team_should_go_difficulty", {"diff": diff}), opts)
 
 
 static func send(vid: String, si: int, tgt: String, op: String, pid: String) -> void:
@@ -189,12 +189,12 @@ static func send(vid: String, si: int, tgt: String, op: String, pid: String) -> 
 	var title: String = L().t(String(o["name"])) + " — " + WR().vn(tgt)
 	if pid != "":
 		title += " (%s)" % String(WorldPeople.get_p(pid).get("name", ""))
-	var job := {"id": randi(), "op": op, "tgt": tgt, "pid": pid, "diff": _diff(op, pid), "rank": String(o["rank"]), "title": title, "client": L().t("Gizli"), "pay": 0, "days": int(o["days"])}
+	var job := {"id": randi(), "op": op, "tgt": tgt, "pid": pid, "diff": _diff(op, pid), "rank": String(o["rank"]), "title": title, "client": L().t("$kage_hidden$"), "pay": 0, "days": int(o["days"])}
 	sq["status"] = "görevde"
 	sq["busy"] = float(o["days"]) * Kage.DAY_LEN
 	sq["job"] = job
-	Kage.add_log(L().t("%s gizli göreve çıktı: %s") % [String(sq["name"]), title])
-	Hud.msg(L().t("%s yola çıktı. Dönünce ANBU Komutanı rapor verir.") % String(sq["name"]), Color(0.75, 0.8, 0.95), 5.0)
+	Kage.add_log(Lang.tf("kage_left_covert_mission", {"who": Lang.who(sq), "title": title}))
+	Hud.msg(Lang.tf("kage_has_set_out_anbu_commander", {"who": Lang.who(sq)}), Color(0.75, 0.8, 0.95), 5.0)
 
 
 ## Kage._finish_job çağırır (job.op varsa): sonuç
@@ -219,14 +219,14 @@ static func result(sq: Dictionary, job: Dictionary, ok: bool) -> void:
 				D()["sabo"][tgt] = Aging.clock() + Aging.YEAR
 				for al in WR().allies_of(tgt):
 					WR().change(tgt, String(al), -10)   # suç birbirine atılır
-				rep = L().t("Sabotaj başarılı: %s'nin depoları ve köprüleri yandı; cephesi bir yıl zayıf. Müttefikleri birbirini suçluyor.") % tn
+				rep = Lang.tf("kage_sabotage_succeeded_depots_bridges_burned", {"text": tn})
 			"ansatsu":
 				var p: Dictionary = WorldPeople.get_p(String(job["pid"]))
 				if not p.is_empty() and WorldPeople.alive(p):
-					WorldPeople._die(p, "gece yarısı bir suikastçının kılıcıyla öldü")
-					rep = L().t("Suikast başarılı: %s öldü. İz bırakılmadı.") % String(p["name"])
+					WorldPeople._die(p, "$kage_was_killed_at_midnight_by$")
+					rep = Lang.tf("kage_assassination_succeeded_dead_no_trace", {"who": Lang.who(p)})
 		Kage.add_log("✔ " + String(job["title"]) + ": " + rep)
-		Hud.dialog(L().t("ANBU Komutanı"), rep, [])
+		Hud.dialog(L().t("$clans_anbu_commander$"), rep, [])
 		return
 	# başarısız: yaralı döner, yakalanma ihtimali
 	sq["morale"] = maxi(10, int(sq["morale"]) - 20)
@@ -235,18 +235,18 @@ static func result(sq: Dictionary, job: Dictionary, ok: bool) -> void:
 	var caught: bool = randf() < float(o["catch"])
 	if caught:
 		WR().change(vid, tgt, int(o["rel"]))
-		rep = L().t("Operasyon başarısız ve takımımız yakalandı: %s olanları biliyor (ilişki %d).") % [tn, int(o["rel"])]
+		rep = Lang.tf("kage_operation_failed_our_team_was", {"text": tn, "rel": int(o["rel"])})
 		if (sq["members"] as Array).size() > 2 and randf() < 0.5:
 			var who = (sq["members"] as Array).pop_back()
-			rep += " " + L().t("%s esir düştü, geri dönmedi.") % String(who["name"])
+			rep += " " + Lang.tf("kage_was_taken_prisoner_did_not", {"who": Lang.who(who)})
 			sq["power"] = Kage._sum_pow(sq)
 		if op != "teisatsu" and (WR().rel(vid, tgt) <= WR().WAR_AT or op == "ansatsu") and not WR().at_war(vid, tgt):
 			WR().declare_war(tgt, vid)
-			rep += " " + L().t("%s bize savaş ilan etti!") % tn
+			rep += " " + Lang.tf("kage_has_declared_war_us", {"text": tn})
 	else:
-		rep = L().t("Operasyon başarısız ama takım iz bırakmadan çekildi.")
+		rep = L().t("$kage_operation_failed_but_team_withdrew$")
 	Kage.add_log("✘ " + String(job["title"]) + ": " + rep)
-	Hud.dialog(L().t("ANBU Komutanı"), rep, [])
+	Hud.dialog(L().t("$clans_anbu_commander$"), rep, [])
 
 
 # ------------------------------------------------------------------ Akatsuki istihbaratı
@@ -267,10 +267,10 @@ static func _aka_ekip() -> Array:
 
 static func aka_menu(vid: String) -> void:
 	if not WorldAkatsuki.exists():
-		Hud.dialog(L().t("ANBU Komutanı"), L().t("Akatsuki diye bir örgütün izine henüz rastlamadık, Kage-sama. Duyarsak ilk siz bileceksiniz."), [])
+		Hud.dialog(L().t("$clans_anbu_commander$"), L().t("$kage_we_havent_come_across_any_trace$"), [])
 		return
 	if WorldAkatsuki.player_in():
-		Hud.dialog(L().t("ANBU Komutanı"), L().t("Akatsuki dosyası... sizin emrinizle kapatılmıştı, Kage-sama."), [])
+		Hud.dialog(L().t("$clans_anbu_commander$"), L().t("$kage_akatsuki_file_closed_own_orders_kage$"), [])
 		return
 	var opts := []
 	var k: Dictionary = Kage.st()
@@ -280,16 +280,16 @@ static func aka_menu(vid: String) -> void:
 		if String(sq["status"]) != "hazır" or (sq["members"] as Array).is_empty():
 			continue
 		var ii: int = i
-		opts.append({"label": L().t("ANBU takımı: %s (güç %d, başarı ~%%%d)") % [String(sq["name"]), int(sq["power"]), int(Kage.success_chance(sq, job) * 100.0)], "cb": func(): _aka_yolla_takim(ii)})
+		opts.append({"label": Lang.tf("kage_anbu_squad_power_success", {"who": String(sq["name"]), "n": int(sq["power"]), "n2": int(Kage.success_chance(sq, job) * 100.0)}), "cb": func(): _aka_yolla_takim(ii)})
 	for p in aka_joninler(vid):
 		var pid := String(p["id"])
-		opts.append({"label": L().t("Jōnin: %s (Güç %d, başarı ~%%%d)") % [String(p["name"]), int(p["level"]), int(_aka_sans(p) * 100.0)], "cb": func(): _aka_yolla_jonin(pid)})
+		opts.append({"label": Lang.tf("kage_jonin_power_success", {"who": String(p["name"]), "n": int(p["level"]), "n2": int(_aka_sans(p) * 100.0)}), "cb": func(): _aka_yolla_jonin(pid)})
 	if opts.is_empty():
-		Hud.dialog(L().t("ANBU Komutanı"), L().t("Yollayacak kimse yok, Kage-sama: takımlar görevde, jōnin'ler de köy dışında."), [])
+		Hud.dialog(L().t("$clans_anbu_commander$"), L().t("$kage_there_no_one_send_kage_sama$"), [])
 		return
-	opts.append({"label": L().t("Vazgeç"), "cb": func(): pass})
-	var bil: String = [L().t("Haklarında hiçbir şey bilmiyoruz."), L().t("Üyelerini biliyoruz; kimin peşinde olduklarını bilmiyoruz."), L().t("Üyelerini ve hedeflerini biliyoruz; sığınaklarını bilmiyoruz."), L().t("Sığınaklarını bile biliyoruz; yeni giden bilgiyi tazeler.")][clampi(aka_kademe(), 0, 3)]
-	Hud.dialog(L().t("ANBU Komutanı"), bil + "\n" + L().t("Akatsuki'nin peşine kimi yollayalım? Takım güçlüdür ama göze batar; tek jōnin sessizdir ama yalnızdır. Dönmeyebilirler. Köye bağı zayıf olanı örgüt kendine çekebilir."), opts)
+	opts.append({"label": L().t("$beasts_cancel$"), "cb": func(): pass})
+	var bil: String = [L().t("$kage_we_know_nothing_about_them$"), L().t("$kage_we_know_their_members_but_not$"), L().t("$kage_we_know_their_members_their_targets$"), L().t("$kage_we_even_know_their_hideout_anyone$")][clampi(aka_kademe(), 0, 3)]
+	Hud.dialog(L().t("$clans_anbu_commander$"), bil + "\n" + L().t("$kage_who_should_we_send_after_akatsuki$"), opts)
 
 
 ## Köyün gerçek jōnin'leri (Kage, tutsak, görevde olan ve oyuncunun yanındakiler hariç), en güçlü altısı
@@ -310,9 +310,9 @@ static func _aka_yolla_takim(si: int) -> void:
 		return
 	sq["status"] = "görevde"
 	sq["busy"] = float(AKA_GUN) * Kage.DAY_LEN
-	sq["job"] = {"id": randi(), "op": "akatsuki", "tgt": "", "pid": "", "diff": AKA_ZOR, "rank": "S", "title": L().t("Akatsuki istihbaratı"), "client": L().t("Gizli"), "pay": 0, "days": AKA_GUN}
-	Kage.add_log(L().t("%s Akatsuki'nin izini sürmeye çıktı.") % String(sq["name"]))
-	Hud.msg(L().t("%s yola çıktı. Dönünce ANBU Komutanı rapor verir.") % String(sq["name"]), Color(0.75, 0.8, 0.95), 5.0)
+	sq["job"] = {"id": randi(), "op": "akatsuki", "tgt": "", "pid": "", "diff": AKA_ZOR, "rank": "S", "title": L().t("$kage_akatsuki_intelligence$"), "client": L().t("$kage_hidden$"), "pay": 0, "days": AKA_GUN}
+	Kage.add_log(Lang.tf("kage_set_out_track_akatsuki", {"who": String(sq["name"])}))
+	Hud.msg(Lang.tf("kage_has_set_out_anbu_commander_will", {"who": String(sq["name"])}), Color(0.75, 0.8, 0.95), 5.0)
 
 
 static func _aka_yolla_jonin(pid: String) -> void:
@@ -321,9 +321,9 @@ static func _aka_yolla_jonin(pid: String) -> void:
 		return
 	p["missing"] = true   # köyde görünmez, başka işe alınmaz; dönünce kalkar
 	_aka_ekip().append({"pid": pid, "bit": Aging.clock() + AKA_GUN * Kage.DAY_LEN})
-	WorldPeople.log_event(p, "Akatsuki'nin izini sürmek için gizlice köyden çıktı")
-	Kage.add_log(L().t("%s Akatsuki'nin izini sürmeye çıktı.") % String(p["name"]))
-	Hud.msg(L().t("%s yola çıktı. Dönünce ANBU Komutanı rapor verir.") % String(p["name"]), Color(0.75, 0.8, 0.95), 5.0)
+	WorldPeople.log_event(p, "$kage_secretly_left_village_track_akatsuki$")
+	Kage.add_log(Lang.tf("kage_set_out_track_akatsuki", {"who": String(p["name"])}))
+	Hud.msg(Lang.tf("kage_has_set_out_anbu_commander_will", {"who": String(p["name"])}), Color(0.75, 0.8, 0.95), 5.0)
 	Game.save_soon()
 
 
@@ -356,11 +356,11 @@ static func _aka_kanar(p: Dictionary) -> bool:
 static func _aka_jonin(p: Dictionary) -> void:
 	var nm := String(p["name"])
 	if not WorldAkatsuki.exists():
-		_aka_rapor(true, L().t("%s döndü: örgüt dağılmış, ortada Akatsuki kalmamış.") % nm)
+		_aka_rapor(true, Lang.tf("kage_back_group_has_broken_up_there", {"x": nm}))
 		return
 	if randf() < _aka_sans(p):
 		_aka_bilgi(1)
-		_aka_rapor(true, L().t("%s kimseye görünmeden döndü.") % nm + "\n" + aka_rapor_metni())
+		_aka_rapor(true, Lang.tf("kage_returned_without_being_seen", {"x": nm}) + "\n" + aka_rapor_metni())
 		return
 	var r := randf()
 	if r < 0.4 and _aka_kanar(p):
@@ -370,54 +370,54 @@ static func _aka_jonin(p: Dictionary) -> void:
 		var gordu := randf() < 0.5
 		if gordu:
 			_aka_bilgi(1)
-		WorldPeople.log_event(p, "Akatsuki'nin pususundan yaralı kurtuldu")
-		_aka_rapor(gordu, L().t("%s pusuya düştü; ağır yaralı ama sağ döndü.") % nm + ("\n" + aka_rapor_metni() if gordu else " " + L().t("İşe yarar bir şey öğrenemedi.")))
+		WorldPeople.log_event(p, "$kage_escaped_akatsuki_ambush_wounded$")
+		_aka_rapor(gordu, Lang.tf("kage_ambushed_badly_wounded_but_back_alive", {"x": nm}) + ("\n" + aka_rapor_metni() if gordu else " " + L().t("$kage_nothing_useful_learned$")))
 		return
 	var kim := _aka_uye()
-	WorldPeople._die(p, "Akatsuki'nin izini sürerken %s tarafından öldürüldü" % kim)
+	WorldPeople._die(p, Lang.f("kage_killed_while_tracking_akatsuki", {"who": kim}))
 	var not_: bool = randf() < 0.45   # ölmeden önce yolladığı şahin
 	if not_:
 		_aka_bilgi(1)
-	_aka_rapor(false, L().t("%s geri dönmeyecek, Kage-sama. %s onu öldürmüş.") % [nm, kim] + ("\n" + L().t("Ölmeden önce şahiniyle bir not yollamış.") + "\n" + aka_rapor_metni() if not_ else ""))
+	_aka_rapor(false, Lang.tf("kage_wont_coming_back_kage_sama_killed", {"x": nm, "who": kim}) + ("\n" + L().t("$kage_hawk_arrived_note_sent_before_end$") + "\n" + aka_rapor_metni() if not_ else ""))
 
 
 static func _aka_uye() -> String:
 	var ms: Array = WorldAkatsuki.members()
-	return String(ms.pick_random()["name"]) if not ms.is_empty() else L().t("Akatsuki'nin bir üyesi")
+	return String(ms.pick_random()["name"]) if not ms.is_empty() else L().t("$kage_member_akatsuki$")
 
 
 ## Taraf değiştirir: gerçekten kaçak olur (Bingo Kitabı), yeterince güçlüyse boş yüzüğü takar; köyün planlarını da götürür
 static func _aka_don(p: Dictionary) -> void:
-	WorldPeople.defect(p, "Akatsuki'nin peşine yollandı, teklifine kandı ve köyüne sırt çevirdi")
+	WorldPeople.defect(p, "$kage_sent_after_akatsuki_gave_their_offer$")
 	var ek := ""
 	var sl: Array = WorldAkatsuki.D()["slots"]
 	var bos := sl.find("", 1)
 	if bos >= 0 and int(p["level"]) >= WorldAkatsuki.MEMBER_LV and not WorldAkatsuki.player_leads() and not WorldAkatsuki._ring_held():
 		sl[bos] = String(p["id"])
-		WorldPeople.log_event(p, "Akatsuki'ye katıldı; %s yüzüğünü taktı" % WorldAkatsuki.ring(bos))
-		ek = " " + L().t("Artık %s yüzüğünü takıyor.") % WorldAkatsuki.ring(bos)
+		WorldPeople.log_event(p, Lang.f("akatsuki_joined_akatsuki_put_ring", {"free": WorldAkatsuki.ring(bos)}))
+		ek = " " + Lang.tf("kage_now_wears_ring", {"bos": WorldAkatsuki.ring(bos)})
 	if D().has("aka"):
 		D()["aka"]["koru"] = 0.0   # korumanın nasıl kurulduğunu örgüt öğrendi
 	Missions._rep(Progress.home(), -4)
-	_aka_rapor(false, L().t("%s bize ihanet etti, Kage-sama. Örgütün teklifine kanıp köye sırt çevirdi.") % String(p["name"]) + ek)
-	Hud.banner(L().t("İHANET"), L().t("%s Akatsuki'nin yanına geçti.") % String(p["name"]), Color(0.9, 0.3, 0.3))
+	_aka_rapor(false, Lang.tf("kage_has_betrayed_us_kage_sama_gave", {"who": String(p["name"])}) + ek)
+	Hud.banner(L().t("$friends_betrayal$"), Lang.tf("kage_has_sided_akatsuki", {"who": String(p["name"])}), Color(0.9, 0.3, 0.3))
 
 
 static func _aka_takim(sq: Dictionary, job: Dictionary, ok: bool) -> void:
 	sq["status"] = "hazır"
 	var nm := String(sq["name"])
 	if not WorldAkatsuki.exists():
-		_aka_rapor(true, L().t("%s döndü: örgüt dağılmış, ortada Akatsuki kalmamış.") % nm)
+		_aka_rapor(true, Lang.tf("kage_back_group_has_broken_up_there", {"x": nm}))
 		return
 	if ok:
 		sq["morale"] = mini(100, int(sq["morale"]) + 6)
 		_aka_bilgi(2 if randf() < 0.35 else 1)
-		_aka_rapor(true, L().t("%s kimseye görünmeden döndü.") % nm + "\n" + aka_rapor_metni())
+		_aka_rapor(true, Lang.tf("kage_returned_without_being_seen", {"x": nm}) + "\n" + aka_rapor_metni())
 		return
 	sq["status"] = "yaralı"
 	sq["busy"] = Kage.DAY_LEN
 	sq["morale"] = maxi(10, int(sq["morale"]) - 25)
-	var txt: String = L().t("%s pusuya düştü.") % nm
+	var txt: String = Lang.tf("kage_ambushed", {"x": nm})
 	var ms: Array = sq["members"]
 	if ms.size() > 2 and randf() < 0.6:
 		var who: Dictionary = ms.pop_at(randi_range(1, ms.size() - 1))
@@ -425,10 +425,10 @@ static func _aka_takim(sq: Dictionary, job: Dictionary, ok: bool) -> void:
 		var vid := Progress.home()
 		var fp: Dictionary = CF.rec(vid, String(who["cid"])).get("m", {}).get(String(who["pid"]), {}) if who.has("pid") else {}
 		if randf() < 0.25 and not fp.is_empty() and Kage.gonul(sq) < 30.0:   # klanı Kage'ye bağlı olan kanmaz
-			CF.kill_one(vid, String(who["cid"]), fp, "köyünden kaçtı")
+			CF.kill_one(vid, String(who["cid"]), fp, "$akatsuki_fled_their_village$")
 			var np: Dictionary = WorldPeople.new_person(vid, 3, "" if CF.is_fam(String(who["cid"])) else String(who["cid"]))
 			if np.is_empty():
-				txt += " " + L().t("%s geri dönmedi.") % String(who["name"])
+				txt += " " + Lang.tf("kage_did_not_come_back", {"who": String(who["name"])})
 			else:
 				np["name"] = String(who["name"])
 				np["female"] = bool(fp.get("f", false))
@@ -440,14 +440,14 @@ static func _aka_takim(sq: Dictionary, job: Dictionary, ok: bool) -> void:
 				return
 		else:
 			if not fp.is_empty():
-				CF.kill_one(vid, String(who["cid"]), fp, "Akatsuki'nin izini sürerken öldü")
+				CF.kill_one(vid, String(who["cid"]), fp, "$kage_died_while_tracking_akatsuki$")
 				if not CF.is_fam(String(who["cid"])):
-					CP().change(vid, String(who["cid"]), -6, L().t("%s görevde öldü") % String(who["name"]))
-			txt += " " + L().t("%s öldü.") % String(who["name"])
+					CP().change(vid, String(who["cid"]), -6, Lang.tf("kage_died_mission", {"lost_name": String(who["name"])}))
+			txt += " " + Lang.tf("kage_died", {"old": String(who["name"])})
 		sq["power"] = Kage._sum_pow(sq)
 	if randf() < 0.4:
 		_aka_bilgi(1)
-		txt += "\n" + L().t("Yine de elleri boş dönmediler.") + "\n" + aka_rapor_metni()
+		txt += "\n" + L().t("$kage_still_they_didnt_come_back_empty$") + "\n" + aka_rapor_metni()
 	_aka_rapor(false, txt)
 
 
@@ -461,7 +461,7 @@ static func _aka_bilgi(n: int) -> void:
 	if int(a["kad"]) >= 3:
 		var c: Vector3 = WorldAkatsuki.cave_pos()
 		if c != Vector3.ZERO:
-			Game.profile["waypoint"] = [c.x, c.y, c.z, L().t("Akatsuki sığınağı")]
+			Game.profile["waypoint"] = [c.x, c.y, c.z, L().t("$kage_akatsuki_hideout$")]
 
 
 static func aka_rapor_metni() -> String:
@@ -470,9 +470,9 @@ static func aka_rapor_metni() -> String:
 	if kad >= 1:
 		var ld: Dictionary = WorldAkatsuki.leader()
 		if not ld.is_empty():
-			s.append(L().t("Lider: %s (Güç %d)") % [String(ld["name"]), int(ld["level"])])
+			s.append(Lang.tf("kage_leader_power", {"who": String(ld["name"]), "n": int(ld["level"])}))
 		var ad: Array = WorldAkatsuki.members().filter(func(q): return q != ld).map(func(q): return "%s (%s, %d)" % [String(q["name"]), WR().vn(String(q["village"])), int(q["level"])])
-		s.append(L().t("Üyeler: %s") % (", ".join(PackedStringArray(ad)) if not ad.is_empty() else L().t("yok")))
+		s.append(Lang.tf("kage_members", {"who": (", ".join(PackedStringArray(ad)) if not ad.is_empty() else L().t("yok"))}))
 	if kad >= 2:
 		var hd: Array = []
 		var asg: Dictionary = WorldAkatsuki.D()["assign"]
@@ -483,32 +483,32 @@ static func aka_rapor_metni() -> String:
 				continue
 			var hv := String(((bs.get(b, {}) as Dictionary).get("host", {}) as Dictionary).get("village", ""))
 			hd.append(TailedBeasts._bname(b) + (" (%s)" % WR().vn(hv) if hv != "" else ""))
-		s.append(L().t("Peşinde oldukları: %s") % (", ".join(PackedStringArray(hd)) if not hd.is_empty() else L().t("şu an kimse")))
-		s.append(L().t("Bir yıl boyunca jinchūriki'miz sıkı korumada: örgütün onu alması yarı yarıya zor."))
+		s.append(Lang.tf("kage_they_after", {"kimse": (", ".join(PackedStringArray(hd)) if not hd.is_empty() else L().t("$kage_no_one_right_now$"))}))
+		s.append(L().t("$kage_one_year_our_jinchuriki_under_close$"))
 	if kad >= 3:
-		s.append(L().t("Sığınakları bulundu; yerini haritanızda işaretledim."))
+		s.append(L().t("$kage_we_found_their_hideout_marked_map$"))
 	return "\n".join(PackedStringArray(s))
 
 
 static func _aka_rapor(iyi: bool, txt: String) -> void:
-	Kage.add_log(("✔ " if iyi else "✘ ") + L().t("Akatsuki istihbaratı") + ": " + txt.replace("\n", " · "))
-	Hud.dialog(L().t("ANBU Komutanı"), txt, [])
+	Kage.add_log(("✔ " if iyi else "✘ ") + L().t("$kage_akatsuki_intelligence$") + ": " + txt.replace("\n", " · "))
+	Hud.dialog(L().t("$clans_anbu_commander$"), txt, [])
 	Game.save_soon()
 
 
 static func _intel_report(tgt: String) -> String:
 	var lines := []
-	lines.append(L().t("Casusluk raporu: %s") % WR().vn(tgt))
+	lines.append(Lang.tf("kage_espionage_report", {"village": WR().vn(tgt)}))
 	var kp: Dictionary = CP()._kage_person(tgt)
 	if not kp.is_empty():
-		lines.append(L().t("Kage: %s (Güç %d)") % [String(kp.get("name", "?")), int(kp.get("level", 0))])
+		lines.append(Lang.tf("kage_kage_power", {"who": String(kp.get("name", "?")), "level": int(kp.get("level", 0))}))
 	var ws: Array = WR().wars_of(tgt)
-	lines.append(L().t("Savaştığı köyler: %s") % (", ".join(PackedStringArray(ws.map(func(x): return WR().vn(String(x))))) if not ws.is_empty() else L().t("yok")))
+	lines.append(Lang.tf("kage_at_war_with", {"village": (", ".join(PackedStringArray(ws.map(func(x): return WR().vn(String(x))))) if not ws.is_empty() else L().t("yok"))}))
 	var al: Array = WR().allies_of(tgt)
-	lines.append(L().t("Müttefikleri: %s") % (", ".join(PackedStringArray(al.map(func(x): return WR().vn(String(x))))) if not al.is_empty() else L().t("yok")))
+	lines.append(Lang.tf("kage_allies", {"village": (", ".join(PackedStringArray(al.map(func(x): return WR().vn(String(x))))) if not al.is_empty() else L().t("yok"))}))
 	var plots: Array = CP().clans_of(tgt).filter(func(c): return int(CP().rec(tgt, c).get("plot", 0)) >= 1)
 	if not plots.is_empty():
-		lines.append(L().t("Gizlice toplanan klanlar: %s") % ", ".join(PackedStringArray(plots.map(func(c): return CP().cn(c)))))
+		lines.append(Lang.tf("kage_clans_gathering_secret", {"clan": ", ".join(PackedStringArray(plots.map(func(c): return CP().cn(c))))}))
 	var jin: Array = []
 	var bs: Dictionary = TailedBeasts.beasts()
 	for b in bs:
@@ -517,7 +517,7 @@ static func _intel_report(tgt: String) -> String:
 			jin.append(TailedBeasts._bname(String(b)))
 	if not jin.is_empty():
 		lines.append(L().t("Jinchūriki: %s") % ", ".join(PackedStringArray(jin)))
-	lines.append(L().t("Bir yıl boyunca bu köyle savaşta takımlarımız bir adım önde."))
+	lines.append(L().t("$kage_for_year_our_teams_will$"))
 	return "\n".join(PackedStringArray(lines))
 
 
@@ -525,8 +525,8 @@ static func _intel_report(tgt: String) -> String:
 ## Kıdemli Danışman: sığınma teklifi ve yok etme emri
 static func clan_options(vid: String) -> Array:
 	return [
-		{"label": L().t("Başka köyden bir klanı köye kat"), "cb": func(): _absorb_menu(vid)},
-		{"label": L().t("Bir klanın yok edilmesini emret"), "cb": func(): _purge_menu(vid)},
+		{"label": L().t("$kage_bring_clan_from_another_village$"), "cb": func(): _absorb_menu(vid)},
+		{"label": L().t("$kage_order_destruction_clan$"), "cb": func(): _purge_menu(vid)},
 	]
 
 
@@ -555,12 +555,12 @@ static func _absorb_menu(vid: String) -> void:
 		var v := String(vc[0])
 		var c := String(vc[1])
 		var paid := absorb_paid(v, c)
-		opts.append({"label": (L().t("%s klanı (%s, %d kişi) — %d Ryō") % [CP().cn(c), WR().vn(v), CP().pop(v, c), absorb_cost(v, c)]) + ((L().t(" (ödenen %d)") % paid) if paid > 0 else ""), "cb": func(): absorb(vid, v, c)})
+		opts.append({"label": (Lang.tf("kage_clan_people_ryo", {"clan": CP().cn(c), "village": WR().vn(v), "pop": CP().pop(v, c), "absorb_cost": absorb_cost(v, c)})) + ((Lang.tf("kage_paid", {"paid": paid})) if paid > 0 else ""), "cb": func(): absorb(vid, v, c)})
 	if opts.is_empty():
-		Hud.dialog(L().t("Kıdemli Danışman"), L().t("Şu an başka köyde Kage'sine küsmüş, yurt arayan bir klan yok. Klanların dertleri büyüdükçe kapımızı çalan olur."), [])
+		Hud.dialog(L().t("$beasts_senior_advisor$"), L().t("$kage_right_now_no_clan_another$"), [])
 		return
-	opts.append({"label": L().t("Vazgeç"), "cb": func(): pass})
-	Hud.dialog(L().t("Kıdemli Danışman"), L().t("Kage'sine küsmüş klanlar sığınak arıyor. Onlara ev, mahalle ve koruma sözü veririz; geldikleri köy bunu unutmaz."), opts)
+	opts.append({"label": L().t("$beasts_cancel$"), "cb": func(): pass})
+	Hud.dialog(L().t("$beasts_senior_advisor$"), L().t("$kage_clans_who_have_turned_against$"), opts)
 
 
 ## Sığınma bedeli parça parça ödenebilir (2026-12-10 Discord: "Uchiha 800k, bir kerede imkânsız"): hazineden ya da kendi cebinden
@@ -580,14 +580,14 @@ static func _absorb_pay(vid: String, fr: String, c: String, from_treasury: bool)
 	var have: int = int(k["funds"]) if from_treasury else int(Game.profile.get("ryo", 0))
 	var pay := mini(left, have)
 	if pay <= 0:
-		Hud.msg(L().t("Ödeyecek para yok."), Color(1, 0.6, 0.4))
+		Hud.msg(L().t("$kage_no_money_pay_with$"), Color(1, 0.6, 0.4))
 		return
 	if from_treasury:
 		k["funds"] = int(k["funds"]) - pay
 	else:
 		Game.profile["ryo"] = int(Game.profile["ryo"]) - pay
 	k["absorb_paid"][key] = absorb_paid(fr, c) + pay
-	Hud.msg(L().t("%s klanının sığınağına %d Ryō ödendi (%d / %d).") % [CP().cn(c), pay, absorb_paid(fr, c), absorb_cost(fr, c)], Color(0.95, 0.85, 0.5))
+	Hud.msg(Lang.tf("kage_clan_refuge_paid_ryo", {"clan": CP().cn(c), "pay": pay, "absorb_paid": absorb_paid(fr, c), "absorb_cost": absorb_cost(fr, c)}), Color(0.95, 0.85, 0.5))
 	absorb(vid, fr, c)
 
 
@@ -599,11 +599,11 @@ static func absorb(vid: String, fr: String, c: String) -> void:
 		var left := cost - paid
 		var po := []
 		if int(k["funds"]) > 0:
-			po.append({"label": L().t("Hazineden öde (%d Ryō)") % mini(left, int(k["funds"])), "cb": func(): _absorb_pay(vid, fr, c, true)})
+			po.append({"label": Lang.tf("kage_pay_from_treasury_ryo", {"funds": mini(left, int(k["funds"]))}), "cb": func(): _absorb_pay(vid, fr, c, true)})
 		if int(Game.profile.get("ryo", 0)) > 0:
-			po.append({"label": L().t("Kendi cebinden öde (%d Ryō)") % mini(left, int(Game.profile.get("ryo", 0))), "cb": func(): _absorb_pay(vid, fr, c, false)})
-		po.append({"label": L().t("Sonra"), "cb": func(): pass})
-		Hud.dialog(L().t("Kıdemli Danışman"), L().t("%s klanının sığınma bedeli %d Ryō; şimdiye dek %d ödendi, %d kaldı. Parça parça ödeyebilirsiniz; ödenen kaybolmaz.") % [CP().cn(c), cost, paid, left], po)
+			po.append({"label": Lang.tf("kage_pay_from_own_pocket_ryo", {"ryo": mini(left, int(Game.profile.get("ryo", 0)))}), "cb": func(): _absorb_pay(vid, fr, c, false)})
+		po.append({"label": L().t("$akatsuki_later$"), "cb": func(): pass})
+		Hud.dialog(L().t("$beasts_senior_advisor$"), Lang.tf("kage_clans_refuge_costs_ryo_paid", {"clan": CP().cn(c), "cost": cost, "paid": paid, "left": left}), po)
 		return
 	(k.get("absorb_paid", {}) as Dictionary).erase(fr + "|" + c)
 	var n: int = CP().pop(fr, c)
@@ -617,9 +617,9 @@ static func absorb(vid: String, fr: String, c: String) -> void:
 	for c2 in CP().clans_of(vid):
 		if c2 != c:
 			CP().change(vid, c2, -3)   # yerleşik klanlar mahalle paylaşımından hoşnut değil
-	Kage.add_log(L().t("%s klanı (%d kişi) %s'den köyümüze sığındı (−%d Ryō).") % [CP().cn(c), n, WR().vn(fr), cost])
-	WR()._news(L().t("%s klanı %s'yi terk edip %s'ye sığındı.") % [CP().cn(c), WR().vn(fr), WR().vn(vid)])
-	Hud.banner(L().t("YENİ KLAN"), L().t("%s klanı köye yerleşti: %d kişi. %s bunu unutmayacak.") % [CP().cn(c), n, WR().vn(fr)], Color(0.95, 0.85, 0.5))
+	Kage.add_log(Lang.tf("kage_clan_people_took_refuge_our", {"clan": CP().cn(c), "n": n, "village": WR().vn(fr), "cost": cost}))
+	WR()._news(Lang.f("kage_clan_left_took_refuge", {"clan": CP().cn(c), "village": WR().vn(fr), "village2": WR().vn(vid)}))
+	Hud.banner(L().t("$kage_new_clan$"), Lang.tf("kage_clan_has_settled_village_people", {"clan": CP().cn(c), "n": n, "village": WR().vn(fr)}), Color(0.95, 0.85, 0.5))
 
 
 static func _purge_menu(vid: String) -> void:
@@ -629,19 +629,19 @@ static func _purge_menu(vid: String) -> void:
 		if c == kc:
 			continue
 		var cc: String = c
-		opts.append({"label": L().t("%s klanı (%d kişi, %d ninja)") % [CP().cn(c), CP().pop(vid, c), LazyFx.g("ClanFolk").ninjas(vid, c).size()], "cb": func(): _purge_confirm(vid, cc)})
-	opts.append({"label": L().t("Vazgeç"), "cb": func(): pass})
-	Hud.dialog(L().t("Kıdemli Danışman"), L().t("...Bunu gerçekten istiyor musunuz, Kage-sama? Hangi klan?"), opts)
+		opts.append({"label": Lang.tf("kage_clan_people_ninja", {"clan": CP().cn(c), "village": CP().pop(vid, c), "village2": LazyFx.g("ClanFolk").ninjas(vid, c).size()}), "cb": func(): _purge_confirm(vid, cc)})
+	opts.append({"label": L().t("$beasts_cancel$"), "cb": func(): pass})
+	Hud.dialog(L().t("$beasts_senior_advisor$"), L().t("$kage_do_really_want_this_kage$"), opts)
 
 
 static func _purge_confirm(vid: String, c: String) -> void:
 	var plot: bool = int(CP().rec(vid, c).get("plot", 0)) >= 1
-	var txt: String = L().t("%s klanının tamamı, çocuklar dahil, bir gecede. ANBU yapar; kimse bilmeyecek. Ama sağ kalan biri olursa intikam peşine düşer, öteki klanlar korkar ve sır sızarsa halk sizi asla affetmez.") % CP().cn(c)
+	var txt: String = Lang.tf("kage_entire_clan_children_included_single", {"clan": CP().cn(c)})
 	if plot:
-		txt += "\n" + L().t("(Klan gizlice darbe hazırlığında: konsey bunu bir ölçüde anlayışla karşılar.)")
-	Hud.dialog(L().t("Kıdemli Danışman"), txt, [
-		{"label": L().t("Emri ver"), "cb": func(): purge(vid, c)},
-		{"label": L().t("Vazgeç"), "cb": func(): pass}])
+		txt += "\n" + L().t("$kage_clan_secretly_preparing_coup_council$")
+	Hud.dialog(L().t("$beasts_senior_advisor$"), txt, [
+		{"label": L().t("$kage_give_order$"), "cb": func(): purge(vid, c)},
+		{"label": L().t("$beasts_cancel$"), "cb": func(): pass}])
 
 
 static func purge(vid: String, c: String) -> void:
@@ -649,7 +649,7 @@ static func purge(vid: String, c: String) -> void:
 	var plot: bool = int(CP().rec(vid, c).get("plot", 0)) >= 1
 	var total: int = CP().pop(vid, c)
 	var spare: int = 1 if randf() < 0.7 else 0   # kanon: biri hep kurtulur
-	var dead: int = CF.kill(vid, c, maxi(0, total - spare), "%s katliamında öldü" % CP().cn(c))
+	var dead: int = CF.kill(vid, c, maxi(0, total - spare), Lang.f("kage_died_massacre", {"clan": CP().cn(c)}))
 	var surv := ""
 	if spare > 0:
 		var left: Array = CF.members(vid, c).filter(func(p): return not p.get("d", false))
@@ -668,12 +668,12 @@ static func purge(vid: String, c: String) -> void:
 		for v in WR().GREAT:
 			if v != vid:
 				WR().change(v, vid, -6)
-		WR()._news(L().t("Söylenti: %s klanı bir gecede yok edildi. Emri köyün Kage'sinin verdiği konuşuluyor.") % CP().cn(c), Color(1, 0.4, 0.4))
+		WR()._news(Lang.f("kage_rumour_clan_was_wiped_out", {"clan": CP().cn(c)}), Color(1, 0.4, 0.4))
 	else:
-		WR()._news(L().t("%s klanı bir gecede yok oldu. Faili bilinmiyor.") % CP().cn(c), Color(1, 0.55, 0.5))
-	var msg: String = L().t("%s klanından %d kişi öldü.") % [CP().cn(c), dead]
+		WR()._news(Lang.f("kage_clan_vanished_single_night_no", {"clan": CP().cn(c)}), Color(1, 0.55, 0.5))
+	var msg: String = Lang.tf("kage_clan_lost_people", {"clan": CP().cn(c), "dead": dead})
 	if surv != "":
-		msg += " " + L().t("Biri kurtuldu: %s. İntikam yemini ettiği söyleniyor.") % surv
-	msg += " " + (L().t("Sır sızdı: halk ve öteki köyler biliyor.") if leaked else L().t("Sır şimdilik saklı."))
-	Kage.add_log(L().t("Yok etme emri: ") + msg)
-	Hud.dialog(L().t("ANBU Komutanı"), msg, [])
+		msg += " " + Lang.tf("kage_one_survived_they_said_have", {"surv": surv})
+	msg += " " + (L().t("$kage_secret_out_people_other_villages$") if leaked else L().t("$kage_secret_safe_for_now$"))
+	Kage.add_log(L().t("$kage_destruction_order$") + msg)
+	Hud.dialog(L().t("$clans_anbu_commander$"), msg, [])

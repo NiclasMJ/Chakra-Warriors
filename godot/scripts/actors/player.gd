@@ -192,10 +192,10 @@ func apply_profile_stats() -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("lay_low") and not e.is_echo() and not Game.paused and not Game.ui_open:
 		lay_low = not lay_low
-		Hud.msg("Lay Low: sinip sessizce ilerliyorsun" if lay_low else "Lay Low kapandı", Color(0.75, 0.8, 0.95), 1.4)
+		Hud.msg("$misc_lay_low_moving_low_silent$" if lay_low else "$misc_lay_low_off$", Color(0.75, 0.8, 0.95), 1.4)
 	if e.is_action_pressed("walk") and not e.is_echo():
 		walking = not walking
-		Hud.msg("Yürüyüş" if walking else "Koşu", Color(0.85, 0.9, 1.0), 1.0)
+		Hud.msg("$misc_walking$" if walking else "$misc_running$", Color(0.85, 0.9, 1.0), 1.0)
 	if Game.paused or Game.ui_open:
 		return
 	if e is InputEventMouseMotion and Game.mouse_cap:
@@ -227,7 +227,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("substitute") and has_status("bind") and "nawanuke_no_jutsu" in Game.profile.get("learned", []):
 		get_viewport().set_input_as_handled()
 		if not Combat.bind_physical(self):
-			Combat.popup_text(global_position + Vector3.UP * 2.2, "Chakra bağı: çözülmez", Color(0.7, 0.7, 0.8))
+			Combat.popup_text(global_position + Vector3.UP * 2.2, "$misc_chakra_bond_unbreakable$", Color(0.7, 0.7, 0.8))
 			return
 		if chakra < 5.0:
 			return
@@ -249,19 +249,19 @@ func _unhandled_input(e: InputEvent) -> void:
 				_fly_ctrl_ms = 0
 				stop_flight()
 				velocity.y = -2.0
-				Hud.msg(LazyFx.g("Lang").t("Yere indin."), Color(0.8, 0.9, 1.0), 1.5)
+				Hud.msg(LazyFx.g("Lang").t("$misc_landed$"), Color(0.8, 0.9, 1.0), 1.5)
 			else:
 				_fly_ctrl_ms = now_ms
 		return
 	if e.is_action_pressed("jump") and not grounded and wall_n == Vector3.ZERO and has_meta("juin_wings_end") and Game.now() < float(get_meta("juin_wings_end")) and Buffs.has("juin2"):
-		start_flight("juin", {"drain": 0.0, "speed": 18.0, "dur": float(get_meta("juin_wings_end")) - Game.now(), "name": "Lanetli Mühür kanatları", "land_stop": true})   # indikten sonra kanatla yeniden havalan
+		start_flight("juin", {"drain": 0.0, "speed": 18.0, "dur": float(get_meta("juin_wings_end")) - Game.now(), "name": "$misc_curse_mark_wings$", "land_stop": true})   # indikten sonra kanatla yeniden havalan
 		return
 	if e.is_action_pressed("jump") and not grounded and wall_n == Vector3.ZERO and has_meta("wing_flight"):
 		start_flight("susanoo", get_meta("wing_flight"))
 		return
 	# Altı Yol gücü (kanon: Naruto, Sasuke, Obito, Madara modda süzülür): havada Space → uçuş; bedel modun kendisi, chakra yemez
 	if e.is_action_pressed("jump") and not grounded and wall_n == Vector3.ZERO and (Buffs.has("rikudo_sennin") or Buffs.has("rikudo_senjutsu")):
-		start_flight("rikudo", {"drain": 0.0, "speed": 22.0, "lift": 9.0, "name": "Altı Yol uçuşu", "land_stop": true})
+		start_flight("rikudo", {"drain": 0.0, "speed": 22.0, "lift": 9.0, "name": "$misc_six_paths_flight$", "land_stop": true})
 		return
 	if dal != null and dal.ucus:   # daldan dala uçuyor: Ctrl sıradaki dalı sıraya alır, başka hareket yok
 		if e.is_action_pressed("leap") and not e.is_echo():
@@ -277,7 +277,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		_show_leap_ui(false)
 		if e.is_action_pressed("leap") and Game.now() > _no_leap_msg:
 			_no_leap_msg = Game.now() + 2.0
-			Combat.popup_text(global_position + Vector3.UP * 2.2, "Savaşta süper zıplama yok", Color(0.85, 0.85, 0.9))
+			Combat.popup_text(global_position + Vector3.UP * 2.2, "$misc_no_super_jump_battle$", Color(0.85, 0.85, 0.9))
 		return
 	if e.is_action_pressed("leap") and not e.is_echo() and dal != null and not (grounded or swimming) and dal.bas():
 		pass   # dalda / havada: tek basış, işaretli dala
@@ -291,7 +291,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		if not _uzun_acik():   # uzun atlama Hız 80'de açılır (2026-12-31 kullanıcı); işaretli dala / çatıya dokunuş herkeste
 			if not ((grounded or limb_on) and dal != null and not dal.hedef.is_empty() and dal._hemen()) and Game.now() > _no_leap_msg:
 				_no_leap_msg = Game.now() + 4.0
-				Hud.msg(LazyFx.g("Lang").t("Uzun atlama Hız ustalığı 80'de açılır (şu an %d).") % int(Mastery.get_v(Game.profile, "hiz")), Color(1.0, 0.85, 0.5), 3.5)
+				Hud.msg(Lang.tf("misc_super_jump_unlocks_speed_mastery_80", {"n": int(Mastery.get_v(Game.profile, "hiz"))}), Color(1.0, 0.85, 0.5), 3.5)
 			return
 		if (grounded or swimming) and wall_n == Vector3.ZERO:
 			leap_charge = 0.0
@@ -655,7 +655,7 @@ func _show_leap_ui(on: bool) -> void:
 		leap_bar.max_value = 1.0
 		leap_bar.position = Vector2(-90, 60)
 		leap_ui.add_child(leap_bar)
-		var l = LazyFx.g("UI").label("SÜPER ZIPLAMA", 13, Color(0.75, 0.95, 1.0), HORIZONTAL_ALIGNMENT_CENTER)
+		var l = LazyFx.g("UI").label("$misc_super_jump$", 13, Color(0.75, 0.95, 1.0), HORIZONTAL_ALIGNMENT_CENTER)
 		l.position = Vector2(-90, 40)
 		l.size = Vector2(180, 18)
 		leap_ui.add_child(l)
@@ -889,7 +889,7 @@ func _ground_air_move(dt: float) -> void:
 	if turbo and not was_turbo:
 		FX.speed_lines(global_position + Vector3.UP, wish)
 		Sfx.play("whoosh", global_position, 0.7)
-		Hud.msg("Ninja koşusu: tam hız!", Color(0.7, 0.9, 1.0), 1.2)
+		Hud.msg("$misc_ninja_run_full_speed$", Color(0.7, 0.9, 1.0), 1.2)
 	was_turbo = turbo
 	if combat and combat.has_method("move_override") and combat.move_override(dt):
 		pass
@@ -1092,7 +1092,7 @@ func start_flight(src: String, cfg := {}) -> void:
 	velocity.y = maxf(velocity.y, 6.0)
 	if not String(src) in ["kami", "hiko_tsubasa", "yuki_ita", "rikudo"]:   # kâğıt kanat havalanışı dumansız (kâğıt savrulur); Altı Yol sessiz süzülür
 		FX.smoke_puff(global_position + Vector3.UP * 0.3, 0.8, 10)
-	Hud.msg(LazyFx.g("Lang").t("%s: Space yüksel, Ctrl alçal, Shift hızlan; yere yakınken çift Ctrl ile in") % LazyFx.g("Lang").t(String(cfg.get("name", "Uçuş"))), Color(0.8, 0.9, 1.0), 3.5)
+	Hud.msg(Lang.tf("misc_space_rise_ctrl_descend_shift", {"who": LazyFx.g("Lang").t(String(cfg.get("name", "$misc_flight$")))}), Color(0.8, 0.9, 1.0), 3.5)
 
 
 func stop_flight() -> void:
@@ -1125,7 +1125,7 @@ func _fly_move(dt: float) -> void:
 	chakra -= drain * dt
 	if chakra <= 0.0 or (fly_cfg.has("dur") and fly_cfg["t"] > float(fly_cfg["dur"])):
 		chakra = maxf(chakra, 0.0)
-		Hud.msg("Uçuş bitti" + (" (chakra tükendi)" if chakra <= 0.0 else ""), Color(0.9, 0.8, 0.6))
+		Hud.msg("$misc_flight_ended$" + ("$misc_out_chakra$" if chakra <= 0.0 else ""), Color(0.9, 0.8, 0.6))
 		stop_flight()
 		return
 	var wish = wish_dir()
@@ -1550,7 +1550,7 @@ func _limb_move(dt: float) -> void:
 	LazyFx.g("Mastery").gain(Game.profile, "chakra", dt * 0.02)
 	if chakra <= 0.0:
 		chakra = 0.0
-		Hud.msg("Chakra tükendi: ayakların daldan kaydı.", Color(1, 0.6, 0.5), 2.5)
+		Hud.msg("$misc_out_chakra_feet_slipped_off$", Color(1, 0.6, 0.5), 2.5)
 		velocity = wall_n * 2.0
 		_leave_wall()
 		wall_cd = 0.8
@@ -1962,9 +1962,9 @@ func take_hit(info: Dictionary) -> void:
 			info["dmg"] = float(info.get("dmg", 5.0)) * 0.35
 			for s in ["stun", "launch", "knock", "bind"]:
 				info.erase(s)
-			Combat.popup_text(global_position + Vector3.UP * 2.1, "Sıyırdı", Color(1.0, 0.75, 0.5))
+			Combat.popup_text(global_position + Vector3.UP * 2.1, "$misc_grazed$", Color(1.0, 0.75, 0.5))
 		else:
-			Combat.popup_text(global_position + Vector3.UP * 2.1, "Iska!", Color(0.75, 0.9, 1.0))
+			Combat.popup_text(global_position + Vector3.UP * 2.1, "$misc_miss$", Color(0.75, 0.9, 1.0))
 			chakra = minf(max_chakra, chakra + EVADE_COST)   # tam zamanında kaçış: chakrası geri gelir
 			return
 	# hazır Kawarimi (jutsu yuvası): darbeyi kütük alır, rakibin arkasında belirirsin (Q'daki sistemin kendisi; düşmanla aynı)
@@ -2052,7 +2052,7 @@ func apply_status(n: String, d: float) -> void:
 		d /= 1.0 + LazyFx.g("Stats").skill(Game.profile, "gen_resist")  # genjutsu direnci
 		if n != "bind" and LazyFx.g("Stats").has_unlock(Game.profile, "kai") and not statuses.has("_kai_tip"):
 			statuses["_kai_tip"] = 30.0
-			Hud.msg("Genjutsu! [Q] Kai ile çöz", Color(0.8, 0.6, 1.0), 2.0)
+			Hud.msg("$misc_genjutsu_break_with_q_kai$", Color(0.8, 0.6, 1.0), 2.0)
 	d = Combat.cc_dur(self, n, d)
 	if d <= 0.0:
 		return
@@ -2200,7 +2200,7 @@ func sit(at: Vector3) -> void:
 	velocity = Vector3.ZERO
 	model.play("sit", 0.2)
 	input_locked = 2.0
-	Hud.msg("Salıncakta sallanıyorsun... Akademinin bahçesi çok huzurlu.", Color(0.9, 0.9, 0.8))
+	Hud.msg("$misc_swing_swing_academy_yard_so$", Color(0.9, 0.9, 0.8))
 
 
 ## Rütbeye göre yaş: Akademi=çocuk, Genin=genç, Chunin=delikanlı, Jonin+=yetişkin

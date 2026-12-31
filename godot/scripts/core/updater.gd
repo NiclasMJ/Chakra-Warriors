@@ -64,9 +64,9 @@ func _on_info(result: int, code: int, _h: PackedStringArray, body: PackedByteArr
 	var notes = String(d.get("body", "")).replace("**", "").replace("### ", "").replace("## ", "").strip_edges()   # markdown işaretleri pencerede çıplak görünmesin
 	if notes.length() > 600:
 		notes = notes.left(600) + "..."
-	Hud.dialog("Yeni Sürüm: %s" % tag, LazyFx.g("Lang").t("Şu an v%s oynuyorsun. Yeni sürüm hazır; yalnız değişen dosyalar iner.") % Game.version + "\n\n" + notes, [
-		{"label": "İndir ve güncelle", "cb": _open_launcher},
-		{"label": "Sonra", "cb": func(): pass}])
+	Hud.dialog(Lang.f("misc_new_version", {"tag": tag}), Lang.tf("misc_playing_v_right_now_new", {"version": Game.version}) + "\n\n" + notes, [
+		{"label": "$misc_download_update$", "cb": _open_launcher},
+		{"label": "$akatsuki_later$", "cb": func(): pass}])
 	# pencere ana menünün yerini alır: hangi yolla kapanırsa kapansın (Sonra / Kapat / Esc) menü geri gelir
 	var n: int = Hud.dialog_layer.get_child_count()
 	if n > 0:

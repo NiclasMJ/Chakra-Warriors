@@ -81,7 +81,7 @@ static func written(cfg: Dictionary, done: Callable) -> void:
 	v.position = Vector2(56, 40)
 	v.custom_minimum_size = Vector2(750, 0)
 	paper.add_child(v)
-	v.add_child(_ink_label("試験   " + String(cfg.get("title", "Yazılı Sınav")), 26, INK, true))
+	v.add_child(_ink_label("試験   " + String(cfg.get("title", "$progress_written_exam$")), 26, INK, true))
 	v.add_child(_ink_label(String(cfg.get("subtitle", "")), 15, Color(INK, 0.75)))
 	var head = UI.hbox(14)
 	var qnum = _ink_label("", 16, RED_INK, true)
@@ -120,22 +120,22 @@ static func written(cfg: Dictionary, done: Callable) -> void:
 		for c in bottom.get_children():
 			c.queue_free()
 		hint.text = ""
-		strikes.text = ("   Uyarı: %s" % "✗".repeat(int(st["caught"]))) if int(st["caught"]) > 0 else ""
+		strikes.text = (Lang.f("progress_warning", {"caught": "✗".repeat(int(st["caught"]))})) if int(st["caught"]) > 0 else ""
 		if int(st["i"]) >= qs.size():
 			if cfg.get("q10", false):
-				qnum.text = "10. SORU"
-				qlbl.text = "Son soruyu almadan önce karar vermelisin. Kabul edip yanlış cevaplarsan, bir daha asla bu sınava giremezsin ve sonsuza dek Genin kalırsın. Reddedersen sen ve takımın şimdi elenirsiniz."
-				opts.add_child(UI.ink_button("Soruyu alıyorum. Bir ninja asla geri adım atmaz.", func():
+				qnum.text = "$progress_question_10$"
+				qlbl.text = "$progress_must_decide_before_taking_last$"
+				opts.add_child(UI.ink_button("$progress_ill_take_question_ninja_never$", func():
 					st["q10"] = "kabul"
 					finish.call(), 720))
-				opts.add_child(UI.ink_button("Reddediyorum (takımla birlikte çekil)", func():
+				opts.add_child(UI.ink_button("$progress_i_refuse_withdraw_with_team$", func():
 					st["q10"] = "ret"
 					finish.call(), 720))
 				return
 			finish.call()
 			return
 		var q: Array = qs[int(st["i"])]
-		qnum.text = "Soru %d / %d" % [int(st["i"]) + 1, qs.size() + (1 if cfg.get("q10", false) else 0)]
+		qnum.text = Lang.f("progress_question", {"n": int(st["i"]) + 1, "false": qs.size() + (1 if cfg.get("q10", false) else 0)})
 		qlbl.text = String(q[0])
 		var letters = ["A", "B", "C", "D", "E"]
 		for k in (q[1] as Array).size():
@@ -147,22 +147,22 @@ static func written(cfg: Dictionary, done: Callable) -> void:
 				st["show"].call(), 720))
 		var cheat = int(cfg.get("cheat", 0))
 		if cheat > 0:
-			var txt = "👁 Dōjutsu / sensör ile yan sıradakinin kâğıdını oku" if cheat >= 2 else "Yan sıradakinin kâğıdına çaktırmadan bak (riskli)"
+			var txt = "$progress_read_neighbours_paper_with_dojutsu$" if cheat >= 2 else "$progress_sneak_look_at_neighbours_paper$"
 			bottom.add_child(UI.ink_button(txt, func():
 				var risk = 0.08 if cheat >= 2 else 0.35
 				st["cheated"] = int(st["cheated"]) + 1
 				if randf() < risk:
 					st["caught"] = int(st["caught"]) + 1
 					hint.add_theme_color_override("font_color", RED_INK)
-					hint.text = "Gözetmen: \"%s, sırandaki numaraya bakıyorum... İkinci uyarıda takımınla dışarıdasın.\" (−2 puan)" % Game.profile.get("name", "Aday")
+					hint.text = Lang.f("progress_proctor_im_watching_seat_number", {"who": Game.profile.get("name", "$progress_candidate$")})
 					Sfx.play("hurt", null, 1.3, 0.4)
 					if int(st["caught"]) >= 3:
 						st["correct"] = 0
 						finish.call()
-					strikes.text = "   Uyarı: %s" % "✗".repeat(int(st["caught"]))
+					strikes.text = Lang.f("progress_warning", {"caught": "✗".repeat(int(st["caught"]))})
 				else:
 					hint.add_theme_color_override("font_color", Color(0.25, 0.3, 0.55))
-					hint.text = "Kâğıtta işaretli cevap: %s) %s" % [letters[int(q[2])], q[1][int(q[2])]], 720))
+					hint.text = Lang.f("progress_answer_marked_paper", {"letters": letters[int(q[2])], "text": q[1][int(q[2])]}), 720))
 	st["show"].call()
 	# geri sayım
 	var tick = Game.safe_loops(bg.create_tween(), int(st["t"]) + 1)
@@ -178,7 +178,7 @@ static func written(cfg: Dictionary, done: Callable) -> void:
 
 
 ## Sonuç kartı: rows [[başlık, değer, iyi_mi], ...]
-static func scorecard(title: String, rows: Array, verdict: String, passed: bool, on_close: Callable, button_text := "Devam") -> void:
+static func scorecard(title: String, rows: Array, verdict: String, passed: bool, on_close: Callable, button_text := "$missions_continue$") -> void:
 	_pause()
 	var bg = Menus._full(0.6)
 	var v = Menus._center_panel(bg, 640)
@@ -232,7 +232,7 @@ static func choose_cards(title: String, subtitle: String, cards: Array, on_pick:
 		cv.add_child(d)
 		cv.add_child(UI.spacer(0, 0, true))
 		var cid = c["id"]
-		cv.add_child(UI.primary("Seç", func():
+		cv.add_child(UI.primary("$progress_select$", func():
 			_resume()
 			on_pick.call(cid), 120))
 		grid.add_child(card)
@@ -251,7 +251,7 @@ static func bracket(title: String, pairs: Array, note: String, on_close: Callabl
 		var card = UI.card(UI.ACCENT if String(pr[2]) == "" else UI.LINE)
 		var h = UI.hbox(12)
 		card.add_child(h)
-		h.add_child(UI.label("Maç %d" % (i + 1), 15, UI.MUTED))
+		h.add_child(UI.label(Lang.f("progress_match", {"n": (i + 1)}), 15, UI.MUTED))
 		for k in 2:
 			var nm = String(pr[k])
 			var won = String(pr[2]) == nm
@@ -266,7 +266,7 @@ static func bracket(title: String, pairs: Array, note: String, on_close: Callabl
 	v.add_child(nl)
 	var row = UI.hbox(0)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_child(UI.primary("Arenaya çık", func():
+	row.add_child(UI.primary("$progress_enter_arena$", func():
 		_resume()
 		on_close.call(), 260, "sword"))
 	v.add_child(row)

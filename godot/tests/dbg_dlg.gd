@@ -9,7 +9,7 @@ func _btns() -> Array:
 
 func _press(prefix: String) -> bool:
 	for b in Hud.dialog_layer.find_children("*", "Button", true, false):
-		if String(b.text).begins_with(prefix):
+		if Lang.src(String(b.text)).begins_with(prefix):
 			b.pressed.emit()
 			return true
 	return false

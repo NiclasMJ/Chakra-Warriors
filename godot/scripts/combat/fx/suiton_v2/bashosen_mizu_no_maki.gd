@@ -58,7 +58,7 @@ static func _yelpaze(pj, c: Node3D, v: Dictionary) -> void:
 			r.queue_free())
 	if c is Player:
 		c.chakra = maxf(0.0, c.chakra - c.max_chakra * 0.15)
-		Combat.popup_text(c.global_position + Vector3.UP * 2.4, "Bashōsen chakranı emiyor!", Color(0.95, 0.85, 0.5))
+		Combat.popup_text(c.global_position + Vector3.UP * 2.4, "$combat_bashosen_draining_chakra$", Color(0.95, 0.85, 0.5))
 	pj.busy(c, 1.1)
 	pj.anim(c, "slash_a", 1.0)
 	if v.is_empty():

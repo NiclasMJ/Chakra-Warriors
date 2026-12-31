@@ -1084,7 +1084,7 @@ func catch_cat(cat: Node3D) -> void:
 	_pose(pl, "grab_low", {"sit": "seiza", "anim": "idle", "at": at, "lift": 0.0})
 	await _wait(0.42)
 	Sfx.play("pickup", at, 0.8, 1.4)
-	Combat.popup_text(at + Vector3.UP * 0.9, "Miyaaav!!", Color(1.0, 0.9, 0.6))
+	Combat.popup_text(at + Vector3.UP * 0.9, "$missions_meeeow$", Color(1.0, 0.9, 0.6))
 	st[pl]["pop"] = st[pl]["t"]
 	var t := 0.0
 	while t < 1.3:   # çırpınır
@@ -1119,7 +1119,7 @@ func catch_cat(cat: Node3D) -> void:
 	rider_yaw = PI * 0.5
 	rider_off = Vector3(0.19, 1.38, -0.03)
 	Missions.pickups.append(vis)
-	Hud.msg("Mikan omzuna tırmandı. Tırnakları yeleğinde... sahibine götür.", Color(1.0, 0.9, 0.7), 5.0)
+	Hud.msg("$missions_mikan_climbed_onto_shoulder_claws$", Color(1.0, 0.9, 0.7), 5.0)
 	_release_player()
 	busy_run = false
 	Missions.on_cat_caught()
@@ -1243,7 +1243,7 @@ func _kid_tick(dt: float) -> void:
 					kid.model.anim.play(CharacterModel.ANIM["getup"], 0.0, -2.2, true)   # yere kapaklanır
 					kid.model.overlay.foot_ik = false
 					Sfx.play("punch", kid.global_position, 0.4, 1.4)
-					_say(kid, "Ayy!", 1.2)
+					_say(kid, "$missions_ow$", 1.2)
 				else:
 					var tp = pl.global_position - kid.global_position
 					tp.y = 0
@@ -1251,32 +1251,32 @@ func _kid_tick(dt: float) -> void:
 					_pose(kid, "kick", {"anim": "idle"})
 					kid_play["vel"] = tp.normalized() * clampf(tp.length() * 1.15, 4.0, 11.0) + Vector3.UP * 2.6
 					Sfx.play("punch", ball.global_position, 0.5, 1.5)
-					_say(kid, ["Tut bakalım!", "Sana geliyor!", "Vur vur vur!"].pick_random(), 2.0)
+					_say(kid, ["$missions_catch$", "$missions_coming_way$", "$missions_hit_hit_hit$"].pick_random(), 2.0)
 					kid_play["state"] = "wait"
 					kid_play["t"] = 0.0
-					_ball_it("[F] Topa vur", "ball", ball.global_position, ball)
+					_ball_it("$missions_f_kick_ball$", "ball", ball.global_position, ball)
 		"wait":   # top oyuncuda: çocuk zıplayarak bekler
 			if float(kid_play["t"]) > 0.6 and st.has(kid) and String(st[kid]["k"]) == "kick":
 				_pose(kid, "cheer", {"anim": "idle"})
 			_look_at(kid, pl.global_position, dt * 6.0)
 			if float(kid_play["t"]) > 9.0 and st.has(kid) and not kid_play.get("nag", false):
 				kid_play["nag"] = true
-				_say(kid, "Hadiii, vursana!", 2.4)
+				_say(kid, "$missions_come_ooon_kick$", 2.4)
 		"fall":
 			if float(kid_play["t"]) > 1.0:
 				kid_play["state"] = "cry"
 				kid_play["t"] = 0.0
 				_oyna(kid, "idle", 0.3)
 				_pose(kid, "cry", {"anim": "idle", "sit": "agura"})
-				_say(kid, "Uwaaaaah! Dizim!", 3.5)
-				_ball_it("[F] Teselli et", "comfort", kid.global_position + Vector3.UP * 0.3, kid)
+				_say(kid, "$missions_waaaah_my_knee$", 3.5)
+				_ball_it("$missions_f_comfort_him$", "comfort", kid.global_position + Vector3.UP * 0.3, kid)
 		"cry":
 			if fmod(float(kid_play["t"]), 0.5) < dt and is_instance_valid(kid):
 				for sd in [-1.0, 1.0]:
 					FX.burst(_bone(kid, "Head") + _fd(kid) * 0.1 + _fd(kid).cross(Vector3.UP).normalized() * 0.05 * sd, {"amount": 2, "life": 0.5, "size": 0.035, "vmin": 0.4, "vmax": 1.0, "gravity": Vector3(0, -6, 0),
 						"colors": [Color(0.6, 0.85, 1.0, 1), Color(0.6, 0.85, 1.0, 0)]})
 			if fmod(float(kid_play["t"]), 4.0) < dt and float(kid_play["t"]) > 3.0:
-				_say(kid, ["Anneeee!", "Çok acıyooor!", "Uwaaah!"].pick_random(), 2.4)
+				_say(kid, ["$missions_mommyyy$", "$missions_hurts_so_muuuch$", "$missions_waaah$"].pick_random(), 2.4)
 		"happy":
 			if float(kid_play["t"]) > 2.2:
 				_clear_pose(kid)
@@ -1314,7 +1314,7 @@ func _act_ball(it: Dictionary) -> void:
 	kid_play["nag"] = false
 	kid_play["it"] = {}
 	_clear_pose(kid)
-	_say(kid, ["Güzel vuruş!", "Vaay! Bir daha!", "Hahaha!"].pick_random(), 2.0)
+	_say(kid, ["$missions_nice_kick$", "$missions_wow_again$", "Hahaha!"].pick_random(), 2.0)
 
 
 ## Düşüp ağlayan çocuğu teselli et: yanına çök, başını okşa; çocuk gözünü siler, ayağa kalkar
@@ -1327,20 +1327,20 @@ func _act_comfort(it: Dictionary) -> void:
 	_look_at(kid, pl.global_position)
 	_pose(pl, "pat_kid", {"sit": "seiza", "anim": "idle", "with": kid, "lift": 0.0})
 	await _wait(0.7)
-	Combat.popup_text(pl.global_position + Vector3.UP * 1.5, "Geçti, geçti. Ninjalar ağlamaz... çoğu zaman.", Color(0.8, 0.95, 1.0))
+	Combat.popup_text(pl.global_position + Vector3.UP * 1.5, "$missions_there_there_ninja_dont_cry$", Color(0.8, 0.95, 1.0))
 	await _wait(1.9)
 	kid_play["state"] = "happy"
 	kid_play["t"] = 0.0
 	kid_play["it"] = {}
 	_pose(kid, "cheer", {"anim": "idle"})
-	_say(kid, "...Acımıyor artık! Sen iyi bir ninjasın!", 2.6)
+	_say(kid, "$missions_doesnt_hurt_anymore_youre_good$", 2.6)
 	await _wait(0.5)
 
 
 # ====================================================================== sokak satıcısından atıştırmalık
 ## Tezgâh türü (BuildKonoha._market_stall: 0 meyve-sebze, 1 balık, 2 dango) -> [ad, fiyat, satıcının sözü]
-const SNACKS := {0: ["Ringo", 10, "Dalından bu sabah koptu. Afiyet olsun!"], 1: ["Yakizakana", 20, "Mangaldan yeni çıktı, dikkat et sıcak!"],
-	2: ["Dango", 15, "Üç renk, üç tat. Afiyet olsun!"]}
+const SNACKS := {0: ["Ringo", 10, "$missions_picked_off_branch_this_morning$"], 1: ["Yakizakana", 20, "$missions_fresh_off_grill_careful_its$"],
+	2: ["Dango", 15, "$missions_three_colors_three_flavors_enjoy$"]}
 
 
 ## Atıştırmalığın modeli: kök + ısırıldıkça eksilen parçalar (yukarıdan aşağı). Yerel +Y ağza doğru.
@@ -1379,7 +1379,7 @@ func buy_snack(v: Node3D, kind: int) -> void:
 	var sn: Array = SNACKS[kind]
 	var price: int = int(sn[1])
 	if int(Game.profile["ryo"]) < price:
-		Hud.dialog(v.display, "Kusura bakma, %d Ryō lazım." % price, [])
+		Hud.dialog(v.display, Lang.f("missions_sorry_need_ryo", {"cost": price}), [])
 		return
 	busy_run = true
 	var pl = Game.player
@@ -1498,7 +1498,7 @@ func buy_snack(v: Node3D, kind: int) -> void:
 	pl.chakra = minf(pl.max_chakra, pl.chakra + pl.max_chakra * 0.3)
 	Aging.feed(0.02)
 	LazyFx.g("ClanMech").on_eat()
-	Hud.msg(LazyFx.g("Lang").t("%s yedin: can ve chakra biraz doldu.") % String(sn[0]), Color(1.0, 0.9, 0.6))
+	Hud.msg(Lang.tf("missions_ate_some_health_chakra_restored", {"text": String(sn[0])}), Color(1.0, 0.9, 0.6))
 	_release_player()
 	busy_run = false
 
@@ -1524,7 +1524,7 @@ func pet_animal(an: Node3D) -> void:
 	await _wait(0.6)
 	if is_instance_valid(an):
 		Sfx.play("th_dog" if an.is_dog else "pickup", an.global_position, 0.5, 1.2 if an.is_dog else 1.9)
-		Combat.popup_text(an.global_position + Vector3.UP * 0.8, "Hav! Hav!" if an.is_dog else "Mrrr...", Color(1.0, 0.9, 0.6))
+		Combat.popup_text(an.global_position + Vector3.UP * 0.8, "$missions_woof_woof$" if an.is_dog else "$missions_purrr$", Color(1.0, 0.9, 0.6))
 	await _wait(1.9)
 	if is_instance_valid(an):
 		Combat.popup_text(an.global_position + Vector3.UP * 0.8, "♥", Color(1.0, 0.45, 0.55))
@@ -1562,7 +1562,7 @@ func walk_back(npc: Node3D) -> void:
 	var to = pl.global_position - npc.global_position
 	to.y = 0
 	var tgt = pl.global_position - to.normalized() * 2.2
-	_say(npc, "Geldim, geldim! Bir şey olmadı ya?", 3.0)
+	_say(npc, "$missions_im_here_im_here_nothing$", 3.0)
 	await _go_w(npc, tgt, 2.3, false, 0.3)
 	if is_instance_valid(npc):
 		npc.home = npc.global_position
@@ -1693,7 +1693,7 @@ func _build_clue(root: Node3D, idx: int, _rng: RandomNumberGenerator, ck := "") 
 
 ## Soruşturmada aranan eşyanın ipucu türü
 static func clue_kind(item: String) -> String:
-	var n = item.to_lower()
+	var n = Lang.src(item).to_lower()
 	for pair in [["pirinç", "rice"], ["şişe", "vial"], ["zehir", "vial"], ["bez", "rag"], ["çanta", "bag"], ["kukla", "puppet"], ["kil", "clay"], ["makbuz", "receipt"]]:
 		if String(pair[0]) in n:
 			return String(pair[1])
@@ -1703,20 +1703,20 @@ static func clue_kind(item: String) -> String:
 ## İncelenince oyuncunun çıkardığı sonuç
 static func clue_find(ck: String, n := 3) -> String:
 	return String({
-		"prints": "Ayak izleri... %d kişi, yükleri ağır. Köyden uzaklaşıyorlar." % n,
-		"ash": "Sönmüş ateş, kül daha ılık. Kampları uzakta değil.",
-		"bandana": "Dala takılmış yırtık bir bandana. Bir çetenin işareti.",
-		"rice": "Yırtık çuvaldan dökülen pirinç... iz buradan dağa doğru uzanıyor.",
-		"vial": "Boş şişe, dibinde mor tortu. Çevresindeki ot bile kurumuş: zehir bu.",
-		"rag": "Yağa bulanmış yanık bezler, devrik bir yağ testisi. Bu yangın kaza değil.",
-		"bag": "Yırtık bir yolcu çantası; eşyalar saçılmış, para kesesi yok. Sahibi kendi isteğiyle gitmemiş.",
-		"puppet": "Kopmuş bir kukla kolu... eklemi zorlanmış, chakra ipi kesilmiş.",
-		"clay": "Kil topakları ve kumdan sararmış bir eldiven. Fıçıları kurcalayan buradan geçmiş.",
-		"receipt": "Yağmurda ıslanmış makbuzlar: çalıntı malın kime satıldığı yazıyor.",
-		"sandal": "Küçük bir sandalet ve sürüklenme izi... Çocuk bayıltılıp taşınmış.",
-		"skin": "Yılan gömleği. Ama bu boyda bir yılan... sıradan bir hayvan değil, çağrılmış bir canavar.",
-		"needle": "Senbonlar, uçları mor. Kukla mekanizmasından fırlatılmış zehirli iğneler.",
-	}.get(ck, "Bir iz..."))
+		"prints": Lang.f("missions_footprints_people_heavily_laden_heading", {"n": n}),
+		"ash": "$missions_dead_fire_ash_still_warm$",
+		"bandana": "$missions_torn_bandana_caught_branch_gangs$",
+		"rice": "$missions_rice_spilling_from_torn_sack$",
+		"vial": "$missions_empty_bottle_with_purple_residue$",
+		"rag": "$missions_burnt_oil_soaked_rags_tipped$",
+		"bag": "$missions_torn_travel_bag_belongings_scattered$",
+		"puppet": "$missions_broken_off_puppet_arm_joint$",
+		"clay": "$missions_lumps_clay_sand_yellowed_glove$",
+		"receipt": "$missions_rain_soaked_receipts_they_say$",
+		"sandal": "$missions_small_sandal_drag_marks_child$",
+		"skin": "$missions_shed_snakeskin_but_snake_this$",
+		"needle": "$missions_senbon_with_purple_tips_poison$",
+	}.get(ck, "$missions_trace$"))
 
 
 static func stone_c() -> Color:
@@ -1730,7 +1730,7 @@ func _act_examine(it: Dictionary) -> void:
 	await _stand_at(w, 0.75)
 	_pose(pl, "examine", {"sit": "seiza", "anim": "idle", "at": w.global_position + Vector3.UP * (0.45 if String(it.get("ck", ["prints", "ash", "bandana"][int(it.get("clue", 0)) % 3])) == "bandana" else 0.0), "lift": 0.0})
 	await _wait(1.3)
-	Combat.popup_text(pl.global_position + Vector3.UP * 1.6, String(it.get("find", "Bir iz...")), Color(0.85, 0.95, 1.0))
+	Combat.popup_text(pl.global_position + Vector3.UP * 1.6, String(it.get("find", "$missions_trace$")), Color(0.85, 0.95, 1.0))
 	Sfx.play("pickup", w.global_position, 0.5, 1.5)
 	await _wait(1.5)
 
@@ -1871,7 +1871,7 @@ func cower(npc: Node3D, on: bool) -> void:
 	if on and not has:
 		npc.hold_anim = "crouch"
 		_pose(npc, "cower", {})
-		_say(npc, ["Hiii! Haydutlar!", "Malıma dokunmayın!", "Ninja! Bir şey yap!"].pick_random(), 2.6)
+		_say(npc, ["$missions_eek_bandits$", "$missions_dont_touch_my_goods$", "$missions_ninja_do_something$"].pick_random(), 2.6)
 	elif not on and has:
 		npc.hold_anim = ""
 		_clear_pose(npc)
@@ -1928,7 +1928,7 @@ func _dog_tick(dt: float) -> void:
 			var tp = pl.global_position - dog.global_position
 			dog.rotation.y = atan2(-tp.x, -tp.z)
 			dog.rotation.x = -0.15
-			Combat.popup_text(dog.global_position + Vector3.UP * 1.2, "Hav! Hav!", Color(1.0, 0.95, 0.8))
+			Combat.popup_text(dog.global_position + Vector3.UP * 1.2, "$missions_woof_woof$", Color(1.0, 0.95, 0.8))
 			Sfx.play("punch", dog.global_position, 0.3, 1.8)
 		elif float(dog_d["bark"]) < 3.6:
 			dog.rotation.x = lerpf(dog.rotation.x, 0.3, minf(1.0, dt * 5.0))   # burun yere
@@ -2129,7 +2129,7 @@ func reunite(kid: Node3D, parent: Node3D, lines: Array = []) -> void:
 		dir = _fd(parent)
 	_look_at(parent, kid.global_position)
 	var par_f = parent.get("look") is Dictionary and String(parent.look.get("gender", "m")) == "f"
-	_say(kid, String(lines[0]) if lines.size() > 0 else ("Anne!" if par_f else "Baba!"), 1.6)
+	_say(kid, String(lines[0]) if lines.size() > 0 else ("$missions_mom$" if par_f else "$missions_dad$"), 1.6)
 	await _go_w(kid, parent.global_position + dir.normalized() * 0.42, 5.0, true, 0.08)
 	_look_at(kid, parent.global_position)
 	_look_at(parent, kid.global_position)
@@ -2139,7 +2139,7 @@ func reunite(kid: Node3D, parent: Node3D, lines: Array = []) -> void:
 	else:
 		_pose(parent, "embrace", {"anim": "idle", "with": kid})
 	await _wait(1.0)
-	_say(parent, String(lines[1]) if lines.size() > 1 else "Kızım! Sağsın, şükürler olsun...", 2.4)
+	_say(parent, String(lines[1]) if lines.size() > 1 else "$missions_my_daughter_youre_alive_thank$", 2.4)
 	await _wait(2.2)
 	if is_instance_valid(kid) and is_instance_valid(parent):
 		# kız babasının yanına geçer (ödeme sahnesine yer açılır)
@@ -2213,14 +2213,14 @@ func cheer(list: Array) -> void:
 		_oyna(n, "idle", 0.2)
 		_pose(n, "cheer", {"anim": "idle", "ph": i * 1.7})
 		if i == 0:
-			_say(n, "Kaçtılar! Köy kurtuldu!", 3.0)
+			_say(n, "$missions_they_fled_village_saved$", 3.0)
 		i += 1
 
 
 # ====================================================================== toplanan eşyalar (rastgele görev havuzu)
 ## Eşya adından sınıf: "" ise modeli yok (eski usul toplanır)
 static func item_class(name: String) -> String:
-	var n = name.to_lower()
+	var n = Lang.src(name).to_lower()
 	for pair in [["alın bandı", "band"], ["balık ağı", "net"], ["yağ kabağı", ""], ["mantar", "mushroom"], ["pete", "honey"], ["nehir taşı", "stone"], ["yumurta", "eggs"], ["yuva", "nest"],
 			["oyuncak", "toy"], ["kunai", "kunai"], ["kristal", "crystal"], ["kahraman suyu", "bottle"], ["şişe", "vial"], ["parşömen", "scroll"], ["harita", "map"],
 			["mühür kâğıdı", "tagpaper"], ["mektup", "letter"], ["makbuz", "letter"], ["kayd", "letter"], ["kayıt", "letter"], ["kil", "clay"], ["kukla", "puppet"], ["turna", "crane"],
@@ -2243,7 +2243,7 @@ static func item_label(name: String) -> String:
 	# eşya adı ve fiil çevrilir (İngilizce oyunda "kâğıt fener al" kalıyordu)
 	var L = LazyFx.g("Lang")
 	var nm: String = L.t(name).capitalize()
-	var vb: String = L.t({"cut": "kes", "back": "sırtla", "take": "al"}[item_act(name)])
+	var vb: String = L.t({"cut": "kes", "back": "$missions_carry_back$", "take": "al"}[item_act(name)])
 	return ("[F] %s %s" % [vb, nm.to_lower()]) if L.is_en() else ("[F] %s %s" % [nm, vb])   # İngilizcede fiil önce
 
 
@@ -2481,7 +2481,7 @@ func unload(npc: Node3D) -> void:
 # ====================================================================== iş noktaları (mühür taşı, sandık, mühürlü parşömen)
 ## [F] yazısından nokta türü: "" ise modeli yok (eski usul işaret)
 static func spot_class(label: String) -> String:
-	var l = label.to_lower()
+	var l = Lang.src(label).to_lower()
 	if "hücre kab" in l:
 		return "pod"
 	if "zirve" in l or "bulut" in l:
@@ -2575,7 +2575,7 @@ func _act_spot(it: Dictionary) -> void:
 	var pl = Game.player
 	var w: Node3D = it["node"]
 	var front = w.global_transform.basis.z.normalized()
-	var lab = String(it.get("label", "")).to_lower()
+	var lab = Lang.src(String(it.get("label", ""))).to_lower()
 	match String(it.get("style", "stone")):
 		"chest":
 			await _stand_at(w, 0.85, front)
@@ -2887,16 +2887,16 @@ func hunt_begin(c: Vector3, n: int, label: String, want := "") -> void:
 
 
 func _rack_item() -> void:
-	var it = {"pos": hunt_d["rack_front"] + Vector3.UP * 0.4, "radius": 2.6, "kind": "quest", "label": "[F] Avı askıya as", "qkey": Missions._key(), "qi": 90, "work": "rack", "node": hunt_d["root"]}
+	var it = {"pos": hunt_d["rack_front"] + Vector3.UP * 0.4, "radius": 2.6, "kind": "quest", "label": "$missions_f_hang_game_rack$", "qkey": Missions._key(), "qi": 90, "work": "rack", "node": hunt_d["root"]}
 	hunt_d["rack_it"] = it
 	Interact.add(it)
 
 
 func _prey_dead(p: Prey) -> void:
-	var it = {"pos": p.global_position + Vector3.UP * 0.3, "radius": 2.6, "kind": "quest", "label": "[F] Avı omuzla", "qkey": Missions._key(), "qi": 80, "work": "carcass", "node": p, "silent": true}
+	var it = {"pos": p.global_position + Vector3.UP * 0.3, "radius": 2.6, "kind": "quest", "label": "$missions_f_shoulder_game$", "qkey": Missions._key(), "qi": 80, "work": "carcass", "node": p, "silent": true}
 	Interact.add(it)
 	p.tree_exiting.connect(func(): Interact.items.erase(it))
-	Hud.msg("%s yere serildi. Omuzlayıp avcının askısına götür." % p.display, Color(0.8, 1, 0.8))
+	Hud.msg(Lang.f("missions_down_shoulder_take_hunters_rack", {"display": p.display}), Color(0.8, 1, 0.8))
 
 
 ## Görev işareti: omuzda av varsa askı, yoksa en yakın yaşayan / yerdeki av
@@ -2921,7 +2921,7 @@ func _act_carcass(it: Dictionary) -> void:
 	var pl = Game.player
 	var p: Prey = it["node"]
 	if is_instance_valid(rider):
-		Hud.msg("Omzun dolu: önce taşıdığını bırak.", Color(1, 0.8, 0.5))
+		Hud.msg("$missions_shoulders_full_drop_what_youre$", Color(1, 0.8, 0.5))
 		Interact.add(it)
 		return
 	await _stand_at(p, 0.75)
@@ -2954,7 +2954,7 @@ func _act_carcass(it: Dictionary) -> void:
 	rider = p
 	rider_kind = "prey"
 	_clear_pose(pl)
-	Hud.float_text("Av omuzda", Color(0.8, 1, 0.8))
+	Hud.float_text("$missions_game_shoulder$", Color(0.8, 1, 0.8))
 
 
 ## Avı askıya as: arka ayaklarından kancaya, baş aşağı
@@ -2962,7 +2962,7 @@ func _act_rack(it: Dictionary) -> void:
 	var pl = Game.player
 	it["silent"] = true
 	if rider_kind != "prey" or not is_instance_valid(rider):
-		Hud.msg("Askı boş. Önce avı vur ve omuzla.", Color(1, 0.85, 0.6))
+		Hud.msg("$missions_rack_empty_shoot_shoulder_game$", Color(1, 0.85, 0.6))
 		Interact.add(it)
 		return
 	var p: Prey = rider
@@ -3119,10 +3119,10 @@ func search_pack(npc: Node3D, what: String) -> void:
 	inside.create_tween().tween_property(inside, "scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	await _wait(0.9)
 	if what == "tags":
-		Hud.float_text("Patlayıcı mühürler!", Color(1, 0.5, 0.4))
+		Hud.float_text("$missions_explosive_seals$", Color(1, 0.5, 0.4))
 		Sfx.play("alarm", gp, 1.0, 0.6)
 	else:
-		Hud.float_text({"fish": "Kurutulmuş balık", "cloth": "Top top kumaş"}.get(what, "Pirinç keseleri"), Color(0.8, 1, 0.8))
+		Hud.float_text({"fish": "$missions_dried_fish$", "cloth": "$missions_bolts_cloth$"}.get(what, "$missions_bags_rice$"), Color(0.8, 1, 0.8))
 	await _wait(0.6)
 	_clear_pose(pl)
 	pl.model.play("idle", 0.25)
@@ -3211,7 +3211,7 @@ func _site_jobs(kind: String, root: Node3D, d: Dictionary, c: Vector3, gy: Calla
 		gv("gv_kunai_sehpa", root, Vector3(5.0, gy.call(5.0, 1.8), 1.8))
 		d["targets"] = tg
 		var kids = []
-		var knames = ["Öğrenci Mako", "Öğrenci Tsubame", "Öğrenci Kota", "Öğrenci Hibari", "Öğrenci Nobu"]
+		var knames = ["$missions_mako_student$", "$missions_tsubame_student$", "$missions_kota_student$", "$missions_hibari_student$", "$missions_nobu_student$"]
 		knames.shuffle()
 		for i in 3:
 			var spec = Missions._npc("ogrenci%d" % i, knames[i], "kid")
@@ -3249,7 +3249,7 @@ func job_begin(work: String, n: int, label: String) -> int:
 		job_d["chests"] = chs
 		for i in chs.size():
 			add.call(i, chs[i].global_position, chs[i], {"work": "loot"}, 3.0)
-		add.call(9, job_d["stash"], job_d["stash_node"], {"label": "[F] Sandığı zulaya indir"}, 2.6)
+		add.call(9, job_d["stash"], job_d["stash_node"], {"label": "$missions_f_put_chest_down_stash$"}, 2.6)
 		return maxi(1, chs.size())
 	if work == "decoy":
 		var bk = "%s:beacon0" % String(Missions.active().get("id", ""))
@@ -3414,11 +3414,11 @@ func _act_fish(it: Dictionary) -> void:
 			break
 		await get_tree().process_frame
 	if early:
-		Hud.msg("Erken çektin: balık ürktü. Şamandıranın batmasını bekle.", Color(1, 0.85, 0.6))
+		Hud.msg("$missions_pulled_too_early_fish_got$", Color(1, 0.85, 0.6))
 	else:
 		# vurdu: şamandıra batar
 		_splash(sp, true)
-		Hud.float_text("ÇEK!  [F]", Color(1, 0.9, 0.4))
+		Hud.float_text("$missions_pull_f$", Color(1, 0.9, 0.4))
 		var win := 1.15
 		t = 0.0
 		while t < win:
@@ -3431,7 +3431,7 @@ func _act_fish(it: Dictionary) -> void:
 				break
 			await get_tree().process_frame
 		if not caught:
-			Hud.msg("Geç kaldın: balık yemi alıp kaçtı.", Color(1, 0.85, 0.6))
+			Hud.msg("$missions_too_late_fish_took_bait$", Color(1, 0.85, 0.6))
 	if caught:
 		# asıl: kamış dikilir, balık sudan fırlar, sepete düşer
 		var ln = randf_range(0.34, 0.56)
@@ -3462,7 +3462,7 @@ func _act_fish(it: Dictionary) -> void:
 		d["fish_n"] = int(d.get("fish_n", 0)) + 1
 		_own(fish, true)
 		Sfx.play("pickup", basket, 0.9, 0.9)
-		Hud.float_text("+1 balık (%d cm)" % int(ln * 100.0), Color(0.6, 1, 0.6))
+		Hud.float_text(Lang.f("missions_1_fish_cm", {"who": int(ln * 100.0)}), Color(0.6, 1, 0.6))
 		spot.queue_free()
 	rod.queue_free()
 	line.queue_free()
@@ -3683,7 +3683,7 @@ func _act_build(it: Dictionary) -> void:
 	if is_instance_valid(boss):
 		_clear_pose(boss)
 		_look_at(boss, pl.global_position)
-		_say(boss, ["Direkler dimdik. Şimdi kirişler!", "Güzel, çatkı tamam. Duvar tahtalarını getir!", "Bir çatısı kaldı. Son tomruk!", ("İşte bu. Dört duvar, bir dam: kaçağa saray." if String(Missions.active().get("rjob", "")) == "hut" else "İşte bu! Köyün yeni ambarı hazır.")][stage], 3.0)
+		_say(boss, ["$missions_posts_standing_tall_now_beams$", "$missions_good_frames_done_bring_wall$", "$missions_only_roof_left_last_log$", ("$missions_thats_four_walls_roof_palace$" if String(Missions.active().get("rjob", "")) == "hut" else "$missions_thats_villages_new_granary_ready$")][stage], 3.0)
 		boss.set_physics_process(true)
 	d["stage"] = stage + 1
 	if stage + 1 < 4:
@@ -3730,7 +3730,7 @@ func _act_teach(it: Dictionary) -> void:
 	await _go_w(pl, line_p, 2.6, false, 0.12)
 	_look_at(pl, tg)
 	_look_at(kid, pl.global_position)
-	_say(pl, ["Önce izle: bilek gevşek, omuz hedefe dönük.", "Nefesini tut, bırakırken at.", "Gözün hedefte, elin gözünü izlesin."][i % 3], 2.4)
+	_say(pl, ["$missions_watch_first_loose_wrist_shoulder$", "$missions_hold_breath_throw_as_let$", "$missions_eyes_target_let_hand_follow$"][i % 3], 2.4)
 	await _wait(0.5)
 	_pose(pl, "slap", {"anim": "idle", "at": pl.global_position + Vector3.UP * 1.35 + _fd(pl) * 0.75})
 	await _wait(0.34)
@@ -3751,7 +3751,7 @@ func _act_teach(it: Dictionary) -> void:
 	var miss = tg + Vector3([0.42, -0.38, 0.3][i % 3], [0.34, 0.3, -0.42][i % 3], -0.35)
 	await _throw_kunai(khand.call(), miss, root)
 	_clear_pose(kid)
-	_say(kid, ["Ah! Yine kenara gitti...", "Olmuyor işte!", "Neden hep sola kaçıyor?"][i % 3], 2.2)
+	_say(kid, ["$missions_ah_went_wide_again$", "$missions_its_just_not_working$", "$missions_why_does_always_pull_left$"][i % 3], 2.2)
 	await _wait(0.9)
 	# düzeltme: yanına geç, dirseğini ve omzunu düzelt
 	var side = kid.global_position + _fd(kid).cross(Vector3.UP).normalized() * 0.55 - _fd(kid) * 0.25
@@ -3762,7 +3762,7 @@ func _act_teach(it: Dictionary) -> void:
 	st[kid]["t"] = 0.5
 	var arm = kid.global_position + Vector3.UP * 1.15 * ksc + _fd(kid) * 0.25
 	_pose(pl, "grab_low", {"anim": "idle", "at": arm - Vector3.UP * 0.18, "lift": 0.0})
-	_say(pl, ["Dirseğini içeri al. Böyle.", "Omzun düşmüş, kaldır.", "Ayağını hedefe çevir, sonra kolunu."][i % 3], 2.2)
+	_say(pl, ["$missions_tuck_elbow_like_this$", "$missions_shoulders_dropped_lift$", "$missions_turn_foot_target_then_arm$"][i % 3], 2.2)
 	var t := 0.0
 	while t < 1.5:
 		t += get_process_delta_time()
@@ -3780,7 +3780,7 @@ func _act_teach(it: Dictionary) -> void:
 	FX.burst(tg, {"amount": 10, "life": 0.4, "size": 0.05, "vmin": 0.8, "vmax": 2.2, "gravity": Vector3(0, -5, 0), "colors": [Color(1, 0.9, 0.5, 1), Color(1, 0.9, 0.5, 0)]})
 	_look_at(kid, pl.global_position)
 	_pose(kid, "cheer", {"anim": "idle", "ph": 0.0})
-	_say(kid, ["Tam ortasından! Gördün mü sensei?!", "Oldu! OLDU!", "Bir daha, bir daha atayım!"][i % 3], 2.6)
+	_say(kid, ["$missions_dead_centre_did_see_sensei$", "$missions_i_did_i_did$", "$missions_again_let_me_throw_again$"][i % 3], 2.6)
 	await _wait(1.4)
 	kid.set_meta("taught", true)
 	var kd = kid
@@ -3921,7 +3921,7 @@ func step_setup(what: String, s: Dictionary) -> void:
 			_caravan_begin(s)
 		"jail":
 			if job_d.get("kind", "") == "jail" and not is_instance_valid(Missions.npcs.get("tutsak")):
-				var spec: Dictionary = s.get("prisoner", Missions._npc("tutsak", "Tutsak Kaçak", "civ"))
+				var spec: Dictionary = s.get("prisoner", Missions._npc("tutsak", "$missions_captive_rogue$", "civ"))
 				var h = Missions._make_npc(spec, job_d["cell"])
 				h.global_position = Vector3(job_d["cell"].x, Game.ground_height(job_d["cell"].x, job_d["cell"].z), job_d["cell"].z)
 				h.home = h.global_position
@@ -3944,7 +3944,7 @@ func _caravan_begin(s: Dictionary) -> void:
 	if job_d.get("kind", "") != "ambush":
 		return
 	var from = Missions._w(s["at"])
-	var m = Missions._make_npc(Missions._npc("tuccar", "Vergi Kâhyası", "merchant"), from)
+	var m = Missions._make_npc(Missions._npc("tuccar", "$missions_tax_steward$", "merchant"), from)
 	var stop: Vector3 = job_d["block_at"] + (from - job_d["block_at"]).normalized() * 8.0
 	cart_begin(m)
 	m.mode = "march"
@@ -3963,7 +3963,7 @@ func _caravan_begin(s: Dictionary) -> void:
 			gv("gv_kervan_sandik", ch)
 			chests.append(ch)
 	job_d["chests"] = chests
-	Hud.msg("Kervan yolda göründü. Barikata varana kadar çalılıkta bekle.", Color(1, 0.9, 0.6), 5.0)
+	Hud.msg("$missions_caravan_has_appeared_road_wait$", Color(1, 0.9, 0.6), 5.0)
 
 
 func _caravan_tick(dt: float) -> void:
@@ -3994,7 +3994,7 @@ func _caravan_tick(dt: float) -> void:
 			caravan["halted"] = true
 			m.mode = "idle"
 			if int(job_d.get("placed", 0)) >= 2 and not fight:
-				_say(m, "Yol kapalı! Muhafızlar, kütükleri kaldırın!", 3.0)
+				_say(m, "$missions_roads_blocked_guards_move_those$", 3.0)
 			cower(m, true)
 			var j := 0
 			for e in foes:
@@ -4004,7 +4004,7 @@ func _caravan_tick(dt: float) -> void:
 				if hidden and not fight:
 					e.blind_t = 4.0
 			if hidden and not fight:
-				Hud.msg("Muhafızlar kütüklere eğildi, seni görmediler. Şimdi!", Color(1, 0.9, 0.6), 4.0)
+				Hud.msg("$missions_guards_bent_over_logs_they$", Color(1, 0.9, 0.6), 4.0)
 
 
 ## Kütüğü ucundan kavra, yola sürükle, enine bırak
@@ -4059,7 +4059,7 @@ func _act_block(it: Dictionary) -> void:
 		body.global_position = (d["block_at"] as Vector3) + Vector3.UP * 0.35
 		body.rotation.y = atan2(side.x, side.z) + PI * 0.5
 		body.add_child(cs)
-		Hud.msg("Yol kapandı. Çalılığın ardına geç ve kervanı bekle.", Color(1, 0.9, 0.6), 5.0)
+		Hud.msg("$missions_road_blocked_get_behind_bushes$", Color(1, 0.9, 0.6), 5.0)
 
 
 ## Sandığı arabadan indir, omuzla
@@ -4068,7 +4068,7 @@ func _act_loot(it: Dictionary) -> void:
 	var ch: Node3D = it["node"]
 	it["silent"] = true
 	if is_instance_valid(rider):
-		Hud.msg("Omzun dolu: önce taşıdığını zulaya bırak.", Color(1, 0.85, 0.6))
+		Hud.msg("$missions_shoulders_full_drop_what_youre_2$", Color(1, 0.85, 0.6))
 		Interact.add(it)
 		return
 	await _stand_at(ch, 1.25)
@@ -4097,7 +4097,7 @@ func _act_loot(it: Dictionary) -> void:
 	rider_kind = "chest"
 	_clear_pose(pl)
 	it["silent"] = not it.get("count", false)
-	Hud.float_text("Sandık omuzda" if it.get("count", false) else "Sandık omuzda: zulaya götür", Color(1, 0.9, 0.6))
+	Hud.float_text("$missions_chest_shoulder$" if it.get("count", false) else "$missions_chest_shoulder_take_stash$", Color(1, 0.9, 0.6))
 
 
 ## Zula: kapağı kaldır, sandığı içine indir, kapağı ört
@@ -4106,7 +4106,7 @@ func _act_stash(it: Dictionary) -> void:
 	var d = job_d
 	it["silent"] = true
 	if rider_kind != "chest" or not is_instance_valid(rider):
-		Hud.msg("Zula boş. Önce sandığı omuzla.", Color(1, 0.85, 0.6))
+		Hud.msg("$missions_stash_empty_shoulder_chest_first$", Color(1, 0.85, 0.6))
 		Interact.add(it)
 		return
 	var sn: Node3D = d["stash_node"]
@@ -4192,17 +4192,17 @@ func _act_pack(it: Dictionary) -> void:
 		"load":
 			it["silent"] = true
 			await _act_back(it)
-			Hud.float_text("Kaçak mal küfede", Color(1, 0.9, 0.6))
+			Hud.float_text("$missions_contraband_basket$", Color(1, 0.9, 0.6))
 			var rice: Node3D = d["rice"]
-			_jitem("pack", "[F] Üstünü pirinç çuvalıyla ört", rice.global_position, rice, {"mode": "cover"})
-			_jitem("pack", "[F] Örtmeden yola çık", (d["root"] as Node3D).global_position + Vector3(-1.8, 0, 0.6), d["root"], {"mode": "go"}, 1.6)
-			Hud.msg("Karakolda küfeni açtıracaklar. Üstünü pirinçle örtebilirsin.", Color(1, 0.9, 0.6), 5.0)
+			_jitem("pack", "$missions_f_cover_with_rice_sack$", rice.global_position, rice, {"mode": "cover"})
+			_jitem("pack", "$missions_f_set_off_without_covering$", (d["root"] as Node3D).global_position + Vector3(-1.8, 0, 0.6), d["root"], {"mode": "go"}, 1.6)
+			Hud.msg("$missions_theyll_make_open_basket_at$", Color(1, 0.9, 0.6), 5.0)
 		"cover":
 			if rider_kind != "load" or not is_instance_valid(rider):   # küfe teslim edildi: pirinç çuvalı yeni küfe açmasın
 				return
 			await _act_back(it)
 			Missions.active()["flags"]["covered"] = true
-			Hud.float_text("Mal pirinç çuvalının altında", Color(0.8, 1, 0.8))
+			Hud.float_text("$missions_goods_under_rice_sack$", Color(0.8, 1, 0.8))
 		_:
 			_pose(pl, "give", {"anim": "idle", "w": 0.2})
 			await _wait(0.4)
@@ -4232,7 +4232,7 @@ func inspect_load(npc: Node3D) -> bool:
 		Sfx.play("pickup", rider.global_position, 0.6, 1.1 + k * 0.2)
 		await _wait(0.25)
 	if covered:
-		Hud.float_text("Pirinç çuvalı. Altına bakmadı.", Color(0.8, 1, 0.8))
+		Hud.float_text("$missions_rice_sack_he_didnt_look$", Color(0.8, 1, 0.8))
 		await _wait(0.7)
 	else:
 		# siyah paketi çekip çıkarır
@@ -4254,7 +4254,7 @@ func inspect_load(npc: Node3D) -> bool:
 				t += get_process_delta_time()
 				pk.global_position = from.lerp(tgt, smoothstep(0.0, 0.5, t))
 				await get_tree().process_frame
-		Hud.float_text("Patlayıcı mühürler!", Color(1, 0.5, 0.4))
+		Hud.float_text("$missions_explosive_seals$", Color(1, 0.5, 0.4))
 		Sfx.play("alarm", npc.global_position, 1.0, 0.6)
 		await _wait(0.7)
 	_clear_pose(npc)
@@ -4374,7 +4374,7 @@ func _decoy_setup() -> void:
 	if job_d.get("kind", "") != "depot" or not decoy.is_empty():
 		return
 	var gs = []
-	var names = ["Depo Nöbetçisi Heita", "Depo Nöbetçisi Mokichi"]
+	var names = ["$missions_heita_depot_guard$", "$missions_mokichi_depot_guard$"]
 	for i in 2:
 		var at: Vector3 = job_d["guards"][i]
 		var g = Missions._make_npc(Missions._npc("depocu%d" % i, names[i], "ninja"), at)
@@ -4402,12 +4402,12 @@ func _act_decoy(it: Dictionary) -> void:
 			continue
 		stop_busy(g)
 		_clear_pose(g)
-		_say(g, ["İşaret ateşi! Sınırda bir şey var!", "Koş! Depo bekler, sınır beklemez!"][i % 2], 3.5)
+		_say(g, ["$missions_signal_fire_somethings_happening_at$", "$missions_run_depot_can_wait_border$"][i % 2], 3.5)
 		g.mode = "march"
 		g.goal = (bd["torch_at"] as Vector3) + Vector3(i * 1.6 - 0.8, 0, 1.5)
 		g.speed = 5.2
 		i += 1
-	Hud.msg("Depo nöbetçileri ateşe koşuyor. Yollarına çıkma; depoya dolan.", Color(1, 0.9, 0.6), 6.0)
+	Hud.msg("$missions_depot_guards_running_fire_stay$", Color(1, 0.9, 0.6), 6.0)
 
 
 func _decoy_tick(_dt: float) -> void:
@@ -4426,14 +4426,14 @@ func _decoy_tick(_dt: float) -> void:
 			decoy["seen"] = true
 	if decoy["seen"]:
 		Missions.active()["flags"]["detected"] = true
-		Hud.banner("GÖRÜLDÜN!", "Nöbetçiler yolda seni fark etti.", Color(1, 0.4, 0.3))
+		Hud.banner("$missions_spotted$", "$missions_guards_noticed_road$", Color(1, 0.4, 0.3))
 		for g in decoy["guards"]:
 			if not is_instance_valid(g):
 				continue
 			var at: Vector3 = g.global_position
 			Missions.npcs.erase(g.quest_tag)
 			g.queue_free()
-			Missions._spawn("samurai", at, 1, 0.5, "Depo Nöbetçisi")
+			Missions._spawn("samurai", at, 1, 0.5, "$missions_depot_guard$")
 
 
 # ====================================================================== kaçak işleri (3): mal okutma + iz silme
@@ -4484,7 +4484,7 @@ func fence_deal(npc: Node3D) -> void:
 		busy_run = false
 	var l = LazyFx.g("RogueHut").loot()
 	var total = int(l.get("chest", 0)) * LazyFx.g("RogueJobs").CHEST_RYO + int(l.get("sack", 0)) * LazyFx.g("RogueJobs").SACK_RYO
-	Hud.msg("Takasçı %d sandık ve %d çuval için %d Ryō saydı. Adamları gece malı barakadan alacak." % [int(l.get("chest", 0)), int(l.get("sack", 0)), total], Color(1, 0.9, 0.5), 7.0)
+	Hud.msg(Lang.f("missions_fence_paid_out_ryo_for", {"chest": int(l.get("chest", 0)), "sack": int(l.get("sack", 0)), "total": total}), Color(1, 0.9, 0.5), 7.0)
 	l["chest"] = 0
 	l["sack"] = 0
 	Progress.add_ryo(total)
@@ -4499,8 +4499,8 @@ func traces_begin() -> void:
 	var a0 = randf() * TAU
 	for i in 2:
 		var q = Missions.open_ground(c + Vector3(cos(a0 + i * 2.4), 0, sin(a0 + i * 2.4)) * (3.5 + i * 2.0), 4.0)
-		make("trace", q, randf() * TAU, i, "[F] İzini sil", {"ck": ["prints", "bandana"][i], "silent": true})
-	Hud.msg("Olay yerinde izlerin kaldı: ayak izleri ve düşürdüğün bez. Silersen iz sürücüler seni geç bulur; silmezsen yola çık.", Color(1, 0.9, 0.6), 7.0)
+		make("trace", q, randf() * TAU, i, "$missions_f_erase_traces$", {"ck": ["prints", "bandana"][i], "silent": true})
+	Hud.msg("$missions_left_traces_at_scene_footprints$", Color(1, 0.9, 0.6), 7.0)
 
 
 ## İzi sil: çök, dalla süpür / bezi al
@@ -4521,5 +4521,5 @@ func _act_wipe(it: Dictionary) -> void:
 	var m = Missions.active()
 	if not m.is_empty():
 		m["flags"]["wiped"] = int(m["flags"].get("wiped", 0)) + 1
-	Hud.float_text("İz silindi", Color(0.8, 1, 0.8))
+	Hud.float_text("$missions_trace_erased$", Color(0.8, 1, 0.8))
 	_clear_pose(pl)

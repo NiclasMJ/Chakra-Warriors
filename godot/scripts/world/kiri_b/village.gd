@@ -47,7 +47,7 @@ static func build(parent: Node3D, v: Dictionary) -> void:
 	await BuildSites._crag_ring(b, r * 0.97, 70, 130, 90, Color(0.5, 0.56, 0.58), v.get("gates", []), rng, 4.0, 5.0)
 	# --- Mizukage binası + gameplay noktaları (eski yerinde)
 	MZ.build(b, 0.0, 0.0, -1.0)
-	LazyFx.g("KageHall").door(b, 0, -50.0, 0.6, "kiri", "[F] Gir: Mizukage Ofisi (Mizukage ile görüş, görevler)", 6.0)
+	LazyFx.g("KageHall").door(b, 0, -50.0, 0.6, "kiri", "$places_f_enter_mizukage_office_meet$", 6.0)
 	LazyFx.g("KageHall").plaza(b, {"vid": "kiri", "front": -52.0, "hw": 36.0, "depth": 34.0, "climate": "mist", "stone": Color(0.68, 0.72, 0.74),
 		"trim": Color(0.46, 0.5, 0.54), "acc": Color(0.18, 0.38, 0.72), "gate": Color(0.3, 0.36, 0.42), "kanji": "水", "terrace_h": 0.6, "terrace_w": 20.0, "terrace_d": 3.0})
 	# --- köyü saran sisli sivri dağ sırası (eski)

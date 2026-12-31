@@ -35,7 +35,7 @@ static func jutsu_icon(j: Dictionary) -> String:
 
 ## Nadirlik: sıradan, nadir, ender, destansı, efsanevi
 const RARITY := [Color(0.62, 0.65, 0.7), Color(0.4, 0.85, 0.45), Color(0.35, 0.6, 1.0), Color(0.72, 0.42, 1.0), Color(1.0, 0.72, 0.25)]
-const RARITY_NAMES := ["Sıradan", "Nadir", "Ender", "Destansı", "Efsanevi"]
+const RARITY_NAMES := ["$menus_common$", "$menus_uncommon$", "$menus_rare$", "$menus_epic$", "$menus_legendary$"]
 
 static var _theme: Theme
 static var _font: Font

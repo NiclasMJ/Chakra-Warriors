@@ -191,7 +191,7 @@ static func _bakis(x: Node3D, yan: float) -> void:   # tek net işaret: baş ve 
 # ------------------------------------------------------------------ 337 Shintenshin
 static func shintenshin(pj, c: Node3D, t: Node3D) -> void:
 	if t == null or not t is Enemy or t is Boss:
-		Hud.msg("Shintenshin: sıradan bir düşmanı hedefle (boss'lar dirençli)", Color(0.8, 0.7, 1))
+		Hud.msg("$combat_shintenshin_target_ordinary_enemy_bosses$", Color(0.8, 0.7, 1))
 		return
 	if c.has_method("face_to"):
 		c.face_to(t.global_position)
@@ -227,7 +227,7 @@ static func shintenshin(pj, c: Node3D, t: Node3D) -> void:
 	t.target = null
 	t.state = "chase"
 	t.nameplate.modulate = Color(0.75, 0.6, 1.0)
-	Combat.popup_text(t.global_position + UP * 2.6, "Zihin ele geçirildi!", Color(0.8, 0.65, 1))
+	Combat.popup_text(t.global_position + UP * 2.6, "$combat_mind_taken_over$", Color(0.8, 0.65, 1))
 	var kt := [t]
 	pj.get_tree().create_timer(dur).timeout.connect(func(): Jutsu.shintenshin_release(VFX.canli(kc), VFX.canli(kt), null))
 
@@ -252,7 +252,7 @@ static func _kargasa(pj, x: Node3D, yon := 1.0) -> void:   # omuz öne giderken 
 static func shinranshin_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 20.0)
 	if tt == null or not tt is Enemy:
-		Hud.msg("Shinranshin: bir düşmanı hedefle", Color(0.8, 0.7, 1))
+		Hud.msg("$clans_shinranshin_target_enemy$", Color(0.8, 0.7, 1))
 		return
 	J.poz(pj, c, 0.75, 0.28, [J.K(0.0, 0.2, 0.0, 0.0, J.G_R, J.G_L, LG.FIGHT), J.K(0.14, 0.28, 0.0, 2.9, PEN_R, PEN_L, LG.FIGHT), J.K(0.30, 0.30, 0.0, 4.6, PEN_R, PEN_L, LG.FIGHT),
 		J.K(0.42, 0.34, 20.1, 2.9, {"RightUpperArm": Vector3(-0.55, 0.05, 0.83), "RightLowerArm": Vector3(-0.30, 0.10, 0.95)}, J.G_L, LG.SHIFT), J.K(0.75, 0.15, 0.0, 0.0, J.G_R, J.G_L, LG.FIGHT)])
@@ -264,7 +264,7 @@ static func shinranshin_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 	var old = tt.team
 	tt.team = "kargasa"   # herkese düşman
 	tt.target = null
-	Combat.popup_text(tt.global_position + UP * 2.6, "Zihni karıştı!", Color(0.85, 0.6, 1))
+	Combat.popup_text(tt.global_position + UP * 2.6, "$clans_their_mind_disarray$", Color(0.85, 0.6, 1))
 	var kt := [tt]
 	pj.every(6.0, 0.5, func(_i, _k):
 		var x = VFX.canli(kt)
@@ -311,7 +311,7 @@ static func shindenshin_no_jutsu(pj, c: Node3D, _t: Node3D) -> void:
 			var g := smoothstep(0.7, 1.1, el) * (1.0 - smoothstep(14.5, 15.0, el))
 			return [Transform3D(b.scaled(Vector3(0.15, 0.15, 0.15) * float(q[2]) * maxf(0.01, g)), (q[0] as Vector3) + UP * (0.42 + 0.03 * sin(el * 2.2)) * float(q[2]) + b.x * 0.05), 0.75, g])
 		n += 1
-	Hud.msg("Zihin ağı: düşmanların yerini görüyorsun", Color(0.85, 0.7, 1.0))
+	Hud.msg("$combat_mind_web_can_see_where$", Color(0.85, 0.7, 1.0))
 	_nefes(c.global_position)
 
 
@@ -375,7 +375,7 @@ static func bebek(pal := PAL) -> Array:   # [kök, sağ kol, sol kol, parçalar]
 static func shinten_kugutsu_juin_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 18.0)
 	if tt == null or not tt is Enemy or tt is Boss:
-		Hud.msg("Bu teknik sıradan bir düşmanı hedef almalı", Color(0.8, 0.7, 1))
+		Hud.msg("$clans_this_technique_must_target_ordinary$", Color(0.8, 0.7, 1))
 		return
 	if c.has_method("face_to"):
 		c.face_to(tt.global_position)
@@ -424,7 +424,7 @@ static func shinten_kugutsu_juin_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 	tt.team = c.team
 	tt.target = null
 	tt.power = float(tt.power) * 1.4
-	Combat.popup_text(tt.global_position + UP * 2.6, "Zihin kuklası!", Color(0.8, 0.5, 1))
+	Combat.popup_text(tt.global_position + UP * 2.6, "$clans_mind_puppet$", Color(0.8, 0.5, 1))
 	var kt := [tt]
 	pj.after(15.0, func():
 		var x = VFX.canli(kt)
@@ -497,7 +497,7 @@ static func shinran_enbu_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 			got.append(e)
 	if got.is_empty():
 		if c == Game.player:
-			Hud.msg("Shinran Enbu: önünde zihni karışacak kimse yok", Color(0.8, 0.7, 1))
+			Hud.msg("$paths_shinran_enbu_no_one_front$", Color(0.8, 0.7, 1))
 		return
 	J.poz(pj, c, 0.95, 0.30, [J.K(0.0, 0.2, 0.0, 0.0, J.G_R, J.G_L, LG.FIGHT), J.K(0.12, 0.28, 0.0, 2.9, PEN_R, PEN_L, LG.FIGHT), J.K(0.24, 0.32, 48.7, 2.9, {"RightUpperArm": Vector3(0.45, -0.05, 0.90), "RightLowerArm": Vector3(0.60, 0.10, 0.80)}, J.C_L, LG.SHIFT),
 		J.K(0.62, 0.36, -54.4, 2.9, {"RightUpperArm": Vector3(-0.85, 0.05, 0.50), "RightLowerArm": Vector3(-0.90, 0.10, 0.42)}, J.C_L, LG.PIVOT), J.K(0.95, 0.15, 0.0, 0.0, J.G_R, J.G_L, LG.FIGHT)])
@@ -537,7 +537,7 @@ static func shinran_enbu_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 		refs.append([weakref(e), e.team])
 		e.team = "kargasa"
 		e.target = null
-		Combat.popup_text(e.global_position + UP * 2.6, "Zihni karıştı!", Color(0.85, 0.6, 1))
+		Combat.popup_text(e.global_position + UP * 2.6, "$clans_their_mind_disarray$", Color(0.85, 0.6, 1))
 	var kc := [c]
 	pj.every(5.0, 0.5, func(_i, _k):
 		for r in refs:
@@ -765,7 +765,7 @@ static func chakura_kami_torappu(pj, c: Node3D, t: Node3D) -> void:
 					s.set_instance_shader_parameter("telno", float(iy))
 					I.git(s, "isik", 0.85, -0.2, 0.45)
 				_sac_sar(pj, e, sac, 3.5)
-				Combat.popup_text(e.global_position + UP * 2.4, "Saç tuzağı!", Color(0.95, 0.9, 0.6)))
+				Combat.popup_text(e.global_position + UP * 2.4, "$combat_hair_trap$", Color(0.95, 0.9, 0.6)))
 
 
 static func _sac_sar(pj, e: Node3D, sac: Color, sure: float) -> void:   # teller bacaktan bele tırmanıp düğümlenir
@@ -839,7 +839,7 @@ static func shinten_bunshin_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 		pj.hit(tt, others[0].global_position + UP, 1.5, pj.inf(c, "shinten_bunshin_no_jutsu", 1.4, {"knock": 8.0, "kind": "heavy"}))
 	else:
 		Jutsu.execute(tt, jl.pick_random(), others[0])
-	Combat.popup_text(tt.global_position + UP * 2.6, "Kendi dostuna saldırdı!", Color(0.8, 0.6, 1))
+	Combat.popup_text(tt.global_position + UP * 2.6, "$combat_attacked_its_own_friend$", Color(0.8, 0.6, 1))
 	var kt := [tt]
 	pj.after(1.2, func():
 		var x = VFX.canli(kt)
@@ -860,7 +860,7 @@ static func shindenshin_no_jin(pj, c: Node3D, _t: Node3D) -> void:
 			a.dmg = float(a.dmg) * 1.5
 	if c is Player:
 		Buffs.add("shindenshin_no_jin", 20.0, {"jutsu": 1.2, "melee": 1.2})
-	Hud.msg("Zihin ağı: %d müttefik bağlandı" % allies.size(), Color(0.85, 0.7, 1.0))
+	Hud.msg(Lang.f("clans_mind_web_allies_linked", {"allies": allies.size()}), Color(0.85, 0.7, 1.0))
 	_nefes(c.global_position)
 	const S := 3.4
 	var U := [_bas(pj, c, S + 0.1)]

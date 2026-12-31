@@ -12,7 +12,7 @@ const BUYUK := ["konoha", "suna", "kiri", "kumo", "iwa"]
 const AD1 := ["Yoi", "Usu", "Sabi", "Kasumi", "Oboro", "Kuchi", "Haku", "Tama"]
 const AD2 := ["garasu", "nezumi", "gumo", "mukade", "kagi", "tōrō", "ito", "suzu"]
 const SURE := 14          # dosyanın ömrü (gün)
-const DOGA := {"katon": "ateş", "suiton": "su", "fuuton": "rüzgâr", "doton": "toprak", "raiton": "şimşek"}
+const DOGA := {"katon": "$misc_fire$", "suiton": "su", "fuuton": "$misc_wind$", "doton": "toprak", "raiton": "$misc_lightning$"}
 const DOGA_AD := {"katon": "Katon", "suiton": "Suiton", "fuuton": "Fūton", "doton": "Doton", "raiton": "Raiton"}
 const ACIK := ["nobet", "devriye", "hasta", "gorev", "cati"]   # yanında başkası olan iş: o gece için tanığı var
 
@@ -100,7 +100,7 @@ static func kur(vid: String) -> Dictionary:
 		if js.is_empty():
 			return {}
 		var y: Dictionary = js.pick_random()
-		WP().defect(y, "Kendi gizli örgütünü kurmak için köyünden kaçtı")
+		WP().defect(y, "$misc_left_village_found_secret_organisation$")
 		ls = [y]
 	ls.shuffle()
 	ls.sort_custom(func(a, b): return int(String(a["village"]) == vid) > int(String(b["village"]) == vid))   # önce o köyden kaçan: yolunu, kapısını bilir
@@ -116,7 +116,7 @@ static func kur(vid: String) -> Dictionary:
 	var o := {"id": "t%d" % int(D()["seq"]), "ad": ad, "vid": vid, "tur": ["mal", "sir", "kan", "para"].pick_random(), "lider": String(ls[0]["id"]), "kos": String(k["id"]),
 		"guc": 1, "olay": [], "yuva": Missions._spot(vid, 450, 900), "gun": bugun(), "son": -9}
 	(D()["orgs"] as Array).append(o)
-	WP().log_event(ls[0], "%s adında gizli bir örgüt kurdu" % ad)
+	WP().log_event(ls[0], Lang.f("misc_founded_secret_organisation_called", {"who": ad}))
 	_is(o)
 	return o
 
@@ -147,49 +147,49 @@ static func _is(o: Dictionary) -> void:
 	var tx := ""
 	match String(o["tur"]):
 		"mal":
-			tx = T("Hastaneye giden ilaç sandıkları gece ambardan kayboldu.")
+			tx = T("$misc_medicine_crates_meant_hospital_vanished_storehou$")
 			var l: Dictionary = WP().get_p(String(o["lider"]))
 			if not l.is_empty():
 				l["level"] = int(l["level"]) + 1   # paranın aldığı güç
 		"sir":
 			var h: Array = _kisiler(vid).filter(func(p): return String(p["id"]) != String(o["kos"]))
 			if h.is_empty():
-				tx = T("Bir devriyenin yolu satılmış.")
+				tx = T("$misc_someone_sold_patrols_route$")
 			else:
 				var y: Dictionary = h.pick_random()
 				y["hurt_t"] = Aging.clock() + randf_range(500.0, 900.0)
-				WP().log_event(y, "Yolu satılmış bir devriyede pusuya düştü, yaralandı")
-				tx = T("Bir devriyenin yolu satılmış: %s pusuda yaralandı.") % String(y["name"])
+				WP().log_event(y, "$misc_ambushed_wounded_patrol_whose_route_had$")
+				tx = Lang.tf("misc_someone_sold_patrols_route_wounded_ambush", {"who": String(y["name"])})
 		"kan":
-			tx = T("Mezarlıkta bir mezar açılmış. İçi boş.")
+			tx = T("$misc_grave_dug_up_cemetery_empty$")
 			var l2: Dictionary = WP().get_p(String(o["lider"]))
 			if not l2.is_empty():
 				WP()._learn(l2)
 		"para":
-			tx = T("Köyün kasasından çıkan mühürlü kese yerine varmadı.")
+			tx = T("$misc_sealed_purse_left_village_vault_never$")
 	o["son"] = bugun()
 	(o["olay"] as Array).append({"gun": bugun(), "tx": tx, "yer": Missions._inside(vid, 0.3, 0.7)})
 	while (o["olay"] as Array).size() > 5:
 		(o["olay"] as Array).pop_front()
 	LazyFx.g("WorldRelations")._news("%s: %s" % [WP().vname(vid), tx], Color(1, 0.75, 0.55))
 	if vid == Progress.home() and uygun() and not acik(o):
-		var msg: String = T("%s seni çağırıyor: %s Bu iş görev masasında senin adınla duruyor.") % [Kage.kage_name(vid), tx]
+		var msg: String = Lang.tf("misc_calling_case_waiting_mission_desk_under", {"kage": Kage.kage_name(vid), "x": tx})
 		if Game.player != null and LazyFx.g("VillageFall").vid_at(Game.player.global_position, 1.0) == vid and (Interiors.inst == null or Interiors.inst.inside == ""):
 			LazyFx.g("ClanIssues").messenger(vid, "", msg, true)
 		else:
-			Hud.banner(T("ULAK ŞAHİN"), msg, Color(0.8, 0.85, 1.0))
+			Hud.banner(T("$kage_messenger_hawk$"), msg, Color(0.8, 0.85, 1.0))
 
 
 static func _gun(o: Dictionary) -> void:
 	var l: Dictionary = WP().get_p(String(o["lider"]))
 	if l.is_empty() or not WP().alive(l) or l.has("jailed") or not WP().is_rogue(l):   # başsız kaldı
-		_bitir(o, T("%s başsız kaldı ve dağıldı.") % String(o["ad"]))
+		_bitir(o, Lang.tf("misc_lost_leader_fell_apart", {"who": String(o["ad"])}))
 		return
 	var k: Dictionary = WP().get_p(String(o["kos"]))
 	if not acik(o) and not _bos(k):
 		var ks: Array = _kisiler(String(o["vid"])).filter(func(p): return int(p.get("loyalty", 60)) < 60)
 		if ks.is_empty():
-			_bitir(o, T("%s köyde tutunamadı, izi kesildi.") % String(o["ad"]))
+			_bitir(o, Lang.tf("misc_could_not_keep_foothold_village_trail", {"who": String(o["ad"])}))
 			return
 		o["kos"] = String(ks.pick_random()["id"])
 	if bugun() - int(o["son"]) >= 3 and randf() < 0.55:
@@ -200,15 +200,15 @@ static func _gun(o: Dictionary) -> void:
 		var h: Array = _kisiler(String(o["vid"])).filter(func(p): return int(p["rank"]) <= 2 and String(p["id"]) != String(o["kos"]) and WorldDay.friend_of(String(p["id"])) == "")
 		if not h.is_empty():
 			var q: Dictionary = h.pick_random()
-			WP()._die(q, "%s onu susturdu" % String(o["ad"]))
-			LazyFx.g("WorldRelations")._news(T("%s evinde ölü bulundu. Duvarda bir işaret: %s.") % [String(q["name"]), String(o["ad"])], Color(1, 0.55, 0.45))
+			WP()._die(q, Lang.f("misc_silenced", {"who": String(o["ad"])}))
+			LazyFx.g("WorldRelations")._news(Lang.tf("misc_found_dead_home_mark_wall", {"who": String(q["name"]), "who2": String(o["ad"])}), Color(1, 0.55, 0.45))
 			o["guc"] = 3
 	if acik(o):
 		if bugun() - int(o["dosya"]["gun"]) > SURE and Missions.active().get("tokumu", "") != o["id"]:
 			o.erase("dosya")
 			o["npc"] = bugun()
 			Missions._rep(String(o["vid"]), -5)
-			Hud.banner(T("DOSYA ELİNDEN ALINDI"), T("%s bekleyemedi. %s dosyası başka bir jōnine verildi.") % [Kage.kage_name(String(o["vid"])), String(o["ad"])], Color(1, 0.65, 0.45))
+			Hud.banner(T("$misc_case_taken$"), Lang.tf("misc_could_not_wait_case_handed_another", {"kage": Kage.kage_name(String(o["vid"])), "who": String(o["ad"])}), Color(1, 0.65, 0.45))
 		return
 	# köyün başka jōnini: dosya bir süre sahipsiz kalırsa (senin köyünde sana birkaç gün tanınır)
 	var bekle := 6 if String(o["vid"]) == Progress.home() and uygun() else 3
@@ -218,16 +218,16 @@ static func _gun(o: Dictionary) -> void:
 			return
 		var j: Dictionary = js.pick_random()
 		if float(j["level"]) * randf_range(0.7, 1.4) >= float(l["level"]):
-			WP().log_event(j, "%s örgütünü çökertti" % String(o["ad"]))
+			WP().log_event(j, Lang.f("misc_brought_down", {"who": String(o["ad"])}))
 			if _bos(k):
 				_hapse(k, String(o["vid"]))
 			if randf() < 0.5:
-				LazyFx.g("Capture").npc_jail(l, LazyFx.g("Capture")._npc_where(l, false), "%s yakaladı" % String(j["name"]))
-			_bitir(o, T("%s, %s örgütünü çökertti. İçerideki adam: %s.") % [String(j["name"]), String(o["ad"]), String(k.get("name", "?"))])
+				LazyFx.g("Capture").npc_jail(l, LazyFx.g("Capture")._npc_where(l, false), Lang.f("talk_caught_by", {"who": String(j["name"])}))
+			_bitir(o, Lang.tf("misc_brought_down_man_inside", {"who": String(j["name"]), "who2": String(o["ad"]), "who3": String(k.get("name", "?"))}))
 		else:
 			j["hurt_t"] = Aging.clock() + 800.0
 			o["yuva"] = Missions._spot(String(o["vid"]), 450, 900)
-			LazyFx.g("WorldRelations")._news(T("%s, %s örgütünün izini sürerken pusuya düştü, yaralı döndü.") % [String(j["name"]), String(o["ad"])], Color(1, 0.7, 0.5))
+			LazyFx.g("WorldRelations")._news(Lang.tf("misc_ambushed_while_tracking_came_back_wounded", {"who": String(j["name"]), "who2": String(o["ad"])}), Color(1, 0.7, 0.5))
 
 
 static func _bitir(o: Dictionary, haber: String) -> void:
@@ -240,7 +240,7 @@ static func _bitir(o: Dictionary, haber: String) -> void:
 static func _hapse(p: Dictionary, vid: String) -> void:
 	p["missing"] = true
 	p["jailed"] = {"at": vid, "t0": Time.get_unix_time_from_system(), "tries": 0}
-	WP().log_event(p, "Köstebek olduğu ortaya çıktı, tutuklandı")
+	WP().log_event(p, "$misc_exposed_as_mole_arrested$")
 	WorldDay.clear_person(String(p["id"]))
 
 
@@ -253,13 +253,13 @@ static func sac(p: Dictionary) -> String:
 	if c.s < 0.2:
 		return "beyaz" if c.v > 0.72 else "gri"
 	if c.h < 0.03 or c.h > 0.94:
-		return "kızıl"
+		return "$misc_red$"
 	if c.h < 0.115:
 		return "kahverengi" if c.v < 0.7 else "turuncu"
 	if c.h < 0.19:
-		return "sarı" if c.v > 0.5 else "kahverengi"
+		return "$misc_blond$" if c.v > 0.5 else "kahverengi"
 	if c.h < 0.45:
-		return "yeşil"
+		return "$misc_green$"
 	return "mavi" if c.h < 0.7 else "mor"
 
 
@@ -279,30 +279,30 @@ static func uyar(p: Dictionary, k: String, v) -> bool:
 
 static func delil_yazi(k: String, v) -> String:
 	match k:
-		"cins": return T("Tozda dar ve hafif bir ayak izi var: kadın ayağı.") if v else T("Tozda geniş ve ağır bir ayak izi var: erkek ayağı.")
-		"sac": return T("Kilidin yayına bir tel saç takılmış. Rengi %s.") % T(String(v))
-		"klan": return T("Mühür, klanların çocuklarına öğrettiği usulle çözülmüş. Yapan klanlı biri.") if v else T("Mühür, Akademi'de öğretilen düz usulle çözülmüş. Klanlılar böyle çözmez.")
-		"doga": return T("Kapıdaki iz taze: %s chakrası.") % DOGA_AD.get(String(v), String(v))
-		"rutbe": return T("Kilit zorlanmamış. Bu kapının anahtarı yalnız jōninlerde var.") if v else T("Jōnin kapısı hiç açılmamış, içeri nöbet penceresinden girilmiş. Yapan chūnin.")
+		"cins": return T("$misc_narrow_light_footprint_dust_womans_foot$") if v else T("$misc_wide_heavy_footprint_dust_mans_foot$")
+		"sac": return Lang.tf("misc_single_hair_caught_lock_spring_colour", {"x": T(String(v))})
+		"klan": return T("$misc_seal_undone_way_clans_teach_their$") if v else T("$misc_seal_undone_plain_academy_way_clan$")
+		"doga": return Lang.tf("misc_trace_door_fresh_chakra", {"who": DOGA_AD.get(String(v), String(v))})
+		"rutbe": return T("$misc_lock_not_forced_only_jonin_hold$") if v else T("$misc_jonin_door_never_opened_they_came$")
 	return ""
 
 
 static func soz_yazi(k: String, v) -> String:
 	match k:
-		"cins": return T("Yüzünü görmedim ama fısıldıyordu. Kadın sesiydi.") if v else T("Yüzünü görmedim ama fısıldıyordu. Erkek sesiydi.")
-		"sac": return T("Rüzgâr başlığını açtı. Saçı bir an ay ışığında kaldı; rengi %s idi.") % T(String(v))
-		"klan": return T("Yanındakine klanının sözünü etti. Hangi klan, duyamadım.") if v else T("Yanındakine, arkamda klan yok benim, dedi. Bunu duydum.")
-		"doga": return T("Karanlıkta avucunda bir an %s parladı. Sonra söndürdü.") % T(DOGA.get(String(v), String(v)))
-		"rutbe": return T("Yanındaki ona jōnin-san diye seslendi.") if v else T("Yanındaki ona chūnin-san diye seslendi.")
+		"cins": return T("$misc_never_saw_face_but_heard_whispering$") if v else T("$misc_never_saw_face_but_heard_whispering_2$")
+		"sac": return Lang.tf("misc_wind_pulled_hood_back_moment_moon", {"x": T(String(v))})
+		"klan": return T("$misc_heard_talk_clan_which_clan_could$") if v else T("$misc_have_no_clan_behind_those_words$")
+		"doga": return Lang.tf("misc_dark_saw_flash_open_palm_then", {"x": T(DOGA.get(String(v), String(v)))})
+		"rutbe": return T("$misc_other_one_said_jonin_san$") if v else T("$misc_other_one_said_chunin_san$")
 	return ""
 
 
 ## Kartta görünen: oyuncu delille bunu karşılaştırır
 static func kart_yazi(p: Dictionary) -> Array:
 	var els: Array = (p["els"] as Array).map(func(e): return DOGA_AD.get(String(e), String(e)))
-	return [T("Kadın") if p["female"] else T("Erkek"), T(WP().RANK_NAMES[clampi(int(p["rank"]), 0, 3)]),
-		(T("%s klanı") % LazyFx.g("ClanPolitics").cn(String(p["clan"]))) if String(p.get("clan", "")) != "" else T("Klansız"),
-		T("Saçı %s") % T(sac(p)), T("Doğası %s") % ", ".join(PackedStringArray(els))]
+	return [T("$menus_female$") if p["female"] else T("$menus_male$"), T(WP().RANK_NAMES[clampi(int(p["rank"]), 0, 3)]),
+		(Lang.tf("friends_clan", {"clan": LazyFx.g("ClanPolitics").cn(String(p["clan"]))})) if String(p.get("clan", "")) != "" else T("$clans_none_name$"),
+		Lang.tf("misc_hair", {"x": T(sac(p))}), Lang.tf("misc_nature", {"els": ", ".join(PackedStringArray(els))})]
 
 
 # ====================================================================== dosyanın kurulması
@@ -405,18 +405,18 @@ static func gorev(o: Dictionary, tur: String, kim := "") -> Dictionary:
 	var kage := Missions._inside(vid, 0.0, 0.2)
 	var son: Dictionary = (o["olay"] as Array).back()
 	var m := {"village": vid, "giver": "Kage", "hook": "Tokumu.done", "tokumu": String(o["id"]), "tis": tur, "rank": "A"}
-	var rapor := {"kind": "goto", "at": kage, "r": 18.0, "name": "Kage Kulesi", "text": "Kage'ye rapor ver."}
+	var rapor := {"kind": "goto", "at": kage, "r": 18.0, "name": "$progress_kage_tower$", "text": "$akatsuki_report_kage$"}
 	match tur:
 		"yer":
-			m["title"] = T("Tokumu: Olay Yeri")
-			m["brief"] = T("%s Bu, adı fısıltıyla söylenen bir örgütün işi: %s. İçeriden biri kapıyı açtı. Kimseye söyleme; dosya yalnız sende. Önce olay yerine bak.") % [String(son["tx"]), String(o["ad"])]
-			m["steps"] = [{"kind": "collect", "at": son["yer"], "item": "ipucu", "n": 3, "spread": 9, "work": "clue", "label": "[F] İzi incele", "clues": ["prints", "bandana", "ash"],
+			m["title"] = T("$misc_tokumu_scene$")
+			m["brief"] = Lang.tf("misc_work_organisation_people_only_whisper_about", {"tx": String(son["tx"]), "who": String(o["ad"])})
+			m["steps"] = [{"kind": "collect", "at": son["yer"], "item": "ipucu", "n": 3, "spread": 9, "work": "clue", "label": "$missions_f_examine_trail$", "clues": ["prints", "bandana", "ash"],
 				"finds": (o["taslak"]["delil"] as Array).map(func(s): return delil_yazi(String(s[0]), s[1])),
-				"text": "Olay yerindeki izleri incele (3)."}]
+				"text": "$misc_examine_traces_scene_3$"}]
 		"tanik":
-			m["title"] = T("Tokumu: İki Tanık")
+			m["title"] = T("$misc_tokumu_two_witnesses$")
 			m["rank"] = "B"
-			m["brief"] = T("O gece sokakta olan iki kişi var. İkisini de dinle. Söyledikleri birbirini tutmuyorsa, hangisinin izlerle çeliştiğine bak.")
+			m["brief"] = T("$misc_two_people_out_street_night_hear$")
 			var sz: Array = (o["dosya"]["soz"] as Array).duplicate()
 			if int(o["dosya"]["sira"]) == 1:
 				sz.reverse()
@@ -426,28 +426,28 @@ static func gorev(o: Dictionary, tur: String, kim := "") -> Dictionary:
 				var p: Dictionary = WP().get_p(String(s[2]))
 				var n: Dictionary = WorldNews._person_npc("tanik%d" % i, p) if _bos(p) else Missions._npc("tanik%d" % i, _tanik_ad(o, i), "civ", vid)
 				_ad_yaz(s, String(n["name"]))
-				st.append({"kind": "talk", "at": Missions._inside(vid, 0.2, 0.6), "npc": n, "busy": "sweep" if p.is_empty() else "", "text": T("Tanığı dinle: %s.") % String(n["name"]),
+				st.append({"kind": "talk", "at": Missions._inside(vid, 0.2, 0.6), "npc": n, "busy": "sweep" if p.is_empty() else "", "text": Lang.tf("misc_hear_witness", {"who": String(n["name"])}),
 					"say": soz_yazi(String(s[0]), s[1]), "choices": [
-						{"label": T("Bundan emin misin?"), "reply": T("Karanlıktı ama kör değilim. Söylediğimi söyledim.")},
-						{"label": T("Bunu benden başka kimseye anlatma."), "reply": T("Zaten uykum kaçtı. Kime anlatayım?")}]})
+						{"label": T("$misc_sure$"), "reply": T("$misc_dark_but_am_not_blind_said$")},
+						{"label": T("$misc_do_not_tell_anyone_but$"), "reply": T("$misc_have_lost_enough_sleep_already_who$")}]})
 			m["steps"] = st
 		"kurye":
 			var yv: Array = o["yuva"]
 			var ta := Missions._near_spot(yv, 190, 240)
-			m["title"] = T("Tokumu: Gece Kuryesi")
-			m["brief"] = T("%s örgütünün kuryesi gece yarısı köyün dışından geçiyor. Yakalama, izle. Seni yuvaya kendi ayağıyla götürsün. Fark ederse yuva sabaha kalmaz boşalır.") % String(o["ad"])
-			m["steps"] = [{"kind": "goto", "at": Missions._near_spot(ta, 25, 40), "r": 14.0, "night": true, "name": T("Kuryenin yolu"), "text": T("Gece kuryenin geçeceği yola git.")},
-				{"kind": "tail", "at": ta, "to": yv, "enemy": "rogue", "suspect": {"name": T("Kurye"), "hp": 900.0, "level": 30, "power": 2.0, "flee": true},
-					"text": T("Kuryeyi uzaktan izle; arkasına baktığında görüş alanında kalma.")}]
+			m["title"] = T("$misc_tokumu_night_courier$")
+			m["brief"] = Lang.tf("misc_courier_passes_outside_village_midnight_do", {"who": String(o["ad"])})
+			m["steps"] = [{"kind": "goto", "at": Missions._near_spot(ta, 25, 40), "r": 14.0, "night": true, "name": T("$misc_couriers_path$"), "text": T("$misc_night_go_path_courier_will_take$")},
+				{"kind": "tail", "at": ta, "to": yv, "enemy": "rogue", "suspect": {"name": T("$misc_courier$"), "hp": 900.0, "level": 30, "power": 2.0, "flee": true},
+					"text": T("$misc_follow_courier_afar_stay_out_sight$")}]
 		"yuzles":
 			var p3: Dictionary = WP().get_p(kim)
 			m["kim"] = kim
-			m["title"] = T("Tokumu: Yüzleşme")
-			m["brief"] = T("Dosyadaki ad: %s. Yanılıyorsan bunu geri alamazsın.") % String(p3["name"])
-			m["steps"] = [{"kind": "talk", "at": Missions._inside(vid, 0.3, 0.65), "npc": WorldNews._person_npc("supheli", p3), "text": T("%s ile yüzleş.") % String(p3["name"]),
-				"say": T("Bu saatte, bu yüzle... Hayırdır? Bir şey mi oldu?"), "choices": [
-					{"label": T("O gece neredeydin?"), "reply": T("O gece mi? %s. Neden soruyorsun?") % T(savunma(o, kim))},
-					{"label": T("%s adını duydun mu?") % String(o["ad"]), "reply": T("...Duymayan kaldı mı? Çocuklar bile fısıldıyor.")}]}]
+			m["title"] = T("$misc_tokumu_confrontation$")
+			m["brief"] = Lang.tf("misc_name_file_if_wrong_cannot_take", {"who": String(p3["name"])})
+			m["steps"] = [{"kind": "talk", "at": Missions._inside(vid, 0.3, 0.65), "npc": WorldNews._person_npc("supheli", p3), "text": Lang.tf("misc_confront", {"who": String(p3["name"])}),
+				"say": T("$misc_hour_face_what_did_something_happen$"), "choices": [
+					{"label": T("$misc_where_night$"), "reply": Lang.tf("misc_night_why_do_ask", {"who": T(savunma(o, kim))})},
+					{"label": Lang.tf("misc_have_heard_name", {"who": String(o["ad"])}), "reply": T("$misc_there_anyone_who_hasnt_even_children$")}]}]
 		"baskin":
 			var l: Dictionary = WP().get_p(String(o["lider"]))
 			var dy: Dictionary = o["dosya"]
@@ -456,12 +456,12 @@ static func gorev(o: Dictionary, tur: String, kim := "") -> Dictionary:
 			if String(dy["son"]) == "cift":
 				n2 = n2 + 2 if dy.get("ihanet", false) else maxi(2, n2 - 2)
 			m["rank"] = "S"
-			m["title"] = T("Tokumu: %s Yuvası") % String(o["ad"])
-			m["brief"] = T("Yuvanın yeri elinde. Başlarında Bingo Kitabı'ndan biri var: %s. Bu gece bitsin. Dostlarını yanına alabilirsin.") % String(l.get("name", "?"))
+			m["title"] = Lang.tf("misc_tokumu_hideout", {"who": String(o["ad"])})
+			m["brief"] = Lang.tf("misc_know_where_hideout_their_leader_bingo", {"who": String(l.get("name", "?"))})
 			m["kacti"] = kacar
-			m["steps"] = [{"kind": "goto", "at": Missions._near_spot(o["yuva"], 100, 140), "r": 14.0, "night": true, "name": T("Yuvanın yakını"), "text": T("Gece yuvanın yakınına var.")},
-				{"kind": "kill", "at": o["yuva"], "enemy": "rogue", "n": n2, "camp": true, "lair": "yuva", "text": T("%s yuvasını dağıt.") % String(o["ad"]),
-					"boss": {"name": T("%s vekili") % String(o["ad"]), "hp": 2200.0, "level": 40, "power": 2.5} if kacar else {"name": String(l.get("name", "?")), "person": String(o["lider"])}},
+			m["steps"] = [{"kind": "goto", "at": Missions._near_spot(o["yuva"], 100, 140), "r": 14.0, "night": true, "name": T("$misc_near_hideout$"), "text": T("$misc_reach_hideout_night$")},
+				{"kind": "kill", "at": o["yuva"], "enemy": "rogue", "n": n2, "camp": true, "lair": "yuva", "text": Lang.tf("misc_break_up_hideout", {"who": String(o["ad"])}),
+					"boss": {"name": Lang.tf("misc_deputy", {"who": String(o["ad"])}), "hp": 2200.0, "level": 40, "power": 2.5} if kacar else {"name": String(l.get("name", "?")), "person": String(o["lider"])}},
 				rapor]
 	return m
 
@@ -481,8 +481,8 @@ static func _ad_yaz(s: Array, ad: String) -> void:
 
 ## Şüphelinin o gece için söylediği yer
 static func savunma(o: Dictionary, id: String) -> String:
-	return {"nobet": "Kapıda nöbetteydim", "devriye": "Devriyedeydim", "cati": "Çatı nöbetindeydim", "hasta": "Hastanede yatıyordum", "gorev": "Köyde bile değildim, görevdeydim",
-		"antrenman": "Sahada tek başıma çalışıyordum", "meyhane": "İçiyordum, yalnız"}.get(String(o["dosya"]["kayit"].get(id, "ev")), "Evdeydim, uyuyordum")
+	return {"nobet": "$misc_gate_watch$", "devriye": "$misc_patrol_2$", "cati": "$misc_rooftop_watch$", "hasta": "$misc_hospital_bed$", "gorev": "$misc_not_even_village_mission$",
+		"antrenman": "$misc_training_alone_field$", "meyhane": "$misc_drinking_alone$"}.get(String(o["dosya"]["kayit"].get(id, "ev")), "$misc_home_asleep$")
 
 
 # ====================================================================== sonuçlar (Missions._call_hook)
@@ -494,7 +494,7 @@ static func done(m: Dictionary, ok: bool) -> void:
 	if not ok:
 		if tur in ["kurye", "baskin"]:
 			_tasin(o)
-			Hud.msg(T("%s yuvasını taşıdı. İz yeniden sürülecek.") % String(o["ad"]), Color(1, 0.7, 0.5), 6.0)
+			Hud.msg(Lang.tf("misc_has_moved_hideout_trail_must_picked", {"who": String(o["ad"])}), Color(1, 0.7, 0.5), 6.0)
 		return
 	if not acik(o):
 		if tur != "yer" or not o.has("taslak"):
@@ -506,15 +506,15 @@ static func done(m: Dictionary, ok: bool) -> void:
 	match tur:
 		"yer":
 			d["bul"]["yer"] = true
-			_bildir(o, T("Üç delil dosyada. Beş kişinin o kapıya eli uzanıyor; biri onların adamı."))
+			_bildir(o, T("$misc_three_traces_file_five_people_could$"))
 		"tanik":
 			d["bul"]["tanik"] = true
-			_bildir(o, T("İki söz dosyada. İz yalan söylemez, insan söyler."))
+			_bildir(o, T("$misc_both_statements_file_traces_do_not$"))
 		"kurye":
 			d["bul"]["kurye"] = true
 			var fl: Dictionary = m.get("flags", {})
 			d["yuva"] = maxi(int(d["yuva"]), 1 if fl.get("detected", false) or fl.get("tail_lost", false) else 2)
-			_bildir(o, T("Yuvayı gördün, seni kimse görmedi.") if int(d["yuva"]) == 2 else T("Yuvanın yerini biliyorsun ama kurye seni gördü. Başları orada olmayabilir."))
+			_bildir(o, T("$misc_saw_hideout_no_one_saw$") if int(d["yuva"]) == 2 else T("$misc_know_where_hideout_but_courier_saw$"))
 		"yuzles":
 			_hukum(o, String(m["kim"]))
 		"baskin":
@@ -522,7 +522,7 @@ static func done(m: Dictionary, ok: bool) -> void:
 
 
 static func _bildir(o: Dictionary, tx: String) -> void:
-	Hud.dialog(T("Dosya: %s") % String(o["ad"]), tx, [{"label": T("Dosyayı aç"), "cb": func(): ac()}, {"label": T("Sonra"), "cb": func(): pass}])
+	Hud.dialog(Lang.tf("misc_case", {"who": String(o["ad"])}), tx, [{"label": T("$misc_open_case$"), "cb": func(): ac()}, {"label": T("$akatsuki_later$"), "cb": func(): pass}])
 
 
 static func ac() -> void:
@@ -543,8 +543,8 @@ static func defter(o: Dictionary) -> void:
 
 static func defter_yazi(o: Dictionary, id: String) -> String:
 	var a := String(o["dosya"]["kayit"].get(id, "ev"))
-	return {"nobet": T("O gece kapı nöbetinde (yanında eşi var)"), "devriye": T("O gece devriyede (takımı doğruluyor)"), "cati": T("O gece çatı nöbetinde (defterde imzalı)"),
-		"hasta": T("O gece hastanede (yatağı dolu)"), "gorev": T("O gece köy dışında, görevde")}.get(a, T("O gece için kaydı yok"))
+	return {"nobet": T("$misc_gate_watch_night_partner_confirms$"), "devriye": T("$misc_patrol_night_team_confirms$"), "cati": T("$misc_rooftop_watch_night_signed_book$"),
+		"hasta": T("$misc_hospital_night_bed_occupied$"), "gorev": T("$misc_outside_village_night_mission$")}.get(a, T("$misc_no_entry_night$"))
 
 
 static func temiz(o: Dictionary, id: String) -> bool:
@@ -557,13 +557,13 @@ static func yuzune_vur(o: Dictionary, i: int) -> void:
 	o["dosya"]["bul"]["vurdu"] = true
 	if bool(s[3]):
 		Missions._rep(String(o["vid"]), -4)
-		Hud.dialog(String(s[4]), T("Gördüğümü söyledim, karşılığı bu mu? Bir daha kapımı çalma."), [{"label": T("Dosyaya dön"), "cb": func(): ac()}])
+		Hud.dialog(String(s[4]), T("$misc_told_what_saw_thanks_do_not$"), [{"label": T("$misc_back_case$"), "cb": func(): ac()}])
 		return
 	o["dosya"]["bul"]["yalan"] = true
 	o["dosya"]["yuva"] = maxi(1, int(o["dosya"]["yuva"]))
 	var p: Dictionary = WP().get_p(String(s[2]))
-	Hud.dialog(String(s[4]), (T("...Yalan söyledim. Onu korumak istedim, çünkü başka kimsem yok. Adını benden duyamazsın. Ama yerlerini biliyorum; oraya bir kere yemek götürdüm.") if not p.is_empty()
-		else T("...Yalan söyledim. Kapıma bir kese bıraktılar, içinde çocuğumun adı yazıyordu. Adını bilmem. Ama nereye gittiklerini gördüm.")), [{"label": T("Dosyaya dön"), "cb": func(): ac()}])
+	Hud.dialog(String(s[4]), (T("$misc_lied_wanted_protect_someone_only_person$") if not p.is_empty()
+		else T("$misc_lied_they_left_purse_door_childs$")), [{"label": T("$misc_back_case$"), "cb": func(): ac()}])
 
 
 # ====================================================================== hüküm
@@ -574,7 +574,7 @@ static func _hukum(o: Dictionary, id: String) -> void:
 	var fid: String = WorldDay.friend_of(id)
 	if id != String(o["kos"]):
 		p["loyalty"] = maxi(0, int(p.get("loyalty", 60)) - 20)
-		WP().log_event(p, "Köstebeklikle suçlandı; suçsuzdu")
+		WP().log_event(p, "$misc_accused_being_mole_innocent$")
 		Missions._rep(vid, -8)
 		if fid != "":
 			LazyFx.g("Friends").add_bond(fid, -15, true)
@@ -583,33 +583,33 @@ static func _hukum(o: Dictionary, id: String) -> void:
 		o["guc"] = mini(5, int(o["guc"]) + 1)
 		_tasin(o)
 		var son: bool = int(d["hak"]) <= 0
-		var tx := T("Ben mi? ...Bu köy için kanım aktı. Defterini iyi oku, sonra yüzüme bak. Bunu unutmayacağım.")
+		var tx := T("$misc_have_bled_village_read_file_properly$")
 		if son:
-			tx += "\n\n" + T("(İkinci kez yanıldın. %s dosyayı senden aldı.)") % Kage.kage_name(vid)
+			tx += "\n\n" + Lang.tf("misc_wrong_second_time_took_case", {"kage": Kage.kage_name(vid)})
 			o.erase("dosya")
 			o["gun"] = bugun()
 		else:
-			tx += "\n\n" + T("(Yanıldın. Örgüt haberi aldı, yuvasını taşıdı. Bir hakkın kaldı.)")
+			tx += "\n\n" + T("$misc_wrong_organisation_heard_moved_hideout_have$")
 		Hud.dialog(String(p["name"]), tx, [])
 		var ky := _yanimda(String(p["name"]))
 		if ky != null:
-			ky.line = T("Seninle konuşacak bir şeyim kalmadı.")
+			ky.line = T("$misc_have_nothing_left_say$")
 		return
-	var op := [{"label": T("Tutuklusun. Ellerini göster."), "cb": func(): _tutukla(o, p)},
-		{"label": T("Onlara bundan sonra benim yazdığımı götüreceksin."), "cb": func():
+	var op := [{"label": T("$misc_under_arrest_show_hands$"), "cb": func(): _tutukla(o, p)},
+		{"label": T("$misc_now_will_bring_them_what_write$"), "cb": func():
 			d["son"] = "cift"
 			d["yuva"] = 2
 			var kc := _yanimda(String(p["name"]))
 			if kc != null:
-				kc.line = T("Burada görülmeyelim. Yazacağın varsa yaz, götürürüm.")
+				kc.line = T("$misc_we_should_not_seen_here_if$")
 			d["ihanet"] = randf() < (0.12 if fid != "" or int(p.get("loyalty", 60)) >= 45 else 0.4)
-			Hud.dialog(String(p["name"]), T("...Peki. Yuvanın yerini de söylerim, nöbetlerini de. Yeter ki adım taşa yazılmasın."), [{"label": T("Dosyayı aç"), "cb": func(): ac()}])},
-		{"label": T("Bu gece köyden çık. Seni görmedim."), "cb": func():
+			Hud.dialog(String(p["name"]), T("$misc_all_right_will_tell_where_hideout$"), [{"label": T("$misc_open_case$"), "cb": func(): ac()}])},
+		{"label": T("$misc_leave_village_tonight_never_saw$"), "cb": func():
 			d["son"] = "kac"
 			d["yuva"] = 2
 			if fid != "":
 				LazyFx.g("Friends").add_bond(fid, 20, true)
-			WP().defect(p, "Köstebek olduğu ortaya çıkınca köyünden kaçtı")
+			WP().defect(p, "$misc_fled_village_after_being_exposed_as$")
 			WorldDay.clear_person(String(p["id"]))
 			var kk := _yanimda(String(p["name"]))
 			if kk != null:
@@ -617,8 +617,8 @@ static func _hukum(o: Dictionary, id: String) -> void:
 				MissionWork.I().walk_off(kk)
 			if randf() < 0.35:
 				Missions._rep(vid, -15)
-				Hud.msg(T("Kapıdaki nöbetçi ikinizi görmüş. Bunu Kage de duydu."), Color(1, 0.65, 0.45), 6.0)
-			Hud.dialog(String(p["name"]), T("Bunu neden yaptığını bilmiyorum. Yuva, kuru derenin ardında. Başka borcum kalmasın."), [{"label": T("Dosyayı aç"), "cb": func(): ac()}])}]
+				Hud.msg(T("$misc_gate_guard_saw_two_kage_heard$"), Color(1, 0.65, 0.45), 6.0)
+			Hud.dialog(String(p["name"]), T("$misc_do_not_know_why_doing_hideout$"), [{"label": T("$misc_open_case$"), "cb": func(): ac()}])}]
 	Hud.dialog(String(p["name"]), itiraf(p), op)
 
 
@@ -627,13 +627,13 @@ static func itiraf(p: Dictionary) -> String:
 	if p.get("grief", false):
 		var c: Dictionary = WP().get_p(String(p.get("close", "")))
 		if not c.is_empty() and not WP().alive(c):
-			return T("%s öldüğünde köy bir taş dikti, o kadar. Adını soran tek kişi onlardı. Evet, kapıyı ben açtım.") % String(c["name"])
-		return T("Kaybım için köy bir taş dikti, o kadar. Halimi soran tek kişi onlardı. Evet, kapıyı ben açtım.")
+			return Lang.tf("misc_when_died_village_put_up_stone", {"who": String(c["name"])})
+		return T("$misc_loss_village_put_up_stone_all$")
 	if WorldDay.dream(p) in ["guc", "intikam"]:
-		return T("Bu köyde yıllarca sıra bekledim. Onlar bir gecede verdi. Pişman mıyım? Yalnız yakalandığım için.")
+		return T("$misc_waited_turn_village_years_they_gave$")
 	if not LazyFx.g("WorldKin").kids_of(p).is_empty():
-		return T("Çocuğumun yolunu, saatini, sınıfını biliyorlardı. Sen olsan ne yapardın? Evet. Bendim.")
-	return T("İlk seferinde yalnız bir pencereyi açık bıraktım. İkincide geri dönmek için geçti. Evet. Bendim.")
+		return T("$misc_they_knew_childs_way_home_hour$")
+	return T("$misc_first_time_only_left_window_open$")
 
 
 ## Yüzleştiğin kişi: görev bitince de bir süre orada durur
@@ -662,7 +662,7 @@ static func _tutukla(o: Dictionary, p: Dictionary) -> void:
 	d["yuva"] = maxi(1, int(d["yuva"]))
 	if WorldDay.friend_of(String(p["id"])) != "" or int(p.get("loyalty", 60)) >= 45 or randf() < 0.35:
 		_hapse(p, vid)
-		Hud.dialog(String(p["name"]), T("Direnmeyeceğim. ...Aileme kendim anlatsaydım keşke."), [{"label": T("Nöbetçiye teslim et"), "cb": func():
+		Hud.dialog(String(p["name"]), T("$misc_will_not_resist_wish_could_have$"), [{"label": T("$misc_hand_over_guards$"), "cb": func():
 			await _goturuldu(String(p["name"]))
 			ac()}])
 		return
@@ -675,14 +675,14 @@ static func _tutukla(o: Dictionary, p: Dictionary) -> void:
 		yer = g.global_position + Vector3.UP * 0.1
 		g.queue_free()
 	var e: Enemy = AN._rakip(WP().arch_of(p), yer)
-	Hud.banner(T("DİRENİYOR"), T("%s teslim olmuyor. Yakala, öldürme.") % String(p["name"]), Color(1, 0.6, 0.45))
+	Hud.banner(T("$misc_resisting_arrest$"), Lang.tf("misc_will_not_surrender_capture_do_not", {"who": String(p["name"])}), Color(1, 0.6, 0.45))
 	var s: float = await AN._dovus_bekle(e, 240.0)
 	if s >= 1.0:
 		_hapse(p, vid)
-		Hud.banner(T("KÖSTEBEK YAKALANDI"), String(p["name"]), Color(0.7, 0.95, 0.75))
+		Hud.banner(T("$misc_mole_caught$"), String(p["name"]), Color(0.7, 0.95, 0.75))
 	else:
-		WP().defect(p, "Köstebek olduğu ortaya çıkınca dövüşerek köyünden kaçtı")
-		Hud.banner(T("KÖSTEBEK KAÇTI"), T("%s çatıların üstünden kayboldu. Artık bir kaçak.") % String(p["name"]), Color(1, 0.6, 0.45))
+		WP().defect(p, "$misc_fought_way_out_village_after_being$")
+		Hud.banner(T("$misc_mole_escaped$"), Lang.tf("misc_vanished_over_rooftops_rogue_now", {"who": String(p["name"])}), Color(1, 0.6, 0.45))
 	Game.save_soon()
 
 
@@ -693,47 +693,47 @@ static func _son(o: Dictionary, m: Dictionary) -> void:
 	var k: Dictionary = WP().get_p(String(o["kos"]))
 	var l: Dictionary = WP().get_p(String(o["lider"]))
 	var kok: bool = String(d["son"]) == ""
-	var tx: String = T("%s artık yok.") % String(o["ad"])
+	var tx: String = Lang.tf("misc_no_more", {"who": String(o["ad"])})
 	if m.get("kacti", false):
-		tx += " " + T("Ama %s yuvada değildi. Bir gün başka bir adla döner.") % String(l.get("name", "?"))
+		tx += " " + Lang.tf("misc_but_not_hideout_will_return_one", {"who": String(l.get("name", "?"))})
 	else:
-		tx += " " + T("Başlarındaki %s de yok artık.") % String(l.get("name", "?"))
+		tx += " " + Lang.tf("misc_their_leader_gone_too", {"who": String(l.get("name", "?"))})
 	if kok:
-		tx += "\n\n" + T("İçerideki adamlarını bulamadın. Kapıyı açan el hâlâ köyde.")
+		tx += "\n\n" + T("$misc_never_found_their_man_inside_hand$")
 		D()["kok"][vid] = String(o["kos"])
 	else:
 		D()["kok"].erase(vid)
 		if String(d["son"]) == "cift" and _bos(k):
 			if d.get("ihanet", false):
-				tx += "\n\n" + T("%s onlara geleceğini söylemiş. Seni bekliyorlardı.") % String(k["name"])
+				tx += "\n\n" + Lang.tf("misc_told_them_coming_they_waiting", {"who": String(k["name"])})
 				_hapse(k, vid)
 			else:
 				k["loyalty"] = mini(100, int(k.get("loyalty", 50)) + 25)
-				WP().log_event(k, "Köstebekken köyü için çalıştı, bağışlandı")
-				tx += "\n\n" + T("%s sözünü tuttu. Adı dosyada kalmayacak.") % String(k["name"])
-	tx += "\n\n" + T("Yuvada bir defter buldun. Kimin ne sattığı, kimin ne aldığı yazıyor. Alıcıların başında %s var.") % WP().vname(_alici(vid))
+				WP().log_event(k, "$misc_worked_village_as_double_agent_pardoned$")
+				tx += "\n\n" + Lang.tf("misc_kept_bargain_name_will_not_stay", {"who": String(k["name"])})
+	tx += "\n\n" + Lang.tf("misc_found_ledger_hideout_lists_who_sold", {"village": WP().vname(_alici(vid))})
 	D()["cozulen"] = int(D()["cozulen"]) + (0 if kok else 1)
 	Missions._rep(vid, 6 if kok else 16)
 	Progress.add_ryo(1500 if kok else 4000)
-	LazyFx.g("Journal").add(T("%s örgütünü çökerttim.") % String(o["ad"]), "milestone")
-	_bitir(o, T("%s örgütü çökertildi.") % String(o["ad"]))
+	LazyFx.g("Journal").add(Lang.tf("misc_brought_down_2", {"who": String(o["ad"])}), "milestone")
+	_bitir(o, Lang.tf("misc_has_brought_down", {"who": String(o["ad"])}))
 	var al := _alici(vid)
 	Hud.dialog(Kage.kage_name(vid), tx, [
-		{"label": T("Defteri Kage'ye ver"), "cb": func():
+		{"label": T("$misc_give_ledger_kage$"), "cb": func():
 			Missions._rep(vid, 10)
 			LazyFx.g("WorldRelations").change(vid, al, -5)
-			Hud.dialog(Kage.kage_name(vid), T("Bunu masamda tutacağım. %s elçisi bir daha gülümsediğinde önüne koyarım.") % WP().vname(al), [])},
-		{"label": T("Defteri alıcısına sat"), "cb": func():
+			Hud.dialog(Kage.kage_name(vid), Lang.tf("misc_will_keep_desk_next_time_envoy", {"village": WP().vname(al)}), [])},
+		{"label": T("$misc_sell_ledger_buyer$"), "cb": func():
 			Progress.add_ryo(6000)
 			if randf() < 0.4:
 				Missions._rep(vid, -25)
-				Hud.dialog(Kage.kage_name(vid), T("Defterin ellerinde olduğunu duydum. Bunu ya kaybettin ya sattın. İkisi de aynı kapıya çıkar."), [])
+				Hud.dialog(Kage.kage_name(vid), T("$misc_hear_they_have_ledger_either_lost$"), [])
 			else:
-				Hud.msg(T("Kimse bir şey sormadı. +6.000 Ryō."), Color(1, 0.85, 0.5), 5.0)},
-		{"label": T("Defteri yak: içinde korkutulmuş insanların adları da var"), "cb": func():
+				Hud.msg(T("$misc_no_one_asked_any_questions_6$"), Color(1, 0.85, 0.5), 5.0)},
+		{"label": T("$misc_burn_ledger_also_holds_names_people$"), "cb": func():
 			for q in _kisiler(vid).slice(0, 6):
 				q["loyalty"] = mini(100, int(q.get("loyalty", 60)) + 8)
-			Hud.msg(T("Birkaç kişi o gece rahat uyudu. Köyün sadakati arttı."), Color(0.75, 0.95, 0.8), 6.0)}])
+			Hud.msg(T("$misc_few_people_slept_well_night_villages$"), Color(0.75, 0.95, 0.8), 6.0)}])
 	Game.save_soon()
 
 

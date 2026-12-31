@@ -940,7 +940,7 @@ static func kotai(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	pj.every(0.55, 0.06, rise)
 	Sfx.play("clink", c.global_position, 0.5)
 	glint(pj, c.global_position + Vector3.UP * 1.2, 0.7, 0.6)
-	var mods = {"armor": 0.25, "speed": 0.7, "melee": 1.3, "_name": "Kōtai", "_desc": "çelik beden: darbelere neredeyse dokunulmaz, yumruk ağır; çelik ağır olduğu için yavaşsın"}
+	var mods = {"armor": 0.25, "speed": 0.7, "melee": 1.3, "_name": "Kōtai", "_desc": "$combat_steel_body_blows_barely_touch$"}
 	if c is Player:
 		Buffs.add(id, DUR, mods)
 	elif c.has_method("add_buff"):

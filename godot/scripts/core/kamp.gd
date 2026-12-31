@@ -7,7 +7,7 @@ extends Node
 
 const CK := preload("res://scripts/world/camp_kit.gd")
 const WL := preload("res://scripts/world/wildlife.gd")
-const AD := {"ates": "Ateş yakma", "av": "Avcılık ve balıkçılık", "pisir": "Yabanda yemek", "kamp": "Kamp kurma", "iz": "İz sürme ve yön bulma"}
+const AD := {"ates": "$world_fire_making$", "av": "$world_hunting_fishing$", "pisir": "$world_field_cooking$", "kamp": "$world_camp_building$", "iz": "$world_tracking_navigation$"}
 const ESIK := [0, 6, 16, 32, 55, 85]   # seviye eşikleri (beceri puanı)
 const ODUN := 3                        # ateş için gereken dal
 const ATES_SN := 900.0                 # üç dal kaç oyun saniyesi yanar
@@ -61,9 +61,9 @@ static func kazan(k: String, m := 1.0) -> void:
 	beceri()[k] = float(beceri().get(k, 0.0)) + m * kat
 	var y := sv(k)
 	if y > o:
-		Hud.banner(T("BECERİ GELİŞTİ"), "%s  %d / 5" % [T(AD[k]), y], Color(0.75, 0.95, 0.55))
+		Hud.banner(T("$world_skill_improved$"), "%s  %d / 5" % [T(AD[k]), y], Color(0.75, 0.95, 0.55))
 		if y >= 3 and TEKNIK.has(k):
-			Hud.msg(T("Yabanda öğrendiklerin birikiyor. Ateşin başında bir gece daha geçir; bunu kendi tekniğine çevirebilirsin."), Color(0.85, 0.95, 0.7), 6.0)
+			Hud.msg(T("$world_what_learn_wild_adding_up_spend$"), Color(0.85, 0.95, 0.7), 6.0)
 
 
 ## Yabanda bir gece geçirince: becerisi 3 olan ve daha bilinmeyen teknik öğrenilir (hocası yok; yaban öğretir)
@@ -72,7 +72,7 @@ static func _teknik_kontrol() -> bool:
 		var j: String = TEKNIK[k]
 		if sv(k) >= 3 and Data.jutsu.has(j) and not j in Game.profile.get("learned", []):
 			if Progress.learn(j):
-				LazyFx.g("Journal").add(T("Yabanda geçen gecelerin sana %s tekniğini öğretti.") % String(Data.jutsu[j]["name"]), "milestone")
+				LazyFx.g("Journal").add(Lang.tf("world_nights_wild_taught_technique", {"who": String(Data.jutsu[j]["name"])}), "milestone")
 				return true
 	return false
 
@@ -85,16 +85,16 @@ static func kayit() -> Dictionary:
 ## Burada kamp kurulur mu: açık arazi, köy dışı, su dışı, dövüş yok. Boş metin = olur
 static func engel(p: Vector3) -> String:
 	if Interiors.inst != null and Interiors.inst.inside != "":
-		return "Kamp açık havada kurulur."
+		return "$world_camp_needs_open_sky$"
 	var m := Game.to_map(p)
 	for v in Game.world_info["villages"]:
 		if m.distance_to(Vector2(float(v["x"]), float(v["y"]))) < float(v.get("r", 200)) * 1.05:
-			return "Köyün içinde kamp kurulmaz. Yabana çık."
+			return "$world_cant_camp_inside_village_head_into$"
 	if Game.terrain_height(p.x, p.z) < Game.water_level(p.x, p.z) + 0.3:
-		return "Burası ıslak. Kuru bir düzlük bul."
+		return "$world_ground_wet_here_find_dry_flat$"
 	for e in Game.player.get_tree().get_nodes_in_group("fighters"):
 		if e is Enemy and e.team == "enemy" and not e.is_dead() and e.target == Game.player and e.global_position.distance_to(p) < 60.0:
-			return "Peşinde düşman varken kamp kurulmaz."
+			return "$world_cant_set_up_camp_enemy_after$"
 	return ""
 
 
@@ -104,13 +104,13 @@ static func cantadan() -> void:
 	if not kayit().is_empty():
 		var kp := _yer()
 		if kp.distance_to(pl.global_position) < 60.0:
-			Hud.msg(T("Kampın zaten burada."), Color(1, 0.8, 0.5))
+			Hud.msg(T("$world_camp_already_here$"), Color(1, 0.8, 0.5))
 			return
-		Hud.dialog(T("Kamp Takımı"), T("Başka bir yerde kurulu kampın var. Onu bırakıp burada yenisini kurayım mı?"), [
-			{"label": T("Burada kur"), "cb": func():
+		Hud.dialog(T("$items_kamp_takimi_name$"), T("$world_already_have_camp_somewhere_else_leave$"), [
+			{"label": T("$world_set_up_here$"), "cb": func():
 				I().topla(false)
 				I()._kur_oyuncu()},
-			{"label": T("Vazgeç"), "cb": func(): pass}])
+			{"label": T("$beasts_cancel$"), "cb": func(): pass}])
 		return
 	I()._kur_oyuncu()
 
@@ -124,7 +124,7 @@ func _kur_oyuncu() -> void:
 		Hud.msg(T(e), Color(1, 0.75, 0.5))
 		return
 	kur(at, atan2(-fd.x, -fd.z))
-	Hud.banner(T("KAMP YERİ"), T("Dal topla, ateşi yak, çadırı kur"), Color(0.95, 0.85, 0.6))
+	Hud.banner(T("$world_camp_site$"), T("$world_gather_branches_light_fire_pitch_tent$"), Color(0.95, 0.85, 0.6))
 
 
 func kur(at: Vector3, yaw: float, sefer := "") -> void:
@@ -170,9 +170,9 @@ func _insa() -> void:
 	if _yaniyor():
 		CK.fire_fx(ates_dugum, kok.global_position, 1.0)
 	_cadir_kur()
-	_nokta(at, 2.4, "ates", "[F] Ateş")
-	_nokta(_l(0, -4.0), 2.8, "cadir", "[F] Çadır")
-	_nokta(_l(-2.3, -1.6), 1.8, "canta", "[F] Kamp çantası")
+	_nokta(at, 2.4, "ates", "$world_fire_2$")
+	_nokta(_l(0, -4.0), 2.8, "cadir", "$world_tent$")
+	_nokta(_l(-2.3, -1.6), 1.8, "canta", "$world_camp_bag$")
 	var i := 0
 	for d in k["dal"]:
 		var q: Vector3 = Game.from_map(Vector2(float(d[0]), float(d[1])))
@@ -230,13 +230,13 @@ func _etiket() -> void:
 		match String(it["is"]):
 			"ates":
 				if _yaniyor():
-					it["label"] = T("[F] Ateşin başına otur")
+					it["label"] = T("$world_sit_fire$")
 				elif odun() < ODUN:
-					it["label"] = T("[F] Ateş için dal lazım (%d/%d)") % [odun(), ODUN]
+					it["label"] = Lang.tf("world_need_branches_fire", {"n": odun(), "n2": ODUN})
 				else:
-					it["label"] = T("[F] Ateşi yak")
+					it["label"] = T("$world_light_fire$")
 			"cadir":
-				it["label"] = T("[F] Çadırda sabaha kadar uyu") if int(kayit().get("cadir", 0)) > 0 else T("[F] Çadırı kur")
+				it["label"] = T("$world_sleep_tent_until_morning$") if int(kayit().get("cadir", 0)) > 0 else T("$world_pitch_tent$")
 
 
 # ------------------------------------------------------------------ parçalar
@@ -257,7 +257,7 @@ func _dal(q: Vector3, i: int) -> void:
 		var y := d.rotated(Vector3.UP, 0.6 if k % 2 else -0.7)
 		CK._rod(b, Transform3D(), o + d * L * 0.25, o + d * L * 0.25 + y * L * 0.5 + Vector3.UP * 0.06, 0.014, c.darkened(0.1), 5)
 	W()._part(n, b)
-	_nokta(q, 1.9, "dal", "[F] Kuru dalları topla", n)["i"] = i
+	_nokta(q, 1.9, "dal", "$world_gather_dry_branches$", n)["i"] = i
 
 
 func _cadir_kur() -> void:
@@ -365,7 +365,7 @@ func _iz_koy(at: Vector3, q: Vector3, p: Prey) -> void:
 	W()._part(n, b)
 	var ilk := at + yon * 11.0
 	ilk.y = Game.ground_height(ilk.x, ilk.z)
-	_nokta(ilk, 2.2, "iz", "[F] İzi oku", n)["av"] = p
+	_nokta(ilk, 2.2, "iz", "$world_read_tracks$", n)["av"] = p
 
 
 ## 90 m içinde su varsa kıyıda olta yeri
@@ -393,7 +393,7 @@ func _balik_koy(at: Vector3) -> void:
 			var n := Node3D.new()
 			kok.add_child(n)
 			n.global_position = su
-			var it := _nokta(kara, 2.2, "balik", "[F] Oltayı at", n)
+			var it := _nokta(kara, 2.2, "balik", "$missions_f_cast_line$", n)
 			it["kara"] = kara
 			it["su"] = su
 			it["yan"] = kara + d.cross(Vector3.UP) * 0.7
@@ -410,7 +410,7 @@ func isle(it: Dictionary) -> void:
 			if _yaniyor():
 				_ates_menu()
 			elif odun() < ODUN:
-				Hud.msg(T("Kuru dal topla: kampın çevresinde yerde duruyorlar (%d/%d).") % [odun(), ODUN], Color(1, 0.85, 0.6))
+				Hud.msg(Lang.tf("world_gather_dry_branches_they_lie_ground", {"n": odun(), "n2": ODUN}), Color(1, 0.85, 0.6))
 			else:
 				_is(_ates_yak)
 		"cadir":
@@ -466,7 +466,7 @@ func _dal_topla(it: Dictionary) -> void:
 		if Vector2(q.x - yer.x, q.z - yer.z).length() > 1.0:
 			kal.append(x)
 	kayit()["dal"] = kal
-	Hud.float_text(T("+1 kuru dal (%d/%d)") % [odun(), ODUN], Color(0.8, 1, 0.7))
+	Hud.float_text(Lang.tf("world_1_dry_branch", {"n": odun(), "n2": ODUN}), Color(0.8, 1, 0.7))
 	kazan("kamp", 0.5)
 	_sefer("dal")
 
@@ -494,7 +494,7 @@ func _ates_yak() -> void:
 	CK.fire_fx(ates_dugum, kok.global_position, 1.0)
 	Sfx.play("fire", at, 0.9, 0.6)
 	kazan("ates", 3.0)
-	Hud.msg(T("Ateş tutuştu."), Color(1, 0.85, 0.55))
+	Hud.msg(T("$world_fire_caught$"), Color(1, 0.85, 0.55))
 	await w._wait(0.4)
 	_sefer("ates")
 
@@ -542,7 +542,7 @@ func _cadir_isi() -> void:
 	cadir_dugum = y
 	kayit()["cadir"] = lv
 	kazan("kamp", 3.0)
-	Hud.msg(T(["Gergi bez kuruldu: başını örter, o kadar.", "Çadır hazır.", "Sağlam bir çadır kurdun."][0 if lv <= 1 else (1 if lv <= 3 else 2)]), Color(0.85, 0.95, 0.7))
+	Hud.msg(T(["$world_lean_up_covers_head_no_more$", "$world_tent_ready$", "$world_pitched_solid_tent$"][0 if lv <= 1 else (1 if lv <= 3 else 2)]), Color(0.85, 0.95, 0.7))
 	_sefer("cadir")
 
 
@@ -556,23 +556,23 @@ func _iz_oku(it: Dictionary) -> void:
 	kazan("iz", 2.0)
 	if is_instance_valid(p) and not p.dead:
 		var d: Vector3 = p.global_position - pl.global_position
-		var yon: String = ["kuzey", "kuzeydoğu", "doğu", "güneydoğu", "güney", "güneybatı", "batı", "kuzeybatı"][posmod(int(round(atan2(d.x, -d.z) / (TAU / 8.0))), 8)]
-		var tx := T("%s izi, taze. %s yönüne gitmiş.") % [T(p.display), T(yon).capitalize()]
+		var yon: String = ["kuzey", "$world_northeast_3$", "$world_east_3$", "$world_southeast_3$", "$world_south_3$", "$world_southwest_3$", "$world_west_3$", "$world_northwest_3$"][posmod(int(round(atan2(d.x, -d.z) / (TAU / 8.0))), 8)]
+		var tx := Lang.tf("world_tracks_fresh_heading", {"display": T(p.display), "yon": T(yon).capitalize()})
 		if sv("iz") >= 2:
-			tx += " " + T("Yaklaşık %d adım ötede.") % int(d.length() * 1.3)
+			tx += " " + Lang.tf("world_about_paces_away", {"n": int(d.length() * 1.3)})
 		Hud.msg(tx, Color(0.85, 0.95, 0.75), 6.0)
 		if sv("iz") >= 3 and Missions.active().is_empty():
-			Game.profile["waypoint"] = [p.global_position.x, p.global_position.y, p.global_position.z, T("Taze iz: %s") % T(p.display)]
+			Game.profile["waypoint"] = [p.global_position.x, p.global_position.y, p.global_position.z, Lang.tf("world_fresh_tracks", {"display": T(p.display)})]
 			Game.profile["track"] = "waypoint"
 	else:
-		Hud.msg(T("İz eskimiş; hayvan çoktan gitmiş."), Color(0.8, 0.8, 0.8))
+		Hud.msg(T("$world_tracks_old_animal_long_gone$"), Color(0.8, 0.8, 0.8))
 	_sefer("iz")
 
 
 func _av_oldu(p: Prey) -> void:
 	kazan("av", 3.0)
-	_nokta(p.global_position, 2.6, "et", "[F] Avı temizle, etini al", p)
-	Hud.msg(T("%s yere serildi. Etini al, ateşte pişir.") % T(p.display), Color(0.8, 1, 0.8))
+	_nokta(p.global_position, 2.6, "et", "$world_dress_kill_take_meat$", p)
+	Hud.msg(Lang.tf("world_down_take_meat_cook_over_fire", {"display": T(p.display)}), Color(0.8, 1, 0.8))
 
 
 func _et_al(it: Dictionary) -> void:
@@ -590,7 +590,7 @@ func _et_al(it: Dictionary) -> void:
 	_sil(it)
 	var n: int = {"geyik": 3, "domuz": 3, "tavşan": 1}.get(p.kind, 1) + (1 if sv("av") >= 3 else 0)
 	Game.profile["inventory"]["cig_et"] = int(Game.profile["inventory"].get("cig_et", 0)) + n
-	Hud.float_text(T("+%d çiğ et") % n, Color(1, 0.8, 0.7))
+	Hud.float_text(Lang.tf("world_raw_meat", {"n": n}), Color(1, 0.8, 0.7))
 	avlar.erase(p)
 	var tw := p.create_tween()   # leş görüş dışına çıkınca değil, üstü toprakla örtülerek kalkar
 	tw.tween_interval(3.0)
@@ -625,19 +625,19 @@ func _ates_menu() -> void:
 	var cig := int(inv.get("cig_et", 0)) + int(inv.get("cig_balik", 0))
 	var o := []
 	if cig > 0:
-		o.append({"label": T("Yemek pişir (çiğ: %d)") % cig, "cb": func(): _is(_pisir)})
+		o.append({"label": Lang.tf("world_cook_raw", {"n": cig}), "cb": func(): _is(_pisir)})
 	if int(inv.get("izgara", 0)) > 0:
-		o.append({"label": T("Izgara ye (%d)") % int(inv["izgara"]), "cb": func(): _is(_ye)})
+		o.append({"label": Lang.tf("world_eat_grilled_skewer", {"n": int(inv["izgara"])}), "cb": func(): _is(_ye)})
 	if odun() > 0:
-		o.append({"label": T("Ateşe dal at (%d)") % odun(), "cb": func():
+		o.append({"label": Lang.tf("world_put_branch_fire", {"n": odun()}), "cb": func():
 			inv["odun"] = odun() - 1
 			kayit()["ates"] = float(kayit()["ates"]) + ATES_SN / ODUN
 			kazan("ates", 0.5)
 			Sfx.play("fire", kok.global_position, 1.1, 0.5)})
-	o.append({"label": T("Biraz otur, ısın"), "cb": func(): _is(_otur)})
-	o.append({"label": T("Kalk"), "cb": func(): pass})
+	o.append({"label": T("$world_sit_while_warm_up$"), "cb": func(): _is(_otur)})
+	o.append({"label": T("$appearance_get_up$"), "cb": func(): pass})
 	var kal := int((float(kayit()["ates"]) - Aging.clock()) / 60.0)
-	Hud.dialog(T("Kamp ateşi"), T("Çıtırdayan dallar, sıcak bir ışık. Ateş %d dakika daha yanar.") % maxi(1, kal), o)
+	Hud.dialog(T("$world_campfire$"), Lang.tf("world_crackling_branches_warm_light_fire_will", {"n": maxi(1, kal)}), o)
 
 
 func _pisir() -> void:
@@ -668,13 +668,13 @@ func _pisir() -> void:
 	n.queue_free()
 	inv[tur] = int(inv.get(tur, 0)) - 1
 	if randf() < 0.3 - 0.1 * sv("pisir"):
-		Hud.msg(T("Yandı! Ateşe fazla yakın tuttun."), Color(1, 0.6, 0.45))
+		Hud.msg(T("$world_burnt_held_too_close_fire$"), Color(1, 0.6, 0.45))
 		kazan("pisir", 1.5)
 		return
 	inv["izgara"] = int(inv.get("izgara", 0)) + 1
 	kazan("pisir", 3.0)
 	Sfx.play("pickup", kok.global_position, 1.0, 0.7)
-	Hud.float_text(T("+1 ızgara"), Color(1, 0.85, 0.6))
+	Hud.float_text(T("$world_1_grilled_skewer$"), Color(1, 0.85, 0.6))
 	_sefer("pisir")
 
 
@@ -698,7 +698,7 @@ static func izgara_ye() -> void:
 	pl.hp = minf(pl.max_hp, pl.hp + pl.max_hp * (0.2 + 0.03 * sv("pisir")))
 	LazyFx.g("MealInvite").fed()
 	Sfx.play("heal", pl.global_position, 0.9, 0.6)
-	Hud.msg(T("Karnın doydu."), Color(0.8, 1, 0.75))
+	Hud.msg(T("$world_full$"), Color(0.8, 1, 0.75))
 
 
 func _otur() -> void:
@@ -719,7 +719,7 @@ func _uyu() -> void:
 	var lv := int(kayit()["cadir"])
 	for e in get_tree().get_nodes_in_group("fighters"):
 		if e is Enemy and e.team == "enemy" and not e.is_dead() and e.global_position.distance_to(pl.global_position) < 45.0:
-			Hud.msg(T("Yakında düşman varken gözünü kapatamazsın."), Color(1, 0.7, 0.5))
+			Hud.msg(T("$world_cant_close_eyes_enemy_nearby$"), Color(1, 0.7, 0.5))
 			return
 	var yanik := _yaniyor()
 	var yat := _l(0, -4.4 if lv <= 3 else -5.0)
@@ -762,7 +762,7 @@ func _uyu() -> void:
 	kazan("kamp", 4.0)
 	kazan("iz", 1.0)
 	if not _teknik_kontrol():
-		Hud.banner(T("GÜN DOĞDU"), T("Yabanda bir gece daha"), Color(1.0, 0.85, 0.6))
+		Hud.banner(T("$world_daybreak$"), T("$world_one_more_night_wild$"), Color(1.0, 0.85, 0.6))
 	Game.save_soon()
 	_sefer("gece")
 
@@ -774,7 +774,7 @@ func _ates_sondur() -> void:
 
 ## Gece baskını: yaban domuzları kampa dalar (kaçak ya da haydut değil: gürültüye ve yemek kokusuna gelirler)
 func _baskin() -> void:
-	Hud.banner(T("GECE YARISI"), T("Çalılıkta bir hırıltı var!"), Color(1, 0.6, 0.45))
+	Hud.banner(T("$world_midnight$"), T("$world_something_growls_bushes$"), Color(1, 0.6, 0.45))
 	Sfx.play("growl", kok.global_position, 0.8, 0.9)
 	var a0 := randf() * TAU
 	var kalan := [2]
@@ -788,7 +788,7 @@ func _baskin() -> void:
 			_av_oldu(x)
 			kalan[0] -= 1
 			if kalan[0] <= 0:
-				Hud.msg(T("Ortalık sakinleşti. Çadıra dönüp sabaha kadar uyuyabilirsin."), Color(0.8, 1, 0.8), 5.0)
+				Hud.msg(T("$world_quiet_again_can_go_back_tent$"), Color(0.8, 1, 0.8), 5.0)
 		get_tree().current_scene.add_child(p)
 		p.charge_t = 0.0
 		avlar.append(p)
@@ -796,17 +796,17 @@ func _baskin() -> void:
 
 # ------------------------------------------------------------------ çanta
 func _canta_menu() -> void:
-	var tx := T("Yabandaki becerilerin yaptıkça gelişir:")
+	var tx := T("$world_survival_skills_grow_as_use_them$")
 	for k in AD:
 		var s := sv(k)
 		tx += "\n%s  %s" % ["●".repeat(s) + "○".repeat(5 - s), T(AD[k])]
 	var inv: Dictionary = Game.profile["inventory"]
-	tx += "\n\n" + T("Dal %d   Çiğ et %d   Çiğ balık %d   Izgara %d") % [odun(), int(inv.get("cig_et", 0)), int(inv.get("cig_balik", 0)), int(inv.get("izgara", 0))]
+	tx += "\n\n" + Lang.tf("world_branches_raw_meat_raw_fish_grilled", {"n": odun(), "n2": int(inv.get("cig_et", 0)), "n3": int(inv.get("cig_balik", 0)), "n4": int(inv.get("izgara", 0))})
 	var o := []
 	if String(kayit().get("sefer", "")) == "":
-		o.append({"label": T("Kampı topla"), "cb": func(): topla(true)})
-	o.append({"label": T("Kapat"), "cb": func(): pass})
-	Hud.dialog(T("Kamp çantası"), tx, o)
+		o.append({"label": T("$world_pack_up_camp$"), "cb": func(): topla(true)})
+	o.append({"label": T("$menus_close$"), "cb": func(): pass})
+	Hud.dialog(T("$world_camp_bag_2$"), tx, o)
 
 
 func topla(yazi: bool) -> void:
@@ -814,7 +814,7 @@ func topla(yazi: bool) -> void:
 	Game.profile.erase("kamp")
 	if yazi:
 		Sfx.play("pickup", Game.player.global_position, 0.8, 0.8)
-		Hud.msg(T("Kampı topladın, ateşin közünü toprakla örttün."), Color(0.85, 0.95, 0.7))
+		Hud.msg(T("$world_packed_up_camp_covered_embers_earth$"), Color(0.85, 0.95, 0.7))
 
 
 # ------------------------------------------------------------------ sefer görevi bağlantısı (Missions "points" + work "kamp")
@@ -864,7 +864,7 @@ func _sefer_denkle() -> void:
 	if ("av" in is_ or "pisir" in is_) and cig <= 0 and not var_.call("et") and not var_.call("balik") \
 			and not avlar.any(func(a): return is_instance_valid(a) and not a.dead):
 		_av_koy(_yer())
-		Hud.msg(T("Kampın yakınından yeni hayvanlar geçti: taze izlere bak."), Color(0.85, 0.95, 0.75), 5.0)
+		Hud.msg(T("$world_new_animals_passed_near_camp_look$"), Color(0.85, 0.95, 0.75), 5.0)
 	if ("dal" in is_ or "ates" in is_ or "pisir" in is_) and not _yaniyor() and odun() < ODUN and not var_.call("dal"):
 		_dal_yenile()
 
@@ -887,7 +887,7 @@ func _process(dt: float) -> void:
 		if float(k["ates"]) > 0.0 and not _yaniyor():
 			k["ates"] = 0.0
 			_ates_sondur()
-			Hud.msg(T("Kamp ateşi söndü."), Color(0.8, 0.8, 0.8))
+			Hud.msg(T("$world_campfire_went_out$"), Color(0.8, 0.8, 0.8))
 			_etiket()
 		if String(k.get("sefer", "")) != "" and String(Missions.active().get("id", "")) != String(k["sefer"]):
 			k["sefer"] = ""   # sefer bitti: kamp senin, istediğinde topla
@@ -910,11 +910,11 @@ static func _sefer_bak(dt: float) -> void:
 		return
 	if _uyari < 0.0:
 		_uyari = 25.0
-		Hud.msg(T("Sefer bitmeden köye döndün. 25 saniye içinde çıkmazsan görev başarısız sayılır."), Color(1, 0.65, 0.45), 6.0)
+		Hud.msg(T("$world_came_back_village_before_expedition_over$"), Color(1, 0.65, 0.45), 6.0)
 	_uyari -= dt
 	if _uyari <= 0.0:
 		_uyari = -1.0
-		Missions.fail(T("Sefer bitmeden köye döndün."))
+		Missions.fail(T("$world_came_back_village_before_expedition_over_2$"))
 
 
 ## Ana döngü (Kin saati çağırır): kayıtlı kamp varsa düğüm yaşar

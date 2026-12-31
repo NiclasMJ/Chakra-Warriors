@@ -51,7 +51,7 @@ func _ready() -> void:
 	var kb = Stadium.kage_box("kiri")
 	print("KV kage_box ", kb != null, " ", kb.global_position if kb else Vector3.ZERO, " koltuk ", kb.get_meta("seats").size() if kb else 0)
 	# --- Mizukage kapısı
-	var doors = Interact.items.filter(func(it): return String(it.get("kind", "")) == "enter" and Vector2(it["pos"].x - c.x, it["pos"].z - c.z).length() < 1000.0 and ("Mizukage" in String(it.get("label", "")) or "Hastanesi" in String(it.get("label", "")) or "Akademisi" in String(it.get("label", ""))))
+	var doors = Interact.items.filter(func(it): return String(it.get("kind", "")) == "enter" and Vector2(it["pos"].x - c.x, it["pos"].z - c.z).length() < 1000.0 and ("Mizukage" in Lang.src(String(it.get("label", ""))) or "Hastanesi" in Lang.src(String(it.get("label", ""))) or "Akademisi" in Lang.src(String(it.get("label", "")))))
 	print("KV mizukage kapi sayisi ", doors.size())
 	for it in doors:
 		pl.global_position = it["pos"] + Vector3.UP * 0.3

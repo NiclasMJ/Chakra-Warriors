@@ -9,43 +9,43 @@ const RUTBE := {"E": 0, "D": 1, "C": 2, "B": 3, "A": 4, "S": 5}
 
 # kimlik, görünen ad, eşleşen değerler, arama eş anlamlıları
 const TUR := [
-	["mermi", "Mermi / atış", ["projectile", "line"], "mermi atis firlatma projectile shot"],
-	["isin", "Işın", ["beam"], "isin huzme beam ray"],
-	["alan", "Geniş alan", ["aoe", "field", "cone", "aura"], "alan genis area aoe patlama"],
-	["yakin", "Yakın vuruş", ["melee", "touch", "rush", "dash"], "yakin vurus dovus melee close combat"],
-	["duvar", "Duvar / kalkan", ["wall", "shield", "counter"], "duvar kalkan savunma koruma wall shield defense block"],
-	["bag", "Bağlama / mühür", ["bind", "seal"], "baglama tutma hapis muhur bind seal hold prison"],
+	["mermi", "$menus_projectile$", ["projectile", "line"], "mermi atis firlatma projectile shot"],
+	["isin", "$menus_beam$", ["beam"], "isin huzme beam ray"],
+	["alan", "$menus_wide_area$", ["aoe", "field", "cone", "aura"], "alan genis area aoe patlama"],
+	["yakin", "$menus_close_strike$", ["melee", "touch", "rush", "dash"], "yakin vurus dovus melee close combat"],
+	["duvar", "$menus_wall_shield$", ["wall", "shield", "counter"], "duvar kalkan savunma koruma wall shield defense block"],
+	["bag", "$menus_binding_sealing$", ["bind", "seal"], "baglama tutma hapis muhur bind seal hold prison"],
 	["genjutsu", "Genjutsu", ["genjutsu_stun"], "genjutsu yanilsama illusion"],
-	["klon", "Klon", ["clone"], "klon bunshin kopya clone"],
-	["cagri", "Çağrı", ["summon"], "cagri cagirma kuchiyose summon"],
-	["guc", "Güçlendirme / mod", ["buff", "self_buff", "self", "mode", "transform", "eye"], "guclendirme mod donusum buff mode transform"],
-	["sifa", "İyileştirme", ["heal", "revive"], "iyilestirme sifa can heal medical"],
-	["gizli", "Gizlenme / algı", ["stealth", "sensor", "utility"], "gizlenme gorunmez algi iz stealth invisible sensor"],
-	["isinla", "Işınlanma", ["teleport"], "isinlanma teleport"],
-	["tuzak", "Tuzak", ["trap"], "tuzak trap"],
-	["zayif", "Zayıflatma", ["debuff"], "zayiflatma debuff weaken"]]
+	["klon", "$combat_clone$", ["clone"], "klon bunshin kopya clone"],
+	["cagri", "$beasts_summon$", ["summon"], "cagri cagirma kuchiyose summon"],
+	["guc", "$menus_buff_mode$", ["buff", "self_buff", "self", "mode", "transform", "eye"], "guclendirme mod donusum buff mode transform"],
+	["sifa", "$menus_healing_2$", ["heal", "revive"], "iyilestirme sifa can heal medical"],
+	["gizli", "$menus_stealth_sensing$", ["stealth", "sensor", "utility"], "gizlenme gorunmez algi iz stealth invisible sensor"],
+	["isinla", "$misc_teleport$", ["teleport"], "isinlanma teleport"],
+	["tuzak", "$jutsu_bubitorappu_meaning$", ["trap"], "tuzak trap"],
+	["zayif", "$menus_weakening$", ["debuff"], "zayiflatma debuff weaken"]]
 const ETKI := [
-	["yak", "Yakar", "yakar yakan yanma burn burning"],
-	["sersem", "Sersemletir", "sersemletir sersemleten carpar stun"],
-	["tut", "Hareketsiz bırakır", "hareketsiz tutar felc immobilize root"],
-	["yavas", "Yavaşlatır", "yavaslatir yavaslatan slow"],
-	["sifa", "Can verir", "iyilestirir can heal"],
-	["hasarsiz", "Hasar vermez", "hasarsiz no damage"]]
+	["yak", "$menus_burns_2$", "yakar yakan yanma burn burning"],
+	["sersem", "$menus_stuns_2$", "sersemletir sersemleten carpar stun"],
+	["tut", "$menus_immobilizes$", "hareketsiz tutar felc immobilize root"],
+	["yavas", "$menus_slows$", "yavaslatir yavaslatan slow"],
+	["sifa", "$menus_heals_2$", "iyilestirir can heal"],
+	["hasarsiz", "$menus_no_damage$", "hasarsiz no damage"]]
 const KAYNAK := [
-	["akademi", "Akademi", "akademi academy"],
-	["parsomen", "Parşömenci", "parsomen parsomenci dukkan scroll shop"],
-	["egitmen", "Köy eğitmeni", "egitmen hoca trainer teacher"],
-	["klan", "Klan tekniği", "klan clan hiden"],
+	["akademi", "$friends_academy$", "akademi academy"],
+	["parsomen", "$progress_scroll_seller$", "parsomen parsomenci dukkan scroll shop"],
+	["egitmen", "$menus_village_trainer$", "egitmen hoca trainer teacher"],
+	["klan", "$progress_clan_technique_2$", "klan clan hiden"],
 	["kg", "Kekkei genkai", "kekkei genkai kan soy bloodline"],
-	["goz", "Göz tekniği", "goz dojutsu eye"],
-	["yol", "Efsane Yolu", "efsane yol yolu legend path"],
-	["gorev", "Özel görev", "ozel gorev quest mission"],
-	["sennin", "Sennin modu", "sennin bilge sage"],
-	["silah", "Silah tekniği", "silah weapon"],
-	["canavar", "Kuyruklu canavar", "kuyruklu canavar biju jinchuriki tailed beast"],
-	["sozlesme", "Çağrı sözleşmesi", "sozlesme contract"],
-	["yasak", "Yasak / gizli yer", "yasak kinjutsu gizli forbidden"]]
-const MENZIL := [["", "Hepsi"], ["short", "Yakın"], ["mid", "Orta"], ["long", "Uzak"], ["self", "Kendine"]]
+	["goz", "$menus_eye_technique$", "goz dojutsu eye"],
+	["yol", "$menus_legend_path$", "efsane yol yolu legend path"],
+	["gorev", "$menus_special_mission$", "ozel gorev quest mission"],
+	["sennin", "$menus_sage_mode$", "sennin bilge sage"],
+	["silah", "$menus_weapon_technique$", "silah weapon"],
+	["canavar", "$family_tailed_beast$", "kuyruklu canavar biju jinchuriki tailed beast"],
+	["sozlesme", "$menus_summoning_contract$", "sozlesme contract"],
+	["yasak", "$menus_forbidden_hidden_place$", "yasak kinjutsu gizli forbidden"]]
+const MENZIL := [["", "$menus_all$"], ["short", "Yakın"], ["mid", "$beasts_medium$"], ["long", "$menus_long$"], ["self", "$menus_self$"]]
 const MENZIL_AD := {"short": "yakin menzil short range", "mid": "orta menzil mid range", "long": "uzak menzil long range", "self": "kendine self"}
 const DOGA_AD := {"katon": "ates fire", "suiton": "su water", "fuuton": "ruzgar wind futon", "raiton": "simsek yildirim lightning", "doton": "toprak earth",
 	"mokuton": "ahsap agac wood", "hyoton": "buz ice", "yoton": "lav lava magma", "futton": "buhar boil steam", "ranton": "firtina storm", "bakuton": "patlama explosion",
@@ -56,10 +56,10 @@ static func dallar() -> Array:
 
 
 const DALLAR := [["kenjutsu", "Kenjutsu"], ["bukijutsu", "Bukijutsu"]]   # kategori listesinde eksik kalanlar
-const DURUM := ["Hepsi", "Bildiklerim", "Bilmediklerim", "Şu an öğrenebileceklerim", "Doğama uyanlar"]
-const RUT := ["Hepsi", "E", "D", "C", "B", "A", "S"]
-const MUHUR := ["Hepsi", "Mühürsüz", "1-3 mühür", "4 ve üstü"]
-const SIRA := ["En uygun", "Ada göre", "Rütbe (yüksekten)", "Şartı en düşük", "Hasar (yüksekten)", "Bedel (ucuzdan)", "Bekleme (kısadan)"]
+const DURUM := ["$menus_all$", "$menus_known$", "$menus_not_learned_2$", "$menus_can_learn_now$", "$menus_fits_natures$"]
+const RUT := ["$menus_all$", "E", "D", "C", "B", "A", "S"]
+const MUHUR := ["$menus_all$", "$menus_no_seals$", "$menus_1_3_seals$", "$menus_4_more$"]
+const SIRA := ["$menus_best_match$", "$menus_name_2$", "$menus_rank_highest$", "$menus_lowest_requirement$", "$menus_damage_highest$", "$menus_cost_cheapest$", "$menus_cooldown_shortest$"]
 
 static var f := {}          # açık süzgeçler: anahtar -> seçilen sıra (0 = hepsi)
 static var acik := false    # ayrıntılı süzgeçler açık mı
@@ -116,7 +116,7 @@ static func _bul(tablo: Array, id: String) -> Array:
 
 ## Her tekniğin aranabilir kaydı; dil ya da teknik sayısı değişince yeniden kurulur
 static func dizin() -> Dictionary:
-	var key := "%s_%d_%s" % [T("Hepsi"), Data.jutsu.size(), String(Game.profile.get("clan", ""))]
+	var key := "%s_%d_%s" % [T("$menus_all$"), Data.jutsu.size(), String(Game.profile.get("clan", ""))]
 	if key == _ix_key: return _ix
 	_ix_key = key
 	_ix = {}
@@ -259,16 +259,16 @@ static func secenek(k: String) -> Array:
 		"durum": return DURUM
 		"kat": return dallar().map(func(r): return r[1])
 		"doga": return M().JUTSU_ELEMS.map(func(r): return r[1])
-		"tur": return ["Hepsi"] + TUR.map(func(r): return r[1])
-		"etki": return ["Hepsi"] + ETKI.map(func(r): return r[1])
+		"tur": return ["$menus_all$"] + TUR.map(func(r): return r[1])
+		"etki": return ["$menus_all$"] + ETKI.map(func(r): return r[1])
 		"menzil": return MENZIL.map(func(r): return r[1])
 		"rutbe": return RUT
-		"yer": return ["Hepsi"] + KAYNAK.map(func(r): return r[1])
-		"koy": return ["Hepsi"] + koyler().map(func(v): return String(Game.village(v).get("name", v)))
-		"klan": return ["Hepsi"] + klanlar().map(func(c): return ClanWorld.clan_name(c))
+		"yer": return ["$menus_all$"] + KAYNAK.map(func(r): return r[1])
+		"koy": return ["$menus_all$"] + koyler().map(func(v): return String(Game.village(v).get("name", v)))
+		"klan": return ["$menus_all$"] + klanlar().map(func(c): return ClanWorld.clan_name(c))
 		"muhur": return MUHUR
 		"sira": return SIRA
-	return ["Hepsi"]
+	return ["$menus_all$"]
 
 
 static func koyler() -> Array:
@@ -435,7 +435,7 @@ static func kur(left: Control, O: Dictionary) -> void:
 	left.add_child(ust)
 	var le := LineEdit.new()
 	le.name = "JutsuAra"
-	le.placeholder_text = "Jutsu ara: ad, doğa, köy, klan, tür, etki..."
+	le.placeholder_text = "$menus_search_jutsu_name_nature_village_clan$"
 	le.text = MM._jf_text
 	le.clear_button_enabled = true
 	le.custom_minimum_size = Vector2(240, 44)
@@ -496,32 +496,32 @@ static func _suzgecler(O: Dictionary, kaps: Control, sz: Control, X: Dictionary)
 	_bosalt(sz)
 	var MM = M()
 	var km := ["learned", "all"]
-	var kl := [T("Öğrendiklerim (%d)") % O["acik"].size(), T("Jutsu Kitabı (%d)") % dizin().size()]
+	var kl := [Lang.tf("menus_learned", {"learned": O["acik"].size()}), Lang.tf("menus_jutsu_book", {"jutsu": dizin().size()})]
 	if not O["klan"].is_empty():
 		km.append("clan")
-		kl.append(T("%s Teknikleri (%d)") % [O["klan_ad"], O["klan"].size()])
+		kl.append(Lang.tf("menus_techniques_2", {"who": O["klan_ad"], "clan_ids": O["klan"].size()}))
 	kaps.add_theme_constant_override("separation", 10)
-	kaps.add_child(secici("Nerede", kl, maxi(0, km.find(MM._jf_mode)), func(i):
+	kaps.add_child(secici("$menus_list_2$", kl, maxi(0, km.find(MM._jf_mode)), func(i):
 		MM._jf_mode = km[i]
 		(X["yenile"] as Callable).call_deferred(), 190))
 	var n := sayisi()
-	var ab: Button = U().button((T("Süzgeçler (%d)") % n if n > 0 else T("Süzgeçler")) + ("  ▲" if acik else "  ▼"), func():
+	var ab: Button = U().button((Lang.tf("menus_filters", {"n": n}) if n > 0 else T("$menus_filters_2$")) + ("  ▲" if acik else "  ▼"), func():
 		acik = not acik
 		(X["suz"] as Callable).call_deferred(), 150)
 	ab.custom_minimum_size.y = 36
 	ab.size_flags_vertical = Control.SIZE_SHRINK_END
 	kaps.add_child(ab)
-	var satir := [["kat", "Dal"], ["doga", "Doğa"], ["rutbe", "Rütbe"]]
+	var satir := [["kat", "$menus_branch$"], ["doga", "$menus_nature_2$"], ["rutbe", "Rütbe"]]
 	if acik:
-		satir += [["tur", "Tür"], ["etki", "Etki"], ["durum", "Durum"], ["yer", "Nereden öğrenilir"], ["koy", "Köy"], ["klan", "Klan"], ["menzil", "Menzil"], ["muhur", "Mühür sayısı"]]
-	satir.append(["sira", "Sıralama"])
+		satir += [["tur", "Tür"], ["etki", "$menus_effect$"], ["durum", "$menus_status$"], ["yer", "$menus_learned_3$"], ["koy", "Köy"], ["klan", "$menus_clan_2$"], ["menzil", "$misc_range$"], ["muhur", "$menus_hand_seals$"]]
+	satir.append(["sira", "$menus_sort$"])
 	for s in satir:
 		var k: String = s[0]
 		sz.add_child(secici(s[1], secenek(k), secili(k), func(i):
 			f[k] = i
 			(X["yenile"] as Callable).call_deferred(), 128))
 	if MM._jf_mode == "learned" and O["gizli_n"] > 0:
-		sz.add_child(secici("Liste", ["Gizliler hariç", "Hepsi", T("Gizlenenler (%d)") % O["gizli_n"]], MM._jf_gizli, func(i):
+		sz.add_child(secici("$menus_list_3$", ["$menus_without_hidden$", "$menus_all$", Lang.tf("menus_hidden", {"n": O["gizli_n"]})], MM._jf_gizli, func(i):
 			MM._jf_gizli = i
 			(X["yenile"] as Callable).call_deferred(), 128))
 
@@ -540,16 +540,16 @@ static func _listele(O: Dictionary, bilgi: Control, sc: ScrollContainer, gv: Con
 	var tum: Array = v + S["dis"]
 	var sayfa := maxi(1, int(ceil(tum.size() / float(PER))))
 	MM._jf_page = clampi(MM._jf_page, 0, sayfa - 1)
-	var yz := T("%d teknik") % tum.size()
+	var yz := Lang.tf("menus_techniques_3", {"n": tum.size()})
 	if not S["dis"].is_empty():
-		yz = T("%d sonuç  •  %d tanesi bu listede, %d tanesi Jutsu Kitabı'nda") % [tum.size(), v.size(), S["dis"].size()]
-	if S["yakin"]: yz += "  •  " + T("tam eşleşme yok, en yakınlar gösteriliyor")
+		yz = Lang.tf("menus_results_list_jutsu_book", {"n": tum.size(), "n2": v.size(), "n3": S["dis"].size()})
+	if S["yakin"]: yz += "  •  " + T("$menus_no_exact_match_showing_closest$")
 	var bl = U().label(yz, 14, U().MUTED)
 	bl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bl.clip_text = true
 	bilgi.add_child(bl)
 	if suzgec:
-		var tb: Button = U().button("Aramayı temizle", func():
+		var tb: Button = U().button("$menus_clear_search$", func():
 			var s0 := secili("sira")
 			f.clear()
 			f["sira"] = s0
@@ -566,13 +566,13 @@ static func _listele(O: Dictionary, bilgi: Control, sc: ScrollContainer, gv: Con
 				if is_instance_valid(sc): sc.scroll_vertical = 0).call_deferred()
 		for a in [["◀", -1], ["", 0], ["▶", 1]]:
 			if a[1] == 0:
-				bilgi.add_child(U().label(T("Sayfa %d / %d") % [MM._jf_page + 1, sayfa], 14, U().CREAM))
+				bilgi.add_child(U().label(Lang.tf("misc_page", {"n": MM._jf_page + 1, "n2": sayfa}), 14, U().CREAM))
 			else:
 				var b: Button = MM._arrow_btn(a[0], func(): git.call(a[1]))
 				b.custom_minimum_size = Vector2(34, 32)
 				bilgi.add_child(b)
 	if tum.is_empty():
-		var bos = U().label("Henüz bir jutsu bilmiyorsun. Akademi hocanla konuş!" if O["learned"].is_empty() and not suzgec else "Bu aramaya uyan teknik yok. Bir süzgeci kaldır ya da başka bir kelime dene: ateş duvar, su b rütbe, Uchiha, sersemletir.", 16, U().MUTED)
+		var bos = U().label("$menus_dont_know_any_jutsu_yet$" if O["learned"].is_empty() and not suzgec else "$menus_no_technique_matches_search_remove_filter$", 16, U().MUTED)
 		bos.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		gv.add_child(bos)
 		return
@@ -581,7 +581,7 @@ static func _listele(O: Dictionary, bilgi: Control, sc: ScrollContainer, gv: Con
 	for i in range(bas, mini(tum.size(), bas + PER)):
 		if grid == null or i == v.size():
 			if i >= v.size() and MM._jf_mode != "all":
-				gv.add_child(U().header("Jutsu Kitabı'ndan (bu listede olmayanlar)", 17))
+				gv.add_child(U().header("$menus_jutsu_book_not_list$", 17))
 			grid = HFlowContainer.new()
 			grid.add_theme_constant_override("h_separation", 12)
 			grid.add_theme_constant_override("v_separation", 12)

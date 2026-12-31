@@ -44,7 +44,7 @@ func take_hit(info: Dictionary) -> void:
 	if dead:
 		return
 	if not info.has("tool"):
-		Combat.popup_text(global_position + Vector3.UP * 0.8, "Yalnız atış! [R]", Color(1, 0.8, 0.4))
+		Combat.popup_text(global_position + Vector3.UP * 0.8, "$misc_throw_only_r$", Color(1, 0.8, 0.4))
 		return
 	dead = true
 	set_meta("downed", true)

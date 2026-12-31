@@ -6,15 +6,15 @@ extends Node3D
 ## Gerçek iskelet + gövde (CharacterModel) kullanır: oyuncuyla birlikte animasyon yapar.
 ## Özelleştirme (profile["susanoo"]): renk, zırh stili, yüz, silah, kanat, tercih edilen kademe.
 
-const TIER_NAMES := ["", "Kaburga", "İskelet", "İnsansı", "Zırhlı Savaşçı", "Mükemmel Susanoo"]
+const TIER_NAMES := ["", "$combat_rib$", "$combat_skeleton$", "$combat_humanoid$", "$combat_armored_warrior$", "$combat_perfect_susanoo$"]
 const TIER_HEIGHT := [0.0, 2.05, 8.0, 14.0, 28.0, 46.0]   # 1: oyuncuyu saran kaburga .. 5: kuyruklu canavar boyunda Mükemmel Susanoo
 ## Kullanıcının Susanoo içindeki yeri (Susanoo boyuna oran): 3-4 göğüs, 5 alındaki mücevher (animedeki gibi)
 const USER_SEAT := [0.0, 0.0, 0.0, 0.2, 0.64, 0.86]   # 3: kalça yere gömülü olduğundan göğüs alçakta
-const ARMORS := ["Samuray", "Keşiş Cübbesi", "İblis Dikenleri", "Yamabushi", "Ō-yoroi", "Rōnin", "Togari", "Hagoromo", "Shimenawa", "Ryūrin", "Gashadokuro", "Raijin", "Kataginu"]
-const FACES := ["Tengu", "Oni Boynuzlu", "Vizörlü Savaşçı", "Hannya", "Karasu Tengu", "Kitsune", "Dokuro", "Ryōmen", "Kabuto", "Ichigan", "Sanmoku", "Shishi", "Ryū"]
-const WEAPONS := {"kilic": "Kılıç", "yay": "Yay ve Ok", "kalkan": "Kalkan", "mizrak": "Mızrak", "yok": "Silahsız",
-	"cift_kilic": "Sōtō (çift kılıç)", "gunbai": "Gunbai", "tirpan": "Ōgama (tırpan)", "cekic": "Ōzuchi (çekiç)", "kanabo": "Kanabō (sopa)",
-	"asa": "Shakujō (asa)", "fuma": "Fūma Shuriken", "kubikiri": "Kubikiribōchō", "pence": "Tekkō-kagi (çift pençe)", "kusanagi": "Kusanagi"}
+const ARMORS := ["Samuray", "$combat_monks_robe$", "$combat_demon_spikes$", "Yamabushi", "Ō-yoroi", "Rōnin", "Togari", "Hagoromo", "Shimenawa", "Ryūrin", "Gashadokuro", "Raijin", "Kataginu"]
+const FACES := ["Tengu", "$combat_oni_horned$", "$combat_visored_warrior$", "Hannya", "Karasu Tengu", "Kitsune", "Dokuro", "Ryōmen", "Kabuto", "Ichigan", "Sanmoku", "Shishi", "Ryū"]
+const WEAPONS := {"kilic": "$combat_sword$", "yay": "$combat_bow_arrow$", "kalkan": "$combat_shield$", "mizrak": "$combat_spear$", "yok": "$combat_unarmed$",
+	"cift_kilic": "$combat_soto_twin_swords$", "gunbai": "Gunbai", "tirpan": "$combat_ogama_scythe$", "cekic": "$combat_ozuchi_hammer$", "kanabo": "$combat_kanabo_club$",
+	"asa": "$combat_shakujo_staff$", "fuma": "Fūma Shuriken", "kubikiri": "Kubikiribōchō", "pence": "$combat_tekko_kagi_twin_claws$", "kusanagi": "Kusanagi"}
 # Susanoo silahı -> oyundaki gerçek silah modeli [sağ el, sol el]
 const SusanooSaldiri = preload("res://scripts/combat/fx/susanoo_saldiri.gd")
 const W_MODEL := {"kilic": ["nodachi", ""], "mizrak": ["mizrak", ""], "cift_kilic": ["katana", "katana"], "gunbai": ["gunbai", ""], "tirpan": ["uc_tirpan", ""],
@@ -1416,7 +1416,7 @@ func special(owner_f: Node3D, dir: Vector3) -> void:
 
 
 ## Mükemmel Susanoo / Zırhlı Savaşçı teknikleri (slottan): 0 Yasaka Magatama yağmuru, 1 Dev Kılıç Yarması, 2 Göğü Yaran Ok Yağmuru
-const TECHS := [["Yasaka no Magatama", 60.0, 10.0, 4], ["Susanoo: Kılıç Yarması", 80.0, 14.0, 4], ["Susanoo: Gök Okları", 120.0, 22.0, 5]]
+const TECHS := [["Yasaka no Magatama", 60.0, 10.0, 4], ["$combat_susanoo_sword_cleave$", 80.0, 14.0, 4], ["$combat_susanoo_heavenly_arrows$", 120.0, 22.0, 5]]
 var tech_cd := [0.0, 0.0, 0.0]
 
 
@@ -1593,9 +1593,9 @@ static func gate_msg(jid: String, jname: String) -> String:
 		return ""
 	var mt = max_tier(Game.profile)
 	if mt <= 0:
-		return "%s Susanoo'nun tekniği: iki gözün de Mangekyō olmalı." % jname
+		return Lang.f("combat_susanoo_technique_both_eyes_must", {"jname": jname})
 	if mt < need:
-		return "%s için Susanoo en az %d. kademe (%s) olmalı — Susanoo ustalığın henüz %d. kademede." % [jname, need, TIER_NAMES[need], mt]
+		return Lang.f("combat_for_susanoo_must_be_at", {"jname": jname, "need": need, "need2": TIER_NAMES[need], "n": mt})
 	return ""
 
 
@@ -1618,10 +1618,10 @@ static func of(c: Node3D, jid := "") -> Susanoo:
 		if ey.susanoo and is_instance_valid(ey.susanoo_node):
 			sn = ey.susanoo_node
 		if sn and sn.tier < need and sn.tier < cur_tier(Game.profile):
-			Hud.msg(LazyFx.g("Lang").t("Burası bu teknik için çok dar: Susanoo tam boyuna çıkamıyor."), Color(1, 0.6, 0.5))
+			Hud.msg(LazyFx.g("Lang").t("$combat_too_narrow_here_technique_susanoo_cannot$"), Color(1, 0.6, 0.5))
 			return null
 		if sn and sn.tier < need:
-			Hud.msg("Susanoo kademe tercihin düşük (%d): bu teknik %d. kademe ister." % [sn.tier, need], Color(1, 0.6, 0.5))
+			Hud.msg(Lang.f("combat_susanoo_stage_preference_low_this", {"tier": sn.tier, "need": need}), Color(1, 0.6, 0.5))
 			return null
 	elif c is Enemy:
 		var kind = int(c.get_meta("eyes").get("kind", 0)) if c.has_meta("eyes") else 0

@@ -61,7 +61,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 		tw.tween_property(body, "position:y", y0 - tt.height * 0.75, 0.25)
 		tw.tween_interval(2.6)
 		tw.tween_property(body, "position:y", y0, 0.3)
-		Combat.popup_text(at + Vector3.UP * 1.2, "Toprağa gömüldü!", PathJutsu.EARTH.lightened(0.3))
+		Combat.popup_text(at + Vector3.UP * 1.2, "$combat_buried_earth$", PathJutsu.EARTH.lightened(0.3))
 		pj.shake(0.4)
 		Sfx.play("earth", at, 1.0))
 

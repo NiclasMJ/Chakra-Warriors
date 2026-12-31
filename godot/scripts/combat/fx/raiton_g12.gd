@@ -125,7 +125,7 @@ static func chakura_modo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	KA.iz(pj, ID, g, Vector2(6.0, 6.0) * VFX.yog, 9.0, c.face_dir())
 	G1._isik(pj, c.global_position + Vector3.UP, 8.0, 14.0, 0.3, ALTIN)
 	if c is Player:
-		Buffs.add(ID, D, {"speed": 1.3, "melee": 1.25, "armor": 0.9, "_desc": "refleks şimşek kaçışı, sana vuranı çarpar"})
+		Buffs.add(ID, D, {"speed": 1.3, "melee": 1.25, "armor": 0.9, "_desc": "$combat_reflex_lightning_dodge_shocks_whoever$"})
 	elif c.has_method("add_buff"):
 		c.add_buff(ID, D, {"speed": 1.3, "melee": 1.25, "armor": 0.9})
 	c.set_meta("rai_reflex", 0.3)

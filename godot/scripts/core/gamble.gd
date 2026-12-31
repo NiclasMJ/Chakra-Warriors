@@ -75,13 +75,13 @@ static func sit(it: Dictionary) -> void:
 	var pr := Game.profile
 	var ban: Dictionary = pr.get("gamble_ban", {})
 	if float(ban.get(v, -1.0)) > Aging.clock():
-		Hud.dialog(t("Oyabun (Ev Sahibi)"), t("Sana kapımı kapattım. Bir süre bu masaya oturamazsın."), [])
+		Hud.dialog(t("$misc_oyabun_house_boss$"), t("$misc_ive_shut_my_door_cant$"), [])
 		return
 	if _eyes("byakugan"):
-		Hud.dialog(t("Tsubofuri (Zarcı)"), t("Gözündeki damarlar... Byakugan açıkken bu masaya oturulmaz; kabın içini görürsün. Kapat da gel."), [])
+		Hud.dialog(t("$misc_tsubofuri_dice_dealer$"), t("$misc_those_veins_around_eyes_no$"), [])
 		return
 	if int(pr.get("ryo", 0)) < BETS[0]:
-		Hud.dialog(t("Oyabun (Ev Sahibi)"), t("Kesen boş. Parası olmayan masaya oturmaz."), [])
+		Hud.dialog(t("$misc_oyabun_house_boss$"), t("$misc_purse_empty_no_money_no$"), [])
 		return
 	var g := Node.new()
 	g.set_script(load("res://scripts/core/gamble.gd"))
@@ -149,11 +149,11 @@ func _begin(I0: Interiors, v: String, g: String) -> void:
 	props.add_child(tbody)
 	_build_table()
 	_build_ui()
-	var intro := {"chohan": "Chō-han: zarcı iki zarı kaba atıp mindere kapatır; kap kapandıktan sonra bahis konur. Toplam çift ise Chō, tek ise Han. Kazanan bahsi kadar alır, ev %5 keser.",
-		"chobo": "Chobo-ichi: zarcı tek zarı kaba atıp kapatır. 1 ile 6 arasında bir sayı seç; tutarsa bahsinin 4 katını kazanırsın.",
-		"chinchiro": "Chinchirorin: üç zarı kâseye at. 4-5-6 iki kat, üçlü üç kat, 1-1-1 beş kat kazandırır; çift + tek zar sayı yapar. 1-2-3 iki kat kaybettirir, kâseden taşan zar kaybettirir. Üç atışta el yoksa kaybedersin. Sonra kâseci atar; yüksek el kazanır.",
-		"oicho": "Oicho-Kabu: iki kart alırsın; toplamın birler basamağı puanındır (9 = Kabu en iyi, 8 = Oicho). 3 ve altında kart çekmek zorunlu, 7 ve üstünde durulur, 4-6 arası senin kararın. Eşitlikte ev kazanır.",
-		"tehonbiki": "Tehonbiki: kartçı bezin altında 1 ile 6 arasında bir kart seçip kapalı koyar. Sayıyı tahmin et; tutarsa bahsinin 4 katını kazanırsın. İyi kartçının da alışkanlıkları vardır."}
+	var intro := {"chohan": "$misc_cho_han_dealer_throws_two$",
+		"chobo": "$misc_chobo_ichi_dealer_throws_single$",
+		"chinchiro": "$misc_chinchirorin_throw_three_dice_into$",
+		"oicho": "$misc_oicho_kabu_get_two_cards$",
+		"tehonbiki": "$misc_tehonbiki_dealer_picks_card_from$"}
 	_log(t(intro[game]))
 	if game in ["chohan", "chobo"]:
 		_roll_cup()
@@ -167,7 +167,7 @@ func leave() -> void:
 		return
 	_close()
 	if Interiors.inst and Interiors.inst.inside == "gamble":
-		Hud.msg(t("Masadan kalktın.") + ("  " + (t("Bu gece +%d Ryō kazandın.") % net) if net > 0 else ("  " + t("Bu gece %d Ryō kaybettin.") % -net if net < 0 else "")), Color(1, 0.9, 0.6), 4.0)
+		Hud.msg(t("$misc_got_up_from_table$") + ("  " + (Lang.tf("misc_won_ryo_tonight", {"net": net})) if net > 0 else ("  " + Lang.tf("misc_lost_ryo_tonight", {"net": -net}) if net < 0 else "")), Color(1, 0.9, 0.6), 4.0)
 
 
 func _process(dt: float) -> void:
@@ -393,7 +393,7 @@ func _settle(maxt := 5.0) -> void:
 func _roll_cup() -> void:
 	busy = true
 	_refresh()
-	_dealer_say(t("Haitta, haitta! (Zarlar kaba!)"))
+	_dealer_say(t("$misc_haitta_haitta_dice_cup$"))
 	var top := T + Vector3(0, 0.6, 0.35)
 	var tw := create_tween()
 	for k in 4:   # sallama
@@ -430,7 +430,7 @@ func _roll_cup() -> void:
 	await _settle()
 	busy = false
 	phase = "bet"
-	_dealer_say(t("Sā, hatta! Hatta! (Bahisler!)"))
+	_dealer_say(t("$misc_sa_hatta_hatta_place_bets$"))
 	_others_bet()
 	_refresh()
 
@@ -465,7 +465,7 @@ func _act() -> void:
 	if busy:
 		return
 	if _eyes("byakugan"):
-		_dealer_say(t("Gözlerini kapat! Byakugan'la masaya oturulmaz."))
+		_dealer_say(t("$misc_close_eyes_no_byakugan_at$"))
 		return
 	var bet := _bet()
 	var pr := Game.profile
@@ -474,14 +474,14 @@ func _act() -> void:
 			if phase != "bet":
 				return
 			if int(pr.get("ryo", 0)) < bet:
-				_log(t("O kadar paran yok."))
+				_log(t("$misc_dont_have_that_much_money$"))
 				return
 			busy = true
 			_refresh()
 			var cheat := _will_cheat(bet)
 			if cheat:
 				await _nudge(pick == 1 if game == "chohan" else false)   # oyuncu Chō dediyse tek'e çevirir
-				_maybe_notice({"chohan": "Kabın kenarı bir an titredi; zarcının mindere bastırdığı parmağının dibinde ince bir iğne parladı.", "chobo": "Kabın kenarı bir an titredi; zarcının mindere bastırdığı parmağının dibinde ince bir iğne parladı."}[game])
+				_maybe_notice({"chohan": "$misc_rim_cup_twitched_for_moment$", "chobo": "$misc_rim_cup_twitched_for_moment$"}[game])
 			await _reveal_cup()
 			var vals: Array = dice.map(func(d): return top_face(d))
 			var s: int = vals.reduce(func(a, b): return a + b, 0)
@@ -493,10 +493,10 @@ func _act() -> void:
 				won = even == (pick == 0)
 				gain = int(bet * 0.95) if won else -bet
 			else:
-				_dealer_say(t("Zar: %d!") % s)
+				_dealer_say(Lang.tf("misc_die", {"n": s}))
 				won = s == pick + 1
 				gain = bet * 4 if won else -bet
-			_settle_round(gain, cheat, "%s %d" % [t("Toplam") if game == "chohan" else t("Zar"), s])
+			_settle_round(gain, cheat, "%s %d" % [t("$misc_total$") if game == "chohan" else t("$misc_die_2$"), s])
 			await get_tree().create_timer(1.6).timeout
 			for d in dice:
 				d.freeze = true
@@ -541,7 +541,7 @@ func _maybe_notice(tell: String) -> void:
 	if randf() < _perception():
 		noticed = true
 		_log("[!] " + t(tell))
-		Hud.msg(t("Hile sezdin! [R] ile açığa çıkarabilirsin."), Color(1, 0.6, 0.3), 4.0)
+		Hud.msg(t("$misc_sensed_cheating_press_r_call$"), Color(1, 0.6, 0.3), 4.0)
 
 
 func _settle_round(gain: int, cheat: bool, what: String) -> void:
@@ -555,11 +555,11 @@ func _settle_round(gain: int, cheat: bool, what: String) -> void:
 		cheated_loss += -real
 	if real > 0:
 		Sfx.play("coin")
-		_log(t("%s — kazandın: +%d Ryō") % [what, real])
+		_log(Lang.tf("misc_won_ryo", {"what": what, "real": real}))
 	elif real == 0:
-		_log(t("%s — berabere") % what)
+		_log(Lang.tf("misc_draw", {"what": what}))
 	else:
-		_log(t("%s — kaybettin: %d Ryō") % [what, real])
+		_log(Lang.tf("misc_lost_ryo", {"what": what, "real": real}))
 	var st: Dictionary = pr.get("gamble_stats", {})
 	st["net"] = int(st.get("net", 0)) + real
 	st["rounds"] = int(st.get("rounds", 0)) + 1
@@ -569,7 +569,7 @@ func _settle_round(gain: int, cheat: bool, what: String) -> void:
 
 ## Masadaki öbür kumarbazlar da oynar (bahislerini söyler); büyük kazanç onların cebinden çıkar
 func _others_bet() -> void:
-	var opts := {"chohan": ["Chō!", "Han!"], "chobo": ["Bir!", "İki!", "Üç!", "Dört!", "Beş!", "Altı!"]}
+	var opts := {"chohan": ["Chō!", "Han!"], "chobo": ["$misc_one$", "$misc_two$", "$misc_three$", "$misc_four$", "$misc_five$", "$misc_six$"]}
 	for n in _seated():
 		if randf() < 0.6 and opts.has(game):
 			var o: Array = opts[game]
@@ -592,9 +592,9 @@ func _check_grudge() -> void:
 	if s.is_empty():
 		return
 	var n: Node3D = s[randi() % s.size()]
-	var nm := String(n.get("display")) if n.get("display") != null else t("Bakuto (Kumarbaz)")
-	_say(n, t("Bu kadar şans olmaz... Kapıda görüşürüz."))
-	_log(t("Kumarbazlardan biri sana ters ters bakıp kalktı ve dışarı çıktı."))
+	var nm := String(n.get("display")) if n.get("display") != null else t("$misc_bakuto_gambler$")
+	_say(n, t("$misc_nobody_that_lucky_ill_see$"))
+	_log(t("$misc_one_gamblers_glared_at_got$"))
 	grudge = {"vid": vid, "name": nm, "n": 1 + int(net >= int(house["max"]) * 5) + int(net >= int(house["max"]) * 10), "lv": int(house["lv"]), "ryo": net, "t": Aging.clock()}
 	var tw := n.create_tween()
 	tw.tween_interval(1.5)
@@ -606,7 +606,7 @@ func _chinchiro_turn(bet: int) -> void:
 	var pr := Game.profile
 	if phase == "":
 		if int(pr.get("ryo", 0)) < bet:
-			_log(t("O kadar paran yok."))
+			_log(t("$misc_dont_have_that_much_money$"))
 			return
 		phase = "p"
 		throws = 0
@@ -616,7 +616,7 @@ func _chinchiro_turn(bet: int) -> void:
 	if phase == "p":
 		throws += 1
 		var h := await _throw3(true, false)
-		_log(t("Senin atışın (%d/3): %s") % [throws, _hand_text(h)])
+		_log(Lang.tf("misc_throw_3", {"throws": throws, "hand_text": _hand_text(h)}))
 		if h["kind"] == "shonben" or (h["kind"] == "none" and throws >= 3) or h["kind"] != "none":
 			p_hand = h if h["kind"] != "none" else {"kind": "menashi", "rank": -1, "mult": 1, "point": 0}
 			if h["kind"] == "shonben":
@@ -633,14 +633,14 @@ func _chinchiro_turn(bet: int) -> void:
 	var dh := {}
 	for k in 3:
 		dh = await _throw3(false, cheat)
-		_dealer_say(t("Kâseci: %s") % _hand_text(dh))
+		_dealer_say(Lang.tf("misc_bowl_dealer", {"hand_text": _hand_text(dh)}))
 		if dh["kind"] != "none":
 			break
 		await get_tree().create_timer(0.6).timeout
 	if dh["kind"] == "none":
 		dh = {"kind": "menashi", "rank": -1, "mult": 1, "point": 0}
 	if cheat:
-		_maybe_notice("Kâsecinin zarları elinden çıkarken bir an gördün: yüzlerinde hiç 1, 2, 3 yok — hep 4, 5, 6. Shigoro-sai!")
+		_maybe_notice("$misc_as_dice_left_dealers_hand$")
 	var gain := 0
 	var pr_rank: float = float(p_hand["rank"]) + float(p_hand.get("point", 0)) * 0.01
 	var dr_rank: float = float(dh["rank"]) + float(dh.get("point", 0)) * 0.01
@@ -716,13 +716,13 @@ static func hand_of(v: Array) -> Dictionary:
 static func _hand_text(h: Dictionary) -> String:
 	match String(h.get("kind", "")):
 		"pinzoro": return t("Pinzoro (1-1-1)")
-		"zoro": return t("Arashi (üçlü %d)") % int(h["point"])
+		"zoro": return Lang.tf("misc_arashi_three", {"point": int(h["point"])})
 		"shigoro": return t("Shigoro (4-5-6)")
 		"hifumi": return t("Hifumi (1-2-3)")
-		"me": return t("Sayı %d") % int(h["point"])
-		"shonben": return t("Shonben (zar kâseden taştı)")
-		"menashi": return t("Menashi (el yok)")
-	return t("el yok, yeniden")
+		"me": return Lang.tf("misc_point", {"point": int(h["point"])})
+		"shonben": return t("$misc_shonben_die_left_bowl$")
+		"menashi": return t("$misc_menashi_no_hand$")
+	return t("$misc_no_hand_again$")
 
 
 # ================================================================== Oicho-Kabu
@@ -730,7 +730,7 @@ func _oicho_step(bet: int) -> void:
 	var pr := Game.profile
 	if phase == "":
 		if int(pr.get("ryo", 0)) < bet:
-			_log(t("O kadar paran yok."))
+			_log(t("$misc_dont_have_that_much_money$"))
 			return
 		set_meta("bet", bet)
 		busy = true
@@ -747,9 +747,9 @@ func _oicho_step(bet: int) -> void:
 		for i in 2:
 			await _deal(hand_d[i], Vector3(-0.15 + i * 0.12, 0, 0.35), false)
 		var sc := _kabu(hand_p)
-		_log(t("Kartların: %s — puan %d") % [str(hand_p), sc])
+		_log(Lang.tf("misc_cards_score", {"hand_p": str(hand_p), "n": sc}))
 		if sc <= 3:
-			_log(t("3 ve altı: kart çekmek zorunlu."))
+			_log(t("$misc_3_or_less_must_draw$"))
 			hand_p.append(deck.pop_back())
 			await _deal(hand_p[2], Vector3(0.09, 0, -0.35), true)
 			phase = "dealer"
@@ -781,12 +781,12 @@ func _oicho_step(bet: int) -> void:
 					best = n
 			card = best
 			deck.erase(best)
-			_maybe_notice("Kartçı destenin altına başparmağını kaydırdı; çektiği kart üstten değil alttan geldi.")
+			_maybe_notice("$misc_dealer_slid_his_thumb_under$")
 		hand_d.append(card)
 		await _deal(card, Vector3(0.09, 0, 0.35), false, true)
 	var ps := _kabu(hand_p)
 	var ds := _kabu(hand_d)
-	_dealer_say(t("Kartçı: %d — %s") % [ds, _kabu_name(ds)])
+	_dealer_say(Lang.tf("misc_dealer", {"n": ds, "kabu_name": _kabu_name(ds)}))
 	var gain := bet2 if ps > ds else -bet2
 	_settle_round(gain, cheat, "%d (%s) / %d (%s)" % [ps, _kabu_name(ps), ds, _kabu_name(ds)])
 	phase = ""
@@ -877,10 +877,10 @@ func _tehon_pick() -> void:
 		opts.erase(last_tehon[-1])
 	var n: int = opts[randi() % opts.size()]
 	set_meta("tehon", n)
-	_dealer_say(t("Kartçı ellerini bezin altına soktu... seçti."))
+	_dealer_say(t("$misc_dealer_slipped_his_hands_under$"))
 	await _deal(n, Vector3(0, 0, 0.1), false)
 	if last_tehon.size() >= 3 and _perception() > 0.35:
-		_log("[?] " + t("Kartçının son seçtikleri: %s. Aynı sayıyı üst üste iki kez seçmiyor.") % str(last_tehon.slice(-3)))
+		_log("[?] " + Lang.tf("misc_dealers_last_picks_he_never", {"slice": str(last_tehon.slice(-3))}))
 	phase = "bet"
 	busy = false
 	_refresh()
@@ -890,7 +890,7 @@ func _tehon_reveal(bet: int) -> void:
 	if phase != "bet":
 		return
 	if int(Game.profile.get("ryo", 0)) < bet:
-		_log(t("O kadar paran yok."))
+		_log(t("$misc_dont_have_that_much_money$"))
 		return
 	busy = true
 	var n: int = get_meta("tehon", 1)
@@ -902,12 +902,12 @@ func _tehon_reveal(bet: int) -> void:
 		var c: Node3D = cards[0]
 		var lb: Label3D = c.get_child(2)
 		lb.text = "一二三四五六".substr(n - 1, 1)
-		_maybe_notice("Bahsini koyar koymaz kartçının eli bezin altında bir kez daha kıpırdadı; kart bir parmak kaydı.")
+		_maybe_notice("$misc_moment_bet_dealers_hand_moved$")
 	await _flip(cards[0])
 	last_tehon.append(n)
-	_dealer_say(t("Kart: %d!") % n)
+	_dealer_say(Lang.tf("misc_card", {"n": n}))
 	var gain := bet * 4 if n == pick + 1 else -bet
-	_settle_round(gain, cheat, t("Kart %d") % n)
+	_settle_round(gain, cheat, Lang.tf("misc_card_2", {"n": n}))
 	await get_tree().create_timer(1.4).timeout
 	busy = false
 	_tehon_pick()
@@ -922,13 +922,13 @@ func accuse() -> void:
 	var boss := _role_node("gamble_boss")
 	var dealer := _role_node("gamble_dealer")
 	if dealer:
-		_say(dealer, t("Ne? Benim elime mi laf ediyorsun?"))
+		_say(dealer, t("$misc_what_talking_about_my_hands$"))
 	await get_tree().create_timer(1.2).timeout
 	if not cheated_any:
 		# dürüst masaya iftira: ev sahibi kapı dışarı eder
 		_ban(900.0)
 		_close()
-		Hud.dialog(t("Oyabun (Ev Sahibi)"), t("Benim masamda hile yok. İftira atanın yeri kapının dışı. Bir süre buraya gelme."), [{"label": t("Çık"), "cb": func(): Interiors.inst.exit()}])
+		Hud.dialog(t("$misc_oyabun_house_boss$"), t("$misc_there_no_cheating_at_my$"), [{"label": t("$misc_leave$"), "cb": func(): Interiors.inst.exit()}])
 		return
 	if not house["violent"]:
 		var back := cheated_loss
@@ -938,11 +938,11 @@ func accuse() -> void:
 		if dealer:
 			dealer.queue_free()
 		_close()
-		Hud.dialog(t("Oyabun (Ev Sahibi)"), (t("...Doğru söylüyorsun. Bu adam benim adımı da kirletmiş. Kaybettiğin %d Ryō geri; şimdi git, bu gece başka masa yok.") % back) if back > 0 else t("...Doğru söylüyorsun. Bu adam benim adımı da kirletmiş. Şimdi git, bu gece başka masa yok."), [{"label": t("Çık"), "cb": func(): Interiors.inst.exit()}])
+		Hud.dialog(t("$misc_oyabun_house_boss$"), (Lang.tf("misc_youre_right_this_man_dirtied", {"back": back})) if back > 0 else t("$misc_youre_right_this_man_dirtied_2$"), [{"label": t("$misc_leave$"), "cb": func(): Interiors.inst.exit()}])
 		return
 	# sert ev: zarcı ve fedailer saldırır
 	if boss:
-		_say(boss, t("Ağzını açmamalıydın. Yakalayın!"))
+		_say(boss, t("$misc_shouldnt_have_opened_mouth_get$"))
 	var foes := []
 	for key in ["gamble_dealer", "gamble_guard"]:
 		for n in I.npcs.duplicate():
@@ -952,7 +952,7 @@ func accuse() -> void:
 	for f in foes:
 		_spawn_foe(f[0], f[1], int(house["lv"]))
 		f[2].queue_free()
-	Hud.msg(t("Kumarhanenin adamları üstüne geliyor!"), Color(1, 0.4, 0.3), 4.0)
+	Hud.msg(t("$misc_gambling_houses_men_coming_for$"), Color(1, 0.4, 0.3), 4.0)
 
 
 func _ban(sec: float) -> void:
@@ -999,8 +999,8 @@ static func outside(p: Vector3) -> void:
 	for i in n + 1:
 		var a := TAU * float(i) / float(n + 1) + 0.6
 		var q: Vector3 = Missions.open_ground(p + Vector3(cos(a), 0, sin(a)) * 6.0, 3.0)
-		_spawn_foe(q, String(g.get("name", t("Bakuto (Kumarbaz)"))) if i == 0 else t("Kumarbazın Arkadaşı"), lv + (2 if i == 0 else 0), int(g.get("ryo", 0)) / 2 if i == 0 else 0)
-	Hud.msg(t("%s kapıda bekliyormuş: \"Paramı geri ver!\"") % String(g.get("name", "")), Color(1, 0.45, 0.35), 5.0)
+		_spawn_foe(q, String(g.get("name", t("$misc_bakuto_gambler$"))) if i == 0 else t("$misc_gamblers_friend$"), lv + (2 if i == 0 else 0), int(g.get("ryo", 0)) / 2 if i == 0 else 0)
+	Hud.msg(Lang.tf("misc_was_waiting_at_door_give", {"who": Lang.who(g)}), Color(1, 0.45, 0.35), 5.0)
 
 
 # ================================================================== arayüz
@@ -1017,7 +1017,7 @@ func _build_ui() -> void:
 	ui.add_child(box)
 	var v = UI.vbox(10)
 	box.add_child(v)
-	v.add_child(UI.label(t("Kumarhane — %s") % GH.NAME[game], 26, UI.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
+	v.add_child(UI.label(Lang.tf("misc_gambling_house", {"game": GH.NAME[game]}), 26, UI.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
 	info_lbl = UI.label("", 17, UI.TEXT)
 	v.add_child(info_lbl)
 	rows.clear()
@@ -1043,12 +1043,12 @@ func _build_ui() -> void:
 	v.add_child(act_btn)
 	acc_btn = Button.new()
 	acc_btn.custom_minimum_size = Vector2(480, 40)
-	acc_btn.text = t("Hileyi açığa çıkar [R]")
+	acc_btn.text = t("$misc_call_out_cheating_r$")
 	acc_btn.pressed.connect(func(): accuse())
 	v.add_child(acc_btn)
 	var lv := Button.new()
 	lv.custom_minimum_size = Vector2(480, 40)
-	lv.text = t("Masadan kalk [Esc]")
+	lv.text = t("$misc_leave_table_esc$")
 	lv.pressed.connect(func(): leave())
 	v.add_child(lv)
 	log_lbl = UI.label("", 16, UI.MUTED)
@@ -1059,9 +1059,9 @@ func _build_ui() -> void:
 
 func _choices() -> Array:
 	match game:
-		"chohan": return [t("Chō (çift)"), t("Han (tek)")]
+		"chohan": return [t("$misc_cho_even$"), t("$misc_han_odd$")]
 		"chobo", "tehonbiki": return ["1", "2", "3", "4", "5", "6"]
-		"oicho": return [t("Kart çek"), t("Dur")] if phase == "choose" else []
+		"oicho": return [t("$misc_draw_card$"), t("$misc_stand$")] if phase == "choose" else []
 	return []
 
 
@@ -1084,23 +1084,23 @@ func _refresh() -> void:
 	if not is_instance_valid(ui):
 		return
 	var pr := Game.profile
-	info_lbl.text = t("Kesende: %d Ryō   ·   Bu gece: %s%d   ·   Masa sınırı: %d") % [int(pr.get("ryo", 0)), "+" if net >= 0 else "", net, int(house["max"])]
-	rows[0][1].text = t("Bahis:  %d Ryō") % _bet()
+	info_lbl.text = Lang.tf("misc_purse_ryo_tonight_table_limit", {"ryo": int(pr.get("ryo", 0)), "net": "+" if net >= 0 else "", "net2": net, "max": int(house["max"])})
+	rows[0][1].text = Lang.tf("misc_bet_ryo", {"bet": _bet()})
 	var c := _choices()
 	rows[1][0].visible = not c.is_empty()
 	if not c.is_empty():
 		pick = clampi(pick, 0, c.size() - 1)
-		rows[1][1].text = (t("Seçim:  %s") % c[pick]) if game != "oicho" else c[pick]
+		rows[1][1].text = (Lang.tf("misc_pick", {"pick": c[pick]})) if game != "oicho" else c[pick]
 	for k in 2:
 		rows[k][1].modulate = Color(1, 0.85, 0.3) if k == row else Color(1, 1, 1)
 	var a := ""
 	match game:
 		"chohan", "chobo", "tehonbiki":
-			a = t("Bahsi koy [Boşluk]") if phase == "bet" else t("Bekle...")
+			a = t("$misc_place_bet_space$") if phase == "bet" else t("$misc_wait$")
 		"chinchiro":
-			a = t("Zarları kâseye at [Boşluk]") if phase in ["", "p"] else t("Kâseci atıyor...")
+			a = t("$misc_throw_dice_space$") if phase in ["", "p"] else t("$misc_bowl_dealer_throwing$")
 		"oicho":
-			a = t("Kartları dağıt [Boşluk]") if phase == "" else (t("Karar ver [Boşluk]") if phase == "choose" else t("Bekle..."))
+			a = t("$misc_deal_cards_space$") if phase == "" else (t("$misc_decide_space$") if phase == "choose" else t("$misc_wait$"))
 	act_btn.text = a
 	act_btn.disabled = busy and phase != "choose"
 	acc_btn.modulate = Color(1, 0.6, 0.35) if noticed else Color(1, 1, 1, 0.75)

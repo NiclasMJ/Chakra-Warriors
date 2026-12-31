@@ -56,14 +56,14 @@ static func sedate(_who: Node3D, t: Node3D) -> void:
 		return
 	var now = Game.now()
 	if now < float(t.get_meta("doku_bagisik", 0.0)):
-		Combat.popup_text(t.global_position + Vector3.UP * 2.2, "Panzehir", Color(0.8, 0.9, 0.55))
+		Combat.popup_text(t.global_position + Vector3.UP * 2.2, "$combat_antidote$", Color(0.8, 0.9, 0.55))
 		return
 	if now - float(t.get_meta("chusha_t", -999.0)) < OVERDOSE_T and t.get("hp") != null:   # kanon: sık kullanım sağlığa zarar
 		t.hp = maxf(1.0, float(t.hp) - float(t.max_hp) * OVERDOSE)
-		Combat.popup_text(t.global_position + Vector3.UP * 2.5, "Aşırı doz", Color(0.9, 0.5, 0.4))
+		Combat.popup_text(t.global_position + Vector3.UP * 2.5, "$combat_overdose$", Color(0.9, 0.5, 0.4))
 	t.set_meta("chusha_t", now)
 	t.apply_status("slow", ONSET + 0.3)
-	Combat.popup_text(t.global_position + Vector3.UP * 2.2, "Uyuşuyor...", Color(0.8, 0.85, 0.7))
+	Combat.popup_text(t.global_position + Vector3.UP * 2.2, "$combat_going_numb$", Color(0.8, 0.85, 0.7))
 	t.get_tree().create_timer(ONSET).timeout.connect(func():
 		if U.alive(t):
 			_sleep(t))
@@ -73,7 +73,7 @@ static func _sleep(t: Node3D) -> void:
 	t.apply_status("stun", SLEEP)
 	if not t.has_status("stun"):
 		return   # güçlü hedef ya da sersemletme direnci: uyumadı
-	Combat.popup_text(t.global_position + Vector3.UP * 2.2, "Uyudu!", Color(0.8, 0.85, 0.7))
+	Combat.popup_text(t.global_position + Vector3.UP * 2.2, "$combat_asleep$", Color(0.8, 0.85, 0.7))
 	var s = {"t": 0.0, "hp": float(t.hp), "acc": 0.0}
 	var h = Yk.height_of(t)
 	var fn = func(dt: float) -> bool:
@@ -84,7 +84,7 @@ static func _sleep(t: Node3D) -> void:
 			t.statuses.erase("stun")
 			if t is Player:
 				t.input_locked = 0.0
-			Combat.popup_text(t.global_position + Vector3.UP * 2.2, "Uyandı!", Color(1, 0.85, 0.6))
+			Combat.popup_text(t.global_position + Vector3.UP * 2.2, "$combat_woke_up$", Color(1, 0.85, 0.6))
 			return true
 		s["hp"] = maxf(float(s["hp"]), float(t.hp))
 		s["acc"] += dt

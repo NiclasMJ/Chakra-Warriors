@@ -108,7 +108,7 @@ class Dukkan extends Node:
 			kurbaga.rotation.y = atan2(-cik.x, -cik.z)
 			kurbaga.morph(0.4)
 			if not tutulan.is_empty():
-				Combat.popup_text(at + Vector3.UP * 5.2, "Kurbağanın midesinde!", Color(1, 0.7, 0.3))
+				Combat.popup_text(at + Vector3.UP * 5.2, "$combat_toads_stomach$", Color(1, 0.7, 0.3))
 		elif adim == 3:
 			if tik < 5 and t >= 2.0 + tik * 0.65:
 				tik += 1

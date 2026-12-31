@@ -47,7 +47,7 @@ static func _in(c, oteki: String) -> void:
 
 
 static func tenseigan(pj, c: Node3D) -> void:
-	_mod(pj, c, "tenseigan_modo", "ten", "ten", {"melee": 1.3, "speed": 1.15, "armor": 0.75, "jutsu": 1.1, "_name": "Tenseigan Chakra Modu", "_desc": "turkuaz örtü, toplar mermileri siler"}, 0.1, func(_i):
+	_mod(pj, c, "tenseigan_modo", "ten", "ten", {"melee": 1.3, "speed": 1.15, "armor": 0.75, "jutsu": 1.1, "_name": "$combat_tenseigan_chakra_mode$", "_desc": "$menus_turquoise_shroud_orbs_erase_projectiles$"}, 0.1, func(_i):
 		if pj.live(c):
 			_sil(pj, c, 2.5))
 	Sfx.play("chakra", c.global_position, 0.7)
@@ -59,7 +59,7 @@ static func rikudo_sennin(pj, c: Node3D) -> void:
 	S._shape_nunoboko(c)
 	S._sage_face(pj, c, 1, MD.mode_s("rikudo_sennin"), true, "rikudo_sennin")
 	_uc(c)
-	_mod(pj, c, "rikudo_sennin", "rik", "rik", {"melee": 1.7, "speed": 1.4, "jutsu": 1.4, "armor": 0.75, "_name": "Altı Yol Bilge Modu", "_desc": "uçuş (havada Space), arayış topları yakına gelen jutsuyu siler ve düşmana atılır, düşmanlık algısı"}, 0.15, func(i):
+	_mod(pj, c, "rikudo_sennin", "rik", "rik", {"melee": 1.7, "speed": 1.4, "jutsu": 1.4, "armor": 0.75, "_name": "$combat_six_paths_sage_mode$", "_desc": "$combat_flight_space_air_truth_seeking$"}, 0.15, func(i):
 		if not pj.live(c):
 			return
 		_sil(pj, c, 5.0)
@@ -92,7 +92,7 @@ static func top(r: float) -> Node3D:
 static func rikudo_senjutsu(pj, c: Node3D) -> void:
 	LazyFx.g("SenjutsuFXA")._shape_nunoboko(c)
 	_uc(c)
-	_mod(pj, c, "rikudo_senjutsu", "rsj", "rik", {"melee": 1.75, "speed": 1.35, "jutsu": 1.45, "armor": 0.8, "_name": "Altı Yol Senjutsu", "_desc": "uçuş (havada Space), arayış topları, düşmanlık algısı"}, 0.3, func(i):
+	_mod(pj, c, "rikudo_senjutsu", "rsj", "rik", {"melee": 1.75, "speed": 1.35, "jutsu": 1.45, "armor": 0.8, "_name": "$combat_six_paths_senjutsu$", "_desc": "$combat_flight_space_air_truth_seeking_2$"}, 0.3, func(i):
 		if not pj.live(c):
 			return
 		_sil(pj, c, 5.0)
@@ -105,7 +105,7 @@ static func rikudo_senjutsu(pj, c: Node3D) -> void:
 
 static func yoton(pj, c: Node3D) -> void:
 	var L = LazyFx.g("YotonFXA").L
-	var an := _mod(pj, c, "yoton_chakura", "yot", "yot", {"melee": 1.35, "armor": 0.75, "_name": "Lav Çakra Modu", "_desc": "lav örtüsü: dokunan yanar, güç artar"}, 0.5, func(i):
+	var an := _mod(pj, c, "yoton_chakura", "yot", "yot", {"melee": 1.35, "armor": 0.75, "_name": "$menus_lava_chakra_mode$", "_desc": "$combat_lava_cloak_whoever_touches_burns$"}, 0.5, func(i):
 		if not pj.live(c):
 			return
 		if i % 2 == 0:   # adım yerinde soğuyan lav lekesi
@@ -153,7 +153,7 @@ static func sennin(pj, c: Node3D) -> void:
 	var D: float = LazyFx.g("Modes").mode_s("sennin_modo")
 	var tur: int = 1 if c is Player else int({"yılan": 2, "sümüklü": 3}.get(String((c.arch as Dictionary).get("sage_kind", "")), 1))   # öğrencinin öğrendiği bilgelik
 	# kanon güç (Naruto - Pain): kurbağa dövüşü (doğa enerjisi yumruğu uzatır: görünmez menzil), ağır güç, algı. NPC de aynı
-	var an := _mod(pj, c, "sennin_modo", "sen", "sen", {"melee": 1.6, "speed": 1.2, "reach": 1.5, "armor": 0.7, "_name": "Bilge Modu", "_desc": "doğa enerjisi: güç, hız, kurbağa dövüşü (görünmez menzil), algı"}, 1.0, func(_i):
+	var an := _mod(pj, c, "sennin_modo", "sen", "sen", {"melee": 1.6, "speed": 1.2, "reach": 1.5, "armor": 0.7, "_name": "$combat_rinbo_hengoku_no_target_range$", "_desc": "$combat_nature_energy_power_speed_frog$"}, 1.0, func(_i):
 		if pj.live(c):   # algı: 60 m içindeki düşmanlar işaretlenir
 			for e in pj.enemies_near(c, c.global_position, 60.0):
 				pj.st(e, "marked", 1.3)
@@ -168,11 +168,11 @@ static func sennin(pj, c: Node3D) -> void:
 
 static func gyojin(pj, c: Node3D) -> void:
 	c.set_meta("gyojin", true)   # Combat.hit_sphere: Samehada ısırığı chakra emer (oyuncu + NPC)
-	var an := _mod(pj, c, "gyojin", "gyo", "gyo", {"melee": 1.4, "speed": 1.18, "armor": 0.7, "lifesteal": 0.15, "_name": "Samehada Yūgō", "_desc": "köpekbalığı-insan: ısırık can ve chakra çalar, suda çok hızlı"} if c is Player else {"melee": 1.4, "speed": 1.18, "armor": 0.7}, 0.5, func(_i):
+	var an := _mod(pj, c, "gyojin", "gyo", "gyo", {"melee": 1.4, "speed": 1.18, "armor": 0.7, "lifesteal": 0.15, "_name": "Samehada Yūgō", "_desc": "$combat_shark_human_bites_steal_health$"} if c is Player else {"melee": 1.4, "speed": 1.18, "armor": 0.7}, 0.5, func(_i):
 		# kanon: suda köpekbalığı hızı (Kisame, Suirō Same Odori içinde)
 		if is_instance_valid(c) and (c.get("swimming") == true or Game.terrain_height(c.global_position.x, c.global_position.z) < -0.3):
 			if c is Player:
-				Buffs.add("gyojin_su", 0.7, {"speed": 1.6, "melee": 1.2, "_name": "Köpekbalığı hızı", "_desc": "suda çok hızlı"})
+				Buffs.add("gyojin_su", 0.7, {"speed": 1.6, "melee": 1.2, "_name": "$combat_shark_speed$", "_desc": "$combat_very_fast_water$"})
 			elif c.has_method("add_buff"):
 				c.add_buff("gyojin_su", 0.7, {"speed": 1.6, "melee": 1.2}), func():
 		if is_instance_valid(c):

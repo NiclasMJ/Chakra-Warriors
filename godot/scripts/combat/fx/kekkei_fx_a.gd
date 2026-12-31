@@ -1289,7 +1289,7 @@ static func kazaguruma(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 16.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Üstüne inilecek hedef yok", Color(1, 0.7, 0.5))
+			Hud.msg("$combat_no_target_descend$", Color(1, 0.7, 0.5))
 		return
 	pj.busy(c, 1.3)
 	_mark(pj, c, 1.6)
@@ -1424,7 +1424,7 @@ static func karamatsu_no_mai(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	var g = pj.gp(c.global_position)
 	_dust_ring(pj, g, 0.4, 2.2, 9, 0.45, 0.55, BONE_DUST, 0.5)
 	_chips(pj, c.global_position + UP * 1.1, 10, 5.0)
-	Buffs.add("karamatsu", 5.0, {"_name": "Karamatsu no Mai", "_desc": "yakın dövüşle vuran kemiklere saplanır"})
+	Buffs.add("karamatsu", 5.0, {"_name": "Karamatsu no Mai", "_desc": "$clans_strikes_with_close_combat_embed$"})
 	Sfx.play("hit_heavy", c.global_position, 1.1)
 
 
@@ -1465,7 +1465,7 @@ static func sawarabi_no_mai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			if c is Player:
 				c.combat.face_to(tt)
 			pj.anim(c, "cross", 2.0)
-			Combat.popup_text(tt.global_position + UP * 2.5, "Kemikten çıktı!", Color(0.97, 0.95, 0.88))
+			Combat.popup_text(tt.global_position + UP * 2.5, "$clans_burst_out_bone$", Color(0.97, 0.95, 0.88))
 			pj.hit(c, tt.global_position + UP, 1.3, pj.inf(c, "sawarabi_no_mai", 1.4, {"knock": 14.0, "launch": 3.0, "kind": "heavy", "pierce_guard": true})))
 
 
@@ -1594,7 +1594,7 @@ static func juho_soshiken(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		_lion(pj, c, side, 15.0)
 	_ring(pj, c.global_position + UP * 0.08, UP, 0.4, 2.6, 0.45, {"th": 0.12, "col": LION_RING})
 	# kanon: menzil ve yıkıcılık artar, aslan başları dokunduğunun chakrasını emer (Combat._lion_drain); düşman da aynı buff'ı alır
-	Buffs.add("juho_soshiken", 15.0, {"melee": 1.4, "reach": 1.4, "_name": "İkiz Aslan Yumrukları", "_desc": "aslan çakrası: yakın dövüş +%40, menzil +%40, vuruşlar chakra emer"})
+	Buffs.add("juho_soshiken", 15.0, {"melee": 1.4, "reach": 1.4, "_name": "$combat_twin_lion_fists$", "_desc": "$combat_lion_chakra_close_combat_40$"})
 	Sfx.play("fire", c.global_position, 1.2)
 
 

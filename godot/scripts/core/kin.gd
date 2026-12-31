@@ -12,15 +12,15 @@ const BENTO_CD := 600.0
 ## Kayıt anahtarları (kin_ids); kişinin kendi "kin" alanı kardeşlerde hep "kardeş"tir.
 const SIBS := ["kardeş", "kardeş2", "kardeş3"]
 const KEYS := ["anne", "baba", "bakıcı", "kardeş", "kardeş2", "kardeş3"]
-const CARE := {"nine": [true, "Ninen", "Nine", "Ninem"], "dede": [false, "Deden", "Dede", "Dedem"],
-	"teyze": [true, "Teyzen", "Teyze", "Teyzem"], "amca": [false, "Amcan", "Amca", "Amcam"]}
+const CARE := {"nine": [true, "$misc_grandmother$", "$talk_grandma$", "$misc_grandmother_2$"], "dede": [false, "$family_grandfather$", "$talk_grandpa$", "$misc_grandfather$"],
+	"teyze": [true, "$friends_aunt$", "$misc_auntie$", "$misc_aunt$"], "amca": [false, "$friends_uncle_2$", "$misc_uncle$", "$misc_uncle_2$"]}
 const LOST := {
-	"baba": ["Baban sınırdaki bir köprüyü tuttu; kervan geçti, o geri dönmedi.", "Baban sel gecesi iki çocuğu kıyıya çıkardı, üçüncüsü için bir daha daldı.",
-		"Babanın ciğerleri maden tozundan yorgundu; kışı çıkardı, baharı göremedi."],
-	"anne": ["Annen salgın yılında hastaların başından ayrılmadı; sonunda o da yatağa düştü.", "Annen dağ yolundaki çığda kaldı; çantasındaki mektuplar yerine ulaştı.",
-		"Annen seni doğurduktan sonra bir türlü toparlanamadı; adını o koydu."],
-	"ikisi": ["Annenle baban aynı göreve çıktı. Köye yalnız alın bantları döndü.", "Mahalledeki yangında annenle baban seni pencereden uzattı; kendileri çıkamadı.",
-		"Annenle baban kuzey sınırında, aynı gece nöbetinde kaldı."]}
+	"baba": ["$misc_father_held_bridge_border_caravan_got$", "$misc_night_flood_father_brought_two_children$",
+		"$misc_fathers_lungs_worn_out_mine_dust$"],
+	"anne": ["$misc_year_sickness_mother_never_left_her$", "$misc_mother_caught_avalanche_mountain_road_letters$",
+		"$misc_mother_never_recovered_after_born_she$"],
+	"ikisi": ["$misc_mother_father_left_same_mission_only$", "$misc_when_neighborhood_burned_parents_passed_out$",
+		"$misc_mother_father_fell_northern_border_same$"]}
 
 
 static func pr() -> Dictionary:
@@ -65,10 +65,10 @@ static func score(id: String) -> Array:
 static func my_word(id: String) -> String:
 	var f: Dictionary = Friends.all().get(id, {})
 	match String(f.get("kin", "")):
-		"baba": return "Babam"
-		"anne": return "Annem"
+		"baba": return "$talk_my_father$"
+		"anne": return "$talk_my_mother$"
 		"bakıcı": return String(CARE.get(String(f.get("care", "")), CARE["nine"])[3])
-		"kardeş": return ("Ablam" if Lineage.fem(f) else "Ağabeyim") if f.get("elder", false) else "Kardeşim"
+		"kardeş": return ("$misc_older_sister_2$" if Lineage.fem(f) else "$misc_older_brother_2$") if f.get("elder", false) else "$family_my_sibling_2$"
 	return String(f.get("name", ""))
 
 
@@ -125,13 +125,13 @@ static func fate_text() -> String:
 		o.append(L.t(String(fa["lost"])))
 	var h = head()
 	if h == "":
-		o.append(L.t("Evde senden başka kimse yok. Komşular bazen kapıya bir tabak yemek bırakır."))
+		o.append(L.t("$misc_there_no_one_home_but_sometimes$"))
 	elif String(fa["ev"]) == "yetim":
-		o.append(L.t("Sana %s bakıyor.") % String(Friends.all()[h]["name"]))
+		o.append(Lang.tf("family_looks_after", {"care": String(Friends.all()[h]["name"])}))
 	elif String(fa["ev"]) != "ikisi":
-		o.append(L.t("Evi şimdi %s ayakta tutuyor.") % String(Friends.all()[h]["name"]))
+		o.append(Lang.tf("misc_keeps_household_going_now", {"who": String(Friends.all()[h]["name"])}))
 	var n: int = (fa["sib"] as Array).size()
-	o.append(L.t("Kardeşin yok.") if n == 0 else L.t("Bir kardeşin var.") if n == 1 else L.t("%d kardeşin var.") % n)
+	o.append(L.t("$family_have_no_siblings$") if n == 0 else L.t("$family_have_one_sibling$") if n == 1 else Lang.tf("family_have_siblings", {"n": n}))
 	return " ".join(PackedStringArray(o))
 
 
@@ -139,15 +139,22 @@ static func rel_of(id: String) -> String:
 	return String(Friends.all().get(id, {}).get("kin", ""))
 
 
+## Kardeşin sana göre adı (unvan, aile ağacı, haber cümlesi)
+static func sib_word(fem: bool, elder := false) -> String:
+	if elder:
+		return "$misc_older_sister$" if fem else "$misc_older_brother$"
+	return "$friends_your_sister$" if fem else "$friends_your_brother$"
+
+
 ## Hitap: kardeş için ağabey / abla
 static func call_name(id: String) -> String:
 	var f: Dictionary = Friends.all().get(id, {})
 	match String(f.get("kin", "")):
-		"baba": return "Baba"
-		"anne": return "Anne"
+		"baba": return "$family_dad$"
+		"anne": return "$family_mom$"
 		"kardeş":
 			if f.get("elder", false):
-				return "Abla" if String(f.get("look", {}).get("gender", "m")) == "f" else "Ağabey"
+				return "$family_older_sister$" if String(f.get("look", {}).get("gender", "m")) == "f" else "$family_older_brother$"
 			return String(f.get("name", "")).split(" ")[-1]
 		"bakıcı": return String(CARE.get(String(f.get("care", "")), CARE["nine"])[2])
 	return String(f.get("name", ""))
@@ -181,13 +188,13 @@ static func ensure() -> void:
 		pr()["kin_fate"] = fate
 	var ev = String(fate["ev"])
 	# [anahtar, kadın mı, kıyafet, rütbe, bağ, unvan, büyük kardeş mi, öldü mü]
-	var defs = [["baba", false, "jonin", 2, 85, "Baban", false, ev in ["babasız", "yetim"]], ["anne", true, "chunin", 1, 90, "Annen", false, ev in ["annesiz", "yetim"]]]
+	var defs = [["baba", false, "jonin", 2, 85, "$misc_father$", false, ev in ["babasız", "yetim"]], ["anne", true, "chunin", 1, 90, "$family_mother$", false, ev in ["annesiz", "yetim"]]]
 	if String(fate["care"]) != "":
 		var ca: Array = CARE[String(fate["care"])]
 		defs.append(["bakıcı", ca[0], "chunin", 1, 85, ca[1], false, false])
 	for i in mini((fate["sib"] as Array).size(), SIBS.size()):
 		var sb: Dictionary = fate["sib"][i]
-		defs.append([SIBS[i], sb["f"], "genin", 0, 60, ("Ablan" if sb["f"] else "Ağabeyin") if sb["elder"] else "Kardeşin", sb["elder"], false])
+		defs.append([SIBS[i], sb["f"], "genin", 0, 60, ("$misc_older_sister$" if sb["f"] else "$misc_older_brother$") if sb["elder"] else "$friends_sibling$", sb["elder"], false])
 	for df in defs:
 		var is_sib: bool = String(df[0]) in SIBS
 		var fem: bool = df[1]
@@ -238,7 +245,7 @@ static func ensure() -> void:
 			f.erase("born_t")   # yaş "elder" bilinmeden kurulmuş olabilir: yeniden, ağabey/abla senden büyük olacak şekilde
 			f["pupil_lv"] = 12.0 if elder else 6.0
 			f["taught"] = []
-		f["family"] = [{"rel": "Kardeşi" if is_sib else "Yeğeni" if String(fate["care"]) in ["teyze", "amca"] and String(df[0]) == "bakıcı" else "Torunu" if String(df[0]) == "bakıcı" else "Çocuğu", "name": "%s (sen)" % pr().get("name", ""), "alive": true}]
+		f["family"] = [{"rel": "Kardeşi" if is_sib else "$misc_nephew_niece$" if String(fate["care"]) in ["teyze", "amca"] and String(df[0]) == "bakıcı" else "$misc_grandchild$" if String(df[0]) == "bakıcı" else "$misc_their_child$", "name": Lang.f("friends_you", {"who": pr().get("name", "")}), "alive": true}]
 		ids[String(df[0])] = id
 	for k0 in ids:
 		goz_kur(Friends.all()[ids[k0]])
@@ -304,18 +311,17 @@ static func goz_ilerle(f: Dictionary, neden: String, kim := "") -> bool:
 	var txt := ""
 	if int(e[0]) == 0 and (neden != "calisma" or g >= 25.0):
 		f["eye"] = [1, 1]
-		txt = L.t("%s: Sharingan'ı uyandı.")
+		txt = Lang.f("misc_their_sharingan_has_awakened", {"who": Lang.who(f)})
 	elif int(e[0]) == 1 and int(e[1]) < 3 and (neden == "yas" or g >= 30.0 + int(e[1]) * 25):
 		f["eye"] = [1, int(e[1]) + 1]
-		txt = L.t("%s: Sharingan'ı artık {n} tomoe.").replace("{n}", str(int(e[1]) + 1))
+		txt = Lang.f("misc_their_sharingan_now_has_n_tomoe", {"who": Lang.who(f), "n": int(e[1]) + 1})
 	elif int(e[0]) == 1 and int(e[1]) >= 3 and neden == "yas" and randf() < 0.6:
 		f["eye"] = [4, 3]
-		txt = L.t("%s: acısı Mangekyō Sharingan'ı uyandırdı.")
+		txt = Lang.f("misc_grief_awakened_their_mangekyo_sharingan", {"who": Lang.who(f)})
 	else:
 		return false
 	var nm := String(f.get("name", ""))
-	var ek: String = {"yara": L.t("Ölümün eşiğinden döndü."), "yas": L.t("%s'nin ölümü onu değiştirdi.") % kim}.get(neden, "")
-	txt = txt % nm
+	var ek: String = {"yara": L.t("$misc_they_came_back_edge_death$"), "yas": Lang.tf("misc_losing_changed_them", {"who": kim})}.get(neden, "")
 	Friends.log_event(f, (txt + " " + ek).strip_edges())
 	Hud.msg((txt + " " + ek).strip_edges(), Color(0.95, 0.45, 0.4), 6.0)
 	return true
@@ -380,9 +386,9 @@ static func on_spar(id: String, player_won: bool) -> void:
 		f["sib_score"] = sc
 	if player_won:
 		f["pupil_lv"] = float(f.get("pupil_lv", 6.0)) + 0.6   # yenilen kardeş hırslanır, daha çok çalışır
-		f["news"] = "Geçen sefer şanslıydın. Gece gündüz çalışıyorum, rövanşı alacağım!"
+		f["news"] = "$misc_were_lucky_last_time_ive$"
 	else:
-		f["news"] = ("Skor %d–%d. Babam bile gördü nasıl yendiğimi, hehe." if alive("baba") else "Skor %d–%d. Bütün mahalle gördü nasıl yendiğimi, hehe.") % [int(sc[1]), int(sc[0])]
+		f["news"] = Lang.fmt(("$misc_score_even_my_dad_saw$" if alive("baba") else "$misc_score_whole_neighborhood_saw_beat_hehe$"), [int(sc[1]), int(sc[0])])
 
 
 ## Aile üyesiyle konuşurken çıkan seçenekler
@@ -399,15 +405,15 @@ static func opts(id: String, v: Node) -> Array:
 		o.append_array(HomeLife.spouse_opts(id))   # evdeyse: sofra, sarılma, iyi geceler
 		if not inside:
 			if now - float(f.get("kin_bento", 0.0)) >= BENTO_CD:
-				o.append({"label": "Anne, acıktım..." if rel == "anne" else LazyFx.g("Lang").t("%s, acıktım...") % LazyFx.g("Lang").t(call_name(id)), "cb": func(): KinScene.start("bento", id, v)})
-			o.append({"label": "Sarıl", "cb": func(): KinScene.start("hug", id, v)})
+				o.append({"label": "$misc_mom_im_hungry$" if rel == "anne" else Lang.tf("misc_im_hungry", {"x": LazyFx.g("Lang").t(call_name(id))}), "cb": func(): KinScene.start("bento", id, v)})
+			o.append({"label": "$family_hug$", "cb": func(): KinScene.start("hug", id, v)})
 	if id == teacher() and not inside and now - float(f.get("kin_lesson", 0.0)) >= LESSON_CD:
-		o.append({"label": "Baba, bana bir şey öğret" if rel == "baba" else LazyFx.g("Lang").t("%s, bana bir şey öğret") % LazyFx.g("Lang").t(call_name(id)), "cb": func(): KinScene.start("lesson", id, v)})
+		o.append({"label": "$misc_dad_teach_me_something$" if rel == "baba" else Lang.tf("misc_teach_something", {"x": LazyFx.g("Lang").t(call_name(id))}), "cb": func(): KinScene.start("lesson", id, v)})
 	match rel:
 		"kardeş":
 			var sc: Array = score(id)
 			if not inside:
-				o.append({"label": "Kapışalım! (skor: sen %d – %d %s)" % [int(sc[0]), int(sc[1]), call_name(id)], "cb": func(): Friends.begin_activity(id, "train")})
+				o.append({"label": Lang.f("misc_lets_clash_score", {"n": int(sc[0]), "n2": int(sc[1]), "call_name": call_name(id)}), "cb": func(): Friends.begin_activity(id, "train")})
 	return o
 
 

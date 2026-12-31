@@ -189,7 +189,7 @@ static func _take(pj, c: Node3D, tt: Node3D) -> void:
 	else:
 		pj.st(tt, "bind", dur)
 	pj.st(tt, "stun", 0.3)
-	Combat.popup_text(tt.global_position + Vector3.UP * 2.5, "Kukla oldu!", Color(0.85, 0.72, 1.0))
+	Combat.popup_text(tt.global_position + Vector3.UP * 2.5, "$combat_became_puppet$", Color(0.85, 0.72, 1.0))
 	Sfx.play("seal", c.global_position, 1.3, 0.7)
 	var lines := []
 	for k in 5:

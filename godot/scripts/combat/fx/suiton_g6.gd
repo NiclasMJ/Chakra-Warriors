@@ -86,7 +86,7 @@ static func suiro(js, c: Node3D, t: Node3D) -> void:
 	const ID := "suiro_no_jutsu"
 	var tg = js._tg(c, t, 18.0)
 	if tg == null:
-		if c is Player: Hud.msg("Hapsedilecek hedef yakında değil.", Color(0.8, 0.8, 0.8))
+		if c is Player: Hud.msg("$combat_theres_no_target_nearby_trap$", Color(0.8, 0.8, 0.8))
 		return
 	Sfx.play("water", tg.global_position)
 	var g = js.gp(tg.global_position) if js.has_method("gp") else tg.global_position
@@ -200,7 +200,7 @@ static func gosuiwan(pj, c: Node3D, t: Node3D) -> void:
 	var m = c.get("model")
 	var ov = m.overlay if m and m.get("overlay") else null
 	if c is Player:
-		Buffs.add("gosuiwan", 10.0, {"melee": 1.3, "reach": 1.3, "_name": "Gōsuiwan", "_desc": "su pompalanmış kaslı kol"})
+		Buffs.add("gosuiwan", 10.0, {"melee": 1.3, "reach": 1.3, "_name": "Gōsuiwan", "_desc": "$clans_arm_muscular_from_pumped_water$"})
 	elif c.has_method("add_buff"):
 		c.add_buff("gosuiwan", 10.0, {"melee": 1.3})
 	if ov:

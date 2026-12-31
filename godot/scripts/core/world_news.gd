@@ -54,7 +54,7 @@ static func headline(text: String, col := Color(1, 0.85, 0.6)) -> void:
 	nw.append(text)
 	while nw.size() > 6:
 		nw.pop_front()
-	Hud.msg(Lang.t("Haber: ") + Lang.t(text), col, 6.0)   # önek ayrı çevrilir: birleşik yazı kalıba uymuyordu
+	Hud.msg(Lang.t("$misc_news$") + Lang.t(text), col, 6.0)   # önek ayrı çevrilir: birleşik yazı kalıba uymuyordu
 
 
 static func add(kind: String, vid: String, who := "", extra := {}) -> Dictionary:
@@ -70,7 +70,7 @@ static func add(kind: String, vid: String, who := "", extra := {}) -> Dictionary
 	if vid == Progress.home():
 		var t = _title(inc)
 		if t != "":
-			Hud.msg("Görev masasına yeni ilan asıldı: %s" % t, Color(1, 0.9, 0.55), 6.0)
+			Hud.msg(Lang.f("world_new_posting_went_up_mission", {"text": t}), Color(1, 0.9, 0.55), 6.0)
 	return inc
 
 
@@ -83,7 +83,7 @@ static func went_missing(p: Dictionary) -> bool:
 	if inc.is_empty():
 		return false
 	p["missing"] = true
-	WorldPeople.log_event(p, "Bir görevden dönmedi; kayıp listesine yazıldı")
+	WorldPeople.log_event(p, "$world_didnt_come_back_from_mission_3$")
 	return true
 
 
@@ -99,7 +99,7 @@ static func on_defect(p: Dictionary) -> void:
 
 
 static func on_death(p: Dictionary, why: String) -> void:
-	if not why.begins_with("Bir görevden dönmedi") or randf() > 0.6:
+	if not Lang.src(why).begins_with("Bir görevden dönmedi") or randf() > 0.6:
 		return
 	var rel = _kin(p)
 	if rel.is_empty():
@@ -137,11 +137,7 @@ static func tick(dt: float) -> void:
 
 
 static func _team_text(team: Array) -> String:
-	if Lang.is_en():   # yer tutucuya hazır İngilizce girer (ekli ad çevrilemiyordu)
-		return "a team" if team.is_empty() else "%s's team" % String(team[0]["name"])
-	if team.is_empty():
-		return "bir takım"
-	return "%s takımı" % sfx(String(team[0]["name"]), "in")
+	return "$world_some_team$" if team.is_empty() else Lang.f("world_team_led_by", {"who": Lang.who(team[0])})
 
 
 static func _close(inc: Dictionary) -> void:
@@ -166,34 +162,34 @@ static func _resolve(inc: Dictionary) -> void:
 				for t in team:
 					avg += float(t["level"]) / team.size()
 			if randf() < clampf(0.35 + avg / 300.0, 0.35, 0.8):
-				WorldPeople.log_event(p, "Kayıpken %s tarafından kurtarıldı" % _team_text(team))
+				WorldPeople.log_event(p, Lang.f("world_rescued_by_while_missing", {"team": _team_text(team)}))
 				for t in team:
-					WorldPeople.log_event(t, "Kayıp %s kurtardı" % sfx(String(p["name"]), "i"))
-				headline("%s: kayıp %s %s tarafından sağ getirildi." % [vn, String(p["name"]), _team_text(team)], Color(0.7, 1.0, 0.7))
+					WorldPeople.log_event(t, Lang.f("world_rescued_missing", {"who": Lang.who(p)}))
+				headline(Lang.f("world_missing_was_brought_back_alive", {"village": vn, "who": Lang.who(p), "team": _team_text(team)}), Color(0.7, 1.0, 0.7))
 			else:
-				WorldPeople._die(p, "Bir görevden dönmedi; arayan takım eli boş döndü")
-				headline("%s: %s için gönderilen takım eli boş döndü. Adı anıt taşına yazıldı." % [vn, String(p["name"])], Color(1, 0.6, 0.55))
+				WorldPeople._die(p, "$world_didnt_come_back_from_mission_4$")
+				headline(Lang.f("world_team_sent_for_returned_empty", {"village": vn, "who": Lang.who(p)}), Color(1, 0.6, 0.55))
 		"robbed", "fire":
 			if p.is_empty() or not WorldPeople.alive(p):
 				return
-			var what = "soyulan kervanın mallarını geri aldı" if String(inc["kind"]) == "robbed" else "yangını söndürdü"
+			var what = "$world_recovered_goods_robbed_caravan$" if String(inc["kind"]) == "robbed" else "$world_put_out_fire$"
 			if team.is_empty() or randf() < 0.7:
 				for t in team:
-					WorldPeople.log_event(t, "%s yakınında «%s» adlı kaçağın peşine düştü" % [vn, String(p.get("alias", p["name"]))])
-				headline("%s: %s %s; «%s» izini kaybettirdi." % [vn, _team_text(team), what, String(p.get("alias", p["name"]))])
+					WorldPeople.log_event(t, Lang.f("world_went_after_rogue_called_near", {"village": vn, "who": String(p.get("alias", p["name"]))}))
+				headline(Lang.f("world_shook_them_off", {"village": vn, "team": _team_text(team), "what": what, "who": String(p.get("alias", p["name"]))}))
 			else:
 				var lost: Dictionary = team[team.size() - 1]
-				WorldPeople._die(lost, "«%s» adlı kaçağın pususunda öldü" % String(p.get("alias", p["name"])))
-				WorldPeople.log_event(p, "Peşine düşen %s ninjası %s öldürdü" % [vn, sfx(String(lost["name"]), "i")])
-				headline("%s: «%s» peşindeki takım pusuya düştü; %s geri dönmedi." % [vn, String(p.get("alias", p["name"])), String(lost["name"])], Color(1, 0.6, 0.55))
+				WorldPeople._die(lost, Lang.f("world_died_ambush_by_rogue_called", {"who": String(p.get("alias", p["name"]))}))
+				WorldPeople.log_event(p, Lang.f("world_killed_ninja_who_was_pursuing", {"village": vn, "who": Lang.who(lost)}))
+				headline(Lang.f("world_team_pursuing_was_ambushed_didnt", {"village": vn, "who": String(p.get("alias", p["name"])), "who2": Lang.who(lost)}), Color(1, 0.6, 0.55))
 		"deserter":
 			if p.is_empty() or not WorldPeople.alive(p):
 				return
-			headline("%s: firari %s sınırı geçti. Artık Bingo Kitabı'nda «%s»." % [vn, String(p["name"]), String(p.get("alias", "?"))], Color(1, 0.7, 0.55))
+			headline(Lang.f("world_deserter_crossed_border_now_bingo", {"village": vn, "who": Lang.who(p), "alias": String(p.get("alias", "?"))}), Color(1, 0.7, 0.55))
 		"band":
 			var q = WorldPeople.get_p(String(inc.get("kin", "")))
 			if not q.is_empty() and WorldPeople.alive(q):
-				WorldPeople.log_event(q, "%s bandı hiç bulunamadı" % sfx(String(p.get("name", "Yakını")), "in"))
+				WorldPeople.log_event(q, Lang.f("world_headband_was_never_found", {"who": String(p.get("name", "$world_their_relative$"))}))
 		"border", "kidnap", "envoy", "front", "ally", "spy":
 			_resolve_rel(inc, p, team)
 
@@ -211,24 +207,24 @@ static func _resolve_rel(inc: Dictionary, p: Dictionary, team: Array) -> void:
 			if p.is_empty() or not WorldPeople.alive(p) or String(p["village"]) != vid:
 				return
 			if not kp.is_empty() and WorldPeople.alive(kp) and randf() < 0.45:
-				WorldPeople._die(kp, "%s kaçırırken %s tarafından yakalanıp öldürüldü" % [sfx(String(p["name"]), "i"), _team_text(team)])
-				WorldPeople.log_event(p, "Kaçırıldı; %s onu sınırda kurtardı" % _team_text(team))
+				WorldPeople._die(kp, Lang.f("world_caught_killed_by_while_abducting", {"who": Lang.who(p), "team": _team_text(team)}))
+				WorldPeople.log_event(p, Lang.f("world_was_abducted_rescued_them_at", {"team": _team_text(team)}))
 				W.change(vid, foe, -10)
-				W._news("%s: kaçırılan %s sınırda %s tarafından kurtarıldı. %s her şeyi inkâr ediyor." % [WorldPeople.vname(vid), String(p["name"]), _team_text(team), WorldPeople.vname(foe)], Color(0.8, 1.0, 0.75))
+				W._news(Lang.f("world_abducted_was_rescued_at_border", {"village": WorldPeople.vname(vid), "who": Lang.who(p), "team": _team_text(team), "village2": WorldPeople.vname(foe)}), Color(0.8, 1.0, 0.75))
 			else:
-				W.taken(p, foe, String(kp.get("name", "bir %s ninjası" % WorldPeople.vname(foe))))
+				W.taken(p, foe, String(kp.get("name", Lang.f("world_ninja", {"village": WorldPeople.vname(foe)}))))
 				W.change(vid, foe, -25)
 		"envoy":
 			if p.is_empty() or not WorldPeople.alive(p):
 				return
 			if randf() < 0.55:
 				W.change(vid, foe, 12)
-				WorldPeople.log_event(p, "%s ile barış görüşmesine gitti; görüşme olumlu geçti" % WorldPeople.vname(foe))
-				W._news("%s elçisi %s, %s ile görüşmeden eli dolu döndü: iki köy arasında yumuşama." % [WorldPeople.vname(vid), String(p["name"]), WorldPeople.vname(foe)], Color(0.75, 0.95, 1.0))
+				WorldPeople.log_event(p, Lang.f("world_went_peace_talks_with_talks", {"village": WorldPeople.vname(foe)}))
+				W._news(Lang.f("world_envoy_returned_from_talks_with", {"village": WorldPeople.vname(vid), "who": Lang.who(p), "village2": WorldPeople.vname(foe)}), Color(0.75, 0.95, 1.0))
 			else:
-				WorldPeople._die(p, "%s ile barış görüşmesine giderken pusuya düşürüldü" % WorldPeople.vname(foe))
+				WorldPeople._die(p, Lang.f("world_ambushed_way_peace_talks_with", {"village": WorldPeople.vname(foe)}))
 				W.change(vid, foe, -12)
-				W._news("%s elçisi %s, %s yolunda pusuya düşürülüp öldürüldü." % [WorldPeople.vname(vid), String(p["name"]), WorldPeople.vname(foe)], Color(1, 0.6, 0.5))
+				W._news(Lang.f("world_envoy_was_ambushed_killed_road", {"village": WorldPeople.vname(vid), "who": Lang.who(p), "village2": WorldPeople.vname(foe)}), Color(1, 0.6, 0.5))
 		"front":
 			W.battle(vid, foe)
 		"ally":
@@ -239,11 +235,11 @@ static func _resolve_rel(inc: Dictionary, p: Dictionary, team: Array) -> void:
 				return
 			var sp: Dictionary = spies.pick_random()
 			if randf() < 0.5:
-				WorldPeople._die(sp, "%s topraklarına casus olarak sızdı; yakalanıp idam edildi" % WorldPeople.vname(foe))
+				WorldPeople._die(sp, Lang.f("world_infiltrated_territory_as_spy_was", {"village": WorldPeople.vname(foe)}))
 				W.change(vid, foe, -8)
-				W._news("%s, topraklarında yakaladığı %s casusu %s idam etti." % [WorldPeople.vname(foe), WorldPeople.vname(vid), sfx(String(sp["name"]), "i")], Color(1, 0.6, 0.5))
+				W._news(Lang.f("world_executed_spy_caught_its_soil", {"village": WorldPeople.vname(foe), "village2": WorldPeople.vname(vid), "who": Lang.who(sp)}), Color(1, 0.6, 0.5))
 			else:
-				WorldPeople.log_event(sp, "%s topraklarına sızıp gizli belgeleri getirdi" % WorldPeople.vname(foe))
+				WorldPeople.log_event(sp, Lang.f("world_infiltrated_territory_brought_back_secret", {"village": WorldPeople.vname(foe)}))
 				if W.at_war(vid, foe):
 					W.D()["war"][W.key(vid, foe)]["intel"] = vid
 
@@ -259,7 +255,7 @@ func mission_done(m: Dictionary, ok: bool) -> void:
 		_resolve(inc)
 		return
 	_close(inc)
-	var me = String(Game.profile.get("name", "Bir ninja"))
+	var me = String(Game.profile.get("name", "$world_ninja_2$"))
 	var vn = WorldPeople.vname(String(inc["vid"]))
 	var p = WorldPeople.get_p(String(inc["who"]))
 	match String(inc["kind"]):
@@ -267,20 +263,20 @@ func mission_done(m: Dictionary, ok: bool) -> void:
 			if not p.is_empty() and WorldPeople.alive(p):
 				p["missing"] = false
 				p["saved_by_player"] = true
-				WorldPeople.log_event(p, "Kayıpken %s tarafından kurtarıldı" % me)
-				headline("%s: kayıp %s %s tarafından sağ getirildi." % [vn, String(p["name"]), me], Color(0.7, 1.0, 0.7))
+				WorldPeople.log_event(p, Lang.f("world_rescued_by_while_missing", {"team": me}))
+				headline(Lang.f("world_missing_was_brought_back_alive", {"village": vn, "who": Lang.who(p), "team": me}), Color(0.7, 1.0, 0.7))
 		"robbed":
-			headline("%s: soyulan kervanın malları %s sayesinde sahibine döndü." % [vn, me], Color(0.7, 1.0, 0.7))
+			headline(Lang.f("world_thanks_robbed_caravans_goods_were", {"village": vn, "you": me}), Color(0.7, 1.0, 0.7))
 		"deserter":
-			headline("%s: firari %s sınırı geçemeden durduruldu." % [vn, String(p.get("name", "ninja"))], Color(0.7, 1.0, 0.7))
+			headline(Lang.f("world_deserter_was_stopped_before_crossing", {"village": vn, "who": String(p.get("name", "ninja"))}), Color(0.7, 1.0, 0.7))
 		"band":
 			var q = WorldPeople.get_p(String(inc.get("kin", "")))
 			if not q.is_empty() and WorldPeople.alive(q):
 				q["grief"] = false   # yasını tutabildi: acısı köyüne öfkeye dönmez
 				q["band_by_player"] = true
-				WorldPeople.log_event(q, "%s alın bandı %s tarafından geri getirildi" % [sfx(String(p.get("name", "Yakını")), "in"), me])
+				WorldPeople.log_event(q, Lang.f("world_headband_was_brought_back_by", {"who": String(p.get("name", "$world_their_relative$")), "you": me}))
 		"fire":
-			headline("%s: yangın %s sayesinde büyümeden söndürüldü." % [vn, me], Color(0.7, 1.0, 0.7))
+			headline(Lang.f("world_thanks_fire_was_put_out", {"village": vn, "you": me}), Color(0.7, 1.0, 0.7))
 		"border", "kidnap", "envoy", "front", "ally", "spy":
 			_done_rel(inc, p, me)
 
@@ -296,30 +292,30 @@ static func _done_rel(inc: Dictionary, p: Dictionary, me: String) -> void:
 			W.change(vid, foe, -4)   # kan döküldü; ama karakol tutuldu
 			if W.at_war(vid, foe):
 				W.player_battle(foe, true)
-			W._news("%s: sınır karakoluna saldıran %s ninjaları %s tarafından geri püskürtüldü." % [vn, WorldPeople.vname(foe), me], Color(0.75, 1.0, 0.7))
+			W._news(Lang.f("world_ninja_who_attacked_border_outpost", {"village": vn, "village2": WorldPeople.vname(foe), "you": me}), Color(0.75, 1.0, 0.7))
 		"kidnap":
 			W.change(vid, foe, -10)
 			if not p.is_empty() and WorldPeople.alive(p):
-				WorldPeople.log_event(p, "Kaçırıldı; %s onu sınırda kurtardı" % me)
-			W._news("%s: kaçırılan %s, %s tarafından sınırda kurtarıldı. %s her şeyi inkâr ediyor." % [vn, String(p.get("name", "?")), me, WorldPeople.vname(foe)], Color(0.75, 1.0, 0.7))
+				WorldPeople.log_event(p, Lang.f("world_was_abducted_rescued_them_at", {"team": me}))
+			W._news(Lang.f("world_abducted_was_rescued_at_border_2", {"village": vn, "who": String(p.get("name", "?")), "you": me, "village2": WorldPeople.vname(foe)}), Color(0.75, 1.0, 0.7))
 		"envoy":
 			W.change(vid, foe, 18)
 			if not p.is_empty() and WorldPeople.alive(p):
-				WorldPeople.log_event(p, "%s ile barış görüşmesine gitti; %s yolda onu korudu" % [WorldPeople.vname(foe), me])
-			W._news("%s elçisi %s, %s ile görüştü: iki köy arasında yumuşama." % [vn, String(p.get("name", "?")), WorldPeople.vname(foe)], Color(0.75, 0.95, 1.0))
+				WorldPeople.log_event(p, Lang.f("world_went_peace_talks_with_protected", {"village": WorldPeople.vname(foe), "you": me}))
+			W._news(Lang.f("world_envoy_met_with_relations_between", {"village": vn, "who": String(p.get("name", "?")), "village2": WorldPeople.vname(foe)}), Color(0.75, 0.95, 1.0))
 		"front":
 			W.player_battle(foe, true)
-			W._news("%s cephesinde %s ninjaları %s önünde geri çekildi." % [WorldPeople.vname(String(inc.get("front", ""))), WorldPeople.vname(foe), me], Color(0.75, 1.0, 0.7))
+			W._news(Lang.f("world_front_ninja_fell_back_before", {"village": WorldPeople.vname(String(inc.get("front", ""))), "village2": WorldPeople.vname(foe), "you": me}), Color(0.75, 1.0, 0.7))
 		"ally":
 			W.player_battle(foe, true, String(inc.get("ally", "")))
-			W._news("%s, müttefiki %s yanında %s ile savaştı; %s cephesi tutuldu." % [me, WorldPeople.vname(String(inc.get("ally", ""))), WorldPeople.vname(foe), WorldPeople.vname(String(inc.get("front", "")))], Color(0.75, 1.0, 0.7))
+			W._news(Lang.f("world_fought_alongside_their_ally_front", {"you": me, "village": WorldPeople.vname(String(inc.get("ally", ""))), "village2": WorldPeople.vname(foe), "village3": WorldPeople.vname(String(inc.get("front", "")))}), Color(0.75, 1.0, 0.7))
 		"spy":
 			if W.at_war(vid, foe):
 				W.D()["war"][W.key(vid, foe)]["intel"] = vid
-				Hud.msg("Çalınan savaş planları: köyün bir sonraki muharebede üstün olacak.", Color(0.8, 1.0, 0.8), 6.0)
+				Hud.msg("$world_stolen_war_plans_village_will$", Color(0.8, 1.0, 0.8), 6.0)
 			else:
 				Kage._raid_t += 1200.0   # baskın hazırlığı önceden öğrenildi
-				Hud.msg("Çalınan belgeler: %s baskın planları önceden öğrenildi." % WorldPeople.vname(foe), Color(0.8, 1.0, 0.8), 6.0)
+				Hud.msg(Lang.f("world_stolen_documents_raid_plans_now", {"village": WorldPeople.vname(foe)}), Color(0.8, 1.0, 0.8), 6.0)
 
 
 # ====================================================================== olaydan görev
@@ -346,30 +342,30 @@ static func _title(inc: Dictionary) -> String:
 	var foe = String(inc.get("foe", ""))
 	match String(inc["kind"]):
 		"border":
-			return "Sınır Karakolu: %s Saldırısı" % WorldPeople.vname(foe)
+			return Lang.f("world_border_outpost_attack", {"village": WorldPeople.vname(foe)})
 		"envoy":
-			return "Barış Elçisi: %s" % WorldPeople.vname(foe)
+			return Lang.f("world_peace_envoy", {"village": WorldPeople.vname(foe)})
 		"front":
-			return "Cephe: %s" % WorldPeople.vname(String(inc.get("front", "")))
+			return Lang.f("world_front", {"village": WorldPeople.vname(String(inc.get("front", "")))})
 		"ally":
-			return "Müttefik Çağrısı: %s" % WorldPeople.vname(String(inc.get("ally", "")))
+			return Lang.f("world_allys_call", {"village": WorldPeople.vname(String(inc.get("ally", "")))})
 		"spy":
-			return "Casusluk: %s" % WorldPeople.vname(foe)
+			return Lang.f("world_espionage", {"village": WorldPeople.vname(foe)})
 	if p.is_empty():
 		return ""
 	match String(inc["kind"]):
 		"missing":
-			return "Kayıp Ninja: %s" % String(p["name"])
+			return Lang.f("world_missing_ninja", {"who": Lang.who(p)})
 		"robbed":
-			return "Soyulan Kervan: «%s»" % String(p.get("alias", p["name"]))
+			return Lang.f("world_robbed_caravan", {"who": String(p.get("alias", p["name"]))})
 		"deserter":
-			return "Firari: %s" % String(p["name"])
+			return Lang.f("world_deserter", {"who": Lang.who(p)})
 		"band":
-			return "Son Yadigâr: %s" % String(p["name"])
+			return Lang.f("world_last_keepsake", {"who": Lang.who(p)})
 		"fire":
-			return "Yangın!"
+			return "$world_fire$"
 		"kidnap":
-			return "Kaçırılan Varis: %s" % String(p["name"])
+			return Lang.f("world_abducted_heir", {"who": Lang.who(p)})
 	return ""
 
 
@@ -421,97 +417,97 @@ static func mission_for(inc: Dictionary) -> Dictionary:
 			var h = _person_npc("rehine", p)
 			var rel = _kin(p)
 			var kin: Dictionary
-			var k1 = "Kaptan!"
-			var k2 = "%s! Adını kayıp listesinden kendi elimle sileceğim. Hoş geldin." % _first(String(p["name"]))
-			var who_txt = "takım lideri"
+			var k1 = "$world_captain$"
+			var k2 = Lang.f("world_ill_strike_name_from_missing", {"who": _first(String(p["name"]))})
+			var who_txt = "$world_team_leader$"
 			if rel.is_empty():
 				var lead = WorldPeople.all().values().filter(func(x): return String(x["village"]) == vid and WorldPeople.alive(x) and not WorldPeople.is_rogue(x) and not x.get("missing", false) and int(x["rank"]) >= 2 and String(x["id"]) != String(p["id"]))
 				if lead.is_empty():
-					kin = M._npc("yakin", "%s Nöbetçisi" % vn, "ninja")
-					k1 = "Döndüm!"
+					kin = M._npc("yakin", Lang.f("world_sentry", {"village": vn}), "ninja")
+					k1 = "$missions_im_back$"
 				else:
-					kin = _person_npc("yakin", lead.pick_random(), "Takım Lideri")
+					kin = _person_npc("yakin", lead.pick_random(), "$world_team_leader_2$")
 			else:
 				var rq: Dictionary = rel[0]
 				kin = _person_npc("yakin", rq)
 				who_txt = String(rel[1])
-				k1 = String({"oğlu": "Oğlum!", "kızı": "Kızım!", "babası": "Baba!", "annesi": "Anne!", "kardeşi": "Kardeşim!"}.get(String(rel[1]), "%s!" % _first(String(rq["name"]))))
-				k2 = "%s! Döndün... Her gece kapıya baktım." % _first(String(p["name"]))
+				k1 = String({"oğlu": "$world_my_son_2$", "kızı": "$world_my_daughter_2$", "babası": "$missions_dad$", "annesi": "$missions_mom$", "kardeşi": "$missions_my_sibling$"}.get(String(rel[1]), "%s!" % _first(String(rq["name"]))))
+				k2 = Lang.f("world_youre_back_i_watched_door", {"who": _first(String(p["name"]))})
 			var foe = "bandit" if rank == "C" else "rogue"
 			q = {"title": _title(inc), "rank": rank,
-				"brief": "%s ninjası %s görevinden dönmedi. Takımından haber yok; son işaret köyün dışından geldi. İzini sür, tutulduğu yeri bul ve onu sağ getir. Köyde %s bekliyor." % [vn, String(p["name"]), who_txt],
+				"brief": Lang.f("world_ninja_didnt_come_back_from", {"village": vn, "who": Lang.who(p), "who_txt": who_txt}),
 				"steps": [
-					{"kind": "collect", "at": M._near_spot(camp, 60, 90), "item": "ipucu", "n": 3, "spread": 16, "work": "clue", "label": "[F] İzi incele", "clues": ["prints", "bandana", "ash"],
-						"finds": ["Ayak izleri... birkaç kişi; biri sürüklenmiş. İzler ileride bir kampa gidiyor.", "Dala takılmış kanlı bir bez. %s yaralı ama yürütülmüş." % _first(String(p["name"])), "Sönmüş ateş, kül daha ılık. Kampları uzakta değil."],
-						"text": "%s izini sür (3)." % sfx(_first(String(p["name"])), "in")},
-					{"kind": "kill", "at": camp, "enemy": foe, "n": {"C": 3, "B": 4, "A": 5}.get(rank, 4), "camp": true, "hostage": h, "text": "%s tutanları yen." % sfx(_first(String(p["name"])), "i")},
-					{"kind": "talk", "npc_id": "rehine", "text": "%s iplerini çöz." % sfx(_first(String(p["name"])), "in"), "say": "%s bandı... Beni aramaya mı geldin? Pusuya düştük. Takımımdan ayrı düştüm, günlerdir buradayım." % vn, "then": "follow"},
+					{"kind": "collect", "at": M._near_spot(camp, 60, 90), "item": "ipucu", "n": 3, "spread": 16, "work": "clue", "label": "$missions_f_examine_trail$", "clues": ["prints", "bandana", "ash"],
+						"finds": ["$world_footprints_several_people_one_was$", Lang.f("world_bloody_cloth_caught_branch_wounded", {"who": _first(String(p["name"]))}), "$missions_dead_fire_ash_still_warm$"],
+						"text": Lang.f("world_follow_trail_3", {"who": _first(String(p["name"]))})},
+					{"kind": "kill", "at": camp, "enemy": foe, "n": {"C": 3, "B": 4, "A": 5}.get(rank, 4), "camp": true, "hostage": h, "text": Lang.f("world_defeat_those_holding", {"who": _first(String(p["name"]))})},
+					{"kind": "talk", "npc_id": "rehine", "text": Lang.f("world_untie", {"who": _first(String(p["name"]))}), "say": Lang.f("world_headband_did_come_looking_for", {"village": vn}), "then": "follow"},
 					{"kind": "talk", "at": M._inside(vid, 0.0, 0.3), "npc": kin, "followers": true, "reunion": "rehine", "reunion_say": [k1, k2], "pay": "pouch",
-						"text": "%s köyde bekleyen %s ile buluştur (seni takip ediyor)." % [sfx(_first(String(p["name"])), "i"), String(kin["name"])],
-						"say": "Onu bize geri getirdin. Bu köy bunu unutmaz; al, lütfen."}]}
+						"text": Lang.f("world_reunite_with_waiting_village_theyre", {"who": _first(String(p["name"])), "who2": Lang.who(kin)}),
+						"say": "$world_brought_them_back_us_this$"}]}
 		"robbed":
 			if p.is_empty() or not WorldPeople.alive(p) or not WorldPeople.is_rogue(p):
 				return {}
 			var rng = RandomNumberGenerator.new()
 			rng.seed = hash(String(inc["id"]))
-			var mer = M._npc("tuccar", "Tüccar %s" % MissionGen._name(rng), "merchant")
+			var mer = M._npc("tuccar", Lang.f("world_merchant", {"rng": MissionGen._name(rng)}), "merchant")
 			var road = M._spot(vid, 30, 110)
 			var camp2 = M._near_spot(road, 350, 650)
 			var alias = String(p.get("alias", p["name"]))
 			q = {"title": _title(inc), "rank": rank_of(inc),
-				"brief": "Bingo Kitabı'ndaki «%s» (%s) %s yolunda bir kervanı soydu. Tüccar yol kenarında boş arabasının başında bekliyor. İzleri sür, kaçağın kampını bul, malları geri getir." % [alias, String(p["name"]), vn],
+				"brief": Lang.f("world_from_bingo_book_robbed_caravan", {"alias": alias, "who": Lang.who(p), "village": vn}),
 				"steps": [
-					{"kind": "talk", "at": road, "npc": mer, "cart": true, "text": "Soyulan tüccarla konuş.", "say": "Tek kişiydi! Alnındaki bandın üstü çizikti. Adamlarım daha kılıç çekemeden yere serildi, malların hepsini götürdü. Şu yöne gitti."},
-					{"kind": "collect", "at": M._near_spot(camp2, 60, 90), "item": "ipucu", "n": 3, "spread": 16, "work": "clue", "label": "[F] İzi incele", "clues": ["prints", "bag", "ash"],
-						"finds": ["Tek kişinin izi; yükü ağır, adımları derin.", "Kervandan düşmüş yırtık bir çanta. Değerli ne varsa alınmış.", "Sönmüş ateş. «%s» burada mola vermiş; kampı yakında." % alias], "text": "Kaçağın izini sür (3)."},
-					{"kind": "kill", "at": camp2, "enemy": "rogue", "n": 1, "camp": true, "boss": {"name": "%s «%s»" % [String(p["name"]), alias], "person": String(p["id"])}, "text": "«%s» lakaplı kaçağı durdur." % alias},
-					{"kind": "collect", "at": camp2, "item": "ganimet", "n": 1, "spread": 4, "work": "sack", "label": "[F] Çalınan malları omuzla", "text": "Çalınan malları al (1)."},
-					{"kind": "talk", "npc_id": "tuccar", "give": "sack", "pay": "pouch", "text": "Malları tüccara geri götür.", "say": "Mallarım! Hepsi burada... Yollar senin gibiler sayesinde açık kalıyor. Al, bunu hak ettin."}]}
+					{"kind": "talk", "at": road, "npc": mer, "cart": true, "text": "$world_talk_robbed_merchant$", "say": "$world_was_just_one_person_headband$"},
+					{"kind": "collect", "at": M._near_spot(camp2, 60, 90), "item": "ipucu", "n": 3, "spread": 16, "work": "clue", "label": "$missions_f_examine_trail$", "clues": ["prints", "bag", "ash"],
+						"finds": ["$world_one_persons_tracks_heavy_load$", "$world_torn_bag_that_fell_from$", Lang.f("world_dead_fire_stopped_here_their", {"alias": alias})], "text": "$world_follow_rogues_trail_3$"},
+					{"kind": "kill", "at": camp2, "enemy": "rogue", "n": 1, "camp": true, "boss": {"name": "%s «%s»" % [String(p["name"]), alias], "person": String(p["id"])}, "text": Lang.f("world_stop_rogue_known_as", {"alias": alias})},
+					{"kind": "collect", "at": camp2, "item": "ganimet", "n": 1, "spread": 4, "work": "sack", "label": "$missions_f_shoulder_stolen_goods$", "text": "$world_take_stolen_goods_1$"},
+					{"kind": "talk", "npc_id": "tuccar", "give": "sack", "pay": "pouch", "text": "$world_take_goods_back_merchant$", "say": "$world_my_goods_its_all_here$"}]}
 		"deserter":
 			if p.is_empty() or not WorldPeople.alive(p) or not WorldPeople.is_rogue(p):
 				return {}
 			var start = M._spot(vid, 20, 80)
 			var hide = M._near_spot(start, 450, 800)
-			var scout = M._npc("izci", "İzci Ninja", "ninja")
-			var why = String((p.get("crimes", ["Köyünden kaçtı"]) as Array)[0])
+			var scout = M._npc("izci", "$world_tracker_ninja$", "ninja")
+			var why = String((p.get("crimes", ["$world_fled_their_village$"]) as Array)[0])
 			q = {"title": _title(inc), "rank": rank_of(inc),
-				"brief": "%s dün gece %s köyünden kaçtı. Sebep: %s. Sınırı geçerse köyün sırları da onunla gider. Ninken izi buldu; sınırı geçmeden yetiş." % [String(p["name"]), vn, why.to_lower()],
+				"brief": Lang.f("world_fled_last_night_reason_if", {"who": Lang.who(p), "village": vn, "why": Lang.low(why)}),
 				"steps": [
-					{"kind": "talk", "at": start, "npc": scout, "text": "Kapı dışındaki izciyle buluş.", "say": "%s tanırdım. Aynı masada yemek yedik... Köpeğim kokusunu aldı. Sen önden git; ben Kage'ye haber vereceğim." % sfx(_first(String(p["name"])), "i")},
-					{"kind": "track", "from": start, "to": hide, "text": "Firarinin izini takip et."},
-					{"kind": "kill", "at": hide, "enemy": "rogue", "n": 1, "boss": {"name": String(p["name"]), "person": String(p["id"])}, "text": "%s durdur." % sfx(String(p["name"]), "i")},
-					{"kind": "goto", "at": M._inside(vid, 0.0, 0.2), "r": 18.0, "name": "Köy", "text": "Köye dön ve rapor ver."}]}
+					{"kind": "talk", "at": start, "npc": scout, "text": "$world_meet_tracker_outside_gate$", "say": Lang.f("world_i_knew_we_ate_at", {"who": _first(String(p["name"]))})},
+					{"kind": "track", "from": start, "to": hide, "text": "$world_follow_deserters_trail$"},
+					{"kind": "kill", "at": hide, "enemy": "rogue", "n": 1, "boss": {"name": String(p["name"]), "person": String(p["id"])}, "text": Lang.f("world_stop", {"who": Lang.who(p)})},
+					{"kind": "goto", "at": M._inside(vid, 0.0, 0.2), "r": 18.0, "name": "$misc_village$", "text": "$missions_return_village_report$"}]}
 		"band":
 			var kq = WorldPeople.get_p(String(inc.get("kin", "")))
 			if p.is_empty() or kq.is_empty() or not WorldPeople.alive(kq) or WorldPeople.is_rogue(kq):
 				return {}
 			var site = M._spot(vid, 400, 900)
-			var rel2 = String(inc.get("rel", "yakını"))
+			var rel2 = String(inc.get("rel", "$missions_relative$"))
 			var kin2 = _person_npc("yakin", kq)
 			q = {"title": _title(inc), "rank": "C",
-				"brief": "%s görevden dönmedi; adı anıt taşına yazıldı. %s %s, mezarına koyacak bir şey istiyor: düştüğü yerde kalan alın bandını. Bölgede leş yağmacıları dolaşıyor." % [String(p["name"]), rel2.capitalize(), String(kq["name"])],
+				"brief": Lang.f("world_didnt_come_back_from_mission_2", {"who": Lang.who(p), "rel2": Lang.cap(rel2), "who2": Lang.who(kq)}),
 				"steps": [
-					{"kind": "collect", "at": site, "item": "alın bandı", "n": 1, "spread": 5, "guard": {"enemy": "bandit", "n": 2, "ename": "Leş Yağmacısı"}, "text": "%s düştüğü yerde alın bandını bul (1)." % sfx(_first(String(p["name"])), "in")},
-					{"kind": "talk", "at": M._inside(vid, 0.1, 0.45), "npc": kin2, "busy": "fret", "give": "band", "text": "Bandı %s elden ver." % sfx(String(kq["name"]), "e"),
-						"say": "Bu... onun bandı. Çizik bile yok üstünde; sonuna kadar köyü için dövüşmüş. Teşekkür ederim. Artık onu uğurlayabilirim."}]}
+					{"kind": "collect", "at": site, "item": "$world_headband$", "n": 1, "spread": 5, "guard": {"enemy": "bandit", "n": 2, "ename": "$world_scavenger$"}, "text": Lang.f("world_find_headband_where_they_fell", {"who": _first(String(p["name"]))})},
+					{"kind": "talk", "at": M._inside(vid, 0.1, 0.45), "npc": kin2, "busy": "fret", "give": "band", "text": Lang.f("world_hand_headband_person", {"who": Lang.who(kq)}),
+						"say": "$world_this_their_headband_not_even$"}]}
 		"fire":
 			var house = M._inside(vid, 0.2, 0.6)
-			var owner = M._npc("evsahibi", "Ev Sahibi", "civ")
+			var owner = M._npc("evsahibi", "$world_homeowner$", "civ")
 			owner["look"]["gender"] = "f"
-			var kid = M._npc("icerdeki", "İçeride Kalan Çocuk", "kid")
-			q = {"title": "Yangın!", "rank": "D",
-				"brief": "%s'de bir ev alev aldı! Kundakçı kaçtı ama ev hâlâ yanıyor ve içeride biri kalmış. Kuyudan su taşı, alevleri söndür, içeridekini çıkar." % vn,
+			var kid = M._npc("icerdeki", "$world_child_trapped_inside$", "kid")
+			q = {"title": "$world_fire$", "rank": "D",
+				"brief": Lang.f("world_house_has_caught_fire_arsonist", {"village": vn}),
 				"steps": [
-					{"kind": "points", "at": house, "n": 4, "spread": 3, "label": "[F] Su taşı ve alevi söndür", "work": "douse", "text": "Kuyudan su taşıyıp alevleri söndür (4)."},
-					{"kind": "talk", "at": house, "npc": kid, "text": "İçeride kalan çocuğu çıkar.", "say": "Öhö, öhö... Kapı açılmadı, çok korktum!", "then": "follow"},
-					{"kind": "talk", "at": house, "npc": owner, "followers": true, "reunion": "icerdeki", "reunion_say": ["Anne!", "Yavrum! Sağsın, sağsın..."], "pay": "pouch", "text": "Çocuğu annesine götür.", "say": "Evim yandı ama çocuğum sağ. Bunun karşılığı olmaz; yine de al."}]}
+					{"kind": "points", "at": house, "n": 4, "spread": 3, "label": "$world_f_carry_water_douse_flames$", "work": "douse", "text": "$world_carry_water_from_well_put$"},
+					{"kind": "talk", "at": house, "npc": kid, "text": "$world_get_trapped_child_out$", "say": "$world_cough_cough_door_wouldnt_open$", "then": "follow"},
+					{"kind": "talk", "at": house, "npc": owner, "followers": true, "reunion": "icerdeki", "reunion_say": ["$missions_mom$", "$world_my_baby_youre_alive_youre$"], "pay": "pouch", "text": "$world_take_child_their_mother$", "say": "$world_my_house_burned_but_my$"}]}
 	if q.is_empty():
 		q = _rel_mission(inc, p, vid, vn)
 	if q.is_empty():
 		return {}
 	q["village"] = vid
 	q["type"] = "quest"
-	q["giver"] = "%s Görev Masası" % vn
+	q["giver"] = Lang.f("missions_mission_desk", {"village": vn})
 	q["news"] = String(inc["id"])
 	q["dyn"] = true
 	q["hook"] = "WorldNews.mission_done"
@@ -530,14 +526,14 @@ static func _rel_mission(inc: Dictionary, p: Dictionary, vid: String, vn: String
 		"border":
 			var post = M._spot(vid, 250, 600)
 			var gl = W._people(vid, 1)
-			var guard = _person_npc("nobetci", gl.pick_random(), "Nöbetçi") if not gl.is_empty() else M._npc("nobetci", "Karakol Nöbetçisi", "ninja")
+			var guard = _person_npc("nobetci", gl.pick_random(), "$combat_sentry$") if not gl.is_empty() else M._npc("nobetci", "$missions_checkpoint_guard$", "ninja")
 			return {"title": _title(inc), "rank": "B",
-				"brief": "%s ninjaları gece yarısı köyün sınır karakoluna saldırdı. Nöbetçiler geri çekilmek üzere. Karakolu tut; karşındakiler %s köyünün kendi ninjaları, düşen her biri iki köy arasındaki hesabı ağırlaştırır." % [fn, fn],
+				"brief": Lang.f("world_ninja_attacked_villages_border_outpost", {"who": fn, "who2": fn}),
 				"steps": [
-					{"kind": "talk", "at": M._near_spot(post, 25, 40), "npc": guard, "text": "Karakoldaki yaralı nöbetçiyle konuş.",
-						"say": "%s bandı taşıyorlar! Gece geldiler, karakolu ateşe verdiler. Bir dalga daha gelirse karakol düşer. Yanımda dur!" % fn},
-					{"kind": "defend", "at": post, "enemy": foe, "waves": [3, 3, 4], "barricade": true, "text": "Karakolu %s ninjalarına karşı tut." % fn},
-					{"kind": "goto", "at": M._inside(vid, 0.0, 0.2), "r": 18.0, "name": "Köy", "text": "Köye dön ve rapor ver."}]}
+					{"kind": "talk", "at": M._near_spot(post, 25, 40), "npc": guard, "text": "$world_talk_wounded_guard_at_outpost$",
+						"say": Lang.f("world_they_wear_headbands_they_came", {"who": fn})},
+					{"kind": "defend", "at": post, "enemy": foe, "waves": [3, 3, 4], "barricade": true, "text": Lang.f("world_hold_outpost_against_ninja", {"who": fn})},
+					{"kind": "goto", "at": M._inside(vid, 0.0, 0.2), "r": 18.0, "name": "$misc_village$", "text": "$missions_return_village_report$"}]}
 		"kidnap":
 			var kp = WorldPeople.get_p(String(inc.get("kidnapper", "")))
 			if p.is_empty() or kp.is_empty() or not WorldPeople.alive(p) or not WorldPeople.alive(kp) or String(p["village"]) != vid:
@@ -545,20 +541,20 @@ static func _rel_mission(inc: Dictionary, p: Dictionary, vid: String, vn: String
 			var start = M._spot(vid, 20, 80)
 			var hide = M._spot(vid, 500, 900)   # köyün dışında, sınıra giden yolda
 			var rel = _kin(p)
-			var kin = _person_npc("yakin", rel[0]) if not rel.is_empty() else M._npc("yakin", "%s Klanı Büyüğü" % ClanWorld.clan_name(String(p["clan"])), "elder")
-			var blood = ClanWorld.clan_name(String(p["clan"])) if String(p["clan"]) != "" else "kan soyu"
+			var kin = _person_npc("yakin", rel[0]) if not rel.is_empty() else M._npc("yakin", Lang.f("world_clan_elder", {"clan": ClanWorld.clan_name(String(p["clan"]))}), "elder")
+			var blood = ClanWorld.clan_name(String(p["clan"])) if String(p["clan"]) != "" else "$world_bloodline$"
 			var fp = _first(String(p["name"]))
 			return {"title": _title(inc), "rank": rank_of(inc),
-				"brief": "%s gece odasından alındı. Yalnız %s kanını taşıdığı için: %s onun gözünü ve kanını istiyor. Kaçıran %s bandı taşıyordu. Sınırı geçmeden yetiş; geçerse %s artık %s için savaşır." % [String(p["name"]), blood, fn, fn, fp, fn],
+				"brief": Lang.f("world_was_taken_from_their_room", {"who": Lang.who(p), "blood": blood, "who2": fn, "who3": fn, "text": fp, "who4": fn}),
 				"steps": [
-					{"kind": "talk", "at": start, "npc": kin, "text": "Kapı dışında bekleyen %s ile konuş." % String(kin["name"]),
-						"say": "Uyandığımda yatağı boştu... Pencerenin dibinde %s bandından kopmuş bir parça buldum. %s sırtına alıp şu yöne koşmuş. Lütfen, sınıra varmadan!" % [fn, fp]},
-					{"kind": "track", "from": start, "to": hide, "text": "Kaçıranın izini takip et."},
+					{"kind": "talk", "at": start, "npc": kin, "text": Lang.f("world_talk_waiting_outside_gate", {"who": Lang.who(kin)}),
+						"say": Lang.f("world_when_i_woke_up_bed", {"who": fn, "text": fp})},
+					{"kind": "track", "from": start, "to": hide, "text": "$world_follow_abductors_trail$"},
 					{"kind": "kill", "at": hide, "enemy": foe, "n": 1, "boss": {"name": String(kp["name"]), "person": String(kp["id"])}, "hostage": _person_npc("rehine", p),
-						"text": "Kaçıranı durdur: %s." % String(kp["name"])},
-					{"kind": "talk", "npc_id": "rehine", "text": "Rehinenin iplerini çöz: %s." % fp, "say": "Geldin... Beni %s topraklarına götürecekti. Gözlerimi istediklerini söyledi." % fn, "then": "follow"},
-					{"kind": "talk", "at": M._inside(vid, 0.0, 0.3), "npc": kin, "followers": true, "reunion": "rehine", "reunion_say": ["Döndüm!", "%s! Bir daha seni gözümün önünden ayırmayacağım." % fp], "pay": "pouch",
-						"text": "Kurtarılanı köyde bekleyen %s ile buluştur (%s seni takip ediyor)." % [String(kin["name"]), fp], "say": "Onu geri getirdin. Klanımız bunu unutmaz."}]}
+						"text": Lang.f("world_stop_abductor", {"who": Lang.who(kp)})},
+					{"kind": "talk", "npc_id": "rehine", "text": Lang.f("world_untie_hostage", {"text": fp}), "say": Lang.f("world_came_they_were_taking_me", {"who": fn}), "then": "follow"},
+					{"kind": "talk", "at": M._inside(vid, 0.0, 0.3), "npc": kin, "followers": true, "reunion": "rehine", "reunion_say": ["$missions_im_back$", Lang.f("world_ill_never_let_out_my", {"text": fp})], "pay": "pouch",
+						"text": Lang.f("world_reunite_rescued_with_waiting_village", {"who": Lang.who(kin), "text": fp}), "say": "$world_brought_them_back_our_clan$"}]}
 		"envoy":
 			if p.is_empty() or not WorldPeople.alive(p):
 				return {}
@@ -567,15 +563,15 @@ static func _rel_mission(inc: Dictionary, p: Dictionary, vid: String, vn: String
 			if dest == null or Vector2(dest[0], dest[1]).distance_to(Vector2(start[0], start[1])) < 300:
 				dest = M._near_spot(start, 700, 1200, true)
 			var fl = W._people(foe, 2)
-			var other = _person_npc("karsi", fl.pick_random(), "%s Elçisi" % fn.trim_suffix("gakure")) if not fl.is_empty() else M._npc("karsi", "%s Elçisi" % fn.trim_suffix("gakure"), "ninja")
+			var other = _person_npc("karsi", fl.pick_random(), Lang.f("world_envoy", {"who": fn.trim_suffix("gakure")})) if not fl.is_empty() else M._npc("karsi", Lang.f("world_envoy", {"who": fn.trim_suffix("gakure")}), "ninja")
 			return {"title": _title(inc), "rank": "B",
-				"brief": "%s ile aramız gergin. Kage, tarafsız bir handa görüşme ayarladı; köyü elçi %s temsil edecek, karşısında %s elçisi olacak. İki köyde de bu barışı istemeyenler var; elçiyi yolda koru." % [fn, String(p["name"]), fn],
+				"brief": Lang.f("world_relations_with_tense_kage_has", {"who": fn, "who2": Lang.who(p), "who3": fn}),
 				"steps": [
-					{"kind": "talk", "at": start, "npc": _person_npc("eskort", p, "Elçi"), "text": "Kapıda elçi %s ile buluş." % String(p["name"]),
-						"say": "Mühürlü mektup bende. Önden yürü; %s'de bu görüşmeyi istemeyenler var, bizde de... Benden ayrılma." % fn},
-					{"kind": "escort", "npc_id": "eskort", "from": start, "to": dest, "ambush": [[0.4, foe, 2], [0.8, foe, 3]], "text": "Elçiyi buluşma yerine kadar koru."},
-					{"kind": "talk", "at": M._near_spot(dest, 6, 12), "npc": other, "text": "%s elçisiyle görüşmeyi tamamla." % fn,
-						"say": "Pusuyu bizimkiler kurdu, utanıyorum. Ama elçiniz sağ geldi; Kage'me barış istediğinizi söyleyeceğim."}]}
+					{"kind": "talk", "at": start, "npc": _person_npc("eskort", p, "$world_envoy_2$"), "text": Lang.f("world_meet_envoy_at_gate", {"who": Lang.who(p)}),
+						"say": Lang.f("world_i_have_sealed_letter_walk", {"who": fn})},
+					{"kind": "escort", "npc_id": "eskort", "from": start, "to": dest, "ambush": [[0.4, foe, 2], [0.8, foe, 3]], "text": "$world_protect_envoy_all_way_meeting$"},
+					{"kind": "talk", "at": M._near_spot(dest, 6, 12), "npc": other, "text": Lang.f("world_complete_meeting_with_envoy", {"who": fn}),
+						"say": "$world_our_own_people_set_that$"}]}
 		"front", "ally":
 			var fr = String(inc.get("front", ""))
 			if fr == "" or Game.village(fr).is_empty():
@@ -586,23 +582,23 @@ static func _rel_mission(inc: Dictionary, p: Dictionary, vid: String, vn: String
 				return {}
 			var spot = M._spot(fr, 300, 700)
 			var cl = W._people(side, 2)
-			var cmd = _person_npc("komutan", cl.pick_random(), "Komutan") if not cl.is_empty() else M._npc("komutan", "Cephe Komutanı", "ninja")
+			var cmd = _person_npc("komutan", cl.pick_random(), "$world_commander$") if not cl.is_empty() else M._npc("komutan", "$world_front_commander$", "ninja")
 			var an = WorldPeople.vname(ally)
-			var br = ("%s ile savaştayız. Cephe %s topraklarında; %s ileri karakol kurdu ve bizimkileri sıkıştırıyor. Karakolu düşür." % [fn, WorldPeople.vname(fr), fn]) if String(inc["kind"]) == "front" \
-				else ("Müttefikimiz %s, %s ile savaşta ve yardım istiyor. Cephe %s topraklarında. İttifakın sözünü tut: %s karakolunu düşür." % [an, fn, WorldPeople.vname(fr), fn])
+			var br = (Lang.f("world_we_at_war_with_front", {"who": fn, "village": WorldPeople.vname(fr), "who2": fn})) if String(inc["kind"]) == "front" \
+				else (Lang.f("world_our_ally_at_war_with", {"text": an, "who": fn, "village": WorldPeople.vname(fr), "who2": fn}))
 			return {"title": _title(inc), "rank": "A", "brief": br,
 				"steps": [
-					{"kind": "talk", "at": M._near_spot(spot, 60, 90), "npc": cmd, "text": "Cephedeki komutan %s ile buluş." % String(cmd["name"]),
-						"say": "Geldin demek. %s karakolu şu tepenin ardında; üç gündür oradan saldırıyorlar. Düşürürsen cephe bizim olur." % fn},
-					{"kind": "kill", "at": spot, "enemy": foe, "n": 5, "camp": true, "text": "%s ileri karakolunu düşür." % fn},
-					{"kind": "talk", "npc_id": "komutan", "pay": "pouch", "text": "Komutana rapor ver.", "say": "Karakol düştü! Bunu bütün %s duyacak." % (WorldPeople.vname(vid) if String(inc["kind"]) == "front" else an)}]}
+					{"kind": "talk", "at": M._near_spot(spot, 60, 90), "npc": cmd, "text": Lang.f("world_meet_commander_at_front", {"who": Lang.who(cmd)}),
+						"say": Lang.f("world_so_came_outpost_behind_that", {"who": fn})},
+					{"kind": "kill", "at": spot, "enemy": foe, "n": 5, "camp": true, "text": Lang.f("world_take_forward_outpost", {"who": fn})},
+					{"kind": "talk", "npc_id": "komutan", "pay": "pouch", "text": "$world_report_commander$", "say": Lang.f("world_outpost_has_fallen_all_will", {"village": (WorldPeople.vname(vid) if String(inc["kind"]) == "front" else an)})}]}
 		"spy":
 			var camp = M._spot(foe, 300, 700)
 			var war = W.at_war(vid, foe)
 			return {"title": _title(inc), "rank": "A",
-				"brief": ("%s ile savaştayız. Sınırdaki karargâhlarında savaş planları var. Fark edilmeden sız, planları al. Yakalanırsan köyün seni tanımaz." if war \
-					else "%s baskın hazırlığında olabilir. Sınırdaki karargâhlarına fark edilmeden sız, planlarını al. Yakalanırsan köyün seni tanımaz.") % fn,
+				"brief": Lang.f("world_we_at_war_with_their" if war \
+					else "world_may_be_preparing_raid_slip", {"who": fn}),
 				"steps": [
-					{"kind": "stealth", "at": camp, "enemy": foe, "n": 4, "goal": "Savaş planları" if war else "Baskın planları", "text": "Fark edilmeden planları al [F] (kırmızı görüş alanlarından uzak dur)."},
-					{"kind": "goto", "at": M._inside(vid, 0.0, 0.2), "r": 18.0, "name": "Köy", "text": "Planları köye getir."}]}
+					{"kind": "stealth", "at": camp, "enemy": foe, "n": 4, "goal": "$world_war_plans$" if war else "$world_raid_plans$", "text": "$world_take_plans_unseen_f_stay$"},
+					{"kind": "goto", "at": M._inside(vid, 0.0, 0.2), "r": 18.0, "name": "$misc_village$", "text": "$world_bring_plans_village$"}]}
 	return {}

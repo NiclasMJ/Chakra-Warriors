@@ -9,7 +9,7 @@ const BABY := 1500.0      # ilk 25 dk: bebek
 const ACADEMY := 3600.0   # 60. dk: akademiye başlar (mezuniyet Friends.CHILD_GROW)
 const LESSON_CD := 300.0
 const PLAY_CD := 120.0
-const LESSONS := {"shuriken": "Shuriken", "taijutsu": "Taijutsu", "chakra": "Chakra kontrolü"}
+const LESSONS := {"shuriken": "Shuriken", "taijutsu": "Taijutsu", "chakra": "$family_chakra_control$"}
 
 
 static func pr() -> Dictionary:
@@ -131,7 +131,7 @@ static func ensure(kid: Dictionary) -> void:
 			kgs.append(e)
 	kid["element"] = String(els.pick_random()) if not els.is_empty() else String(KgPaths.BASE.pick_random())
 	kid["kg_els"] = kgs
-	kid["from"] = "sana" if dom_me else ("annesine" if String(ot.get("gender", "m")) == "f" else "babasına")
+	kid["from"] = "sana" if dom_me else ("$family_his_mother$" if String(ot.get("gender", "m")) == "f" else "$family_his_father$")
 	if not kid.has("tr"):
 		kid["tr"] = {}
 
@@ -207,14 +207,14 @@ static func power(kid: Dictionary) -> float:
 static func stage_text(kid: Dictionary) -> String:
 	ensure(kid)
 	var s = stage(kid)
-	var t = Lang.t({"bebek": "bebek (beşikte)", "çocuk": "evde, ders verebilirsin", "akademi": "akademi öğrencisi (şu an okulda, öğleden sonra evde)" if at_school(kid) else "akademi öğrencisi (evde, ders verebilirsin)"}.get(s, ""))
+	var t = Lang.t({"bebek": "$family_baby_cradle$", "çocuk": "$family_at_home_can_ask_for$", "akademi": "$family_academy_student_school_now_home_afternoon$" if at_school(kid) else "$family_academy_student_home_can_teach_them$"}.get(s, ""))
 	var parts = []
 	for k in LESSONS:
 		if skill(kid, k) > 0.0:
 			parts.append("%s %d" % [Lang.t(String(LESSONS[k])), int(skill(kid, k))])
 	var el = Lang.t(String(Elements.NAMES.get(String(kid.get("element", "")), "")))
-	var fr = Lang.t("evlatlığın") if kid.get("adopted", false) else Lang.t("%s benziyor") % Lang.t(String(kid.get("from", "sana")))
-	return "%s%s%s  •  %s" % [t, (Lang.t("  •  doğası ") + el) if el != "" and s != "bebek" else "", ("  •  " + ", ".join(parts)) if not parts.is_empty() else "", fr]
+	var fr = Lang.t("$family_adopted$") if kid.get("adopted", false) else Lang.tf("family_resembles", {"sana": Lang.t(String(kid.get("from", "sana")))})
+	return "%s%s%s  •  %s" % [t, (Lang.t("$family_nature_2$") + el) if el != "" and s != "bebek" else "", ("  •  " + ", ".join(parts)) if not parts.is_empty() else "", fr]
 
 
 ## Çocuğa verilebilecek soyadları: senin klanın / adındaki sözcükler, eşinin klanı / soyadı (2026-12-31 oyuncu: "çocuklarım benim
@@ -290,7 +290,7 @@ static func note_text() -> String:
 	var o = ""
 	for kid in pr().get("children", []):
 		if at_school(kid):
-			o += "\n\n%s akademide; öğleden sonra eve döner." % String(kid["name"]).split(" ")[-1]
+			o += Lang.f("family_academy_will_home_afternoon", {"who": String(kid["name"]).split(" ")[-1]})
 	return o
 
 
@@ -298,7 +298,7 @@ static func note_text() -> String:
 static func parent_word(kid: Dictionary) -> String:
 	var fem = String(pr().get("gender", "m")) == "f"
 	if kid.get("sib", false):
-		return "Abla" if fem else "Ağabey"
+		return "$family_older_sister$" if fem else "$family_older_brother$"
 	if kid.has("aunt"):   # mirasçı torunsa evdeki küçükler teyze / amca kuşağı: adınla seslenir
 		return String(pr().get("name", "")).split(" ")[-1]
-	return "Anne" if fem else "Baba"
+	return "$family_mom$" if fem else "$family_dad$"

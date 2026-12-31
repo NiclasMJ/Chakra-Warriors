@@ -326,7 +326,7 @@ static func dress(b: Builder, cx: float, front_n: float, half_w: float, depth: f
 	if vid != "":
 		var wp = b.w(Vector3(sw_x + 4.6, 0, sw_n))
 		wp.y = Game.terrain_height(wp.x, wp.z) + 0.4
-		Interact.add({"pos": wp, "radius": 3.0, "kind": "swing", "label": "[F] Salıncağa otur"})
+		Interact.add({"pos": wp, "radius": 3.0, "kind": "swing", "label": "$places_f_sit_swing$"})
 
 	# ---- çocuk oyun alanı (kapıya yakın, doğu): kum havuzu, tahterevalli, tırmanma çerçevesi
 	var kx = cx + W * 0.42; var kn = n0 + 8.0

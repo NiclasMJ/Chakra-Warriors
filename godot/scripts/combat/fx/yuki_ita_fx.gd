@@ -61,7 +61,7 @@ static func player_use(p: Node3D) -> void:
 		p.stop_flight()
 		return
 	if not on_snow(p.global_position):
-		Hud.msg("Yuki Ita yalnız karda kayar.", Color(0.8, 0.9, 1.0))
+		Hud.msg("$combat_yuki_ita_only_slides_snow$", Color(0.8, 0.9, 1.0))
 		return
 	p.start_flight(SRC, {"speed": 23.0, "lift": 0.0, "drain": 0.0, "vis": _vis(), "name": "Yuki Ita", "hug": true})
 	var s = {"acc": 0.0}
@@ -70,7 +70,7 @@ static func player_use(p: Node3D) -> void:
 			return true
 		if not on_snow(p.global_position):
 			p.stop_flight()
-			Hud.msg("Kar bitti.", Color(0.8, 0.9, 1.0))
+			Hud.msg("$combat_snow_ran_out$", Color(0.8, 0.9, 1.0))
 			return true
 		s["acc"] += dt
 		if float(s["acc"]) >= 0.1 and Vector2(p.velocity.x, p.velocity.z).length() > 4.0:

@@ -1008,7 +1008,7 @@ static func build(parent: Node3D, v: Dictionary) -> void:
 	# ---- merkez: Hokage Kulesi + tören meydanı (KageHall)
 	var tn = 600.0
 	var tfront: float = load("res://scripts/world/konoha_b/hokage_tower.gd").place(b, 0.0, tn, -1.0) if OS.get_environment("OLDB") == "" else KageHall.konoha_tower(b, decor, tn)   # 2026-12-03: elle 3B Hokage Kulesi (iki davul kule)
-	_door(b, 0, tn - 37, 5.0, "hokage", "[F] Gir: Hokage Kulesi (Hokage ile görüş, görevler)", "mission_board")
+	_door(b, 0, tn - 37, 5.0, "hokage", "$places_f_enter_hokage_tower_meet$", "mission_board")
 	Interact.items[Interact.items.size() - 1]["vid"] = "konoha"
 	KageHall.plaza(b, {"vid": "konoha", "front": tfront, "hw": 58.0, "depth": 74.0, "climate": "green", "stone": Color(0.8, 0.74, 0.64),
 		"trim": Color(0.6, 0.52, 0.44), "acc": Color(0.72, 0.18, 0.15), "gate": Color(0.72, 0.18, 0.15), "kanji": "火", "terrace_h": 0.9, "terrace_w": 34.0, "decor": decor})
@@ -1100,7 +1100,7 @@ static func build(parent: Node3D, v: Dictionary) -> void:
 	arng.seed = 4321  # ayrı tohum: köyün geri kalan yerleşimi değişmesin
 	AcademyGrounds.dress(b, ax, an - 17.0, 62.0, 78.0, arng, {"vid": "konoha", "climate": "green", "flag": Color(0.2, 0.42, 0.26),
 		"kanji": "忍", "flag_kanji": "木", "roof": Color(0.72, 0.18, 0.15), "bw": 100.0, "decor": decor})
-	_door(b, ax, an - 19, 5.0, "academy", "[F] Gir: Ninja Akademisi", "academy")
+	_door(b, ax, an - 19, 5.0, "academy", "$places_f_enter_ninja_academy_2$", "academy")
 	_site(b, "pigeons", ax + 8, an - 40)
 	occupied.append([ax, an - 25, 65, 70, 25.0])
 
@@ -1142,14 +1142,14 @@ static func build(parent: Node3D, v: Dictionary) -> void:
 			CityDecor.lantern_string(decor, _gp(b, lx, -14.5), _gp(b, lx, 14.5), 7, [Color(0.95, 0.3, 0.25), Color(1.0, 0.95, 0.85)])
 	occupied.append([0, 0, 320, 22])
 	# dükkânlar: [x, n, oda, etiket, levha rengi, alias, genişlik]
-	var shops = [[-170.0, -23.0, "pharmacy", "[F] Gir: Eczane", Color(0.3, 0.6, 0.4), "shop_items", 14.0],
-		[170.0, -23.0, "weapon_shop", "[F] Gir: Silah Dükkânı", Color(0.15, 0.15, 0.18), "shop_weapons", 14.0],
-		[-250.0, -23.0, "tailor", "[F] Gir: Terzi (kıyafet, zırh)", Color(0.35, 0.25, 0.45), "tailor", 14.0],
-		[250.0, -23.0, "teahouse", "[F] Gir: Dango ve Çay Evi", Color(0.85, 0.45, 0.55), "teahouse", 14.0],
-		[-110.0, 23.0, "bbq", "[F] Gir: Yakiniku Restoranı", Color(0.85, 0.3, 0.2), "bbq", 16.0],
-		[230.0, 24.0, "inn", "[F] Gir: Han (konaklama)", Color(0.25, 0.4, 0.6), "inn", 18.0],
-		[-30.0, -23.0, "scrolls", "[F] Gir: Parşömenci", Color(0.72, 0.56, 0.22), "shop_scrolls", 14.0],
-		[-200.0, 23.0, "gamble", "[F] Gir: Kumarhane — Chō-han", Color(0.14, 0.14, 0.3), "gamble", 16.0]]
+	var shops = [[-170.0, -23.0, "pharmacy", "$places_f_enter_pharmacy$", Color(0.3, 0.6, 0.4), "shop_items", 14.0],
+		[170.0, -23.0, "weapon_shop", "$places_f_enter_weapon_shop$", Color(0.15, 0.15, 0.18), "shop_weapons", 14.0],
+		[-250.0, -23.0, "tailor", "$places_f_enter_tailor_clothes_armor$", Color(0.35, 0.25, 0.45), "tailor", 14.0],
+		[250.0, -23.0, "teahouse", "$places_f_enter_dango_tea_house$", Color(0.85, 0.45, 0.55), "teahouse", 14.0],
+		[-110.0, 23.0, "bbq", "$places_f_enter_yakiniku_restaurant$", Color(0.85, 0.3, 0.2), "bbq", 16.0],
+		[230.0, 24.0, "inn", "$places_f_enter_inn_lodging$", Color(0.25, 0.4, 0.6), "inn", 18.0],
+		[-30.0, -23.0, "scrolls", "$places_f_enter_scroll_shop$", Color(0.72, 0.56, 0.22), "shop_scrolls", 14.0],
+		[-200.0, 23.0, "gamble", "$places_f_enter_gambling_house_cho$", Color(0.14, 0.14, 0.3), "gamble", 16.0]]
 	for sh in shops:
 		var face_south = sh[1] > 0.0  # caddenin kuzeyindekiler güneye (caddeye) bakar
 		var yaw = 0.0 if face_south else 180.0
@@ -1226,7 +1226,7 @@ static func build(parent: Node3D, v: Dictionary) -> void:
 	var seats = []
 	for i in 4:
 		seats.append(_gp(b, ix - 3 + i * 2, inn + RAMEN_SEAT_N))
-	_act(b, ix, inn + 4, 4, "ramen", "[F] Tezgâha otur, ramen ye (50 Ryō)", {"seats": seats, "seat_face": _face(0, -1)})
+	_act(b, ix, inn + 4, 4, "ramen", "$places_f_sit_at_counter_eat$", {"seats": seats, "seat_face": _face(0, -1)})
 	_site(b, "ramen", ix, inn + 3.0, {"back": _gp(b, ix, inn - 0.3), "seats": seats, "face": _face(0, -1)})
 	CityDecor.banner(decor, _gp(b, ix + 5.6, inn + 3.2), 0.0, Color(0.85, 0.25, 0.2), Color(0.98, 0.95, 0.9))
 	occupied.append([ix, inn, 8, 6])
@@ -1234,7 +1234,7 @@ static func build(parent: Node3D, v: Dictionary) -> void:
 	# ---- Konoha Hastanesi (doğu): giriş kulesi, kanopi, çatı, yan kanat, ön bahçe
 	var hpx = 545.0; var hpn = 230.0
 	SpecialBuildings.hospital(b, decor, hpx, hpn, rng)
-	_door(b, hpx, hpn - 27.5, 5.0, "hospital", "[F] Gir: Konoha Hastanesi", "hospital")
+	_door(b, hpx, hpn - 27.5, 5.0, "hospital", "$places_f_enter_konoha_hospital$", "hospital")
 	hospital_door = _gp(b, hpx, hpn - 33.0)
 	occupied.append([hpx + 12, hpn - 26, 64, 58, 25.0])
 	# ön avlu iş yeri: tıbbi ninjalar (hasta kâğıdı, malzeme taşıyan, sedye, bankta hastaya bakan) — SpecialBuildings.hospital ölçüleri
@@ -1254,7 +1254,7 @@ static func build(parent: Node3D, v: Dictionary) -> void:
 		b.yoff = syo
 	else:
 		Stadium.build(b, sx0, sn0, _gy(b, sx0, sn0), Stadium.style_for("konoha"), srng, 0.0)
-	_act(b, sx0, sn0 - 84, 8, "chunin_exam", "[F] Chunin Sınavı başvurusu")
+	_act(b, sx0, sn0 - 84, 8, "chunin_exam", "$places_f_chunin_exam_application$")
 	occupied.append([sx0, sn0, 86, 86, 25.0])
 
 	# ---- Uchiha Bölgesi (güneybatı) + Naka Tapınağı
@@ -1366,8 +1366,8 @@ static func build(parent: Node3D, v: Dictionary) -> void:
 		b.box(Vector3(ux, 11.2, tn0 - 0.42), Vector3(0.16, 0.5, 0.12), Color(0.95, 0.93, 0.88), 0, false)
 	b.yoff = 0.0
 	print("SURE uchiha ", Time.get_ticks_msec() - _tu, " ms")
-	_act(b, ux, un - 13, 5, "enter", "[F] Gir: Naka Tapınağı", {"room": "naka_shrine", "vid": "konoha", "out": _gp(b, ux, un - 13)})
-	_act(b, ux + 8, un - 13, 3, "shrine", "[F] Tapınakta dua et (kısa kutsama)")
+	_act(b, ux, un - 13, 5, "enter", "$places_f_enter_naka_shrine$", {"room": "naka_shrine", "vid": "konoha", "out": _gp(b, ux, un - 13)})
+	_act(b, ux + 8, un - 13, 3, "shrine", "$places_f_pray_at_shrine_short$")
 	occupied.append([ux, un, 128, 128])
 
 	# ---- Hyuga Konağı (batı)
@@ -1443,7 +1443,7 @@ static func build(parent: Node3D, v: Dictionary) -> void:
 		KageHall.tree(b, yx + 62.0, yn + 30.0, 0.0, "green", rng, 1.3)
 		KageHall.tree(b, yx - 58.0, yn + 38.0, 0.0, "green", rng, 1.1)
 	b.yoff = 0.0
-	_act(b, yx, yn - 56, 6, "hyuga", "[F] Hyuga Konağı")
+	_act(b, yx, yn - 56, 6, "hyuga", "$places_f_hyuga_manor$")
 	occupied.append([yx, yn, 80, 60, 25.0])
 	# dōjō avlusu: Hyūga'lar eşli Jūken çalışır, vuruş kütüklerine avuç vurur (kütükler avlunun güney kenarında)
 	var hposts: Array = []
@@ -1455,7 +1455,7 @@ static func build(parent: Node3D, v: Dictionary) -> void:
 	var anx = -480.0; var ann = cliff_n - 110.0
 	SpecialBuildings.anbu(b, decor, anx, ann)
 	# giriş binanın kendi kapısından (SpecialBuildings.anbu: ön cephe kapısı n-4.15); eskiden surun avlu kapısındaydı (2026-11-30)
-	b.interact(Vector3(anx, _gy(b, anx, ann - 5.2), ann - 5.2), 3.0, "enter", "[F] Gir: Anbu Karargâhı", {"room": "secret_hq", "vid": "konoha", "alias": "anbu", "out": _gp(b, anx, ann - 6.8)})
+	b.interact(Vector3(anx, _gy(b, anx, ann - 5.2), ann - 5.2), 3.0, "enter", "$places_f_enter_anbu_headquarters$", {"room": "secret_hq", "vid": "konoha", "alias": "anbu", "out": _gp(b, anx, ann - 6.8)})
 	occupied.append([anx, ann + 2, 40, 30, 25.0])
 	# ANBU: kapıda iki nöbetçi, surun çevresinde eşli devriye, avluda tek devriye + kütüğe vuran + hedefe kunai atan
 	# (SpecialBuildings.anbu ölçüleri: sur 72 x 52, merkez n+2; kapı n-24; avlu kütükleri n-16, hedefler n-8)
@@ -1499,7 +1499,7 @@ static func build(parent: Node3D, v: Dictionary) -> void:
 		b.house(-150, 110, 10, 9, 2, 0, "konoha", rng)
 		phd = float(b.last_house.get("d", 9.0))
 	# (isim levhası kaldırıldı 2026-12-02: ev şablonunun ön yüzü / kapısı ortada değil, levha duvardan kopuk havada duruyordu)
-	_door(b, -150, 110 - phd * 0.5 - 1.0, 2.6, "home_player", "[F] Evine gir (uyu, kaydet)")
+	_door(b, -150, 110 - phd * 0.5 - 1.0, 2.6, "home_player", "$places_f_enter_home_sleep_save$")
 	Interact.items[-1]["home_of"] = "konoha"
 	Interact.items[-1]["vid"] = "konoha"
 	occupied.append([-150, 110, 8, 7])
@@ -1718,7 +1718,7 @@ static func _street_houses(b: Builder, v: Dictionary, rng: RandomNumberGenerator
 						if row == 0 and placed:
 							VL.doors["konoha"].append(_gp(b, q.x + fo.x, q.y + fo.y))
 							if count % 11 == 4:
-								_door(b, q.x + fo.x, q.y + fo.y, 2.0, "home", "[F] Kapıyı çal (misafir ol)", "", count)
+								_door(b, q.x + fo.x, q.y + fo.y, 2.0, "home", "$places_f_knock_door_be_guest$", "", count)
 							if count % 3 == 0:
 								var lo = Builder.rot(1.1, -td * 0.5 - 0.2, yaw)
 								var gy = b._ground_off(q.x, q.y, 6.0).y
@@ -2140,8 +2140,8 @@ static func _hokage_faces(b: Builder, rock: Dictionary, cliff_n: float, v: Dicti
 	b.box(Vector3(cx, _gy(b, cx, ln) + 0.5, ln), Vector3(70, 1, 24), Color(0.55, 0.45, 0.35), 0, false)
 	for k in 8:
 		b.box(Vector3(cx - 34 + k * 9.7, _gy(b, cx, ln) + 1.6, ln - 12), Vector3(0.3, 1.2, 0.3), Color(0.42, 0.3, 0.2), 0, false)
-	_act(b, cx, ln, 14, "lookout", "[F] Köyü seyret (kayıt)")
-	_act(b, cx + 30, ln, 4, "shrine", "[F] Kayadaki küçük sunakta dua et")
+	_act(b, cx, ln, 14, "lookout", "$places_f_watch_village_save$")
+	_act(b, cx + 30, ln, 4, "shrine", "$places_f_pray_at_small_altar$")
 
 
 ## Hokage Kayası kabartması (anime ref refs/hokage_rock): baş, uçurumun kendisine oyulmuş — ızgaranın her noktası uçurum
@@ -2622,7 +2622,7 @@ static func _aun_gate(b: Builder, decor: Node3D) -> void:
 		b.box(Vector3(40, kg + 1.6, gn + 22), Vector3(10, 3.2, 5), Color(0.62, 0.46, 0.3))
 		b.box(Vector3(40, kg + 3.9, gn + 22), Vector3(11.5, 0.5, 6.5), Color(0.2, 0.36, 0.55), 0, false)
 		b.box(Vector3(40, kg + 2.4, gn + 19.4), Vector3(8, 0.15, 0.6), Color(0.85, 0.78, 0.6), 0, false)
-	_act(b, 40, gn + 17, 5, "gate", "[F] Kapı nöbetçisiyle konuş")
+	_act(b, 40, gn + 17, 5, "gate", "$places_f_talk_gate_guard$")
 	for sx in [-1.0, 1.0]:
 		b.lantern(13 * sx, gn + 16, 4.0 + _gy(b, 13 * sx, gn + 16))
 		_site(b, "guard", 15 * sx, gn + 9, {"face": _face(0, -1)})

@@ -100,7 +100,7 @@ static func _stream(who: Node3D, n: int, gap: float, tg: Node3D, aim: Vector3, o
 	if _ammo(who) <= 0:
 		Sfx.play("click", who.global_position + Vector3.UP * 1.3, 0.7, 0.6)
 		if who is Player:
-			Combat.popup_text(who.global_position + Vector3.UP * 2.1, "Şarjör boş", Color(0.85, 0.82, 0.7))
+			Combat.popup_text(who.global_position + Vector3.UP * 2.1, "$combat_magazine_empty$", Color(0.85, 0.82, 0.7))
 		return
 	for j in n:
 		Yk.after(who, j * gap, func():

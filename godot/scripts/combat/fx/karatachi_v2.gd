@@ -220,7 +220,7 @@ static func sango_shogeki(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 20.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Sango Shōgeki: mercanın çıkacağı hedef yok", CORAL)
+			Hud.msg("$combat_sango_shogeki_no_target_for$", CORAL)
 		return
 	pj.busy(c, 0.7)
 	var id = "sango_shogeki"

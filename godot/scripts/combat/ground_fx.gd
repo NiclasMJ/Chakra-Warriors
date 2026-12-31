@@ -81,7 +81,7 @@ static func shock(pos: Vector3, attacker: Node3D, dmg: float) -> void:
 				f.take_hit({"dmg": dmg * 0.6, "element": "", "knock": 2.0, "kind": "light", "attacker": attacker, "hitstop": 0.03})
 				if f.has_method("apply_status"):
 					f.apply_status("stun", 1.2)
-				Combat.popup_text(f.global_position + Vector3.UP * 2.2, "Çarpıldı!", Color(0.6, 0.85, 1.0))
+				Combat.popup_text(f.global_position + Vector3.UP * 2.2, "$combat_electrocuted_2$", Color(0.6, 0.85, 1.0))
 
 
 static func kind_at(p: Vector3) -> String:

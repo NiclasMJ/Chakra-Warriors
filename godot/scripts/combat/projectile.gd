@@ -357,7 +357,7 @@ static func tool(who: Node3D, start: Vector3, dir: Vector3, kind: String, target
 			pr.on_hit = func(_pos: Vector3, tgt: Node3D) -> void:
 				if tgt != null and is_instance_valid(tgt) and tgt.has_method("apply_status") and randf() < 0.35:
 					tgt.apply_status("slow", 3.0)
-					Combat.popup_text(tgt.global_position + Vector3.UP * 2.2, "Zehir!", Color(0.6, 0.9, 0.4))
+					Combat.popup_text(tgt.global_position + Vector3.UP * 2.2, "$combat_poison_2$", Color(0.6, 0.9, 0.4))
 	mi.mesh = _tool_mesh[kind]
 	# hayran modeli varsa kunai görseli (namlu uçuş yönüne, -Z)
 	var tn = LazyFx.g("SFProps").weapon_node(kind, LazyFx.g("SFProps").THROWN) if kind in ["kunai", "tag"] else null

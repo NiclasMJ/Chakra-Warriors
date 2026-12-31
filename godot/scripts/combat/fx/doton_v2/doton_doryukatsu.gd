@@ -68,7 +68,7 @@ static func _divide_buff(c: Node3D) -> void:
 	var mods = {"armor": maxf(0.5, 0.9 - 0.06 * tier), "melee": 1.05 + 0.04 * tier}
 	Buffs.add(String(dd.get("id", "buff")), dur, mods)
 	if c is Player:
-		Hud.msg("%s: %d sn" % [String(dd.get("name", "")).split(" (")[0], int(dur)], Color(0.86, 0.74, 0.55))
+		Hud.msg(Lang.f("combat_s", {"who": String(dd.get("name", "")).split(" (")[0], "dur": int(dur)}), Color(0.86, 0.74, 0.55))
 	Sfx.play("seal", c.global_position, 0.8)
 
 

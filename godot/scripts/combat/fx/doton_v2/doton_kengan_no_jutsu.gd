@@ -34,7 +34,7 @@ static func cast(pj, c: Node3D, _t: Node3D) -> void:
 			_cakil_topla(pj, v, c, right)
 	c.set_meta("kengan_v2", parts)
 	if c is Player:
-		Buffs.add("kengan", 12.0, {"melee": 1.35, "_name": "Kaya Yumruk", "_desc": "yumruklar kaya kaplı: yakın dövüş +%35"})
+		Buffs.add("kengan", 12.0, {"melee": 1.35, "_name": "$combat_rock_fist$", "_desc": "$combat_fists_coated_rock_close_combat$"})
 	# isabet anı (oyuncu): yumruk değince önünden çakıl sıçrar
 	if c is Player and not parts.is_empty():
 		var bek := Node.new()

@@ -96,7 +96,7 @@ static func use(who: Node3D) -> void:
 				if had:
 					if f is Player:
 						f.input_locked = 0.0
-					Combat.popup_text(f.global_position + Vector3.UP * 2.2, "Koku uyandırdı", Color(0.95, 0.75, 0.9))
+					Combat.popup_text(f.global_position + Vector3.UP * 2.2, "$combat_scent_woke_them$", Color(0.95, 0.75, 0.9))
 		return false
 	var at: Vector3 = who.global_position
 	s["c"] = at

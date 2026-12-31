@@ -4,7 +4,7 @@ extends RefCounted
 ## profile["contracts"] = {id: {"mastery": sn, "sage": bool, "sage_trials": n}}, profile["summon"] = aktif sözleşme
 ## Kademe: 0 küçük (haberci/izci), 1 orta (savaşçı), 2 dev (binek/boss). Chakra ve ustalıkla açılır.
 
-const TIER_NAMES := ["Küçük", "Orta", "Dev", "İri"]   # 3 (İri): orta ile dev arası (Aoda); sıra için TIER_ORDER
+const TIER_NAMES := ["Küçük", "$beasts_medium$", "$beasts_giant$", "İri"]   # 3 (İri): orta ile dev arası (Aoda); sıra için TIER_ORDER
 const TIER_ORDER := [0, 1, 3, 2]              # küçükten büyüğe
 const TIER_COST := [12.0, 40.0, 90.0, 62.0]
 const TIER_UPKEEP := [0.5, 1.2, 3.0, 2.0]   # chakra/sn; küçük çağrı da bedava değil (sayaç kalktı, 2026-12-21)          # chakra/sn
@@ -16,114 +16,114 @@ const TIER_LEVEL := [1, 8, 18, 13]
 
 ## Sözleşmeler. realm: gizli yer (sennin eğitimi + sözleşme), sage: sennin modu var mı
 const DEFS := {
-	"kurbağa": {"name": "Kurbağa Sözleşmesi", "animal": "Kurbağalar", "realm": "Gamayama: Kurbağa Dağı", "sage": true, "color": Color(1.0, 0.55, 0.15),
-		"sage_name": "Kurbağa Sennin Modu", "elder": "Bilge Gamasen", "realm_target": Vector2(6500, -7500),
-		"intro": "Dev mantarların ve kurbağa yağı şelalelerinin dağına hoş geldin, yavrum. Sözleşmeyi kanınla imzalarsan kurbağalar sana yoldaş olur.",
+	"kurbağa": {"name": "$beasts_toad_contract$", "animal": "$beasts_toads$", "realm": "$beasts_gamayama_toad_mountain$", "sage": true, "color": Color(1.0, 0.55, 0.15),
+		"sage_name": "$beasts_toad_sage_mode$", "elder": "$beasts_sage_gamasen$", "realm_target": Vector2(6500, -7500),
+		"intro": "$beasts_welcome_mountain_giant_mushrooms_waterfalls$",
 		"tiers": {
 			0: {"name": "Gamakichi", "model": "toad_small", "h": 0.55, "hp": 60.0, "role": "scout", "dmg": 8.0, "speed": 8.0,
-				"lines": ["Kero kero! Atıştırmalık getirdin mi?", "Etrafa bakarım, düşman görünce bağırırım!", "Yine mi işe çağırdın beni?"]},
+				"lines": ["$beasts_ribbit_ribbit_did_bring_snacks$", "$beasts_ill_keep_lookout_shout_when$", "$beasts_called_me_work_again$"]},
 			1: {"name": "Gamaken", "model": "toad_mid", "h": 12.0, "hp": 420.0, "role": "fighter", "dmg": 28.0, "speed": 9.0,
-				"lines": ["Bıçaklarım hazır, ortak!", "Arkanı ben kollarım.", "Kurbağa onuru için!"]},
+				"lines": ["$beasts_my_blades_ready_partner$", "$beasts_ive_got_back$", "$beasts_for_toad_honour$"]},
 			2: {"name": "Gamabunta", "model": "toad_boss", "h": 34.0, "hp": 2400.0, "role": "giant", "dmg": 90.0, "speed": 11.0, "mount": true,
-				"lines": ["BENİ NE DİYE ÇAĞIRDIN VELET!", "Kafama çık, şunu ezelim!", "Yağımı ateşinle birleştir, görsünler!"]},
+				"lines": ["$beasts_what_did_summon_me_for$", "$beasts_climb_my_head_lets_crush$", "$beasts_combine_my_oil_with_fire$"]},
 		}},
-	"yılan": {"name": "Yılan Sözleşmesi", "animal": "Yılanlar", "realm": "Hebiana: Yılan Mağarası", "sage": true, "color": Color(0.65, 0.35, 0.85),
-		"sage_name": "Yılan Sennin Modu", "elder": "Ak Yılan Bilge Shiramiya", "realm_target": Vector2(4300, 7600),
-		"intro": "Ssss... Mağarama cesaretle giren azdır. Güç istiyorsan bedelini ödersin. Sözleşmeyi imzala, yılanlar seni kuşatsın.",
+	"yılan": {"name": "$beasts_snake_contract$", "animal": "$beasts_snakes$", "realm": "$beasts_hebiana_snake_cave$", "sage": true, "color": Color(0.65, 0.35, 0.85),
+		"sage_name": "$beasts_snake_sage_mode$", "elder": "$beasts_shiramiya_white_snake_sage$", "realm_target": Vector2(4300, 7600),
+		"intro": "$beasts_ssss_few_dare_enter_my$",
 		"tiers": {
-			0: {"name": "Yılan Sürüsü", "model": "snake_swarm", "h": 0.6, "hp": 80.0, "role": "binder", "dmg": 10.0, "speed": 9.0,
-				"lines": ["Ssss...", "Avımız nerede?"]},
-			1: {"name": "Dev Yılan", "model": "snake_giant", "h": 4.5, "len": 21.0, "hp": 600.0, "role": "fighter", "dmg": 34.0, "speed": 12.0,
-				"lines": ["Bana kurban mı getirdin?", "Zehrim hazır.", "Ssss... Sabrım sınırsız değil."]},
+			0: {"name": "$beasts_snake_swarm$", "model": "snake_swarm", "h": 0.6, "hp": 80.0, "role": "binder", "dmg": 10.0, "speed": 9.0,
+				"lines": ["Ssss...", "$beasts_where_our_prey$"]},
+			1: {"name": "$beasts_giant_snake$", "model": "snake_giant", "h": 4.5, "len": 21.0, "hp": 600.0, "role": "fighter", "dmg": 34.0, "speed": 12.0,
+				"lines": ["$beasts_did_bring_me_sacrifice$", "$beasts_my_venom_ready$", "$beasts_ssss_my_patience_has_its$"]},
 			3: {"name": "Aoda", "model": "snake_aoda", "h": 18.0, "len": 60.0, "hp": 1700.0, "role": "giant", "dmg": 68.0, "speed": 17.0, "mount": true,
-				"lines": ["Emrinizdeyim.", "Başımın üstüne çıkın, sizi istediğiniz yere götürürüm.", "Size dokunmalarına izin vermem."]},
+				"lines": ["$beasts_i_am_at_command$", "$beasts_climb_onto_my_head_i$", "$beasts_i_will_not_let_them$"]},
 			2: {"name": "Manda", "model": "snake_boss", "h": 24.0, "len": 65.5, "hp": 3200.0, "role": "giant", "dmg": 110.0, "speed": 14.0, "mount": true,
-				"lines": ["Karşılığında yüz kurban isterim!", "Böyle küçük bir iş için mi uyandırdın beni?!", "Ezilin!"]},
+				"lines": ["$beasts_i_demand_hundred_sacrifices_return$", "$beasts_woke_me_for_something_this$", "$beasts_be_crushed$"]},
 		}},
-	"sümüklü": {"name": "Sümüklüböcek Sözleşmesi", "animal": "Sümüklüböcekler", "realm": "Namekumori: Sisli Sümüklüböcek Ormanı", "sage": true, "color": Color(0.55, 0.85, 0.55),
-		"sage_name": "Sümüklüböcek Sennin Modu", "elder": "Bilge Ana Namekura", "realm_target": Vector2(8000, -9500),
-		"intro": "Yavaş ama sabırlı olan yaşar, çocuğum. Şifanın yolunu öğrenmek istersen sözleşmemize katıl.",
+	"sümüklü": {"name": "$beasts_slug_contract$", "animal": "$beasts_slugs$", "realm": "$beasts_namekumori_misty_slug_forest$", "sage": true, "color": Color(0.55, 0.85, 0.55),
+		"sage_name": "$beasts_slug_sage_mode$", "elder": "$beasts_mother_sage_namekura$", "realm_target": Vector2(8000, -9500),
+		"intro": "$beasts_slow_but_patient_one_who$",
 		"tiers": {
-			0: {"name": "Katsuyu Parçaları", "model": "slug_frag", "h": 0.35, "hp": 50.0, "role": "healer", "dmg": 0.0, "speed": 7.0,
-				"lines": ["Yaralarını iyileştiriyorum...", "Sakin ol, buradayız."]},
-			1: {"name": "Katsuyu (bölünmüş)", "model": "slug_acid", "h": 5.0, "len": 12.9, "hp": 520.0, "role": "fighter", "dmg": 26.0, "speed": 6.0,
-				"lines": ["Asidim zırhları eritir.", "Yanından ayrılmam."]},
+			0: {"name": "$beasts_katsuyu_fragments$", "model": "slug_frag", "h": 0.35, "hp": 50.0, "role": "healer", "dmg": 0.0, "speed": 7.0,
+				"lines": ["$beasts_im_healing_wounds$", "$beasts_stay_calm_were_here$"]},
+			1: {"name": "$beasts_katsuyu_divided$", "model": "slug_acid", "h": 5.0, "len": 12.9, "hp": 520.0, "role": "fighter", "dmg": 26.0, "speed": 6.0,
+				"lines": ["$beasts_my_acid_melts_armor$", "$beasts_i_wont_leave_side$"]},
 			2: {"name": "Katsuyu", "model": "slug_queen", "h": 30.0, "len": 72.9, "hp": 3000.0, "role": "giant_healer", "dmg": 70.0, "speed": 7.0, "mount": true,
-				"lines": ["Bölünüp herkesi iyileştireceğim.", "Asit dalgası geliyor, çekil!", "Merak etme, kimse ölmeyecek."]},
+				"lines": ["$beasts_ill_divide_heal_everyone$", "$beasts_acid_wave_coming_stand_back$", "$beasts_dont_worry_no_one_going$"]},
 		}},
-	"şahin": {"name": "Şahin Sözleşmesi", "animal": "Şahinler", "realm": "", "sage": false, "color": Color(0.8, 0.65, 0.45), "keeper": "kumo",
-		"intro": "Gökyüzü sınır tanımaz. Şahinler seni taşır.",
+	"şahin": {"name": "$beasts_hawk_contract$", "animal": "$beasts_hawks$", "realm": "", "sage": false, "color": Color(0.8, 0.65, 0.45), "keeper": "kumo",
+		"intro": "$beasts_sky_knows_no_borders_hawks$",
 		"tiers": {
-			0: {"name": "Haberci Şahin", "model": "hawk_small", "h": 0.7, "hp": 50.0, "role": "scout", "dmg": 8.0, "speed": 14.0, "fly": true, "lines": ["Kiii!"]},
-			1: {"name": "Binek Şahin Kazamaru", "model": "hawk_mount", "h": 5.0, "hp": 380.0, "role": "fighter", "dmg": 22.0, "speed": 22.0, "fly": true, "mount": true,
-				"lines": ["Sırtıma atla!", "Rüzgar bizimle."]},
+			0: {"name": "$beasts_messenger_hawk$", "model": "hawk_small", "h": 0.7, "hp": 50.0, "role": "scout", "dmg": 8.0, "speed": 14.0, "fly": true, "lines": ["$beasts_kreee$"]},
+			1: {"name": "$beasts_kazamaru_riding_hawk$", "model": "hawk_mount", "h": 5.0, "hp": 380.0, "role": "fighter", "dmg": 22.0, "speed": 22.0, "fly": true, "mount": true,
+				"lines": ["$beasts_jump_my_back$", "$beasts_wind_with_us$"]},
 			2: {"name": "Garuda", "model": "hawk_giant", "h": 16.0, "hp": 1600.0, "role": "giant", "dmg": 60.0, "speed": 28.0, "fly": true, "mount": true,
-				"lines": ["Kanatlarımla kasırga kopartırım!", "Tut sıkı!"]},
+				"lines": ["$beasts_my_wings_will_raise_hurricane$", "$beasts_hold_tight$"]},
 		}},
-	"köpek": {"name": "Ninken Sözleşmesi", "animal": "Ninja Köpekleri", "realm": "", "sage": false, "color": Color(0.55, 0.45, 0.35), "keeper": "konoha",
-		"intro": "Burnumuz hiçbir izi kaçırmaz.",
+	"köpek": {"name": "$beasts_ninken_contract$", "animal": "$appearance_ninja_dogs$", "realm": "", "sage": false, "color": Color(0.55, 0.45, 0.35), "keeper": "konoha",
+		"intro": "$beasts_our_noses_never_miss_trail$",
 		"tiers": {
-			0: {"name": "Pakkun", "model": "dog_small", "h": 0.5, "hp": 70.0, "role": "tracker", "dmg": 10.0, "speed": 9.0, "lines": ["Kokuyu aldım!", "Hav! Bu taraftan!"]},
-			1: {"name": "Ninken Sürüsü", "model": "dog_pack", "h": 0.9, "hp": 120.0, "role": "pack", "dmg": 14.0, "speed": 13.0, "count": 6,
-				"lines": ["Hepimiz buradayız!", "Isır ve tut!"]},
+			0: {"name": "Pakkun", "model": "dog_small", "h": 0.5, "hp": 70.0, "role": "tracker", "dmg": 10.0, "speed": 9.0, "lines": ["$beasts_ive_got_scent$", "$beasts_woof_this_way$"]},
+			1: {"name": "$beasts_ninken_pack$", "model": "dog_pack", "h": 0.9, "hp": 120.0, "role": "pack", "dmg": 14.0, "speed": 13.0, "count": 6,
+				"lines": ["$beasts_were_all_here$", "$beasts_bite_hold$"]},
 			2: {"name": "Bull", "model": "dog_giant", "h": 2.6, "hp": 1800.0, "role": "giant", "dmg": 70.0, "speed": 18.0, "mount": true,
-				"lines": ["Sürünün en yaşlısı geldi. Sırtıma çık.", "Kokusu burnumda; kaçamaz."]},
+				"lines": ["$beasts_eldest_pack_has_come_climb$", "$beasts_their_scent_my_nose_they$"]},
 		}},
-	"maymun": {"name": "Maymun Sözleşmesi", "animal": "Maymunlar", "realm": "", "sage": false, "color": Color(0.7, 0.5, 0.3), "keeper": "konoha",
-		"intro": "Maymun Kral'ın soyu bir silaha dönüşmeyi bilir.",
+	"maymun": {"name": "$beasts_monkey_contract$", "animal": "$beasts_monkeys$", "realm": "", "sage": false, "color": Color(0.7, 0.5, 0.3), "keeper": "konoha",
+		"intro": "$beasts_monkey_kings_line_knows_how$",
 		"tiers": {
-			0: {"name": "Genç Maymun Kibi", "model": "monkey_small", "h": 1.3, "hp": 140.0, "role": "fighter", "dmg": 14.0, "speed": 12.0, "lines": ["Hiii! Dövüşelim!"]},
-			1: {"name": "Maymun Kral Enma", "model": "monkey_king", "h": 2.4, "hp": 600.0, "role": "staff", "dmg": 30.0, "speed": 12.0,
-				"lines": ["Elmas asaya dönüşüyorum, sağlam tut!", "Beni boşa sallama evlat."]},
+			0: {"name": "$beasts_kibi_young_monkey$", "model": "monkey_small", "h": 1.3, "hp": 140.0, "role": "fighter", "dmg": 14.0, "speed": 12.0, "lines": ["$beasts_heee_lets_fight$"]},
+			1: {"name": "$beasts_monkey_king_enma$", "model": "monkey_king", "h": 2.4, "hp": 600.0, "role": "staff", "dmg": 30.0, "speed": 12.0,
+				"lines": ["$beasts_im_turning_into_diamond_staff_2$", "$beasts_dont_swing_me_around_for$"]},
 		}},
-	"karga": {"name": "Karga Sözleşmesi", "animal": "Kargalar", "realm": "", "sage": false, "color": Color(0.2, 0.2, 0.25), "keeper": "kiri",
-		"intro": "Kargalar gölgelerde fısıldar; gözleri yanıltır.",
+	"karga": {"name": "$beasts_crow_contract$", "animal": "$beasts_crows$", "realm": "", "sage": false, "color": Color(0.2, 0.2, 0.25), "keeper": "kiri",
+		"intro": "$beasts_crows_whisper_shadows_they_deceive$",
 		"tiers": {
-			0: {"name": "Karga Sürüsü", "model": "crow_flock", "h": 0.5, "hp": 60.0, "role": "genjutsu", "dmg": 12.0, "speed": 16.0, "fly": true, "count": 5, "lines": ["Gaak!"]},
+			0: {"name": "$beasts_crow_flock$", "model": "crow_flock", "h": 0.5, "hp": 60.0, "role": "genjutsu", "dmg": 12.0, "speed": 16.0, "fly": true, "count": 5, "lines": ["$beasts_caw$"]},
 		}},
-	"semender": {"name": "Semender Sözleşmesi", "animal": "Semenderler", "realm": "", "sage": false, "color": Color(0.35, 0.3, 0.45), "keeper": "ame",
-		"intro": "Zehirli sis, bataklığın efendisinin nefesidir.",
+	"semender": {"name": "$beasts_salamander_contract$", "animal": "$beasts_salamanders$", "realm": "", "sage": false, "color": Color(0.35, 0.3, 0.45), "keeper": "ame",
+		"intro": "$beasts_poison_mist_breath_swamps_master$",
 		"tiers": {
 			2: {"name": "Ibuse", "model": "salamander", "h": 9.0, "len": 39.0, "hp": 2600.0, "role": "giant", "dmg": 60.0, "speed": 9.0, "mount": true,
-				"lines": ["Zehirli sisimi koklayan uyur.", "Rüzgarınla sisimi yay!"]},
+				"lines": ["$beasts_whoever_breathes_my_poison_mist$", "$beasts_spread_my_mist_with_wind$"]},
 		}},
-	"kaplumbağa": {"name": "Kaplumbağa Sözleşmesi", "animal": "Kaplumbağalar", "realm": "", "sage": false, "color": Color(0.35, 0.55, 0.4), "keeper": "kiri",
-		"intro": "Sabırlı kabuk her darbeyi taşır.",
+	"kaplumbağa": {"name": "$beasts_turtle_contract$", "animal": "$beasts_turtles$", "realm": "", "sage": false, "color": Color(0.35, 0.55, 0.4), "keeper": "kiri",
+		"intro": "$beasts_patient_shell_bears_every_blow$",
 		"tiers": {
-			0: {"name": "Ningame", "model": "turtle_small", "h": 1.3, "hp": 300.0, "role": "tank", "dmg": 16.0, "speed": 3.4, "lines": ["Kabuğumun arkasına geç!"]},
+			0: {"name": "Ningame", "model": "turtle_small", "h": 1.3, "hp": 300.0, "role": "tank", "dmg": 16.0, "speed": 3.4, "lines": ["$beasts_get_behind_my_shell$"]},
 			2: {"name": "Genbu", "model": "turtle_giant", "h": 22.0, "len": 55.0, "hp": 4000.0, "role": "giant", "dmg": 50.0, "speed": 6.2, "mount": true, "seat": Vector3(0, 0.66, -0.72),
-				"lines": ["Sırtımda bir köy taşıyabilirim.", "Sabır, genç ninja."]},
+				"lines": ["$beasts_i_could_carry_village_my$", "$beasts_patience_young_ninja$"]},
 		}},
-	"gelincik": {"name": "Orak Gelincik Sözleşmesi", "animal": "Orak Gelincikler", "realm": "", "sage": false, "color": Color(0.85, 0.8, 0.7), "keeper": "suna",
-		"intro": "Rüzgar orakla keser.",
+	"gelincik": {"name": "$beasts_sickle_weasel_contract$", "animal": "$beasts_sickle_weasels$", "realm": "", "sage": false, "color": Color(0.85, 0.8, 0.7), "keeper": "suna",
+		"intro": "$beasts_wind_cuts_with_sickle$",
 		"tiers": {
 			1: {"name": "Kamatari", "model": "weasel_trio", "h": 0.8, "hp": 160.0, "role": "wind", "dmg": 24.0, "speed": 11.0, "count": 3,
-				"lines": ["Rüzgar orağı!", "Hızlıyız, çok hızlı!"]},
+				"lines": ["$beasts_wind_sickle$", "$beasts_were_fast_very_fast$"]},
 		}},
-	"kedi": {"name": "Ninneko Sözleşmesi", "animal": "Ninja Kedileri", "realm": "", "sage": false, "color": Color(0.35, 0.45, 0.8), "keeper": "kumo",
-		"intro": "Kediler sadık değildir... ama doğru mamayla belki.",
+	"kedi": {"name": "$beasts_ninneko_contract$", "animal": "$beasts_ninja_cats$", "realm": "", "sage": false, "color": Color(0.35, 0.45, 0.8), "keeper": "kumo",
+		"intro": "$beasts_cats_arent_loyal_but_with$",
 		"tiers": {
-			0: {"name": "Ninneko Denka", "model": "cat_small", "h": 0.6, "hp": 90.0, "role": "fighter", "dmg": 12.0, "speed": 8.0, "lines": ["Miyav! Önce mama."]},
+			0: {"name": "Ninneko Denka", "model": "cat_small", "h": 0.6, "hp": 90.0, "role": "fighter", "dmg": 12.0, "speed": 8.0, "lines": ["$beasts_meow_food_first$"]},
 			2: {"name": "Nekomata", "model": "cat_giant", "h": 16.0, "len": 28.4, "hp": 2000.0, "role": "giant", "dmg": 75.0, "speed": 18.0, "mount": true,
-				"lines": ["Mavi alevlerim yakar.", "Sırtıma bin, uçar gibi koşarım."]},
+				"lines": ["$beasts_my_blue_flames_burn$", "$beasts_ride_my_back_i_run$"]},
 		}},
-	"baku": {"name": "Baku Sözleşmesi", "animal": "Baku", "realm": "", "sage": false, "color": Color(0.9, 0.4, 0.15), "keeper": "konoha",
-		"intro": "Kâbusları yiyen canavar. Ağzını açtığında önündeki her şey içine çekilir.",
+	"baku": {"name": "$beasts_baku_contract$", "animal": "Baku", "realm": "", "sage": false, "color": Color(0.9, 0.4, 0.15), "keeper": "konoha",
+		"intro": "$beasts_beast_that_eats_nightmares_when$",
 		"tiers": {
 			2: {"name": "Baku", "model": "baku", "h": 26.0, "hp": 2600.0, "role": "giant", "dmg": 60.0, "speed": 8.0, "mount": true,
 				"lines": ["...", "Hrooooo..."]},
 		}},
-	"örümcek": {"name": "Örümcek Sözleşmesi", "animal": "Örümcekler", "realm": "", "sage": false, "color": Color(0.3, 0.25, 0.2), "keeper": "oto",
-		"intro": "Ağlarımızdan kaçış yoktur.",
+	"örümcek": {"name": "$beasts_spider_contract$", "animal": "$beasts_spiders$", "realm": "", "sage": false, "color": Color(0.3, 0.25, 0.2), "keeper": "oto",
+		"intro": "$beasts_theres_no_escape_from_our$",
 		"tiers": {
 			1: {"name": "Kyodaigumo", "model": "spider", "h": 7.0, "hp": 700.0, "role": "binder", "dmg": 26.0, "speed": 11.0, "mount": true, "seat": Vector3(0, 0.8, 0.3),
-				"lines": ["Ağımı örüyorum...", "Takıldın mı sinekçik?"]},
+				"lines": ["$beasts_im_weaving_my_web$", "$beasts_caught_little_fly$"]},
 		}},
-	"taşkurbağa": {"name": "Taş Kurbağa Sözleşmesi", "animal": "Taş Kurbağalar", "realm": "", "sage": false, "color": Color(0.55, 0.66, 0.4), "keeper": "kusa",
-		"intro": "Kusagakure'nin tepelerinden biri her yüz yılda bir yerinden kalkar. Adı Iwahibiki.",
+	"taşkurbağa": {"name": "$beasts_stone_toad_contract$", "animal": "$beasts_stone_toads$", "realm": "", "sage": false, "color": Color(0.55, 0.66, 0.4), "keeper": "kusa",
+		"intro": "$beasts_once_every_hundred_years_one$",
 		"tiers": {
 			2: {"name": "Iwahibiki", "model": "iwahibiki", "h": 28.0, "hp": 2800.0, "role": "giant", "dmg": 80.0, "speed": 9.0, "mount": true, "seat": Vector3(0, 0.71, -0.71),
-				"lines": ["Yüz yıldır uyuyordum. İyi bir sebebin vardır umarım.", "Davulum çalınca dağlar susar.", "Sırtıma çık; taşım seni tutar."]},
+				"lines": ["$beasts_i_was_asleep_for_hundred$", "$beasts_when_my_drum_sounds_mountains$", "$beasts_climb_my_back_my_stone$"]},
 		}},
 }
 
@@ -187,10 +187,10 @@ static func sign(id: String) -> void:
 			Progress.learn(jid, false)
 	if Data.jutsu.has("zofuku_kuchiyose_no_jutsu") and int(pr["level"]) >= 18 and not "zofuku_kuchiyose_no_jutsu" in pr["learned"]:
 		Progress.learn("zofuku_kuchiyose_no_jutsu", false)
-	Hud.banner("SÖZLEŞME İMZALANDI", "%s — Kuchiyose no Jutsu öğrenildi" % DEFS[id]["name"], DEFS[id]["color"])
+	Hud.banner("$beasts_contract_signed$", Lang.f("beasts_kuchiyose_no_jutsu_learned", {"defs": Lang.who(DEFS[id])}), DEFS[id]["color"])
 	if id == "gelincik" and not (pr.get("gear", []) as Array).any(func(g): return String(g.get("id", "")) == "temari_ogi"):
 		Gear.grant(pr, "temari_ogi")   # kanon: Kamatari dev yelpazeyle çağrılır (Kirikiri Mai'nin aracı)
-		Hud.msg("Sözleşme ustası sana dev bir katlanır yelpaze verdi: Temari no Ōōgi.", Color(0.93, 0.87, 0.74))
+		Hud.msg("$beasts_contract_master_gave_giant_folding$", Color(0.93, 0.87, 0.74))
 	teach_contract_arts(id)
 	prewarm()
 	Sfx.play("seal", null, 0.7)
@@ -256,7 +256,7 @@ static func summon(c: Node3D, jd: Dictionary) -> void:
 		ensure()
 		id = active()
 		if id == "":
-			Hud.msg("Hiçbir hayvanla sözleşmen yok. Gizli bilgelerin yerlerini bul ya da köy sözleşme ustalarına danış.", Color(1, 0.7, 0.5))
+			Hud.msg("$combat_have_no_animal_contract_find$", Color(1, 0.7, 0.5))
 			return
 		tier = best_tier(id, c.chakra + float(jd.get("cost", 0)), giant)
 		var pref = int(p()["contracts"].get(id, {}).get("tier_pref", -1))   # Tab > Kuchiyose: tercih edilen kademe
@@ -357,29 +357,29 @@ static func realm_interact(it: Dictionary) -> void:
 	ensure()
 	var opts = []
 	if not signed(id):
-		opts.append({"label": "Sözleşme parşömenini kanınla imzala", "cb": func():
+		opts.append({"label": "$beasts_sign_contract_scroll_blood$", "cb": func():
 			if int(pr["level"]) < 6:
-				Hud.dialog(d["elder"], "Henüz çok gençsin. Güç 6 olduğunda gel.", [])
+				Hud.dialog(d["elder"], "$beasts_youre_still_too_young_come$", [])
 				return
 			_blood_sign(id)})
 	else:
 		var c: Dictionary = pr["contracts"][id]
 		if d["sage"] and not c.get("sage", false):
-			opts.append({"label": "Sennin eğitimi: doğa enerjisini topla (%d/3 deneme başarılı)" % int(c.get("sage_trials", 0)), "cb": func():
+			opts.append({"label": Lang.f("beasts_sage_training_gather_natural_energy", {"sage_trials": int(c.get("sage_trials", 0))}), "cb": func():
 				if int(pr["level"]) < 16:
-					Hud.dialog(d["elder"], "Bedenin doğa enerjisini taşıyamaz. Güç 16 ol, sonra gel.", [])
+					Hud.dialog(d["elder"], "$beasts_body_cant_bear_natural_energy$", [])
 					return
 				if Game.player and Game.player.combat and Game.player.combat.modes:
 					Game.player.combat.modes.start_sage_training(id)})
 		if c.get("sage", false):
-			opts.append({"label": "Sennin sanatlarını öğren", "cb": func(): _teach_sage_arts(id)})
+			opts.append({"label": "$beasts_learn_sage_arts$", "cb": func(): _teach_sage_arts(id)})
 			opts.append_array(LazyFx.g("SageOgret").bilge_opts(id))
-		opts.append({"label": "Aktif sözleşme yap", "cb": func():
+		opts.append({"label": "$beasts_make_this_active_contract$", "cb": func():
 			pr["summon"] = id
-			Hud.msg("Aktif sözleşme: %s" % d["name"], d["color"])})
+			Hud.msg(Lang.f("beasts_active_contract", {"who": Lang.who(d)}), d["color"])})
 	if pr.has("realm_return"):
-		opts.append({"label": "Ters çağırma ile geri dön", "cb": func(): return_from_realm()})
-	Hud.dialog(d["elder"], d["intro"] if not signed(id) else "Tekrar hoş geldin. Ustalığın: %d" % int(ust()), opts)
+		opts.append({"label": "$beasts_return_by_reverse_summoning$", "cb": func(): return_from_realm()})
+	Hud.dialog(d["elder"], d["intro"] if not signed(id) else Lang.f("beasts_welcome_back_mastery", {"mastery": int(ust())}), opts)
 
 
 static func _blood_sign(id: String) -> void:
@@ -389,7 +389,7 @@ static func _blood_sign(id: String) -> void:
 		FX.burst(pl.global_position + Vector3.UP * 1.0 + pl.face_dir() * 0.4, {"amount": 6, "life": 0.5, "add": false, "size": 0.12, "vmin": 0.5, "vmax": 1.5,
 			"gravity": Vector3(0, -9, 0), "colors": [Color(0.75, 0.05, 0.05, 1), Color(0.5, 0.0, 0.0, 0)]})
 	# köy ustalarının sözleşmelerinde bilge yok ("elder" alanı yalnız dağlı sözleşmelerde): imzada çöküyordu, para gidip sözleşme imzalanmıyordu
-	Hud.dialog(String(DEFS[id].get("elder", "Sözleşme Ustası")), "Başparmağını ısır, adını kanınla yaz... Artık bizdensin.", [])
+	Hud.dialog(String(DEFS[id].get("elder", "$beasts_contract_master$")), "$beasts_bite_thumb_write_name_blood$", [])
 	Contracts.sign(id)   # (çıplak "sign(id)" Godot'nun matematik fonksiyonuna gidiyordu: hiçbir sözleşme imzalanmıyordu)
 
 
@@ -411,17 +411,17 @@ static func keeper_interact(it: Dictionary) -> void:
 		if d["realm"] != "" or (d.get("keeper", "") != vid and not (rogue and d.get("keeper", "") != "")):
 			continue
 		if signed(id):
-			opts.append({"label": "%s (imzalı) — aktif yap" % d["name"], "cb": func():
+			opts.append({"label": Lang.f("beasts_signed_make_active", {"who": Lang.who(d)}), "cb": func():
 				pr["summon"] = id
-				Hud.msg("Aktif sözleşme: %s" % d["name"], d["color"])
+				Hud.msg(Lang.f("beasts_active_contract", {"who": Lang.who(d)}), d["color"])
 				teach_contract_arts(id)})
 		else:
 			var price: int = sign_price(id) * (3 if rogue else 2) / 2
-			opts.append({"label": "%s — %d Ryō, %s" % [d["name"], price, "Chunin ya da kaçak rütbesi" if rogue else "Chunin"], "tip": d["intro"], "cb": func():
+			opts.append({"label": "%s — %d Ryō, %s" % [d["name"], price, "$beasts_chunin_or_rogue_rank$" if rogue else "Chūnin"], "tip": d["intro"], "cb": func():
 				if Gear.eff_rank(pr) < 2:
-					Hud.msg("Bu sözleşme için Chunin olmalısın.", Color(1, 0.6, 0.4))
+					Hud.msg("$beasts_must_be_chunin_for_this$", Color(1, 0.6, 0.4))
 				elif int(pr["ryo"]) < price:
-					Hud.msg("Yeterli Ryō yok.", Color(1, 0.5, 0.4))
+					Hud.msg("$combat_not_enough_ryo$", Color(1, 0.5, 0.4))
 				else:
 					Progress.add_ryo(-price)
 					_blood_sign(id)})
@@ -432,9 +432,9 @@ static func keeper_interact(it: Dictionary) -> void:
 			var kv = String(DEFS[id].get("keeper", ""))
 			if kv != "" and DEFS[id]["realm"] == "":
 				where.append("%s — %s" % [DEFS[id]["name"], String(Game.village(kv).get("name", kv))])
-		Hud.dialog("Sözleşme Ustası", "Bu köyün hayvanlarla bir sözleşmesi yok. Kan bağı kurmak istiyorsan şuralara git:\n" + "\n".join(where), [])
+		Hud.dialog("$beasts_contract_master$", "$beasts_this_village_has_no_contract$" + "\n".join(where), [])
 		return
-	Hud.dialog("Kaçak Sözleşme Ustası" if rogue else "Sözleşme Ustası", ("Köylerin ustaları seninle konuşmaz ama hayvanlar kimin kaçak olduğunu umursamaz. Bedeli yüksek." if rogue else "Hayvanlarla kan bağı kurmak isteyen ninja... Hangi sözleşmeyi istersin?"), opts)
+	Hud.dialog("$beasts_rogue_contract_master$" if rogue else "$beasts_contract_master$", ("$beasts_villages_masters_wont_talk_but$" if rogue else "$beasts_ninja_who_wants_blood_bond$"), opts)
 
 
 static func _teach_sage_arts(id: String) -> void:
@@ -447,7 +447,7 @@ static func _teach_sage_arts(id: String) -> void:
 				Progress.learn(jid, false)
 				n += 1
 	n += teach_contract_arts(id)
-	Hud.dialog(DEFS[id]["elder"], ("%d sennin sanatı öğrendin." % n) if n > 0 else "Şimdilik sana öğretebileceğim yeni bir şey yok. Güçlendikçe gel.", [])
+	Hud.dialog(DEFS[id]["elder"], (Lang.f("beasts_learned_sage_arts", {"n": n})) if n > 0 else "$beasts_theres_nothing_new_i_can$", [])
 
 
 ## Sözleşmeye bağlı ortak teknikler (need "contract:<id>", ör. kurbağa yağı alevleri): sözleşme imzalanınca ve
@@ -462,7 +462,7 @@ static func teach_contract_arts(id: String) -> int:
 		if int(pr["level"]) < int(j.get("level", 1)) or Progress.element_block(jid) != "":
 			continue
 		Progress.learn(jid, false)
-		Hud.msg("%s öğretti: %s" % [String(DEFS[id].get("elder", "Sözleşme Ustası")), String(j.get("name", jid))], DEFS[id]["color"])
+		Hud.msg(Lang.f("beasts_taught", {"elder": String(DEFS[id].get("elder", "$beasts_contract_master$")), "who": String(j.get("name", jid))}), DEFS[id]["color"])
 		n += 1
 	return n
 
@@ -499,7 +499,7 @@ static func reverse_summon(c: Node3D) -> void:
 		return
 	var id = active()
 	if id == "" or DEFS[id]["realm"] == "":
-		Hud.msg("Ters çağırma için gizli diyarı olan bir sözleşme gerekli (kurbağa, yılan, sümüklüböcek).", Color(1, 0.7, 0.5))
+		Hud.msg("$combat_reverse_summoning_requires_contract_with$", Color(1, 0.7, 0.5))
 		return
 	var rp = ContractRealms.realm_pos(id)
 	if rp == Vector3.ZERO:
@@ -509,7 +509,7 @@ static func reverse_summon(c: Node3D) -> void:
 	FX.smoke_puff(c.global_position + Vector3.UP, 1.4, 24)
 	Sfx.play("poof", c.global_position)
 	c.respawn(rp + Vector3(0, 0.5, 0))
-	Hud.banner(DEFS[id]["realm"], "Ters çağırma", DEFS[id]["color"])
+	Hud.banner(DEFS[id]["realm"], "$combat_reverse_summoning$", DEFS[id]["color"])
 
 
 static func return_from_realm() -> void:

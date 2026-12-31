@@ -40,7 +40,7 @@ static func _alan(pj: PathJutsu, id: String, center: Vector3, r: float, dur: flo
 static func _hakke(pj: PathJutsu, c: Node3D, t: Node3D, id: String, strikes: int, r: float, seal_dur: float, all_in_circle: bool) -> void:
 	var tt = pj.tg(c, t, 9.0)
 	if tt == null:
-		Hud.msg("Sekiz Trigram: hedef en fazla 9 metrede olmalı", Color(0.8, 0.9, 1))
+		Hud.msg("$clans_eight_trigrams_target_must_be$", Color(0.8, 0.9, 1))
 		return
 	var center = pj.gp((c.global_position + tt.global_position) * 0.5)
 	pj._byakugan_on(c, 1.0 + strikes * 0.012)
@@ -80,7 +80,7 @@ static func _hakke(pj: PathJutsu, c: Node3D, t: Node3D, id: String, strikes: int
 				pj.st(v, "slow", seal_dur * 0.5)   # kanon: tenketsu kapanınca hareket etmek de zorlaşır
 				KA.koy(pj, KA.kur(id, "son", 1.0), v.global_position + UP * 1.1, _duz(v.global_position - c.global_position))
 		KA.koy(pj, KA.kur(id, "dalga", r * 1.7), center)
-		Combat.popup_text(center + UP * 3.2, "%d AVUÇ!" % strikes, Color(0.75, 0.9, 1.0))
+		Combat.popup_text(center + UP * 3.2, Lang.f("clans_palms", {"strikes": strikes}), Color(0.75, 0.9, 1.0))
 		pj.shake(0.6))
 
 
@@ -173,7 +173,7 @@ static func funato_iso_ryodan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var st = pj._crab_of(c)
 	if st.is_empty():
 		if c is Player:
-			Hud.msg("Önce Kuchiyose: Shiomaneki ile kıskacı çağır.", Color(1, 0.75, 0.45))
+			Hud.msg("$combat_summon_claw_first_with_kuchiyose$", Color(1, 0.75, 0.45))
 		return
 	var tt = pj.tg(c, t, 12.0)
 	pj.busy(c, 0.7)

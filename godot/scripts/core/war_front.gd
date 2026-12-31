@@ -98,11 +98,11 @@ static func _open(k: String, c: Vector3) -> void:
 	var home := Progress.home()
 	var fr := String(WorldRelations.D()["war"][k].get("front", ""))
 	if home in [a, b] and not Orgs.is_rogue():
-		Hud.banner(LazyFx.g("Lang").t("CEPHE"), LazyFx.g("Lang").t("%s topraklarında %s ile savaş sürüyor. Köyünün ninjaları kampından çıkıyor.") % [WorldPeople.vname(fr), WorldPeople.vname(b if home == a else a)], Color(1.0, 0.5, 0.4))
+		Hud.banner(LazyFx.g("Lang").t("$misc_front_line$"), Lang.tf("misc_lands_war_with_rages_villages", {"village": WorldPeople.vname(fr), "village2": WorldPeople.vname(b if home == a else a)}), Color(1.0, 0.5, 0.4))
 	else:
-		Hud.msg(LazyFx.g("Lang").t("%s topraklarında %s ile %s savaşıyor. Tarafsızsın: araya girmezsen sana dokunmazlar.") % [WorldPeople.vname(fr), WorldPeople.vname(a), WorldPeople.vname(b)], Color(1.0, 0.75, 0.55), 7.0)
+		Hud.msg(Lang.tf("misc_lands_at_war_neutral_if", {"village": WorldPeople.vname(fr), "village2": WorldPeople.vname(a), "village3": WorldPeople.vname(b)}), Color(1.0, 0.75, 0.55), 7.0)
 	if Missions.active().is_empty() and Vector2(c.x - Game.player.global_position.x, c.z - Game.player.global_position.z).length() > 120.0:
-		Game.profile["waypoint"] = [c.x, c.y, c.z, LazyFx.g("Lang").t("Cephe kampları")]   # köyden bakınca kamplar görünmüyor: yönü haritada
+		Game.profile["waypoint"] = [c.x, c.y, c.z, LazyFx.g("Lang").t("$misc_front_camps$")]   # köyden bakınca kamplar görünmüyor: yönü haritada
 	_wave(a, 3)
 	_wave(b, 3)
 

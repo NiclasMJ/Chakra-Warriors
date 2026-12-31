@@ -133,10 +133,10 @@ func _dagildi() -> bool:   # oyuncunun hâli dövüş düğümünde (action), d�
 
 func _uza(dt: float) -> void:
 	if _dagildi():
-		birak("Dikkat dağıldı, gölge çekildi")
+		birak("$kage_concentration_broken_shadow_withdrew$")
 		return
 	if c.global_position.distance_to(t.global_position) > menzil + 1.5:
-		birak("Gölge yetişemedi")
+		birak("$kage_shadow_couldnt_reach$")
 		return
 	var tam := _yol_boyu()
 	uzun = minf(uzun + HIZ * dt, tam)
@@ -146,7 +146,7 @@ func _uza(dt: float) -> void:
 	if yer > 0.7:   # havadaki hedefin gölgesine değilir ama bedeni bağlanamaz: inmesini bekler
 		bekle += dt
 		if bekle > BEKLE_SN:
-			birak("Gölge yetişemedi")
+			birak("$kage_shadow_couldnt_reach$")
 		return
 	_bagla()
 
@@ -161,14 +161,14 @@ func _bagla() -> void:
 		tutma_sinir = 4.0 * Jutsu.shadow_k()
 	_golge_kapat(t)
 	Sfx.play("th_bone", t.global_position, 1.7, 0.5)   # kilitte kuru tık
-	Combat.popup_text(t.global_position + Vector3.UP * 3.0, "Gölge taklidi: hareketlerini kopyalıyor!", Color(0.65, 0.6, 0.85))
+	Combat.popup_text(t.global_position + Vector3.UP * 3.0, "$clans_shadow_imitation_copying_movements$", Color(0.65, 0.6, 0.85))
 	if t.get("model") and t.model.has_method("play"):
 		t.model.play("idle", 0.1)
 
 
 func _tut(dt: float) -> void:
 	if _dagildi():
-		birak("Dikkat dağıldı, gölge çekildi")
+		birak("$kage_concentration_broken_shadow_withdrew$")
 		return
 	if sure > 0.5 and not t.has_status("bind"):
 		birak()   # hedef kurtuldu (Kai, Nawanuke, güç farkı)
@@ -179,7 +179,7 @@ func _tut(dt: float) -> void:
 	if c.get("chakra") != null:
 		c.chakra = maxf(0.0, float(c.chakra) - BEDEL * dt)
 		if c.chakra <= 0.0:
-			birak("Chakra bitti — gölge çekildi")
+			birak("$clans_out_chakra_shadow_withdrew$")
 			return
 	_st_t -= dt
 	if c is Player and _st_t <= 0.0:

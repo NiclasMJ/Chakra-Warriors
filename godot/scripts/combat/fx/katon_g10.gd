@@ -165,7 +165,7 @@ static func rinka(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	KA.iz(pj, ID, yer, Vector2.ONE * 6.0, 6.0)
 	# --- oynanış (eski kayıttan birebir)
 	pj.st(tt, "stun", 3.0)
-	Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "Korku!", Color(1, 0.6, 0.2))
+	Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "$combat_fear$", Color(1, 0.6, 0.2))
 	Sfx.play("fire", at, 0.6)
 	Sfx.play("roar", at, 1.2)
 

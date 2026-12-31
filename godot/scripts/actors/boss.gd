@@ -15,10 +15,10 @@ static func make(k: String) -> Dictionary:
 	a["boss"] = k
 	match k:
 		"raiju":
-			a.merge({"name": "Raijū — Fırtına Canavarı", "hp": 1500.0, "level": 32, "power": 3.0, "element": "raiton", "size": 4.5,
+			a.merge({"name": "$misc_raiju_storm_beast$", "hp": 1500.0, "level": 32, "power": 3.0, "element": "raiton", "size": 4.5,
 				"speed": 12.0, "xp": 3000, "ryo": 0, "aggr": 0.9, "guard": 0.0, "sub": 0.0, "jutsu": [], "tools": false}, true)
 		"puppeteer":
-			a.merge({"name": "Kuklacı Mukuro", "hp": 900.0, "level": 26, "power": 2.6, "element": "", "xp": 2200, "ryo": 0, "aggr": 0.7,
+			a.merge({"name": "$misc_mukuro_puppeteer$", "hp": 900.0, "level": 26, "power": 2.6, "element": "", "xp": 2200, "ryo": 0, "aggr": 0.7,
 				"guard": 0.3, "sub": 0.2, "jutsu": ["fuuton_daitoppa"]}, true)
 			a["look"].merge({"cloak": Color(0.12, 0.12, 0.15), "band_style": "slashed", "village": "suna", "hair": Color(0.6, 0.15, 0.15), "hair_style": "kısa"}, true)
 	return a
@@ -83,7 +83,7 @@ func _physics_process(dt: float) -> void:
 	special_cd -= dt
 	if hp < max_hp * 0.5 and phase == 1:
 		phase = 2
-		Hud.banner(display_name, "ÖFKELENDİ!", Color(1, 0.3, 0.2))
+		Hud.banner(display_name, "$misc_enraged$", Color(1, 0.3, 0.2))
 		poise = 2.0
 		FX.ring(global_position + Vector3.UP, Color(1, 0.4, 0.3), 14.0, 0.5)
 		Sfx.play("roar", global_position)
@@ -118,12 +118,12 @@ func _special() -> void:
 				var d = (target.global_position - global_position)
 				d.y = 0
 				velocity = d.normalized() * 38.0
-				Combat.popup_text(global_position + Vector3.UP * 8, "HÜCUM!", Color(1, 0.6, 0.3))
+				Combat.popup_text(global_position + Vector3.UP * 8, "$misc_charge$", Color(1, 0.6, 0.3))
 				get_tree().create_timer(0.35).timeout.connect(func():
 					if not dead:
 						Combat.hit_sphere(self, global_position + face_dir() * 4.0 + Vector3.UP * 2, 4.5, {"dmg": 35.0, "knock": 20.0, "launch": 7.0, "kind": "heavy", "hitstop": 0.1}))
 		"puppeteer":
-			Combat.popup_text(global_position + Vector3.UP * 2.6, "Kukla Tekniği!", Color(0.9, 0.7, 1))
+			Combat.popup_text(global_position + Vector3.UP * 2.6, "$misc_puppet_technique$", Color(0.9, 0.7, 1))
 			# gerçek savaş kuklaları (iplerle bağlı, eklemli; eskiden rengi değiştirilmiş haydutlardı)
 			var n = 2 + phase - get_tree().get_nodes_in_group("clan_construct").filter(func(u): return u.owner_f == self and not u.dead).size()
 			if n > 0:
@@ -142,4 +142,4 @@ func die(info: Dictionary) -> void:
 	super.die(info)
 	Hud.boss_bar(null)
 	if kind == "raiju":   # Raijū bir çağrı canavarı: mühürlenmez (yalnız kuyruklu canavarlar mühürlenir), yenilince dağılır
-		Hud.banner("RAIJŪ DAĞILDI", "Fırtına dindi. Kanyonda bir kudretli chakra kalıntısı kaldı.", Color(0.5, 0.8, 1.0))
+		Hud.banner("$misc_raiju_dispersed$", "$misc_storm_has_died_down_remnant$", Color(0.5, 0.8, 1.0))

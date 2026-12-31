@@ -11,11 +11,11 @@ const CANON := ["Naruto", "Sasuke", "Sakura", "Kakashi", "Hinata", "Shikamaru", 
 	"Kankurō", "Kankuro", "Rin", "Obito", "Minato", "Kushina", "Itachi", "Mei", "Jiraiya", "Tsunade", "Orochimaru", "Kiba", "Shino", "Sai", "Yamato",
 	"Asuma", "Kurenai", "Gai", "Iruka", "Konohamaru", "Boruto", "Sarada", "Mitsuki", "Himawari", "Haku", "Zabuza", "Hashirama", "Tobirama", "Madara",
 	"Nagato", "Konan", "Yahiko", "Deidara", "Sasori", "Kisame", "Hidan", "Kakuzu", "Karin", "Suigetsu", "Jūgo", "Kabuto", "Shisui", "Hiruzen"]
-const LINES := ["D-rank bir işten dönüyoruz. Bütün gün bir kedinin peşindeydik...", "Hocamız bizi sınır karakoluna götürüyor. İlk C-rank görevimiz!",
-	"Bir tüccarı yanındaki köye kadar koruyacağız.", "Chūnin Sınavı yaklaşıyor, her gün antrenman yapıyoruz.",
-	"Takım olmak zormuş... ama birbirimizi bırakmıyoruz.", "Yolda kaçak izleri gördük, dikkatli ol."]
-const SENSEI_LINES := ["Öğrencilerimle göreve gidiyoruz. Yolumuzdan sapma, genç.", "Bu üçünden iyi ninjalar çıkacak, göreceksin.",
-	"Sınırda hareket var. Sen de gözünü açık tut."]
+const LINES := ["$places_were_returning_from_d_rank$", "$places_our_teacher_taking_us_border$",
+	"$places_well_escort_merchant_next_village$", "$places_chunin_exam_coming_we_train$",
+	"$places_being_team_hard_but_we$", "$places_we_saw_fugitive_tracks_road$"]
+const SENSEI_LINES := ["$places_im_going_mission_with_my$", "$places_good_ninja_will_come_out$",
+	"$places_theres_movement_border_keep_eyes$"]
 
 var teams: Array = []   # [{"nodes": [...], "dest": Vector3, "dir": Vector3}]
 var t := 20.0
@@ -29,7 +29,7 @@ func _process(dt: float) -> void:
 	for tm in teams.duplicate():
 		var ns: Array = tm["nodes"].filter(func(n): return is_instance_valid(n) and not n.dead)
 		if Orgs.is_rogue() and not Missions.quiet() and not ns.is_empty() and not Orgs.welcome(String((ns[0].get_meta("vt", [""]) as Array)[0])) and ns[0].global_position.distance_to(pp) < 22.0 and not tm.get("hostile", false):
-			Hud.msg("«Kaçak! Bu o — alnındaki çizik!» Köyün takımı seni tanıdı.", Color(1, 0.45, 0.35))
+			Hud.msg("$places_fugitive_its_them_scratch_forehead$", Color(1, 0.45, 0.35))
 			_team_attack(tm, false)
 			continue
 		if ns.is_empty() or ns[0].global_position.distance_to(pp) > 260.0 or ns[0].global_position.distance_to(tm["dest"]) < 6.0:
@@ -228,7 +228,7 @@ static func roster(vid: String) -> Array:
 					var fid0 = String(pe.get("fid", ""))
 					if fid0 != "" and LazyFx.g("Friends").all().has(fid0):
 						LazyFx.g("Friends").all()[fid0]["name"] = nn
-						LazyFx.g("Friends").all()[fid0]["title"] = "%s takımı" % String(tm["people"][0]["name"])
+						LazyFx.g("Friends").all()[fid0]["title"] = Lang.f("world_team", {"team": String(tm["people"][0]["name"])})
 				seen[String(pe["name"])] = true
 		return p["vteams"][vid]
 	var out = []
@@ -269,7 +269,7 @@ func _talk(n: Node) -> void:
 	if fid != "" and LazyFx.g("Friends").all().has(fid):
 		var f: Dictionary = LazyFx.g("Friends").all()[fid]
 		var opts = LazyFx.g("Friends")._friend_opts(fid, null)
-		opts.append({"label": "Nereye gidiyorsunuz?", "cb": func(): Hud.dialog(String(f["name"]), n.line, [])})
+		opts.append({"label": "$places_where_headed$", "cb": func(): Hud.dialog(String(f["name"]), n.line, [])})
 		Hud.dialog(String(f["name"]), LazyFx.g("Friends").greeting(fid), opts)
 		return
 	var nm = String(person["name"])
@@ -279,20 +279,20 @@ func _talk(n: Node) -> void:
 				return tm
 		return {}
 	if Orgs.is_rogue() and not Orgs.welcome(String((n.get_meta("vt", [""]) as Array)[0])):
-		Hud.dialog(n.display, "Kaçak! Alnındaki çizik her şeyi anlatıyor. Teslim ol!", [
-			{"label": "Savaş", "cb": func():
+		Hud.dialog(n.display, "$places_fugitive_scratch_forehead_says_all$", [
+			{"label": "$progress_war$", "cb": func():
 				var tm2 = tm_of.call()
 				if not tm2.is_empty():
 					_team_attack(tm2, false)},
-			{"label": "Kaç", "cb": func(): pass}])
+			{"label": "$places_run$", "cb": func(): pass}])
 		return
 	Hud.dialog(n.display, n.line, [
-		{"label": "Dostça düello teklif et", "cb": func(): _spar(n, person, String(vt[0]))},
-		{"label": "Saldır! (köyde suç sayılır)", "cb": func():
+		{"label": "$clans_offer_friendly_duel$", "cb": func(): _spar(n, person, String(vt[0]))},
+		{"label": "$places_attack_counts_as_crime_village$", "cb": func():
 			var tm3 = tm_of.call()
 			if not tm3.is_empty():
 				_team_attack(tm3, true)},
-		{"label": "Kendini tanıt", "cb": func():
+		{"label": "$friends_introduce_yourself$", "cb": func():
 			# yoldaki kişinin kendisi tanıdık olur (Discord Cottos: konuşunca aynı adla, başka görünüşte bir kopyası doğuyordu):
 			# görünüş yürüyen modelinkiyle aynı (köy yeleği dahil), takım yolda olduğu sürece köyde ayrıca doğmaz
 			var lk: Dictionary = (n.look as Dictionary).duplicate(true) if n.get("look") is Dictionary else LazyFx.g("Friends").look_of({"look": person["look"], "rank": person["rank"]})
@@ -300,11 +300,11 @@ func _talk(n: Node) -> void:
 			var hv := String(vt[0])
 			var hvp: Vector3 = Game.from_map(Vector2(float(Game.village(hv).get("x", 0)), float(Game.village(hv).get("y", 0))))
 			hvp.y = Game.ground_height(hvp.x, hvp.z)
-			var id = LazyFx.g("Friends").add_person(nm, lk, int(person["rank"]), "patrol", hv, hvp, "%s takımı" % String(ros[int(vt[1])]["people"][0]["name"]))
+			var id = LazyFx.g("Friends").add_person(nm, lk, int(person["rank"]), "patrol", hv, hvp, Lang.f("world_team", {"team": String(ros[int(vt[1])]["people"][0]["name"])}))
 			LazyFx.g("Friends").all()[id]["away"] = Time.get_unix_time_from_system() + 600.0   # görevde: yolda
 			person["fid"] = id
-			Hud.dialog(nm, "Ben %s, %s. Takımımla göreve gidiyoruz — köyde görürsen selam ver!" % [nm, LazyFx.g("Friends").RANKS[clampi(int(person["rank"]), 0, 3)]], [])},
-		{"label": "Kolay gelsin.", "cb": func(): pass}])
+			Hud.dialog(nm, Lang.f("places_im_were_going_mission_with", {"who": nm, "rank": LazyFx.g("Friends").RANKS[clampi(int(person["rank"]), 0, 3)]}), [])},
+		{"label": "$friends_take_easy$", "cb": func(): pass}])
 
 
 ## Takım gerçek savaşçıya döner: her üye rütbesine göre köy ninjası (jōnin hoca güçlü, geninler zayıf ve kalabalık).
@@ -313,7 +313,7 @@ func _talk(n: Node) -> void:
 func provoke(n: Node) -> void:
 	for tm in teams:
 		if n in tm["nodes"] and not tm.get("hostile", false):
-			Hud.msg("«Saldırı! Hepiniz, düzene girin!»", Color(1, 0.45, 0.35))
+			Hud.msg("$places_attack_everyone_form_up$", Color(1, 0.45, 0.35))
 			_team_attack(tm, not Orgs.is_rogue())   # kaçak zaten aranıyor: ek suç yok
 			return
 
@@ -355,7 +355,7 @@ func _team_attack(tm: Dictionary, crime: bool) -> void:
 		n.queue_free()
 	tm["nodes"] = []
 	if crime:
-		LazyFx.g("Crime").commit(LazyFx.g("Crime").ATTACK, "Yoldaki köy takımına saldırdın", at0, String(tm.get("key", "konoha:0")).split(":")[0])   # takım tanık: köyleri bilir
+		LazyFx.g("Crime").commit(LazyFx.g("Crime").ATTACK, "$places_attacked_village_team_road$", at0, String(tm.get("key", "konoha:0")).split(":")[0])   # takım tanık: köyleri bilir
 
 
 ## Dostça düello: tek üye kendi rütbesinin gücüyle dövüşür, canı %25'e inince pes eder; kazanırsan tanışırsınız (bağ +6)
@@ -371,7 +371,7 @@ func _spar(n: Node, person: Dictionary, vid: String) -> void:
 		a = Orgs._village_arch(vid, 0, "jonin" if rank >= 2 else "chunin")
 		a["no_clan"] = true
 		LazyFx.g("Stats").npc_ninja(a, [15, 35, 60][clampi(rank, 0, 2)])
-	a["name"] = "%s (düello)" % String(person["name"])
+	a["name"] = Lang.f("clans_duel", {"given": Lang.who(person)})
 	a["respawn"] = false
 	a["look"] = (n.look as Dictionary).duplicate()
 	var at: Vector3 = n.global_position
@@ -406,5 +406,5 @@ func _spar(n: Node, person: Dictionary, vid: String) -> void:
 				fid = LazyFx.g("Friends").add_person(String(person["name"]), lk, rank, "patrol", vid, at, "")
 				person["fid"] = fid
 			LazyFx.g("Friends").add_bond(fid, 6)
-			Hud.dialog(String(person["name"]), "İyi dövüştün! Bir dahaki sefere ben kazanacağım. Yolun açık olsun.", [])
-	Hud.banner("DOSTÇA DÜELLO", String(person["name"]), Color(0.9, 0.85, 0.55))
+			Hud.dialog(String(person["name"]), "$places_fought_well_next_time_ill$", [])
+	Hud.banner("$clans_friendly_duel$", String(person["name"]), Color(0.9, 0.85, 0.55))

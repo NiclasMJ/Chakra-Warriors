@@ -282,7 +282,7 @@ static func _smash(who: Node3D, c: Vector3, r: float, dmg: float, tg, extra: Dic
 	if _stuck(tg):
 		info["dmg"] = dmg * 1.35
 		info["stun"] = maxf(float(info.get("stun", 0.0)), 0.9)
-		Combat.popup_text(c + Vector3.UP * 1.6, "Kaçamadı!", Color(1.0, 0.8, 0.5))
+		Combat.popup_text(c + Vector3.UP * 1.6, "$combat_couldnt_escape$", Color(1.0, 0.8, 0.5))
 	Combat.hit_sphere(who, c, r, info)
 	Sfx.play("hit_heavy_weapon", c, 0.72, 0.95)
 	if who is Player and Game.world:

@@ -38,7 +38,7 @@ static func kur(it: Interiors) -> void:
 	var n: Node3D = (load(IC) as PackedScene).instantiate()
 	it.room.add_child(n)
 	n.global_position = it.origin + Vector3(0, 0, KAY)
-	it.act(0, 3.4 - KAY, 3.4, "exit", "[F] Yukarı tırman")   # içeri girince yazı hemen görünsün: 1,6 m iken çıkış yeri belli olmuyordu
+	it.act(0, 3.4 - KAY, 3.4, "exit", "$places_climb_back_up$")   # içeri girince yazı hemen görünsün: 1,6 m iken çıkış yeri belli olmuyordu
 	# derindeki iki merdiven: çıkmak için bütün yol geri yürünmez (2026-12-31 oyuncu bildirimi)
 	for c in [["cikmaz", Vector2(-2.6, 2.0), 2.4], ["atolye", Vector2(-2.6, -7.0), 2.1]]:
 		var od: Array = ODA[c[0]]
@@ -53,7 +53,7 @@ static func kur(it: Interiors) -> void:
 		ay.omni_range = 6.5
 		it.room.add_child(ay)
 		ay.global_position = it.L(q.x, 4.2, q.y - KAY).lerp(it.L(od[0], 4.2, od[1] - KAY), 0.3)
-		it.act(q.x, q.y - KAY, 3.0, "exit", "[F] Yukarı tırman")
+		it.act(q.x, q.y - KAY, 3.0, "exit", "$places_climb_back_up$")
 	var sh := Shader.new()
 	sh.code = ALEV
 	var mat := ShaderMaterial.new()
@@ -93,14 +93,14 @@ static func kur(it: Interiors) -> void:
 	LazyFx.g("IniLab").kur(it)
 	if LegendPaths.sahip():   # in artık oyuncunun: ustanın sediri yatak, notları masada
 		LazyFx.g("EvEsya").kur(it, "in_esya")
-		it.act(3.0, 75.4 - KAY, 1.8, "bed", "[F] Uyu (sabaha kadar, kaydet)")
-		it.act(3.0, 72.2 - KAY, 2.0, "path_mentor", "[F] Dikicinin notlarına bak", {"path": pid})
+		it.act(3.0, 75.4 - KAY, 1.8, "bed", "$interiors_f_sleep_until_morning_saves$")
+		it.act(3.0, 72.2 - KAY, 2.0, "path_mentor", "$places_read_tailors_notes$", {"path": pid})
 		return
 	var M: Dictionary = LegendPaths.usta()
-	it.person("keeper", 3.0, 75.0 - KAY, 0.0, "%s\n%s" % [M["name"], M["title"]], ["Dikiş acele sevmez.", "Eski derini kapıda bırak, burada işine yaramaz."], {"look_extra": M["look"], "y": 0.38})
+	it.person("keeper", 3.0, 75.0 - KAY, 0.0, "%s\n%s" % [M["name"], M["title"]], ["$places_stitches_hate_haste$", "$places_leave_old_skin_door_no_use$"], {"look_extra": M["look"], "y": 0.38})
 	if not LegendPaths.st_of("yilan").has("yuz"):
 		_sakal_bekle(it)
-	it.act(3.0, 72.2 - KAY, 2.4, "path_mentor", "[F] %s ile konuş" % String(M["title"]), {"path": pid})
+	it.act(3.0, 72.2 - KAY, 2.4, "path_mentor", Lang.f("interiors_f_talk", {"title": String(M["title"])}), {"path": pid})
 
 
 ## Deri değiştirme: gövdeden soyulan pullu şeritler savrulup yere serilir, orada birkaç saniye kalır (hazır efekt yok)

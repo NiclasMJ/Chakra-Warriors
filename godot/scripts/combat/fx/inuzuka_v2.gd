@@ -326,7 +326,7 @@ static func ninken(pj, c: Node3D, _t: Node3D) -> void:
 			continue
 		if n.has_meta("jujin"):                         # köpek şu an senin klonun: çağrı yeni köpek doğurmaz
 			if c is Player:
-				Hud.msg("Ninkenin şu an Jūjin Bunshin klonu; klon bitince yanına döner.", Color(0.95, 0.75, 0.6))
+				Hud.msg("$combat_ninken_currently_jujin_bunshin_clone$", Color(0.95, 0.75, 0.6))
 			return
 		n.queue_free()
 	var K = LazyFx.g("KuchiFX").al(LazyFx.g("KuchiFX").CAGRI).K   # bütün çağrılar aynı eski mührü kullanır
@@ -341,7 +341,7 @@ static func ninken(pj, c: Node3D, _t: Node3D) -> void:
 	d.vis.rotation.y = c.facing
 	inis(pj, d)
 	if c is Player:
-		Hud.msg("Ninken yanında! Düşmanlara birlikte saldırırsınız.", Color(0.9, 0.8, 0.6))
+		Hud.msg("$combat_ninken_by_side_attack_enemies$", Color(0.9, 0.8, 0.6))
 
 
 ## Köpek kısa bir yayla iner: ön pati basar, bilek geriye esner, göğüs alçalır, kalça yukarıda; sonra boyun öne uzanıp koklar
@@ -524,7 +524,7 @@ static func jujin_bunshin(pj, c: Node3D, _t: Node3D) -> void:
 	var dg = ClanMech.jujin_take(c)   # yalnız kendi köpeği; yoksa klon yok
 	if dg == null:
 		if c is Player:
-			Hud.msg("Jūjin Bunshin için ninkenin yanında olmalı.", Color(0.95, 0.75, 0.6))
+			Hud.msg("$clans_ninken_must_be_with_for$", Color(0.95, 0.75, 0.6))
 		return
 	var g: Vector3 = pj.gp(dg.global_position)
 	var yaw = float(c.facing)
@@ -590,7 +590,7 @@ static func jujin_bunshin(pj, c: Node3D, _t: Node3D) -> void:
 		if x != null:
 			LazyFx.g("Clan4FXA")._claws(pj, x, 19.7, 0.08))
 	havla(g, 1.1)
-	Hud.msg("Jūjin Bunshin: ninken sana dönüştü", Color(0.95, 0.75, 0.6))
+	Hud.msg("$clans_jujin_bunshin_ninken_transformed_into$", Color(0.95, 0.75, 0.6))
 
 
 # ================================================================== 117 Shikyaku no Jutsu
@@ -854,7 +854,7 @@ static func garoga(pj, c: Node3D, t: Node3D) -> void:
 	var d = pj.fwd(c, t)
 	var scented = tt != null and tt.has_meta("inu_scent") and float(tt.get_meta("inu_scent")) > Time.get_ticks_msec() / 1000.0
 	if c is Player and tt and not scented:
-		Hud.msg("Hedef kokuyla işaretli değil — dönerken göremezsiniz, düz gidiyor.", Color(1, 0.85, 0.4))
+		Hud.msg("$paths_target_not_scent_marked_cant$", Color(1, 0.85, 0.4))
 	var side = d.cross(UP).normalized()
 	var prs = []
 	for k in 2:
@@ -929,7 +929,7 @@ static func dainamikku_makingu(pj, c: Node3D, t: Node3D) -> void:
 				I.sac(pj, I.kiymik_mesh(), DML, tp + UP * 1.1, 9, 2.4, 0.5, 0.028, {"dus": 9.0})
 				for k in 3:
 					pj.after(k * 0.10, func(): _koku(pj, tp + UP * (0.9 + k * 0.25) + Vector3(cos(k * 2.1), 0, sin(k * 2.1)) * 0.35, 1.3))
-				Combat.popup_text(target.global_position + UP * 2.4, "İşaretlendi!", Color(1, 0.85, 0.3)))
+				Combat.popup_text(target.global_position + UP * 2.4, "$clans_marked$", Color(1, 0.85, 0.3)))
 		var sd = _duz(hz - kay).cross(UP)
 		var uc = maxf(0.10, kay.distance_to(hz) / 30.0)
 		var T = []
@@ -1071,7 +1071,7 @@ static func gatenga(pj, c: Node3D, t: Node3D) -> void:
 	const ID := "gatenga"
 	var partner: Node3D = ClanMech.dog() if c is Player else null
 	if c is Player and (partner == null or partner.global_position.distance_to(c.global_position) > 20.0):
-		Hud.msg("Gatenga ninkenle birlikte yapılır — ninkenin yakında olmalı.", Color(0.9, 0.9, 0.95))
+		Hud.msg("$paths_gatenga_done_together_with_ninken$", Color(0.9, 0.9, 0.95))
 		return
 	var tt = pj.tg(c, t, 12.0)
 	pj.busy(c, 1.2)

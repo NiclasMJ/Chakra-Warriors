@@ -96,7 +96,7 @@ static func konoha_reppu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		KA.koy(pj, KA.kur(ID, "supur", 1.0), pj.gp(c.global_position), _duz(d))
 		for e in pj.mhit(c, c.global_position + d * 1.0 + UP * 0.3, 1.6, pj.inf(c, ID, 0.9, {"knock": 3.0, "kind": "heavy"})):
 			pj.st(e, "stun", 1.2)
-			Combat.popup_text(e.global_position + UP * 2.0, "Ayağı alındı!", LEAF))
+			Combat.popup_text(e.global_position + UP * 2.0, "$paths_its_foot_was_taken$", LEAF))
 	Sfx.play("whoosh", c.global_position, 1.0, 0.5)
 
 

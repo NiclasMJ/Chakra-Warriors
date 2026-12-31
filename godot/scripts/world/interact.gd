@@ -45,20 +45,20 @@ func nearest(p: Vector3) -> Dictionary:
 ## Haritada gösterilecek önemli yerler: [ad, kısa harf, renk]
 const LANDMARKS := {
 	"weapon_shop": ["Silah Dükkânı", "S", Color(0.85, 0.85, 0.9)], "shop_weapons": ["Silah Dükkânı", "S", Color(0.85, 0.85, 0.9)],
-	"pharmacy": ["Eczane", "E", Color(0.45, 0.95, 0.55)], "shop_items": ["Pazar / Eczane", "E", Color(0.45, 0.95, 0.55)],
-	"tailor": ["Terzi", "T", Color(0.95, 0.6, 0.85)], "berber": ["Berber", "B", Color(0.95, 0.72, 0.6)], "scrolls": ["Parşömenci", "P", Color(0.95, 0.8, 0.4)], "shop_scrolls": ["Parşömenci", "P", Color(0.95, 0.8, 0.4)], "bbq": ["Yakiniku", "Y", Color(1, 0.55, 0.3)], "ramen": ["Ramen", "R", Color(1, 0.75, 0.3)],
-	"teahouse": ["Çay Evi", "Ç", Color(0.95, 0.7, 0.75)], "inn": ["Han", "H", Color(0.55, 0.75, 1)], "inn_sleep": ["Han", "H", Color(0.55, 0.75, 1)],
-	"hospital": ["Hastane", "+", Color(1, 0.35, 0.35)], "graveyard": ["Mezarlık", "M", Color(0.75, 0.75, 0.85)], "hokage": ["Kage Kulesi / Görevler", "G", Color(1, 0.85, 0.2)], "kage": ["Kage Kulesi / Görevler", "G", Color(1, 0.85, 0.2)],
-	"mission_board": ["Görev Masası", "G", Color(1, 0.85, 0.2)], "bounty_board": ["Aranıyor Panosu", "A", Color(1, 0.4, 0.3)],
-	"academy": ["Akademi", "A", Color(0.6, 0.85, 1)], "training": ["Antrenman Alanı", "Ö", Color(0.7, 1, 0.6)],
-	"trainer": ["Hoca", "Ö", Color(0.7, 1, 0.6)], "home_player": ["Evin", "⌂", Color(1, 1, 1)], "contract_keeper": ["Sözleşme Ustası", "Ç", Color(0.8, 0.6, 1)], "contract_hall": ["Sözleşme Ustası", "Ç", Color(0.8, 0.6, 1)],
-	"chunin_exam": ["Chūnin Sınavı", "C", Color(1, 0.6, 0.2)], "shrine": ["Tapınak", "⛩", Color(1, 0.5, 0.4)],
-	"invest_site": ["Köy yatırımı", "◆", Color(1, 0.82, 0.35)],
-	"kok_lab": ["Kök'ün Terk Edilmiş Laboratuvarı", "根", Color(0.45, 0.95, 0.62)],
-	"rogue_hideout": ["Sığınak", "⌂", Color(0.85, 0.45, 0.35)],
-	"gamble": ["Kumarhane", "賭", Color(1.0, 0.78, 0.3)],
-	"anbu": ["ANBU Karargâhı / Görevler", "暗", Color(0.75, 0.8, 0.9)],
-	"aka_gate": ["Mühürlü kaya", "禁", Color(0.85, 0.15, 0.18)], "aka_tag": ["Mühür etiketi", "禁", Color(0.95, 0.55, 0.3)],
+	"pharmacy": ["Eczane", "E", Color(0.45, 0.95, 0.55)], "shop_items": ["$places_market_pharmacy$", "E", Color(0.45, 0.95, 0.55)],
+	"tailor": ["Terzi", "T", Color(0.95, 0.6, 0.85)], "berber": ["Berber", "B", Color(0.95, 0.72, 0.6)], "scrolls": ["$progress_scroll_seller$", "P", Color(0.95, 0.8, 0.4)], "shop_scrolls": ["$progress_scroll_seller$", "P", Color(0.95, 0.8, 0.4)], "bbq": ["Yakiniku", "Y", Color(1, 0.55, 0.3)], "ramen": ["Ramen", "R", Color(1, 0.75, 0.3)],
+	"teahouse": ["$places_tea_house$", "$places_t$", Color(0.95, 0.7, 0.75)], "inn": ["Han", "H", Color(0.55, 0.75, 1)], "inn_sleep": ["Han", "H", Color(0.55, 0.75, 1)],
+	"hospital": ["$kage_hospital$", "+", Color(1, 0.35, 0.35)], "graveyard": ["$places_cemetery$", "M", Color(0.75, 0.75, 0.85)], "hokage": ["$places_kage_tower_missions$", "G", Color(1, 0.85, 0.2)], "kage": ["$places_kage_tower_missions$", "G", Color(1, 0.85, 0.2)],
+	"mission_board": ["$missions_mission_desk_3$", "G", Color(1, 0.85, 0.2)], "bounty_board": ["$places_wanted_board$", "A", Color(1, 0.4, 0.3)],
+	"academy": ["$friends_academy$", "A", Color(0.6, 0.85, 1)], "training": ["$friends_training_ground$", "Ö", Color(0.7, 1, 0.6)],
+	"trainer": ["$places_teacher$", "Ö", Color(0.7, 1, 0.6)], "home_player": ["$menus_home$", "⌂", Color(1, 1, 1)], "contract_keeper": ["$beasts_contract_master$", "$places_t$", Color(0.8, 0.6, 1)], "contract_hall": ["$beasts_contract_master$", "$places_t$", Color(0.8, 0.6, 1)],
+	"chunin_exam": ["$world_chunin_exam_2$", "C", Color(1, 0.6, 0.2)], "shrine": ["$progress_shrine$", "⛩", Color(1, 0.5, 0.4)],
+	"invest_site": ["$places_village_investment$", "◆", Color(1, 0.82, 0.35)],
+	"kok_lab": ["$eyes_roots_abandoned_laboratory$", "根", Color(0.45, 0.95, 0.62)],
+	"rogue_hideout": ["$menus_hideout$", "⌂", Color(0.85, 0.45, 0.35)],
+	"gamble": ["$places_gambling_house$", "賭", Color(1.0, 0.78, 0.3)],
+	"anbu": ["$places_anbu_hq_missions$", "暗", Color(0.75, 0.8, 0.9)],
+	"aka_gate": ["$places_sealed_rock$", "禁", Color(0.85, 0.15, 0.18)], "aka_tag": ["$places_seal_tag$", "禁", Color(0.95, 0.55, 0.3)],
 }
 ## Haritanın yan listesinde uzaklığa bakılmadan hep üstte gösterilen köy yerleri
 const IMPORTANT := ["academy", "hokage", "kage", "mission_board", "hospital", "training", "trainer", "home_player", "chunin_exam", "contract_keeper", "contract_hall", "bounty_board", "inn", "inn_sleep", "gamble", "anbu"]
@@ -99,6 +99,6 @@ func landmarks(center: Vector3, radius: float) -> Array:
 		if not dup:
 			var lname: String = LANDMARKS[key][0]
 			if key == "kage" and Progress.minor_leader(String(it.get("vid", "konoha"))):
-				lname = "Köy Meclisi / Görevler"   # küçük köy: Kage yok, Osa'nın meclisi
+				lname = "$places_village_council_missions$"   # küçük köy: Kage yok, Osa'nın meclisi
 			out.append({"pos": p, "name": lname, "glyph": glyph(key), "col": LANDMARKS[key][2], "important": key in IMPORTANT})
 	return out

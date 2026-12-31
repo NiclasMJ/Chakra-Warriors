@@ -1022,7 +1022,7 @@ static func _bind(c: Node3D, d: Dictionary, t: Node3D, v: String, debuff: bool) 
 	var tg = _target_in_range(c, t, 18.0 + tier * 2.0)
 	if tg == null:
 		if c is Player:
-			Hud.msg("Bağlanacak hedef yok.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_no_target_bind_2$", Color(0.8, 0.8, 0.8))
 		return
 	var dur = 1.8 + tier * 0.45
 	if debuff:
@@ -1211,8 +1211,8 @@ static func _summon(c: Node3D, d: Dictionary) -> void:
 static func construct_kind(d: Dictionary) -> String:
 	var full = (String(d.get("name_en", "")) + " " + String(d.get("name", "")) + " " + String(d.get("id", ""))).to_lower()
 	for pair in [["puppet", "puppet"], ["kugutsu", "puppet"], ["chikamatsu", "puppet"], ["kukla", "puppet"],
-			["drawing", "ink"], [" giga", "ink"], ["mürekkep", "ink"], ["golem", "golem"], ["gōremu", "golem"], ["iwa kyojin", "golem"],
-			["hornet", "bee"], ["giant bee", "bee"], ["dev arı", "bee"]]:
+			["drawing", "ink"], [" giga", "ink"], ["$combat_ink_2$", "ink"], ["golem", "golem"], ["gōremu", "golem"], ["iwa kyojin", "golem"],
+			["hornet", "bee"], ["giant bee", "bee"], ["$combat_giant_bee$", "bee"]]:
 		if full.contains(pair[0]):
 			return pair[1]
 	return ""
@@ -1241,7 +1241,7 @@ static func _buff(c: Node3D, d: Dictionary, kind: String) -> void:
 	FX.ring(c.global_position + Vector3.UP * 0.2, col, 4.0 + tier, 0.4)
 	_buff_look(c, d, col, dur)
 	if c is Player:
-		Hud.msg("%s: %d sn" % [String(d.get("name", "")).split(" (")[0], int(dur)], col.lightened(0.3))
+		Hud.msg(Lang.f("combat_s", {"who": Lang.head(String(d.get("name", "")), " ("), "dur": int(dur)}), col.lightened(0.3))
 	Sfx.play("seal", c.global_position, 0.8)
 
 

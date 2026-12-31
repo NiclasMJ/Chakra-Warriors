@@ -204,9 +204,9 @@ static func _inn(b: Builder, node: Node3D, p: Dictionary, rng: RandomNumberGener
 	load("res://scripts/world/rural_bl.gd").poi(b, p, p["t"])
 	var fo = Builder.rot(0, -8.5, yaw)
 	var gy = _ground(b, fo.x, fo.y)
-	b.interact(Vector3(fo.x, gy, fo.y), 5, "teahouse", "[F] %s: yemek ye (20 Ryō)" % p["name"])
+	b.interact(Vector3(fo.x, gy, fo.y), 5, "teahouse", Lang.f("places_f_eat_20_ryo", {"who": Lang.who(p)}))
 	var io = Builder.rot(-6, -7, yaw)
-	b.interact(Vector3(io.x, gy, io.y), 3.5, "inn_sleep", "[F] %s: odada uyu (30 Ryō, oyun kaydedilir)" % p["name"])
+	b.interact(Vector3(io.x, gy, io.y), 3.5, "inn_sleep", Lang.f("places_f_sleep_room_30_ryo", {"who": Lang.who(p)}))
 	_villager(node, b, "vendor", Vector3(fo.x, 0, fo.y - 1.5), [])
 	for i in 2:
 		_villager(node, b, "sitter", Vector3(-4 + i * 8, 0, -10), [])
@@ -249,7 +249,7 @@ static func _shrine(b: Builder, p: Dictionary, rng: RandomNumberGenerator) -> vo
 	for k in 3:
 		var to = Builder.rot(0, -13.0 - k * 6.0, yaw)
 		BuildFeatures._torii(b, to.x, to.y, _ground(b, to.x, to.y), yaw, 0.9)
-	b.interact(Vector3(fo.x, gy, fo.y - 1.5), 4.0, "shrine", "[F] %s: dua et" % p["name"])
+	b.interact(Vector3(fo.x, gy, fo.y - 1.5), 4.0, "shrine", Lang.f("places_f_pray", {"who": Lang.who(p)}))
 
 
 # ------------------------------------------------------------------ kaplıca: kayalarla çevrili sıcak havuz + buhar
@@ -257,7 +257,7 @@ static func _onsen(b: Builder, node: Node3D, p: Dictionary, rng: RandomNumberGen
 	var gy = _ground(b, 0, 0)
 	load("res://scripts/world/rural_bl.gd").poi(b, p, p["t"])
 	Steam.add(b.w(Vector3(0, gy + 0.6, 0)))
-	b.interact(Vector3(0, gy, -10), 6.0, "onsen", "[F] %s: sıcak suya gir" % p["name"])
+	b.interact(Vector3(0, gy, -10), 6.0, "onsen", Lang.f("places_f_enter_hot_water", {"who": Lang.who(p)}))
 	_villager(node, b, "sitter", Vector3(14, 0, -5), [])
 
 
@@ -274,7 +274,7 @@ static func _checkpoint(b: Builder, node: Node3D, p: Dictionary, rng: RandomNumb
 	load("res://scripts/world/rural_bl.gd").poi(b, p, p["t"])
 	for i in 2:
 		_villager(node, b, "patrol", Vector3((-3 + i * 6), 0, -4), [Vector3(-4, 0, -4), Vector3(4, 0, -4), Vector3(0, 0, 6)])
-	b.interact(Vector3(0, gy, -3), 4.0, "gate", "[F] Sınır nöbetçisiyle konuş")
+	b.interact(Vector3(0, gy, -3), 4.0, "gate", "$places_f_talk_border_guard$")
 
 
 static func _tower(b: Builder, node: Node3D, p: Dictionary, rng: RandomNumberGenerator) -> void:

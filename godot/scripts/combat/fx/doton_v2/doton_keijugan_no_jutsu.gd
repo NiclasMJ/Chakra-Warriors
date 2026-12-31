@@ -26,7 +26,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 	var vis := Node3D.new()
 	if not v.is_empty():
 		_surekli(v, vis)   # uçuş sistemi vis'i oyuncuya ekleyince döngü başlar (ready)
-	c.start_flight("light", {"speed": 13.0, "lift": 9.0, "drain": 3.0, "vis": vis, "name": "Hafif Kaya"})
+	c.start_flight("light", {"speed": 13.0, "lift": 9.0, "drain": 3.0, "vis": vis, "name": "$clans_light_rock$"})
 	if not v.is_empty():
 		vis.tree_exiting.connect(func(): _cikis(v, c))
 

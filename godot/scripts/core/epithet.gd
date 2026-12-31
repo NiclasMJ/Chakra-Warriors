@@ -8,37 +8,37 @@ extends RefCounted
 const EVERY := 45.0
 const FAME_MIN := 25
 
-## anahtar: [TR kalıp, EN kalıp]  (%s = oyuncunun adı; jutsu kalıbında ikinci %s teknik adı)
+## lakap kimliği: yazının anahtarı ({name} = anılan kişi, {art} = canavar / teknik adı)
 const T := {
-	"rinnegan": ["Rinnegan'lı %s", "%s of the Rinnegan"],
-	"ems": ["Ebedî Göz %s", "%s of the Eternal Eye"],
-	"mangekyo": ["Mangekyō'lu %s", "%s of the Mangekyō"],
-	"sharingan": ["Sharingan %s", "%s of the Sharingan"],
-	"byakugan": ["Her Şeyi Gören %s", "%s the All-Seeing"],
-	"tenseigan": ["Ak Ay %s", "%s of the Pale Moon"],
-	"jogan": ["Ak Göz %s", "%s of the Pure Eye"],
-	"ketsuryugan": ["Kan Gözlü %s", "%s of the Blood Eye"],
-	"jin": ["%s Taşıyıcısı %s", "%s, Host of the %s"],
-	"thousand": ["Bin Jutsu'lu %s", "%s of a Thousand Jutsu"],
-	"jutsu": ["%s %s", "%s of the %s"],
-	"katon": ["Kızıl Alev %s", "%s the Crimson Flame"],
-	"suiton": ["Sisli %s", "%s of the Mist Tide"],
-	"raiton": ["Şimşek %s", "%s the Lightning"],
-	"fuuton": ["Kasırga %s", "%s the Whirlwind"],
-	"doton": ["Dağ %s", "%s the Mountain"],
-	"taijutsu": ["Demir Yumruk %s", "%s the Iron Fist"],
-	"kenjutsu": ["Kılıç %s", "%s the Blade"],
-	"genjutsu": ["İllüzyoncu %s", "%s of Illusions"],
-	"fuinjutsu": ["Mühürcü %s", "%s the Sealer"],
-	"iryo": ["Şifalı Eller %s", "%s of the Healing Hands"],
-	"senjutsu": ["Sennin %s", "%s the Sage"],
-	"kuchiyose": ["Çağırıcı %s", "%s the Summoner"],
-	"shurikenjutsu": ["Bin Bıçak %s", "%s of a Thousand Blades"],
-	"hiz": ["Şimşek Adımlı %s", "%s the Flash"],
-	"blood": ["Kanlı %s", "Bloody %s"],
-	"hunter": ["Kaçak Avcısı %s", "%s the Rogue Hunter"],
-	"akatsuki": ["Kızıl Bulut %s", "%s of the Red Clouds"],
-	"gentle": ["Yumuşak Yumruk %s", "%s of the Gentle Fist"],
+	"rinnegan": "$talk_epithet_rinnegan$",
+	"ems": "$talk_epithet_ems$",
+	"mangekyo": "$talk_epithet_mangekyo$",
+	"sharingan": "$talk_epithet_sharingan$",
+	"byakugan": "$talk_epithet_byakugan$",
+	"tenseigan": "$talk_epithet_tenseigan$",
+	"jogan": "$talk_epithet_jogan$",
+	"ketsuryugan": "$talk_epithet_ketsuryugan$",
+	"jin": "$talk_epithet_jin$",
+	"thousand": "$talk_epithet_thousand$",
+	"jutsu": "$talk_epithet_jutsu$",
+	"katon": "$talk_epithet_katon$",
+	"suiton": "$talk_epithet_suiton$",
+	"raiton": "$talk_epithet_raiton$",
+	"fuuton": "$talk_epithet_fuuton$",
+	"doton": "$talk_epithet_doton$",
+	"taijutsu": "$talk_epithet_taijutsu$",
+	"kenjutsu": "$talk_epithet_kenjutsu$",
+	"genjutsu": "$talk_epithet_genjutsu$",
+	"fuinjutsu": "$talk_epithet_fuinjutsu$",
+	"iryo": "$talk_epithet_iryo$",
+	"senjutsu": "$talk_epithet_senjutsu$",
+	"kuchiyose": "$talk_epithet_kuchiyose$",
+	"shurikenjutsu": "$talk_epithet_shurikenjutsu$",
+	"hiz": "$talk_epithet_hiz$",
+	"blood": "$talk_epithet_blood$",
+	"hunter": "$talk_epithet_hunter$",
+	"akatsuki": "$talk_epithet_akatsuki$",
+	"gentle": "$talk_epithet_gentle$",
 }
 
 
@@ -71,28 +71,21 @@ static func text() -> String:
 static func text_for(k: String, arg: String, nm: String) -> String:
 	if k == "" or not T.has(k):
 		return ""
-	var en: bool = L().is_en()
-	var tpl: String = T[k][1 if en else 0]
-	if k == "jin":
-		var bn: String = L().t(arg)
-		return tpl % ([nm, bn] if en else [bn, nm])
-	if k == "jutsu":
-		return tpl % ([nm, arg] if en else [arg, nm])
-	return tpl % nm
+	return Lang.f(String(T[k]), {"name": nm, "art": arg})
 
 
 # ====================================================================== kazanılan lakaplar + seçim
 ## Kilitli lakabın şartı (candidates() eşikleriyle aynı)
 const HINT := {
-	"rinnegan": "Rinnegan'ı uyandır", "ems": "Ebedî Mangekyō Sharingan'a ulaş", "mangekyo": "Mangekyō Sharingan'ı uyandır",
-	"sharingan": "Sharingan'ı uyandır", "byakugan": "Byakugan'ı uyandır", "tenseigan": "Tenseigan'ı uyandır", "jogan": "Jōgan'ı uyandır",
-	"ketsuryugan": "Ketsuryūgan'ı uyandır", "jin": "Bir kuyruklu canavar taşı", "thousand": "60 teknik öğren",
-	"jutsu": "Tek bir tekniği 120 kez kullan (atışlarının dörtte biri)", "katon": "Katon ustalığı 60", "suiton": "Suiton ustalığı 60",
-	"raiton": "Raiton ustalığı 60", "fuuton": "Fūton ustalığı 60", "doton": "Doton ustalığı 60", "taijutsu": "Taijutsu ustalığı 60",
-	"kenjutsu": "Kenjutsu ustalığı 60", "genjutsu": "Genjutsu ustalığı 60", "fuinjutsu": "Fūinjutsu ustalığı 60",
-	"iryo": "Iryō ninjutsu ustalığı 60", "senjutsu": "Senjutsu ustalığı 60", "kuchiyose": "Kuchiyose ustalığı 60",
-	"shurikenjutsu": "Shurikenjutsu ustalığı 60", "hiz": "Hız ustalığı 60", "blood": "150 düşman öldür",
-	"hunter": "Bingo Kitabı'ndan 5 kaçak yakala", "akatsuki": "Akatsuki'ye katıl", "gentle": "Hyūga olarak taijutsu ustalığı 60",
+	"rinnegan": "$talk_awaken_rinnegan$", "ems": "$talk_attain_eternal_mangekyo_sharingan$", "mangekyo": "$talk_awaken_mangekyo_sharingan$",
+	"sharingan": "$talk_awaken_sharingan$", "byakugan": "$talk_awaken_byakugan$", "tenseigan": "$talk_awaken_tenseigan$", "jogan": "$talk_awaken_jogan$",
+	"ketsuryugan": "$talk_awaken_ketsuryugan$", "jin": "$talk_host_tailed_beast$", "thousand": "$talk_learn_60_jutsu$",
+	"jutsu": "$talk_use_one_jutsu_120_times$", "katon": "$talk_katon_mastery_60$", "suiton": "$talk_suiton_mastery_60$",
+	"raiton": "$talk_raiton_mastery_60$", "fuuton": "$talk_futon_mastery_60$", "doton": "$talk_doton_mastery_60$", "taijutsu": "$talk_taijutsu_mastery_60$",
+	"kenjutsu": "$talk_kenjutsu_mastery_60$", "genjutsu": "$talk_genjutsu_mastery_60$", "fuinjutsu": "$talk_fuinjutsu_mastery_60$",
+	"iryo": "$talk_iryo_ninjutsu_mastery_60$", "senjutsu": "$talk_senjutsu_mastery_60$", "kuchiyose": "$talk_kuchiyose_mastery_60$",
+	"shurikenjutsu": "$talk_shurikenjutsu_mastery_60$", "hiz": "$talk_speed_mastery_60$", "blood": "$talk_kill_150_enemies$",
+	"hunter": "$talk_catch_5_rogues_from_bingo$", "akatsuki": "$talk_join_akatsuki$", "gentle": "$talk_taijutsu_mastery_60_as_hyuga$",
 }
 
 
@@ -136,11 +129,11 @@ static func choice_index() -> int:
 static func choice_label(c: Dictionary) -> String:
 	if bool(c["lock"]):
 		var nm := text_for(String(c["k"]), "?", given()) if String(c["k"]) in ["jin", "jutsu"] else text_for(String(c["k"]), "", given())
-		return L().t("Kilitli: «%s» — %s") % [nm, L().t(String(HINT[String(c["k"])]))]
+		return Lang.tf("talk_locked", {"who": nm, "hint": L().t(String(HINT[String(c["k"])]))})
 	if String(c["k"]) == "":
 		var cur := text() if bool(D().get("auto", true)) else ""
-		return L().t("Lakap: dünya seçsin") + (" («%s»)" % cur if cur != "" else "")
-	return L().t("Lakap: «%s»") % text_for(String(c["k"]), String(c["arg"]), given())
+		return L().t("$talk_epithet_let_world_choose$") + (" («%s»)" % cur if cur != "" else "")
+	return Lang.tf("talk_epithet", {"arg": text_for(String(c["k"]), String(c["arg"]), given())})
 
 
 ## Oyuncu lakabını seçer (kilitli olan seçilemez). "" = dünya seçsin
@@ -181,7 +174,7 @@ static func candidates() -> Array:
 			break
 	var held: Array = TailedBeasts.held()
 	if not held.is_empty():
-		out.append([90.0, "jin", String(LazyFx.g("BeastModels").INFO.get(String(held[0]), {}).get("name", String(held[0]))).split(" — ")[0]])
+		out.append([90.0, "jin", Lang.head(String(LazyFx.g("BeastModels").INFO.get(String(held[0]), {}).get("name", String(held[0]))), " — ")])
 	var nl: int = (pr.get("learned", []) as Array).size()
 	if nl >= 60:
 		out.append([40.0 + nl * 0.4, "thousand", ""])
@@ -194,7 +187,7 @@ static func candidates() -> Array:
 		if best == "" or int(jc[j]) > int(jc[best]):
 			best = j
 	if best != "" and int(jc[best]) >= 120 and float(jc[best]) >= tot * 0.25 and Data.jutsu.has(best):
-		out.append([55.0 + int(jc[best]) * 0.05, "jutsu", String(Data.jutsu[best].get("name", best)).split(" (")[0].split(": ")[-1]])   # "Katon: Gōkakyū" -> "Gōkakyū"
+		out.append([55.0 + int(jc[best]) * 0.05, "jutsu", Lang.tail(Lang.head(String(Data.jutsu[best].get("name", best)), " ("), ": ")])   # "Katon: Gōkakyū" -> "Gōkakyū"
 	# en yüksek ustalık dalı / doğa (yalnız belirgin üstünse)
 	for k in ["taijutsu", "kenjutsu", "genjutsu", "fuinjutsu", "iryo", "senjutsu", "kuchiyose", "shurikenjutsu", "hiz"]:
 		var v: float = M.get_v(pr, k)
@@ -242,12 +235,12 @@ static func tick(dt: float) -> void:
 	if not bool(d.get("auto", true)):
 		# oyuncu kendi seçtiği lakapla anılır: dünya değiştirmez, yalnız yeni açılanı haber verir
 		for c in fresh:
-			Hud.msg(L().t("Yeni lakap açıldı: «%s». Ninja menüsünün üstünden seçebilirsin.") % text_for(String(c[1]), String(c[2]), given()), Color(1, 0.82, 0.45), 6.0)
+			Hud.msg(Lang.tf("talk_new_epithet_unlocked_can_choose", {"given": text_for(String(c[1]), String(c[2]), given())}), Color(1, 0.82, 0.45), 6.0)
 		if bool(d.get("pending", false)):
 			_announce()
 		return
 	if fresh.size() > 1 or (fresh.size() == 1 and fresh[0] != top):
-		Hud.msg(L().t("Yeni lakap açıldı. Ninja menüsünün üstünden hangisiyle anılacağını seçebilirsin."), Color(1, 0.82, 0.45), 6.0)
+		Hud.msg(L().t("$talk_new_epithet_unlocked_at_top$"), Color(1, 0.82, 0.45), 6.0)
 	# değişim: ilk lakap ya da yenisi belirgin üstün (eski lakap hâlâ adaysa %25 fark) ve en az ~10 dk geçti
 	var cur_score := 0.0
 	for c in cs:
@@ -280,10 +273,10 @@ static func _announce() -> void:
 		return
 	d["pending"] = false
 	var nick := text()
-	var lines := ["Bak! «%s»! Herkes seni konuşuyor.", "Sen... «%s» değil misin?", "«%s» geçiyor! Adın her yerde."]
-	best.say(L().t(String(lines.pick_random())) % nick, 4.0)
-	Hud.banner(L().t("YENİ LAKAP"), L().t("Dünya artık seni «%s» diye anıyor.") % nick, Color(1, 0.82, 0.45))
-	LazyFx.g("Journal").add(L().t("Dünya artık seni «%s» diye anıyor.") % nick, "milestone")
+	var lines := ["$talk_look_everyones_talking_about$", "$talk_arent$", "$talk_passing_by_name_everywhere$"]
+	best.say(Lang.t(Lang.fmt(String(lines.pick_random()), nick)), 4.0)
+	Hud.banner(L().t("$talk_new_epithet$"), Lang.tf("talk_world_now_calls", {"nick": nick}), Color(1, 0.82, 0.45))
+	LazyFx.g("Journal").add(Lang.f("talk_world_now_calls", {"nick": nick}), "milestone")
 
 
 ## Köylünün / yabancının sözüne lakap (Talk / Renown kullanır): "" = yok ya da bu sefer anmadı
@@ -291,7 +284,7 @@ static func greet(chance := 0.3) -> String:
 	var nick := text()
 	if nick == "" or randf() > chance:
 		return ""
-	return L().t(["«%s»! Seni görmek ne güzel.", "Herkes seni «%s» diye anıyor.", "«%s»... Hikâyelerin bize kadar ulaştı.", "Sen «%s» olmalısın, değil mi?"].pick_random()) % nick
+	return Lang.t(Lang.fmt(["$talk_its_good_see$", "$talk_everyone_calls$", "$talk_stories_have_reached_even_us$", "$talk_must_be_right$"].pick_random(), nick))
 
 
 # ====================================================================== lakabın yaşamı (yol devredildikten sonra)
@@ -341,7 +334,7 @@ static func pass_on(me: Dictionary, p: Dictionary, old_name: String) -> void:
 		me["epithet"] = e
 		if k == "iryo":
 			me["medic"] = true   # Friends.arch: Shōsen bilir, iryōnin kıyafeti
-		Friends.log_event(me, "Dünya onu «%s» diye anıyor" % text_for(k, String(e["arg"]), old_name.split(" ")[-1]))
+		Friends.log_event(me, Lang.f("talk_world_knows_them_as", {"arg": text_for(k, String(e["arg"]), old_name.split(" ")[-1])}))
 	Game.profile["epithet"] = {"key": "", "arg": "", "score": 0.0, "pending": false, "t": Time.get_unix_time_from_system(), "earned": []}
 	p["jcast"] = {}   # imza teknik sayacı eski bedenin; mirasçı kendi imzasını kendisi kazanır
 
@@ -419,10 +412,10 @@ static func _hunt(id: String, f: Dictionary) -> bool:
 	f["job_until"] = now + 420.0
 	if randf() > clampf(0.55 + float(fp - int(e.get("level", 50))) / 80.0, 0.15, 0.92):
 		if LazyFx.g("KinDrama").is_family(id):
-			Friends.injure(id, "Kaçak avında %s'ye yenildi" % who)
+			Friends.injure(id, Lang.f("talk_defeated_by_rogue_hunt", {"who": who}))
 		else:
 			f["away"] = now + 300.0
-			Friends.log_event(f, "Kaçak avında %s'ye yenildi, yaralı döndü" % who)
+			Friends.log_event(f, Lang.f("talk_defeated_by_rogue_hunt_came", {"who": who}))
 		return true
 	f["away"] = now + randf_range(180.0, 360.0)   # avdan dönüş yolu
 	f["bounties"] = int(f.get("bounties", 0)) + 1
@@ -430,16 +423,16 @@ static func _hunt(id: String, f: Dictionary) -> bool:
 	if not p.is_empty() and key == "hunter" and randf() < 0.6:
 		# kaçak avcısı canlı yakalar (kanon: av ninjaları), hapishaneye teslim eder
 		var C = LazyFx.g("Capture")
-		C.npc_jail(p, C._npc_where(p, false), "%s yakaladı" % String(f["name"]))
-		Friends.log_event(f, "Bingo kaçağı %s'yi yakalayıp teslim etti (%d Ryō ödül)" % [who, bounty])
+		C.npc_jail(p, C._npc_where(p, false), Lang.f("talk_caught_by", {"who": Lang.who(f)}))
+		Friends.log_event(f, Lang.f("talk_caught_bingo_rogue_handed_them", {"who": who, "bounty": bounty}))
 	else:
 		e["status"] = "dead"
 		e["tracked"] = false
 		if not p.is_empty() and WorldPeople.alive(p):
-			WorldPeople._die(p, "%s tarafından avlandı" % String(f["name"]))
-		Friends.log_event(f, "Bingo kaçağı %s'yi avladı (%d Ryō ödül)" % [who, bounty])
-	f["news"] = L().t("Bingo Kitabı'ndan bir isim daha sildim: %s. Eski alışkanlıklar kolay bırakılmıyor.") % who
-	Hud.msg(L().t("Haber: «%s» bir Bingo kaçağını avladı: %s") % [_nick(f), who], Color(0.95, 0.8, 0.5), 6.0)
+			WorldPeople._die(p, Lang.f("talk_hunted_down_by", {"who": Lang.who(f)}))
+		Friends.log_event(f, Lang.f("talk_hunted_down_bingo_rogue_ryo", {"who": who, "bounty": bounty}))
+	f["news"] = Lang.f("talk_crossed_another_name_out_bingo", {"who": who})
+	Hud.msg(Lang.tf("talk_news_hunted_down_bingo_rogue", {"nick": _nick(f), "who": who}), Color(0.95, 0.8, 0.5), 6.0)
 	return true
 
 
@@ -455,20 +448,20 @@ static func _heal(id: String, f: Dictionary) -> void:
 		if oid != id and Friends.in_hospital_raw(o) and float(o.get("away", 0.0)) > now + 60.0:
 			o["away"] = now + 60.0
 			o["inj_away"] = o["away"]
-			Friends.log_event(o, "%s'nin elleriyle erken iyileşti" % String(f["name"]))
+			Friends.log_event(o, Lang.f("talk_recovered_early_thanks_hands", {"who": Lang.who(f)}))
 			n += 1
 	var vid := String(f.get("village", Progress.home()))
 	for q in WorldPeople.all().values():
 		if String(q.get("village", "")) == vid and WorldPeople.alive(q) and WorldDay.hurt(q):
 			q["hurt_t"] = Aging.clock()
-			WorldPeople.log_event(q, "Hastanede %s tarafından iyileştirildi" % String(f["name"]))
+			WorldPeople.log_event(q, Lang.f("talk_healed_at_hospital_by", {"who": Lang.who(f)}))
 			n += 1
 	if n == 0:
-		Friends.log_event(f, "Hastanede nöbet tuttu")
+		Friends.log_event(f, "$talk_kept_watch_at_hospital$")
 		return
-	Friends.log_event(f, "Hastanede %d yaralıyı iyileştirdi" % n)
-	f["news"] = L().t("Hastanede %d yaralı vardı, hepsi ayakta. Ellerim hâlâ iş görüyor.") % n
-	Hud.msg(L().t("Haber: «%s» hastanede %d yaralıyı iyileştirdi.") % [_nick(f), n], Color(0.6, 1.0, 0.75), 6.0)
+	Friends.log_event(f, Lang.f("talk_healed_wounded_at_hospital", {"n": n}))
+	f["news"] = Lang.f("talk_there_were_wounded_at_hospital", {"n": n})
+	Hud.msg(Lang.tf("talk_news_healed_wounded_at_hospital", {"nick": _nick(f), "n": n}), Color(0.6, 1.0, 0.75), 6.0)
 
 
 ## Doğasına (oyuncuyla aynı kural: tekniğin tüm doğaları onda olmalı), Güç'üne ve lakabının dalına uyan, öğretmenden /
@@ -505,9 +498,9 @@ static func _learn(f: Dictionary) -> bool:
 	var nj := String(pool.pick_random())
 	kn.append(nj)
 	var nm := String(Data.jutsu[nj].get("name", nj))
-	Friends.log_event(f, "Yeni bir teknik öğrendi: %s (%d teknik)" % [nm, kn.size()])
-	f["news"] = L().t("Yeni bir teknik çözdüm: %s. Öğrenmenin yaşı yok.") % nm
-	Hud.msg(L().t("Haber: «%s» yeni bir teknik öğrendi: %s") % [_nick(f), nm], Color(0.7, 0.85, 1.0), 6.0)
+	Friends.log_event(f, Lang.f("talk_learned_new_jutsu_jutsu", {"who": nm, "n": kn.size()}))
+	f["news"] = Lang.f("talk_ive_figured_out_new_jutsu", {"who": nm})
+	Hud.msg(Lang.tf("talk_news_learned_new_jutsu", {"nick": _nick(f), "who": nm}), Color(0.7, 0.85, 1.0), 6.0)
 	_train(f, false)
 	return true
 
@@ -521,4 +514,4 @@ static func _train(f: Dictionary, log_it := true) -> void:
 		return
 	f["pupil_lv"] = minf(float(cap), lv + randf_range(1.0, 2.5))
 	if log_it:
-		Friends.log_event(f, "Antrenmanda kendini zorladı (Güç %d)" % int(f["pupil_lv"]))
+		Friends.log_event(f, Lang.f("talk_pushed_themselves_training_power", {"pupil_lv": int(f["pupil_lv"])}))

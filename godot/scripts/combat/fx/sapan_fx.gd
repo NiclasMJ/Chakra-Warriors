@@ -326,7 +326,7 @@ static func pepper_burst(who: Node3D, p: Vector3, dmg: float) -> void:
 				if f.has_method("lose_target"):
 					f.lose_target(1.8)   # gözü yanan düşman hedefini kaybeder
 				f.take_hit({"dmg": dmg * 0.3, "knock": 0.0, "kind": "light", "attacker": who, "dir": Vector3.ZERO, "melee": false})
-				Combat.popup_text(f.global_position + Vector3.UP * 2.2, "Gözü yandı!", Color(1.0, 0.55, 0.25))
+				Combat.popup_text(f.global_position + Vector3.UP * 2.2, "$combat_eye_burned$", Color(1.0, 0.55, 0.25))
 		elif d < KAI_R:
 			var had = false
 			for s in ["fear", "kokuangyo", "stun"]:   # oyuncunun Kai'si ile aynı durumlar
@@ -336,7 +336,7 @@ static func pepper_burst(who: Node3D, p: Vector3, dmg: float) -> void:
 			if had:
 				if f is Player:
 					f.input_locked = 0.0
-				Combat.popup_text(f.global_position + Vector3.UP * 2.2, "Genjutsu bozuldu!", Color(1.0, 0.75, 0.4))
+				Combat.popup_text(f.global_position + Vector3.UP * 2.2, "$combat_genjutsu_broken$", Color(1.0, 0.75, 0.4))
 
 
 # ------------------------------------------------------------------ kombo bağlantıları

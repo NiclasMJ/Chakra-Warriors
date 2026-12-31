@@ -61,7 +61,7 @@ static func kage_kubi(j, c: Node3D, t: Node3D) -> void:
 	var pj = PathJutsu.get_pinst()
 	var m = j._mult(c)
 	if t == null or c.global_position.distance_to(t.global_position) > j.shadow_reach():
-		Hud.msg("Kage Kubi Shibari: gölgen şu ışıkta oraya uzanmıyor", Color(0.8, 0.8, 0.9))
+		Hud.msg("$combat_kage_kubi_shibari_this_light$", Color(0.8, 0.8, 0.9))
 		return
 	var hold = 4.0 * j.shadow_k()
 	if t.has_method("apply_status"):
@@ -212,7 +212,7 @@ static func kage_nageami_shibari_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 			v.y = 0
 			if v.length() > 0.1 and v.normalized().dot(d) > cos(0.6):
 				pj.st(e, "bind", 3.5)
-				Combat.popup_text(e.global_position + UP * 2.5, "Gölge ağı!", Color(0.6, 0.55, 0.8))
+				Combat.popup_text(e.global_position + UP * 2.5, "$clans_shadow_web$", Color(0.6, 0.55, 0.8))
 				if sira < 8:
 					_goz(pj, e, 3.4, sira * 0.04)
 				sira += 1)

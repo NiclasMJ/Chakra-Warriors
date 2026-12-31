@@ -29,7 +29,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 	var tt10 = pj.tg(c, t, 10.0)
 	var tt = pj.tg(c, t, 6.0)
 	if tt == null:
-		Hud.msg("Chōkajūgan: hedefe dokunmalısın (6 m)", Color(0.85, 0.8, 0.7))
+		Hud.msg("$clans_chokajugan_must_touch_target_6$", Color(0.85, 0.8, 0.7))
 	else:
 		pj.anim(c, "cross", 1.2)
 		pj.st(tt, "bind", 4.0)

@@ -13,9 +13,9 @@ const SAY_HEAD := 40
 const DUES := [0, 20, 40, 80]
 const JOBS := {"D": {"n": 2, "need": 30.0, "t": 150.0, "pay": 600, "risk": 0.0}, "C": {"n": 3, "need": 90.0, "t": 240.0, "pay": 1600, "risk": 0.04},
 	"B": {"n": 3, "need": 240.0, "t": 360.0, "pay": 4200, "risk": 0.12}}
-const CRESTS := ["Üç Yaprak", "Dağ ve Ay", "Çift Dalga", "Çan", "Kırık Halka", "Tohum", "Merdiven", "Kanat"]
-const COLS := [["Kiremit", Color(0.72, 0.3, 0.2)], ["Çivit", Color(0.22, 0.32, 0.58)], ["Çam", Color(0.2, 0.44, 0.32)], ["Hardal", Color(0.8, 0.62, 0.22)],
-	["Erik", Color(0.45, 0.24, 0.42)], ["Kül", Color(0.5, 0.5, 0.52)], ["Turkuaz", Color(0.2, 0.58, 0.58)], ["Kar", Color(0.9, 0.9, 0.88)]]
+const CRESTS := ["$clans_three_leaves$", "$clans_mountain_moon$", "$clans_twin_waves$", "$clans_bell$", "$clans_broken_ring$", "$clans_seed$", "$clans_ladder$", "$clans_wing$"]
+const COLS := [["$clans_brick$", Color(0.72, 0.3, 0.2)], ["$clans_indigo$", Color(0.22, 0.32, 0.58)], ["$clans_pine$", Color(0.2, 0.44, 0.32)], ["$clans_mustard$", Color(0.8, 0.62, 0.22)],
+	["$clans_plum$", Color(0.45, 0.24, 0.42)], ["$akatsuki_ash$", Color(0.5, 0.5, 0.52)], ["$clans_turquoise$", Color(0.2, 0.58, 0.58)], ["$menus_snow$", Color(0.9, 0.9, 0.88)]]
 static var form := false     # Kage izin verdi: Tab > Klan'da kuruluş sayfası açık
 static var _f := {"name": "", "crest": 0, "col": 0}
 static var _rank := 0
@@ -99,13 +99,13 @@ static func crest(i: int) -> Texture2D:
 # ------------------------------------------------------------------ kuruluş
 static func found_why() -> String:
 	if mine() != "":
-		return T("Zaten bir klanın var.")
+		return T("$clans_already_have_clan$")
 	if int(Game.profile.get("rank", 0)) < 2:
-		return T("Klan kurmak için en az chūnin olmalısın.")
+		return T("$clans_must_least_chunin_found_clan$")
 	if int((Game.profile.get("rep", {}) as Dictionary).get(Progress.home(), 0)) < 20:
-		return T("Köy seni henüz yeterince tanımıyor. Biraz daha görev yap, sonra gel.")
+		return T("$clans_village_doesnt_know_well_enough_yet$")
 	if int(Game.profile.get("ryo", 0)) < COST:
-		return T("Kuruluş, evler ve kayıt için 20.000 Ryō gerekiyor.")
+		return T("$clans_founding_houses_registration_cost_20_000$")
 	return ""
 
 
@@ -115,10 +115,10 @@ static func found(nm: String, cr: int, co: int) -> String:
 		return why
 	nm = nm.strip_edges()
 	if nm.length() < 2:
-		return T("Klanına bir ad yaz.")
+		return T("$clans_write_name_clan$")
 	for c in Data.clans:
 		if ClanWorld.clan_name(String(c)).to_lower() == nm.to_lower():
-			return T("Bu adda bir klan zaten var.")
+			return T("$clans_clan_name_already_exists$")
 	var vid: String = Progress.home()
 	Progress.add_ryo(-COST)
 	Game.profile["own_clan"] = {"name": nm, "crest": cr, "col": co, "vid": vid, "n": 9}
@@ -129,8 +129,8 @@ static func found(nm: String, cr: int, co: int) -> String:
 	_seat(vid, OWN)
 	Game.profile["clan_say"][OWN] = 70
 	_group(vid)
-	LazyFx.g("Journal").add(T("%s klanını kurdum.") % nm, "milestone")
-	Hud.banner(T("KLAN KURULDU"), T("%s klanı artık köyün kayıtlarında. İlk iki hane mahallene yerleşti.") % nm, Color(0.95, 0.82, 0.5))
+	LazyFx.g("Journal").add(Lang.tf("clans_founded_clan", {"x": nm}), "milestone")
+	Hud.banner(T("$clans_clan_founded$"), Lang.tf("clans_clan_now_village_records_first_two", {"x": nm}), Color(0.95, 0.82, 0.5))
 	Game.save_soon()
 	return ""
 
@@ -176,16 +176,16 @@ static func _group(vid: String) -> void:
 # ------------------------------------------------------------------ başa geçme
 static func head_why(c: String) -> String:
 	if int(Game.profile.get("rank", 0)) < 3:
-		return T("Klan, başında en az bir jōnin görmek ister. Önce rütbeni al.")
+		return T("$clans_clan_wants_least_jonin_head_earn$")
 	if say(c) < SAY_HEAD:
-		return T("Klanda sözün henüz geçmiyor (%d / %d). Klan için iş yap, tanısınlar seni.") % [say(c), SAY_HEAD]
+		return Lang.tf("clans_word_doesnt_carry_weight_clan_yet", {"n": say(c), "n2": SAY_HEAD})
 	return ""
 
 
 static func become(vid: String, c: String) -> void:
 	_seat(vid, c)
-	LazyFx.g("Journal").add(T("%s klanının başına geçtim.") % CP().cn(c), "milestone")
-	Hud.banner(T("KLAN BAŞI"), T("%s klanı artık senin sözünü dinliyor. Eski baş vekilin oldu.") % CP().cn(c), Color(0.95, 0.82, 0.5))
+	LazyFx.g("Journal").add(Lang.tf("clans_became_head_clan", {"clan": CP().cn(c)}), "milestone")
+	Hud.banner(T("$clans_clan_head$"), Lang.tf("clans_clan_now_follows_word_former_head", {"clan": CP().cn(c)}), Color(0.95, 0.82, 0.5))
 	Game.save_soon()
 
 
@@ -209,22 +209,22 @@ static func _ask_head(r: Node, vid: String, c: String) -> void:
 	if why != "":
 		Hud.dialog(who, why, [])
 		return
-	Hud.dialog(who, T("Demek yerime göz diktin. Güzel, klanın başı istemesini de bilmeli. Nasıl olsun?"), [
-		{"label": T("Büyükler karar versin"), "cb": func():
+	Hud.dialog(who, T("$clans_so_have_eye_seat_good_clans$"), [
+		{"label": T("$clans_let_elders_decide$"), "cb": func():
 			var s: Dictionary = CP().rec(vid, c)
 			if Aging.clock() < float(s.get("vote_at", 0.0)):
-				Hud.dialog(who, T("Büyükler bu mevsim bir kez toplandı. Gelecek mevsim yine sor."), [])
+				Hud.dialog(who, T("$clans_elders_have_already_met_once_season$"), [])
 				return
 			s["vote_at"] = Aging.clock() + SEASON
 			var v := vote(vid, c)
 			if int(v[0]) * 2 > int(v[1]):
-				Hud.dialog(who, T("Oylar sayıldı: %d büyükten %d'i senin adını söyledi. Klan senindir; ben de vekilin olurum.") % [v[1], v[0]], [])
+				Hud.dialog(who, Lang.tf("clans_votes_counted_elders_said_name_clan", {"n": v[1], "n2": v[0]}), [])
 				become(vid, c)
 			else:
 				say_add(c, -5)
-				Hud.dialog(who, T("Oylar sayıldı: %d büyükten yalnız %d'i seni istedi. Daha vakti var.") % [v[1], v[0]], [])},
-		{"label": T("Düelloda göstereyim"), "cb": func(): _challenge(r, vid, c)},
-		{"label": T("Şimdi olmaz"), "cb": func(): pass}])
+				Hud.dialog(who, Lang.tf("clans_votes_counted_elders_only_wanted_isnt", {"n": v[1], "n2": v[0]}), [])},
+		{"label": T("$clans_ill_prove_duel$"), "cb": func(): _challenge(r, vid, c)},
+		{"label": T("$akatsuki_not_now$"), "cb": func(): pass}])
 
 
 static func _challenge(r: Node, vid: String, c: String) -> void:
@@ -236,7 +236,7 @@ static func _challenge(r: Node, vid: String, c: String) -> void:
 			become(vid, c)
 		else:
 			say_add(c, -10)
-			Hud.msg(T("Klanın önünde yenildin. Sözün biraz azaldı."), Color(1, 0.6, 0.5), 4.0))
+			Hud.msg(T("$clans_lost_front_clan_word_carries_little$"), Color(1, 0.6, 0.5), 4.0))
 
 
 ## Kendi klanından biriyle konuşma (ClanResident.talk ekler)
@@ -256,24 +256,24 @@ static func folk_opts(r: Node) -> Array:
 		ag = LazyFx.g("AnbuGizli").bas_secenek(r, vid, c)
 	if is_head():
 		if p.get("hd", false):
-			return ag + [{"label": T("Klan işlerini konuşalım"), "cb": func(): _page()}]
+			return ag + [{"label": T("$clans_lets_talk_clan_business$"), "cb": func(): _page()}]
 		return []
 	var out := ag
 	if p.get("hd", false):
-		out.append({"label": T("Klanın başına geçmek istiyorum"), "cb": func(): _ask_head(r, vid, c)})
+		out.append({"label": T("$clans_want_become_head_clan$"), "cb": func(): _ask_head(r, vid, c)})
 	if p.get("hd", false) or p.get("el", false):
-		out.append({"label": T("Klan için yapabileceğim bir iş var mı?"), "cb": func(): _errand(String(r.display), vid, c)})
+		out.append({"label": T("$clans_there_any_work_can_do_clan$"), "cb": func(): _errand(String(r.display), vid, c)})
 	return out
 
 
 # ------------------------------------------------------------------ görevler (klan işi / Kage'nin istediği iş)
 const ERRANDS := [
-	{"t": "Ambarın Yolu", "b": "Klanın kışlık pirinci her hafta aynı yolda eksiliyor. Arabacılar korkudan konuşmuyor.", "k": "kill", "n": 3, "x": "Yolu tutan haydutları dağıt (3)."},
-	{"t": "Eski Sınır Taşları", "b": "Klanın eski topraklarını gösteren fenerler sönmüş. Çocuklar akşamları yolunu şaşırıyor.", "k": "lamp", "n": 3, "x": "Sınır fenerlerini yak (3)."},
-	{"t": "Şifa Dolabı", "b": "Klanın ilaç dolabı boşaldı, yaşlılar da söylemeye utanıyor. Dışarıda taze ot var.", "k": "herb", "n": 6, "x": "İlaç dolabı için ot topla (6)."}]
+	{"t": "$clans_storehouse_road$", "b": "$clans_clans_winter_rice_goes_missing_same$", "k": "kill", "n": 3, "x": "$clans_scatter_bandits_holding_road_3$"},
+	{"t": "$clans_old_boundary_stones$", "b": "$clans_lanterns_mark_clans_old_land_have$", "k": "lamp", "n": 3, "x": "$clans_light_boundary_lanterns_3$"},
+	{"t": "$clans_medicine_cabinet$", "b": "$clans_clans_medicine_cabinet_empty_elders_too$", "k": "herb", "n": 6, "x": "$clans_gather_herbs_medicine_cabinet_6$"}]
 const ORDERS := [
-	{"t": "Sessiz Karakol", "b": "Sınırdaki küçük karakoldan üç gündür haber gelmiyor. Klanının başı olarak oraya senin gitmeni istiyorum.", "k": "kill", "n": 4, "x": "Karakolu basan çeteyi dağıt (4)."},
-	{"t": "Yarım Kalan Köprü", "b": "Köprüyü onaran ustalar kaçtı. Halk, büyük bir adın gelip çekiç tuttuğunu görmeli.", "k": "plank", "n": 4, "x": "Köprünün eksik tahtalarını çak (4)."}]
+	{"t": "$clans_silent_outpost$", "b": "$clans_there_has_no_word_small_border$", "k": "kill", "n": 4, "x": "$clans_scatter_gang_raided_outpost_4$"},
+	{"t": "$clans_half_finished_bridge$", "b": "$clans_craftsmen_repairing_bridge_ran_away_people$", "k": "plank", "n": 4, "x": "$clans_nail_down_bridges_missing_planks_4$"}]
 
 
 static func _step(e: Dictionary, vid: String) -> Dictionary:
@@ -281,7 +281,7 @@ static func _step(e: Dictionary, vid: String) -> Dictionary:
 	if String(e["k"]) == "kill":
 		return {"kind": "kill", "at": at, "enemy": "bandit", "n": int(e["n"]), "camp": true, "text": e["x"]}
 	var s := {"kind": "collect" if String(e["k"]) == "herb" else "points", "at": at, "n": int(e["n"]), "spread": 12, "work": e["k"],
-		"label": {"lamp": "[F] Feneri yak", "herb": "[F] Ot topla", "plank": "[F] Tahtayı çak"}[String(e["k"])], "text": e["x"]}
+		"label": {"lamp": "$missions_f_light_lantern$", "herb": "$clans_gather_herbs$", "plank": "$clans_nail_plank$"}[String(e["k"])], "text": e["x"]}
 	if String(e["k"]) == "herb":
 		s["item"] = "herb"
 	return s
@@ -289,19 +289,19 @@ static func _step(e: Dictionary, vid: String) -> Dictionary:
 
 static func _errand(who: String, vid: String, c: String) -> void:
 	if not Missions.active().is_empty():
-		Hud.dialog(who, T("Elindeki işi bitir, sonra konuşalım."), [])
+		Hud.dialog(who, T("$clans_finish_work_have_then_well_talk$"), [])
 		return
 	var r: Dictionary = CP().rec(vid, c)
 	if Aging.clock() < float(r.get("errand_at", 0.0)):
-		Hud.dialog(who, T("Şimdilik her şey yolunda. Birkaç gün sonra yine uğra."), [])
+		Hud.dialog(who, T("$clans_all_well_now_stop_again_few$"), [])
 		return
 	var e: Dictionary = ERRANDS[int(r.get("errand_i", 0)) % ERRANDS.size()]
 	Hud.dialog(who, T(String(e["b"])), [
-		{"label": T("Ben hallederim"), "cb": func():
+		{"label": T("$clans_ill_take_care$"), "cb": func():
 			r["errand_i"] = int(r.get("errand_i", 0)) + 1
 			r["errand_at"] = Aging.clock() + 150.0
 			Missions.accept({"title": e["t"], "rank": "C", "village": vid, "giver": who, "brief": e["b"], "hook": "ClanLead.done", "cl": ["say", vid, c], "steps": [_step(e, vid)]})},
-		{"label": T("Şimdi olmaz"), "cb": func(): pass}])
+		{"label": T("$akatsuki_not_now$"), "cb": func(): pass}])
 
 
 static func done(m: Dictionary, ok: bool) -> void:
@@ -314,12 +314,12 @@ static func done(m: Dictionary, ok: bool) -> void:
 		say_add(c, 12 if ok else -4)
 		if ok:
 			CP().change(vid, c, 2)
-			Hud.msg(T("%s klanında sözün arttı (%d / 100).") % [CP().cn(c), say(c)], Color(0.7, 0.95, 0.7), 4.0)
+			Hud.msg(Lang.tf("kage_word_carries_more_weight_clan_100", {"clan": CP().cn(c), "n": say(c)}), Color(0.7, 0.95, 0.7), 4.0)
 		return
 	CP().change(vid, c, 14 if ok else -8)
 	if ok:
 		say_add(c, 5)
-		Hud.msg(T("Kage'nin isteğini yerine getirdin (+14 bağlılık)."), Color(0.7, 0.95, 0.7), 4.0)
+		Hud.msg(T("$clans_fulfilled_kages_request_14_loyalty$"), Color(0.7, 0.95, 0.7), 4.0)
 
 
 # ------------------------------------------------------------------ yönetim
@@ -350,45 +350,45 @@ static func chance(team: Array, rank: String) -> float:
 static func send(vid: String, c: String, rank: String) -> String:
 	var tm := _team(vid, c, rank)
 	if tm.size() < int(JOBS[rank]["n"]):
-		return T("Köyde yeterince boş ninjan yok.")
+		return T("$clans_dont_have_enough_free_ninja_village$")
 	var end: float = Aging.clock() + float(JOBS[rank]["t"])
 	for p in tm:
 		p["away"] = end
 	lead()["jobs"].append({"k": "is", "rank": rank, "ids": tm.map(func(p): return String(p["id"])), "end": end, "p": chance(tm, rank)})
-	return T("%s yola çıktı.") % ", ".join(tm.map(func(p): return String(p["g"])))
+	return Lang.tf("clans_set_out", {"return": ", ".join(tm.map(func(p): return String(p["g"])))})
 
 
 static func raise(vid: String, c: String) -> String:
 	var l := lead()
 	if Aging.clock() < float(l.get("raise_at", 0.0)):
-		return T("Bu mevsim bir üyeyi zaten yetiştirdin.")
+		return T("$clans_have_already_trained_member_season$")
 	for q in [[1, 14.0, 1500], [2, 19.0, 6000]]:
 		var cs: Array = ninjas_free(vid, c).filter(func(p): return int(p["r"]) == int(q[0]) and CF().years(p) >= float(q[1]))
 		if cs.is_empty():
 			continue
 		if int(l["cash"]) < int(q[2]):
-			return T("Kasada bunun için %d Ryō olmalı.") % int(q[2])
+			return Lang.tf("clans_treasury_needs_ryo", {"n": int(q[2])})
 		l["cash"] = int(l["cash"]) - int(q[2])
 		l["raise_at"] = Aging.clock() + SEASON
 		cs[0]["r"] = int(q[0]) + 1
 		say_add(c, 3)
-		return T("%s artık %s.") % [CF().pname(cs[0], c), T("chūnin") if int(q[0]) == 1 else T("jōnin")]
-	return T("Şu an yetiştirilecek üye yok.")
+		return Lang.tf("clans_now", {"x": CF().pname(cs[0], c), "x2": T("chūnin") if int(q[0]) == 1 else T("jōnin")})
+	return T("$clans_there_no_member_train_right_now$")
 
 
 static func household(vid: String, c: String) -> String:
 	var l := lead()
 	if Aging.clock() < float(l.get("house_at", 0.0)):
-		return T("Yeni gelenler daha yerleşiyor. Gelecek mevsim yine bak.")
+		return T("$clans_newcomers_still_settling_check_again_next$")
 	var r: Dictionary = CF().rec(vid, c)
 	var alive := {}
 	for p in CF().members(vid, c):
 		alive[int(p["h"])] = true
 	var ev: int = CF().clan_doors(vid, c).size()
 	if ev > 0 and alive.size() >= ev * 3:
-		return T("Mahallede yer kalmadı. Kage'den yeni ev iste.")
+		return T("$clans_there_no_room_left_district_ask$")
 	if int(l["cash"]) < 3000:
-		return T("Kasada bunun için %d Ryō olmalı.") % 3000
+		return Lang.tf("clans_treasury_needs_ryo", {"n": 3000})
 	l["cash"] = int(l["cash"]) - 3000
 	l["house_at"] = Aging.clock() + SEASON * 0.5
 	var rng := RandomNumberGenerator.new()
@@ -401,35 +401,35 @@ static func household(vid: String, c: String) -> String:
 	b["s"] = a["id"]
 	if rng.randf() < 0.6:
 		CF()._new(r, rng, c, h, rng.randf_range(1.0, y - 19.0), rng.randf() < 0.5, {})["p"] = [String(a["id"]), String(b["id"])]
-	return T("%s ve %s klanına katıldı.") % [String(a["g"]), String(b["g"])]
+	return Lang.tf("clans_joined_clan", {"x": String(a["g"]), "x2": String(b["g"])})
 
 
 static func gather(vid: String, c: String) -> String:
 	var l := lead()
 	if Aging.clock() < float(l.get("gather_at", 0.0)):
-		return T("Bu mevsimin toplantısı yapıldı.")
+		return T("$clans_seasons_gathering_has_already_held$")
 	if int(l["cash"]) < 1000:
-		return T("Kasada bunun için %d Ryō olmalı.") % 1000
+		return Lang.tf("clans_treasury_needs_ryo", {"n": 1000})
 	l["cash"] = int(l["cash"]) - 1000
 	l["gather_at"] = Aging.clock() + SEASON
 	say_add(c, 12)
-	return T("Bütün haneler aynı sofraya oturdu. Klanda sözün arttı.")
+	return T("$clans_all_households_sat_down_same_table$")
 
 
 static func cash(n: int) -> String:
 	var l := lead()
 	if n > 0:
 		if int(Game.profile.get("ryo", 0)) < n:
-			return T("Yeterli Ryō yok.")
+			return T("$combat_not_enough_ryo$")
 		Progress.add_ryo(-n)
 		l["cash"] = int(l["cash"]) + n
-		return T("Kasaya %d Ryō koydun.") % n
+		return Lang.tf("clans_put_ryo_into_treasury", {"n": n})
 	if int(l["cash"]) < -n:
-		return T("Kasada o kadar para yok.")
+		return T("$clans_there_isnt_much_money_treasury$")
 	l["cash"] = int(l["cash"]) + n
 	Progress.add_ryo(-n)
 	say_add(mine(), -4)
-	return T("Kasadan %d Ryō aldın. Büyükler deftere baktı ama bir şey demedi.") % -n
+	return Lang.tf("clans_took_ryo_treasury_elders_looked_ledger", {"n": -n})
 
 
 # ------------------------------------------------------------------ zaman
@@ -453,14 +453,14 @@ static func tick(dt: float) -> void:
 		l["due"] = now + SEASON
 		var g := dues(vid, c)
 		l["cash"] = int(l["cash"]) + g
-		Hud.msg(T("%s klanının aidatı toplandı: +%d Ryō.") % [CP().cn(c), g], Color(0.95, 0.88, 0.7), 4.0)
+		Hud.msg(Lang.tf("clans_clans_dues_collected_ryo", {"clan": CP().cn(c), "n": g}), Color(0.95, 0.88, 0.7), 4.0)
 	for j in (l["jobs"] as Array).duplicate():
 		if now >= float(j["end"]):
 			l["jobs"].erase(j)
 			_back(vid, c, j)
 	if c != OWN and say(c) <= 0:
 		Game.profile.erase("clan_lead")
-		Hud.banner(T("KLAN YENİ BAŞ SEÇTİ"), T("Büyükler sözünü artık dinlemiyor; eski baş yerine döndü."), Color(1, 0.6, 0.5))
+		Hud.banner(T("$clans_clan_chose_new_head$"), T("$clans_elders_no_longer_listen_former_head$"), Color(1, 0.6, 0.5))
 		return
 	if Kage.is_kage():
 		return
@@ -472,11 +472,11 @@ static func tick(dt: float) -> void:
 		l["req"] = {}
 		l["req_at"] = now + SEASON * 0.6
 		CP().change(vid, c, -8)
-		Hud.msg(T("Kage'nin isteğini yanıtsız bıraktın (−8 bağlılık)."), Color(1, 0.6, 0.5), 4.0)
+		Hud.msg(T("$clans_left_kages_request_unanswered_8_loyalty$"), Color(1, 0.6, 0.5), 4.0)
 	elif not q.get("told", false) and not Missions.quiet() and not Hud.dialog_open() and Game.now() > float(Game.player.fight_until):
 		if LazyFx.g("VillageFall").vid_at(Game.player.global_position, 1.0) == vid and not (Interiors.inst != null and Interiors.inst.inside != ""):
 			q["told"] = true
-			LazyFx.g("ClanIssues").messenger(vid, c, T("%s klanının başı sensin, değil mi? Kage seni huzuruna çağırıyor.") % CP().cn(c), true)
+			LazyFx.g("ClanIssues").messenger(vid, c, Lang.tf("clans_youre_head_clan_arent_kage_calling", {"clan": CP().cn(c)}), true)
 
 
 static func _back(vid: String, c: String, j: Dictionary) -> void:
@@ -489,20 +489,20 @@ static func _back(vid: String, c: String, j: Dictionary) -> void:
 		m[id].erase("away")
 		if randf() < risk:
 			lost.append(CF().pname(m[id], c))
-			CF().kill_one(vid, c, m[id], "görevde öldü")
+			CF().kill_one(vid, c, m[id], "$clans_died_mission$")
 	if not lost.is_empty():
 		say_add(c, -6 * lost.size())
-		LazyFx.g("Journal").add(T("%s görevden dönmedi.") % ", ".join(lost), "milestone")
-	var dead: String = (" " + T("%s görevden dönmedi.") % ", ".join(lost)) if not lost.is_empty() else ""
+		LazyFx.g("Journal").add(Lang.tf("clans_did_not_return_mission", {"lost": ", ".join(lost)}), "milestone")
+	var dead: String = (" " + Lang.tf("clans_did_not_return_mission", {"lost": ", ".join(lost)})) if not lost.is_empty() else ""
 	if String(j["k"]) == "sinir":
 		CP().change(vid, c, 6)
-		Hud.msg(T("Sınıra gönderdiğin ninjalar nöbetini bitirdi (+6 bağlılık).") + dead, Color(0.95, 0.88, 0.7), 5.0)
+		Hud.msg(T("$clans_ninja_sent_border_finished_their_watch$") + dead, Color(0.95, 0.88, 0.7), 5.0)
 	elif randf() < float(j["p"]):
 		lead()["cash"] = int(lead()["cash"]) + int(JOBS[String(j["rank"])]["pay"])
 		CP().change(vid, c, 1)
-		Hud.msg(T("Klanın %s rütbe işi bitti: kasaya +%d Ryō.") % [String(j["rank"]), int(JOBS[String(j["rank"])]["pay"])] + dead, Color(0.7, 0.95, 0.7), 5.0)
+		Hud.msg(Lang.tf("clans_clans_rank_job_done_ryo_treasury", {"rank": String(j["rank"]), "ryo": int(JOBS[String(j["rank"])]["pay"])}) + dead, Color(0.7, 0.95, 0.7), 5.0)
 	else:
-		Hud.msg(T("Klanın %s rütbe işi başarısız oldu.") % String(j["rank"]) + dead, Color(1, 0.6, 0.5), 5.0)
+		Hud.msg(Lang.tf("clans_clans_rank_job_failed", {"rank": String(j["rank"])}) + dead, Color(1, 0.6, 0.5), 5.0)
 
 
 # ------------------------------------------------------------------ Kage'nin huzuru
@@ -537,9 +537,9 @@ static func kage_opts(it: Dictionary) -> Array:
 	if Kage.is_kage() or Orgs.is_rogue():
 		return []
 	if is_head():
-		return [{"label": T("Klanım adına huzurundayım") + (" (!)" if not (lead().get("req", {}) as Dictionary).is_empty() else ""), "cb": func(): audience(it)}]
+		return [{"label": T("$clans_come_before_clan$") + (" (!)" if not (lead().get("req", {}) as Dictionary).is_empty() else ""), "cb": func(): audience(it)}]
 	if mine() == "" and int(Game.profile.get("rank", 0)) >= 1:
-		return [{"label": T("Kendi klanımı kurmak istiyorum"), "cb": func(): _ask_found(it)}]
+		return [{"label": T("$clans_want_found_own_clan$"), "cb": func(): _ask_found(it)}]
 	return []
 
 
@@ -552,11 +552,11 @@ static func _ask_found(it: Dictionary) -> void:
 	if why != "":
 		Hud.dialog(_who(it), why, [])
 		return
-	Hud.dialog(_who(it), T("Yeni bir klan, köyün sırtına ya yeni bir yük ya da yeni bir omuz olur. Hangisi olacağına sen karar vereceksin. İki hane seninle gelmeye razı; kuruluş 20.000 Ryō."), [
-		{"label": T("Adını ve armasını yazayım"), "cb": func():
+	Hud.dialog(_who(it), T("$clans_new_clan_either_new_burden_villages$"), [
+		{"label": T("$clans_let_write_name_crest$"), "cb": func():
 			form = true
 			_page()},
-		{"label": T("Biraz daha düşüneyim"), "cb": func(): pass}])
+		{"label": T("$family_let_me_think_little_more$"), "cb": func(): pass}])
 
 
 static func audience(it: Dictionary) -> void:
@@ -566,22 +566,22 @@ static func audience(it: Dictionary) -> void:
 	var who := _who(it)
 	var q: Dictionary = l.get("req", {})
 	if not q.is_empty():
-		var txt: String = {"vergi": T("Köyün surları onarım istiyor. Klanından %d Ryō katkı bekliyorum.") % int(q["n"]),
-			"asker": T("Sınır nöbeti zayıf kaldı. Klanından %d ninjayı bir mevsimliğine istiyorum. Hepsi dönmeyebilir; bunu bilerek karar ver.") % int(q["n"]),
+		var txt: String = {"vergi": Lang.tf("clans_village_walls_need_repairs_expect_contribution", {"n": int(q["n"])}),
+			"asker": Lang.tf("clans_border_watch_has_grown_thin_want", {"n": int(q["n"])}),
 			"is": T(String(ORDERS[int(q["n"]) % ORDERS.size()]["b"])),
-			"baris": T("%s klanıyla aranız kötü. İki klan aynı köyde sırt sırta dövüşecek; bu işi masada bitir. Ziyafeti senin klanın versin (1.500 Ryō).") % CP().cn(String(q["foe"]))}[String(q["k"])]
+			"baris": Lang.tf("clans_clan_clan_bad_terms_two_clans", {"clan": CP().cn(String(q["foe"]))})}[String(q["k"])]
 		Hud.dialog(who, txt, [
-			{"label": T("Kabul ediyorum"), "cb": func(): Hud.dialog(who, accept(vid, c), [])},
-			{"label": T("Klanım bunu yapmayacak"), "cb": func(): Hud.dialog(who, refuse(vid, c), [])},
-			{"label": T("Biraz daha düşüneyim"), "cb": func(): pass}])
+			{"label": T("$progress_i_accept$"), "cb": func(): Hud.dialog(who, accept(vid, c), [])},
+			{"label": T("$clans_clan_will_not_do$"), "cb": func(): Hud.dialog(who, refuse(vid, c), [])},
+			{"label": T("$family_let_me_think_little_more$"), "cb": func(): pass}])
 		return
 	var rel := int(CP().rec(vid, c)["rel"])
-	var hi: String = T("Klanın bu köyün direklerinden biri. Söyle, ne istiyorsun?") if rel >= 40 else (T("Dinliyorum. Kısa tut.") if rel >= 0 else T("Klanının bana ne kadar kızgın olduğunu biliyorum. Yine de geldin; konuş."))
-	var op := [{"label": T("Klanıma ödenek istiyorum"), "cb": func(): Hud.dialog(who, ask(vid, c, "odenek"), [])}]
+	var hi: String = T("$clans_clan_one_pillars_village_tell_what$") if rel >= 40 else (T("$clans_im_listening_keep_short$") if rel >= 0 else T("$clans_know_how_angry_clan_came_anyway$"))
+	var op := [{"label": T("$clans_want_stipend_clan$"), "cb": func(): Hud.dialog(who, ask(vid, c, "odenek"), [])}]
 	if vid in Kage.GREAT:   # konsey yalnız büyük köylerde toplanır
-		op.append({"label": T("Konseyde koltuk istiyorum"), "cb": func(): Hud.dialog(who, ask(vid, c, "koltuk"), [])})
-	op.append({"label": T("Mahalleme yeni ev istiyorum"), "cb": func(): Hud.dialog(who, ask(vid, c, "ev"), [])})
-	op.append({"label": T("Yalnız saygımı sunmaya geldim"), "cb": func(): pass})
+		op.append({"label": T("$clans_want_seat_council$"), "cb": func(): Hud.dialog(who, ask(vid, c, "koltuk"), [])})
+	op.append({"label": T("$clans_want_new_houses_district$"), "cb": func(): Hud.dialog(who, ask(vid, c, "ev"), [])})
+	op.append({"label": T("$clans_only_came_pay_respects$"), "cb": func(): pass})
 	Hud.dialog(who, hi, op)
 
 
@@ -596,14 +596,14 @@ static func accept(vid: String, c: String) -> String:
 	match String(q["k"]):
 		"vergi":
 			if int(l["cash"]) < int(q["n"]):
-				return T("Kasanda bu kadar para yok. Toplayınca yine gel.")
+				return T("$clans_dont_have_much_treasury_come_back$")
 			l["cash"] = int(l["cash"]) - int(q["n"])
 			CP().change(vid, c, 9)
 		"asker":
 			var fr := ninjas_free(vid, c)
 			fr.sort_custom(func(a, b): return int(a["r"]) > int(b["r"]))
 			if fr.size() < int(q["n"]):
-				return T("Klanının boşta o kadar ninjası yok. Dönmelerini bekle, sonra yine gel.")
+				return T("$clans_clan_doesnt_have_many_free_ninja$")
 			var end: float = Aging.clock() + SEASON
 			var tm := fr.slice(0, int(q["n"]))
 			for p in tm:
@@ -612,56 +612,56 @@ static func accept(vid: String, c: String) -> String:
 			CP().change(vid, c, 8)
 		"is":
 			if not Missions.active().is_empty():
-				return T("Elindeki işi bitir, sonra konuşalım.")
+				return T("$clans_finish_work_have_then_well_talk$")
 			var e: Dictionary = ORDERS[int(q["n"]) % ORDERS.size()]
 			Missions.accept({"title": e["t"], "rank": "B", "village": vid, "giver": Kage.kage_name(vid), "brief": e["b"], "hook": "ClanLead.done", "cl": ["kage", vid, c], "steps": [_step(e, vid)]})
 		"baris":
 			if int(l["cash"]) < 1500:
-				return T("Kasanda bu kadar para yok. Toplayınca yine gel.")
+				return T("$clans_dont_have_much_treasury_come_back$")
 			l["cash"] = int(l["cash"]) - 1500
 			CP().tie_add(vid, c, String(q["foe"]), 25)
 			CP().change(vid, c, 7)
 	_req_end()
-	return T("Köy bunu unutmaz.")
+	return T("$clans_village_wont_forget$")
 
 
 static func refuse(vid: String, c: String) -> String:
 	_req_end()
 	CP().change(vid, c, -12)
 	say_add(c, 3)
-	return T("Açık sözlülüğünü not ettim. Klanının adı da deftere yazıldı.")
+	return T("$clans_ive_noted_honesty_clans_name_went$")
 
 
 static func ask(vid: String, c: String, k: String) -> String:
 	var l := lead()
 	var r: Dictionary = CP().rec(vid, c)
 	if Aging.clock() < float(l.get("ask_at", 0.0)):
-		return T("Bu mevsim bir isteğini dinledim. Köyde tek klan seninki değil.")
+		return T("$clans_ive_already_heard_one_request_season$")
 	var rel := int(r["rel"])
 	match k:
 		"odenek":
 			if rel < 10:
-				return T("Bana sırtını dönen klana hazineyi açamam. Önce aramızı düzelt.")
+				return T("$clans_cant_open_treasury_clan_turns_back$")
 			l["cash"] = int(l["cash"]) + 3000
 			l["ask_at"] = Aging.clock() + SEASON
-			return T("Hazineden 3.000 Ryō ayırdım. Hesabını isterim.")
+			return T("$clans_ive_set_aside_3_000_ryo$")
 		"koltuk":
 			if r.get("seat", false):
-				return T("Klanının zaten bir koltuğu var.")
+				return T("$clans_clan_already_has_seat$")
 			if rel < 25:
-				return T("Konsey, güvendiklerimin masasıdır. Klanın henüz orada değil.")
+				return T("$clans_council_table_those_trust_clan_isnt$")
 			var t: String = CP().toggle_seat(vid, c)
 			if r.get("seat", false):
 				l["ask_at"] = Aging.clock() + SEASON
-			return T(t) if not r.get("seat", false) else T("Koltuk senin klanının. Orada söylenen söz, orada kalır.")
+			return T(t) if not r.get("seat", false) else T("$clans_seat_belongs_clan_what_said_there$")
 	if rel < 15:
-		return T("Bana sırtını dönen klana hazineyi açamam. Önce aramızı düzelt.")
+		return T("$clans_cant_open_treasury_clan_turns_back$")
 	var got: Array = CF().extend_district(vid, c, 2)
 	if got.is_empty() or int(got[1]) == 0:
-		return T("Köyde şu an boş ev yok.")
+		return T("$clans_there_no_empty_houses_village_right$")
 	l["ask_at"] = Aging.clock() + SEASON
 	CP().tie_add(vid, c, String(got[0]), -10)
-	return T("%d ev senin mahallene geçti. %s ailesi bundan hoşlanmadı, bil.") % [int(got[1]), CP().cn(String(got[0]))]
+	return Lang.tf("clans_houses_now_part_district_family_wasnt", {"n": int(got[1]), "clan": CP().cn(String(got[0]))})
 
 
 ## Yapay zekâ eşitliği: Kage aynı emirleri öbür klanlara da verir; bağlı klan yerine getirir, kırgın klan reddeder
@@ -673,7 +673,7 @@ static func npc_order(vid: String, c: String) -> void:
 		return
 	CP().change(vid, c, 4)
 	if randf() < 0.15:
-		CF().kill(vid, c, 1, "sınır nöbetinde öldü")
+		CF().kill(vid, c, 1, "$clans_died_border_watch$")
 
 
 # ------------------------------------------------------------------ Tab > Klan sayfası
@@ -687,23 +687,23 @@ static func form_card(main: Node) -> Control:
 	var v = U.vbox(10)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(v)
-	v.add_child(U.label(T("Klanını kur"), 26, U.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
+	v.add_child(U.label(T("$clans_found_clan$"), 26, U.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
 	var ed := LineEdit.new()
 	ed.text = String(_f["name"])
-	ed.placeholder_text = T("Klanının adı")
+	ed.placeholder_text = T("$clans_clans_name$")
 	ed.max_length = 14
 	ed.custom_minimum_size = Vector2(320, 44)
 	ed.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	ed.add_theme_font_size_override("font_size", 18)
 	ed.text_changed.connect(func(t): _f["name"] = t)
 	v.add_child(ed)
-	v.add_child(Menus._arrow_row("Arma", CRESTS.map(func(x): return T(x)), int(_f["crest"]), func(i):
+	v.add_child(Menus._arrow_row("$clans_crest$", CRESTS.map(func(x): return T(x)), int(_f["crest"]), func(i):
 		_f["crest"] = i
 		again.call()))
 	v.add_child(Menus._arrow_row("Renk", COLS.map(func(x): return T(String(x[0]))), int(_f["col"]), func(i):
 		_f["col"] = i
 		again.call()))
-	var b = U.button(T("Klanı kur (20.000 Ryō)"), func():
+	var b = U.button(T("$clans_found_clan_20_000_ryo$"), func():
 		var w := found(String(_f["name"]), int(_f["crest"]), int(_f["col"]))
 		if w != "":
 			Hud.msg(w, Color(1, 0.6, 0.5), 4.0)
@@ -739,26 +739,26 @@ static func lead_card(main: Node, vid: String, c: String) -> Control:
 	var act := func(t: String):
 		Hud.msg(t, Color(0.95, 0.88, 0.7), 4.0)
 		Menus.ninja_menu(main, "clan")
-	v.add_child(U.label(T("Klan yönetimi"), 22, U.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
-	v.add_child(U.label(T("Kasa: %d Ryō   •   Mevsimlik aidat: %d Ryō   •   Klanda sözün: %d / 100") % [int(l["cash"]), dues(vid, c), say(c)], 15, U.TEXT))
+	v.add_child(U.label(T("$clans_clan_management$"), 22, U.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
+	v.add_child(U.label(Lang.tf("clans_treasury_ryo_seasonal_dues_ryo_standing", {"n": int(l["cash"]), "n2": dues(vid, c), "n3": say(c)}), 15, U.TEXT))
 	var fr := ninjas_free(vid, c).size()
-	v.add_child(U.label(T("Boşta ninja: %d") % fr, 14, U.MUTED))
+	v.add_child(U.label(Lang.tf("clans_free_ninja", {"n": fr}), 14, U.MUTED))
 	for j in l["jobs"]:
-		var kn: String = T("Sınır nöbeti") if String(j["k"]) == "sinir" else T("%s rütbe iş") % String(j["rank"])
-		v.add_child(U.label("%s: %s" % [kn, T("%d ninja, %d gün kaldı") % [(j["ids"] as Array).size(), maxi(1, int(ceil((float(j["end"]) - Aging.clock()) / (Aging.YEAR / 365.0))))]], 14, U.TEXT))
+		var kn: String = T("$clans_border_watch$") if String(j["k"]) == "sinir" else Lang.tf("clans_rank_job", {"rank": String(j["rank"])})
+		v.add_child(U.label("%s: %s" % [kn, Lang.tf("clans_ninja_days_left", {"n": (j["ids"] as Array).size(), "n2": maxi(1, int(ceil((float(j["end"]) - Aging.clock()) / (Aging.YEAR / 365.0))))})], 14, U.TEXT))
 	var ks: Array = JOBS.keys()
-	v.add_child(Menus._arrow_row("İş", ks.map(func(k): return T("%s rütbe: %d ninja, %d Ryō, başarı %%%d") % [k, int(JOBS[k]["n"]), int(JOBS[k]["pay"]), int(round(chance(_team(vid, c, k), k) * 100.0))]), _rank, func(i): _rank = i))
+	v.add_child(Menus._arrow_row("$clans_job$", ks.map(func(k): return Lang.tf("clans_rank_ninja_ryo_success", {"x": k, "n": int(JOBS[k]["n"]), "ryo": int(JOBS[k]["pay"]), "n2": int(round(chance(_team(vid, c, k), k) * 100.0))})), _rank, func(i): _rank = i))
 	var a = U.hbox(10)
 	v.add_child(a)
-	a.add_child(U.button(T("Ninja gönder"), func(): act.call(send(vid, c, ks[_rank])), 190))
-	a.add_child(U.button(T("Üye yetiştir"), func(): act.call(raise(vid, c)), 190))
-	a.add_child(U.button(T("Yeni hane al (3.000)"), func(): act.call(household(vid, c)), 230))
+	a.add_child(U.button(T("$clans_send_ninja$"), func(): act.call(send(vid, c, ks[_rank])), 190))
+	a.add_child(U.button(T("$clans_train_member$"), func(): act.call(raise(vid, c)), 190))
+	a.add_child(U.button(T("$clans_take_household_3_000$"), func(): act.call(household(vid, c)), 230))
 	var b = U.hbox(10)
 	v.add_child(b)
-	b.add_child(U.button(T("Toplantı yap (1.000)"), func(): act.call(gather(vid, c)), 230))
-	b.add_child(U.button(T("Kasaya 1.000 koy"), func(): act.call(cash(1000)), 190))
-	b.add_child(U.button(T("Kasadan 1.000 al"), func(): act.call(cash(-1000)), 190))
+	b.add_child(U.button(T("$clans_hold_gathering_1_000$"), func(): act.call(gather(vid, c)), 230))
+	b.add_child(U.button(T("$clans_put_1_000_treasury$"), func(): act.call(cash(1000)), 190))
+	b.add_child(U.button(T("$clans_take_1_000_treasury$"), func(): act.call(cash(-1000)), 190))
 	var q: Dictionary = l.get("req", {})
 	if not q.is_empty() and not Kage.is_kage():
-		v.add_child(U.label(T("Kage seni huzurunda bekliyor. Makamına gidip klanın adına konuş."), 15, Color(1, 0.8, 0.45)))
+		v.add_child(U.label(T("$clans_kage_waiting_go_office_speak_clan$"), 15, Color(1, 0.8, 0.45)))
 	return card

@@ -747,7 +747,7 @@ static func kurama_genjutsu_enga(pj, c: Node3D, t: Node3D) -> void:
 			var y = (UP + (q[1] as Vector3) * (0.75 - 0.55 * g) + Vector3(sin(el * 7.0 + i), 0, cos(el * 6.0 + i)) * 0.12).normalized()
 			return [Transform3D(J._yon(y, q[1]) * Basis.from_scale(Vector3(0.8 * (1.0 - 0.5 * g), 1.05, 0.8 * (1.0 - 0.5 * g)) * maxf(0.001, bo)), (q[0] as Vector3) + UP * g * 0.35 + (q[1] as Vector3) * g * 0.12), 0.95 - g * 0.75, 1.0])
 		pj.st(x, "bind", hold)
-		Combat.popup_text(at + UP * 3.2, "Yanan evde!", Color(1.0, 0.5, 0.2))
+		Combat.popup_text(at + UP * 3.2, "$combat_burning_house$", Color(1.0, 0.5, 0.2))
 		pj.every(hold, 0.2, func(i, _k):
 			var c2 = cw.get_ref()
 			var x2 = tw.get_ref()
@@ -835,7 +835,7 @@ static func kurama_genjutsu_dangai(pj, c: Node3D, t: Node3D) -> void:
 				var y0 = -0.4 + 3.2 * fposmod(u * 1.8 + q * 0.31, 1.0)
 				return [o + UP * y0, o + UP * (y0 + 0.35), o + UP * (y0 + 0.8)], {"mod": 1.0})
 		pj.st(x, "bind", 1.4)
-		Combat.popup_text(at + UP * 3.0, "Uçurumdan düşüyor!", Color(0.6, 0.65, 0.9))
+		Combat.popup_text(at + UP * 3.0, "$combat_falling_from_cliff$", Color(0.6, 0.65, 0.9))
 		if x.get("model"):   # beden düşer gibi yere çöker (yalnız görüntü: genjutsu)
 			var mm = x.model
 			var t2 = mm.create_tween()
@@ -1518,7 +1518,7 @@ static func shujin_juin(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 4.5)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Shūjin Juin: mühür basacak kadar yakın hedef yok", Color(0.75, 0.4, 0.9))
+			Hud.msg("$combat_shujin_juin_no_target_close$", Color(0.75, 0.4, 0.9))
 		return
 	pj.busy(c, 0.8)
 	var id = "shujin_juin"
@@ -1546,7 +1546,7 @@ static func shujin_juin(pj, c: Node3D, t: Node3D) -> void:
 		pj.st(x, "sealed", DUR)
 		pj.st(x, "slow", DUR)
 		x.take_hit(pj.inf(cc, id, 0.6, {"knock": 1.0, "kind": "light", "hitstop": 0.06, "pierce_guard": true}))
-		Combat.popup_text(x.global_position + UP * 2.6, "Mahkûm mührü!", Color(0.75, 0.4, 0.9))
+		Combat.popup_text(x.global_position + UP * 2.6, "$combat_prisoner_seal$", Color(0.75, 0.4, 0.9))
 		Sfx.play("seal", x.global_position, 0.9)
 		Sfx.play("hit_staff", x.global_position, 0.8, 0.7)
 		if not is_instance_valid(x):

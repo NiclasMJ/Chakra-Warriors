@@ -137,7 +137,7 @@ static func _crash(who: Node3D) -> void:
 	if who is Player:
 		Aging.lifespan()   # kayıt yoksa üretir
 		Game.profile["life"] = float(Game.profile["life"]) - LIFE_COST
-		Combat.popup_text(who.global_position + Vector3.UP * 2.3, "Ömrün kısaldı", Color(0.85, 0.75, 0.9))
+		Combat.popup_text(who.global_position + Vector3.UP * 2.3, "$combat_lifespan_shortened$", Color(0.85, 0.75, 0.9))
 	elif who.get("max_hp") != null:
 		who.max_hp = float(who.max_hp) * 0.7
 		who.hp = minf(float(who.hp), float(who.max_hp))
@@ -155,7 +155,7 @@ static func player_use(p: Node3D) -> void:
 		return
 	var inv: Dictionary = Game.profile["inventory"]
 	if int(inv.get("eiyu_mizu", 0)) <= 0:
-		Hud.msg("Kahraman Suyu kalmadı.", Color(1, 0.6, 0.5))
+		Hud.msg("$combat_no_hero_water_left$", Color(1, 0.6, 0.5))
 		return
 	if Buffs.has("eiyu_mizu"):
 		return

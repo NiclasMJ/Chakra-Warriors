@@ -24,11 +24,11 @@ var story_target = false      # hedef görevden değil hikâye adımından geliy
 
 ## Hikâye adımı -> hedef: [etkileşim türü | "village" | "story_camp", "", gösterilen isim]
 const STORY_TARGETS := {
-	0: ["academy", "", "Ninja Akademisi"], 1: ["academy", "", "Akademi Avlusu"], 2: ["academy", "", "Akademi Hocası"],
-	3: ["academy", "", "Akademi Avlusu"], 4: ["lookout", "", "Gözetleme Yeri (tırman)"], 5: ["training", "", "Antrenman Alanı"],
-	6: ["mission_board", "", "Görev Masası"], 7: ["mission_board", "", "Kage Kulesi"], 8: ["story_camp", "", "Haydut Kampı"],
-	9: ["chunin_exam", "", "Stadyum — Chunin Sınavı"], 10: ["chunin_exam", "", "Chunin Sınavı"], 11: ["sage", "", "Gizli Şelale"],
-	12: ["mission_board", "", "Görev Masası (A-rank)"], 13: ["anbu", "", "ANBU Karargâhı"],
+	0: ["academy", "", "$missions_ninja_academy$"], 1: ["academy", "", "$missions_academy_courtyard$"], 2: ["academy", "", "$talk_academy_teacher$"],
+	3: ["academy", "", "$missions_academy_courtyard$"], 4: ["lookout", "", "$missions_lookout_climb$"], 5: ["training", "", "$friends_training_ground$"],
+	6: ["mission_board", "", "$missions_mission_desk_3$"], 7: ["mission_board", "", "$progress_kage_tower$"], 8: ["story_camp", "", "Haydut Kampı"],
+	9: ["chunin_exam", "", "$missions_stadium_chunin_exam$"], 10: ["chunin_exam", "", "$missions_chunin_exam$"], 11: ["sage", "", "$missions_hidden_waterfall$"],
+	12: ["mission_board", "", "$missions_mission_desk_rank$"], 13: ["anbu", "", "$progress_anbu_headquarters$"],
 }
 var _story_cache := {}
 
@@ -258,7 +258,7 @@ const PLACE_WORDS := [
 
 
 func _place_kind(txt: String) -> String:
-	txt = txt.to_lower()
+	txt = Lang.src(txt).to_lower()
 	for pw in PLACE_WORDS:
 		for w in pw[0]:
 			if w in txt:
@@ -441,30 +441,30 @@ func _templates(rank: String, here: String) -> Array:
 		"S":
 			# kanondaki "dev yılan çağıran kaçak Sannin" tipi S-rank tehdit (kanon karakter değil: kendi kaçağımız)
 			var snake_spot = _spot(["oto", "kusa", "konoha"].filter(func(x): return not Game.village(x).is_empty()).pick_random(), 600, 1500)
-			var mom = _npc("anne", "Dokumacı Sayo", "civ")
+			var mom = _npc("anne", "$missions_sayo_weaver$", "civ")
 			mom["look"]["gender"] = "f"
-			var boy = _npc("rehine", "Kaçırılan Çocuk Daichi", "kid")
+			var boy = _npc("rehine", "$missions_daichi_kidnapped_child$", "kid")
 			var mom_at = _inside(here, 0.15, 0.5)
-			t.append({"title": "Yılan İninin Efendisi", "giver": kage, "rank": "S", "brief": "Yasak jutsular üzerinde deney yapan kaçak bir Sannin adayı, ininde dev yılan hükümdarıyla sözleşme yapmış. Köylerden kaybolan çocukların izi oraya çıkıyor. Son kaçırılan çocuğun annesini dinle, izi sür, ini bas ve çocuğu sağ getir.",
+			t.append({"title": "$missions_master_snake_lair$", "giver": kage, "rank": "S", "brief": "$missions_rogue_would_be_sannin_experimenting$",
 				"steps": [
-					{"kind": "talk", "at": mom_at, "npc": mom, "busy": "fret", "site": "notice", "text": "Oğlu kaçırılan Sayo ile konuş.", "say": "Oğlum Daichi üç gece önce yatağından kayboldu. Pencerenin altında pul pul, soluk bir şey vardı... İlan astım, kimse bir şey görmemiş. Ne olur onu bul!"},
-					{"kind": "collect", "at": _near_spot(snake_spot, 70, 110), "item": "ipucu", "n": 3, "spread": 18, "work": "clue", "label": "[F] İzi incele", "clues": ["sandal", "skin", "prints"],
-						"finds": [MissionWork.clue_find("sandal"), MissionWork.clue_find("skin"), "Ayak izleri... üç yetişkin, biri çok hafif basıyor. İn bu yönde."], "text": "İne giden izleri incele (3)."},
+					{"kind": "talk", "at": mom_at, "npc": mom, "busy": "fret", "site": "notice", "text": "$missions_talk_sayo_whose_son_was$", "say": "$missions_my_son_daichi_vanished_from$"},
+					{"kind": "collect", "at": _near_spot(snake_spot, 70, 110), "item": "ipucu", "n": 3, "spread": 18, "work": "clue", "label": "$missions_f_examine_trail$", "clues": ["sandal", "skin", "prints"],
+						"finds": [MissionWork.clue_find("sandal"), MissionWork.clue_find("skin"), "$missions_footprints_three_adults_one_stepping$"], "text": "$missions_examine_tracks_leading_lair_3$"},
 					{"kind": "kill", "at": snake_spot, "enemy": "rogue", "n": 3, "camp": true, "night": true, "hostage": boy,
-						"boss": {"name": "Kaçak Sannin Adayı Jakotsu", "hp": 5200.0, "level": 58, "power": 3.2, "style": "kuchiyose", "contract": "yılan", "contract_tier": 2},
-						"text": "Yılan inini bas: efendiyi ve dev yılanını yen."},
-					{"kind": "talk", "npc_id": "rehine", "text": "Daichi'nin iplerini çöz.", "say": "Yılan... yılan gitti mi? Annemi istiyorum!", "then": "follow"},
-					{"kind": "talk", "npc_id": "anne", "followers": true, "reunion": "rehine", "reunion_say": ["Anne!", "Daichi! Yavrum... sağsın, sağsın!"], "pay": "pouch",
-						"text": "Daichi'yi annesine götür (seni takip ediyor).", "say": "Onu bana geri getirdin... Tezgâhımdan biriktirdiğim bu kadar, al. Adını her duamda anacağım."}]})
+						"boss": {"name": "$missions_jakotsu_rogue_sannin_candidate$", "hp": 5200.0, "level": 58, "power": 3.2, "style": "kuchiyose", "contract": "yılan", "contract_tier": 2},
+						"text": "$missions_raid_snake_lair_defeat_its$"},
+					{"kind": "talk", "npc_id": "rehine", "text": "$missions_untie_daichis_ropes$", "say": "$missions_snake_snake_gone_i_want$", "then": "follow"},
+					{"kind": "talk", "npc_id": "anne", "followers": true, "reunion": "rehine", "reunion_say": ["$missions_mom$", "$missions_daichi_my_baby_youre_alive$"], "pay": "pouch",
+						"text": "$missions_take_daichi_his_mother_hes$", "say": "$missions_brought_him_back_me_this$"}]})
 			var pup_spot = _spot("suna", 250, 600)
-			var surv = _npc("tanik", "Kervancı Bahir", "merchant")
-			t.append({"title": "Kuklacı Mukuro", "giver": kage, "brief": "Rüzgar Ülkesi'nde kervanları yağmalayan efsanevi kuklacı. Sağ kalan tek kervancıyı bul, yağma yerindeki izlerden ne ile dövüşeceğini öğren ve onu durdur.",
+			var surv = _npc("tanik", "$missions_bahir_caravaner$", "merchant")
+			t.append({"title": "$misc_mukuro_puppeteer$", "giver": kage, "brief": "$missions_legendary_puppeteer_raiding_caravans_land$",
 				"steps": [
-					{"kind": "talk", "at": _near_spot(pup_spot, 150, 220), "npc": surv, "busy": "fret", "text": "Yağmadan sağ kurtulan kervancıyı bul.", "say": "İnsan değildi onlar... tahtadan, gıcırdayan şeyler. İpleri tutan adam kum tepesinin ardından hiç çıkmadı. Arkadaşlarım iğneler değer değmez yere yığıldı."},
-					{"kind": "collect", "at": _near_spot(pup_spot, 60, 90), "item": "ipucu", "n": 3, "spread": 16, "work": "clue", "label": "[F] İzi incele", "clues": ["puppet", "needle", "prints"],
-						"finds": [MissionWork.clue_find("puppet"), MissionWork.clue_find("needle"), "Tek bir kişinin izi... ama çevresinde düzinelerce tahta ayak izi. Kuklalarını yanında yürütüyor."], "text": "Yağma yerindeki izleri incele (3)."},
-					{"kind": "boss", "boss": "puppeteer", "at": pup_spot, "text": "Kuklacı Mukuro'yu yen."},
-					{"kind": "talk", "npc_id": "tanik", "pay": "pouch", "text": "Kervancı Bahir'e haber ver.", "say": "Bitti mi? Gerçekten bitti mi... Çöl yolları yeniden açılır artık. Al, kervandan kurtarabildiğim bu."}]})
+					{"kind": "talk", "at": _near_spot(pup_spot, 150, 220), "npc": surv, "busy": "fret", "text": "$missions_find_caravaner_who_survived_raid$", "say": "$missions_they_werent_human_creaking_things$"},
+					{"kind": "collect", "at": _near_spot(pup_spot, 60, 90), "item": "ipucu", "n": 3, "spread": 16, "work": "clue", "label": "$missions_f_examine_trail$", "clues": ["puppet", "needle", "prints"],
+						"finds": [MissionWork.clue_find("puppet"), MissionWork.clue_find("needle"), "$missions_one_persons_tracks_but_dozens$"], "text": "$missions_examine_tracks_at_raid_site$"},
+					{"kind": "boss", "boss": "puppeteer", "at": pup_spot, "text": "$missions_defeat_mukuro_puppeteer$"},
+					{"kind": "talk", "npc_id": "tanik", "pay": "pouch", "text": "$missions_report_bahir_caravaner$", "say": "$missions_over_really_over_desert_roads$"}]})
 	var out = []
 	for x in t:
 		if x.is_empty():
@@ -473,20 +473,20 @@ func _templates(rank: String, here: String) -> Array:
 		x["village"] = here
 		x["type"] = "quest"
 		if not x.has("giver"):
-			x["giver"] = "%s Görev Masası" % vn
+			x["giver"] = Lang.f("missions_mission_desk", {"village": vn})
 		out.append(x)
 	return out
 
 
 func _q_cat(here: String) -> Dictionary:
-	var lady = _npc("leydi", "Leydi Sumire", "vip")
+	var lady = _npc("leydi", "$missions_lady_sumire$", "vip")
 	lady["look"]["gender"] = "f"
 	var at = _inside(here, 0.1, 0.35)
-	return {"title": "Kayıp Kedi Mikan", "brief": "Daimyo'nun eşinin kedisi Mikan yine kaçtı! Köyde bul ve yakala. Dikkat: tırmalar.",
+	return {"title": "$missions_mikan_lost_cat$", "brief": "$missions_mikan_daimyos_wifes_cat_has$",
 		"steps": [
-			{"kind": "talk", "at": at, "npc": lady, "text": "Leydi Sumire ile konuş.", "say": "Mikan'cığım! Kurdelesi kırmızı, kulağı yırtık... Kucağımdan fırlayıp çatılara kaçtı. Onu bana getir, ne olur!"},
-			{"kind": "cat", "village": here, "text": "Kedi Mikan'ı bul ve yakala [F]."},
-			{"kind": "talk", "npc_id": "leydi", "give": "cat", "text": "Mikan'ı Leydi Sumire'ye götür.", "say": "MİKAN! Gel anneciğine! ...Ah, yüzün çizik içinde. Mikan seni sevmiş demek."}]}
+			{"kind": "talk", "at": at, "npc": lady, "text": "$missions_talk_lady_sumire$", "say": "$missions_my_little_mikan_red_ribbon$"},
+			{"kind": "cat", "village": here, "text": "$missions_find_catch_mikan_cat_f$"},
+			{"kind": "talk", "npc_id": "leydi", "give": "cat", "text": "$missions_take_mikan_lady_sumire$", "say": "$missions_mikan_come_mommy_oh_face$"}]}
 
 
 func _q_weeds(here: String) -> Dictionary:
@@ -494,12 +494,12 @@ func _q_weeds(here: String) -> Dictionary:
 	var farm = _place("hamlet", here)
 	var site = _gen_site
 	_gen_site = {}
-	var n = _npc("ciftci", "Çiftçi Tagosaku", "elder")
-	var q = {"title": "Tarla Temizliği", "brief": "Yaşlı çiftçinin tarlasını yabani otlar bastı. Belinden şikâyetçi; yardım et.",
+	var n = _npc("ciftci", "$missions_tagosaku_farmer$", "elder")
+	var q = {"title": "$missions_field_clearing$", "brief": "$missions_weeds_have_overrun_old_farmers$",
 		"steps": [
-			{"kind": "talk", "at": farm, "npc": n, "busy": "hoe", "text": "Çiftçi Tagosaku ile konuş.", "say": "Ahh belim... Şu otlar her yeri sardı. 8 tanesini kökünden sök, sepete at; sana dango ısmarlarım!"},
-			{"kind": "collect", "at": farm, "item": "yabani ot", "n": 8, "spread": 14, "work": "weed", "pile": "weeds", "label": "[F] Otu kökünden sök", "text": "Tarladaki yabani otları sök (8)."},
-			{"kind": "talk", "npc_id": "ciftci", "pay": "dango", "text": "Çiftçiye dön.", "say": "Vay be, ninja dediğin böyle olur! Al bakalım, söz verdiğim dango."}]}
+			{"kind": "talk", "at": farm, "npc": n, "busy": "hoe", "text": "$missions_talk_tagosaku_farmer$", "say": "$missions_ahh_my_back_these_weeds$"},
+			{"kind": "collect", "at": farm, "item": "yabani ot", "n": 8, "spread": 14, "work": "weed", "pile": "weeds", "label": "$missions_f_pull_weed_out_by$", "text": "$missions_pull_weeds_field_8$"},
+			{"kind": "talk", "npc_id": "ciftci", "pay": "dango", "text": "$missions_return_farmer$", "say": "$missions_wow_now_thats_real_ninja$"}]}
 	if not site.is_empty():
 		q["site"] = site
 	return q
@@ -507,38 +507,38 @@ func _q_weeds(here: String) -> Dictionary:
 
 func _q_fence(here: String) -> Dictionary:
 	var at = _inside(here, 0.3, 0.75)
-	var n = _npc("teyze", "Hana Teyze", "elder")
+	var n = _npc("teyze", "$missions_auntie_hana$", "elder")
 	n["look"]["gender"] = "f"
-	return {"title": "Çit Boyama", "brief": "Hana Teyze'nin bahçe çiti boyanacak. Ninja işi değil mi? Değil. Ama görev görevdir.",
+	return {"title": "$missions_fence_painting$", "brief": "$missions_auntie_hanas_garden_fence_needs$",
 		"steps": [
-			{"kind": "talk", "at": at, "npc": n, "busy": "sweep", "text": "Hana Teyze ile konuş.", "say": "Sen mi geldin? Çok küçüksün ama neyse... Bahçe çitinin altı paneli boyanacak. Kova orada, damlatmadan!"},
-			{"kind": "points", "at": at, "n": 6, "spread": 9, "label": "[F] Çit panelini boya", "work": "paint", "text": "Çit panellerini boya (6)."},
-			{"kind": "talk", "npc_id": "teyze", "text": "Hana Teyze'ye göster.", "say": "Hmm... Şurası biraz eğri ama idare eder. Al bu da senin, aferin evladım."}]}
+			{"kind": "talk", "at": at, "npc": n, "busy": "sweep", "text": "$missions_talk_auntie_hana$", "say": "$missions_they_sent_youre_very_small$"},
+			{"kind": "points", "at": at, "n": 6, "spread": 9, "label": "$missions_f_paint_fence_panel$", "work": "paint", "text": "$missions_paint_fence_panels_6$"},
+			{"kind": "talk", "npc_id": "teyze", "text": "$missions_show_auntie_hana$", "say": "$missions_hmm_that_bits_little_crooked$"}]}
 
 
 func _q_babysit(here: String) -> Dictionary:
 	var at = _inside(here, 0.2, 0.6)
-	var mom = _npc("anne", "Endişeli Anne Sayo", "civ")
+	var mom = _npc("anne", "$missions_sayo_worried_mother$", "civ")
 	mom["look"]["gender"] = "f"
-	var kid = _npc("cocuk", "Küçük Tetsu", "kid")
+	var kid = _npc("cocuk", "$missions_little_tetsu$", "kid")
 	kid["look"].merge({"gender": "m", "hair_style": "diken", "hair": _hex([Color(0.1, 0.08, 0.06), Color(0.35, 0.22, 0.12), Color(0.55, 0.3, 0.14)].pick_random())}, true)
-	return {"title": "Bebek Bakıcılığı", "brief": "Pazara giden annenin yaramaz oğluna göz kulak ol. Kolay mı? Göreceğiz.",
+	return {"title": "$missions_babysitting$", "brief": "$missions_keep_eye_naughty_son_mother$",
 		"steps": [
-			{"kind": "talk", "at": at, "npc": mom, "then": "leave", "text": "Sayo ile konuş.", "say": "Çok teşekkürler! Tetsu çok hareketlidir, topuyla oynar; gözünü ayırma. Pazara gidip hemen dönerim!"},
-			{"kind": "babysit", "at": at, "npc": kid, "time": 60.0, "text": "Küçük Tetsu ile oyna, gözden kaçırma."},
-			{"kind": "talk", "npc_id": "anne", "text": "Sayo'ya çocuğu teslim et.", "say": "Tetsu, ninjayı yordun mu yine? Sağ ol, al bu senin."}]}
+			{"kind": "talk", "at": at, "npc": mom, "then": "leave", "text": "$missions_talk_sayo$", "say": "$missions_thank_so_much_tetsu_very$"},
+			{"kind": "babysit", "at": at, "npc": kid, "time": 60.0, "text": "$missions_play_with_little_tetsu_dont$"},
+			{"kind": "talk", "npc_id": "anne", "text": "$missions_hand_child_back_sayo$", "say": "$missions_tetsu_did_wear_out_ninja$"}]}
 
 
 func _q_herbs(here: String, dangerous: bool) -> Dictionary:
 	var area = _spot(here, 200 if dangerous else 80, 650 if dangerous else 300)
 	var hosp = _inside(here, 0.05, 0.3)
-	var nurse = _npc("hemsire", "Hemşire Kiyo", "civ")
+	var nurse = _npc("hemsire", "$missions_nurse_kiyo$", "civ")
 	nurse["look"].merge({"gender": "f", "top": _hex(Color(0.96, 0.96, 0.97)), "top2": _hex(Color(0.96, 0.96, 0.97)), "pants": _hex(Color(0.9, 0.9, 0.92)), "top_style": "uzun"}, true)
-	var s = [{"kind": "goto", "at": area, "r": 25.0, "name": "Şifalı Ot Vadisi" if dangerous else "Orman Kenarı", "text": "Şifalı otların yetiştiği yere git."},
-		{"kind": "collect", "at": area, "item": "herb", "n": 6, "spread": 26, "work": "herb", "label": "[F] Şifalı otu kes", "text": "Şifalı ot topla (6).", "guard": {"enemy": "bandit", "n": 3} if dangerous else {}},
-		{"kind": "talk", "at": hosp, "npc": nurse, "give": "herb_basket", "text": "Otları hastanedeki hemşireye teslim et.", "say": "Tam zamanında! Panzehir stoğu dün gece bitmişti. Ver bakayım... taze kesilmiş, kökü yerinde bırakılmış. Eline sağlık."}]
-	return {"title": "Tehlikeli Vadide Şifalı Ot" if dangerous else "Şifalı Ot Toplama",
-		"brief": ("Kaçak avcıların cirit attığı vadiden zehir panzehiri için ot lazım." if dangerous else "Hastane için ormandan şifalı ot topla."), "steps": s}
+	var s = [{"kind": "goto", "at": area, "r": 25.0, "name": "$missions_medicinal_herb_valley$" if dangerous else "$missions_forest_edge$", "text": "$missions_go_where_medicinal_herbs_grow$"},
+		{"kind": "collect", "at": area, "item": "herb", "n": 6, "spread": 26, "work": "herb", "label": "$missions_f_cut_medicinal_herb$", "text": "$missions_gather_medicinal_herbs_6$", "guard": {"enemy": "bandit", "n": 3} if dangerous else {}},
+		{"kind": "talk", "at": hosp, "npc": nurse, "give": "herb_basket", "text": "$missions_deliver_herbs_nurse_at_hospital$", "say": "$missions_just_time_we_ran_out$"}]
+	return {"title": "$missions_herbs_dangerous_valley$" if dangerous else "$missions_herb_gathering$",
+		"brief": ("$missions_we_need_herbs_for_poison$" if dangerous else "$missions_gather_medicinal_herbs_from_forest$"), "steps": s}
 
 
 func _q_escort(here: String, rank: String) -> Dictionary:
@@ -547,59 +547,59 @@ func _q_escort(here: String, rank: String) -> Dictionary:
 	var dest = _poi(["hamlet", "inn", "town", "settlement"], start, 900.0)
 	if dest == null or Vector2(dest[0], dest[1]).distance_to(Vector2(start[0], start[1])) < 250:
 		dest = _near_spot(start, 400 if not vip else 550, 650 if not vip else 850, true)
-	var n = _npc("eskort", "Daimyo Elçisi Kanemori" if vip else "Tüccar Gonzō", "vip" if vip else "merchant")
+	var n = _npc("eskort", "$missions_kanemori_daimyos_envoy$" if vip else "$missions_gonzo_merchant$", "vip" if vip else "merchant")
 	var amb = [[0.35, "bandit", 3], [0.75, "bandit", 3]]
 	if vip:
 		amb = [[0.25, "rogue", 3], [0.55, ["kiri", "iwa", "kumo"].pick_random(), 2], [0.85, "samurai", 2]]
-	return {"title": "Elçiye Koruma" if vip else "Tüccar Kervanı Eskortu",
-		"brief": ("Daimyo'nun elçisini güvenle karşı köye ulaştır. Kiralık suikastçılar peşinde." if vip else "Tüccar Gonzō malıyla birlikte yola çıkacak. Yolda haydut pususu bekleniyor."),
+	return {"title": "$missions_escort_envoy$" if vip else "$missions_merchant_caravan_escort$",
+		"brief": ("$missions_deliver_daimyos_envoy_safely_other$" if vip else "$missions_gonzo_merchant_setting_out_with$"),
 		"steps": [
-			{"kind": "talk", "at": start, "npc": n, "cart": not vip, "text": "%s ile buluş." % n["name"], "say": ("Bu belgeler hayati önemde. Ben yürürüm, sen etrafı kolla. Benden 15 metreden uzaklaşma!" if vip else "Ah, ninja geldi! Yollar artık güvenli değil. Sen önden bak, ben öküzümle arkandan gelirim.")},
-			{"kind": "escort", "npc_id": "eskort", "from": start, "to": dest, "ambush": amb, "text": "%s'i hedefe kadar koru." % n["name"]},
-			{"kind": "talk", "npc_id": "eskort", "pay": "pouch", "text": "Teslimi tamamla.", "say": "Sağ salim vardık! Bu yolculuğu unutmayacağım. Al, bu da yol harçlığın; ücretin köyüne ayrıca gidecek."}]}
+			{"kind": "talk", "at": start, "npc": n, "cart": not vip, "text": Lang.f("missions_meet", {"who": Lang.who(n)}), "say": ("$missions_these_documents_vital_ill_walk$" if vip else "$missions_ah_ninjas_here_roads_arent$")},
+			{"kind": "escort", "npc_id": "eskort", "from": start, "to": dest, "ambush": amb, "text": Lang.f("missions_protect_all_way_destination", {"who": Lang.who(n)})},
+			{"kind": "talk", "npc_id": "eskort", "pay": "pouch", "text": "$missions_complete_delivery$", "say": "$missions_we_made_safe_sound_i$"}]}
 
 
 func _q_investigate(here: String) -> Dictionary:
-	var victim = _npc("magdur", "Dükkân Sahibi Jubei", "merchant")
-	var w1 = _npc("tanik1", "Fırıncı Oharu", "civ")
+	var victim = _npc("magdur", "$missions_jubei_shopkeeper$", "merchant")
+	var w1 = _npc("tanik1", "$missions_oharu_baker$", "civ")
 	w1["look"]["gender"] = "f"
-	var w2 = _npc("tanik2", "Bekçi Daisuke", "civ")
+	var w2 = _npc("tanik2", "$missions_daisuke_watchman$", "civ")
 	var camp = _spot(here, 120, 500)
-	var culprits = [["Sınır dışından gelen haydutlar", true], ["Geceleri çalışan fırıncı", false], ["Köyün bekçisi", false]]
+	var culprits = [["$missions_bandits_from_beyond_border$", true], ["$missions_baker_who_works_at_night$", false], ["$missions_village_watchman$", false]]
 	culprits.shuffle()
 	var choices = []
 	for c in culprits:
-		choices.append({"label": c[0], "ok": c[1], "reply": "Çamurlu sandal izleri ve kamp ateşi kokusu... Mantıklı! Kamplarına baskın yap." if c[1] else "Hmm, ipuçları buna uymuyor ama... madem öyle diyorsun. (Yanlış şüphe!)"})
-	return {"title": "Pazar Hırsızlıkları", "brief": "Son haftalarda pazardaki dükkânlar geceleri soyuluyor. Tanıkları dinle, ipuçlarını topla, suçluyu bul.",
+		choices.append({"label": c[0], "ok": c[1], "reply": "$missions_muddy_sandal_prints_smell_campfire$" if c[1] else "$missions_hmm_clues_dont_fit_that$"})
+	return {"title": "$missions_market_thefts$", "brief": "$missions_recent_weeks_market_shops_have$",
 		"steps": [
-			{"kind": "talk", "at": _inside(here, 0.15, 0.5), "npc": victim, "busy": "fret", "site": "stall_wrecked", "text": "Dükkân sahibi Jubei ile konuş.", "say": "Üçüncü kez! Bak şu hâle: tentem yırtık, sandıklar devrilmiş, kasam bomboş. Fırıncı Oharu gece bir şey görmüş, bekçi Daisuke de devriyedeydi."},
-			{"kind": "talk", "at": _inside(here, 0.2, 0.6), "npc": w1, "busy": "knead", "site": "bakery", "text": "Tanık: Fırıncı Oharu.", "say": "Gece hamur yoğururken üç gölge gördüm. Kokuları... duman ve at gübresi gibiydi. Köyün dışına doğru koştular."},
-			{"kind": "talk", "at": _inside(here, 0.2, 0.6), "npc": w2, "busy": "fold", "text": "Tanık: Bekçi Daisuke.", "say": "O gece güney yolunda çamurlu ayak izleri vardı, köyden çıkıyordu. Peşlerine düşemedim, yalnızdım."},
-			{"kind": "collect", "at": _near_spot(camp, 60, 90), "item": "ipucu", "n": 3, "spread": 16, "work": "clue", "label": "[F] İzi incele", "text": "Köy dışındaki izleri incele (3).",
-				"finds": ["Çamurlu sandal izleri... üç kişi, yükleri ağır. Köyden uzaklaşıyorlar.", "Sönmüş ateş, kül daha ılık. Dün gece burada kamp kurmuşlar.", "Yırtık kızıl bir bandana. Bu, haydut çetelerinin işareti."]},
-			{"kind": "talk", "npc_id": "magdur", "text": "Jubei'ye bulduklarını anlat.", "say": "Çamurlu sandal izi, yanmış odun, yırtık bir haydut bandanası... Sence suçlu kim?", "choices": choices},
-			{"kind": "kill", "at": camp, "enemy": "bandit", "n": 4, "camp": true, "text": "Haydut kampına baskın yap (4)."},
-			{"kind": "collect", "at": camp, "item": "ganimet", "n": 1, "spread": 4, "work": "sack", "label": "[F] Çalınan malları omuzla", "text": "Kamptaki çalıntı çuvalı al (1)."},
-			{"kind": "talk", "npc_id": "magdur", "give": "sack", "pay": "pouch", "text": "Çalınan malları Jubei'ye geri götür.", "say": "Paralarım! Mallarım! Sen gerçek bir dedektif-ninjasın. Al, bunu hak ettin."}]}
+			{"kind": "talk", "at": _inside(here, 0.15, 0.5), "npc": victim, "busy": "fret", "site": "stall_wrecked", "text": "$missions_talk_jubei_shopkeeper$", "say": "$missions_third_time_look_at_this$"},
+			{"kind": "talk", "at": _inside(here, 0.2, 0.6), "npc": w1, "busy": "knead", "site": "bakery", "text": "$missions_witness_oharu_baker$", "say": "$missions_while_kneading_dough_at_night$"},
+			{"kind": "talk", "at": _inside(here, 0.2, 0.6), "npc": w2, "busy": "fold", "text": "$missions_witness_daisuke_watchman$", "say": "$missions_that_night_there_were_muddy$"},
+			{"kind": "collect", "at": _near_spot(camp, 60, 90), "item": "ipucu", "n": 3, "spread": 16, "work": "clue", "label": "$missions_f_examine_trail$", "text": "$missions_examine_tracks_outside_village_3$",
+				"finds": ["$missions_muddy_sandal_prints_three_people$", "$missions_dead_fire_ash_still_warm_2$", "$missions_torn_red_bandana_thats_mark$"]},
+			{"kind": "talk", "npc_id": "magdur", "text": "$missions_tell_jubei_what_found$", "say": "$missions_muddy_sandal_prints_burnt_wood$", "choices": choices},
+			{"kind": "kill", "at": camp, "enemy": "bandit", "n": 4, "camp": true, "text": "$missions_raid_bandit_camp_4$"},
+			{"kind": "collect", "at": camp, "item": "ganimet", "n": 1, "spread": 4, "work": "sack", "label": "$missions_f_shoulder_stolen_goods$", "text": "$missions_take_sack_stolen_goods_from$"},
+			{"kind": "talk", "npc_id": "magdur", "give": "sack", "pay": "pouch", "text": "$missions_return_stolen_goods_jubei$", "say": "$missions_my_money_my_goods_youre$"}]}
 
 
 func _q_track(here: String, rank: String) -> Dictionary:
 	var hunt = rank == "A"
 	var start = _spot(here, 20, 80)
 	var hide = _near_spot(start, 380 if not hunt else 700, 600 if not hunt else 1100, true)   # kaçak kampı köy içine düşmesin (2026-12-16 Discord: Otogakure'nin ortasındaydı)
-	var n = _npc("izci", "İzci Ninja Kobu", "ninja")
+	var n = _npc("izci", "$missions_kobu_tracker_ninja$", "ninja")
 	var boss = {}
 	var name = ""
 	if hunt:
 		name = ["Kurogiri", "Hisame", "Garyu", "Akagane"].pick_random()
-		boss = {"name": "Kaçak Jonin %s" % name, "hp": 900.0, "level": 30, "power": 2.6, "flee": true}
-	return {"title": "Kaçak Jonin Avı: %s" % name if hunt else "Ninken ile İz Sürme",
-		"brief": ("Köyün sırlarını satıp kaçan bir Jonin sınırda görüldü. İz sür ve onu durdur. Yakalanmamak için her şeyi yapar." if hunt else "Kaçak ninjalar bir çiftliği basmış. Ninken izcisiyle izlerini takip et."),
+		boss = {"name": Lang.f("missions_rogue_jonin", {"text": name}), "hp": 900.0, "level": 30, "power": 2.6, "flee": true}
+	return {"title": Lang.f("missions_rogue_jonin_hunt", {"text": name}) if hunt else "$missions_tracking_with_ninken$",
+		"brief": ("$missions_jonin_who_sold_villages_secrets$" if hunt else "$missions_rogue_ninja_raided_farm_follow$"),
 		"steps": [
-			{"kind": "talk", "at": start, "npc": n, "text": "İzci Kobu ile buluş.", "say": "Köpeklerim kokuyu aldı. Köpeğim önden koşar, sen peşinden git. Çamurdaki sandal izleri de onların. Ben arkadan gelirim."},
-			{"kind": "track", "from": start, "to": hide, "text": "Ayak izlerini takip et."},
-			{"kind": "kill", "at": hide, "enemy": "rogue", "n": 3 if hunt else 2, "camp": true, "boss": boss, "text": ("%s'i yen!" % boss["name"]) if hunt else "Kaçak ninjaları yen."},
-			{"kind": "goto", "at": _inside(here, 0.0, 0.2), "r": 18.0, "name": "Köy", "text": "Köye dön ve rapor ver."}]}
+			{"kind": "talk", "at": start, "npc": n, "text": "$missions_meet_kobu_tracker$", "say": "$missions_my_dogs_have_scent_my$"},
+			{"kind": "track", "from": start, "to": hide, "text": "$missions_follow_footprints$"},
+			{"kind": "kill", "at": hide, "enemy": "rogue", "n": 3 if hunt else 2, "camp": true, "boss": boss, "text": (Lang.f("missions_defeat", {"who": Lang.who(boss)})) if hunt else "$missions_defeat_rogue_ninja$"},
+			{"kind": "goto", "at": _inside(here, 0.0, 0.2), "r": 18.0, "name": "$misc_village$", "text": "$missions_return_village_report$"}]}
 
 
 func _q_border(here: String) -> Dictionary:
@@ -609,34 +609,34 @@ func _q_border(here: String) -> Dictionary:
 	var b = Vector2(Game.village(to)["x"], Game.village(to)["y"])
 	var mid = a.lerp(b, 0.45)
 	var cp = _near_spot([mid.x, mid.y], 0, 40)
-	var g = _npc("nobetci", "Sınır Nöbetçisi", "ninja")
-	var clerk = _npc("katip", "Kâtip Tomoe", "civ")
-	var pw = [["Kızıl ay ağaçları yakmaz", true], ["Rüzgar kumları taşır", false], ["Su taşı deler", false]]
+	var g = _npc("nobetci", "$kage_border_guard$", "ninja")
+	var clerk = _npc("katip", "$missions_tomoe_clerk$", "civ")
+	var pw = [["$missions_red_moon_does_not_burn$", true], ["$missions_wind_carries_sands$", false], ["$missions_water_pierces_stone$", false]]
 	pw.shuffle()
 	var choices = []
 	for p in pw:
-		choices.append({"label": "\"%s\"" % p[0], "ok": p[1], "reply": "Doğru parola. Geçebilirsin, yolun açık olsun." if p[1] else "YANLIŞ! Casus! Yakalayın onu!", "wrong": "ambush"})
-	return {"title": "Gizli Mektup: %s" % Game.village(to)["name"], "brief": "Mühürlü mektubu %s'e ulaştır. Sınır karakolunda parola sorulacak: 'Kızıl ay ağaçları yakmaz'. Unutma!" % Game.village(to)["name"],
+		choices.append({"label": "\"%s\"" % p[0], "ok": p[1], "reply": "$missions_correct_password_may_pass_safe$" if p[1] else "$missions_wrong_spy_seize_them$", "wrong": "ambush"})
+	return {"title": Lang.f("missions_secret_letter", {"village": Game.village(to)["name"]}), "brief": Lang.f("missions_deliver_sealed_letter_youll_be", {"village": Game.village(to)["name"]}),
 		"steps": [
-			{"kind": "talk", "at": cp, "npc": g, "busy": "fold", "site": "checkpoint", "on_ok": "barrier", "text": "Sınır karakoluna git, parolayı söyle.", "say": "Dur! Buradan öteye mühürlü izin olmadan geçilmez. Parola?", "choices": choices},
-			{"kind": "talk", "at": _inside(to, 0.05, 0.3), "npc": clerk, "give": "letter", "text": "Mektubu %s kâtibine elden teslim et." % Game.village(to)["name"], "say": "Mühür sağlam, kimse açmamış. %s'den haber bekliyorduk. Görevini tamamladın, ninja." % Game.village(here)["name"]}]}
+			{"kind": "talk", "at": cp, "npc": g, "busy": "fold", "site": "checkpoint", "on_ok": "barrier", "text": "$missions_go_border_post_give_password$", "say": "$missions_halt_no_one_passes_beyond$", "choices": choices},
+			{"kind": "talk", "at": _inside(to, 0.05, 0.3), "npc": clerk, "give": "letter", "text": Lang.f("missions_hand_deliver_letter_clerk", {"village": Game.village(to)["name"]}), "say": Lang.f("missions_seal_intact_no_one_has", {"here": Game.village(here)["name"]})}]}
 
 
 ## Av: avcının kampı, ormanda gerçek hayvanlar (vurulur, omuzlanır, askıya asılır)
 func _q_hunt(here: String) -> Dictionary:
 	var camp = _spot(here, 220, 460)
-	var h = _npc("avci", ["Avcı Gonta", "Avcı Matagi", "Avcı Tetsuo", "Avcı Ushio"].pick_random(), "elder")
-	return {"title": "Av Mevsimi", "brief": "Köyün kasabına et getiren yaşlı avcının dizleri artık tutmuyor. Kampına git, onun yerine ava çık: hayvanı vur, omuzla, askıya as.",
+	var h = _npc("avci", ["$missions_gonta_hunter$", "$missions_matagi_hunter$", "$missions_tetsuo_hunter$", "$missions_ushio_hunter$"].pick_random(), "elder")
+	return {"title": "$missions_hunting_season$", "brief": "$missions_old_hunter_who_brings_meat$",
 		"steps": [
-			{"kind": "talk", "at": camp, "npc": h, "busy": "fold", "site": "hunt_camp", "text": "Avcıyla kampında konuş.", "say": "Dizlerim bu yıl beni yarı yolda bıraktı evlat. Sürü şu ilerideki açıklıkta otluyor. Rüzgârı arkana alma, koşma: önünü görür, ayak sesini duyar. Arkasından sokul ya da uzaktan vur. İki tane yeter; vurduğunu omuzla, şu askıya as."},
-			{"kind": "points", "at": _near_spot(camp, 45, 70), "n": 2, "work": "hunt", "label": "[F] Avı askıya as", "text": "Avı vur, omuzla ve kamptaki askıya as (2)."},
-			{"kind": "talk", "npc_id": "avci", "pay": "pouch", "text": "Avcıya dön.", "say": "Temiz iş. Postu yırtmamışsın bile. Kasaba bu akşam et çıkar; bu da senin payın."}]}
+			{"kind": "talk", "at": camp, "npc": h, "busy": "fold", "site": "hunt_camp", "text": "$missions_talk_hunter_at_his_camp$", "say": "$missions_my_knees_gave_out_me$"},
+			{"kind": "points", "at": _near_spot(camp, 45, 70), "n": 2, "work": "hunt", "label": "$missions_f_hang_game_rack$", "text": "$missions_shoot_game_shoulder_hang_camp$"},
+			{"kind": "talk", "npc_id": "avci", "pay": "pouch", "text": "$missions_return_hunter$", "say": "$missions_clean_work_didnt_even_tear$"}]}
 
 
 ## Keşif seferleri (oyuncu isteği 2026-12-25): köye dönmeden 1-2 gece yabanda. Kampın bütün işi Kamp sisteminde gerçekten yapılır
 ## (dal, ateş, çadır, av / balık, yemek, gece); arada keşif, iz sürme ya da baskın. "sefer": köye dönersen görev yanar (Kamp denetler).
-const SEFER_YER := {"suna": ["kum tepelerinin ardı", "çöl"], "iwa": ["kaya sırtlarının ötesi", "kayalık"], "kumo": ["bulutların altındaki yamaç", "yüksek dağ"], "kiri": ["sisli kıyının içi", "ada"],
-	"shimo": ["karla kaplı çamlık", "kar"], "yuki": ["donmuş ova", "kar"], "ame": ["yağmur düzlüğü", "bataklık"], "kusa": ["boyu aşan otlaklar", "otlak"], "taki": ["şelale vadisinin arkası", "vadi"], "tani": ["rüzgârlı vadi", "vadi"]}
+const SEFER_YER := {"suna": ["$missions_beyond_dunes$", "$missions_desert$"], "iwa": ["$missions_past_rocky_ridges$", "$missions_rocks$"], "kumo": ["$missions_slope_below_clouds$", "$missions_high_mountains$"], "kiri": ["$missions_inland_misty_coast$", "ada"],
+	"shimo": ["$missions_snow_covered_pines$", "kar"], "yuki": ["$missions_frozen_plain$", "kar"], "ame": ["$missions_rain_flats$", "$missions_marsh$"], "kusa": ["$missions_head_high_grassland$", "otlak"], "taki": ["$missions_behind_waterfall_valley$", "vadi"], "tani": ["$missions_windy_valley$", "vadi"]}
 
 
 func _kamp_adim(at: Array, is_: Array, n: int, metin: String) -> Dictionary:
@@ -644,41 +644,41 @@ func _kamp_adim(at: Array, is_: Array, n: int, metin: String) -> Dictionary:
 
 
 func _q_sefer(here: String, tur: String) -> Dictionary:
-	var yer: Array = SEFER_YER.get(here, ["eski ormanın derini", "orman"])
+	var yer: Array = SEFER_YER.get(here, ["$missions_deep_old_forest$", "orman"])
 	var derin := tur == "derin"
 	var at := _spot(here, 900.0 if derin else (420.0 if tur != "talim" else 260.0), 1700.0 if derin else (850.0 if tur != "talim" else 520.0))
 	var ofis := _inside(here, 0.08, 0.35)
-	var h := _npc("haritaci", ["Haritacı Mokuen", "Haritacı Sazanami", "Haritacı Tobei", "Haritacı Rindō"].pick_random(), "elder")
-	var kur := [_kamp_adim(at, ["dal"], 3, "Kampın çevresinden kuru dal topla (3)."), _kamp_adim(at, ["ates"], 1, "Ateşi yak."), _kamp_adim(at, ["cadir"], 1, "Çadırı kur.")]
-	var ye := [_kamp_adim(at, ["av", "balik"], 1, "Karnını doyuracak bir şey bul: iz sür ve avlan ya da balık tut."), _kamp_adim(at, ["pisir"], 1, "Yakaladığını ateşte pişir.")]
-	var gece := _kamp_adim(at, ["gece"], 1, "Çadırda sabahı bekle.")
-	var kes := func(i: int) -> Dictionary: return {"kind": "goto", "at": _near_spot(at, 130.0, 260.0, true), "r": 14.0, "name": "Keşif noktası %d" % i, "text": "Kampın çevresini keşfet: %d. nokta." % i}
-	var don := {"kind": "talk", "npc_id": "haritaci", "pay": "pouch", "text": "Köye dön, haritacıya raporunu ver."}
-	var bas := {"kind": "talk", "at": ofis, "npc": h, "busy": "fold", "text": "Haritacıyla konuş."}
-	var git := {"kind": "goto", "at": at, "r": 16.0, "name": "Kamp yeri", "text": "Kamp yerine git: %s." % yer[0]}
+	var h := _npc("haritaci", ["$missions_mapmaker_mokuen$", "$missions_mapmaker_sazanami$", "$missions_mapmaker_tobei$", "$missions_mapmaker_rindo$"].pick_random(), "elder")
+	var kur := [_kamp_adim(at, ["dal"], 3, "$missions_gather_dry_branches_around_camp_3$"), _kamp_adim(at, ["ates"], 1, "$missions_light_fire$"), _kamp_adim(at, ["cadir"], 1, "$missions_pitch_tent$")]
+	var ye := [_kamp_adim(at, ["av", "balik"], 1, "$missions_find_something_eat_follow_tracks_hunt$"), _kamp_adim(at, ["pisir"], 1, "$missions_cook_catch_over_fire$")]
+	var gece := _kamp_adim(at, ["gece"], 1, "$missions_wait_morning_tent$")
+	var kes := func(i: int) -> Dictionary: return {"kind": "goto", "at": _near_spot(at, 130.0, 260.0, true), "r": 14.0, "name": Lang.f("missions_scouting_point", {"n": i}), "text": Lang.f("missions_scout_around_camp_point", {"n": i})}
+	var don := {"kind": "talk", "npc_id": "haritaci", "pay": "pouch", "text": "$missions_return_village_report_mapmaker$"}
+	var bas := {"kind": "talk", "at": ofis, "npc": h, "busy": "fold", "text": "$missions_talk_mapmaker$"}
+	var git := {"kind": "goto", "at": at, "r": 16.0, "name": "$missions_camp_site$", "text": Lang.f("missions_go_camp_site", {"yer": yer[0]})}
 	match tur:
 		"talim":
-			bas["say"] = "Kitapta okumakla olmuyor. Bir gece dışarıda kal: ateşini yak, yemeğini bul, sabahı gör. Köye erken dönersen baştan yazarım."
-			don["say"] = "Üstün başın is kokuyor. Güzel. Haritaya adını küçük bir çadırla işaretledim."
-			return {"title": "Yabanda Bir Gece", "sefer": 1, "brief": "Köye dönmeden bir gece: %s. Ateş, barınak ve yemek senden." % yer[0], "steps": [bas, git] + kur + ye + [gece, don]}
+			bas["say"] = "$missions_reading_about_not_enough_stay_out$"
+			don["say"] = "$missions_smell_smoke_good_marked_name_map$"
+			return {"title": "$missions_one_night_wild$", "sefer": 1, "brief": Lang.f("missions_one_night_without_returning_fire_shelter", {"yer": yer[0]}), "steps": [bas, git] + kur + ye + [gece, don]}
 		"harita":
-			bas["say"] = "Haritamın bu köşesi yirmi yıllık. Bir gece orada kal, ertesi sabah üç noktayı gez. Gördüğünü yaz, sandığını değil."
-			don["say"] = "Dere yatağı kaymış demek... Bir ay sürecek işi bir gecede bitirdin. Al, mürekkep parasından artanı."
-			return {"title": "Haritanın Boş Köşesi", "sefer": 1, "brief": "Haritacının elindeki harita eski. Bölgede kamp kur, geceyi geçir, sabah üç noktayı gezip not al.",
+			bas["say"] = "$missions_corner_map_twenty_years_old_stay$"
+			don["say"] = "$missions_so_riverbed_has_moved_finished_month$"
+			return {"title": "$missions_empty_corner_map$", "sefer": 1, "brief": "$missions_mapmakers_map_old_camp_area_spend$",
 				"steps": [bas, git] + kur + [ye[0], gece, kes.call(1), kes.call(2), kes.call(3), don]}
 		"iz":
 			var in_ := _near_spot(at, 150.0, 260.0, true)
-			bas["say"] = "Devriye bir haydut izini %s içinde kaybetti. Orada kamp kur; gece ateşlerini yakınca yerlerini belli ederler." % yer[1]
-			don["say"] = "Kaç kişiydiler, nereden su alıyorlardı... Hepsini yazmışsın. Bir sonraki devriye bununla yola çıkar."
-			return {"title": "Soğuyan İz", "sefer": 1, "brief": "Yabanda kaybolan bir haydut izini bul. Kamp kur, geceyi bekle, izi sürüp yuvayı dağıt.",
-				"steps": [bas, git] + kur + [gece, {"kind": "collect", "at": _near_spot(at, 60.0, 100.0, true), "item": "ipucu", "n": 3, "spread": 18, "work": "clue", "label": "[F] İzi incele", "clues": ["prints", "ash", "bandana"],
-					"finds": [MissionWork.clue_find("prints"), MissionWork.clue_find("ash"), "İzler derinleşiyor... yük taşıyorlar. Yuva bu yönde."], "text": "Sabah ışığında izi sür (3)."},
-					{"kind": "kill", "at": in_, "enemy": "bandit", "n": 4, "camp": true, "text": "Haydut yuvasını dağıt (4)."}, don]}
-	bas["say"] = "İki gece. Arada köye dönmek yok. İçeride ne olduğunu bilen kimse kalmadı; sen bilen ilk kişi olacaksın."
-	don["say"] = "İki gece demiştim, sen iki gecede bir bölgeyi açtın. Bu harita Kage'nin masasına gidecek, altında senin adınla."
-	return {"title": "Haritanın Ötesi", "sefer": 2, "brief": "Köye dönmeden iki gece: kamp kur, avlan, derini keşfet, ikinci gün oradaki kaçak ninjaları temizle.",
-		"steps": [bas, git] + kur + ye + [gece, kes.call(1), kes.call(2), _kamp_adim(at, ["av", "balik"], 2, "İkinci gün için yiyecek bul (2)."), _kamp_adim(at, ["gece"], 1, "İkinci geceyi geçir."),
-			{"kind": "kill", "at": _near_spot(at, 180.0, 300.0, true), "enemy": "rogue", "n": 3, "camp": true, "text": "Bölgeye yerleşen kaçak ninjaları temizle (3)."}, don]}
+			bas["say"] = Lang.f("missions_patrol_lost_bandit_trail_somewhere_terrain", {"yer": yer[1]})
+			don["say"] = "$missions_how_many_they_where_they_got$"
+			return {"title": "$missions_trail_goes_cold$", "sefer": 1, "brief": "$missions_find_bandit_trail_lost_wild_camp$",
+				"steps": [bas, git] + kur + [gece, {"kind": "collect", "at": _near_spot(at, 60.0, 100.0, true), "item": "ipucu", "n": 3, "spread": 18, "work": "clue", "label": "$missions_f_examine_trail$", "clues": ["prints", "ash", "bandana"],
+					"finds": [MissionWork.clue_find("prints"), MissionWork.clue_find("ash"), "$missions_tracks_get_deeper_they_carrying_load$"], "text": "$missions_follow_trail_morning_light_3$"},
+					{"kind": "kill", "at": in_, "enemy": "bandit", "n": 4, "camp": true, "text": "$missions_break_up_bandit_den_4$"}, don]}
+	bas["say"] = "$missions_two_nights_no_coming_back_between$"
+	don["say"] = "$missions_said_two_nights_two_nights_opened$"
+	return {"title": "$missions_beyond_map$", "sefer": 2, "brief": "$missions_two_nights_without_returning_camp_hunt$",
+		"steps": [bas, git] + kur + ye + [gece, kes.call(1), kes.call(2), _kamp_adim(at, ["av", "balik"], 2, "$missions_find_food_second_day_2$"), _kamp_adim(at, ["gece"], 1, "$missions_spend_second_night$"),
+			{"kind": "kill", "at": _near_spot(at, 180.0, 300.0, true), "enemy": "rogue", "n": 3, "camp": true, "text": "$missions_clear_rogue_ninja_who_settled_area$"}, don]}
 
 
 ## Kapı nöbeti: fenerleri yak, gelen yolcuların yükünü denetle; biri kaçakçı
@@ -694,20 +694,20 @@ func _q_guard(here: String) -> Dictionary:
 		out = (gm - Vector2(v["x"], v["y"])).normalized()
 	var side = Vector2(out.y, -out.x)
 	var post = gm + side * 7.0
-	var g = _npc("nobetci", ["Nöbetçi Hayate", "Nöbetçi Kotetsu", "Nöbetçi Daisuke", "Nöbetçi Mozuku"].pick_random(), "ninja")
+	var g = _npc("nobetci", ["$missions_hayate_guard$", "$missions_kotetsu_guard$", "$missions_daisuke_guard$", "$missions_mozuku_guard$"].pick_random(), "ninja")
 	var others = ["konoha", "suna", "kiri", "kumo", "iwa", "ame", "kusa", "taki"].filter(func(x): return x != here and not Game.village(x).is_empty())
 	others.shuffle()
 	var from_v: String = Game.village(others[0])["name"]
 	var folk = [
-		{"name": "Pirinç Tüccarı Heita", "kind": "merchant", "goods": "rice", "say": "İyi akşamlar ninja. %s yolundan geliyorum, yarınki pazara pirinç yetiştireceğim. Sırtım koptu zaten." % from_v, "open": "Buyur bak, pirinçten başka ne olacak? Elini çabuk tut da karanlığa kalmayayım.", "pass": "Sağ ol evlat, eline sağlık."},
-		{"name": "Kumaşçı Orie", "kind": "civ", "goods": "cloth", "f": true, "say": "Aman, kapı kapanmadan yetiştim! Terziye kumaş getiriyorum; düğün varmış diyorlar.", "open": "Dikkat et, ipek o! Kirli elle tutma sakın.", "pass": "Çok naziksin."},
-		{"name": "Balıkçı Sazae", "kind": "elder", "goods": "fish", "say": "Hah, nöbet değişmiş bakıyorum. Kurutulmuş balık, her hafta getiririm; eski nöbetçi tanırdı beni.", "open": "Kokusundan belli değil mi? Aç, aç, bak.", "pass": "Hadi kolay gelsin."}]
+		{"name": "$missions_heita_rice_merchant$", "kind": "merchant", "goods": "rice", "say": Lang.f("missions_good_evening_ninja_im_coming", {"from_v": from_v}), "open": "$missions_go_ahead_look_what_else$", "pass": "$missions_thanks_kid_well_done$"},
+		{"name": "$missions_orie_cloth_seller$", "kind": "civ", "goods": "cloth", "f": true, "say": "$missions_oh_i_made_before_gate$", "open": "$missions_careful_thats_silk_dont_touch$", "pass": "$missions_youre_very_kind$"},
+		{"name": "$missions_sazae_fishmonger$", "kind": "elder", "goods": "fish", "say": "$missions_hah_i_see_guards_changed$", "open": "$missions_cant_tell_from_smell_open$", "pass": "$missions_well_good_luck_with_watch$"}]
 	folk.shuffle()
 	folk = folk.slice(0, 2)
-	folk.insert(randi_range(0, 2), {"name": "Yolcu Jirobei", "kind": "civ", "goods": "tags", "bad": true, "say": "Akşam akşam ne nöbeti canım... Dayımı görmeye geldim, bohçada çamaşırdan başka bir şey yok. Hadi geçeyim, yorgunum.", "open": "Dur, ona dokunma! ...Tamam. Madem gördün, bu kapıdan sağ çıkamazsın!", "pass": "He he... Sağ ol ninja. Çok sağ ol."})
+	folk.insert(randi_range(0, 2), {"name": "$missions_jirobei_traveller$", "kind": "civ", "goods": "tags", "bad": true, "say": "$missions_whats_with_checkpoint_this_late$", "open": "$missions_wait_dont_touch_that_fine$", "pass": "$missions_heh_heh_thanks_ninja_thanks$"})
 	var steps = [
-		{"kind": "talk", "at": [post.x, post.y], "npc": g, "busy": "fold", "site": "guard_post", "text": "Kapıdaki nöbetçiden nöbeti devral.", "say": "Sonunda geldin! Çocuğum ateşler içinde, eve gitmem şart. Hava kararıyor: önce yol fenerlerini yak. Sonra kapıya gelen herkesi durdur, yükünü açtır. Son günlerde köye patlayıcı mühür sokmaya çalışan biri varmış, gözünü dört aç."},
-		{"kind": "points", "at": [gm.x + out.x * 8.0, gm.y + out.y * 8.0], "n": 3, "work": "lamp", "night": true, "label": "[F] Feneri yak", "text": "Kapı yolundaki fenerleri yak (3)."}]
+		{"kind": "talk", "at": [post.x, post.y], "npc": g, "busy": "fold", "site": "guard_post", "text": "$missions_take_over_watch_from_guard$", "say": "$missions_youre_finally_here_my_child$"},
+		{"kind": "points", "at": [gm.x + out.x * 8.0, gm.y + out.y * 8.0], "n": 3, "work": "lamp", "night": true, "label": "$missions_f_light_lantern$", "text": "$missions_light_lanterns_gate_road_3$"}]
 	for i in folk.size():
 		var f: Dictionary = folk[i]
 		var n = _npc("yolcu%d" % i, f["name"], f["kind"])
@@ -715,25 +715,25 @@ func _q_guard(here: String) -> Dictionary:
 			n["look"]["gender"] = "f"
 		var stop = gm + out * 10.0 + side * (1.5 - i)
 		var bad: bool = f.get("bad", false)
-		var st0 = {"kind": "talk", "at": [stop.x, stop.y], "from": [gm.x + out.x * 42.0, gm.y + out.y * 42.0], "npc": n, "then": "leave", "text": "Yoldan biri geliyor: durdur ve denetle.", "say": f["say"],
+		var st0 = {"kind": "talk", "at": [stop.x, stop.y], "from": [gm.x + out.x * 42.0, gm.y + out.y * 42.0], "npc": n, "then": "leave", "text": "$missions_someones_coming_down_road_stop$", "say": f["say"],
 			"choices": [
-				{"label": "Yükünü aç, bakacağım.", "search": f["goods"], "reply": f["open"], "flag": "caught" if bad else "checked%d" % i},
-				{"label": "Geçebilirsin.", "reply": f["pass"], "ok": not bad, "flag": "passed" if bad else "waved%d" % i}]}
+				{"label": "$missions_open_load_im_going_check$", "search": f["goods"], "reply": f["open"], "flag": "caught" if bad else "checked%d" % i},
+				{"label": "$missions_may_pass$", "reply": f["pass"], "ok": not bad, "flag": "passed" if bad else "waved%d" % i}]}
 		if bad:
 			st0["leave_if"] = "passed"
 		steps.append(st0)
 		if bad:
-			steps.append({"kind": "kill", "at": [stop.x, stop.y], "at_npc": "yolcu%d" % i, "enemy": "bandit", "n": 1, "boss": {"name": "Kaçakçı Jirobei", "hp": 700.0, "level": 7, "power": 1.0}, "skip_if": "passed", "text": "Kaçakçıyı etkisiz hale getir."})
-	steps.append({"kind": "talk", "npc_id": "nobetci", "pay": "pouch", "text": "Nöbeti teslim et.", "say": "Mühürleri kapıda yakalamışsın! Köy bu gece rahat uyur. Ateşi de düştü küçüğün... Borcum olsun.",
-		"say_if": ["passed", "Biri bohçası açılmadan geçmiş diyorlar; depoda patlama oldu, şükür ki ölen yok. Nöbet böyle tutulmaz... Yine de geldiğin için sağ ol."]})
-	return {"title": "Kapı Nöbeti", "brief": "Kapı nöbetçisinin çocuğu hasta; akşam nöbetini sen devralacaksın. Fenerleri yak, gelen yolcuların yükünü denetle.", "steps": steps}
+			steps.append({"kind": "kill", "at": [stop.x, stop.y], "at_npc": "yolcu%d" % i, "enemy": "bandit", "n": 1, "boss": {"name": "$missions_jirobei_smuggler$", "hp": 700.0, "level": 7, "power": 1.0}, "skip_if": "passed", "text": "$missions_neutralize_smuggler$"})
+	steps.append({"kind": "talk", "npc_id": "nobetci", "pay": "pouch", "text": "$missions_hand_over_watch$", "say": "$missions_caught_seals_at_gate_village$",
+		"say_if": ["passed", "$missions_they_say_someone_got_through$"]})
+	return {"title": "$missions_gate_watch$", "brief": "$missions_gate_guards_child_sick_youll$", "steps": steps}
 
 
 ## Haber zinciri: köyün çevresindeki işaret ateşi kulelerine haberi ulaştır; her kule ateşini yakar
 func _q_relay(here: String) -> Dictionary:
 	var vn: String = Game.village(here)["name"]
 	var nw: Array = LazyFx.g("WorldNews").recent()
-	var news = String(nw[nw.size() - 1]) if not nw.is_empty() else "Sınır boyunda yabancı ninja izleri görüldü"
+	var news = String(nw[nw.size() - 1]) if not nw.is_empty() else "$missions_tracks_foreign_ninja_have_been$"
 	var names = ["Gaku", "Tobio", "Renji", "Isamu", "Hokuto", "Shinpei"]
 	names.shuffle()
 	var steps = []
@@ -743,17 +743,17 @@ func _q_relay(here: String) -> Dictionary:
 		var rr = float(v["r"]) + randf_range(170.0, 300.0)
 		var a = a0 + i * 280.0 / rr   # sınır boyunca dizili: kuleler birbirinin dumanını görür
 		var at = _near_spot([float(v["x"]) + cos(a) * rr, float(v["y"]) + sin(a) * rr], 0, 60)
-		var n = _npc("isaret%d" % i, "İşaret Nöbetçisi %s" % names[i], "ninja")
+		var n = _npc("isaret%d" % i, Lang.f("missions_signal_sentry", {"names": names[i]}), "ninja")
 		var st0 = {"kind": "talk", "at": at, "npc": n, "busy": "fold", "site": "beacon%d" % i, "on_ok": "beacon", "early": true,
-			"text": "%d. işaret kulesine haberi ulaştır." % (i + 1),
-			"say": ["%s'den ulak mı? Oku bakalım... \"%s.\" Anlaşıldı, ateşi yakıyorum. Öteki kuleler dumanı görünce hazır olur." % [vn, news],
-				"Duman gördüm, bir şeyler olduğunu anlamıştım. \"%s\" ha... Ateşi yakıyorum, sen yoluna devam et." % news,
-				"Son kule burası. Parşömeni ben alayım, kayda geçsin. Üç ateş de yandı: bütün sınır haberi aldı."][i]}
+			"text": Lang.f("missions_deliver_message_signal_tower", {"n": (i + 1)}),
+			"say": [Lang.f("missions_messenger_from_read_then_understood", {"village": vn, "news": news}),
+				Lang.f("missions_i_saw_smoke_knew_something", {"news": news}),
+				"$missions_this_last_tower_ill_take$"][i]}
 		if i == 2:
 			st0["give"] = "scroll"
 			st0["pay"] = "pouch"
 		steps.append(st0)
-	return {"title": "Ateş Zinciri", "brief": "Haberci şahini yaralandı. Haberi köyün çevresindeki üç işaret kulesine sen taşıyacaksın: \"%s.\" Her kule ateşini yakınca sınır boyu alarma geçer." % news, "steps": steps}
+	return {"title": "$missions_chain_fire$", "brief": Lang.f("missions_messenger_hawk_injured_youll_carry", {"news": news}), "steps": steps}
 
 
 ## Köyün çevresinde kıyı: suyun kenarındaki kara noktası (harita koordinatı). Su yoksa boş: o köyde balık görevi çıkmaz.
@@ -841,63 +841,63 @@ func _q_fish(here: String) -> Dictionary:
 	var sh = _shore(here)
 	if sh.is_empty():
 		return {}
-	var f = _npc("balikci", ["Balıkçı Urashima", "Balıkçı Kajiki", "Balıkçı Tomozo"].pick_random(), "elder")
-	return {"title": "Akşam Balığı", "brief": "Yaşlı balıkçının eli titriyor, oltayı tutamıyor. İskelesinden onun yerine üç balık tut: şamandıra batınca çek, erken davranırsan balık ürker.",
+	var f = _npc("balikci", ["$missions_urashima_fisher$", "$missions_kajiki_fisher$", "$missions_tomozo_fisher$"].pick_random(), "elder")
+	return {"title": "$missions_evening_catch$", "brief": "$missions_old_fishers_hands_tremble_cant$",
 		"steps": [
-			{"kind": "talk", "at": sh, "npc": f, "busy": "fold", "site": "fish_dock", "text": "Balıkçıyla iskelesinde konuş.", "say": "Elim artık oltayı tutmuyor evlat. İskelenin ucuna geç, oltayı halkaların üstüne at. Şamandıra oynaşır, aldırma; dibe battığı an asıl. Erken çekersen kaçar, geç kalırsan yemi yer gider. Üç balık çorbaya yeter."},
-			{"kind": "points", "at": sh, "n": 3, "work": "fish", "label": "[F] Oltayı at", "text": "İskeleden balık tut (3)."},
-			{"kind": "talk", "npc_id": "balikci", "pay": "pouch", "text": "Balıkçıya dön.", "say": "Sepet dolmuş! Şu irisi tam çorbalık. Bileğin sağlam, sabrın da var; ikisi bir arada az bulunur."}]}
+			{"kind": "talk", "at": sh, "npc": f, "busy": "fold", "site": "fish_dock", "text": "$missions_talk_fisher_his_pier$", "say": "$missions_my_hands_cant_hold_rod$"},
+			{"kind": "points", "at": sh, "n": 3, "work": "fish", "label": "$missions_f_cast_line$", "text": "$missions_catch_fish_from_pier_3$"},
+			{"kind": "talk", "npc_id": "balikci", "pay": "pouch", "text": "$missions_return_fisher$", "say": "$missions_baskets_full_that_big_ones$"}]}
 
 
 ## Onarım: fırtınanın kırdığı duvar tahtalarını yenile
 func _q_repair(here: String) -> Dictionary:
 	var at = _spot(here, 110, 320)
-	var o = _npc("evsahibi", ["Dul Kadın Ohana", "Değirmenci Gonpachi", "Yaşlı Shizu"].pick_random(), "elder")
-	return {"title": "Fırtına Hasarı", "brief": "Geçen geceki fırtına köy dışındaki bir kulübenin ön duvarını kırmış. İstiften tahta taşı, boşluklara yerleştir, çak.",
+	var o = _npc("evsahibi", ["$missions_ohana_widow$", "$missions_gonpachi_miller$", "$missions_old_shizu$"].pick_random(), "elder")
+	return {"title": "$missions_storm_damage$", "brief": "$missions_last_nights_storm_broke_front$",
 		"steps": [
-			{"kind": "talk", "at": at, "npc": o, "busy": "fret", "site": "repair_house", "text": "Kulübenin sahibiyle konuş.", "say": "Rüzgâr duvarı kâğıt gibi yırttı! Kereste şurada istifli ama bu yaşta ben çekiç sallayamam. Dört tahta kırık; yenisini yerine koy, sağlamca çak. Gece yine yağmur gelecekmiş."},
-			{"kind": "points", "at": at, "n": 4, "work": "plank", "label": "[F] Tahta getir ve çak", "text": "Kırık tahtaları yenile (4)."},
-			{"kind": "talk", "npc_id": "evsahibi", "pay": "pouch", "text": "Ev sahibine haber ver.", "say": "Eskisinden sağlam oldu! Bu gece rahat uyurum artık. Al şunu, az ama gönülden."}]}
+			{"kind": "talk", "at": at, "npc": o, "busy": "fret", "site": "repair_house", "text": "$missions_talk_huts_owner$", "say": "$missions_wind_tore_wall_like_paper$"},
+			{"kind": "points", "at": at, "n": 4, "work": "plank", "label": "$missions_f_bring_plank_nail$", "text": "$missions_replace_broken_planks_4$"},
+			{"kind": "talk", "npc_id": "evsahibi", "pay": "pouch", "text": "$missions_tell_owner$", "say": "$missions_its_sturdier_than_before_ill$"}]}
 
 
 ## İnşaat: ustayla birlikte ambarı temelden çatıya kur
 func _q_build(here: String) -> Dictionary:
 	var at = _spot(here, 100, 300)
-	var u = _npc("usta", ["Marangoz Usta Daiku", "Marangoz Usta Kanna", "Marangoz Usta Genzo"].pick_random(), "merchant")
-	return {"title": "Yeni Ambar", "brief": "Köyün kış erzağı için yeni bir ambar kurulacak. Marangoz ustanın çırağı hasta; tomrukları sen taşıyacak, usta çakarken sen tutacaksın. Yapı dört aşamada yükselir.",
+	var u = _npc("usta", ["$missions_master_carpenter_daiku$", "$missions_master_carpenter_kanna$", "$missions_master_carpenter_genzo$"].pick_random(), "merchant")
+	return {"title": "$missions_new_granary$", "brief": "$missions_new_granary_going_up_for$",
 		"steps": [
-			{"kind": "talk", "at": at, "npc": u, "busy": "fold", "site": "build_lot", "text": "Marangoz ustayla inşaat alanında konuş.", "say": "Çırağım yatağa düştü, kış da kapıda. Temel taşları yerinde. Sen tomruğu omuzla getir, yerine oturt; ben çakarım. Önce direkler, sonra kirişler, duvarlar, en son çatı."},
-			{"kind": "points", "at": at, "n": 4, "work": "build", "label": "[F] Tomruk getir", "text": "Ambarı kur: direk, kiriş, duvar, çatı (4)."},
-			{"kind": "talk", "npc_id": "usta", "pay": "pouch", "text": "Ustayla işi bitir.", "say": "Bir günde ambar! Ninja dediğin iki çırak eder. Kapısını yarın takarım; bu senin yevmiyen."}]}
+			{"kind": "talk", "at": at, "npc": u, "busy": "fold", "site": "build_lot", "text": "$missions_talk_master_carpenter_at_building$", "say": "$missions_my_apprentice_bedridden_winter_at$"},
+			{"kind": "points", "at": at, "n": 4, "work": "build", "label": "$missions_f_bring_log$", "text": "$missions_build_granary_posts_beams_walls$"},
+			{"kind": "talk", "npc_id": "usta", "pay": "pouch", "text": "$missions_finish_job_with_master$", "say": "$missions_granary_day_ninja_worth_two$"}]}
 
 
 ## Ders: akademi öğrencilerine kunai atışı öğret
 func _q_teach(here: String) -> Dictionary:
 	var at = _inside(here, 0.25, 0.6)
-	var s = _npc("sensei", ["Akademi Hocası Funeno", "Akademi Hocası Daikoku", "Akademi Hocası Suzume"].pick_random(), "ninja")
-	return {"title": "Atış Dersi", "brief": "Akademi hocası rapora çağrıldı; kunai dersini sen vereceksin. Önce kendin at, sonra öğrencinin duruşunu düzelt.",
+	var s = _npc("sensei", ["$missions_academy_teacher_funeno$", "$missions_academy_teacher_daikoku$", "$missions_academy_teacher_suzume$"].pick_random(), "ninja")
+	return {"title": "$missions_throwing_lesson$", "brief": "$missions_academy_teacher_has_been_called$",
 		"steps": [
-			{"kind": "talk", "at": at, "npc": s, "busy": "fold", "site": "class_yard", "text": "Akademi hocasıyla konuş.", "say": "Rapora çağrıldım, sınıf sana emanet. Üçü de hevesli ama kunaiyi taş atar gibi atıyorlar. Önce sen göster, sonra tek tek duruşlarını düzelt."},
-			{"kind": "points", "at": at, "n": 3, "work": "teach", "label": "[F] Öğrenciye göster", "text": "Öğrencilere kunai atışını öğret (3)."},
-			{"kind": "talk", "npc_id": "sensei", "pay": "pouch", "text": "Hocaya dersi anlat.", "say": "Üçü de hedefi tutturmuş! Bana haftalardır yapamadığımı bir derste yapmışsın. Belki bir gün bu kürsü senin olur."}]}
+			{"kind": "talk", "at": at, "npc": s, "busy": "fold", "site": "class_yard", "text": "$missions_talk_academy_teacher$", "say": "$missions_ive_been_called_report_class$"},
+			{"kind": "points", "at": at, "n": 3, "work": "teach", "label": "$missions_f_show_student$", "text": "$missions_teach_students_throw_kunai_3$"},
+			{"kind": "talk", "npc_id": "sensei", "pay": "pouch", "text": "$missions_tell_teacher_about_lesson$", "say": "$missions_all_three_hit_target_did$"}]}
 
 
 func _q_stealth(here: String) -> Dictionary:
 	var camp = _spot(here, 250, 700)
-	return {"title": "Gece Sızması", "brief": "Kaçakçılar köyden çalınan şifre kitabını kamplarında saklıyor. Gece sız, kitabı al. Fark edilirsen alarm çalar!",
+	return {"title": "$missions_night_infiltration$", "brief": "$missions_smugglers_hiding_codebook_stolen_from$",
 		"steps": [
-			{"kind": "goto", "at": _near_spot(camp, 70, 90), "r": 10.0, "name": "Kamp Yakını", "night": true, "text": "Gece olunca kampın yakınına git."},
-			{"kind": "stealth", "at": camp, "enemy": "rogue", "n": 4, "text": "Fark edilmeden şifre kitabını al [F] (kırmızı görüş alanlarından uzak dur)."},
-			{"kind": "talk", "at": _inside(here, 0.0, 0.25), "npc": _npc("sifreci", "Şifre Subayı Kōsuke", "ninja"), "give": "book", "text": "Kitabı şifre subayına elden teslim et.", "say": "Sayfalar tam, mühür yerinde. Kaçakçılar hâlâ şifreyi çözdüklerini sanıyor olmalı. Temiz iş."}]}
+			{"kind": "goto", "at": _near_spot(camp, 70, 90), "r": 10.0, "name": "$missions_near_camp$", "night": true, "text": "$missions_when_night_falls_go_near$"},
+			{"kind": "stealth", "at": camp, "enemy": "rogue", "n": 4, "text": "$missions_take_codebook_without_being_noticed$"},
+			{"kind": "talk", "at": _inside(here, 0.0, 0.25), "npc": _npc("sifreci", "$missions_cipher_officer_kosuke$", "ninja"), "give": "book", "text": "$missions_hand_deliver_book_cipher_officer$", "say": "$missions_all_pages_present_seal_intact$"}]}
 
 
 func _q_chase(here: String) -> Dictionary:
 	var market = _inside(here, 0.15, 0.55)
-	return {"title": "Çalınan Parşömen", "brief": "Pazarda bir hırsız tapınaktan çalınan mühür parşömenini kaçırıyor! Kaçmadan yakala.",
+	return {"title": "$missions_stolen_scroll$", "brief": "$missions_thief_market_making_off_with$",
 		"steps": [
-			{"kind": "goto", "at": market, "r": 10.0, "name": "Pazar", "text": "Pazara git."},
-			{"kind": "chase", "at": market, "time": 75.0, "drop": "scroll", "text": "Hırsızı yakala! (yakına gel / vur)"},
-			{"kind": "talk", "at": _inside(here, 0.0, 0.25), "npc": _npc("rahip", "Rahip Jikai", "elder"), "give": "scroll", "text": "Parşömeni Rahip Jikai'ye elden teslim et.", "say": "Mühür bozulmamış... Tapınağın yüz yıllık emaneti. Tanrılar adımlarını korusun, genç ninja."}]}
+			{"kind": "goto", "at": market, "r": 10.0, "name": "$missions_market$", "text": "$missions_go_market$"},
+			{"kind": "chase", "at": market, "time": 75.0, "drop": "scroll", "text": "$missions_catch_thief_get_close_hit$"},
+			{"kind": "talk", "at": _inside(here, 0.0, 0.25), "npc": _npc("rahip", "$missions_priest_jikai$", "elder"), "give": "scroll", "text": "$missions_hand_deliver_scroll_priest_jikai$", "say": "$missions_seal_unbroken_temples_century_old$"}]}
 
 
 func _q_defend(here: String, rank: String) -> Dictionary:
@@ -905,40 +905,40 @@ func _q_defend(here: String, rank: String) -> Dictionary:
 	var spot = _poi(["hamlet", "farm", "border", "outpost"], _inside(here), 1500.0)
 	if spot == null:
 		spot = _spot(here, 200, 600)
-	var e = _npc("muhtar", "Köy Muhtarı Genzo" if not a else "Karakol Komutanı Iwao", "elder" if not a else "ninja")
+	var e = _npc("muhtar", "$missions_village_headman_genzo$" if not a else "$missions_post_commander_iwao$", "elder" if not a else "ninja")
 	var enemy = "bandit" if not a else ["kiri", "iwa", "kumo", "suna"].filter(func(x): return x != here).pick_random()
-	return {"title": "Sınır Karakolu Savunması" if a else "Köy Savunması",
-		"brief": ("Düşman köyün öncü birlikleri karakola saldıracak. Dalgaları geri püskürt, komutanlarını yen." if a else "Bir haydut çetesi küçük bir köyü yağmalamak üzere. Köylüleri koru!"),
+	return {"title": "$missions_border_post_defense$" if a else "$missions_village_defense$",
+		"brief": ("$missions_enemy_villages_vanguard_will_attack$" if a else "$missions_bandit_gang_about_raid_small$"),
 		"steps": [
-			{"kind": "talk", "at": spot, "npc": e, "text": "%s ile konuş." % e["name"], "say": ("Gözcülerimiz üç birlik gördü. Hazırlan, geliyorlar!" if a else "Ninja! Tanrılara şükür. Haydutlar gün batmadan saldıracak, lütfen bize yardım et!")},
-			{"kind": "defend", "at": spot, "enemy": enemy, "waves": [3, 4, 4] if a else [3, 3, 4], "barricade": true, "text": "Saldırı dalgalarını püskürt."},
-			{"kind": "talk", "npc_id": "muhtar", "pay": "pouch", "text": "%s ile konuş." % e["name"], "say": "Başardın! Bu köy sana minnettar. Hikâyeni çocuklarımıza anlatacağız. Köylüler aralarında topladı, kabul et."}]}
+			{"kind": "talk", "at": spot, "npc": e, "text": Lang.f("missions_talk", {"who": Lang.who(e)}), "say": ("$missions_our_scouts_spotted_three_units$" if a else "$missions_ninja_thank_gods_bandits_will$")},
+			{"kind": "defend", "at": spot, "enemy": enemy, "waves": [3, 4, 4] if a else [3, 3, 4], "barricade": true, "text": "$missions_repel_waves_attackers$"},
+			{"kind": "talk", "npc_id": "muhtar", "pay": "pouch", "text": Lang.f("missions_talk", {"who": Lang.who(e)}), "say": "$missions_did_this_village_grateful_well$"}]}
 
 
 func _q_rescue(here: String) -> Dictionary:
 	var camp = _spot(here, 250, 700)
-	var h = _npc("rehine", "Kaçırılan Tüccar Kızı Ume", "hostage")
+	var h = _npc("rehine", "$missions_ume_kidnapped_merchants_daughter$", "hostage")
 	h["look"]["gender"] = "f"
-	return {"title": "Rehine Kurtarma", "brief": "Bir tüccarın kızı fidye için kaçırıldı. Kampı bul, muhafızları etkisiz hale getir ve kızı sağ salim köye getir.",
+	return {"title": "$missions_hostage_rescue$", "brief": "$missions_merchants_daughter_has_been_kidnapped$",
 		"steps": [
-			{"kind": "kill", "at": camp, "enemy": "bandit", "n": 5, "camp": true, "night": true, "hostage": h, "text": "Kamptaki muhafızları yen (5)."},
-			{"kind": "talk", "npc_id": "rehine", "text": "Rehineyi çöz.", "say": "Kurtarıcım! Bacağım uyuştu ama yürüyebilirim, beni buradan çıkar!", "then": "follow"},
-			{"kind": "talk", "at": _inside(here, 0.0, 0.3), "npc": _npc("baba", "Tüccar Hachirō", "merchant"), "followers": true, "reunion": "rehine", "pay": "pouch", "text": "Ume'yi köyde bekleyen babasına götür (seni takip ediyor).", "say": "Ume! Kızım... Ninja, sana borcumu ödeyemem. Bunu al, lütfen."}]}
+			{"kind": "kill", "at": camp, "enemy": "bandit", "n": 5, "camp": true, "night": true, "hostage": h, "text": "$missions_defeat_guards_camp_5$"},
+			{"kind": "talk", "npc_id": "rehine", "text": "$progress_untie_hostage$", "say": "$missions_my_saviour_my_legs_gone$", "then": "follow"},
+			{"kind": "talk", "at": _inside(here, 0.0, 0.3), "npc": _npc("baba", "$missions_hachiro_merchant$", "merchant"), "followers": true, "reunion": "rehine", "pay": "pouch", "text": "$missions_take_ume_her_father_waiting$", "say": "$missions_ume_my_daughter_ninja_i$"}]}
 
 
 func _q_sabotage(here: String) -> Dictionary:
 	var camp = _spot(here, 300, 750)
 	var safe = _near_spot(camp, 70, 90)
-	return {"title": "İkmal Sabotajı", "brief": "Düşman casusların ikmal kampındaki sandıklara patlayıcı mühür yerleştir, uzaklaş ve ateşle.",
+	return {"title": "$missions_supply_sabotage$", "brief": "$missions_plant_explosive_seals_crates_enemy$",
 		"steps": [
-			{"kind": "points", "at": camp, "n": 4, "spread": 14, "label": "[F] Patlayıcı mühür yapıştır", "fx": "tag", "work": "tag", "camp": true, "guards": {"enemy": "rogue", "n": 3}, "text": "Sandıklara patlayıcı mühür yerleştir (4)."},
-			{"kind": "goto", "at": safe, "r": 10.0, "name": "Güvenli Mesafe", "boom": camp, "text": "Güvenli mesafeye çekil ve mühürleri ateşle!"},
-			{"kind": "goto", "at": _inside(here, 0.0, 0.25), "r": 18.0, "name": "Köy", "text": "Köye dön ve rapor ver."}]}
+			{"kind": "points", "at": camp, "n": 4, "spread": 14, "label": "$missions_f_stick_explosive_seal$", "fx": "tag", "work": "tag", "camp": true, "guards": {"enemy": "rogue", "n": 3}, "text": "$missions_plant_explosive_seals_crates_4$"},
+			{"kind": "goto", "at": safe, "r": 10.0, "name": "$missions_safe_distance$", "boom": camp, "text": "$missions_retreat_safe_distance_detonate_seals$"},
+			{"kind": "goto", "at": _inside(here, 0.0, 0.25), "r": 18.0, "name": "$misc_village$", "text": "$missions_return_village_report$"}]}
 
 
 ## Soruşturmanın olay yeri (mağdurun başında beklediği yer): metindeki olaya göre
 func _crime_site(txt: String) -> String:
-	var t = txt.to_lower()
+	var t = Lang.src(txt).to_lower()
 	for pair in [["kuyu", "well_poisoned"], ["ambar", "barn_robbed"], ["ahır", "stable_burnt"], ["atölye", "workbench"], ["fabrika", "workbench"], ["kaybol", "notice"], ["kayıp", "notice"]]:
 		if String(pair[0]) in t:
 			return String(pair[1])
@@ -950,7 +950,7 @@ func _from_spec(here: String, sp: Dictionary) -> Dictionary:
 	var r: String = sp["r"]
 	var e: String = sp.get("e", "bandit")
 	var en: String = sp.get("en", "")
-	var giver = _npc("veren", sp.get("g", "Köylü"), "elder" if r == "D" else "civ")
+	var giver = _npc("veren", sp.get("g", "$misc_villager$"), "elder" if r == "D" else "civ")
 	var steps = []
 	match sp["p"]:
 		"escort":
@@ -962,23 +962,23 @@ func _from_spec(here: String, sp: Dictionary) -> Dictionary:
 			var amb = [[0.35, e, 3, en], [0.75, e, 3, en]]
 			if r in ["A", "S"]:
 				amb.append([0.9, e, 3, en])
-			steps = [{"kind": "talk", "at": start, "npc": n, "text": "%s ile buluş." % sp["npc"], "say": sp.get("s1", "")},
-				{"kind": "escort", "npc_id": "eskort", "from": start, "to": dest, "ambush": amb, "text": "%s'i hedefe kadar koru." % sp["npc"]},
-				{"kind": "talk", "npc_id": "eskort", "text": "Teslimi tamamla.", "say": sp.get("s2", "")}]
+			steps = [{"kind": "talk", "at": start, "npc": n, "text": Lang.f("missions_meet", {"who": sp["npc"]}), "say": sp.get("s1", "")},
+				{"kind": "escort", "npc_id": "eskort", "from": start, "to": dest, "ambush": amb, "text": Lang.f("missions_protect_all_way_destination", {"who": sp["npc"]})},
+				{"kind": "talk", "npc_id": "eskort", "text": "$missions_complete_delivery$", "say": sp.get("s2", "")}]
 		"camp":
 			var at = _inside(here, 0.2, 0.6)
 			var camp = _spot(here, 200, 700)
 			var boss = {}
 			if sp.has("boss"):
 				boss = {"name": sp["boss"], "hp": 500.0 + RANK_IDX[r] * 250.0, "level": 8 + RANK_IDX[r] * 8, "power": 1.6 + RANK_IDX[r] * 0.3, "flee": r in ["A", "S"]}
-			steps = [{"kind": "talk", "at": at, "npc": giver, "text": "%s ile konuş." % giver["name"], "say": sp.get("s1", "")},
-				{"kind": "kill", "at": camp, "enemy": e, "ename": en, "n": int(sp.get("n", 4)) + (1 if not boss.is_empty() else 0), "camp": true, "boss": boss, "text": "%s kampını dağıt." % (en if en != "" else "Düşman")},
-				{"kind": "talk", "npc_id": "veren", "text": "%s'e dön." % giver["name"], "say": sp.get("s2", "")}]
+			steps = [{"kind": "talk", "at": at, "npc": giver, "text": Lang.f("missions_talk", {"who": Lang.who(giver)}), "say": sp.get("s1", "")},
+				{"kind": "kill", "at": camp, "enemy": e, "ename": en, "n": int(sp.get("n", 4)) + (1 if not boss.is_empty() else 0), "camp": true, "boss": boss, "text": Lang.f("missions_break_up_camp", {"text": (en if en != "" else "$friends_enemy$")})},
+				{"kind": "talk", "npc_id": "veren", "text": Lang.f("missions_return", {"who": Lang.who(giver)}), "say": sp.get("s2", "")}]
 		"collect":
 			var pk = _place_kind("%s %s %s %s" % [sp.get("t", ""), sp.get("b", ""), sp.get("item", ""), sp.get("g", "")])
 			var area = _place(pk, here)
 			var yay := 30.0
-			if String(sp.get("t", "")).begins_with("Hokage Kayası"):
+			if Lang.src(String(sp.get("t", ""))).begins_with("Hokage Kayası"):
 				# yuvalar kayanın tepesinde: eskiden metindeki "kaya" sözcüğü rastgele bir orman dağını seçiyordu
 				var vk: Dictionary = Game.village(here)
 				for it in Interact.items:
@@ -990,80 +990,80 @@ func _from_spec(here: String, sp: Dictionary) -> Dictionary:
 				area = _spot(here, 120, 600)
 			var g = {"enemy": sp["ge"], "n": int(sp.get("gn", 2)), "ename": en} if sp.has("ge") else {}
 			var g_at = _near_spot(area, 10, 25) if pk in ["hamlet", "inn", "shrine", "dock", "onsen"] else _inside(here, 0.2, 0.6)
-			steps = [{"kind": "talk", "at": g_at, "npc": giver, "text": "%s ile konuş." % giver["name"], "say": sp.get("s1", "")},
-				{"kind": "collect", "at": area, "item": sp["item"], "n": int(sp["n"]), "spread": yay, "guard": g, "text": Lang.t("%s topla (%d).") % [Lang.t(String(sp["item"])).capitalize(), int(sp["n"])]},
-				{"kind": "talk", "npc_id": "veren", "text": "%s'e götür." % giver["name"], "say": sp.get("s2", "")}]
+			steps = [{"kind": "talk", "at": g_at, "npc": giver, "text": Lang.f("missions_talk", {"who": Lang.who(giver)}), "say": sp.get("s1", "")},
+				{"kind": "collect", "at": area, "item": sp["item"], "n": int(sp["n"]), "spread": yay, "guard": g, "text": Lang.tf("missions_gather", {"item": Lang.t(String(sp["item"])).capitalize(), "n": int(sp["n"])})},
+				{"kind": "talk", "npc_id": "veren", "text": Lang.f("missions_take", {"who": Lang.who(giver)}), "say": sp.get("s2", "")}]
 		"defend":
 			var dk = _place_kind("%s %s" % [sp.get("t", ""), sp.get("b", "")])
 			var spot = _place(dk if dk != "" else "hamlet", here)
 			if spot == null:
 				spot = _spot(here, 150, 600)
-			steps = [{"kind": "talk", "at": spot, "npc": giver, "text": "%s ile konuş." % giver["name"], "say": sp.get("s1", "")},
-				{"kind": "defend", "at": spot, "enemy": e, "ename": en, "waves": sp.get("w", [3, 3]), "barricade": ["Baskın", "Kuşatma", "Savunma"].any(func(k): return k in String(sp.get("t", ""))), "text": "Saldırıları püskürt."},
-				{"kind": "talk", "npc_id": "veren", "text": "%s ile konuş." % giver["name"], "say": sp.get("s2", "")}]
+			steps = [{"kind": "talk", "at": spot, "npc": giver, "text": Lang.f("missions_talk", {"who": Lang.who(giver)}), "say": sp.get("s1", "")},
+				{"kind": "defend", "at": spot, "enemy": e, "ename": en, "waves": sp.get("w", [3, 3]), "barricade": ["$missions_raid$", "$missions_siege$", "$gear_defense$"].any(func(k): return k in String(sp.get("t", ""))), "text": "$missions_repel_attacks$"},
+				{"kind": "talk", "npc_id": "veren", "text": Lang.f("missions_talk", {"who": Lang.who(giver)}), "say": sp.get("s2", "")}]
 		"rescue":
 			var camp = _spot(here, 200, 650)
 			var h = _npc("rehine", sp["hostage"], "hostage")
-			steps = [{"kind": "kill", "at": camp, "enemy": e, "ename": en, "n": int(sp.get("n", 4)), "camp": true, "hostage": h, "text": "Muhafızları yen (%d)." % int(sp.get("n", 4))},
-				{"kind": "talk", "npc_id": "rehine", "text": "%s'i çöz." % sp["hostage"], "say": sp.get("s", ""), "then": "follow"},
-				{"kind": "talk", "at": _inside(here, 0.0, 0.3), "npc": _npc("yakin", sp.get("kin", "Bekleyen Yakını"), "civ"), "followers": true, "reunion": "rehine",
-					"reunion_say": [sp.get("k1", "Döndüm!"), sp.get("k2", "Sağsın! Şükürler olsun...")], "pay": "pouch",
-					"text": "%s seni takip ediyor: köyde bekleyen %s ile buluştur." % [sp["hostage"], sp.get("kin", "yakını")],
-					"say": sp.get("s2", "Onu sağ salim getirdin. Bu iyiliği unutmayacağız; al, lütfen kabul et.")}]
+			steps = [{"kind": "kill", "at": camp, "enemy": e, "ename": en, "n": int(sp.get("n", 4)), "camp": true, "hostage": h, "text": Lang.f("missions_defeat_guards", {"n": int(sp.get("n", 4))})},
+				{"kind": "talk", "npc_id": "rehine", "text": Lang.f("missions_untie", {"hostage": MissionGen.person_of(String(sp["hostage"]))}), "say": sp.get("s", ""), "then": "follow"},
+				{"kind": "talk", "at": _inside(here, 0.0, 0.3), "npc": _npc("yakin", sp.get("kin", "$missions_waiting_relative$"), "civ"), "followers": true, "reunion": "rehine",
+					"reunion_say": [sp.get("k1", "$missions_im_back$"), sp.get("k2", "$missions_youre_alive_thank_goodness$")], "pay": "pouch",
+					"text": Lang.f("missions_following_reunite_them_with_waiting", {"hostage": MissionGen.person_of(String(sp["hostage"])), "kin": sp.get("kin", "$missions_relative$")}),
+					"say": sp.get("s2", "$missions_brought_them_back_safe_sound$")}]
 		"patrol":
 			var w1 = _spot(here, 120, 300)
 			var w2 = _near_spot(w1, 200, 320)
 			var w3 = _near_spot(w2, 200, 320)
-			steps = [{"kind": "goto", "at": w1, "r": 12.0, "name": "Devriye Noktası 1", "text": "Devriye noktası 1."},
-				{"kind": "goto", "at": w2, "r": 12.0, "name": "Devriye Noktası 2", "text": "Devriye noktası 2."},
-				{"kind": "kill", "at": w3, "enemy": e, "ename": en, "n": int(sp.get("n", 2)), "text": "Son noktadaki şüphelileri yakala."},
-				{"kind": "goto", "at": _inside(here, 0.0, 0.25), "r": 18.0, "name": "Köy", "text": "Köye dön ve rapor ver."}]
+			steps = [{"kind": "goto", "at": w1, "r": 12.0, "name": "$missions_patrol_point_1$", "text": "$missions_patrol_point_1_2$"},
+				{"kind": "goto", "at": w2, "r": 12.0, "name": "$missions_patrol_point_2$", "text": "$missions_patrol_point_2_2$"},
+				{"kind": "kill", "at": w3, "enemy": e, "ename": en, "n": int(sp.get("n", 2)), "text": "$missions_catch_suspects_at_last_point$"},
+				{"kind": "goto", "at": _inside(here, 0.0, 0.25), "r": 18.0, "name": "$misc_village$", "text": "$missions_return_village_report$"}]
 		"duel":
 			var at = _spot(here, 30, 150)
 			var opp = _npc("rakip", sp.get("g", en), "ninja")
-			steps = [{"kind": "talk", "at": at, "npc": opp, "text": "%s ile buluş." % opp["name"], "say": sp.get("s1", "")},
-				{"kind": "kill", "at": at, "at_npc": "rakip", "enemy": e, "n": 1, "boss": {"name": en, "hp": float(sp.get("hp", 700.0)), "level": int(sp.get("lv", 22)), "power": 2.0 + RANK_IDX[r] * 0.3}, "text": "Düelloyu kazan: %s" % en},
-				{"kind": "goto", "at": _inside(here, 0.0, 0.25), "r": 18.0, "name": "Köy", "say": [en, sp.get("s2", "")], "text": "Köye dön."}]
+			steps = [{"kind": "talk", "at": at, "npc": opp, "text": Lang.f("missions_meet", {"who": Lang.who(opp)}), "say": sp.get("s1", "")},
+				{"kind": "kill", "at": at, "at_npc": "rakip", "enemy": e, "n": 1, "boss": {"name": en, "hp": float(sp.get("hp", 700.0)), "level": int(sp.get("lv", 22)), "power": 2.0 + RANK_IDX[r] * 0.3}, "text": Lang.f("missions_win_duel", {"text": en})},
+				{"kind": "goto", "at": _inside(here, 0.0, 0.25), "r": 18.0, "name": "$misc_village$", "say": [en, sp.get("s2", "")], "text": "$missions_return_village$"}]
 		"investigate":
-			var v = _npc("veren", sp.get("g", "Mağdur"), "merchant")
+			var v = _npc("veren", sp.get("g", "$missions_victim$"), "merchant")
 			var w1 = _npc("tanik1", sp["w1"], "civ")
 			var w2 = _npc("tanik2", sp["w2"], "civ")
 			var camp = _spot(here, 150, 550)
 			var choices = []
 			for c in sp["c"]:
-				choices.append({"label": c[0], "ok": c[1], "reply": "İpuçları bunu gösteriyor. Peşlerine düş!" if c[1] else "Hmm... ipuçları buna uymuyor ama madem öyle diyorsun. (Yanlış şüphe!)"})
+				choices.append({"label": c[0], "ok": c[1], "reply": "$missions_clues_point_this_go_after$" if c[1] else "$missions_hmm_clues_dont_fit_that_2$"})
 			choices.shuffle()
-			var s0 = {"kind": "talk", "at": _inside(here, 0.15, 0.5), "npc": v, "busy": "fret", "text": "%s ile konuş." % v["name"], "say": sp["b"]}
+			var s0 = {"kind": "talk", "at": _inside(here, 0.15, 0.5), "npc": v, "busy": "fret", "text": Lang.f("missions_talk", {"who": Lang.who(v)}), "say": sp["b"]}
 			var crime = _crime_site("%s %s" % [sp["t"], sp["b"]])
 			if crime != "":
 				s0["site"] = crime
 			var trail = ["prints", MissionWork.clue_kind(String(sp["item"])), "ash"]
 			steps = [s0,
-				{"kind": "talk", "at": _inside(here, 0.2, 0.6), "npc": w1, "text": "Tanık: %s." % sp["w1"], "say": sp["w1s"]},
-				{"kind": "talk", "at": _inside(here, 0.2, 0.6), "npc": w2, "text": "Tanık: %s." % sp["w2"], "say": sp["w2s"]},
-				{"kind": "collect", "at": _near_spot(camp, 60, 90), "item": sp["item"], "n": 3, "spread": 16, "work": "clue", "label": "[F] İzi incele", "clues": trail,
-					"finds": trail.map(func(k): return MissionWork.clue_find(k, int(sp.get("n", 3)))), "text": "Köy dışındaki izleri incele (3)."},
-				{"kind": "talk", "npc_id": "veren", "text": "%s'e anlat." % v["name"], "say": "Bulduklarına göre suçlu kim?", "choices": choices},
-				{"kind": "kill", "at": camp, "enemy": e, "ename": en, "n": int(sp.get("n", 3)), "camp": true, "text": "Suçluları yakala."},
-				{"kind": "talk", "npc_id": "veren", "text": "%s'e dön." % v["name"], "say": "Gerçek ortaya çıktı. Köy sana minnettar."}]
+				{"kind": "talk", "at": _inside(here, 0.2, 0.6), "npc": w1, "text": Lang.f("missions_witness", {"text": sp["w1"]}), "say": sp["w1s"]},
+				{"kind": "talk", "at": _inside(here, 0.2, 0.6), "npc": w2, "text": Lang.f("missions_witness", {"text": sp["w2"]}), "say": sp["w2s"]},
+				{"kind": "collect", "at": _near_spot(camp, 60, 90), "item": sp["item"], "n": 3, "spread": 16, "work": "clue", "label": "$missions_f_examine_trail$", "clues": trail,
+					"finds": trail.map(func(k): return MissionWork.clue_find(k, int(sp.get("n", 3)))), "text": "$missions_examine_tracks_outside_village_3$"},
+				{"kind": "talk", "npc_id": "veren", "text": Lang.f("missions_tell", {"who": Lang.who(v)}), "say": "$missions_based_what_found_whos_culprit$", "choices": choices},
+				{"kind": "kill", "at": camp, "enemy": e, "ename": en, "n": int(sp.get("n", 3)), "camp": true, "text": "$missions_catch_culprits$"},
+				{"kind": "talk", "npc_id": "veren", "text": Lang.f("missions_return", {"who": Lang.who(v)}), "say": "$missions_truth_has_come_out_village$"}]
 			giver = v
 		"chase":
 			# olay yeri açık zeminde: rastgele nokta bir binanın (ör. hastane) içine düşünce işaret orayı gösteriyor, oyuncu yaklaşamıyor, kaçak da içeride doğuyordu
 			var mw = open_ground(_w(_inside(here, 0.15, 0.55)), 40.0)
 			var mm = Game.to_map(mw)
 			var market = [mm.x, mm.y]
-			steps = [{"kind": "goto", "at": market, "r": 10.0, "name": "Olay Yeri", "text": "Olay yerine git."},
-				{"kind": "chase", "at": market, "time": 75.0, "thief": sp.get("en", "Kaçak"), "text": "Kaçağı yakala!"},
-				{"kind": "goto", "at": _inside(here, 0.0, 0.25), "r": 18.0, "name": "Köy", "text": "Köye dön ve teslim et."}]
+			steps = [{"kind": "goto", "at": market, "r": 10.0, "name": "$missions_crime_scene$", "text": "$missions_go_scene$"},
+				{"kind": "chase", "at": market, "time": 75.0, "thief": sp.get("en", "Kaçak"), "text": "$missions_catch_fugitive$"},
+				{"kind": "goto", "at": _inside(here, 0.0, 0.25), "r": 18.0, "name": "$misc_village$", "text": "$missions_return_village_hand_them_over$"}]
 		"stealth":
 			var camp = _spot(here, 250, 700)
-			steps = [{"kind": "goto", "at": _near_spot(camp, 70, 90), "r": 10.0, "name": "Hedef Yakını", "night": true, "text": "Gece olunca hedefin yakınına git."},
-				{"kind": "stealth", "at": camp, "enemy": e, "ename": en, "n": 4, "goal": Lang.t(String(sp.get("item", "belge"))).capitalize(), "text": Lang.t("Fark edilmeden %s al [F].") % Lang.t(String(sp.get("item", "belgeyi")))},
-				{"kind": "goto", "at": _inside(here, 0.0, 0.25), "r": 18.0, "name": "Köy", "text": "Köye dön."}]
+			steps = [{"kind": "goto", "at": _near_spot(camp, 70, 90), "r": 10.0, "name": "$missions_near_target$", "night": true, "text": "$missions_when_night_falls_go_near_2$"},
+				{"kind": "stealth", "at": camp, "enemy": e, "ename": en, "n": 4, "goal": Lang.t(String(sp.get("item", "belge"))).capitalize(), "text": Lang.tf("missions_take_without_being_noticed_f", {"belgeyi": Lang.t(String(sp.get("item", "belgeyi")))})},
+				{"kind": "goto", "at": _inside(here, 0.0, 0.25), "r": 18.0, "name": "$misc_village$", "text": "$missions_return_village$"}]
 	if steps.is_empty():
 		_gen_site = {}
 		return {}
-	var out = {"title": sp["t"], "brief": sp["b"], "giver": giver["name"] if sp.has("g") else "%s Görev Masası" % Game.village(here).get("name", here),
+	var out = {"title": sp["t"], "brief": sp["b"], "giver": giver["name"] if sp.has("g") else Lang.f("missions_mission_desk", {"village": Game.village(here).get("name", here)}),
 		"steps": steps, "rank": r, "village": here, "type": "quest", "local": true}
 	if not _gen_site.is_empty():
 		out["site"] = _gen_site
@@ -1089,7 +1089,7 @@ func board_limits(vid: String) -> Dictionary:
 		if int(Game.profile.get("level", 1)) >= 60:
 			ranks.append("A")
 		else:
-			note = "A-rank görevler Güç 60'ta açılır (jōnin terfisi için Güç 90 + 6 B-rank + 4 A-rank gerekli)."
+			note = "$missions_rank_missions_unlock_at_power$"
 	# genin takımı olan hoca: takımına D/C görevleri de verilir (kanon: Kakashi ve Takım 7)
 	if int(Game.profile["rank"]) >= 3 and String(Game.profile.get("pupils", {}).get("state", "")) == "active":
 		for r in ["C", "D"]:
@@ -1100,9 +1100,9 @@ func board_limits(vid: String) -> Dictionary:
 	var rp = rep(vid)
 	if rp < 20:
 		var low = ranks.filter(func(x): return x in ["D", "C"])
-		return {"ranks": low if not low.is_empty() else ["C"], "max": 2, "note": "Yabancısın: itibar 20 olunca daha fazla görev açılır (şu an %d)." % rp}
+		return {"ranks": low if not low.is_empty() else ["C"], "max": 2, "note": Lang.f("missions_youre_stranger_here_more_missions", {"n": rp})}
 	if rp < 60:
-		return {"ranks": ranks.filter(func(x): return x != "S"), "max": 4, "note": "Tanınıyorsun: itibar 60 olunca S-rank dahil tüm görevler açılır (şu an %d)." % rp}
+		return {"ranks": ranks.filter(func(x): return x != "S"), "max": 4, "note": Lang.f("missions_youre_known_here_at_reputation", {"n": rp})}
 	return {"ranks": ranks, "max": 6, "note": ""}
 
 
@@ -1213,8 +1213,8 @@ func open_board(it: Dictionary) -> void:
 	board_village = here
 	var cur = active()
 	if not cur.is_empty():
-		var opts = [{"label": "Görevi bırak (itibar -%d)" % REP_GAIN.get(cur.get("rank", "D"), 2), "cb": func(): abandon()}]
-		Hud.dialog("Görev Masası", "Aktif görevin: %s (%s)\n%s\nAdım: %d/%d" % [cur["title"], cur["rank"], cur["desc"], int(cur.get("progress", 0)) + 1, cur["count"]], opts)
+		var opts = [{"label": Lang.f("missions_abandon_mission_reputation", {"rank": REP_GAIN.get(cur.get("rank", "D"), 2)}), "cb": func(): abandon()}]
+		Hud.dialog("$missions_mission_desk_3$", Lang.f("missions_active_mission_step", {"title": cur["title"], "rank": cur["rank"], "desc": cur["desc"], "progress": int(cur.get("progress", 0)) + 1, "count": cur["count"]}), opts)
 		return
 	if Hud.has_method("show_mission_board"):
 		Hud.call("show_mission_board", here)
@@ -1223,18 +1223,18 @@ func open_board(it: Dictionary) -> void:
 	var opts = []
 	for m in board:
 		var rw: Dictionary = m["rewards"]
-		opts.append({"label": "[%s] %s%s — %d Ryō%s" % [m["rank"], "★ " if m.get("local", false) else "", m["title"], rw["ryo"], "  ✦ekipman" if rw["gear_chance"] >= 0.5 else ""],
+		opts.append({"label": "[%s] %s%s — %d Ryō%s" % [m["rank"], "★ " if m.get("local", false) else "", m["title"], rw["ryo"], "$missions_equipment$" if rw["gear_chance"] >= 0.5 else ""],
 			"cb": _brief.bind(m), "tip": m["brief"]})
 	var lim = board_limits(here)
-	Hud.dialog("Görev Masası — %s" % Game.village(here)["name"], "Rütben: %s   •   %s itibarın: %d%s\n★ = köye özgü görev" % [Data.RANKS[int(Game.profile["rank"])], Game.village(here)["name"], rep(here), ("\n" + lim["note"]) if lim["note"] != "" else ""], opts)
+	Hud.dialog(Lang.f("missions_mission_desk_2", {"here": Game.village(here)["name"]}), Lang.f("missions_rank_reputation_village_specific_mission", {"rank": Data.RANKS[int(Game.profile["rank"])], "here": Game.village(here)["name"], "here2": rep(here), "note": ("\n" + lim["note"]) if lim["note"] != "" else ""}), opts)
 
 
 func _brief(m: Dictionary) -> void:
 	var lines = []
 	for i in m["steps"].size():
 		lines.append("%d. %s" % [i + 1, m["steps"][i]["text"]])
-	Hud.dialog("[%s] %s" % [m["rank"], m["title"]], "%s\n\nGörevi veren: %s\n\n%s" % [m["brief"], m["giver"], "\n".join(lines)],
-		[{"label": "Kabul et", "cb": accept.bind(m)}, {"label": "Diğer görevlere bak", "cb": func(): open_board({"pos": _vpos(board_village)})}])
+	Hud.dialog("[%s] %s" % [m["rank"], m["title"]], Lang.f("missions_issued_by", {"brief": m["brief"], "giver": m["giver"], "lines": "\n".join(lines)}),
+		[{"label": "$missions_accept$", "cb": accept.bind(m)}, {"label": "$missions_look_at_other_missions$", "cb": func(): open_board({"pos": _vpos(board_village)})}])
 
 
 ## m: görev sözlüğü ya da board_missions'tan gelen id
@@ -1264,7 +1264,7 @@ func accept(m) -> void:
 	m["type"] = "quest"
 	Game.profile["active_mission"] = m
 	Game.profile["track"] = ""   # yeni görev alınınca ok ona dönsün
-	Hud.banner("GÖREV: %s" % m["title"], "%s-rank" % m["rank"], Color(1, 0.75, 0.35))
+	Hud.banner(Lang.f("missions_mission", {"title": m["title"]}), "%s-rank" % m["rank"], Color(1, 0.75, 0.35))
 	_setup(m)
 
 
@@ -1317,7 +1317,7 @@ func fail(reason: String) -> void:
 	if m.is_empty():
 		return
 	LazyFx.g("Istatistik").arti("gorev_kotu")
-	Hud.banner("GÖREV BAŞARISIZ", reason, Color(1, 0.4, 0.35))
+	Hud.banner("$missions_mission_failed$", reason, Color(1, 0.4, 0.35))
 	Sfx.play("hurt", null, 0.7)
 	_call_hook(String(m.get("hook", "")), m.duplicate(true), false)
 	LazyFx.g("HaberAgi").soylenti("gorev_kotu", false)
@@ -1411,7 +1411,7 @@ func _begin_step() -> void:
 		var tod: float = Game.world.env.time_of_day
 		if tod > 0.25 and tod < 0.78:
 			Game.world.env.time_of_day = 0.86
-			Hud.msg("Gece çökmesini bekledin...", Color(0.7, 0.8, 1.0))
+			Hud.msg("$missions_waited_for_night_fall$", Color(0.7, 0.8, 1.0))
 	if s.has("setup"):
 		MissionWork.I().call_deferred("step_setup", String(s["setup"]), s)
 	var root = get_tree().current_scene
@@ -1506,7 +1506,7 @@ func _begin_step() -> void:
 					extra = {"item": String(s["item"]), "act": MissionWork.item_act(String(s["item"])), "reach": 0.6}
 					MissionWork.I().make(wk, wq, randf() * TAU, i, MissionWork.item_label(String(s["item"])), extra)
 					continue
-				MissionWork.I().make(wk, wq, randf() * TAU, i, String(s.get("label", "[F] Topla")), extra)
+				MissionWork.I().make(wk, wq, randf() * TAU, i, String(s.get("label", "$missions_f_gather$")), extra)
 			for i in (int(s["n"]) + 2 if wk == "" else 0):
 				var pk = Pickup.new()
 				pk.item = s["item"]
@@ -1520,7 +1520,7 @@ func _begin_step() -> void:
 		"escort":
 			var npc: QuestNPC = npcs.get(s["npc_id"])
 			if npc == null or not is_instance_valid(npc):
-				npc = _make_npc(_npc(s["npc_id"], "Eskort"), _w(s["from"]))
+				npc = _make_npc(_npc(s["npc_id"], "$missions_escort$"), _w(s["from"]))
 			npc.team = "player"
 			if not npc.is_in_group("fighters"):
 				npc.add_to_group("fighters")
@@ -1565,13 +1565,13 @@ func _begin_step() -> void:
 				st["vip"] = vp
 				target_marker = vp.global_position
 			else:
-				MissionWork.I().make("book", open_ground(c + Vector3(2.6, 0, 1.4), 6.0), randf() * TAU, 0, "[F] %s" % s.get("goal", "Şifre kitabını al"), {"look": String(s.get("goal", ""))})
+				MissionWork.I().make("book", open_ground(c + Vector3(2.6, 0, 1.4), 6.0), randf() * TAU, 0, "[F] %s" % s.get("goal", "$missions_take_codebook$"), {"look": String(s.get("goal", ""))})
 		"tail":
 			_setup_tail(s)
 		"chase":
 			var c = _w(s["at"])
 			var a = Enemy.archetype("bandit", 1)
-			a["name"] = s.get("thief", "Parşömen Hırsızı Nezumi")
+			a["name"] = s.get("thief", "$missions_nezumi_scroll_thief$")
 			a["speed"] = 9.4
 			a["hp"] = 160.0
 			a["level"] = 14
@@ -1587,7 +1587,7 @@ func _begin_step() -> void:
 			step_nodes.append(e)
 			st["thief"] = e
 			st["caught"] = false
-			Hud.banner("HIRSIZ!", "Peşine düş — %d sn" % int(s["time"]), Color(1, 0.6, 0.3))
+			Hud.banner("$missions_thief$", Lang.f("missions_give_chase", {"time": int(s["time"])}), Color(1, 0.6, 0.3))
 		"defend":
 			var c = _w(s["at"])
 			target_marker = c
@@ -1608,12 +1608,12 @@ func _begin_step() -> void:
 					g.home = q
 					FX.smoke_puff(q + Vector3.UP, 0.8, 10)
 					step_nodes.append(g)
-				Hud.msg("Köyün muhafızları savunmaya katıldı.", Color(0.7, 0.9, 1.0))
+				Hud.msg("$missions_village_guards_have_joined_defense$", Color(0.7, 0.9, 1.0))
 			# barikat kurulu, köylüler saman balyalarının ardına sinmiş
 			var hid = []
 			var bs: Dictionary = MissionWork.I().barricade(c) if s.get("barricade", false) else {}
 			for i in (3 if not bs.is_empty() else 0):
-				var vn = _make_npc(_npc("koylu%d" % i, "Köylü", "civ"), bs["hide"][i])
+				var vn = _make_npc(_npc("koylu%d" % i, "$misc_villager$", "civ"), bs["hide"][i])
 				vn.global_position = Vector3(bs["hide"][i].x, Game.ground_height(bs["hide"][i].x, bs["hide"][i].z), bs["hide"][i].z)
 				vn.home = vn.global_position
 				vn.mode = "cower"
@@ -1628,7 +1628,7 @@ func _begin_step() -> void:
 			st["shown"] = 0
 			target_marker = st["prints"][0]
 			MissionWork.I().dog_begin(st["prints"])
-			Hud.msg("Ninken kokuyu aldı! Peşinden git; çamurdaki sandal izleri de aynı yöne gidiyor.", Color(0.8, 0.95, 1.0))
+			Hud.msg("$missions_ninken_has_scent_follow_sandal$", Color(0.8, 0.95, 1.0))
 		"points":
 			var c = _w(s["at"])
 			target_marker = c
@@ -1668,7 +1668,7 @@ func _begin_step() -> void:
 						own.set_meta("was_busy", true)
 						MissionWork.I().place_worker(own, fd2["npc_at"], fd2["face"])
 						MissionWork.I().busy(own, "fret")
-						MissionWork.I()._say(own, "Yardım edin! Çocuğum içeride!", 4.0)
+						MissionWork.I()._say(own, "$missions_help_my_child_inside$", 4.0)
 			if String(s.get("work", "")) in ["fish", "plank", "build", "teach", "block", "stash", "cage", "pack", "decoy", "rob"]:
 				s["n0"] = int(s.get("n0", s["n"]))
 				s["n"] = MissionWork.I().job_begin(String(s["work"]), int(s["n0"]), s["label"])
@@ -1726,7 +1726,7 @@ func _begin_step() -> void:
 			step_nodes.append(c)
 			st["cat"] = c
 			target_marker = c.global_position
-			target_name = "Kedi Mikan"
+			target_name = "$missions_mikan_cat$"
 		"boss":
 			# köy merkezine (kage binasının içine / yerin altına) değil: köyün dışında açık arazi, yer kayda yazılır
 			if not s.has("at"):
@@ -1976,7 +1976,7 @@ func _make_npc(spec: Dictionary, pos: Vector3) -> QuestNPC:
 		var v = spec["look"][k]
 		lk[k] = Color.html(v) if v is String and v.length() == 6 and v.is_valid_hex_number() else v
 	npc.look = lk
-	npc.display = spec.get("name", "Köylü")
+	npc.display = spec.get("name", "$misc_villager$")
 	npc.team = "neutral"
 	npc.quest_tag = spec.get("id", "")
 	get_tree().current_scene.add_child(npc)
@@ -2215,7 +2215,7 @@ func _lair_kind(s: Dictionary) -> String:
 	if s.has("lair"):   # görev yuvanın türünü kendi söylüyor
 		return String(s["lair"])
 	var m = active()
-	var txt = (String(m.get("title", "")) + " " + String(m.get("brief", "")) + " " + String(s.get("text", ""))).to_lower()
+	var txt = Lang.src(String(m.get("title", "")) + " " + String(m.get("brief", "")) + " " + String(s.get("text", ""))).to_lower()
 	var e = String(s.get("enemy", ""))
 	for w in ["deney", "laboratuvar", "kaçır", " in", "inini", "ses ninja", "zehir", "panzehir"]:
 		if w in txt:
@@ -2324,7 +2324,7 @@ func _camp(c: Vector3, kind := "bandit") -> Node3D:
 		"cave", "lab":
 			return _lair_mouth(c, kind == "lab")
 		"yuva":   # gizli örgütün yuvası: kaçak sığınağı modeli
-			return _lair_mouth(c, false, "lair_yuva", "[F] Yuvaya gir")
+			return _lair_mouth(c, false, "lair_yuva", "$missions_enter_hideout$")
 	var root = Node3D.new()
 	get_tree().current_scene.add_child(root)
 	root.global_position = c
@@ -2477,7 +2477,7 @@ func _lair_mouth(c: Vector3, lab: bool, room := "", label := "") -> Node3D:
 		ol.distance_fade_begin = 60.0
 		root.add_child(ol)
 	root.set_meta("lair_mouth", true)
-	var door = {"pos": c + face * 0.6 + Vector3(0, 0.4, 0), "radius": 2.6, "kind": "enter", "label": label if label != "" else "[F] %s" % ("İne gir" if lab else "Mağaraya gir"),
+	var door = {"pos": c + face * 0.6 + Vector3(0, 0.4, 0), "radius": 2.6, "kind": "enter", "label": label if label != "" else "[F] %s" % ("$missions_enter_lair$" if lab else "$missions_enter_cave$"),
 		"room": room if room != "" else ("lair_lab" if lab else "lair_cave"), "out": c + face * 3.0 + Vector3(0, 0.2, 0), "seed": int(c.x),
 		"node": root.get_instance_id()}   # her mağaranın kapısı ayrı: aynı yere yeniden kurulan mağaranın kapısı eskisiyle karışmaz
 	Interact.add(door)
@@ -2765,7 +2765,7 @@ func _retire(x: Node) -> void:
 
 func _linger(x: Node3D) -> void:
 	if x is QuestNPC:
-		x.line = ["Tekrar sağ ol, ninja.", "Eline sağlık. Köy seninle gurur duyuyor.", "Bir dahaki sefere yine seni isteyeceğim."].pick_random()
+		x.line = ["$missions_thanks_again_ninja$", "$missions_well_done_village_proud$", "$missions_next_time_ill_ask_for$"].pick_random()
 		x.quest_tag = ""
 	var t := 0.0
 	while t < 1200.0 and is_instance_valid(x):
@@ -2821,7 +2821,7 @@ func complete() -> void:
 	if m.has("clan_issue"):
 		LazyFx.g("ClanIssues").on_mission_done(m["clan_issue"])   # klanın derdi için açılan görev bitti
 	if not m.has("porg_is"):   # örgüt seferinin sonucunu kendi afişi söyler (kasa, ün)
-		Hud.banner("GÖREV TAMAMLANDI", "%s  (+%d Ryō)" % [m["title"], ryo], Color(0.5, 1, 0.6))
+		Hud.banner("$missions_mission_complete$", "%s  (+%d Ryō)" % [m["title"], ryo], Color(0.5, 1, 0.6))
 	LazyFx.g("Friends").on_mission_done(String(m["rank"]))
 	Progress.add_ryo(ryo)
 	# görev XP'si: rütbeye göre bir seviyenin belli bir payıyla sınırlı (S görevi tek başına birkaç seviye atlatmasın)
@@ -2837,11 +2837,11 @@ func complete() -> void:
 			gid = LazyFx.g("Gear").random_reward(RANK_IDX[m["rank"]] + 1)
 		if gid != "" and not LazyFx.g("Gear").item(gid).is_empty():
 			LazyFx.g("Gear").grant(Game.profile, gid)
-			Hud.msg("Ödül ekipmanı: %s  [Tab > Ekipman]" % LazyFx.g("Gear").item(gid)["name"], Color(0.7, 0.9, 1.0))
+			Hud.msg(Lang.f("missions_reward_equipment_tab_equipment", {"gid": LazyFx.g("Gear").item(gid)["name"]}), Color(0.7, 0.9, 1.0))
 	if str(m.get("title", "")) == "Kahraman Suyu":   # muhafızlar bir şişe bırakır (tek kaynak)
 		Game.profile["inventory"]["eiyu_mizu"] = int(Game.profile["inventory"].get("eiyu_mizu", 0)) + 1
-		Hud.msg("Muhafızlar sana bir şişe Kahraman Suyu verdi. Bedelini bil.", Color(0.7, 0.9, 1.0))
-	LazyFx.g("Journal").add("[%s] %s görevini tamamladın." % [m["rank"], m["title"]], "mission")
+		Hud.msg("$missions_guards_gave_bottle_hero_water$", Color(0.7, 0.9, 1.0))
+	LazyFx.g("Journal").add(Lang.f("missions_completed_mission", {"rank": m["rank"], "title": m["title"]}), "mission")
 	_call_hook(String(m.get("hook", "")), m, true)
 	Hud.objective_changed()
 	Game.save_soon()
@@ -2906,7 +2906,7 @@ func rakip_pes(e: Node) -> void:
 	e.target = null
 	if e.has_meta("duel_rival"):
 		e.remove_meta("duel_rival")
-	Hud.msg(LazyFx.g("Lang").t("%s diz çöktü: \"Yeter. Şapka sana yakışacak; arkanda ben dururum.\"") % String(e.display_name), Color(1.0, 0.9, 0.65), 6.0)
+	Hud.msg(Lang.tf("missions_knelt_enough_hat_will_suit_ill", {"display_name": String(e.display_name)}), Color(1.0, 0.9, 0.65), 6.0)
 	step_nodes.erase(e)   # sonraki adımın temizliği onu bir anda silmesin
 	on_kill(e)
 	get_tree().create_timer(5.0).timeout.connect(func():
@@ -2939,26 +2939,26 @@ func on_kill(e: Node) -> void:
 			if s.has("drop"):
 				# hırsız yere serildi: çaldığı elinden düşer, yerden alınır
 				var dp = open_ground(e.global_position + Vector3(0.8, 0, 0.5), 3.0)
-				MissionWork.I().make(String(s["drop"]), dp, randf() * TAU, 0, "[F] Parşömeni al", {})
+				MissionWork.I().make(String(s["drop"]), dp, randf() * TAU, 0, "$missions_f_take_scroll$", {})
 				target_marker = dp
-				Hud.msg("Hırsız yere serildi; parşömen elinden düştü!", Color(1, 0.9, 0.6))
+				Hud.msg("$missions_thief_down_scroll_fell_from$", Color(1, 0.9, 0.6))
 			else:
-				Hud.msg("Parşömeni geri aldın!", Color(0.6, 1, 0.6))
+				Hud.msg("$missions_got_scroll_back$", Color(0.6, 1, 0.6))
 				_next_step()
 		"boss":
 			_next_step()
 		"stealth":
 			if st.get("vip") == e:
 				if bool(st.get("alarm", false)):
-					Hud.msg("Hedef öldü, ama alarm çaldı: emir yarım kaldı.", Color(1, 0.75, 0.5))
+					Hud.msg("$missions_target_dead_but_alarm_sounded$", Color(1, 0.75, 0.5))
 				else:
-					Hud.banner("SESSİZ EMİR", "Hedef kimse fark etmeden indirildi.", Color(0.75, 0.8, 0.95))
+					Hud.banner("$missions_silent_order$", "$missions_target_was_taken_down_without$", Color(0.75, 0.8, 0.95))
 					LazyFx.g("Mastery").gain(Game.profile, "gizlilik", 3.0)
 					active()["flags"]["silent"] = true
 				_next_step()
 		"tail":
 			if st.get("suspect") == e:
-				Hud.msg("Şüpheli öldü; bağlantısı kim, öğrenemedin.", Color(1, 0.75, 0.5))
+				Hud.msg("$missions_suspect_dead_never_learned_who$", Color(1, 0.75, 0.5))
 				active()["flags"]["tail_lost"] = true
 				_next_step()
 
@@ -2971,7 +2971,7 @@ func on_pickup(item: String) -> void:
 	var s = _cur()
 	if s.get("kind", "") == "collect" and item == s.get("item", ""):
 		st["n"] = int(st.get("n", 0)) + 1
-		Hud.objective_progress("%s %d/%d" % [s["text"].split("(")[0], st["n"], s["n"]])
+		Hud.objective_progress("%s %d/%d" % [Lang.head(s["text"], "("), st["n"], s["n"]])
 		if int(st["n"]) >= int(s["n"]):
 			_next_step()
 	var m = active()
@@ -3008,17 +3008,17 @@ func work_done(it: Dictionary) -> void:
 	if it.get("qkey", "") != _key() or not s.get("kind", "") in ["collect", "points", "stealth", "chase"]:
 		return
 	if s["kind"] == "stealth":
-		Hud.msg("%s alındı!" % s.get("goal", "Şifre kitabı"), Color(0.6, 1, 0.6))
+		Hud.msg(Lang.f("missions_got", {"goal": s.get("goal", "$missions_codebook$")}), Color(0.6, 1, 0.6))
 		if not bool(st.get("alarm", false)):
 			LazyFx.g("Mastery").gain(Game.profile, "gizlilik", 2.0)   # fark edilmeden sızma: gizlilik ustalığı
 		_next_step()
 		return
 	if s["kind"] == "chase":
-		Hud.msg("Parşömeni geri aldın!", Color(0.6, 1, 0.6))
+		Hud.msg("$missions_got_scroll_back$", Color(0.6, 1, 0.6))
 		_next_step()
 		return
 	st["n"] = int(st.get("n", 0)) + 1
-	Hud.objective_progress("%s %d/%d" % [s["text"].split("(")[0], st["n"], s["n"]])
+	Hud.objective_progress("%s %d/%d" % [Lang.head(s["text"], "("), st["n"], s["n"]])
 	if int(st["n"]) >= int(s["n"]):
 		_next_step()
 
@@ -3047,7 +3047,7 @@ func on_interact(it: Dictionary) -> void:
 		Game.player.model.play("interact", 0.1, 1.2, true)
 	match s.get("kind", ""):
 		"stealth":
-			Hud.msg("%s alındı!" % s.get("goal", "Şifre kitabı"), Color(0.6, 1, 0.6))
+			Hud.msg(Lang.f("missions_got", {"goal": s.get("goal", "$missions_codebook$")}), Color(0.6, 1, 0.6))
 			_next_step()
 		"points":
 			st["n"] = int(st.get("n", 0)) + 1
@@ -3056,7 +3056,7 @@ func on_interact(it: Dictionary) -> void:
 					"colors": [Color(0.9, 0.3, 0.25, 1), Color(0.9, 0.3, 0.25, 0)]})
 			else:
 				Sfx.play("seal", it["pos"], 1.2)
-			Hud.objective_progress("%s %d/%d" % [s["text"].split("(")[0], st["n"], s["n"]])
+			Hud.objective_progress("%s %d/%d" % [Lang.head(s["text"], "("), st["n"], s["n"]])
 			if int(st["n"]) >= int(s["n"]):
 				_next_step()
 
@@ -3080,29 +3080,29 @@ func _talk_replies(npc: QuestNPC, s: Dictionary) -> Array:
 	var first = int(m.get("step", 0)) == 0
 	var opts = []
 	if first:
-		opts.append({"label": "Merak etme, hallederim.", "cb": func(): _after_talk(npc, s)})
-		opts.append({"label": "Biraz daha anlat.", "cb": func():
-			Hud.dialog(npc.display, String(m.get("brief", "Anlatacağım başka bir şey yok, gerisi sende.")), _talk_replies(npc, s))})
+		opts.append({"label": "$missions_dont_worry_ill_handle$", "cb": func(): _after_talk(npc, s)})
+		opts.append({"label": "$missions_tell_me_bit_more$", "cb": func():
+			Hud.dialog(npc.display, String(m.get("brief", "$missions_theres_nothing_else_tell_rest$")), _talk_replies(npc, s))})
 		if not m.get("flags", {}).has("haggle"):
-			opts.append({"label": "Ödülü artırırsan hemen giderim.", "cb": func():
+			opts.append({"label": "$missions_raise_reward_ill_go_right$", "cb": func():
 				m["flags"]["haggle"] = true
 				var rep = int(Game.profile.get("rep", {}).get(String(m.get("village", Progress.home())), 0))
 				if randf() < clampf(0.35 + rep / 300.0 + LazyFx.g("Stats").skill(Game.profile, "haggle"), 0.15, 0.97):   # Sosyal: Dil Bilen
 					m["flags"]["haggle_ok"] = true
-					Hud.dialog(npc.display, "Hıh... Peki, biraz daha veririm. Ama işi iyi yap!", _talk_replies(npc, s))
+					Hud.dialog(npc.display, "$missions_hmph_fine_ill_pay_bit$", _talk_replies(npc, s))
 				else:
 					_rep(String(m.get("village", Progress.home())), -1)
-					Hud.dialog(npc.display, "Pazarlık mı? Ninjalar artık tüccar mı oldu? Ödül neyse o.", _talk_replies(npc, s))})
-		opts.append({"label": "Muhafızlarınız yok mu? Neden ninja çağırdınız?", "cb": func():
-			Hud.dialog(npc.display, ["Muhafız mı? Burada iki yaşlı adam ve bir köpek var.", "Denedik. Hepsi hastanede.", "Bu iş için gölgede yürüyebilen biri lazım."].pick_random(), _talk_replies(npc, s))})
+					Hud.dialog(npc.display, "$missions_haggling_since_when_ninja_merchants$", _talk_replies(npc, s))})
+		opts.append({"label": "$missions_dont_have_guards_why_call$", "cb": func():
+			Hud.dialog(npc.display, ["$missions_guards_there_two_old_men$", "$missions_we_tried_theyre_all_hospital$", "$missions_this_job_needs_someone_who$"].pick_random(), _talk_replies(npc, s))})
 	else:
-		opts.append({"label": "Rica ederim, görevimdi.", "cb": func(): _after_talk(npc, s)})
-		opts.append({"label": "Bu iş beklediğimden zordu.", "cb": func():
-			Hud.dialog(npc.display, "Biliyorum, biliyorum... Al, bu da benden olsun.", [{"label": "Teşekkürler", "cb": func():
+		opts.append({"label": "$missions_youre_welcome_was_my_mission$", "cb": func(): _after_talk(npc, s)})
+		opts.append({"label": "$missions_this_job_was_harder_than$", "cb": func():
+			Hud.dialog(npc.display, "$missions_i_know_i_know_here$", [{"label": "$missions_thank$", "cb": func():
 				Progress.add_ryo(20 + RANK_IDX.get(String(m.get("rank", "D")), 0) * 20)
 				_after_talk(npc, s)}])})
-		opts.append({"label": "Bir dahaki sefere daha dikkatli olun.", "cb": func():
-			Hud.dialog(npc.display, "Haklısın... Bir daha olmayacak, söz.", [{"label": "Devam", "cb": func(): _after_talk(npc, s)}])})
+		opts.append({"label": "$missions_be_more_careful_next_time$", "cb": func():
+			Hud.dialog(npc.display, "$missions_youre_right_wont_happen_again$", [{"label": "$missions_continue$", "cb": func(): _after_talk(npc, s)}])})
 	return opts
 
 
@@ -3112,10 +3112,10 @@ func on_quest_talk(npc: QuestNPC) -> bool:
 		return false
 	var id = s.get("npc_id", s.get("npc", {}).get("id", ""))
 	if s["kind"] == "escort" and npc.quest_tag == s.get("npc_id", ""):
-		Hud.dialog(npc.display, s.get("line", "Sen önden bak, ben yetişirim. Uzaklaşma ama!"), [])
+		Hud.dialog(npc.display, s.get("line", "$missions_go_ahead_look_ill_catch$"), [])
 		return true
 	if s["kind"] == "babysit" and npc.quest_tag == s.get("npc", {}).get("id", ""):
-		Hud.dialog(npc.display, ["Ebelemece oynayalım mı?! Yakala beni!", "Annem nerede? Sen ninja mısın? Bir jutsu göster!", "Hihi, beni yakalayamazsın!"].pick_random(), [])
+		Hud.dialog(npc.display, ["$missions_lets_play_tag_catch_me$", "$missions_wheres_my_mom_ninja_show$", "$missions_hehe_cant_catch_me$"].pick_random(), [])
 		return true
 	if s["kind"] != "talk" or npc.quest_tag != id:
 		return false
@@ -3150,10 +3150,10 @@ func on_quest_talk(npc: QuestNPC) -> bool:
 					bad = not await MissionWork.I().inspect_load(npc)
 				if c.has("pass_flag") and not bad:
 					m["flags"][String(c["pass_flag"])] = true
-				Hud.dialog(npc.display, String(c.get("reply_bad", c.get("reply", ""))) if bad else String(c.get("reply", "")), [{"label": "Devam", "cb": func():
+				Hud.dialog(npc.display, String(c.get("reply_bad", c.get("reply", ""))) if bad else String(c.get("reply", "")), [{"label": "$missions_continue$", "cb": func():
 					if not c.get("ok", true) and c.get("wrong", "") == "ambush":
 						_spawn("rogue", npc.global_position + Vector3(6, 0, 6), 3, 6.0)   # tek güçlü suikastçı
-						Hud.banner("PUSU!", "Casus olduğunu sandılar!", Color(1, 0.4, 0.3))
+						Hud.banner("$missions_ambush$", "$missions_they_thought_were_spy$", Color(1, 0.4, 0.3))
 					_after_talk(npc, s)}])})
 	var line = s.get("say", "...")
 	if s.has("say_if") and active().get("flags", {}).get(String(s["say_if"][0]), false):
@@ -3205,7 +3205,7 @@ func on_quest_npc_died(npc: QuestNPC) -> void:
 	if (npc.get("team") == "player" or guarded) and Game.player and Game.player.combat and Game.player.combat.modes and Game.player.combat.modes.get("eyes"):
 		Game.player.combat.modes.eyes.on_ally_died(npc)  # yanında ölen dost (korunan/peşinden gelen): Mangekyō uyanışı
 	if guarded:
-		fail("%s öldü." % npc.display)
+		fail(Lang.f("kage_died", {"old": npc.display}))
 
 
 # ------------------------------------------------------------------ adım güncellemesi
@@ -3280,10 +3280,10 @@ func objective_spot():
 func track_options() -> Array:
 	var out = []
 	var m = active()
-	out.append(["", "Görev: %s" % String(m.get("title", "")) if not m.is_empty() else "Otomatik (görev / sıradaki hedef)"])
+	out.append(["", Lang.f("missions_mission_2", {"title": String(m.get("title", ""))}) if not m.is_empty() else "$missions_automatic_mission_next_objective$"])
 	var tb = _tracked_bounty()
 	if not tb.is_empty():
-		out.append(["bounty", "Aranan: «%s»" % tb["alias"]])
+		out.append(["bounty", Lang.f("missions_wanted", {"alias": tb["alias"]})])
 	var wp = Game.profile.get("waypoint")
 	if wp is Array and wp.size() >= 4:
 		out.append(["waypoint", String(wp[3])])
@@ -3291,11 +3291,11 @@ func track_options() -> Array:
 		out.append(["lab", LazyFx.g("KokLab").T(LazyFx.g("KokLab").AD)])
 	var st = story_target_for(Progress.story())
 	if not st.is_empty():
-		out.append(["story", "%s: %s" % ["İlk hedefim" if LazyFx.g("Journal").is_free() else "Hikâye", st["name"]]])
+		out.append(["story", "%s: %s" % ["$missions_my_first_goal$" if LazyFx.g("Journal").is_free() else "$missions_story$", st["name"]]])
 	for gid in LazyFx.g("Journal").goals():
 		if not LazyFx.g("Journal").goal_target(String(gid)).is_empty():
-			out.append(["goal:" + String(gid), "Hedef: %s" % LazyFx.g("Journal").GOALS[gid]["name"]])
-	out.append(["none", "Takip kapalı"])
+			out.append(["goal:" + String(gid), Lang.f("missions_objective", {"gid": LazyFx.g("Journal").GOALS[gid]["name"]})])
+	out.append(["none", "$missions_tracking_off$"])
 	return out
 
 
@@ -3312,7 +3312,7 @@ func track_index(opts: Array) -> int:
 func set_track(key: String, label := "") -> void:
 	Game.profile["track"] = key
 	if label != "":
-		Hud.msg("Takip: %s" % label, Color(0.75, 0.95, 1.0))
+		Hud.msg(Lang.f("missions_tracking", {"label": label}), Color(0.75, 0.95, 1.0))
 
 
 ## L: aktif hedefler arasında sıradakine geç
@@ -3321,7 +3321,7 @@ func cycle_track() -> void:
 		return
 	var opts = track_options()
 	var i = posmod(track_index(opts) + 1, opts.size())
-	set_track(String(opts[i][0]), "%s   (%d/%d — L: sonraki)" % [opts[i][1], i + 1, opts.size()])
+	set_track(String(opts[i][0]), Lang.f("missions_l_next", {"opts": opts[i][1], "n": i + 1, "opts2": opts.size()}))
 	Sfx.play("click")
 
 
@@ -3364,7 +3364,7 @@ func _apply_track() -> void:
 		else:
 			# 2026-12-30 kullanıcı: "adam nerede bilinmesin, peşine düşülsün": ok aranan bölgeye götürür, oradaki iz sonrakini verir
 			target_marker = LazyFx.g("HaberAgi").iz_nokta("bb:%d" % int(tb["id"]), Game.from_map(Vector2(tb["hide"][0], tb["hide"][1])), float(tb["known"]))
-		target_name = "Aranan: %s" % tb["alias"]
+		target_name = Lang.f("missions_wanted_2", {"alias": tb["alias"]})
 		story_target = false
 	elif tr == "waypoint":
 		var wp = Game.profile.get("waypoint")
@@ -3380,7 +3380,7 @@ func _apply_track() -> void:
 			if iw == Vector3.INF:
 				Game.profile.erase("waypoint")
 				Game.profile["track"] = ""
-				Hud.msg("İz burada bitti: aradığın kişi artık yollarda değil.", Color(1, 0.75, 0.5))
+				Hud.msg("$missions_trail_ends_here_one_seek_no$", Color(1, 0.75, 0.5))
 				return
 			wp[0] = iw.x; wp[1] = iw.y; wp[2] = iw.z
 			has_marker = true; target_marker = iw; target_name = String(wp[3]); story_target = false
@@ -3394,7 +3394,7 @@ func _apply_track() -> void:
 				Game.profile.erase("waypoint")
 				Game.profile["track"] = ""
 				if not String(wp[4]).substr(6) in TailedBeasts.jarred():   # kendi kabına aldıysan söylenecek bir şey yok
-					Hud.msg("Hedefteki canavar artık orada değil (mühürlendi ya da el değiştirdi).", Color(1, 0.75, 0.5))
+					Hud.msg("$missions_targeted_beast_no_longer_there$", Color(1, 0.75, 0.5))
 				return
 			wv = bw
 			wp[0] = bw.x; wp[1] = bw.y; wp[2] = bw.z
@@ -3405,7 +3405,7 @@ func _apply_track() -> void:
 		if Game.player and not (wp.size() >= 5 and String(wp[4]) == "keep") and Vector2(wv.x - Game.player.global_position.x, wv.z - Game.player.global_position.z).length() < 8.0:   # "keep": yol antrenmanı hedefi, varınca silinmez (antrenman kendisi kaldırır)
 			Game.profile.erase("waypoint")
 			Game.profile["track"] = ""
-			Hud.msg("Vardın: %s" % wp[3], Color(0.7, 1, 0.7))
+			Hud.msg(Lang.f("missions_arrived", {"text": wp[3]}), Color(0.7, 1, 0.7))
 			return
 		has_marker = true; target_marker = wv; target_name = String(wp[3]); story_target = false
 	_track_base = base
@@ -3424,7 +3424,7 @@ func _process_steps(dt: float) -> void:
 			story_target = false
 			has_marker = true
 			target_marker = Game.from_map(Vector2(tb["area"][0], tb["area"][1]))
-			target_name = "Aranan: %s (~%d m)" % [tb["alias"], int(tb["known"])]
+			target_name = Lang.f("missions_wanted_m", {"alias": tb["alias"], "known": int(tb["known"])})
 			return
 		# haritadan seçilen yer (dükkân, hastane...) varsa önce onu göster; varınca silinir
 		var wp = Game.profile.get("waypoint")
@@ -3432,7 +3432,7 @@ func _process_steps(dt: float) -> void:
 			var wv = Vector3(wp[0], wp[1], wp[2])
 			if not (wp.size() >= 5 and (String(wp[4]) == "keep" or String(wp[4]).begins_with("iz:"))) and Vector2(wv.x - Game.player.global_position.x, wv.z - Game.player.global_position.z).length() < 8.0:
 				Game.profile.erase("waypoint")
-				Hud.msg("Vardın: %s" % wp[3], Color(0.7, 1, 0.7))
+				Hud.msg(Lang.f("missions_arrived", {"text": wp[3]}), Color(0.7, 1, 0.7))
 			else:
 				story_target = false
 				has_marker = true
@@ -3469,7 +3469,7 @@ func _process_steps(dt: float) -> void:
 					for k in npcs:
 						var n = npcs[k]
 						if is_instance_valid(n) and n.mode == "follow" and n.global_position.distance_to(pl.global_position) > 16.0:
-							Hud.objective_progress("Takip edeni bekle!")
+							Hud.objective_progress("$missions_wait_for_follower$")
 							return
 				if s.has("say") and s["say"] is Array and String(s["say"][1]) != "":
 					Hud.dialog(s["say"][0], s["say"][1], [])
@@ -3480,7 +3480,7 @@ func _process_steps(dt: float) -> void:
 					else:
 						FX.explosion(b + Vector3.UP, 3.0)
 					Sfx.play("boom", b, 0.7)
-					Hud.banner("BOOM!", "İkmal kampı havaya uçtu!", Color(1, 0.6, 0.2))
+					Hud.banner("BOOM!", "$missions_supply_camp_has_been_blown$", Color(1, 0.6, 0.2))
 				_next_step()
 		"talk":
 			var id = s.get("npc_id", s.get("npc", {}).get("id", ""))
@@ -3562,7 +3562,7 @@ func _dostca_bak(s: Dictionary) -> void:
 			e.team = "neutral"
 			e.target = null
 			e.remove_meta("duel_rival")
-			fail(LazyFx.g("Lang").t("%s düelloyu kazandı.") % String(e.display_name))
+			fail(Lang.tf("missions_won_duel", {"display_name": String(e.display_name)}))
 			return
 
 
@@ -3605,7 +3605,7 @@ func _tick_kill_guard(dt: float, s: Dictionary) -> void:
 	if near and alive.size() < need:
 		var es = _spawn(s["enemy"], c, need - alive.size(), 14.0, s.get("ename", ""))
 		if not es.is_empty():
-			Hud.msg("Kamptan %d kişi daha çıktı!" % es.size(), Color(1, 0.6, 0.4))
+			Hud.msg(Lang.f("missions_more_came_out_camp", {"n": es.size()}), Color(1, 0.6, 0.4))
 
 
 ## Düz yolun bedeli: suyun içinden geçen her metre 15 metre yürümeye denk (kıvrımlı kıyıda bütünüyle kuru yol olmayabilir)
@@ -3672,7 +3672,7 @@ func _tick_escort(s: Dictionary) -> void:
 		st["amb"] = ai + 1
 		var ahead = npc.path[mini(npc.path_i + 2, n - 1)]
 		_spawn(amb[ai][1], ahead, int(amb[ai][2]), 8.0, amb[ai][3] if amb[ai].size() > 3 else "")
-		Hud.banner("PUSU!", "Eskortu koru!", Color(1, 0.4, 0.3))
+		Hud.banner("$missions_ambush$", "$missions_protect_escort$", Color(1, 0.4, 0.3))
 	# düşman yakındayken tüccar siner
 	# Uzun süredir sinmiş bekliyorsa (düşman yapının içinde / ulaşılamaz yerde kalmış, kimse dövüşmüyor) yalnız dibindeki
 	# düşman durdurur: yoksa eskort sonsuza dek yerinde kalıyordu.
@@ -3691,7 +3691,7 @@ func _tick_escort(s: Dictionary) -> void:
 	npc.speed = 3.0 if danger else 5.6   # tehlike yokken adımını sıklaştırır (oyuncular: eskort görevleri çok uzun)
 	if is_instance_valid(MissionWork.inst):
 		MissionWork.inst.cower(npc, danger)
-	Hud.objective_progress("%s — yol %%%d, can %d" % [npc.display, int(frac * 100), int(npc.hp)])
+	Hud.objective_progress(Lang.f("missions_route_health", {"display": npc.display, "frac": int(frac * 100), "npc": int(npc.hp)}))
 	if npc.path_i >= n:
 		# yol bitti ama hedefe varılmadı (takılınca atlanan noktalar yolu erken tüketiyordu: eskort ormanın ortasında durup
 		# kalıyordu, Discord 2026-12-22): kalan yolu bulunduğu yerden hedefe yeniden kur
@@ -3706,7 +3706,7 @@ func _tick_escort(s: Dictionary) -> void:
 		npc.mode = "idle"
 		if Game.player:
 			npc.look_at(Vector3(Game.player.global_position.x, npc.global_position.y, Game.player.global_position.z), Vector3.UP, true)
-		Hud.banner("VARDINIZ", "%s ile konuşup teslimi tamamla [F]" % npc.display, Color(0.5, 0.9, 0.5))
+		Hud.banner("$missions_arrived_2$", Lang.f("missions_talk_complete_delivery", {"display": npc.display}), Color(0.5, 0.9, 0.5))
 		_next_step()
 
 
@@ -3744,11 +3744,11 @@ func _tick_stealth(dt: float, s: Dictionary) -> void:
 	else:
 		st["detect"] = maxf(0.0, float(st["detect"]) - dt * 0.4)
 	var bars = int(clampf(st["detect"], 0.0, 1.0) * 10)
-	Hud.objective_progress("Fark edilme: [%s%s]" % ["█".repeat(bars), "·".repeat(10 - bars)] if st["detect"] > 0.01 else "Gizlisin.")
+	Hud.objective_progress(Lang.f("missions_detection", {"bars": "█".repeat(bars), "bars2": "·".repeat(10 - bars)}) if st["detect"] > 0.01 else "$missions_youre_hidden$")
 	if float(st["detect"]) >= 1.0:
 		st["alarm"] = true
 		active()["flags"]["detected"] = true
-		Hud.banner("ALARM!", "Fark edildin — savaş ya da kaç!", Color(1, 0.3, 0.25))
+		Hud.banner("ALARM!", "$missions_youve_been_spotted_fight_or$", Color(1, 0.3, 0.25))
 		Sfx.play("roar", pl.global_position, 1.5, 0.5)
 		for e in gs:
 			if is_instance_valid(e) and not e.dead:
@@ -3811,7 +3811,7 @@ func _tick_tail(dt: float, s: Dictionary) -> void:
 			st["looking"] = 2.4
 			Combat.popup_text(e.global_position + Vector3.UP * 2.4, "...", Color(0.85, 0.85, 0.75))
 	else:
-		Hud.msg("Şüpheli buluşma yerine vardı. Bağlantısını gördün.", Color(0.7, 1, 0.7))
+		Hud.msg("$missions_suspect_reached_meeting_place_saw$", Color(0.7, 1, 0.7))
 		LazyFx.g("Mastery").gain(Game.profile, "gizlilik", 2.5)
 		e.state = "idle"
 		e.blind_t = 0.0
@@ -3825,19 +3825,19 @@ func _tick_tail(dt: float, s: Dictionary) -> void:
 	else:
 		st["far_t"] = 0.0
 	var bars = int(clampf(aw, 0.0, 1.0) * 10)
-	Hud.objective_progress(("Fark edilme: [%s%s]  •  " % ["█".repeat(bars), "·".repeat(10 - bars)]) + ("Mesafe %d m" % int(d)) + ("  (izini kaybediyorsun!)" if float(st["far_t"]) > 0.0 else ""))
+	Hud.objective_progress((Lang.f("missions_detection_2", {"bars": "█".repeat(bars), "bars2": "·".repeat(10 - bars)})) + (Lang.f("missions_distance_m", {"n": int(d)})) + ("$missions_youre_losing_trail$" if float(st["far_t"]) > 0.0 else ""))
 	if aw >= 1.0 or not e.hit_times.is_empty():
 		st["seen"] = true
 		active()["flags"]["detected"] = true
 		Combat.popup_text(e.global_position + Vector3.UP * 2.4, "!", Color(1, 0.3, 0.2))
-		Hud.banner("FARK ETTİ!", "Şüpheli takip edildiğini anladı ve kaçıyor. Yakala!", Color(1, 0.4, 0.3))
+		Hud.banner("$missions_spotted_2$", "$missions_suspect_realised_theyre_being_followed$", Color(1, 0.4, 0.3))
 		e.blind_t = 0.0
 		e.target = pl
 		e.state = "flee"
 		e.state_t = 0.0
 		e.set_meta("flee", true)
 	elif float(st["far_t"]) > 12.0:
-		fail("Şüpheliyi gözden kaybettin.")
+		fail("$missions_lost_sight_suspect$")
 
 
 func _tick_chase(s: Dictionary) -> void:
@@ -3854,14 +3854,14 @@ func _tick_chase(s: Dictionary) -> void:
 		e.blind_t = 0.0
 		e.state = "flee"
 		e.state_t = 0.0
-		Hud.objective_progress("Hırsız %d m ileride — %d sn" % [int(d), int(left)])
+		Hud.objective_progress(Lang.f("missions_thief_m_ahead", {"n": int(d), "left": int(left)}))
 		if d < 2.6 or e.hp < e.max_hp * 0.85:
 			st["caught"] = true
 			e.home = e.global_position
 			e.state = "chase"
-			Hud.msg("Kıstırdın! Hırsız savaşıyor!", Color(1, 0.8, 0.4))
+			Hud.msg("$missions_cornered_them_thief_fighting_back$", Color(1, 0.8, 0.4))
 		elif left <= 0.0 or d > 140.0:
-			fail("Hırsız kaçtı.")
+			fail("$missions_thief_escaped$")
 
 
 func _tick_defend(dt: float, s: Dictionary) -> void:
@@ -3885,13 +3885,13 @@ func _tick_defend(dt: float, s: Dictionary) -> void:
 			# eski hali (kullanıcı isteği): her dalga dalga sayısı kadar düşman grubu; son dalgada (B+) grubun başında komutan
 			es = _spawn(s["enemy"], from, int(waves[w]), 8.0, s.get("ename", ""), false)
 			if w == waves.size() - 1 and RANK_IDX.get(active()["rank"], 0) >= 3:
-				es.append(_spawn_boss({"name": "Öncü Komutan", "hp": 700.0, "level": 26, "power": 2.4}, s["enemy"], from))
+				es.append(_spawn_boss({"name": "$missions_vanguard_commander$", "hp": 700.0, "level": 26, "power": 2.4}, s["enemy"], from))
 			for e in es:
 				e.home = c
 				e.wander_to = c
 			st["alive"] = es
 			st["next_t"] = 3.0
-			Hud.banner("DALGA %d/%d" % [w + 1, waves.size()], "Düşmanlar geliyor!", Color(1, 0.5, 0.3))
+			Hud.banner(Lang.f("missions_wave", {"n": w + 1, "waves": waves.size()}), "$missions_enemies_incoming$", Color(1, 0.5, 0.3))
 			target_marker = from
 	else:
 		target_marker = alive[0].global_position
@@ -3907,7 +3907,7 @@ func _tick_defend(dt: float, s: Dictionary) -> void:
 			else:
 				e.set_meta("stk_t", 0.0)
 			e.set_meta("stk_p", e.global_position)
-		Hud.objective_progress("Dalga %d/%d — kalan düşman: %d" % [int(st["wave"]) + 1, waves.size(), alive.size()])
+		Hud.objective_progress(Lang.f("missions_wave_enemies_left", {"wave": int(st["wave"]) + 1, "waves": waves.size(), "alive": alive.size()}))
 
 
 func _tick_track(s: Dictionary) -> void:
@@ -3940,7 +3940,7 @@ func _tick_track(s: Dictionary) -> void:
 		var last: Vector3 = prints[prints.size() - 1]
 		if pp.distance_to(Vector2(last.x, last.z)) < 25.0:
 			st["idx"] = prints.size()
-		Hud.objective_progress("İz: %d/%d" % [int(st["idx"]), prints.size()])
+		Hud.objective_progress(Lang.f("missions_tracks", {"idx": int(st["idx"]), "prints": prints.size()}))
 	else:
 		_next_step()
 
@@ -3960,9 +3960,9 @@ func _tick_babysit(dt: float, s: Dictionary) -> void:
 		if float(st["lost"]) > 8.0:
 			st["t"] = maxf(0.0, float(st["t"]) - 10.0)
 			st["lost"] = 0.0
-			Hud.msg(LazyFx.g("Lang").t("Çocuğu gözden kaçırdın: %s seni bekliyor! (-10 sn)") % LazyFx.g("Lang").t(kid.display), Color(1, 0.6, 0.4))
+			Hud.msg(Lang.tf("missions_lost_sight_child_waiting_10_s", {"display": LazyFx.g("Lang").t(kid.display)}), Color(1, 0.6, 0.4))
 	var left = float(s["time"]) - float(st["t"])
-	Hud.objective_progress("Bakıcılık: %d sn kaldı%s" % [int(maxf(0, left)), "  — YAKININDA KAL!" if d >= 14.0 else ""])
+	Hud.objective_progress(Lang.f("missions_babysitting_left", {"left": int(maxf(0, left)), "text": "$missions_stay_close$" if d >= 14.0 else ""}))
 	if left <= 0.0:
 		kid.mode = "idle"
 		_next_step()
@@ -3985,7 +3985,7 @@ func _flee(e: Enemy) -> void:
 	e.global_position = p
 	e.home = p
 	e.hp = minf(e.max_hp, e.hp + e.max_hp * 0.1)
-	Hud.banner("KAÇIYOR!", "%s duman bombasıyla kaçtı — peşine düş!" % e.display_name, Color(1, 0.6, 0.3))
+	Hud.banner("$missions_fleeing$", Lang.f("missions_escaped_with_smoke_bomb_go", {"display_name": e.display_name}), Color(1, 0.6, 0.3))
 	target_marker = p
 
 
@@ -4028,9 +4028,9 @@ func _legacy_advance(n := 1) -> void:
 
 func _process_legacy(m: Dictionary) -> void:
 	has_marker = true
-	target_name = m.get("title", "Görev Hedefi")
+	target_name = m.get("title", "$missions_mission_target$")
 	if m.get("type", "") == "story" and target_marker == Vector3.ZERO:
-		var vid = "forest_death" if String(m.get("title", "")).contains("Orman") else "bandit_camp"
+		var vid = "forest_death" if Lang.src(String(m.get("title", ""))).contains("Orman") else "bandit_camp"
 		if not Game.village(vid).is_empty():
 			target_marker = _vpos(vid)
 	if m.get("type", "") == "cat" and not pickups.is_empty() and is_instance_valid(pickups[0]):
@@ -4049,7 +4049,7 @@ func story_target_for(s: int) -> Dictionary:
 	# Akademi geçildiyse adım 3'ün hedefi antrenman alanı (Zil Testi)
 	if s == 3 and Game.profile.get("flags", {}).get("academy_passed", false):
 		var tp = Exams.find_point(["training"])
-		return {"pos": tp, "name": "Antrenman Alanı — Takım Sınavı"}
+		return {"pos": tp, "name": "$missions_training_ground_team_test$"}
 	var ck = "%s|%d" % [home, s]
 	if _story_cache.has(ck):
 		var c0: Dictionary = _story_cache[ck]
@@ -4078,7 +4078,7 @@ func story_target_for(s: int) -> Dictionary:
 					best = d
 					res = {"pos": it["pos"], "name": spec[2], "it": it}
 			if s in [6, 7, 12] and not res.is_empty():
-				res["name"] = "%s Kulesi" % Progress.kage_title(home) if s == 7 else spec[2]
+				res["name"] = Lang.f("missions_tower", {"title": Progress.kage_title(home)}) if s == 7 else spec[2]
 			if res.is_empty() and limit < 1e11:
 				# köy henüz akışla yüklenmedi: köy merkezine yönlendir (önbelleğe alma)
 				return {"pos": Game.from_map(hc), "name": "%s — %s" % [hv.get("name", home), spec[2]]}
@@ -4145,11 +4145,11 @@ const BB_FAMILY := ["Mizoguchi", "Kaneda", "Arashiyama", "Kurobane", "Hoshigane"
 	"Minazuki", "Mizusawa", "Momose", "Morisaki", "Murasame", "Nanase", "Narukami", "Nijō", "Oboro", "Ōkami", "Otonashi", "Rikudō", "Saotome",
 	"Sasamori", "Shiina", "Shinonome", "Shiraki", "Sōda", "Suzumiya", "Takatsuki", "Tōjō", "Tsukishima", "Tsukumo", "Ukita", "Yagyū",
 	"Yashiro", "Yukimura", "Yumemi", "Akechi", "Asahina", "Furuya", "Hanabusa", "Hisakawa", "Jūmonji", "Mogami", "Murakumo"]
-const BB_ALIAS := ["Kızıl Tilki", "Sessiz Çekiç", "Sis Hayaleti", "Kemik Kıran", "Gece Kargası", "Kum Akrebi", "Fırtına Dişi", "Zehirli Gül",
-	"Kara Kanca", "Yanık Yüz", "Demir Örümcek", "Kör Kurt", "Çift Bıçak", "Kül Şeytanı", "Gülümseyen Cellat", "Sessiz Yılan", "Kan Yağmuru", "Taş Yürek"]
-const BB_CRIMES := ["Köy hazinesini soydu", "Daimyo kervanına pusu kurdu", "Yasak bir parşömen çaldı", "Sınır karakolunu yaktı",
-	"Üç Chunin'i öldürdü", "Köyünden kaçıp gizli teknikleri sattı", "Kaçakçılık çetesi yönetiyor", "Tüccarları fidye için kaçırıyor",
-	"Kuyu sularını zehirledi", "Bir tapınağı yağmaladı", "Bir Kage muhafızını yaraladı", "Sahte görev ilanlarıyla genin'leri tuzağa düşürüyor"]
+const BB_ALIAS := ["$missions_red_fox$", "$missions_silent_hammer$", "$gear_mist_phantom$", "$missions_bonebreaker$", "$missions_night_crow$", "$missions_sand_scorpion$", "$missions_storm_fang$", "$missions_poison_rose$",
+	"$missions_black_hook$", "$missions_burnt_face$", "$missions_iron_spider$", "$missions_blind_wolf$", "$missions_twin_blades$", "$missions_ash_demon$", "$missions_smiling_executioner$", "$missions_silent_snake$", "$missions_blood_rain$", "$missions_stone_heart$"]
+const BB_CRIMES := ["$missions_robbed_village_treasury$", "$missions_ambushed_daimyos_caravan$", "$missions_stole_forbidden_scroll$", "$missions_burned_down_border_post$",
+	"$missions_killed_three_chunin$", "$missions_fled_their_village_sold_secret$", "$missions_runs_smuggling_ring$", "$missions_kidnaps_merchants_for_ransom$",
+	"$missions_poisoned_well_water$", "$missions_looted_temple$", "$missions_wounded_kages_bodyguard$", "$missions_lures_genin_into_traps_with$"]
 const BB_RANKS := {"C": [500, 900, 35, 60, 2, "bandit"], "B": [1500, 2800, 70, 110, 3, "rogue"], "A": [4000, 7000, 120, 160, 3, "rogue"], "S": [12000, 20000, 180, 220, 4, "rogue"]}   # 2026-12-03 Discord: oyun sonunda para çok kolaydı (S av = görevin 10-15 katı) -> görevin 2-3 katı   # 2026-11-08 kullanıcı: "Bingo ezik" — S = Kage seviyesi, A/B/C buna göre   # dünya ölçeği: Güç 60 oyunun başı-ortası   # güç üst sınırı yok: S-rank'ın bir kısmı efsanevi (_bb_new)
 const BB_VILLAGES := ["konoha", "suna", "kiri", "kumo", "iwa", "ame", "kusa", "taki", "oto"]
 var _bb_spawned := {}   # id -> [boss, escorts..., camp]
@@ -4233,8 +4233,8 @@ func _bb_host(e: Dictionary, id: String, h: Dictionary) -> void:
 	e["power"] = LazyFx.g("Stats").npc_power(int(e["level"]))
 	e["look"]["gender"] = String(h.get("gender", "m"))
 	e["look"]["village"] = e["village"]
-	e["crimes"].append("İçinde bir Kuyruklu Canavar taşıyor (%s)" % String(LazyFx.g("BeastModels").INFO[id]["name"]).split(" — ")[0])
-	e["crimes"].append("%s köyünden kaçtı" % Game.village(e["village"]).get("name", e["village"]))
+	e["crimes"].append(Lang.f("missions_carries_tailed_beast_inside", {"info": Lang.head(String(LazyFx.g("BeastModels").INFO[id]["name"]), " — ")}))
+	e["crimes"].append(Lang.f("friends_fled_from", {"who": Game.village(e["village"]).get("name", e["village"])}))
 
 
 ## Dünya olayı: köy taşıyıcısı kaçtı → S-rank Bingo girdisi
@@ -4276,7 +4276,7 @@ func add_swordsman(id: String, h: Dictionary) -> void:
 	e["bounty"] = int(lv * 90 / 50) * 50
 	_bb_fit_rank(e)   # güç + ödül listeye girerken birlikte (kitap = sahne = yeniden yükleme, #84)
 	e["look"]["village"] = "kiri"
-	e["crimes"] = ["Sis'in Yedi Kılıç Ustası'ndan; Kirigakure'den kaçtı", "Taşıdığı kılıç: %s" % LazyFx.g("Swordsmen").sword_name(id), String(LazyFx.g("Swordsmen").INFO[id]["tech"])]
+	e["crimes"] = ["$missions_one_seven_swordsmen_mist_fled$", Lang.f("missions_carries_sword", {"sword_name": LazyFx.g("Swordsmen").sword_name(id)}), String(LazyFx.g("Swordsmen").INFO[id]["tech"])]
 	_bingo()["list"].append(e)
 
 
@@ -4310,7 +4310,7 @@ func add_weapon_holder(id: String, h: Dictionary) -> void:
 		e["look"][k] = WH.INFO[id]["look"][k]
 	if WH.INFO[id].has("clan"):
 		e["clan"] = String(WH.INFO[id]["clan"])
-	e["crimes"] = ["%s köyünden kaçak" % Game.village(e["village"]).get("name", e["village"]), "Taşıdığı silah: %s" % WH.weapon_name(id), String(WH.INFO[id]["tech"])]
+	e["crimes"] = [Lang.f("missions_rogue_from", {"who": Game.village(e["village"]).get("name", e["village"])}), Lang.f("missions_carries_weapon", {"weapon_name": WH.weapon_name(id)}), String(WH.INFO[id]["tech"])]
 	_bingo()["list"].append(e)
 
 
@@ -4488,7 +4488,7 @@ func _bb_spawn(e: Dictionary, at: Vector3) -> void:
 	# Bingo kaçağı YALNIZ dolaşır: kamp kurmaz, eskortu yoktur
 	var a = Enemy.archetype("rogue", 0)
 	a["respawn"] = false
-	a["name"] = "«%s» %s" % [e["alias"], e["name"]]
+	a["name"] = Lang.f("missions_alias_name", {"alias": e["alias"], "who": Lang.who(e)})
 	var bb_rank = String(e.get("rank", "B"))
 	# eski kayıt dönüşümü artık doğuşta değil, bir kez kitapta yapılır (_bb_level_fix): güç kitapta / sahnede / yüklemede aynı (#84)
 	LazyFx.g("Stats").npc_ninja(a, int(e["level"]), {"C": 1.3, "B": 1.6, "A": 2.0, "S": 2.6}.get(bb_rank, 1.6))   # Bingo kaçağı = elit: rütbe çarpanı (S = Kage canı)
@@ -4509,18 +4509,18 @@ func _bb_spawn(e: Dictionary, at: Vector3) -> void:
 	a["look"] = _bb_look(e)
 	if e.has("beast"):
 		a["beast"] = e["beast"]
-		a["name"] = "«%s» %s — Jinchūriki" % [e["alias"], e["name"]]
+		a["name"] = Lang.f("missions_alias_name_extra", {"alias": e["alias"], "who": Lang.who(e), "extra": "Jinchūriki"})
 		a["hp"] = (180.0 + int(e["level"]) * 18.0) * 1.8
 	if e.has("mist_sword"):
 		# Sis'in kılıç ustası: kılıcı elinde, kılıca özgü tekniklerle (Swordsmen.tick)
 		LazyFx.g("BossStyles").dress(a, String(e.get("rank", "A")), int(e["id"]) * 7919, "kenjutsu")
-		a["name"] = "«%s» %s — Sis'in Kılıç Ustası" % [e["alias"], e["name"]]
+		a["name"] = Lang.f("missions_swordsman_mist", {"alias": e["alias"], "who": Lang.who(e)})
 		LazyFx.g("Swordsmen").dress(a, String(e["mist_sword"]))
 	elif e.has("legend_weapon"):
 		# efsane silah sahibi: silah elinde, silahın kombosuyla (KeyedCombos: AI aynı kombo)
 		var wid = String(e["legend_weapon"])
 		LazyFx.g("BossStyles").dress(a, String(e.get("rank", "A")), int(e["id"]) * 7919, "kenjutsu")
-		a["name"] = "«%s» %s — %s" % [e["alias"], e["name"], WH.weapon_name(wid)]
+		a["name"] = Lang.f("missions_alias_name_extra", {"alias": e["alias"], "who": Lang.who(e), "extra": WH.weapon_name(wid)})
 		var hlook = _bb_look({"look": WH.INFO[wid].get("look", {})})
 		for k in (WH.INFO[wid].get("look", {}) as Dictionary):   # kıyafet stili silahın tarzını ezmesin
 			a["look"][k] = hlook[k]
@@ -4571,7 +4571,7 @@ func _bb_spawn(e: Dictionary, at: Vector3) -> void:
 	nodes[0] = b
 	ClanWorld.after_bingo_spawn(e, b)
 	_bb_spawned[int(e["id"])] = nodes
-	Hud.msg("Bingo Kitabı: «%s» buralarda bir yerde..." % e["alias"], Color(1, 0.75, 0.5))
+	Hud.msg(Lang.f("missions_bingo_book_somewhere_around_here", {"alias": e["alias"]}), Color(1, 0.75, 0.5))
 
 
 func _bingo_killed(boss: Node) -> void:
@@ -4587,7 +4587,7 @@ func _bingo_killed(boss: Node) -> void:
 			if credit == "npc":
 				_bingo_died_elsewhere(e, boss)
 				return
-			Hud.banner("ARANAN ETKİSİZ", "«%s» %s — %d Ryō ödül" % [e["alias"], e["name"], int(e["bounty"])], Color(1, 0.8, 0.3))
+			Hud.banner("$missions_wanted_target_neutralized$", Lang.f("missions_ryo_bounty", {"alias": e["alias"], "who": Lang.who(e), "bounty": int(e["bounty"])}), Color(1, 0.8, 0.3))
 			WorldPeople.on_bingo_killed(e)
 			LazyFx.g("KinDrama").on_bingo_killed(e)   # yakınının katiliyse: intikam
 			if e.has("mist_sword"):   # kılıç ustası yenildi: kılıç oyuncuya geçer
@@ -4604,23 +4604,23 @@ func _bingo_killed(boss: Node) -> void:
 				var ad: Dictionary = WorldAkatsuki.D()
 				ad["funds"] = int(ad.get("funds", 0)) + int(e["bounty"]) - cut
 				Progress.add_ryo(cut)
-				Hud.msg("Akatsuki kasasına %d Ryō (kasa: %d Ryō), sana %d Ryō." % [int(e["bounty"]) - cut, int(ad["funds"]), cut], Color(0.9, 0.4, 0.4))
+				Hud.msg(Lang.f("missions_ryo_akatsuki_coffers_coffers_ryo", {"bounty": int(e["bounty"]) - cut, "funds": int(ad["funds"]), "cut": cut}), Color(0.9, 0.4, 0.4))
 			else:
 				Progress.add_ryo(int(e["bounty"]))
 			var gid = LazyFx.g("Gear").random_legendary() if e["rank"] == "S" or (e["rank"] == "A" and randf() < 0.4) else LazyFx.g("Gear").random_reward(RANK_IDX.get(e["rank"], 1) + 1)
 			if gid != "" and not LazyFx.g("Gear").item(gid).is_empty():
 				LazyFx.g("Gear").grant(Game.profile, gid)
-				Hud.msg("Ganimet: %s  [Tab > Ekipman]" % LazyFx.g("Gear").item(gid)["name"], Color(0.7, 0.9, 1.0))
+				Hud.msg(Lang.f("missions_loot_tab_equipment", {"gid": LazyFx.g("Gear").item(gid)["name"]}), Color(0.7, 0.9, 1.0))
 			_rep(Progress.home(), REP_GAIN.get(e["rank"], 5) * 2)
 			Game.save_soon()
 
 
 ## Bingo hedefini oyuncu tarafı dışında biri öldürdü: kayıt kapanır, taşıdığı canavar / silah dünyada kalır (oyuncuya geçmez)
 func _bingo_died_elsewhere(e: Dictionary, boss: Node) -> void:
-	Hud.msg("«%s» %s başkasının elinde öldü; ödül sana yazılmadı." % [e["alias"], e["name"]], Color(0.85, 0.8, 0.7), 5.0)
+	Hud.msg(Lang.f("missions_died_at_someone_elses_hands", {"alias": e["alias"], "who": Lang.who(e)}), Color(0.85, 0.8, 0.7), 5.0)
 	var pid := String(e.get("person_id", ""))
 	if pid != "" and WorldPeople.all().has(pid) and WorldPeople.alive(WorldPeople.all()[pid]):
-		WorldPeople._die(WorldPeople.all()[pid], "Başka bir ninjanın elinde öldü")   # slain_by_player yok: ailesi oyuncudan öç peşine düşmez
+		WorldPeople._die(WorldPeople.all()[pid], "$missions_died_at_hands_another_ninja$")   # slain_by_player yok: ailesi oyuncudan öç peşine düşmez
 	LazyFx.g("KinDrama").on_bingo_killed(e, false)   # yakınının katili öldü (senin elinle değil)
 	if e.has("mist_sword"):   # kılıç Kirigakure'ye döner, yeni sahibiyle (avcı ninjaların yakaladığı kaçak gibi)
 		var ss: Dictionary = LazyFx.g("Swordsmen").state()
@@ -4691,11 +4691,11 @@ func set_tracked(id: int) -> bool:
 ## Bir arananı haritada takip et (yalnız biri takip edilir)
 func track_bounty(id: int) -> void:
 	if not set_tracked(id):
-		Hud.msg("Bu kayıt izlenemez (ölü, teslim edilmiş ya da yalnız bilgi sayfası).", Color(1, 0.6, 0.45))
+		Hud.msg("$missions_this_entry_cant_be_tracked$", Color(1, 0.6, 0.45))
 		return
 	var t = _tracked_bounty()
 	if not t.is_empty():
-		Hud.msg("Takipte: «%s» — tahmini bölge haritada. L: görev / diğer hedefler." % t["alias"], Color(1, 0.8, 0.5))
+		Hud.msg(Lang.f("missions_tracking_estimated_area_map_l", {"alias": t["alias"]}), Color(1, 0.8, 0.5))
 
 
 ## Muhbirin bu kayıt için verebileceği (inceleme #82/#83): ok zaten gerçek saklanma yerini / kişiyi gösterir; muhbir yalnız haritadaki
@@ -4707,15 +4707,15 @@ func informant_info(id: int) -> Dictionary:
 			continue
 		var cost = maxi(50, int(int(e["bounty"]) * 0.05))
 		if not bounty_trackable(id):
-			return {"ok": false, "cost": cost, "why": "Bu kayıt için muhbir bir şey bilmez."}
+			return {"ok": false, "cost": cost, "why": "$missions_informant_knows_nothing_about_this$"}
 		if _bb_spawned.has(id):
-			return {"ok": false, "cost": cost, "why": "Kaçak şu an buralarda: yeri zaten belli."}
+			return {"ok": false, "cost": cost, "why": "$missions_rogue_nearby_right_now_their$"}
 		var nk := maxf(40.0, float(e["known"]) * 0.5)
 		var na := Vector2(lerpf(e["area"][0], e["hide"][0], 0.55), lerpf(e["area"][1], e["hide"][1], 0.55))
 		if float(e["known"]) - nk < 1.0 and Vector2(float(e["area"][0]), float(e["area"][1])).distance_to(na) < 5.0:
-			return {"ok": false, "cost": cost, "why": "Muhbir bundan fazlasını bilmiyor (alan ~%d m)." % int(e["known"])}
+			return {"ok": false, "cost": cost, "why": Lang.f("missions_informant_knows_nothing_more_area", {"known": int(e["known"])})}
 		return {"ok": true, "cost": cost, "why": "", "to": int(nk), "from": int(e["known"])}
-	return {"ok": false, "cost": 0, "why": "Kayıt bulunamadı."}
+	return {"ok": false, "cost": 0, "why": "$missions_entry_not_found$"}
 
 
 ## Muhbire sor: haritadaki arama alanı daralır ve gerçek saklanma yerine yaklaşır (ok değişmez)
@@ -4729,12 +4729,12 @@ func ask_informant(id: int) -> void:
 			continue
 		var cost := int(inf["cost"])
 		if int(Game.profile["ryo"]) < cost:
-			Hud.msg("Muhbir için %d Ryō lazım." % cost, Color(1, 0.5, 0.4))
+			Hud.msg(Lang.f("missions_need_ryo_for_informant", {"cost": cost}), Color(1, 0.5, 0.4))
 			return
 		Progress.add_ryo(-cost)
 		e["known"] = maxf(40.0, float(e["known"]) * 0.5)
 		e["area"] = [lerpf(e["area"][0], e["hide"][0], 0.55), lerpf(e["area"][1], e["hide"][1], 0.55)]
-		Hud.dialog("Muhbir", "«%s» en son %s civarında görülmüş. Arayacağın bölge artık ~%d m." % [e["alias"], Game.region_name(Game.from_map(Vector2(e["area"][0], e["area"][1]))), int(e["known"])], [])
+		Hud.dialog("$missions_informant_2$", Lang.f("missions_was_last_seen_around_search", {"alias": e["alias"], "area": Game.region_name(Game.from_map(Vector2(e["area"][0], e["area"][1]))), "known": int(e["known"])}), [])
 		return
 
 
@@ -4742,8 +4742,8 @@ func ask_informant(id: int) -> void:
 func informant_label(id: int) -> String:
 	var inf := informant_info(id)
 	if not bool(inf["ok"]):
-		return "Muhbir: %s" % String(inf["why"])
-	return "Muhbir (%d Ryō): harita alanı ~%d → ~%d m" % [int(inf["cost"]), int(inf["from"]), int(inf["to"])]
+		return Lang.f("missions_informant", {"why": String(inf["why"])})
+	return Lang.f("missions_informant_ryo_map_area_m", {"cost": int(inf["cost"]), "from": int(inf["from"]), "to": int(inf["to"])})
 
 
 ## Aranıyor panosu / ninja menüsü için bağımsız Bingo Kitabı diyaloğu
@@ -4756,26 +4756,22 @@ func open_bingo_dialog() -> void:
 	for e in bingo_entries():
 		if e["status"] != "alive":
 			continue
-		opts.append({"label": "[%s] «%s» %s — %d Ryō%s" % [e["rank"], e["alias"], e["name"], int(e["bounty"]), "  ◎takipte" if e["tracked"] else ""],
+		opts.append({"label": "[%s] «%s» %s — %d Ryō%s" % [e["rank"], e["alias"], e["name"], int(e["bounty"]), "$missions_tracking_2$" if e["tracked"] else ""],
 			"cb": _bingo_detail.bind(int(e["id"])), "tip": ", ".join(WorldPeople.rank_crimes(e["crimes"]))})
 	var dead = bingo_entries().filter(func(x): return x["status"] != "alive").size()
-	Hud.dialog("BINGO KİTABI — Aranıyor", "Ödüllü kaçak ninjalar ve suçlular. Yakalanan: %d" % dead, opts)
+	Hud.dialog("$missions_bingo_book_wanted$", Lang.f("missions_rogue_ninja_criminals_with_bounties", {"dead": dead}), opts)
 
 
 func _bingo_detail(id: int) -> void:
 	for e in bingo_entries():
 		if int(e["id"]) != id:
 			continue
-		var txt = "Takma ad: «%s»\nKöy: %s (kaçak)\nTehlike: %s-rank  •  Güç ~%d\nElement: %s\nSuçları: %s\nSon görüldüğü yer: %s (~%d m alan)\nÖdül: %d Ryō%s" % [
-			e["alias"], e["village_name"], e["rank"], int(e["level"]), e["element"], ", ".join(WorldPeople.rank_crimes(e["crimes"])), e["region"], int(e["known"]), int(e["bounty"]),
-			"\nDİKKAT: Yenilmek üzereyken kaçmaya çalışır." if e["rank"] in ["B", "A", "S"] else ""]
+		var txt = Lang.f("missions_alias_village_rogue_threat_rank", {"alias": e["alias"], "village_name": e["village_name"], "rank": e["rank"], "level": int(e["level"]), "element": e["element"], "crimes": ", ".join(WorldPeople.rank_crimes(e["crimes"])), "region": e["region"], "known": int(e["known"]), "bounty": int(e["bounty"]), "rank2": "$missions_warning_tries_flee_when_about$" if e["rank"] in ["B", "A", "S"] else ""})
 		if e.get("org", false) or e.get("self", false) or not bounty_trackable(id):
 			# Akatsuki / kendi kaydın: izlenemez
-			Hud.dialog("%s" % e["name"], txt + "
-
-İzlenemez: kızıl bulutlar ikili gezer, yollarda kendileri karşına çıkar.", [{"label": "Listeye dön", "cb": open_bingo_dialog}])
+			Hud.dialog("%s" % e["name"], txt + "\n\n" + "$missions_red_clouds_cannot_be_tracked$", [{"label": "$missions_back_list$", "cb": open_bingo_dialog}])
 			return
 		Hud.dialog("%s" % e["name"], txt, [
-			{"label": "Takip et (haritada işaretle)", "cb": func(): track_bounty(id)},
+			{"label": "$missions_track_mark_map$", "cb": func(): track_bounty(id)},
 			{"label": informant_label(id), "cb": func(): ask_informant(id)},
-			{"label": "Listeye dön", "cb": open_bingo_dialog}])
+			{"label": "$missions_back_list$", "cb": open_bingo_dialog}])

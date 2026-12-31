@@ -70,12 +70,12 @@ static func chodan_bakugeki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var in_mode = (c is Player and Buffs.has("cho_modo")) or (not (c is Player) and c.get("buffs") != null and c.buffs.has("cho_modo"))
 	if not in_mode:
 		if c is Player:
-			Hud.msg("Chōdan Bakugeki yalnız Kelebek Modu'nda (Chō Mōdo) yapılır.", Color(0.6, 0.8, 1.0))
+			Hud.msg("$combat_chodan_bakugeki_can_only_be$", Color(0.6, 0.8, 1.0))
 		return
 	if c is Player and Buffs.has("hap_togarashi"):
 		pj.after(1.4, func():
 			Buffs.remove("cho_modo")
-			Hud.msg("Kanatlardaki bütün chakra yumrukta tükendi.", Color(0.6, 0.8, 1.0)))
+			Hud.msg("$combat_all_chakra_wings_was_spent$", Color(0.6, 0.8, 1.0)))
 	var at = pj.gp(Jutsu._aim_ground(c, t, 8.0, 18.0))
 	_bag(pj, c, ID, "kanat", "UpperChest", 1.6, 1.0, Vector3(0, 0.04, -0.17))
 	pj.busy(c, 1.2)

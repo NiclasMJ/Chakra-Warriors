@@ -985,7 +985,7 @@ static func kage_shuriken_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		p2.spin = Vector3(0, -30, 0)
 		p2.homing_turn = 7.0
 		p2.radius = 0.7
-		Combat.popup_text(g + Vector3.UP * 1.2, "Gölgeden ikinci!", Color(0.8, 0.8, 0.9)))
+		Combat.popup_text(g + Vector3.UP * 1.2, "$combat_second_from_shadow$", Color(0.8, 0.8, 0.9)))
 
 
 # ================================================================== SHURIKEN KAGE BUNSHIN — tek şuriken yirmi dörde bölünür
@@ -1300,7 +1300,7 @@ static func rikudo_no_yo_no_chikara(pj: PathJutsu, c: Node3D, _t: Node3D) -> voi
 		burst(pj, c.global_position + Vector3.UP * 0.8, _sphere(8), glow(GOLD, 1.0), 30, 1.4, {"r": 0.7, "dir": Vector3.UP, "spread": 25.0, "vmin": 0.6, "vmax": 1.8, "g": Vector3(0, 0.8, 0), "smin": 0.06, "smax": 0.14, "end_scale": 0.2, "expl": 0.5})
 		pj.heal(c, c.max_hp * 0.7)
 		if c is Player:
-			Buffs.add("rikudo_yo", 6.0, {"armor": 0.4, "_name": "Yang Gücü", "_desc": "yaşam enerjisi: hasar azalır"}))
+			Buffs.add("rikudo_yo", 6.0, {"armor": 0.4, "_name": "$combat_yang_power$", "_desc": "$combat_life_energy_damage_reduced$"}))
 	Sfx.play("heal", c.global_position, 0.7)
 
 
@@ -1433,7 +1433,7 @@ static func katsuyu_daibunretsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			_ground_ring(pj, c_can.global_position, Color(0.5, 1.0, 0.8, 0.8), 0.3, 1.1, 0.5)
 			pj.chakra_gain(c_can, 2.0), Callable())
 	if c is Player:
-		Buffs.add("katsuyu_bunretsu", 6.5, {"armor": 0.3, "_name": "Sümüklüböcek Bölünmesi", "_desc": "parçalar sürekli iyileştirir"})
+		Buffs.add("katsuyu_bunretsu", 6.5, {"armor": 0.3, "_name": "$combat_slug_division$", "_desc": "$combat_pieces_constantly_heal$"})
 	Sfx.play("smoke", at, 0.7)
 
 
@@ -1507,7 +1507,7 @@ static func rasenkyugan(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 					r_can.scale = r_can.scale * 1.12
 				pj.chakra_gain(c_can, 5.0), Callable())
 	if c is Player:
-		Buffs.add("rasenkyugan", 8.0, {"armor": 0.6, "_name": "Emici Küre", "_desc": "yakındaki mermileri emip chakraya çevirir"})
+		Buffs.add("rasenkyugan", 8.0, {"armor": 0.6, "_name": "$combat_absorbing_sphere$", "_desc": "$combat_absorbs_nearby_projectiles_turns_them$"})
 	Sfx.play("wind", c.global_position, 1.6)
 
 
@@ -1701,7 +1701,7 @@ static func oiroke_no_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	var mods = {"armor": maxf(0.5, 0.9 - 0.06 * tier), "melee": 1.05 + 0.04 * tier}
 	Buffs.add(String(d.get("id", "buff")), dur, mods)
 	if c is Player:
-		Hud.msg("%s: %d sn" % [String(d.get("name", "")).split(" (")[0], int(dur)], PINK.lightened(0.3))
+		Hud.msg(Lang.f("combat_s", {"who": Lang.head(String(d.get("name", "")), " ("), "dur": int(dur)}), PINK.lightened(0.3))
 	Sfx.play("seal", c.global_position, 0.8)
 
 
@@ -1783,7 +1783,7 @@ static func _henge(c: Node3D) -> void:
 		sync.owner_body = c
 		sync.disguise = disguise
 		c.add_child(sync)
-	Hud.msg("Henge: köylü kılığındasın. Saldırırsan bozulur.", Color(0.9, 0.9, 0.7))
+	Hud.msg("$combat_henge_disguised_as_villager_breaks$", Color(0.9, 0.9, 0.7))
 
 
 # ================================================================== HŌSHI — pamuk spor klonları yapışıp çakra emer
@@ -1880,7 +1880,7 @@ static func _skin_shed(pj: PathJutsu, pos: Vector3, n: int, down := false) -> vo
 static func narikawari_no_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	pj.busy(c, 0.3)
 	if c is Player:
-		Buffs.add("narikawari", 4.0, {"armor": 0.0, "_name": "İkame Beden", "_desc": "sonraki darbe ikame bedene gider"})
+		Buffs.add("narikawari", 4.0, {"armor": 0.0, "_name": "$combat_substitution_body$", "_desc": "$combat_next_blow_goes_substitute_body$"})
 	var _shell = pj.decoy(c, c.global_position, 4.0, func(pos):
 		# ikame kabuk vurulunca buruşup deri pullarına dökülür, yerde kalır
 		_skin_shed(pj, pos + Vector3.UP, 26, true)

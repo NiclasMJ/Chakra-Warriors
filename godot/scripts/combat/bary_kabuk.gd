@@ -5,7 +5,7 @@ extends "res://scripts/combat/kuyruk_mod.gd"
 func ger() -> bool:
 	T_VUR = 0.16
 	T_TUT = 0.6
-	ZAYIF = ["shock", "Kabuk çatladı!"]
+	ZAYIF = ["shock", "$combat_shell_cracked$"]
 	return _gerdir([C.t(0.0, 0.40, 0, 4, C.R_GUARD, C.L_GUARD, F.FIGHT), C.t(0.30, 0.75, 0, 10, C.R_SEAL, C.L_SEAL, F.LOW), C.t(60.0, 0.85, 0, 14, C.R_SEAL, C.L_SEAL, F.LOW)], "water", 0.7)
 
 

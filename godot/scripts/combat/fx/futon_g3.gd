@@ -72,7 +72,7 @@ static func fujinheki(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			if e.get("velocity") != null:
 				e.velocity += (e.global_position - c_can.global_position).normalized() * 6.0, Callable())
 	if c is Player:
-		Buffs.add("fujinheki", 4.0, {"armor": 0.6, "_name": "Rüzgâr Duvarı"})
+		Buffs.add("fujinheki", 4.0, {"armor": 0.6, "_name": "$combat_wind_wall$"})
 	Sfx.play("wind", c.global_position, 0.9)
 
 

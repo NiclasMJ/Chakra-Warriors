@@ -942,7 +942,7 @@ static func hachimitsu_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 22.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Hachimitsu no Jutsu: sürünün saracağı hedef yok", HONEY_C)
+			Hud.msg("$combat_hachimitsu_no_jutsu_no_target$", HONEY_C)
 		return
 	pj.busy(c, 0.8)
 	var id = "hachimitsu_no_jutsu"
@@ -983,7 +983,7 @@ static func hachimitsu_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 				pj.st(x, "slow", 6.0)
 			elif s["honey"] == 5:
 				pj.st(x, "bind", 3.0)
-				Combat.popup_text(x.global_position + UP * 2.8, "Bala saplandı!", HONEY_C)
+				Combat.popup_text(x.global_position + UP * 2.8, "$combat_stuck_honey$", HONEY_C)
 				Sfx.play("th_flesh", x.global_position, 0.7)
 				golcuk(pj, x.global_position, 1.3 * bs, 0.6, 3.2, 0.8))
 
@@ -1151,7 +1151,7 @@ static func obachi_rakka(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 22.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Ōbachi Rakka: arının kapacağı hedef yok", HONEY_C)
+			Hud.msg("$combat_obachi_rakka_no_target_for$", HONEY_C)
 		return
 	pj.busy(c, 0.9)
 	var id = "obachi_rakka"
@@ -1204,7 +1204,7 @@ static func obachi_rakka(pj, c: Node3D, t: Node3D) -> void:
 				s["grab"] = true
 				pj.st(x, "bind", 1.6)
 				x.take_hit(pj.inf(cc, id, 0.5, {"knock": 0.0, "kind": "light", "poison": 3.0, "hitstop": 0.04}))
-				Combat.popup_text(x.global_position + UP * 3.0, "Dev arı kaptı!", HONEY_C)
+				Combat.popup_text(x.global_position + UP * 3.0, "$combat_snatched_by_giant_bee$", HONEY_C)
 				sok(b, 0.12)
 				bacak(b, "kanca", 0.08)
 				_sokum(pj, x.global_position + UP * 1.6 * bs)
@@ -1260,7 +1260,7 @@ static func hachi_no_yoroi(pj, c: Node3D, _t: Node3D) -> void:
 	var DUR = 12.0
 	var cw = weakref(c)
 	Sfx.play("th_bees", c.global_position, 1.0)
-	var mods = {"armor": 0.75, "_name": "Hachi no Yoroi", "_desc": "arı sürüsü bedenini sarar: darbeler hafifler, yaklaşan sokulur"}
+	var mods = {"armor": 0.75, "_name": "Hachi no Yoroi", "_desc": "$paths_swarm_bees_surrounds_body_blows$"}
 	if c is Player:
 		Buffs.add(id, DUR, mods)
 	elif c.has_method("add_buff"):

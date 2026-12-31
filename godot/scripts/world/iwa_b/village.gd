@@ -256,7 +256,7 @@ static func _kage(b, rng: RandomNumberGenerator) -> void:
 	b.box(Vector3(0, 59.4, -29.6), Vector3(10.4, 0.9, 1.4), td, 0, false)
 	# sahanlık masa tepesiyle aynı düzde (y 48.9): rampadan basamaksız yürünür (0.4 m basamağa bile oyuncu takılıyordu)
 	b.box(Vector3(0, 48.45, -36.0), Vector3(18.0, 0.9, 11.0), STONE.darkened(0.12))
-	LazyFx.g("KageHall").door(b, 0, -34.0, 50.0, "iwa", "[F] Gir: Tsuchikage Ofisi (Tsuchikage ile görüş, görevler)", 6.0)
+	LazyFx.g("KageHall").door(b, 0, -34.0, 50.0, "iwa", "$places_f_enter_tsuchikage_office_meet$", 6.0)
 	# masayı saran rampa yolu: batı-güneyden (200°) zeminden başlar, kuzey ve doğuyu dolaşıp üst sahanlığa (180°) çıkar
 	var a0 := 200.0
 	var a1 := 516.0   # 156°: sahanlık kutusunun (x -8..8) yanında biter; altına girerse oyuncu kutu kenarına takılıyordu
@@ -310,7 +310,7 @@ static func _kage(b, rng: RandomNumberGenerator) -> void:
 		b.box(Vector3(sx * 0.55, 4.2, -67.3), Vector3(0.32, 0.32, 0.08), Color(0.55, 0.45, 0.3), 0, false, Vector3(0, 0, 45))
 	b.box(Vector3(0, 8.35, -67.1), Vector3(8.6, 0.5, 0.4), dkw.darkened(0.2), 0, false)
 	b.box(Vector3(0, 0.12, -67.9), Vector3(9.0, 0.24, 1.4), STONE.darkened(0.2), 0, true)
-	LazyFx.g("KageHall").door(b, 0, -68.0, 0.0, "iwa", "[F] Gir: Tsuchikage Ofisi (Tsuchikage ile görüş, görevler)", 6.0)
+	LazyFx.g("KageHall").door(b, 0, -68.0, 0.0, "iwa", "$places_f_enter_tsuchikage_office_meet$", 6.0)
 	LazyFx.g("KageHall").plaza(b, {"vid": "iwa", "front": -71.0, "hw": 36.0, "depth": 32.0, "climate": "rock", "stone": Color(0.62, 0.58, 0.52),
 		"trim": Color(0.44, 0.4, 0.36), "acc": Color(0.58, 0.24, 0.17), "gate": Color(0.5, 0.44, 0.38), "kanji": "土", "terrace_h": 0.0})
 
@@ -356,7 +356,7 @@ static func _shops(b, v: Dictionary, rng: RandomNumberGenerator) -> void:
 	var hg := maxf(0.0, _gy(b, HD.x, HD.y))
 	var hp := hc + hfd * 6.2
 	b.box(Vector3(hp.x, hg + 3.2, hp.y), Vector3(1.6, 0.5, 0.1), Color(0.9, 0.85, 0.7), hyaw, false)
-	b.interact(Vector3(HD.x, hg, HD.y), 2.6, "enter", "[F] Evine gir (uyu, kaydet)", {"room": "home_player", "home_of": v["id"], "vid": v["id"], "out": b.w(Vector3(HD.x, hg, HD.y))})
+	b.interact(Vector3(HD.x, hg, HD.y), 2.6, "enter", "$places_f_enter_home_sleep_save$", {"room": "home_player", "home_of": v["id"], "vid": v["id"], "out": b.w(Vector3(HD.x, hg, HD.y))})
 
 
 ## BuildSites._shop_row geometrisinden kapı yönü: kapı dükkân ekseninin yanında (sd tarafı, lat m), yüzü eksene dönük

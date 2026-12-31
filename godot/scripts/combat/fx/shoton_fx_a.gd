@@ -56,7 +56,7 @@ static func kessho_no_yoroi(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	S.carpet(pj, c.global_position, 1.8, 0.5, {"t": 0.3, "out": 0.4})
 	S.sparkles(pj, c.global_position + Vector3.UP, {"n": 26, "r": 0.8, "vmin": 1.0, "vmax": 3.0})
 	if c is Player:
-		Buffs.add("kessho_yoroi", 15.0, {"armor": 0.7, "melee": 1.15, "_name": "Kristal Zırh", "_desc": "kristal plakalar: gelen hasar çok azalır, yumruklar sertleşir"})
+		Buffs.add("kessho_yoroi", 15.0, {"armor": 0.7, "melee": 1.15, "_name": "$combat_crystal_armor$", "_desc": "$combat_crystal_plates_incoming_damage_greatly$"})
 	pj.after(15.0, func():
 		for pp in parts:
 			if is_instance_valid(pp):
@@ -279,7 +279,7 @@ static func shoton_suisho_kyo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 						gt.tween_callback(g.queue_free)
 						S.sparkles(pj, yk[0].global_position, {"n": 8, "r": 0.3, "pal": S.JADE, "life": 0.5})), Callable())
 	if c is Player:
-		Buffs.add("suisho_kyo", 4.0, {"armor": 0.6, "_name": "Kristal Ayna", "_desc": "mermiler saldırgana geri yansır"})
+		Buffs.add("suisho_kyo", 4.0, {"armor": 0.6, "_name": "$combat_crystal_mirror$", "_desc": "$combat_projectiles_reflected_back_at_attacker$"})
 	Sfx.play("clink", c.global_position, 1.3)
 
 
@@ -535,7 +535,7 @@ static func _prison(pj: PathJutsu, c: Node3D, tt: Node3D, dur: float, sides: int
 	S.kabuk(pj, tt, dur, 1)   # dalganın geçtiği yerde küçük yüzler filizlenir, birleşince kabuk kapanır
 	S.carpet(pj, at, 1.5, dur, {"t": 0.3, "out": 0.4})
 	pj.st(tt, "bind", dur + 0.3)
-	Combat.popup_text(at + Vector3.UP * 3.4, "Kristale hapsoldu!", PINK_C)
+	Combat.popup_text(at + Vector3.UP * 3.4, "$combat_trapped_crystal$", PINK_C)
 
 
 # ================================================================== Shōton: Suishō Hari (Kristal İğneler)
@@ -789,7 +789,7 @@ static func shoton_kessho_gokakuro(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			S.shatter(pj, at + Vector3.UP * 1.6, {"n": 18, "s": 0.26, "r": 1.1, "pal": S.PINK, "v": 6.0})
 			kt[0].queue_free())
 	pj.st(tt, "bind", dur + 0.3)
-	Combat.popup_text(at + Vector3.UP * 3.4, "Kristale hapsoldu!", PINK_C)
+	Combat.popup_text(at + Vector3.UP * 3.4, "$combat_trapped_crystal$", PINK_C)
 	Sfx.play("clink", tt.global_position, 0.8)
 
 
@@ -797,7 +797,7 @@ static func shoton_kessho_gokakuro(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 static func _govde_hapsi(pj: PathJutsu, tt: Node3D, dur: float) -> void:
 	S.kabuk(pj, tt, dur, 0, S.PINK, 0.46)
 	pj.st(tt, "bind", dur + 0.3)
-	Combat.popup_text(pj.gp(tt.global_position) + Vector3.UP * 3.4, "Kristale hapsoldu!", PINK_C)
+	Combat.popup_text(pj.gp(tt.global_position) + Vector3.UP * 3.4, "$combat_trapped_crystal$", PINK_C)
 
 
 static func shoton_suishoro_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
@@ -1058,7 +1058,7 @@ static func shoton_suishoheki_hachi_no_jin(pj: PathJutsu, c: Node3D, _t: Node3D)
 	pj.get_tree().create_timer(6.0).timeout.connect(func():
 		if is_instance_valid(rk[0]) and is_instance_valid(pj):
 			_sink(rk[0], 3.8, 0.4))
-	Buffs.add("suishoheki", 6.0, {"armor": 0.4, "_name": "Kristal Duvar", "_desc": "sekiz kristal sütun koruyor"})
+	Buffs.add("suishoheki", 6.0, {"armor": 0.4, "_name": "$paths_crystal_wall$", "_desc": "$paths_eight_crystal_pillars_protect$"})
 	pj.every(6.0, 0.5, func(_i, _k):
 		if not is_instance_valid(c):
 			return
@@ -1229,7 +1229,7 @@ static func shoton_isshi_komyo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.after(0.62, func():
 		if is_instance_valid(oct):
 			S.sparkles(pj, oct.global_position + Vector3.UP * H, {"n": 16, "r": 0.7, "life": 0.4, "pal": S.SILVER, "vmin": 0.1, "vmax": 0.3}))
-	Buffs.add("isshi_komyo", 1.6, {"armor": 0.2, "_name": "Kristal Kalkan", "_desc": "kristal sekizyüzlü"})
+	Buffs.add("isshi_komyo", 1.6, {"armor": 0.2, "_name": "$combat_crystal_shield$", "_desc": "$combat_crystal_octahedron$"})
 	pj.after(0.9, func():
 		if not pj.live(c):
 			return

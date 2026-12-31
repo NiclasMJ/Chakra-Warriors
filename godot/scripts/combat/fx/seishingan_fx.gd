@@ -44,12 +44,12 @@ static func _suppressed(who: Node3D) -> bool:
 static func use(who: Node3D) -> bool:
 	if who is Player:
 		if _suppressed(who):
-			Hud.msg("Lanet mührü Fūja Hōin ile bastırılmış: hap işlemez.", Color(0.85, 0.3, 0.3))
+			Hud.msg("$combat_curse_mark_suppressed_by_fuja$", Color(0.85, 0.3, 0.3))
 			return false
 		if Buffs.has("juin2"):
 			return false
 		if not Buffs.has("juin1"):
-			Hud.msg("Seishingan için önce Lanetli Mühür açık olmalı.", Color(0.85, 0.55, 1.0))
+			Hud.msg("$combat_seishingan_needs_curse_mark_active$", Color(0.85, 0.55, 1.0))
 			return false
 		var yut := func():   # hap ikinci aşamayı uyandırır
 			if not is_instance_valid(who) or who.is_dead() or left() <= 0:
@@ -74,7 +74,7 @@ static func _awaken(who: Node3D) -> void:
 		return
 	who.set_meta("seishin_on", true)
 	if who is Player:
-		Hud.msg("Seishingan: lanet bedenini yiyor. Fūja Hōin ya da Shikokumujin olmadan ölürsün!", Color(1.0, 0.4, 0.45), 5.0)
+		Hud.msg("$combat_seishingan_curse_eating_body_without$", Color(1.0, 0.4, 0.45), 5.0)
 	var s = {"t": 0.0, "acc": 0.0, "mark": MARK_EVERY}
 	_tick(who, s)
 
@@ -84,7 +84,7 @@ static func _tick(who: Node3D, s: Dictionary) -> void:
 		return
 	if _suppressed(who):
 		who.remove_meta("seishin_on")
-		Combat.popup_text(who.global_position + Vector3.UP * 2.4, "Bulaşma durdu", Color(0.85, 0.6, 0.9))
+		Combat.popup_text(who.global_position + Vector3.UP * 2.4, "$combat_infection_stopped$", Color(0.85, 0.6, 0.9))
 		return
 	s["t"] += STEP
 	var t: float = s["t"]
@@ -110,7 +110,7 @@ static func fog_seal(t: Node3D) -> void:
 	t.hp = maxf(1.0, float(t.max_hp) * 0.05)
 	if t.has_method("apply_status"):
 		t.apply_status("stun", 3.0)
-	Combat.popup_text(t.global_position + Vector3.UP * 2.4, "Sahte ölüm", Color(0.8, 0.7, 0.95))
+	Combat.popup_text(t.global_position + Vector3.UP * 2.4, "$combat_fake_death$", Color(0.8, 0.7, 0.95))
 	if t is Player and not "juin_ni_no_dankai" in (Game.profile.get("learned", []) as Array):
 		Progress.learn("juin_ni_no_dankai")
 

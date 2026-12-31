@@ -973,7 +973,7 @@ static func sennen_goroshi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 10.0)
 	if tt == null:
 		if c is Player:
-			Hud.msg("Arkasına geçecek hedef yok", Color(1, 0.7, 0.5))
+			Hud.msg("$combat_no_target_get_behind$", Color(1, 0.7, 0.5))
 		return
 	pj.busy(c, 1.05)
 	var host = _host(pj)
@@ -985,7 +985,7 @@ static func sennen_goroshi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		c.combat.face_to(tt)
 	pj.anim(c, "idle", 1.0)
 	_sg_anim(c, 0.45)
-	Combat.popup_text(c.global_position + Vector3.UP * 2.2, "Bin Yıllık Ölüm!!", Color(1, 0.6, 0.7))
+	Combat.popup_text(c.global_position + Vector3.UP * 2.2, "$combat_thousand_years_death$", Color(1, 0.6, 0.7))
 	_poof(host, c.global_position + Vector3.UP * 0.9, 0.45)
 	# kenetlenen parmaklara doğru toplanan ince pembe çizgiler (komik hazırlık)
 	_lines_in(host, c.global_position + Vector3.UP * 0.85 + c.face_dir() * 0.45, 6, 0.7, 0.4, Color(1, 0.8, 0.88, 0.9), 0.035)

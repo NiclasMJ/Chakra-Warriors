@@ -9,8 +9,8 @@ const MAX := 400                 # tutulan kayıt
 const COMPACT_LINES := 4
 const DIM_AFTER := 9.0          # küçük kutuda bu kadar saniyeden eski satırlar söner
 const CATS := ["all", "important", "combat", "item", "relation", "mission", "news", "system", "hidden"]
-const CAT_NAME := {"all": "Tümü", "important": "Önemli", "combat": "Çatışma", "item": "Eşya", "relation": "İlişki", "mission": "Görev",
-	"news": "Haber", "system": "Sistem", "hidden": "Gizli"}
+const CAT_NAME := {"all": "$menus_all_2$", "important": "$menus_important$", "combat": "$menus_combat$", "item": "$menus_item$", "relation": "$menus_relations$", "mission": "$menus_mission_2$",
+	"news": "$menus_news$", "system": "$menus_system$", "hidden": "$kage_hidden$"}
 const CAT_COL := {"important": Color(1.0, 0.8, 0.3), "combat": Color(1.0, 0.45, 0.38), "item": Color(0.55, 0.9, 0.5), "relation": Color(1.0, 0.55, 0.8),
 	"mission": Color(1.0, 0.92, 0.45), "news": Color(0.6, 0.8, 1.0), "system": Color(0.75, 0.78, 0.84)}
 # Türkçe kaynak metinden tür (kısa mesajlar türsüz çağrılıyor; sözcükten çıkarılır). Sıra önemli: ilk tutan kazanır.
@@ -50,12 +50,12 @@ static func now_s() -> float:
 
 ## Türü kaynak metinden çıkar (Türkçe, çevrilmeden önce)
 static func classify(text: String) -> String:
-	var low := LazyFx.g("Lang")._low(text) as String
+	var low := Lang._fold(Lang.src(text))
 	if low.begins_with("haber:") or low.begins_with("news:"):
 		return "news"
 	for row in KEYS:
 		for w in row[1]:
-			if low.contains(LazyFx.g("Lang")._low(String(w))):
+			if low.contains(Lang._fold(String(w))):
 				return String(row[0])
 	return "system"
 
@@ -67,7 +67,7 @@ static func add(text: String, col: Color, cat := "") -> void:
 		return
 	if cat == "":
 		cat = classify(raw)
-	var shown := String(LazyFx.g("Lang").t(raw)) if LazyFx.g("Lang").is_en() else raw
+	var shown := Keys.fix(Lang.t(raw))
 	if not entries.is_empty():
 		var last: Dictionary = entries[-1]
 		if String(last["text"]) == shown and now_s() - float(last["at"]) < 30.0:
@@ -210,7 +210,7 @@ func _process(dt: float) -> void:
 	_tick = 1.0   # küçük kutuda sönme saniyede bir güncellenir
 	_dirty = false
 	var L = LazyFx.g("Lang")
-	head_lbl.text = "%s: %s" % [L.t("Bildirimler"), L.t(String(CAT_NAME[cat]))]
+	head_lbl.text = "%s: %s" % [L.t("$menus_notifications$"), L.t(String(CAT_NAME[cat]))]
 	var show_cat := cat if cat != "hidden" else "all"
 	var list := entries.filter(func(x): return show_cat == "all" or String(x["cat"]) == show_cat)
 	if not expanded:

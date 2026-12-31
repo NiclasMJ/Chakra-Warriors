@@ -210,7 +210,7 @@ static func _tuy(pj, p: Vector3, n: int, pal := IPEK) -> void:   # kopan kısa l
 static func nenkin_no_yoroi(pj, c: Node3D, _t: Node3D) -> void:
 	pj.busy(c, 0.6)
 	if c is Player:
-		Buffs.add("nenkin_yoroi", 15.0, {"armor": 0.68, "_name": "Altın Zırh", "_desc": "yapışkan altın zırh: gelen hasar çok azalır"})
+		Buffs.add("nenkin_yoroi", 15.0, {"armor": 0.68, "_name": "$combat_golden_armor$", "_desc": "$combat_sticky_golden_armor_incoming_damage$"})
 	var ac_r := {"RightUpperArm": Vector3(-0.60, -0.70, 0.20), "RightLowerArm": Vector3(-0.35, -0.60, 0.65)}
 	var ac_l := {"LeftUpperArm": Vector3(0.60, -0.70, 0.20), "LeftLowerArm": Vector3(0.35, -0.60, 0.65)}
 	var yay_r := {"RightUpperArm": Vector3(-0.15, -0.60, 0.72), "RightLowerArm": Vector3(0.72, 0.10, 0.60)}   # eller göğüste altını yana sürer
@@ -289,7 +289,7 @@ static func kumo_shibari(pj, c: Node3D, t: Node3D) -> void:
 		_tuy(pj, p, 7)
 		if h and pj.live(h):
 			pj.st(h, "bind", 3.0)
-			Combat.popup_text(h.global_position + UP * 2.3, "Ağa takıldı!", PathJutsu.WEB)
+			Combat.popup_text(h.global_position + UP * 2.3, "$combat_caught_web$", PathJutsu.WEB)
 			_dola(pj, h, 3.0)
 		else:
 			A.yerde(pj, pj.gp(p), 0.9, 0.7, 0.12, 3, A.PAL, 0.1))
@@ -562,7 +562,7 @@ static func kumo_sokei(pj, c: Node3D, t: Node3D) -> void:
 			for e in L:
 				pj.st(e, "bind", 0.5)
 				if randf() < 0.1:
-					Combat.popup_text(e.global_position + UP * 2.2, "Ağa bastı!", PathJutsu.WEB)
+					Combat.popup_text(e.global_position + UP * 2.2, "$combat_stepped_into_web$", PathJutsu.WEB)
 		for e in L:   # basılan noktadan çevreye taşınan titreşim
 			var id: int = e.get_instance_id()
 			var yeni: bool = not son.has(id)
@@ -646,7 +646,7 @@ static func kumo_soka(pj, c: Node3D, t: Node3D) -> void:
 					return
 				for e in pj.enemies_near(c, p, 2.8):
 					pj.st(e, "bind", 3.5)
-					Combat.popup_text(e.global_position + UP * 2.3, "Ağa takıldı!", PathJutsu.WEB))
+					Combat.popup_text(e.global_position + UP * 2.3, "$combat_caught_web$", PathJutsu.WEB))
 			if k == 1:
 				A.tel(pj, _el(pj, c), _yer(pr, 0.0), 0.8, {"en": 0.030})
 			_ses(from, 0.5, 1.1 + 0.15 * k))
@@ -734,7 +734,7 @@ static func amagumo(pj, c: Node3D, t: Node3D) -> void:
 						hits.append(h)
 						pj.st(h, "bind", 2.8)
 						A.sarili(pj, h, (h.global_position - at) if (h.global_position - at).length() > 0.3 else h.face_dir(), 2.6, 9)
-						Combat.popup_text(h.global_position + UP * 2.3, "İplere sarıldı!", WEB)))
+						Combat.popup_text(h.global_position + UP * 2.3, "$combat_wrapped_strings$", WEB)))
 	var yer := func(i: int, el: float) -> Vector3:
 		var v: Array = V[i]
 		var e: float = el - float(v[2])
@@ -827,7 +827,7 @@ static func kumosokai(pj, c: Node3D, t: Node3D) -> void:
 			A.sarili(pj, e, -d, 3.2, 21)
 			J.poz(pj, e, 3.3, 0.2, [J.K(0.0, 0.2, 0, 0, J.G_R, J.G_L, LG.FIGHT), J.K(0.20, 0.10, 0, -14, {"RightUpperArm": Vector3(-0.85, 0.45, -0.20), "RightLowerArm": Vector3(-0.60, 0.70, -0.10)}, {"LeftUpperArm": Vector3(0.90, 0.20, -0.20), "LeftLowerArm": Vector3(0.75, 0.55, -0.10)}, LG.FIGHT),
 				J.K(3.0, 0.14, 0, 6, {"RightUpperArm": Vector3(-0.85, 0.35, -0.15), "RightLowerArm": Vector3(-0.60, 0.70, -0.10)}, {"LeftUpperArm": Vector3(0.90, 0.12, -0.15), "LeftLowerArm": Vector3(0.75, 0.55, -0.10)}, LG.FIGHT), J.K(3.3, 0.1, 0, 0, J.G_R, J.G_L, LG.FIGHT)])
-			Combat.popup_text(e.global_position + UP * 2.3, "Ağa asıldı!", WEB))
+			Combat.popup_text(e.global_position + UP * 2.3, "$combat_hung_web$", WEB))
 	A.tel(pj, el, _yer(pr, 0.0), 0.8, {"en": 0.040})
 	Sfx.play("whoosh", from, 1.4, 0.5)
 	_ses(from, 0.6, 1.2)

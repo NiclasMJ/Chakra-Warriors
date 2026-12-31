@@ -132,7 +132,7 @@ static func cast(pj, c: Node3D, _t: Node3D) -> void:
 				Combat.hit_zone(c_l0, c_l0.global_position, c_l0.face_dir(), 7.0, 80.0, 3.0, pj.inf(c_l0, "gudokasa", 1.0, {"knock": 14.0, "kind": "heavy"}))
 			um_l0.queue_free())
 	if c is Player:
-		Buffs.add("gudokasa", 5.0, {"armor": 0.7, "_name": "Arayış Şemsiyesi", "_desc": "önden gelen her şey engellenir"})
+		Buffs.add("gudokasa", 5.0, {"armor": 0.7, "_name": "$combat_seeker_umbrella$", "_desc": "$combat_everything_from_front_blocked$"})
 
 
 ## Şemsiye görseli (düğümün yerel ekseninde: +Y tepe / düşman yönü, -Y sap / el): küre 0-0.1 sn yassılaşır, 0.06-0.3 sn kasa açılır

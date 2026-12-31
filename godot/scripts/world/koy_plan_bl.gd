@@ -474,15 +474,15 @@ static func temel(v: Dictionary) -> void:
 		var d := {"pos": w, "radius": r, "kind": "enter", "label": et, "room": oda, "vid": vd, "out": w, "_koy": vd}
 		d.merge(ek)
 		Interact.add(d)
-	var KA: Array = {"suna": ["Kazekage"], "kiri": ["Mizukage"], "kumo": ["Raikage"], "iwa": ["Tsuchikage"], "ame": ["Amekage"], "tetsu": ["Samuray Generali"], "uzushio": ["Harabe Bekçisi"]}.get(vd, ["Köy Lideri"])
-	kapi.call("kage", "[F] Gir: %s Ofisi (%s ile görüş, görevler)" % [KA[0], KA[0]], {"alias": "mission_board"}, 6.0)
+	var KA: Array = {"suna": ["Kazekage"], "kiri": ["Mizukage"], "kumo": ["Raikage"], "iwa": ["Tsuchikage"], "ame": ["Amekage"], "tetsu": ["$kage_samurai_general$"], "uzushio": ["$places_ruins_keeper$"]}.get(vd, ["$progress_village_leader$"])
+	kapi.call("kage", Lang.f("places_enter_office_talk_missions", {"x": KA[0], "x2": KA[0]}), {"alias": "mission_board"}, 6.0)
 	for s in BuildSites.SHOPS:
 		kapi.call(s[0], s[1], {"alias": s[3]}, 3.0)
-	kapi.call("berber", "[F] Gir: Berber (saç, yüz boyası)", {"alias": "berber"}, 3.0)
-	kapi.call("home_player", "[F] Evine gir (uyu, kaydet)", {"home_of": vd}, 2.6)
+	kapi.call("berber", "$places_enter_barber_hair_face_paint$", {"alias": "berber"}, 3.0)
+	kapi.call("home_player", "$places_f_enter_home_sleep_save$", {"home_of": vd}, 2.6)
 	kapi.call("gamble", LazyFx.g("GambleHouse").label(vd), {"alias": "gamble"}, 3.0)
 	if vd == "suna":   # öteki köylerin pazar noktası tezgâhlarıyla gelir (_tezgah_noktalari); Suna'nınki kendi tezgâhının önüne oturur
-		Interact.add({"pos": yer.call(0.0, 95.0), "radius": 6.0, "kind": "shop_items", "label": "[F] Suna Pazarı", "vid": vd, "_koy": vd})
+		Interact.add({"pos": yer.call(0.0, 95.0), "radius": 6.0, "kind": "shop_items", "label": "$places_f_suna_market$", "vid": vd, "_koy": vd})
 	var VL = load("res://scripts/world/village_life.gd")
 	var ls: Array = VL.sites.get(vd, [])
 	ls = ls.filter(func(s): return not (s is Dictionary and s.has("_plan")))
@@ -520,7 +520,7 @@ func _saticilar() -> void:
 		var F: Transform3D = tezgah_xf[i]
 		var w := F * Vector3(0, 0, 2.2)
 		if i == 0:
-			Interact.add({"pos": w, "radius": 3.0, "kind": "shop_items", "label": "[F] Pazar", "vid": vid, "_koy": vid})
+			Interact.add({"pos": w, "radius": 3.0, "kind": "shop_items", "label": "$places_market$", "vid": vid, "_koy": vid})
 		else:
 			var f: String = SF.food_at(vid, i)
 			if f == "craft":

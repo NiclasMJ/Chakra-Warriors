@@ -132,14 +132,14 @@ static func shisho_tenketsu(pj, c: Node3D, _t: Node3D) -> void:
 	pj.busy(c, 0.7)
 	var cost: float = float(c.max_hp) * 0.18
 	c.hp = maxf(1.0, float(c.hp) - cost)
-	Combat.popup_text(c.global_position + UP * 2.3, "-%d can" % int(cost), Color(1.0, 0.5, 0.45))
+	Combat.popup_text(c.global_position + UP * 2.3, Lang.f("combat_health", {"cost": int(cost)}), Color(1.0, 0.5, 0.45))
 	if c.get("chakra") != null:
 		c.chakra = minf(float(c.max_chakra), float(c.chakra) + float(c.max_chakra) * 0.45)
 	var mods := {"jutsu": 1.25, "melee": 1.2, "speed": 1.12}
 	if c is Player:
 		var pm := mods.duplicate()
 		pm["_name"] = "Shishō Tenketsu"
-		pm["_desc"] = "yaşam gücü chakraya dönüştü"
+		pm["_desc"] = "$combat_life_force_turned_into_chakra$"
 		Buffs.add("shisho_tenketsu", dur, pm)
 	elif c.has_method("add_buff"):
 		c.add_buff("shisho_tenketsu", dur, mods)
@@ -222,7 +222,7 @@ static func shisho_tenketsu(pj, c: Node3D, _t: Node3D) -> void:
 			for i in 2:
 				I.sac(pj, I.kiymik_mesh(), KRISTAL, (yer.call(i) as Array)[0], 6, 1.2, 0.8, 0.10, {"dus": 7.0})
 			pj.st(x, "slow", 3.0)
-			Combat.popup_text(x.global_position + UP * 2.3, "Bitkin", Color(0.75, 0.82, 0.95)))
+			Combat.popup_text(x.global_position + UP * 2.3, "$combat_accepted_their_fate$", Color(0.75, 0.82, 0.95)))
 
 
 # ------------------------------------------------------------------ 593 Tomogoroshi no Haikotsu
@@ -543,14 +543,14 @@ static func jujutsu_shiji_hyoketsu(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 24.0)
 	# anime: lanet ancak hedefin kanı alınmışsa (tırpan/kazık) kurulur; çemberdeyken sana gelen her acı ona da gelir
 	if c is Player and (tt == null or not tt.has_meta("jashin_kan") or Time.get_ticks_msec() - int(tt.get_meta("jashin_kan")) > 30000):
-		Hud.msg("Lanet için önce hedefin kanını almalısın: Sanjin no Ōgama ya da Kaeri Yari ile yarala (30 sn).", Color(1, 0.5, 0.45))
+		Hud.msg("$combat_for_curse_must_first_take$", Color(1, 0.5, 0.45))
 		return
 	pj.busy(c, 2.0)
 	if tt == null:
 		return
 	if c is Player:
 		c.set_meta("jashin_link", [tt, Time.get_ticks_msec() + 12000])
-		Hud.msg("Lanet bağı kuruldu: 12 sn boyunca sana gelen her acı hedefe de gelir.", Color(0.9, 0.3, 0.3), 4.0)
+		Hud.msg("$combat_curse_bond_established_for_12$", Color(0.9, 0.3, 0.3), 4.0)
 	pj._face(c, tt)
 	var kc := [c]
 	var kt := [tt]
@@ -880,7 +880,7 @@ static func kagura(pj, c: Node3D, r: float, dur: float) -> void:
 static func nan_no_kaizo(pj, c: Node3D, _t: Node3D) -> void:
 	pj.busy(c, 0.5)
 	if c is Player:
-		Buffs.add("nan_no_kaizo", 15.0, {"reach": 1.8, "_name": "Lastik Beden", "_desc": "uzuvlar uzadı: yakın dövüş menzili +%80"})
+		Buffs.add("nan_no_kaizo", 15.0, {"reach": 1.8, "_name": "$combat_rubber_body$", "_desc": "$combat_limbs_extended_close_combat_range$"})
 	Sfx.play("th_growth", c.global_position, 1.3, 0.8)
 	Sfx.play("whoosh", c.global_position, 0.7)
 	var ov = Y._ov(c)

@@ -162,7 +162,7 @@ func take_hit(info: Dictionary) -> void:
 			var unaware = get("target") == null
 			if unaware or face_dir().dot(from_atk.normalized()) < -0.3:
 				dmg *= 1.0 + bs * 2.0
-				Combat.popup_text(global_position + Vector3.UP * (height + 0.8), "ARKADAN!", Color(1, 0.4, 0.8))
+				Combat.popup_text(global_position + Vector3.UP * (height + 0.8), "$misc_from_behind$", Color(1, 0.4, 0.8))
 	var masum: bool = Combat.kriz_masum(atk, self)
 	if masum:
 		set_meta("kriz_korun", Game.now() + 15.0)   # krizden kalan yanık / zehir de öldürmez
@@ -171,7 +171,7 @@ func take_hit(info: Dictionary) -> void:
 		if Game.now() > float(get_meta("kriz_yerde", -1.0)):
 			set_meta("kriz_yerde", Game.now() + 8.0)
 			apply_status("stun", 6.0)
-			Combat.popup_text(global_position + Vector3.UP * (height + 0.6), "Yere serildi", Color(1.0, 0.7, 0.5))
+			Combat.popup_text(global_position + Vector3.UP * (height + 0.6), "$misc_knocked_down$", Color(1.0, 0.7, 0.5))
 	hp -= dmg
 	Combat.note_jutsu_dmg(atk, info, minf(dmg, maxf(0.0, hp + dmg)))   # hasara göre bekleme (oyuncu ve AI)
 	# Shintenshin: ele geçirilmiş bedene gelen acı, bedenin dışındaki Yamanaka ruhuna da yansır (anime)
@@ -188,10 +188,10 @@ func take_hit(info: Dictionary) -> void:
 	if info.get("element", "") != "" and info.get("attacker") is Player and dmg >= 3.0 and absf(react - 1.0) < 0.01:
 		if eff >= 1.25:
 			col = Color(1, 0.35, 0.15)
-			Combat.popup_text(global_position + Vector3.UP * (height + 0.9), "Etkili!", Color(1, 0.6, 0.2))
+			Combat.popup_text(global_position + Vector3.UP * (height + 0.9), "$misc_effective$", Color(1, 0.6, 0.2))
 		elif eff <= 0.8:
 			col = Color(0.65, 0.68, 0.75)
-			Combat.popup_text(global_position + Vector3.UP * (height + 0.9), "Zayıf...", Color(0.7, 0.72, 0.8))
+			Combat.popup_text(global_position + Vector3.UP * (height + 0.9), "$misc_weak$", Color(0.7, 0.72, 0.8))
 	Combat.damage_number(global_position + Vector3.UP * (height + 0.3), dmg, col, info.get("kind", "") == "heavy" or eff >= 1.25)
 	if float(info.get("poison", 0.0)) > 0.0:
 		load("res://scripts/combat/fx/doku_fx.gd").add(self, float(info["poison"]))
@@ -291,7 +291,7 @@ func _break_stun() -> void:
 	stun_armor_ms = Time.get_ticks_msec() + 1600
 	state = "chase" if "target" in self else state
 	state_t = 0.0
-	Combat.popup_text(global_position + Vector3.UP * (height + 0.9), "Kurtuldu!", Color(0.7, 0.9, 1.0))
+	Combat.popup_text(global_position + Vector3.UP * (height + 0.9), "$misc_broke_free$", Color(0.7, 0.9, 1.0))
 	var kp: Vector3 = global_position + Vector3.UP * 0.9
 	for q in 3:   # kırılan bağ: üç eşitsiz kopuk yay dışa savrulur
 		var a0 = facing + q * 2.1

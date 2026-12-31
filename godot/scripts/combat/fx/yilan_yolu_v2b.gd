@@ -85,7 +85,7 @@ const ELEMENT := [Color("E8703A"), Color("54A6D8"), Color("B88A5A"), Color("F2E2
 static func gogyo_fuin(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 9.0)
 	if tt == null:
-		Hud.msg("Gogyō Fūin: hedef en fazla 9 metrede olmalı", Color(0.85, 0.75, 1.0))
+		Hud.msg("$combat_gogyo_fuin_target_must_be$", Color(0.85, 0.75, 1.0))
 		return
 	pj.busy(c, 0.8)
 	var kal := {"RightUpperArm": Vector3(-0.45, -0.25, 0.50), "RightLowerArm": Vector3(-0.05, 0.92, 0.38)}
@@ -137,14 +137,14 @@ static func gogyo_fuin(pj, c: Node3D, t: Node3D) -> void:
 				var a := k * TAU / 5.0 + 0.3
 				var v := dn.cross(UP) * cos(a) + UP * sin(a)
 				LazyFx.g("IntonV2").ciz(pj, belly - dn * 0.2 + v * 0.14, belly - dn * 0.32 + v * 0.52, 0.22, 0.045, [MOR[0], ELEMENT[k], MOR[2]], 0.12, 0.0)
-			Combat.popup_text(belly + UP * 1.2, "Beş Element Mühürü: chakra kilitlendi!", Color(0.85, 0.65, 1.0))
+			Combat.popup_text(belly + UP * 1.2, "$combat_five_elements_seal_chakra_locked$", Color(0.85, 0.65, 1.0))
 			Sfx.play("th_palm", belly, 0.9)
 			Sfx.play("seal", belly, 0.8)))
 
 
 static func _kilit(pj, tt: Node3D, dur: float) -> void:
 	pj.st(tt, "sealed", dur)
-	Combat.popup_text(tt.global_position + UP * (tt.height + 1.0), "Chakra noktaları kapandı!", Color(0.85, 0.55, 1.0))
+	Combat.popup_text(tt.global_position + UP * (tt.height + 1.0), "$clans_chakra_points_sealed$", Color(0.85, 0.55, 1.0))
 	var bs: float = pj.body_scale(tt)
 	var ms := _golge(KILIT_SH, "kilit", MOR)
 	var n := I.mi(_kare(), ms)
@@ -345,12 +345,12 @@ static func _acik(c: Node3D, buf: String, meta_: String) -> Callable:
 static func ten_no_juin(pj, c: Node3D, _t: Node3D) -> void:
 	if c.has_meta("fuja_until") and Time.get_ticks_msec() < int(c.get_meta("fuja_until")):   # Fūja Hōin bastırdı
 		if c is Player:
-			Hud.msg("Lanet mührü Fūja Hōin ile bastırılmış — şimdilik uyanmıyor.", Color(0.85, 0.3, 0.3))
+			Hud.msg("$combat_curse_mark_suppressed_with_fuja$", Color(0.85, 0.3, 0.3))
 		return
 	for st in ["juin1_until", "juin2_until"]:
 		if c.has_meta(st) and Game.now() < float(c.get_meta(st)):
 			if c is Player:
-				Hud.msg("Lanetli mühür zaten uyanık.", Color(0.8, 0.55, 0.95))
+				Hud.msg("$combat_curse_mark_already_awake$", Color(0.8, 0.55, 0.95))
 			return
 	var dur: float = LazyFx.g("Modes").mode_s("juin1")
 	c.set_meta("juin1_until", Game.now() + dur)
@@ -363,8 +363,8 @@ static func ten_no_juin(pj, c: Node3D, _t: Node3D) -> void:
 	Sfx.play("genjutsu", c.global_position, 0.5)
 	Sfx.play("heartbeat", c.global_position, 0.8, 0.8)
 	if c is Player:
-		Buffs.add("juin1", dur, {"melee": 1.15, "jutsu": 1.12, "speed": 1.07, "_desc": "her sn canın %0.2'si erir"})
-		Hud.msg("Lanetli mühür uyandı: güç akıyor... ama bedel ağır.", Color(0.8, 0.55, 0.95))
+		Buffs.add("juin1", dur, {"melee": 1.15, "jutsu": 1.12, "speed": 1.07, "_desc": "$combat_lose_0_2_health_every$"})
+		Hud.msg("$combat_cursed_seal_awoke_power_flows$", Color(0.8, 0.55, 0.95))
 	elif c.has_method("add_buff"):   # bedeli ödeyen NPC gücünü de alır (oyuncuyla aynı)
 		c.add_buff("juin1", dur, {"melee": 1.15, "jutsu": 1.12, "speed": 1.07})
 	LazyFx.g("Modes").watch(c, "juin1", dur, 1.0, func(_i):
@@ -494,7 +494,7 @@ static func orochimaru_ryu_no_kawarimi_no_jutsu(pj, c: Node3D, _t: Node3D) -> vo
 			c.statuses.erase(s)
 	if c is Player:
 		c.combat.invuln = 1.2
-	Combat.popup_text(c.global_position + UP * 2.4, "Kabuk değiştirdi!", Color(0.85, 0.95, 0.8))
+	Combat.popup_text(c.global_position + UP * 2.4, "$combat_shed_its_shell$", Color(0.85, 0.95, 0.8))
 
 
 # ------------------------------------------------------------------ 012 Hakuja Sennin Mōdo
@@ -510,7 +510,7 @@ static func hakuja_sennin_modo(pj, c: Node3D, _t: Node3D) -> void:
 	var hmods := {"melee": 1.45, "speed": 1.15, "armor": 0.92, "jutsu": 1.3}
 	if c is Player:
 		var pm := hmods.duplicate()
-		pm["_desc"] = "canın %30'un altına inince bir kez Muki Tensei ile yenilenirsin"
+		pm["_desc"] = "$combat_once_when_health_drops_below$"
 		Buffs.add("hakuja", dur, pm)
 	elif c.has_method("add_buff"):
 		c.add_buff("hakuja", dur, hmods)
@@ -528,7 +528,7 @@ static func hakuja_sennin_modo(pj, c: Node3D, _t: Node3D) -> void:
 			_kabuk(pj, c, c.face_dir(), 0.0))
 	for e in pj.enemies_near(c, c.global_position, 34.0):
 		pj.st(e, "marked", dur)
-		Combat.popup_text(e.global_position + UP * (e.height + 0.8), "Sezildi", Color(0.9, 0.9, 1.0))
+		Combat.popup_text(e.global_position + UP * (e.height + 0.8), "$combat_noticed$", Color(0.9, 0.9, 1.0))
 	LazyFx.g("Modes").watch(c, "hakuja", dur, 1.4, func(i):
 		if not is_instance_valid(c) or (c is Player and not Buffs.has("hakuja")):
 			return
@@ -573,11 +573,11 @@ static func _pul_yilani(pj, c: Node3D, e: Node3D, sag: bool) -> void:   # koldak
 static func juin_ni_no_dankai(pj, c: Node3D, _t: Node3D) -> void:
 	if c.has_meta("fuja_until") and Time.get_ticks_msec() < int(c.get_meta("fuja_until")):
 		if c is Player:
-			Hud.msg("Lanet mührü Fūja Hōin ile bastırılmış — şimdilik uyanmıyor.", Color(0.85, 0.3, 0.3))
+			Hud.msg("$combat_curse_mark_suppressed_with_fuja$", Color(0.85, 0.3, 0.3))
 		return
 	if c.has_meta("juin2_until") and Game.now() < float(c.get_meta("juin2_until")):
 		if c is Player:
-			Hud.msg("Lanetli mühür zaten ikinci aşamada.", Color(0.8, 0.55, 0.95))
+			Hud.msg("$combat_curse_mark_already_at_second$", Color(0.8, 0.55, 0.95))
 		return
 	var dur: float = LazyFx.g("Modes").mode_s("juin2")
 	c.set_meta("juin2_until", Game.now() + dur)
@@ -627,7 +627,7 @@ static func juin_ni_no_dankai(pj, c: Node3D, _t: Node3D) -> void:
 			Sfx.play("th_growth", c.global_position, 0.7))
 	if c is Player:
 		var mods: Dictionary = (F["mods"] as Dictionary).duplicate()
-		mods["_name"] = "Lanetli Mühür II — %s" % F["name"]
+		mods["_name"] = Lang.f("combat_cursed_seal_ii", {"who": F["name"]})
 		mods["_desc"] = F["desc"]
 		Buffs.add("juin2", dur, mods)
 		Buffs.remove("juin1")
@@ -635,9 +635,9 @@ static func juin_ni_no_dankai(pj, c: Node3D, _t: Node3D) -> void:
 			# 2026-12-31 kullanıcı: açınca kendiliğinden uçmasın; yerde kalır, oyuncu havada Space'e basınca uçar (Player)
 			pj.after(an + 0.35, func():
 				if is_instance_valid(c) and not c.is_dead() and not B["son"]:
-					Hud.msg("Kanatların açık: havada Space ile uç, yere değene dek Ctrl ile alçal.", Color(0.85, 0.7, 1.0), 4.0))
+					Hud.msg("$combat_wings_open_press_space_air_fly$", Color(0.85, 0.7, 1.0), 4.0))
 			c.set_meta("juin_wings_end", Game.now() + dur)
-		Hud.msg("İkinci aşama — %s! %s. Canın hızla eriyor!" % [F["name"], F["desc"]], Color(0.85, 0.55, 1.0))
+		Hud.msg(Lang.f("combat_second_stage_health_draining_fast", {"who": F["name"], "desc": F["desc"]}), Color(0.85, 0.55, 1.0))
 	elif c.has_method("add_buff"):
 		c.buffs.erase("juin1")
 		c.add_buff("juin2", dur, (F["mods"] as Dictionary).duplicate())
@@ -649,13 +649,13 @@ static func juin_ni_no_dankai(pj, c: Node3D, _t: Node3D) -> void:
 		if is_instance_valid(c) and el > dur * 0.6 and not c.is_dead() and randf() < 0.04 + 0.12 * (el - dur * 0.6) / maxf(1.0, dur * 0.4):
 			c.apply_status("stun", 2.5)
 			c.hp = maxf(1.0, c.hp - c.max_hp * 0.03)
-			Combat.popup_text(c.global_position + UP * 2.4, "Mühür bedenini ele geçiriyor!", Color(0.75, 0.3, 0.95))
+			Combat.popup_text(c.global_position + UP * 2.4, "$combat_seal_taking_over$", Color(0.75, 0.3, 0.95))
 			if c is Player:
-				Hud.msg("Lanetli mühür bilincini yutuyor — kasılıp kalıyorsun!", Color(0.8, 0.4, 1.0), 2.5), func():
+				Hud.msg("$combat_cursed_seal_swallows_mind_seize$", Color(0.8, 0.4, 1.0), 2.5), func():
 		if is_instance_valid(c) and not c.is_dead():
 			if c is Player:
-				Buffs.add("juin_bitkin", 40.0, {"speed": 0.7, "melee": 0.75, "jutsu": 0.75, "_name": "Mühür Bitkinliği", "_desc": "ikinci aşamanın bedeli: beden ve chakra tükendi"})
-				Hud.msg("Mühür geri çekildi: bedenin bitkin, chakran tükendi.", Color(0.75, 0.55, 0.9), 4.0)
+				Buffs.add("juin_bitkin", 40.0, {"speed": 0.7, "melee": 0.75, "jutsu": 0.75, "_name": "$combat_seal_exhaustion$", "_desc": "$combat_price_stage_two_body_chakra$"})
+				Hud.msg("$combat_seal_recedes_body_exhausted_chakra$", Color(0.75, 0.55, 0.9), 4.0)
 			else:
 				c.apply_status("slow", 12.0)
 			if "chakra" in c:
@@ -710,7 +710,7 @@ static func sennyu_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 	if c.get("model"):
 		c.model.visible = false
 	if c is Player:
-		Buffs.add("sennyu", 0.9, {"stealth": 1.0, "armor": 0.0, "_desc": "yüzeyin içindesin"})
+		Buffs.add("sennyu", 0.9, {"stealth": 1.0, "armor": 0.0, "_desc": "$combat_inside_surface$"})
 	var dest: Vector3 = pj.gp((tt.global_position - pj.fwd(c, t) * 1.5) if is_instance_valid(tt) else a + pj.fwd(c, t) * 12.0)
 	pj.free_after(0.78, cik)
 	pj.after(0.56, func():
@@ -760,7 +760,7 @@ static func satsui_no_shisen(pj, c: Node3D, _t: Node3D) -> void:
 			if n < 4:
 				_olum_golgesi(pj, e, v.normalized())
 			n += 1
-			Combat.popup_text(e.global_position + UP * 2.4, "Korkudan donakaldı!", Color(0.85, 0.3, 0.35))
+			Combat.popup_text(e.global_position + UP * 2.4, "$combat_frozen_fear$", Color(0.85, 0.3, 0.35))
 	Sfx.play("genjutsu", c.global_position, 0.3)
 	Sfx.play("heartbeat", c.global_position, 0.6)
 
@@ -997,7 +997,7 @@ static func jaguchi_shibari(pj, c: Node3D, t: Node3D) -> void:
 				var dv := Vector3(cos(aa), 0, sin(aa))
 				var cuk: float = float(S["d"]) * 0.55 * pow(maxf(0.0, dv.dot(S["yon"])), 6.0) * exp(-pow((yk - 1.2) / 0.8, 2.0))   # değdiği yerde çukurlaşır
 				o.append(at + dv * (r2 + cuk) + UP * ((yk + 0.05) * u - 0.45 * (1.0 - u) - 3.0 * kp * s))
-			return o, func(s: float): return lerpf(0.52, 0.17, s * s) * (1.0 + 0.10 * absf(sin(s * PI * 13.0))), func(el: float, s: float): return 0.12 * sin(s * 9.0 - el * 4.0 + k), func(el: float): return minf(1.0, el * 6.0) * (1.0 - smoothstep(4.9, 5.03, el)), MIDE, _golge(MIDE_SH, "mide", MIDE))
+			return o, func(s: float): return lerpf(0.52, 0.17, s * s) * (1.0 + 0.10 * absf(sin(s * PI * 13.0))), func(el: float, s: float): return 0.12 * sin(s * 9.0 - el * 4.0 + k), func(el: float): return minf(1.0, el * 6.0) * (1.0 - smoothstep(4.9, 5.03, el)), MIDE, _golge(MIDE_SH, "$combat_stomach$", MIDE))
 	pj.every(4.5, 0.5, func(_i, _k):
 		S["d"] = 0.0
 		for e in pj.enemies_near(c, at, 2.4):

@@ -385,7 +385,7 @@ static func _soul_wisps(h: Node3D, gourd: Node3D, col: Color, n: int) -> void:
 
 
 static func _totsuka_seal(c: Node3D, sn: Susanoo, h: Node3D, gourd: Node3D, col: Color) -> void:
-	Combat.popup_text(_chest(h) + Vector3.UP, "Totsuka: mühürlendi", col.lightened(0.4))
+	Combat.popup_text(_chest(h) + Vector3.UP, "$combat_totsuka_sealed$", col.lightened(0.4))
 	Sfx.play("genjutsu", h.global_position, 0.5)
 	_soul_wisps(h, gourd, col, 18)
 	var m = h.get("model")
@@ -789,7 +789,7 @@ static func m_susanoo_hozan(c: Node3D, t: Node3D) -> void:
 	var tg0 = Jutsu._tg(c, t, 8.0 + H * 1.0)
 	if not _alive(tg0):
 		if c == Game.player:
-			Hud.msg("Hōzan: kavranacak hedef yok.", Color(0.85, 0.85, 0.85))
+			Hud.msg("$combat_hozan_no_target_grab$", Color(0.85, 0.85, 0.85))
 		return
 	var d = _turn(c, tg0.global_position)
 	var side = d.cross(Vector3.UP).normalized()
@@ -807,7 +807,7 @@ static func m_susanoo_hozan(c: Node3D, t: Node3D) -> void:
 			return
 		st["held"] = true
 		wr.get_ref().apply_status("bind", 1.2)
-		Combat.popup_text(_chest(wr.get_ref()) + Vector3.UP, "Kavrandı!", col.lightened(0.4))
+		Combat.popup_text(_chest(wr.get_ref()) + Vector3.UP, "$combat_gripped$", col.lightened(0.4))
 		# kavranan hedef ele çekilir, el yukarı kalkar
 		var lift = Susanoo.arm(false, d * 0.6 - side * 0.3 + Vector3.UP * 0.3, d * 0.5 + Vector3.UP * 0.75)
 		sn.pose({"arms": lift}, 1.2)
@@ -882,12 +882,12 @@ static func kamui_warp(c: Node3D, h: Node3D, info: Dictionary, at: Vector3) -> v
 			Game.profile["kamui_store"] = int(Game.profile.get("kamui_store", 0)) + 1
 		# anime (Kakashi): odak noktasındaki uzay sarmal burkulur, beden oraya akıp kaybolur; ceset / düşüş karesi yok
 		KS.swallow(c, h, at, 0.9, func():
-			Combat.popup_text(at + Vector3.UP, "Kamui boyutuna çekildi", Color(0.7, 0.55, 0.9))
+			Combat.popup_text(at + Vector3.UP, "$misc_pulled_into_kamui_dimension$", Color(0.7, 0.55, 0.9))
 			h.die({"execute": true, "attacker": c, "kamui": true, "dmg": 9999.0})
 			if is_instance_valid(h) and h.is_dead():
 				KS.capture(c, h))   # boyutta tutsak kalır
 	else:
-		Combat.popup_text(_chest(h) + Vector3.UP, "Bir parçası koptu", Color(0.8, 0.6, 0.95))
+		Combat.popup_text(_chest(h) + Vector3.UP, "$combat_piece_broke_off$", Color(0.8, 0.6, 0.95))
 		h.apply_status("bleed", 5.0)
 		kamui_vortex(at, _hh(h) * 1.4, 1.0, {"pull": 0.5})
 		KS.twist_into(h, at, 0.7, false, 0.3)   # güçlü hedef: odaktaki parça burkulup kopar, beden geri yaylanır
@@ -903,7 +903,7 @@ static func pull_player(c: Node3D) -> bool:
 		return false
 	if Game.now() < float(pl.get_meta("kamui_pull_immune", 0.0)) or Combat.power_of(pl) > Combat.power_of(c) * 1.5:   # çekme kuralı her iki yönde aynı
 		return false
-	Combat.popup_text(_chest(pl) + Vector3.UP, "Kamui boyutuna çekildin", Color(0.7, 0.55, 0.9))
+	Combat.popup_text(_chest(pl) + Vector3.UP, "$combat_pulled_into_kamui_dimension$", Color(0.7, 0.55, 0.9))
 	KS.node().enter_player("pulled")
 	return true
 

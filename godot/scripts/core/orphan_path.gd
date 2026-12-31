@@ -14,7 +14,7 @@ extends RefCounted
 ##  3) AYRILIK: hoca gider, turuncu saçlı arkadaş barış örgütü kurma kararını söyler; serbest oyun (sonrası WorldAkatsuki: 18 yaş pusu...)
 const JOBS_NEED := 4
 const RM = preload("res://scripts/world/road_map.gd")
-const SENNIN := "Gezgin Sennin Tōru"
+const SENNIN := "$akatsuki_wandering_sennin_toru$"
 const LESSON_GAP := 90.0   # dersler arası gerçek sn (her ders bir "mevsim")
 
 static var _shelter: Node3D = null
@@ -47,7 +47,7 @@ static func start() -> void:
 	d["jobs"] = 0
 	Game.profile["story"] = LazyFx.g("Journal").FREE   # akademi zinciri yok: yetim okula gitmez
 	var sp := shelter_pos()
-	Game.profile["waypoint"] = [sp.x, sp.y, sp.z, L().t("Barınak")]
+	Game.profile["waypoint"] = [sp.x, sp.y, sp.z, L().t("$akatsuki_shelter$")]
 	Game.profile["track"] = "waypoint"
 
 
@@ -74,27 +74,27 @@ static func objective() -> String:
 		if not job.is_empty():
 			return _job_text(job)
 		if Time.get_unix_time_from_system() < float(d.get("next_lesson", 0.0)) and ln > 0:
-			return L().t("Yetim Yolu: dersi sindir; hoca barınakta yeni dersi hazırlıyor. (Ders %d/3)") % ln
-		return L().t("Yetim Yolu: barınağa dön, %s seni bekliyor. (Ders %d/3)") % [L().t(SENNIN), ln]
+			return Lang.tf("akatsuki_orphan_path_let_lesson_sink", {"who": ln})
+		return Lang.tf("akatsuki_orphan_path_return_shelter_waiting", {"sennin": L().t(SENNIN), "who": ln})
 	if not job.is_empty():
 		return _job_text(job)
-	return L().t("Yetim Yolu: barınağa dön [F], hayatta kalmak için bir iş seç. (%d/%d)") % [int(d.get("jobs", 0)), JOBS_NEED]
+	return Lang.tf("akatsuki_orphan_path_return_shelter_f", {"jobs": int(d.get("jobs", 0)), "jobs_need": JOBS_NEED})
 
 
 static func _job_text(job: Dictionary) -> String:
 	match String(job.get("kind", "")):
 		"steal":
 			if job.get("seen", false):
-				return L().t("Görüldün! Muhafızdan kaç: dükkândan 60 m uzaklaş.")
-			return L().t("Ame pazarına git, fırıncı tezgâhında [F] ile yiyecek kap. Gözlerden uzak dur; gece daha kolay.")
+				return L().t("$akatsuki_were_seen_escape_guard_get$")
+			return L().t("$akatsuki_go_ame_market_grab_food$")
 		"scavenge":
-			return L().t("Savaş alanına git, cesetlerin arasında işe yarar şey topla (%d/3).") % int(job.get("got", 0))
+			return Lang.tf("akatsuki_go_battlefield_scavenge_anything_useful", {"got": int(job.get("got", 0))})
 		"protect":
-			return L().t("Haydutlar barınağa geliyor! Arkadaşlarını koru.")
+			return L().t("$akatsuki_bandits_coming_for_shelter_protect$")
 		"lesson1":
-			return L().t("Ders 1: kuklaları yalnız atışla düşür [R] (%d/3).") % int(job.get("got", 0))
+			return Lang.tf("akatsuki_lesson_1_knock_down_dummies", {"got": int(job.get("got", 0))})
 		"lesson3":
-			return L().t("Ders 3: hocanla idman dövüşü (%25 cana inen kaybeder).")
+			return L().t("$akatsuki_lesson_3_sparring_match_with$")
 	return ""
 
 
@@ -125,28 +125,28 @@ static func target() -> Dictionary:
 			if st == null and job.has("at"):
 				st = Vector3(float(job["at"][0]), float(job["at"][1]), float(job["at"][2]))
 			if st != null:
-				return {"pos": st, "name": L().t("Fırıncı tezgâhı")}
+				return {"pos": st, "name": L().t("$akatsuki_bakers_stall$")}
 		"scavenge":
 			var lt = near.call(["orphan_loot"])
 			if lt == null and job.has("at"):
 				lt = Vector3(float(job["at"][0]), float(job["at"][1]), float(job["at"][2]))
 			if lt != null:
-				return {"pos": lt, "name": L().t("Savaş alanı")}
+				return {"pos": lt, "name": L().t("$akatsuki_battlefield$")}
 		"protect":
 			for e in _nodes:
 				if is_instance_valid(e) and not e.is_dead():
-					return {"pos": (e as Node3D).global_position, "name": L().t("Haydutlar")}
+					return {"pos": (e as Node3D).global_position, "name": L().t("$akatsuki_bandits$")}
 		"lesson1":
 			if is_instance_valid(_scene):
 				for c in _scene.get_children():
 					if not c.has_meta("downed"):
-						return {"pos": (c as Node3D).global_position, "name": L().t("Kukla")}
+						return {"pos": (c as Node3D).global_position, "name": L().t("$akatsuki_dummy$")}
 		"lesson3":
 			if is_instance_valid(_sennin):
 				return {"pos": (_sennin as Node3D).global_position, "name": L().t(SENNIN)}
 	if String(d.get("stage", "")) == "sennin" and is_instance_valid(_sennin) and job.is_empty():
 		return {"pos": (_sennin as Node3D).global_position, "name": L().t(SENNIN)}
-	return {"pos": shelter_pos(), "name": L().t("Barınak")}
+	return {"pos": shelter_pos(), "name": L().t("$akatsuki_shelter$")}
 
 
 static func _waypoint(at: Vector3, label: String) -> void:
@@ -232,7 +232,7 @@ static func _ensure_shelter() -> void:
 		cs.shape = bs
 		cs.position = c[0]
 		body.add_child(cs)
-	var it := {"pos": sp + Vector3(0.6, 0.4, 1.4), "radius": 3.0, "kind": "orphan_shelter", "label": L().t("[F] Barınak")}
+	var it := {"pos": sp + Vector3(0.6, 0.4, 1.4), "radius": 3.0, "kind": "orphan_shelter", "label": L().t("$akatsuki_f_shelter$")}
 	Interact.add(it)
 	root.tree_exiting.connect(func(): Interact.items.erase(it))
 	_shelter = root
@@ -244,17 +244,17 @@ static func shelter_talk() -> void:
 		_sennin_talk()
 		return
 	if not (d.get("job", {}) as Dictionary).is_empty():
-		Hud.dialog(L().t("Barınak"), _job_text(d["job"]), [{"label": L().t("İşi bırak"), "cb": func(): _job_end(false, L().t("İşi yarıda bıraktın."))}])
+		Hud.dialog(L().t("$akatsuki_shelter$"), _job_text(d["job"]), [{"label": L().t("$akatsuki_abandon_job$"), "cb": func(): _job_end(false, L().t("$akatsuki_abandoned_job$"))}])
 		return
 	var lead := _mate_name(0)
-	Hud.dialog(L().t("Barınak"), L().t("Yağmur brandayı dövüyor. %s ateşi karıştırıyor: \"Karnımız aç. Bir şey bulmamız lazım, yoksa bu kış çıkmayız.\"") % lead, [
-		{"label": L().t("Pazardan yiyecek çalalım"), "cb": func(): _job_start("steal")},
-		{"label": L().t("Savaş alanını toplayalım"), "cb": func(): _job_start("scavenge")},
-		{"label": L().t("Ateşin başında dinlen"), "cb": func():
+	Hud.dialog(L().t("$akatsuki_shelter$"), Lang.tf("akatsuki_rain_hammers_tarp_stirs_fire", {"lead": lead}), [
+		{"label": L().t("$akatsuki_lets_steal_food_from_market$"), "cb": func(): _job_start("steal")},
+		{"label": L().t("$akatsuki_lets_scavenge_battlefield$"), "cb": func(): _job_start("scavenge")},
+		{"label": L().t("$akatsuki_rest_by_fire$"), "cb": func():
 			if Game.player:
 				Game.player.hp = Game.player.max_hp
 				Game.player.stamina = Game.player.max_stamina
-			Hud.msg(L().t("Üçünüz ateşin başında sırt sırta uyudunuz."), Color(0.8, 0.85, 0.95), 4.0)},
+			Hud.msg(L().t("$akatsuki_three_slept_back_back_by$"), Color(0.8, 0.85, 0.95), 4.0)},
 	])
 
 
@@ -278,14 +278,14 @@ static func _job_start(kind: String) -> void:
 		"steal":
 			var at := _market()
 			job["at"] = [at.x, at.y, at.z]
-			_waypoint(at, L().t("Ame pazarı"))
+			_waypoint(at, L().t("$akatsuki_ame_market$"))
 		"scavenge":
 			var q: Array = Missions._spot("ame", 700.0, 1300.0)
 			var at2 := Missions.open_ground(Game.from_map(Vector2(float(q[0]), float(q[1]))), 30.0)
 			at2.y = Game.ground_height(at2.x, at2.z)
 			job["at"] = [at2.x, at2.y, at2.z]
 			job["got"] = 0
-			_waypoint(at2, L().t("Savaş alanı"))
+			_waypoint(at2, L().t("$akatsuki_battlefield$"))
 		"protect":
 			_spawn_bandits()
 	d["job"] = job
@@ -320,8 +320,8 @@ static func _job_end(ok: bool, msg: String) -> void:
 	if String(d.get("stage", "")) == "survive" and int(d.get("jobs", 0)) >= JOBS_NEED:
 		d["stage"] = "sennin"
 		d["lesson"] = 0
-		LazyFx.g("Journal").add("Barınağa bir yabancı geldi. Gözlerime bakıp korkmadı.", "milestone")
-	_waypoint(sp, L().t("Barınak"))
+		LazyFx.g("Journal").add("$akatsuki_stranger_came_shelter_he_looked$", "milestone")
+	_waypoint(sp, L().t("$akatsuki_shelter$"))
 
 
 static func _market() -> Vector3:
@@ -430,8 +430,8 @@ static func _market_scene(at: Vector3) -> void:
 		# satıcı tezgâhın arkasında durur, sokağa bakar
 		var vg := Villager.new()
 		vg.role = "keeper"
-		vg.display_override = [L().t("Balıkçı"), L().t("Fırıncı"), L().t("Manav"), L().t("Pirinççi")][k]
-		vg.lines_override = [L().t("Taze, taze! Yağmur durmaz ama karın doymalı.")]
+		vg.display_override = [L().t("$misc_fisher$"), L().t("$akatsuki_baker$"), L().t("$akatsuki_greengrocer$"), L().t("$akatsuki_rice_seller$")][k]
+		vg.lines_override = [L().t("$akatsuki_fresh_fresh_rain_never_stops$")]
 		root.add_child(vg)
 		var vp := at + o + Vector3(0, 0, -0.95 * fz)
 		vp.y = Game.ground_height(vp.x, vp.z)
@@ -443,7 +443,7 @@ static func _market_scene(at: Vector3) -> void:
 	mi.mesh = b.build(LazyFx.g("Props").toon())
 	root.add_child(mi)
 	steal_at.y = Game.ground_height(steal_at.x, steal_at.z)
-	var it := {"pos": steal_at + Vector3(0, 0.6, 0), "radius": 1.8, "kind": "orphan_steal", "label": L().t("[F] Yiyecek kap")}
+	var it := {"pos": steal_at + Vector3(0, 0.6, 0), "radius": 1.8, "kind": "orphan_steal", "label": L().t("$akatsuki_f_grab_food$")}
 	Interact.add(it)
 	root.tree_exiting.connect(func(): Interact.items.erase(it))
 	_scene = root
@@ -476,15 +476,15 @@ static func steal() -> void:
 	Sfx.play("pickup", pl.global_position, 1.1, 0.6)
 	job["eyes"] = eyes
 	if randf() >= ch:
-		_job_end(true, L().t("Bir somun ekmek ve bir avuç kurutulmuş balık. Kimse görmedi.") if eyes > 0 else L().t("Tezgâh boştu: bir torba pirinç kaptın."))
+		_job_end(true, L().t("$akatsuki_loaf_bread_handful_dried_fish$") if eyes > 0 else L().t("$akatsuki_stall_was_unattended_grabbed_bag$"))
 		return
 	job["seen"] = true
 	job["t"] = 0.0
-	Combat.popup_text(pl.global_position + Vector3.UP * 2.3, L().t("Hırsız! Tutun şunu!"), Color(1, 0.6, 0.45))
+	Combat.popup_text(pl.global_position + Vector3.UP * 2.3, L().t("$akatsuki_thief_stop_that_kid$"), Color(1, 0.6, 0.45))
 	var e: Enemy = Kage._ninja_of("ame", 0, 16, "enemy")
 	e.set_meta("spar", true)            # çocuğu öldürmez: döver (dostça dövüş kuralı: tek vuruş öldürmez)
 	e.set_meta("faction", "duel")
-	e.display_name = L().t("Pazar Muhafızı")
+	e.display_name = L().t("$akatsuki_market_guard$")
 	pl.get_tree().current_scene.add_child(e)
 	var at: Vector3 = Missions.open_ground(pl.global_position + Vector3(9, 0, 6), 6.0)
 	at.y = Game.ground_height(at.x, at.z)
@@ -584,7 +584,7 @@ static func _scavenge_scene(at: Vector3) -> void:
 		_pending_corpses.append(e)
 		if loot_left > 0 and k % 2 == 0:
 			loot_left -= 1
-			var it := {"pos": cp + Vector3(0, 0.4, 0), "radius": 2.0, "kind": "orphan_loot", "label": L().t("[F] Ölünün çantasını ara")}
+			var it := {"pos": cp + Vector3(0, 0.4, 0), "radius": 2.0, "kind": "orphan_loot", "label": L().t("$akatsuki_f_search_dead_ninjas_pouch$")}
 			Interact.add(it)
 			root.tree_exiting.connect(func(): Interact.items.erase(it))
 	_scene = root
@@ -599,7 +599,7 @@ static func _scavenge_scene(at: Vector3) -> void:
 		for k in 2:
 			var a = Enemy.archetype("bandit", k)
 			LazyFx.g("Stats").npc_ninja(a, 8, 1.0)
-			a["name"] = L().t("Yağmacı Asker")
+			a["name"] = L().t("$akatsuki_looter_soldier$")
 			a["respawn"] = false
 			var e := Enemy.new()
 			e.setup(a)
@@ -657,15 +657,15 @@ static func loot(it: Dictionary) -> void:
 	Progress.add_ryo(r)
 	var inv: Dictionary = Game.profile.get("inventory", {})
 	inv["salve"] = int(inv.get("salve", 0)) + 1   # ölünün merhemi
-	Hud.msg(L().t("Kanlı bir çanta: biraz Ryō ve bir merhem."), Color(0.85, 0.85, 0.75), 3.0)
+	Hud.msg(L().t("$akatsuki_bloodied_pouch_some_ryo_salve$"), Color(0.85, 0.85, 0.75), 3.0)
 	Hud.objective_changed()
 	if int(job["got"]) >= 3:
-		_job_end(true, L().t("Savaş alanından eli dolu döndün. Ölüler artık ihtiyaç duymuyor."))
+		_job_end(true, L().t("$akatsuki_come_back_from_battlefield_with$"))
 
 
 static func _spawn_bandits() -> void:
 	var sp := shelter_pos()
-	Hud.banner(L().t("BARINAK BASKINI"), L().t("Aç haydutlar barınağı yağmalamaya geliyor! %s'yi koru.") % _mate_name(1), Color(0.9, 0.4, 0.3))
+	Hud.banner(L().t("$akatsuki_shelter_raid$"), Lang.tf("akatsuki_hungry_bandits_coming_loot_shelter", {"mate_name": _mate_name(1)}), Color(0.9, 0.4, 0.3))
 	for k in 3:
 		var a = Enemy.archetype("bandit", k)
 		LazyFx.g("Stats").npc_ninja(a, 6, 1.0)
@@ -680,7 +680,7 @@ static func _spawn_bandits() -> void:
 		e.team = "enemy"
 		e.target = Game.player
 		_nodes.append(e)
-	_waypoint(sp, L().t("Barınak"))
+	_waypoint(sp, L().t("$akatsuki_shelter$"))
 
 
 # ------------------------------------------------------------------ gezgin sennin
@@ -715,17 +715,17 @@ static func _sennin_talk() -> void:
 		return
 	if ln == 0 and not d.get("met", false):
 		d["met"] = true
-		Hud.dialog(nm, L().t("Uzun beyaz saçlı bir adam ateşinize çömeliyor. Gözlerine bakınca gülümsemesi donuyor: \"Halka halka mor... Bu gözler Altı Yolun Bilgesi'nin efsanesinde geçer. Savaş sizi buraya atmış. Bir süre sizinle kalacağım; hayatta kalmayı değil, ninja olmayı öğreneceksiniz.\""), [
-			{"label": L().t("İlk derse hazırım"), "cb": func(): _lesson_start(1)}])
-		LazyFx.g("Journal").add("Gezgin bir sennin üçümüzü yanına aldı. Gözlerimin adını o söyledi: Rinnegan.", "milestone")
+		Hud.dialog(nm, L().t("$akatsuki_man_with_long_white_hair$"), [
+			{"label": L().t("$akatsuki_im_ready_for_first_lesson$"), "cb": func(): _lesson_start(1)}])
+		LazyFx.g("Journal").add("$akatsuki_wandering_sennin_took_three_us$", "milestone")
 		return
 	if Time.get_unix_time_from_system() < float(d.get("next_lesson", 0.0)):
-		Hud.dialog(nm, L().t("\"Acele etme. Öğrendiğin şey kemiklerine işlesin, sonra devam ederiz.\""), [])
+		Hud.dialog(nm, L().t("$akatsuki_dont_rush_let_what_learned$"), [])
 		return
 	if ln >= 3:
 		_farewell()
 		return
-	Hud.dialog(nm, [L().t("\"Hazırsan başlayalım.\""), L().t("\"Bugünkü ders zor. Arkadaşların izlesin.\"")][ln % 2], [{"label": L().t("Ders %d") % (ln + 1), "cb": func(): _lesson_start(ln + 1)}])
+	Hud.dialog(nm, [L().t("$akatsuki_if_youre_ready_lets_begin$"), L().t("$akatsuki_todays_lesson_hard_let_friends$")][ln % 2], [{"label": Lang.tf("akatsuki_lesson", {"who": (ln + 1)}), "cb": func(): _lesson_start(ln + 1)}])
 
 
 static func _lesson_start(n: int) -> void:
@@ -744,7 +744,7 @@ static func _lesson_start(n: int) -> void:
 				dm.global_position = p
 			_scene = root
 			d["job"] = {"kind": "lesson1", "got": 0}
-			Hud.dialog(L().t(SENNIN), L().t("\"Kunai bir çocuğun elinde bile ölümdür, yeter ki nereye gittiğini bil. Şu üç kuklayı yalnız atışla düşür.\""), [])
+			Hud.dialog(L().t(SENNIN), L().t("$akatsuki_kunai_death_even_childs_hand$"), [])
 		2:
 			# kanon: Rinnegan beş temel doğanın hepsini kullanır; hoca doğa dönüşümünü öğretir
 			var pr: Dictionary = Game.profile
@@ -756,14 +756,14 @@ static func _lesson_start(n: int) -> void:
 			pr["natures"] = nat
 			for jid in ["katon_goukakyuu", "mizudeppo_no_jutsu", "fuuton_shinkuu", "doton_doro_hane", "raiton_nagashi"]:
 				if Data.jutsu.has(jid) and Progress.learn(jid, false):
-					got.append(String(Data.jutsu[jid]["name"]).split(" (")[0])
-			Hud.dialog(L().t(SENNIN), L().t("\"Chakra'nın beş doğası var: ateş, su, rüzgâr, toprak, şimşek. İnsanlar ömrü boyunca birine ulaşır. Senin gözlerin... beşini birden görüyor. Mühürleri izle.\"") + "\n\n" + L().t("Öğrendiklerin: %s") % ", ".join(PackedStringArray(got)), [])
-			Hud.banner(L().t("BEŞ DOĞA"), L().t("Rinnegan beş temel doğanın hepsini açtı."), Color(0.75, 0.65, 0.95))
+					got.append(Lang.head(String(Data.jutsu[jid]["name"]), " ("))
+			Hud.dialog(L().t(SENNIN), L().t("$akatsuki_chakra_has_five_natures_fire$") + "\n\n" + Lang.tf("akatsuki_learned", {"got": ", ".join(PackedStringArray(got))}), [])
+			Hud.banner(L().t("$akatsuki_five_natures$"), L().t("$akatsuki_rinnegan_unlocked_all_five_basic$"), Color(0.75, 0.65, 0.95))
 			_lesson_done("lesson2")
 		3:
 			if not is_instance_valid(_sennin):
 				return
-			Hud.dialog(L().t(SENNIN), L().t("\"Son ders: bana bütün gücünle gel. Kaybetmekten korkma; dövüşte en iyi öğretmen yenilgidir.\""), [])
+			Hud.dialog(L().t(SENNIN), L().t("$akatsuki_last_lesson_come_at_me$"), [])
 			_sennin.set_meta("spar", true)
 			_sennin.set_meta("faction", "duel")
 			_sennin.team = "enemy"
@@ -781,16 +781,16 @@ static func _lesson_done(kind: String) -> void:
 	d["next_lesson"] = Time.get_unix_time_from_system() + LESSON_GAP
 	Progress.add_xp(120)
 	_bond_mates(4)
-	LazyFx.g("Journal").add(L().t("Gezgin hocamdan %d. dersi aldım.") % int(d["lesson"]))
+	LazyFx.g("Journal").add(Lang.f("akatsuki_i_took_lesson_from_my", {"lesson": int(d["lesson"])}))
 	Hud.objective_changed()
 
 
 static func _farewell() -> void:
 	var d := D()
 	var lead := _mate_name(0)
-	Hud.dialog(L().t(SENNIN), L().t("\"Size verebileceğim her şeyi verdim. Bu dünyada barış nasıl gelir bilmiyorum; belki cevabı siz bulursunuz.\" Hoca sırt çantasını omzuna atıp yağmurun içinde kayboluyor.\n\n%s ateşe bakarak konuşuyor: \"Artık çocuk değiliz. Bu savaşı bitirecek bir örgüt kuracağım: kılıçla değil, barışla. Benimle misin?\"") % lead, [
-		{"label": L().t("Seninleyim"), "cb": func(): _finish(true)},
-		{"label": L().t("Kendi yolumu çizeceğim"), "cb": func(): _finish(false)}])
+	Hud.dialog(L().t(SENNIN), Lang.tf("akatsuki_ive_given_everything_i_can", {"lead": lead}), [
+		{"label": L().t("$akatsuki_im_with$"), "cb": func(): _finish(true)},
+		{"label": L().t("$akatsuki_ill_find_my_own_path$"), "cb": func(): _finish(false)}])
 
 
 static func _finish(with_lead: bool) -> void:
@@ -801,8 +801,8 @@ static func _finish(with_lead: bool) -> void:
 		_sennin.queue_free()
 	_sennin = null
 	_bond_mates(10 if with_lead else 0)
-	Hud.banner(L().t("YOLLAR AYRILDI"), L().t("Gezgin hoca gitti. Bundan sonrasını sen yazacaksın."), Color(0.75, 0.65, 0.95))
-	LazyFx.g("Journal").add((L().t("Hocamız gitti. %s barış için bir örgüt kurmaya karar verdi; yanındayım.") if with_lead else L().t("Hocamız gitti. %s barış için bir örgüt kurmaya karar verdi; ben kendi yolumu seçtim.")) % _mate_name(0), "milestone")
+	Hud.banner(L().t("$akatsuki_paths_parted$"), L().t("$akatsuki_wandering_teacher_gone_what_comes$"), Color(0.75, 0.65, 0.95))
+	LazyFx.g("Journal").add(Lang.f("akatsuki_our_teacher_gone_decided_build" if with_lead else "akatsuki_our_teacher_gone_decided_build_2", {"mate_name": Lang.who(WorldPeople.get_p(String((Game.profile.get("orphans", {}) as Dictionary).get("lead", ""))), true)}), "milestone")
 	Game.profile.erase("waypoint")
 	_genin()
 	Hud.objective_changed()
@@ -815,8 +815,8 @@ static func _genin() -> void:
 	if int(Game.profile.get("rank", 0)) >= 1:
 		return
 	Progress.promote(1)
-	Hud.banner(L().t("GENİN"), L().t("Gezgin hocanın eğittiği yetim olarak Amegakure'ye Genin kaydoldun. Artık köyün görevlerini alabilirsin."), Color(0.6, 0.75, 0.95))
-	LazyFx.g("Journal").add(L().t("Amegakure'ye Genin olarak kaydoldum. Alın koruyucum yağmurda parlıyor."), "milestone")
+	Hud.banner(L().t("$akatsuki_genin$"), L().t("$akatsuki_as_orphan_trained_by_wandering$"), Color(0.6, 0.75, 0.95))
+	LazyFx.g("Journal").add(L().t("$akatsuki_i_registered_as_genin_amegakure$"), "milestone")
 
 
 ## Yükleme / zaman: yolu bitmiş ama rütbesi açılmamış eski kayıt
@@ -856,10 +856,10 @@ static func tick(dt: float) -> void:
 			if job.get("seen", false):
 				var at := Vector3(float(job["at"][0]), float(job["at"][1]), float(job["at"][2]))
 				if pl.global_position.distance_to(at) > 60.0:
-					_job_end(true, L().t("Muhafızı ara sokaklarda ektin. Ekmek ıslak ama sıcak."))
+					_job_end(true, L().t("$akatsuki_lost_guard_back_alleys_bread$"))
 				elif pl.hp <= pl.max_hp * 0.3 or float(job["t"]) > 75.0:
 					pl.hp = maxf(pl.hp, pl.max_hp * 0.25)
-					_job_end(false, L().t("Muhafız seni yakaladı: dayak yedin, ekmeği geri aldılar."))
+					_job_end(false, L().t("$akatsuki_guard_caught_took_beating_they$"))
 		"scavenge":
 			var at2 := Vector3(float(job["at"][0]), float(job["at"][1]), float(job["at"][2]))
 			if not is_instance_valid(_scene) and pl.global_position.distance_to(at2) < 120.0:
@@ -867,7 +867,7 @@ static func tick(dt: float) -> void:
 		"protect":
 			_nodes = _nodes.filter(func(n): return is_instance_valid(n) and not n.is_dead())
 			if _nodes.is_empty():
-				_job_end(true, L().t("Haydutlar kaçtı. Barınak sizin."))
+				_job_end(true, L().t("$akatsuki_bandits_ran_shelter_yours$"))
 		"lesson1":
 			if is_instance_valid(_scene):
 				var down := 0
@@ -876,7 +876,7 @@ static func tick(dt: float) -> void:
 						down += 1
 				job["got"] = down
 				if down >= 3:
-					_job_end(true, L().t("Üç kukla da yerde. Hoca başını sallıyor: \"Fena değil.\""))
+					_job_end(true, L().t("$akatsuki_all_three_dummies_down_teacher$"))
 		"lesson3":
 			var e = _sennin
 			if not is_instance_valid(e):
@@ -894,4 +894,4 @@ static func tick(dt: float) -> void:
 					e.power = float(e.get_meta("full_power"))
 				pl.hp = maxf(pl.hp, pl.max_hp * 0.3)
 				e.hp = e.max_hp
-				_job_end(true, L().t("Hoca nefes nefese gülüyor: \"Bu gözlerle... bir gün beni de geçeceksin.\"") if won else L().t("Yerdesin. Hoca elini uzatıyor: \"Yenilgiyi hatırla; bir dahakine nereden vurulduğunu bileceksin.\""))
+				_job_end(true, L().t("$akatsuki_teacher_laughs_out_breath_with$") if won else L().t("$akatsuki_youre_ground_teacher_offers_his$"))

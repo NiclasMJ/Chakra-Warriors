@@ -66,8 +66,8 @@ func spawn_point() -> Vector3:
 
 func _ready() -> void:
 	var g = global_position
-	talk_item = {"pos": g + Vector3(0, 1, -42), "radius": 10.0, "kind": "beast_talk", "label": "Canavarla konuş"}
-	exit_item = {"pos": g + Vector3(0, 1, 52), "radius": 6.0, "kind": "mind_exit", "label": "Zihin dünyasından çık"}
+	talk_item = {"pos": g + Vector3(0, 1, -42), "radius": 10.0, "kind": "beast_talk", "label": "$places_talk_beast$"}
+	exit_item = {"pos": g + Vector3(0, 1, 52), "radius": 6.0, "kind": "mind_exit", "label": "$places_leave_mindscape$"}
 	var wall = Color(0.16, 0.2, 0.18)
 	var mb = MB.new()
 	# zemin (çarpışmalı) + su

@@ -4,7 +4,7 @@ extends RefCounted
 ## Çağrı mührü: bütün Kuchiyose'lerin eski mührü (KU.muhur), ses köyünün morunda parlar. Oyuncu ve yapay zekâ aynı yoldan çağırır.
 const KU = preload("res://scripts/combat/fx/kuchi_fx.gd")
 const DEF := {"name": "Kyōmei no Kōmori", "model": "oto_bat", "h": 3.2, "hp": 520.0, "role": "fighter", "dmg": 30.0, "speed": 16.0, "fly": true,
-	"lines": ["Kulaklarım her şeyi duyar.", "Sesim mühürlerini dağıtır.", "Saklanan herkes yankıda belirir."]}
+	"lines": ["$combat_ears_hear_everything$", "$combat_voice_scatters_their_seals$", "$combat_whoever_hides_shows_up_echo$"]}
 
 
 static func kuchiyose_kyomei_no_komori(pj: PathJutsu, c: Node3D, t: Node3D) -> void:

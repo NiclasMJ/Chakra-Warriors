@@ -23,7 +23,7 @@ static func _ready_at(r: Dictionary, k: String) -> bool:
 
 
 static func _tie_word(v: int) -> String:
-	return T("müttefik") if v >= 40 else (T("dostça") if v >= 15 else (T("mesafeli") if v >= -15 else T("düşman")))
+	return T("$clans_allied$") if v >= 40 else (T("$clans_friendly$") if v >= 15 else (T("mesafeli") if v >= -15 else T("$clans_hostile$")))
 
 
 static func build(main: Node, body: Control) -> void:
@@ -47,10 +47,10 @@ static func build(main: Node, body: Control) -> void:
 			col.add_child(CL.lead_card(main, vid, my))
 		col.add_child(_own(main, vid, my))
 	elif Orgs.is_rogue():
-		col.add_child(U.label(T("Kaçaksın: klan işlerine karışamazsın. Eski köyünün klanları aşağıda."), 16, U.MUTED))
+		col.add_child(U.label(T("$clans_rogue_have_no_say_clan_affairs$"), 16, U.MUTED))
 	else:
-		col.add_child(U.label(T("Bu köyde bir klana bağlı değilsin. Köyün klanları aşağıda."), 16, U.MUTED))
-	col.add_child(U.label(T("%s klanları") % WorldPeople.vname(vid), 20, U.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
+		col.add_child(U.label(T("$clans_dont_belong_clan_village_villages_clans$"), 16, U.MUTED))
+	col.add_child(U.label(Lang.tf("clans_clans", {"village": WorldPeople.vname(vid)}), 20, U.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
 	for c in cs:
 		if not mine or c != my:
 			col.add_child(_other(main, vid, my if mine else "", c))
@@ -58,7 +58,7 @@ static func build(main: Node, body: Control) -> void:
 
 static func _facts(vid: String, c: String) -> String:
 	var h: Dictionary = CF().head(vid, c)
-	return "%s   •   %s   •   %s" % [T("Klan başı: %s") % (String(Game.profile.get("name", "")) if LazyFx.g("ClanLead").leads(vid, c) else (CF().pname(h, c) if not h.is_empty() else T("yok"))), T("%d kişi, %d ninja") % [CP().pop(vid, c), CF().ninjas(vid, c).size() + CF().named(vid, c).size()], T("Klan gücü %d") % int(CP().power(vid, c))]
+	return "%s   •   %s   •   %s" % [Lang.tf("clans_clan_head_2", {"clan": (String(Game.profile.get("name", "")) if LazyFx.g("ClanLead").leads(vid, c) else (CF().pname(h, c) if not h.is_empty() else T("yok")))}), Lang.tf("clans_people_ninja_2", {"n": CP().pop(vid, c), "n2": CF().ninjas(vid, c).size() + CF().named(vid, c).size()}), Lang.tf("clans_clan_strength", {"n": int(CP().power(vid, c))})]
 
 
 static func _own(main: Node, vid: String, c: String) -> Control:
@@ -69,22 +69,22 @@ static func _own(main: Node, vid: String, c: String) -> Control:
 	var card = U.card(U.ACCENT)
 	var v = U.vbox(9)
 	card.add_child(v)
-	v.add_child(U.label(T("%s klanı") % CP().cn(c), 26, U.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
+	v.add_child(U.label(Lang.tf("friends_clan", {"clan": CP().cn(c)}), 26, U.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
 	v.add_child(U.label(_facts(vid, c), 15, U.TEXT))
-	v.add_child(U.label(T("Kage'ye bağlılık: %d (%s)") % [rel, CP().loyalty_word(rel)] + ("   •   " + T("konseyde koltuğu var") if r.get("seat", false) else "") + ("   •   " + T("ANBU gözetiminde") if r.get("watch", false) and (Kage.is_kage() or LazyFx.g("AnbuGizli").anbu()) else ""), 16, U.GOLD))
+	v.add_child(U.label(Lang.tf("clans_loyalty_kage", {"n": rel, "rel": CP().loyalty_word(rel)}) + ("   •   " + T("$clans_holds_council_seat$") if r.get("seat", false) else "") + ("   •   " + T("$kage_under_anbu_watch$") if r.get("watch", false) and (Kage.is_kage() or LazyFx.g("AnbuGizli").anbu()) else ""), 16, U.GOLD))
 	var b = U.bar(Color(0.45, 0.8, 0.45) if rel >= 0 else Color(0.9, 0.35, 0.3), 460, 8)
 	b.max_value = 200
 	b.value = rel + 100
 	v.add_child(b)
 	if Kage.is_kage():
-		v.add_child(U.label(T("Kage sensin: klan işlerini makamından ve klan başlarıyla konuşarak yürütürsün."), 14, U.MUTED))
+		v.add_child(U.label(T("$clans_kage_run_clan_affairs_office_talking$"), 14, U.MUTED))
 		return card
 	var acts = U.hbox(10)
 	v.add_child(acts)
-	acts.add_child(U.button(T("Köyle arayı düzelt (5.000 Ryō)"), func():
+	acts.add_child(U.button(T("$clans_mend_ties_village_5_000_ryo$"), func():
 		_say(mend(vid, c))
 		again.call(), 290))
-	acts.add_child(U.button(T("Klanı Kage'ye karşı kışkırt"), func():
+	acts.add_child(U.button(T("$clans_turn_clan_against_kage$"), func():
 		_say(incite(vid, c))
 		again.call(), 270))
 	LazyFx.g("AnbuGizli").kart(main, v, vid, c)
@@ -92,31 +92,31 @@ static func _own(main: Node, vid: String, c: String) -> Control:
 	var plot := int(r.get("plot", 0))
 	if plot == 1:
 		var sd: Array = CP().sides(vid, c)
-		v.add_child(U.label(T("Klan darbe hazırlığında. Darbeciler %d, Kage'nin yanındakiler %d güç.") % [int(sd[0]), int(sd[1])], 16, Color(1, 0.55, 0.45)))
+		v.add_child(U.label(Lang.tf("clans_clan_preparing_coup_plotters_strength_kages", {"n": int(sd[0]), "n2": int(sd[1])}), 16, Color(1, 0.55, 0.45)))
 		if not r.get("joined", false):
-			v.add_child(_left(U.button(T("Darbeye katıl"), func():
+			v.add_child(_left(U.button(T("$clans_join_coup$"), func():
 				CP()._join(vid, c)
 				again.call(), 260)))
 		else:
-			v.add_child(_left(U.button(T("Darbeyi bu gece başlat"), func():
+			v.add_child(_left(U.button(T("$clans_launch_coup_tonight$"), func():
 				r["plot_at"] = Aging.clock()
-				_say(T("Haber salındı: klan bu gece harekete geçiyor.")), 260)))
+				_say(T("$clans_word_out_clan_moves_tonight$")), 260)))
 	else:
-		v.add_child(U.label(T("Darbe: bağlılık %d'e inerse klan gizlice hazırlanmaya başlar.") % CP().PLOT_AT, 14, U.MUTED))
+		v.add_child(U.label(Lang.tf("clans_coup_if_loyalty_falls_clan_starts", {"n": CP().PLOT_AT}), 14, U.MUTED))
 	# göç
 	var tos := targets(vid, c)
 	if rel > MOVE_AT:
-		v.add_child(U.label(T("Göç: klan köyünden memnun; bağlılık %d'nin altına inmeden taşınmaz.") % MOVE_AT, 14, U.MUTED))
+		v.add_child(U.label(Lang.tf("clans_migration_clan_content_here_wont_move", {"n": MOVE_AT}), 14, U.MUTED))
 	elif int(Game.profile.get("rank", 0)) < 2:
-		v.add_child(U.label(T("Göç: klan başı seni ancak jōnin olunca dinler."), 14, U.MUTED))
+		v.add_child(U.label(T("$clans_migration_clan_head_will_only_listen$"), 14, U.MUTED))
 	elif not tos.is_empty():
 		_to = clampi(_to, 0, tos.size() - 1)
-		v.add_child(Menus._arrow_row("Göç", tos.map(func(x): return WorldPeople.vname(x)), _to, func(i): _to = i))
-		v.add_child(_left(U.button(T("Klanı bu köye taşı"), func():
+		v.add_child(Menus._arrow_row("$clans_migration$", tos.map(func(x): return WorldPeople.vname(x)), _to, func(i): _to = i))
+		v.add_child(_left(U.button(T("$clans_move_clan_village$"), func():
 			var to: String = tos[_to]
 			main.resume()
-			Hud.dialog(T("Klan başı"), T("%s'e göçersek geri dönüşü yok: eski köyümüz bizi hain sayar. Klanınla gelirsen yeni köyün orası olur.") % WorldPeople.vname(to), [
-				{"label": T("Göç edelim"), "cb": func(): migrate(vid, c, to)}, {"label": T("Vazgeç"), "cb": func(): pass}]), 260)))
+			Hud.dialog(T("$kage_clan_head$"), Lang.tf("clans_if_we_move_there_no_way", {"village": WorldPeople.vname(to)}), [
+				{"label": T("$clans_lets_move$"), "cb": func(): migrate(vid, c, to)}, {"label": T("$beasts_cancel$"), "cb": func(): pass}]), 260)))
 	return card
 
 
@@ -130,12 +130,12 @@ static func _other(main: Node, vid: String, my: String, c: String) -> Control:
 	h.add_child(v)
 	v.add_child(U.label(CP().cn(c), 18, U.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
 	v.add_child(U.label(_facts(vid, c), 14, U.MUTED))
-	v.add_child(U.label(T("Kage'ye karşı: %s") % CP().loyalty_word(int(CP().rec(vid, c)["rel"])), 14, U.TEXT))
+	v.add_child(U.label(Lang.tf("clans_toward_kage", {"rel": CP().loyalty_word(int(CP().rec(vid, c)["rel"]))}), 14, U.TEXT))
 	LazyFx.g("AnbuGizli").kart(main, v, vid, c)
 	if my != "":
 		var t: int = CP().tie(vid, my, c)
-		v.add_child(U.label(T("Klanınla: %s (%d)") % [_tie_word(t), t], 14, U.GOOD if t >= 15 else (U.TEXT if t >= -15 else Color(1, 0.55, 0.45))))
-		h.add_child(U.button(T("Hediye gönder (2.000 Ryō)"), func():
+		v.add_child(U.label(Lang.tf("clans_clan_2", {"x": _tie_word(t), "n": t}), 14, U.GOOD if t >= 15 else (U.TEXT if t >= -15 else Color(1, 0.55, 0.45))))
+		h.add_child(U.button(T("$clans_send_gift_2_000_ryo$"), func():
 			_say(present(vid, my, c))
 			Menus.ninja_menu(main, "clan"), 250))
 	return card
@@ -160,35 +160,35 @@ static func _pay(n: int) -> bool:
 static func mend(vid: String, c: String) -> String:
 	var r: Dictionary = CP().rec(vid, c)
 	if not _ready_at(r, "mend_at"):
-		return T("Daha yeni arabuluculuk yaptın; biraz zaman geçsin.")
+		return T("$clans_mediated_only_recently_give_some_time$")
 	if not _pay(5000):
-		return T("Yeterli Ryō yok.")
+		return T("$combat_not_enough_ryo$")
 	r["mend_at"] = Aging.clock() + HALF_YEAR
 	CP().change(vid, c, 10)
-	return T("Klanın köyle arası yumuşadı (+10 bağlılık).")
+	return T("$clans_tensions_village_have_eased_10_loyalty$")
 
 
 static func incite(vid: String, c: String) -> String:
 	var r: Dictionary = CP().rec(vid, c)
 	if not _ready_at(r, "incite_at"):
-		return T("Klan son konuşmanı hâlâ tartışıyor; biraz bekle.")
+		return T("$clans_clan_still_debating_last_speech_wait$")
 	r["incite_at"] = Aging.clock() + 45.0
 	CP().change(vid, c, -12)
 	if randf() < (0.45 if r.get("watch", false) else 0.2):
 		Missions._rep(vid, -25)
-		return T("Klanın öfkelendi (−12 bağlılık) ama sözlerin Kage'nin kulağına gitti (itibar −25).")
-	return T("Klanın öfkelendi (−12 bağlılık). Kimse duymadı.")
+		return T("$clans_clan_angrier_12_loyalty_but_words$")
+	return T("$clans_clan_angrier_12_loyalty_no_one$")
 
 
 static func present(vid: String, a: String, b: String) -> String:
 	var r: Dictionary = CP().rec(vid, b)
 	if not _ready_at(r, "present_at"):
-		return T("Bu klana yakın zamanda hediye gönderdin.")
+		return T("$clans_sent_clan_gift_recently$")
 	if not _pay(2000):
-		return T("Yeterli Ryō yok.")
+		return T("$combat_not_enough_ryo$")
 	r["present_at"] = Aging.clock() + HALF_YEAR
 	CP().tie_add(vid, a, b, 12)
-	return T("%s klanı hediyeni kabul etti (+12 dostluk).") % CP().cn(b)
+	return Lang.tf("clans_clan_accepted_gift_12_friendship", {"clan": CP().cn(b)})
 
 
 static func targets(vid: String, c: String) -> Array:
@@ -208,6 +208,6 @@ static func migrate(vid: String, c: String, to: String) -> void:
 	LazyFx.g("Gear").apply_look(Game.profile)
 	if Game.player:
 		Game.player.rebuild_model()
-	LazyFx.g("Journal").add(T("%s klanıyla %s'e göç ettik.") % [CP().cn(c), WorldPeople.vname(to)], "milestone")
-	Hud.banner(T("KLAN GÖÇÜ"), T("%s klanı %s'e yerleşti. Artık bu köyün ninjasısın.") % [CP().cn(c), WorldPeople.vname(to)], Color(0.95, 0.8, 0.45))
+	LazyFx.g("Journal").add(Lang.tf("clans_moved_clan", {"clan": CP().cn(c), "village": WorldPeople.vname(to)}), "milestone")
+	Hud.banner(T("$clans_clan_migration$"), Lang.tf("clans_clan_has_settled_now_ninja_village", {"clan": CP().cn(c), "village": WorldPeople.vname(to)}), Color(0.95, 0.8, 0.45))
 	Game.save_soon()

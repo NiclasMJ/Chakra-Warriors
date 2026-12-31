@@ -662,7 +662,7 @@ static func hyuga_soke_no_juinjutsu(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 30.0)
 	if tt == null or not pj._caged_bird(tt):
 		if c is Player:
-			Hud.msg("Kafes Kuş Mührü yalnız alnı mühürlü Hyūga yan aile üyelerinde işler.", Color(0.6, 1.0, 0.7))
+			Hud.msg("$combat_caged_bird_seal_only_works$", Color(0.6, 1.0, 0.7))
 			c.combat.cooldowns["hyuga_soke_no_juinjutsu"] = 1.0
 		return
 	pj.busy(c, 0.6)
@@ -695,7 +695,7 @@ static func hyuga_soke_no_juinjutsu(pj, c: Node3D, t: Node3D) -> void:
 		else:
 			I.koy(pj, alin, m.global_position + UP * 1.74 + fd * 0.135)
 		I.git(alin, "fade", 0.0, 1.0, 0.12)
-	Combat.popup_text(tt.global_position + UP * (tt.height + 0.9), "Kafes Kuş Mührü!", Color(0.45, 1.0, 0.6))
+	Combat.popup_text(tt.global_position + UP * (tt.height + 0.9), "$combat_caged_bird_seal$", Color(0.45, 1.0, 0.6))
 	Sfx.play("seal", tt.global_position, 0.9)
 	pj.st(tt, "stun", 4.0)
 	var kt := [tt]
@@ -726,7 +726,7 @@ static func juuken_64(pj, c: Node3D, t: Node3D) -> void:
 static func _hakke(pj, c: Node3D, t: Node3D, id: String, strikes: int, r: float, seal_dur: float, all_in_circle: bool) -> void:
 	var tt = pj.tg(c, t, 9.0)
 	if tt == null:
-		Hud.msg("Sekiz Trigram: hedef en fazla 9 metrede olmalı", Color(0.8, 0.9, 1))
+		Hud.msg("$clans_eight_trigrams_target_must_be$", Color(0.8, 0.9, 1))
 		return
 	var DUR = 0.4 + strikes * 0.012
 	var center = pj.gp((c.global_position + tt.global_position) * 0.5)
@@ -816,7 +816,7 @@ static func _hakke(pj, c: Node3D, t: Node3D, id: String, strikes: int, r: float,
 				var d = (v.global_position - cc.global_position).normalized()
 				pj.hit(cc, v.global_position + UP, 1.4, pj.inf(cc, id, 0.8, {"knock": 16.0, "launch": 4.0, "kind": "heavy", "hitstop": 0.1}))
 				pj.st(v, "sealed", seal_dur)
-				Combat.popup_text(v.global_position + UP * (v.height + 1.0), "Chakra noktaları kapandı!", Color(0.55, 0.8, 1.0))
+				Combat.popup_text(v.global_position + UP * (v.height + 1.0), "$clans_chakra_points_sealed$", Color(0.55, 0.8, 1.0))
 				pj.st(v, "slow", seal_dur * 0.5)   # kanon: tenketsu kapanınca hareket etmek de zorlaşır
 				canak(pj, v.global_position + UP * 1.1 - d * 0.1, d, 1.5 if uzun else (0.75 if orta else 0.55), 0.42 if uzun else 0.30)
 		hilal(pj, cc, true, 0.34 if uzun else 0.22, 0.2)
@@ -828,7 +828,7 @@ static func _hakke(pj, c: Node3D, t: Node3D, id: String, strikes: int, r: float,
 				var a = k * TAU / 9.0 + randf() * 0.3
 				var d = Vector3(cos(a), 0, sin(a))
 				Y._toz(pj, pj.gp(center + d * r * 0.55) + UP * 0.2, 1.0, 0.7, d * 2.4 + UP * 0.3)
-		Combat.popup_text(center + UP * 3.2, "%d AVUÇ!" % strikes, Color(0.75, 0.9, 1.0))
+		Combat.popup_text(center + UP * 3.2, Lang.f("clans_palms", {"strikes": strikes}), Color(0.75, 0.9, 1.0))
 		tik(center, 0.7)
 		pj.shake(0.6))
 

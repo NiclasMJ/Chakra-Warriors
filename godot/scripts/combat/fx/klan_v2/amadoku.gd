@@ -130,7 +130,7 @@ static func zehirle(pj, hedefler: Array, doz := KADEME) -> void:
 		DOKU.add(e, doz)
 		var son := kademe(e)
 		if son > once:
-			Combat.popup_text(e.global_position + Vector3.UP * 2.35, Lang.t("Zehir %d/5") % son, Color(0.72, 0.95, 0.3))
+			Combat.popup_text(e.global_position + Vector3.UP * 2.35, Lang.tf("combat_poison_5", {"n": son}), Color(0.72, 0.95, 0.3))
 
 
 static func isilt(at: Vector3, enerji: float, menzil: float, sure := 0.4) -> void:
@@ -461,7 +461,7 @@ static func dokubaku(pj, c: Node3D, _t) -> void:
 			for q in 3: puf(p + Vector3.UP, 0.8 + 0.25 * kd, 1.1, Vector3(cos(q * 2.1), 0.4, sin(q * 2.1)) * (1.0 + 0.4 * kd))
 			Sfx.play("boom", p, 1.5 - 0.12 * kd, 0.5 + 0.12 * kd))
 	if n == 0:
-		Combat.popup_text(c.global_position + Vector3.UP * 2.2, Lang.t("Yakında zehirli rakip yok"), Color(0.75, 0.85, 0.5))
+		Combat.popup_text(c.global_position + Vector3.UP * 2.2, Lang.t("$combat_no_poisoned_enemy_nearby$"), Color(0.75, 0.85, 0.5))
 	Sfx.play("chakra", c.global_position, 0.7, 0.7)
 
 

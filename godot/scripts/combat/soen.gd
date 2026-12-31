@@ -610,7 +610,7 @@ func _islak(dt: float) -> void:
 	catlak = clampf(catlak + dt * (3.0 if su else -0.35), 0.0, 1.0)
 	if once < 0.5 and catlak >= 0.5:
 		_guc_yaz(0.6)
-		Combat.popup_text(who.global_position + Vector3.UP * 2.2, "Alev cılızladı!", Color(0.7, 0.9, 1.0))
+		Combat.popup_text(who.global_position + Vector3.UP * 2.2, "$combat_flames_falter$", Color(0.7, 0.9, 1.0))
 		Sfx.play("water", who.global_position, 1.5, 0.7)
 	elif once >= 0.5 and catlak < 0.5:
 		_guc_yaz(1.0)

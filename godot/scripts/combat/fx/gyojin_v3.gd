@@ -126,7 +126,7 @@ static func gyojin(pj, c: Node3D, _t: Node3D) -> void:
 		if p2:
 			parts.append(p2)
 	if c is Player:
-		Buffs.add("gyojin", dur, {"melee": 1.4, "speed": 1.18, "armor": 0.7, "lifesteal": 0.15, "_name": "Samehada Yūgō", "_desc": "köpekbalığı-insan: ısırık can ve chakra çalar, suda çok hızlı"})
+		Buffs.add("gyojin", dur, {"melee": 1.4, "speed": 1.18, "armor": 0.7, "lifesteal": 0.15, "_name": "Samehada Yūgō", "_desc": "$combat_shark_human_bites_steal_health$"})
 	elif c.has_method("add_buff"):
 		c.add_buff("gyojin", dur, {"melee": 1.4, "speed": 1.18, "armor": 0.7})
 	c.set_meta("gyojin", true)   # Combat.hit_sphere: Samehada ısırığı chakra emer (oyuncu + NPC)
@@ -134,7 +134,7 @@ static func gyojin(pj, c: Node3D, _t: Node3D) -> void:
 		# kanon: suda köpekbalığı hızı (Kisame, Suirō Same Odori içinde)
 		if is_instance_valid(c) and (c.get("swimming") == true or Game.terrain_height(c.global_position.x, c.global_position.z) < -0.3):
 			if c is Player:
-				Buffs.add("gyojin_su", 0.7, {"speed": 1.6, "melee": 1.2, "_name": "Köpekbalığı hızı", "_desc": "suda çok hızlı"})
+				Buffs.add("gyojin_su", 0.7, {"speed": 1.6, "melee": 1.2, "_name": "$combat_shark_speed$", "_desc": "$combat_very_fast_water$"})
 			elif c.has_method("add_buff"):
 				c.add_buff("gyojin_su", 0.7, {"speed": 1.6, "melee": 1.2}), func():
 		bit["b"] = true

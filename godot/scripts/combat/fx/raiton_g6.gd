@@ -114,7 +114,7 @@ static func raiga_bomu(pj, c: Node3D, t: Node3D) -> void:
 	zirh(c, 1.8)
 	var tt = pj.tg(c, t, 16.0)
 	if tt == null:
-		Hud.msg("Raigā Bomu: yakında hedef yok", Color(0.8, 0.9, 1))
+		Hud.msg("$clans_raiga_bomu_no_target_nearby$", Color(0.8, 0.9, 1))
 		return
 	pj.busy(c, 1.7)
 	var grab = func():

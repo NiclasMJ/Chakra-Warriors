@@ -109,7 +109,7 @@ func mount(pl: Node3D) -> void:
 	pl.cam_lift = 6.0
 	pl.cam_giant = true
 	pl.cam.far = maxf(pl.cam.far, 6000.0)
-	Hud.banner("GEDŌ MAZŌ", "Heykel senin emrinde  •  W A S D: yürüt  •  Sol tık: ezme  •  Sağ tık: kükreme  •  1: el süpürme  •  2: ayak darbesi  •  3: ruh ejderleri  •  4: zincirler  •  F: in", Color(0.8, 0.7, 1.0))
+	Hud.banner("GEDŌ MAZŌ", "$misc_statue_obeys_w_d_walk$", Color(0.8, 0.7, 1.0))
 
 
 func dismount() -> void:
@@ -210,7 +210,7 @@ func _steer(dt: float) -> bool:
 			if left <= 0.0:
 				_start(_want_act)
 			else:
-				Hud.msg(LazyFx.g("Lang").t("Heykel henüz toparlanmadı (%.1f sn)") % maxf(left, 0.1), Color(0.8, 0.7, 1.0), 1.2)
+				Hud.msg(Lang.tf("misc_statue_has_not_recovered_yet", {"left": maxf(left, 0.1)}), Color(0.8, 0.7, 1.0), 1.2)
 		_want_act = ""
 		if act != "":
 			return false
@@ -420,7 +420,7 @@ func _act_tick(dt: float) -> void:
 				for k in mini(3, foes.size()):
 					fxb._gm_dragon(pj, owner_f, g, foes[k])
 				if foes.is_empty() and rider != null:
-					Hud.msg(LazyFx.g("Lang").t("Ejderlerin sökeceği bir ruh yok."), Color(0.8, 0.7, 1.0), 1.5)
+					Hud.msg(LazyFx.g("Lang").t("$misc_there_no_soul_for_dragons$"), Color(0.8, 0.7, 1.0), 1.5)
 					dragon_cd = 1.0
 		elif act_t >= 1.6:
 			g.set_pose("walk", 0.8)

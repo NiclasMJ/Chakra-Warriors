@@ -227,7 +227,7 @@ static func kisei_kikai_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.6)
 	if tt == null:
 		if c is Player:
-			Hud.msg("Bitişikteki hedef yok (dokunarak girer).", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_no_adjacent_target_enters_by$", Color(0.8, 0.8, 0.8))
 		return
 	pj._face(c, tt)
 	var kt := [tt]
@@ -325,4 +325,4 @@ static func kisei_kikai_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 				I.sac(pj, I.kiymik_mesh(), [Color("4A1420"), Color("A83A3A"), Color("E08A6A")], y.global_position, 5, 2.6, 0.40, 0.10, {"dus": 8.0, "yon": UP * 0.4})
 			x.take_hit(pj.inf(c, "kisei_kikai_no_jutsu", 0.16, {"knock": 0.0, "kind": "light", "pierce_guard": true}))
 			if randf() < 0.4:
-				Combat.popup_text(x.global_position + UP * 2.3, "Hücreler yıkılıyor!", Color(0.85, 0.35, 0.35)), Callable())
+				Combat.popup_text(x.global_position + UP * 2.3, "$combat_cells_collapsing$", Color(0.85, 0.35, 0.35)), Callable())

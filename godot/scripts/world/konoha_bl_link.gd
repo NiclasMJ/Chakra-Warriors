@@ -57,7 +57,7 @@ static func build(parent: Node3D, v: Dictionary) -> void:
 		_apply(data)
 	sozlesme_kapi()
 	var df: Vector2 = KB.DF   # Ölüm Ormanı kulesinin kapısı (doğu yüzü, merdivenin başı)
-	Interact.items.append({"pos": KB.O + Vector3(df.x + 47.5, KB.h(df.x, df.y) + 3.0, df.y), "radius": 8.0, "kind": "fod_tower", "label": "[F] Merkez Kule", "_koy": "konoha"})
+	Interact.items.append({"pos": KB.O + Vector3(df.x + 47.5, KB.h(df.x, df.y) + 3.0, df.y), "radius": 8.0, "kind": "fod_tower", "label": "$places_f_central_tower$", "_koy": "konoha"})
 	var isik := []   # modellerin fenerleri ve yanan pencereleri (lights.gd)
 	for e in KB.isiklar:
 		Lights.model(e[0], e[1], isik)
@@ -147,7 +147,7 @@ static func _berber() -> void:
 	_home_used[sec[0]] = true
 	var p: Vector3 = sec[1][0]
 	_used.append(p)
-	Interact.items.append({"pos": p, "radius": 3.0, "kind": "enter", "label": "[F] Gir: Berber (saç, yüz boyası)", "room": "berber", "alias": "berber", "vid": "konoha", "out": p, "_koy": "konoha"})
+	Interact.items.append({"pos": p, "radius": 3.0, "kind": "enter", "label": "$places_enter_barber_hair_face_paint$", "room": "berber", "alias": "berber", "vid": "konoha", "out": p, "_koy": "konoha"})
 	LazyFx.g("Berber").tabela(KB, "konoha", p, sec[1][1])
 
 

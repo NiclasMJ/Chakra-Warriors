@@ -64,7 +64,7 @@ static func ogret(jid: String) -> bool:
 	var k: Dictionary = kayit().get(jid, {"ok": 0})
 	k["hoca"] = true
 	kayit()[jid] = k
-	Hud.banner("YENİ ÇALIŞMA", LazyFx.g("Lang").t("%s: çantandan açıp çalış") % String(Data.jutsu[jid]["name"]), Color(0.95, 0.8, 0.45))
+	Hud.banner("$misc_new_practice$", Lang.tf("misc_open_bag_practice", {"who": String(Data.jutsu[jid]["name"])}), Color(0.95, 0.8, 0.45))
 	Game.save_soon()
 	return true
 
@@ -78,17 +78,17 @@ static func notlar() -> Array:
 static func engel(jid: String) -> String:
 	var pl = Game.player
 	if pl == null or pl.is_dead():
-		return "Şu an çalışamazsın."
+		return "$misc_cannot_practice_right_now$"
 	if biliyor(jid):
-		return "Bunu zaten biliyorsun."
+		return "$menus_already_know_this$"
 	var eb = Progress.element_block(jid)
 	if eb != "":
 		return eb
 	var js: Dictionary = Data.jutsu.get(jid, {})
 	if not Mastery.sart_var(Game.profile, js):
-		return LazyFx.g("Lang").t(Mastery.sart_ad(js) + " %d gerekli") % Mastery.sart_sayi(js)
+		return Lang.tf("progress_need", {"what": Mastery.sart_ad(js), "n": Mastery.sart_sayi(js)})
 	if not pl.grounded:
-		return "Önce yere in."
+		return "$misc_get_ground_first$"
 	return ""
 
 

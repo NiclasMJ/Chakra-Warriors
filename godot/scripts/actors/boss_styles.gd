@@ -6,13 +6,13 @@ extends RefCounted
 ##          fuin (mühür/tuzak ustası), bakuton (patlayıcı), clan (klan tekniği kullanıcısı)
 
 const STYLES := {
-	"kenjutsu": {"title": "Kılıç Ustası", "weapon": "katana", "skill": 0.15},
-	"kugutsu": {"title": "Kuklacı", "weapon": "", "skill": 0.0},
-	"genjutsu": {"title": "Yanılsama Ustası", "weapon": "", "skill": 0.1},
-	"taijutsu": {"title": "Taijutsu Canavarı", "weapon": "", "skill": 0.2},
-	"fuin": {"title": "Mühür Ustası", "weapon": "", "skill": 0.05},
-	"bakuton": {"title": "Patlatıcı", "weapon": "", "skill": 0.05},
-	"kuchiyose": {"title": "Çağırıcı", "weapon": "", "skill": 0.1},
+	"kenjutsu": {"title": "$misc_swordsman$", "weapon": "katana", "skill": 0.15},
+	"kugutsu": {"title": "$misc_puppeteer$", "weapon": "", "skill": 0.0},
+	"genjutsu": {"title": "$misc_illusionist$", "weapon": "", "skill": 0.1},
+	"taijutsu": {"title": "$misc_taijutsu_beast$", "weapon": "", "skill": 0.2},
+	"fuin": {"title": "$skills_fuin_master_name$", "weapon": "", "skill": 0.05},
+	"bakuton": {"title": "$misc_detonator$", "weapon": "", "skill": 0.05},
+	"kuchiyose": {"title": "$misc_summoner$", "weapon": "", "skill": 0.1},
 }
 ## Rütbeye göre dövüş ustalığı (stat değil: kaçınma, blok, kombo, kawarimi sıklığı)
 const RANK_SKILL := {"D": 0.15, "C": 0.35, "B": 0.55, "A": 0.75, "S": 0.92}
@@ -102,9 +102,9 @@ static func _phase2(e: Enemy, st: String) -> void:
 	e.set_meta("bs_phase2", true)
 	e.skill = minf(0.98, e.skill + 0.15)
 	e.arch["aggr"] = float(e.arch.get("aggr", 0.6)) * 1.35
-	var lines = {"kenjutsu": "Kılıcımın gerçek hızını gör!", "kugutsu": "Kuklalarımın hepsi uyandı!", "genjutsu": "Gördüğün hiçbir şey gerçek değil...",
-		"taijutsu": "Kapılar... AÇILIN!", "kuchiyose": "Gel bakalım... hükümdarım!", "fuin": "Bu alan artık benim mührüm.", "bakuton": "Sanat bir patlamadır!"}
-	Hud.banner(e.display_name, String(lines.get(st, "Ciddileşti!")), Color(1, 0.45, 0.35))
+	var lines = {"kenjutsu": "$misc_behold_true_speed_my_blade$", "kugutsu": "$misc_all_my_puppets_have_awakened$", "genjutsu": "$misc_nothing_see_real$",
+		"taijutsu": "$misc_gates_open$", "kuchiyose": "$misc_come_then_my_sovereign$", "fuin": "$misc_this_area_now_under_my$", "bakuton": "$misc_art_explosion$"}
+	Hud.banner(e.display_name, String(lines.get(st, "$misc_got_serious$")), Color(1, 0.45, 0.35))
 	if st == "taijutsu":
 		e.arch["speed"] = float(e.arch["speed"]) * 1.45
 		e.power *= 1.3

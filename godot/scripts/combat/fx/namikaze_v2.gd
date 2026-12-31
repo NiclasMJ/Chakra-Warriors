@@ -192,7 +192,7 @@ static func hiraishin_ren_no_dan(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 8.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Hiraishin: Ren no Dan: işaret konacak hedef yok", Color(1.0, 0.9, 0.35))
+			Hud.msg("$combat_hiraishin_ren_no_dan_no$", Color(1.0, 0.9, 0.35))
 		return
 	pj.busy(c, 1.6)
 	var id = "hiraishin_ren_no_dan"
@@ -252,7 +252,7 @@ static func senko_enbu_ten_no_dan(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 6.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Senkō Enbu: tekmeyle kaldırılacak hedef yok", Color(1.0, 0.9, 0.35))
+			Hud.msg("$clans_senko_enbu_no_target_kick$", Color(1.0, 0.9, 0.35))
 		return
 	pj.busy(c, 1.85)
 	var id = "senko_enbu_ten_no_dan"

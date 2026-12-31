@@ -74,23 +74,23 @@ static func weapon_bonus(p: Dictionary, style: String) -> float:
 static func skill_block(p: Dictionary, sid: String) -> String:
 	var n = Data.skills.get("nodes", {}).get(sid)
 	if n == null:
-		return "Bilinmeyen yetenek"
+		return "$misc_unknown_ability$"
 	if sid in p.get("skills", []):
-		return "Zaten öğrenildi"
+		return "$misc_already_learned$"
 	if int(p.get("level", 1)) < int(n["level"]):
-		return "Ustalık gücü %d gerekli" % int(n["level"])
+		return Lang.f("misc_mastery_power_required", {"level": int(n["level"])})
 	if int(p.get("sp", 0)) < int(n["cost"]):
-		return "%d yetenek puanı gerekli" % int(n["cost"])
+		return Lang.f("misc_skill_points_required", {"cost": int(n["cost"])})
 	for r in n["req"]:
 		if not r in p.get("skills", []):
-			return "Önce: %s" % Data.skills["nodes"].get(r, {}).get("name", r)
+			return Lang.f("misc_first", {"who": Data.skills["nodes"].get(r, {}).get("name", r)})
 	var need: Dictionary = n.get("need", {})
 	if need.get("clanless", false) and String(p.get("clan", "none")) != "none":
-		return "Yalnızca klansız ninjalar"
+		return "$misc_clanless_ninja_only$"
 	if need.has("rank") and Gear.eff_rank(p) < int(need["rank"]):
-		return "%s rütbesi gerekli" % Data.RANKS[mini(int(need["rank"]), Data.RANKS.size() - 1)]
+		return Lang.f("gear_requires_rank", {"ranks": Data.RANKS[mini(int(need["rank"]), Data.RANKS.size() - 1)]})
 	if need.get("eye", false) and p.get("look", {}).get("eye_r") == null and p.get("look", {}).get("eye_l") == null:
-		return "Bir dōjutsu gözü gerekli"
+		return "$misc_dojutsu_eye_required$"
 	if need.has("clan_any") and not String(p.get("clan", "")) in need["clan_any"]:
 		var ek = int(need.get("or_eye", 0))
 		var has_eye = false
@@ -99,9 +99,9 @@ static func skill_block(p: Dictionary, sid: String) -> String:
 			if e != null and int(e.get("kind", 0)) == ek:
 				has_eye = true
 		if not has_eye:
-			return "Klan şartı: %s" % ", ".join(need["clan_any"])
+			return Lang.f("misc_clan_requirement", {"clan_any": ", ".join(need["clan_any"])})
 	if need.get("kg", false) and p.get("natures", []).is_empty() and not Data.clans.get(String(p.get("clan", "")), {}).has("kg_natures"):
-		return "Bir kekkei genkai gerekli"
+		return "$misc_kekkei_genkai_required$"
 	return ""
 
 
@@ -240,7 +240,7 @@ static func harca(id: String, n := 1) -> void:
 	var inv: Dictionary = Game.profile.get("inventory", {})
 	inv[id] = maxi(0, int(inv.get(id, 0)) - n)
 	if int(inv[id]) == 0 and String(Game.profile.get("throw_sel", "")) == id:
-		Hud.msg("%s bitti." % Data.items.get(id, {"name": id})["name"], Color(1, 0.75, 0.5))
+		Hud.msg(Lang.f("misc_out_2", {"who": Data.items.get(id, {"name": id})["name"]}), Color(1, 0.75, 0.5))
 		PlayerCombat.next_tool()
 
 
@@ -348,16 +348,16 @@ static func rezerv_yazi(p: Dictionary) -> String:
 	var T = LazyFx.g("Lang")
 	var clan := String(p.get("clan", ""))
 	var dna: bool = load("res://scripts/combat/eyes.gd").has_senju_dna(p)
-	var s: Array = [T.t("Taban (chakra kontrolü): %d") % int(80.0 + Mastery.get_v(p, "chakra") * 7.0)]
-	s.append(T.t("Klan: x%s") % str(clan_reserve(clan)))
+	var s: Array = [Lang.tf("misc_base_chakra_control", {"n": int(80.0 + Mastery.get_v(p, "chakra") * 7.0)})]
+	s.append(Lang.tf("misc_clan_x", {"clan": str(clan_reserve(clan))}))
 	if dna and clan != "senju":
-		s.append(T.t("Senju hücresiyle: x%s") % str(snappedf(clan_reserve(clan, true), 0.01)))
+		s.append(Lang.tf("misc_senju_cells_x", {"clan": str(snappedf(clan_reserve(clan, true), 0.01))}))
 	var j := jin_of(p)
 	if int(j[0]) > 0:
-		s.append(T.t("Canavarın: +%%%d (güven %d)") % [int(round(jin_havuz(j[0], j[1]) * 100.0)), int(j[1])])
+		s.append(Lang.tf("misc_beast_trust", {"n": int(round(jin_havuz(j[0], j[1]) * 100.0)), "n2": int(j[1])}))
 	var ek := int(Gear.stat(p, "chakra") + clan_bonus(p, "chakra") + skill(p, "chakra"))
 	if ek != 0:
-		s.append(T.t("Ekipman ve özellikler: %+d") % ek)
+		s.append(Lang.tf("misc_gear_traits", {"n": ek}))
 	return "  •  ".join(s)
 
 

@@ -870,7 +870,7 @@ static func ranshinsho(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		pj.after(3.0, func():
 			pj.st(tt, "slow", 4.0)
 			_twitch(tt, 4.0))
-		Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "Sinirler karıştı!", Color(0.6, 1, 0.7))
+		Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "$combat_nerves_scrambled$", Color(0.6, 1, 0.7))
 
 
 # ═════════════════════════════════════════ Chidori Nagashi (bedenden akım) ═════════════════════════════════════════

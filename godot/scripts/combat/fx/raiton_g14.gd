@@ -87,7 +87,7 @@ static func raikiri_issen(pj, c: Node3D, t: Node3D) -> void:
 	var tgn = Jutsu._tg(c, t, 26.0)
 	if tgn == null:
 		if c is Player:
-			Hud.msg("Raikiri Issen: hedef yok.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_raikiri_issen_no_target$", Color(0.8, 0.8, 0.8))
 		return
 	var d: Vector3 = MsArts._turn(c, tgn.global_position)
 	var H := float(tgn.get("height")) if tgn.get("height") != null else 1.8
@@ -215,7 +215,7 @@ static func daburu_rariatto(pj, c: Node3D, t: Node3D) -> void:
 			partner = f
 	if partner == null:
 		if c is Player:
-			Hud.msg("Daburu Rariatto iki kişilik tekniktir: yakında bir ortak (takım arkadaşı, gölge klon ya da çağrı) olmalı.", Color(0.75, 0.88, 1.0))
+			Hud.msg("$combat_daburu_rariatto_two_person_technique$", Color(0.75, 0.88, 1.0))
 		return
 	if tt == null:
 		return

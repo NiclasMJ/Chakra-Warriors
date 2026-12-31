@@ -308,7 +308,7 @@ static func _end_control(t, team) -> void:
 		return
 	t.set("team", team)
 	t.set("target", null)
-	Combat.popup_text(t.global_position + Vector3.UP * 2.5, "Kendine geldi", Color(1.0, 0.72, 0.62))
+	Combat.popup_text(t.global_position + Vector3.UP * 2.5, "$combat_came$", Color(1.0, 0.72, 0.62))
 
 
 ## Kanon (Shiranami): parmakla havaya yazılan kanji hedefin bedenine geçer. 操: hedef iradesine girer, çok güçlü chakra bunu çözer. 滅: yok eder
@@ -396,7 +396,7 @@ static func _kanji_lands(p, c: Node3D, tt: Node3D, id: String, marked: bool, tea
 	var cc = c.get("max_chakra")
 	var strong = tc != null and cc != null and float(tc) > float(cc) * 1.3
 	if strong or float(tt.max_hp) > float(c.max_hp) * 4.0:   # kanon: muazzam chakra yazıyı çözer
-		Combat.popup_text(tt.global_position + Vector3.UP * 2.5, "Yazı çözüldü!", Color(0.8, 0.8, 0.9))
+		Combat.popup_text(tt.global_position + Vector3.UP * 2.5, "$combat_writing_dispelled$", Color(0.8, 0.8, 0.9))
 		return
 	tt.set_meta("jibaku_until", Game.now() + CONTROL_T)
 	tt.set_meta("jibaku_team", team0)

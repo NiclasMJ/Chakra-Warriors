@@ -49,7 +49,7 @@ static func _check_grad() -> void:
 		if not f.is_empty() and f.get("pupil", false) and int(f.get("rank", 0)) >= 1:
 			f["pupil"] = false
 			f["ex_pupil"] = true
-			f["title"] = "Eski öğrencin (Chūnin)"
+			f["title"] = "$misc_former_student_chunin$"
 		if _in_team(f):
 			left += 1
 	if left == 0:
@@ -72,7 +72,7 @@ static func release() -> void:
 			f["pupil"] = false
 			f["student"] = false
 			f["ex_pupil"] = true
-			f["title"] = "Eski öğrencin"
+			f["title"] = "$misc_former_student$"
 	pr()["sensei"] = false
 	if not data().is_empty():
 		data()["state"] = "released"
@@ -105,7 +105,7 @@ static func _heal_old() -> void:
 	var bos := []
 	for id in fs:
 		var f: Dictionary = fs[id]
-		if f.get("student", false) and not f.get("pupil", false) and int(f.get("rank", 0)) < 1 and String(f.get("status", "")) == "" and String(f.get("title", "")) == "Öğrencin":
+		if f.get("student", false) and not f.get("pupil", false) and int(f.get("rank", 0)) < 1 and String(f.get("status", "")) == "" and Lang.src(String(f.get("title", ""))) == "Öğrencin":
 			bos.append(id)
 	if bos.size() >= 3:
 		adopt(bos.slice(bos.size() - 3))
@@ -143,15 +143,15 @@ static func form(announce: bool) -> void:
 		var look = {"gender": "f" if female else "m", "hair_style": styles[rng.randi() % styles.size()], "hair": hairs[rng.randi() % hairs.size()], "top": tops[rng.randi() % tops.size()], "age": "teen"}
 		fs[nids[i]] = {"name": nm.split(" ")[-1], "role": "spar", "ninja": true, "look": LazyFx.g("Friends")._ser(look), "bond": 15, "village": vid, "party": false,
 			"last_talk": 0.0, "element": els[i], "clan": clan, "eye": [0, 0], "rank": 0, "family": LazyFx.g("Friends")._family(clan, female, 0), "status": "", "log": [],
-			"news": "", "title": "Öğrencin", "pupil": true, "pupil_lv": 6.0 + rng.randf_range(0.0, 2.0), "taught": []}
+			"news": "", "title": "$friends_student$", "pupil": true, "pupil_lv": 6.0 + rng.randf_range(0.0, 2.0), "taught": []}
 		names.append(nm.split(" ")[-1])
 	p["pupils"] = {"state": "active", "follow": bool(prev.get("follow", true)), "missions": 0, "ids": nids, "gen": gen}
 	if announce and gen > 0:
-		Hud.dialog(Kage.sozcu(), "Öğrencilerinin hepsi Chūnin yeleğini giydi; takımın dağıldı, artık kendi yollarındalar. Akademiden yeni mezun üç genini sana veriyorum: %s, %s ve %s." % names, [])
+		Hud.dialog(Kage.sozcu(), Lang.f("misc_all_students_now_wear_chunin", names), [])
 	elif announce:
-		Hud.dialog(Kage.sozcu(), "Artık bir Jōnin'sin. Akademiden yeni mezun üç genini sana veriyorum: %s, %s ve %s. Onları D ve C görevlerinde yanına al, idman yaptır, bildiklerini öğret. Bir gün Chūnin yeleğini giyecekler — senin sayende." % names, [])
+		Hud.dialog(Kage.sozcu(), Lang.f("misc_jonin_now_im_giving_three", names), [])
 	else:
-		Hud.msg("Genin takımın: %s, %s, %s. Onları görevlere götürebilir, idman yaptırabilir, teknik öğretebilirsin." % names, Color(0.7, 0.95, 0.7), 7.0)
+		Hud.msg(Lang.f("misc_genin_team_can_take_them", names), Color(0.7, 0.95, 0.7), 7.0)
 
 
 # ------------------------------------------------------------------ dost menüsü seçenekleri (Friends._friend_opts çağırır)
@@ -162,16 +162,15 @@ static func options(id: String) -> Array:
 	var d = data()
 	var opts = []
 	var fol = bool(d.get("follow", true))
-	opts.append({"label": "Takım: bundan sonra görevlere benimle gelin" if not fol else "Takım: görevlere tek başıma gideceğim, köyde kalın", "cb": func():
+	opts.append({"label": "$misc_team_from_now_come_with$" if not fol else "$misc_team_ill_go_missions_alone$", "cb": func():
 		d["follow"] = not fol
-		Hud.msg("Öğrencilerin %s." % ("D/C/B görevlerinde seninle gelecek" if not fol else "köyde kalacak"), Color(0.7, 0.95, 0.7))})
-	opts.append({"label": "Takımı bırakıyorum", "cb": func():
+		Hud.msg(Lang.f("misc_students", {"fol": ("$misc_will_come_with_d_c$" if not fol else "$misc_will_stay_village$")}), Color(0.7, 0.95, 0.7))})
+	opts.append({"label": "$misc_im_letting_team_go$", "cb": func():
 		release()
-		Hud.dialog(String(f["name"]), "Bize öğrettiklerini unutmayacağız, hocam. Köyde hep görüşürüz.", [])})
-	opts.append({"label": "Sana bir teknik öğreteyim...", "cb": func(): _teach_menu(id)})
-	opts.append({"label": "Gelişimin nasıl? (Güç %d, %d teknik)" % [int(f.get("pupil_lv", 6)), (f.get("taught", []) as Array).size()], "cb": func():
-		Hud.dialog(String(f["name"]), "Gücüm %d. %s Sizin sayenizde her görevde biraz daha güçleniyorum, hocam!" % [int(f.get("pupil_lv", 6)),
-			("Chūnin oldum!" if int(f.get("rank", 0)) >= 1 else "Chūnin olmama %d Güç var." % maxi(0, int(CHUNIN_LV) - int(f.get("pupil_lv", 6))))], [])})
+		Hud.dialog(String(f["name"]), "$misc_we_wont_forget_what_taught_us$", [])})
+	opts.append({"label": "$misc_let_me_teach_technique$", "cb": func(): _teach_menu(id)})
+	opts.append({"label": Lang.f("misc_how_progress_power_techniques", {"pupil_lv": int(f.get("pupil_lv", 6)), "taught": (f.get("taught", []) as Array).size()}), "cb": func():
+		Hud.dialog(String(f["name"]), Lang.f("misc_my_power_thanks_i_get", {"pupil_lv": int(f.get("pupil_lv", 6)), "pupil_lv2": ("$misc_i_became_chunin$" if int(f.get("rank", 0)) >= 1 else Lang.f("misc_im_power_away_from_becoming", {"pupil_lv": maxi(0, int(CHUNIN_LV) - int(f.get("pupil_lv", 6)))}))}), [])})
 	return opts
 
 
@@ -194,15 +193,15 @@ static func _teach_menu(id: String) -> void:
 			f["taught"] = taught
 			f["pupil_lv"] = lv + 0.3
 			LazyFx.g("Friends").add_bond(id, 3, true)
-			LazyFx.g("Journal").add("%s'e %s tekniğini öğrettin." % [f["name"], String(j["name"]).split(" (")[0]], "milestone")
-			Hud.dialog(String(f["name"]), "İzledim hocam... bir kez daha! — Tamam, oldu! Bundan sonra savaşta kullanırım.", [])})
+			LazyFx.g("Journal").add(Lang.f("misc_taught_technique", {"who": Lang.who(f), "who2": Lang.head(String(j["name"]), " (")}), "milestone")
+			Hud.dialog(String(f["name"]), "$misc_i_watched_teacher_once_more$", [])})
 		if opts.size() >= 8:
 			break
 	if opts.is_empty():
-		Hud.dialog(String(f["name"]), "Şu an öğretebileceğiniz bir şey yok hocam (benim doğam: %s, seviyem %d). Önce biraz daha gelişeyim." % [LazyFx.g("Elements").NAMES.get(String(f.get("element", "")), "—"), int(lv)], [])
+		Hud.dialog(String(f["name"]), Lang.f("misc_theres_nothing_can_teach_right", {"element": LazyFx.g("Elements").NAMES.get(String(f.get("element", "")), "—"), "level": int(lv)}), [])
 		return
-	opts.append({"label": "Sonra", "cb": func(): pass})
-	Hud.dialog(String(f["name"]), "Hangi tekniği göstereceksiniz hocam?", opts)
+	opts.append({"label": "$akatsuki_later$", "cb": func(): pass})
+	Hud.dialog(String(f["name"]), "$misc_which_technique_will_show_teacher$", opts)
 
 
 ## İdman maçı bitti (Friends._spar_end): öğrenci gelişir
@@ -218,7 +217,7 @@ static func _grow(f: Dictionary, amt: float) -> void:
 	var nv = before + amt
 	f["pupil_lv"] = nv
 	if int(nv) > int(before):
-		Hud.msg("%s gelişti — Güç %d" % [f["name"], int(nv)], Color(0.7, 0.95, 0.7))
+		Hud.msg(Lang.f("misc_improved_power", {"who": Lang.who(f), "n": int(nv)}), Color(0.7, 0.95, 0.7))
 	chunin_check(f)
 
 
@@ -229,9 +228,9 @@ static func chunin_check(f: Dictionary) -> void:
 		return
 	if float(f.get("pupil_lv", 6.0)) >= CHUNIN_LV and int(f.get("rank", 0)) < 1 and String(f.get("status", "")) == "":
 		f["rank"] = 1
-		f["title"] = "Öğrencin (Chūnin)" if not f.get("child", false) else String(f.get("title", "")) + " (Chūnin)"
-		Hud.banner("%s CHŪNİN OLDU" % String(f["name"]).to_upper(), "Senin öğrencin Chūnin yeleğini giydi." if not f.get("child", false) else "Çocuğun Chūnin yeleğini giydi.", Color(0.7, 0.95, 0.7))
-		LazyFx.g("Journal").add("Öğrencim %s Chūnin oldu." % f["name"], "milestone")
+		f["title"] = "$misc_student_chunin$" if not f.get("child", false) else String(f.get("title", "")) + " (Chūnin)"
+		Hud.banner(Lang.f("misc_became_chunin", {"who": String(f["name"]).to_upper()}), "$misc_student_put_chunin_vest$" if not f.get("child", false) else "$misc_child_put_chunin_vest$", Color(0.7, 0.95, 0.7))
+		LazyFx.g("Journal").add(Lang.f("misc_my_student_became_chunin", {"who": Lang.who(f)}), "milestone")
 
 
 ## Savaşçı arketipi: Friends.arch öğrencinin kendi seviyesini (pupil_lv) ve öğrendiği teknikleri kullanır (idman maçıyla aynı)
@@ -331,7 +330,7 @@ func _process(dt: float) -> void:
 		elif n != null and (not is_instance_valid(n) or n.is_dead()):
 			m["node"] = null
 			m["down"] = RETURN_T
-			Hud.msg("%s yaralandı ve geri çekildi. Biraz sonra yanına döner." % String(LazyFx.g("Friends").all()[m["id"]]["name"]), Color(1, 0.75, 0.5))
+			Hud.msg(Lang.f("misc_was_wounded_fell_back_theyll", {"id": Lang.who(LazyFx.g("Friends").all()[m["id"]])}), Color(1, 0.75, 0.5))
 		elif float(m["down"]) > 0.0:
 			m["down"] = float(m["down"]) - 0.4
 		else:
@@ -359,6 +358,6 @@ func _mission_end_tick() -> void:
 					_grow(f, g)
 					LazyFx.g("Friends").add_bond(id, 3, true)
 			data()["missions"] = int(data().get("missions", 0)) + 1
-			Hud.msg("Öğrencilerin görevden tecrübeyle döndü.", Color(0.7, 0.95, 0.7), 4.0)
+			Hud.msg("$misc_students_returned_from_mission_with$", Color(0.7, 0.95, 0.7), 4.0)
 		_mkey = ""
 		_mdone = 0

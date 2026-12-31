@@ -96,18 +96,7 @@ static func dead_at(p: Vector3) -> bool:
 
 ## "Konoha'dan Kalanlar": ünlü uyumuna göre ek
 static func remains_name(nm: String) -> String:
-	if LazyFx.g("Lang").is_en():
-		return "Remains of %s" % nm
-	var back := true
-	for i in range(nm.length() - 1, -1, -1):
-		var ch = nm.substr(i, 1).to_lower()
-		if ch in ["a", "ı", "o", "u", "ā", "ō", "ū"]:
-			break
-		if ch in ["e", "i", "ö", "ü", "ē", "ī"]:
-			back = false
-			break
-	var hard = nm.substr(nm.length() - 1, 1).to_lower() in ["k", "t", "p", "ç", "ş", "s", "h", "f"]
-	return "%s'%s%s Kalanlar" % [nm, "t" if hard else "d", "an" if back else "en"]
+	return Lang.f("world_remains_of", {"place": nm})
 
 
 static func place_name(vid: String, nm: String) -> String:
@@ -165,7 +154,7 @@ static func bina_yikildi(vid: String, n: int, top: int) -> void:
 		_yikim_doldu(vid)
 	elif n * 2 >= yikim_hedef(top) and int(_yik["soy"]) < 1:
 		_yik["soy"] = 1
-		Hud.msg(LazyFx.g("Lang").t("%s yıkılıyor, halk kaçışıyor.") % vn, Color(1.0, 0.6, 0.35), 6.0)
+		Hud.msg(Lang.tf("world_coming_down_people_fleeing", {"x": vn}), Color(1.0, 0.6, 0.35), 6.0)
 
 
 static func yikim_tamam(vid: String) -> bool:
@@ -183,7 +172,7 @@ static func _yikim_doldu(vid: String) -> void:
 	var e: Node = Orgs.yikim_kage(vid)
 	if e != null:
 		_yik["kg"] = weakref(e)
-		Hud.msg(LazyFx.g("Lang").t("Köyden geriye pek bir şey kalmadı. %s karşına çıkıyor: onu yenersen köy tamamen yok olur!") % Kage.kage_name(vid), Color(1.0, 0.45, 0.3), 8.0)
+		Hud.msg(Lang.tf("world_little_left_village_comes_face_win", {"kage": Kage.kage_name(vid)}), Color(1.0, 0.45, 0.3), 8.0)
 
 
 ## Süren saldırıda köyün yıkılan payı (0..1); saldırı yoksa 0
@@ -215,9 +204,9 @@ static func on_kage_killed(vid: String, by_player: bool) -> void:
 	var vn = String(Game.village(vid).get("name", vid))
 	var left = WorldPeople.clans_left(vid)
 	if left > 0:
-		Hud.msg("%s lidersiz kaldı. Klanları direniyor: bir klan başını ve ninjalarının yarısını kaybedince teslim olur; hepsi dağılırsa köy düşer." % vn, Color(0.95, 0.45, 0.35), 9.0)
+		Hud.msg(Lang.f("world_leaderless_its_clans_resist_clan", {"village": vn}), Color(0.95, 0.45, 0.35), 9.0)
 	else:
-		Hud.msg("%s lidersiz kaldı. Köyde %d kişi daha düşerse köy tamamen yok olur." % [vn, NEED], Color(0.95, 0.45, 0.35), 9.0)
+		Hud.msg(Lang.f("world_leaderless_if_more_people_fall", {"village": vn, "need": NEED}), Color(0.95, 0.45, 0.35), 9.0)
 	check(vid)
 
 
@@ -237,7 +226,7 @@ static func check(vid: String) -> void:
 		destroy(vid)
 	elif left > 0 and left in [20, 10, 5, 3, 1] and int(r.get("told", -1)) != left:
 		r["told"] = left
-		Hud.msg("%s: klanlarından %d ninja kaldı." % [String(Game.village(vid).get("name", vid)), left], Color(0.95, 0.45, 0.35), 6.0)
+		Hud.msg(Lang.f("world_clan_ninja_remain", {"who": String(Game.village(vid).get("name", vid)), "left": left}), Color(0.95, 0.45, 0.35), 6.0)
 
 
 ## Köyde biri senin elinden öldü (Crime kurbanı: köylü, köy ninjası, muhafız)
@@ -281,15 +270,15 @@ static func destroy(vid: String, by := "", yikim := false) -> void:
 	if by != "":
 		r["kage"] = true   # Kage öldü; köy yokken halef seçilmez (yeniden kurulunca seçilir)
 		var kn = Kage.kage_name(vid)
-		WorldDay.kage_leave(vid, "%s köyü yok ederken öldürüldü" % by)
-		LazyFx.g("Journal").add("%s, %s'i yok etti. %s öldü." % [by, vn, kn])
+		WorldDay.kage_leave(vid, Lang.f("world_was_killed_as_destroyed_village", {"text": by}))
+		LazyFx.g("Journal").add(Lang.f("world_destroyed_dead", {"text": by, "village": vn, "text2": kn}))
 	else:
 		if yikim:
-			Hud.news("%s YOK OLDU" % vn.to_upper(), "Evleri başına yıkıldı, Kage'si düştü. Sağ kalanlar kaçtı, geriye yalnız yıkıntılar kaldı.", Color(0.9, 0.2, 0.2))
+			Hud.news(Lang.f("world_has_fallen_2", {"village": vn.to_upper()}), "$world_houses_came_crashing_down_kage_fell$", Color(0.9, 0.2, 0.2))
 		else:
-			Hud.news("%s YOK OLDU" % vn.to_upper(), "Kage'si öldü, halkı düştü. Geriye yalnız yıkıntılar kaldı.", Color(0.9, 0.2, 0.2))
-		LazyFx.g("Journal").add("%s'i yok ettim. Köyden geriye yıkıntı kaldı." % vn, "milestone")
-		TailedBeasts._news("HABER", "%s yok oldu! Köy tek bir ninjanın elinden düştü." % vn)
+			Hud.news(Lang.f("world_has_fallen_2", {"village": vn.to_upper()}), "$world_its_kage_dead_its_people$", Color(0.9, 0.2, 0.2))
+		LazyFx.g("Journal").add(Lang.f("world_i_destroyed_nothing_but_ruins", {"village": vn}), "milestone")
+		TailedBeasts._news("$MENUS_NEWS$", Lang.f("world_has_been_destroyed_village_fell", {"village": vn}))
 		Orgs.add_infamy(3000)
 	if by == "" and Game.world != null and Game.world.get("env") != null and Game.world.env.has_method("screen_flash"):
 		Game.world.env.screen_flash(0.5)
@@ -363,7 +352,7 @@ static func resettle(vid: String) -> void:
 			wp["missing"] = false
 			wp.erase("fall_gone")
 			wp["from_fall"] = vid
-			WorldPeople.log_event(wp, "%s yok olunca %s köyüne sığındı" % [vn, WorldPeople.vname(nv)])
+			WorldPeople.log_event(wp, Lang.f("world_after_was_destroyed_took_refuge", {"village": vn, "village2": WorldPeople.vname(nv)}))
 	var moved: Array = []
 	for f in LazyFx.g("Friends").all().values():
 		if not f is Dictionary or String(f.get("village", "")) != vid or bool(f.get("rogue", false)) or String(f.get("status", "")) in ["öldü", "kaçak"]:
@@ -372,10 +361,10 @@ static func resettle(vid: String) -> void:
 		f["village"] = nv2
 		f.erase("home")   # eski köydeki evi
 		f["from_fall"] = vid
-		LazyFx.g("Friends").log_event(f, "%s yok olunca %s köyüne sığındı" % [vn, WorldPeople.vname(nv2)])
+		LazyFx.g("Friends").log_event(f, Lang.f("world_after_was_destroyed_took_refuge", {"village": vn, "village2": WorldPeople.vname(nv2)}))
 		moved.append("%s (%s)" % [String(f.get("name", "?")), WorldPeople.vname(nv2)])
 	if not moved.is_empty():
-		Hud.msg("Sağ kalan tanıdıkların başka köylere sığındı: %s" % ", ".join(moved.slice(0, 6)), Color(0.85, 0.85, 0.7), 10.0)
+		Hud.msg(Lang.f("world_people_know_who_survived_took", {"slice": ", ".join(moved.slice(0, 6))}), Color(0.85, 0.85, 0.7), 10.0)
 
 
 # ------------------------------------------------------------------ yeniden kurma
@@ -399,11 +388,11 @@ static func ask_rebuild(vid: String) -> void:
 	var ryo = int(Game.profile.get("ryo", 0))
 	var opts = []
 	if ryo >= COST:
-		opts.append({"label": "Köyü yeniden kur (%d Ryō)" % COST, "cb": func(): rebuild(vid)})
+		opts.append({"label": Lang.f("world_rebuild_village_ryo", {"cost": COST}), "cb": func(): rebuild(vid)})
 	else:
-		opts.append({"label": "Yeniden kurmaya paran yetmiyor (%d / %d Ryō)" % [ryo, COST], "cb": func(): Hud.close_dialog()})
-	opts.append({"label": "Yıkıntıları olduğu gibi bırak", "cb": func(): Hud.close_dialog()})
-	Hud.dialog(remains_name(vn), "Sancak direği devrilmiş, altında köyün mührü duruyor. Yeniden kurarsan köy dışından içine doğru inşa edilir; eski klanlar geri gelmez, köyü yeni aileler doldurur ve kurucusu olarak senin adın anılır.", opts)
+		opts.append({"label": Lang.f("world_cant_afford_rebuild_ryo", {"ryo": ryo, "cost": COST}), "cb": func(): Hud.close_dialog()})
+	opts.append({"label": "$world_leave_ruins_as_they$", "cb": func(): Hud.close_dialog()})
+	Hud.dialog(remains_name(vn), "$world_banner_pole_has_fallen_village$", opts)
 
 
 static func rebuild(vid: String) -> void:
@@ -431,9 +420,9 @@ static func rebuild(vid: String) -> void:
 	if fl != null and fl.get_ref() != null:
 		fl.get_ref().queue_free()
 	_flag.erase(vid)
-	Hud.news("%s YENİDEN KURULUYOR" % vn.to_upper(), "Kurucu: %s  •  Yeni aileler: %s" % [String(r["founder"]), ", ".join(PackedStringArray(r["clans"]))], Color(1.0, 0.85, 0.45))
-	LazyFx.g("Journal").add("%s'i yeniden kurdum. Köyün yeni aileleri: %s." % [vn, ", ".join(PackedStringArray(r["clans"]))], "milestone")
-	TailedBeasts._news("HABER", "%s yeniden kuruluyor. Kurucusu: %s." % [vn, String(r["founder"])])
+	Hud.news(Lang.f("world_being_rebuilt", {"village": vn.to_upper()}), Lang.f("world_founder_new_families", {"founder": String(r["founder"]), "clans": ", ".join(PackedStringArray(r["clans"]))}), Color(1.0, 0.85, 0.45))
+	LazyFx.g("Journal").add(Lang.f("world_i_refounded_villages_new_families", {"village": vn, "clans": ", ".join(PackedStringArray(r["clans"]))}), "milestone")
+	TailedBeasts._news("$MENUS_NEWS$", Lang.f("world_being_rebuilt_its_founder", {"village": vn, "founder": String(r["founder"])}))
 	Game.save_soon()
 
 
@@ -461,9 +450,9 @@ static func _npc_rebuild(vid: String) -> void:
 		fl.get_ref().queue_free()
 	_flag.erase(vid)
 	if not bool(r.get("camp_kage", false)):
-		Kage.succeed(vid, "köy yeniden kurulurken seçildi")   # kampta seçilen Kage köyü kurar (ikinci seçim yok)
+		Kage.succeed(vid, "$world_was_chosen_as_village_was$")   # kampta seçilen Kage köyü kurar (ikinci seçim yok)
 	r.erase("camp_kage")
-	TailedBeasts._news("HABER", "%s yeniden kuruluyor: sağ kalanlar yıkıntılara döndü, yeni Kage %s." % [vn, Kage.kage_name(vid)])
+	TailedBeasts._news("$MENUS_NEWS$", Lang.f("world_being_rebuilt_survivors_have_returned", {"village": vn, "village2": Kage.kage_name(vid)}))
 
 
 ## Kurucu (2026-11-29, kullanıcı: "köyü kurdum ama hâlâ kaçak görünüyorum, Kage olmam gerekirken"): sancağa parayı verdiğin an
@@ -492,7 +481,7 @@ static func _found_home(vid: String) -> void:
 		Game.player.rebuild_model()
 	if was_rogue:
 		O.player_pardoned.emit()
-	Hud.msg("Artık kaçak değilsin: %s'in kurucusu olarak anılıyorsun. Köy tamamlanınca yemin edeceksin." % String(rec(vid).get("old_name", Game.village(vid).get("name", vid))), Color(1.0, 0.85, 0.45), 8.0)
+	Hud.msg(Lang.f("world_no_longer_rogue_known_as", {"who": String(rec(vid).get("old_name", Game.village(vid).get("name", vid)))}), Color(1.0, 0.85, 0.45), 8.0)
 
 
 ## Köy tamamlandı: kurucu köydeyse Kage yemin töreni (oyunun Kage töreni); değilse haber + yol işareti
@@ -520,9 +509,9 @@ static func _crown_tick() -> void:
 		elif not bool(r.get("crown_hint", false)):
 			r["crown_hint"] = true
 			var c: Vector3 = center(vid)
-			Game.profile["waypoint"] = [c.x, c.y, c.z, "Yemin töreni"]
+			Game.profile["waypoint"] = [c.x, c.y, c.z, "$world_oath_ceremony$"]
 			Game.profile["track"] = "waypoint"
-			Hud.banner("KÖY TAMAMLANDI", "%s yeniden ayağa kalktı. Yemin edip Kage olmak için köye dön." % String(r.get("old_name", Game.village(vid).get("name", vid))), Color(1.0, 0.85, 0.45))
+			Hud.banner("$world_village_complete$", Lang.f("world_stands_again_return_village_take", {"who": String(r.get("old_name", Game.village(vid).get("name", vid)))}), Color(1.0, 0.85, 0.45))
 
 
 ## Yeniden kurulan köyde tanışılan ninjanın soyadı: köyün yeni ailelerinden
@@ -565,7 +554,7 @@ static func tick(dt: float) -> void:
 			D()[vid0]["kage"] = false
 			D()[vid0]["kills"] = 0
 			LazyFx.g("ClanFolk").undisperse(vid0)
-			Kage.succeed(vid0, "savaşta öldürüldü")
+			Kage.succeed(vid0, "$kage_was_killed_battle$")
 	if not any_down():
 		return
 	var pp: Vector3 = Game.player.global_position
@@ -583,7 +572,7 @@ static func tick(dt: float) -> void:
 			_flag[vid] = weakref(n)
 		if near and vid_at(pp, 1.0) == vid and not bool(_hinted.get(vid, false)):
 			_hinted[vid] = true
-			Hud.msg("Köyü yeniden kurmak için Kage binasının yerindeki devrik sancağa git: üstünde altın bir ışık sütunu yükseliyor.", Color(1.0, 0.85, 0.45), 9.0)
+			Hud.msg("$world_rebuild_village_go_fallen_banner$", Color(1.0, 0.85, 0.45), 9.0)
 		elif not near and have:
 			fl.get_ref().queue_free()
 			_flag.erase(vid)
@@ -605,7 +594,7 @@ static func flag_pos(vid: String) -> Vector3:
 
 class RebuildFlag extends Node3D:
 	var vid := ""
-	var catch_label := "Köyün mührü"
+	var catch_label := "$world_village_seal$"
 
 	func _ready() -> void:
 		add_to_group("catchables")
@@ -642,7 +631,7 @@ class RebuildFlag extends Node3D:
 		beam.position = Vector3(0, 45.0, 0)
 		add_child(beam)
 		var lb = Label3D.new()
-		lb.text = LazyFx.g("Lang").t("Köyü yeniden kur")
+		lb.text = LazyFx.g("Lang").t("$world_rebuild_village$")
 		lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		lb.no_depth_test = true
 		lb.font_size = 64

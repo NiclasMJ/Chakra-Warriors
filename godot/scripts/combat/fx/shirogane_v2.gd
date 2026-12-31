@@ -243,7 +243,7 @@ static func kurohigi_kiki_nihatsu(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 20.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Kurohigi Kiki Nihatsu: Kuroari'nin yutacağı hedef yok", Color(0.75, 0.8, 0.95))
+			Hud.msg("$combat_kurohigi_kiki_nihatsu_no_target$", Color(0.75, 0.8, 0.95))
 		return
 	pj.busy(c, 1.3)
 	var id = "kurohigi_kiki_nihatsu"
@@ -279,7 +279,7 @@ static func kurohigi_kiki_nihatsu(pj, c: Node3D, t: Node3D) -> void:
 		if x == null or p == null or not pj.live(x):
 			return
 		x.create_tween().tween_property(x, "global_position", p.global_position + UP * 0.05, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		Combat.popup_text(p.global_position + UP * 3.2, "Kuroari yuttu!", Color(0.75, 0.8, 0.95))
+		Combat.popup_text(p.global_position + UP * 3.2, "$combat_swallowed_by_kuroari$", Color(0.75, 0.8, 0.95))
 		pj.after(0.18, func(): kapak(p, 0.0, 0.10, 0.04))
 		pj.after(0.33, func():
 			Sfx.play("th_wood", back, 0.9)
@@ -1063,7 +1063,7 @@ static func _devral(pj, c: Node3D, tt: Node3D) -> void:
 	else:
 		pj.st(tt, "bind", dur)
 	pj.st(tt, "stun", 0.3)
-	Combat.popup_text(tt.global_position + Vector3.UP * 2.5, "Kukla oldu!", Color(0.85, 0.72, 1.0))
+	Combat.popup_text(tt.global_position + Vector3.UP * 2.5, "$combat_became_puppet$", Color(0.85, 0.72, 1.0))
 	Sfx.play("seal", c.global_position, 1.3, 0.7)
 	yonet(pj, c, minf(dur, 1.6))
 	emir(pj, c, 0.02)

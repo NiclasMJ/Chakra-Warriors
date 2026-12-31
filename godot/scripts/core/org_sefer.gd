@@ -94,8 +94,7 @@ static func adi(o: Dictionary) -> String:
 
 
 static func yazi(o: Dictionary) -> String:
-	var s: String = L().t(String(o["metin"]))
-	return s % (o["arg"] as Array) if not (o["arg"] as Array).is_empty() else s
+	return Lang.t(Lang.fmt(o["metin"], o["arg"]) if not (o["arg"] as Array).is_empty() else String(o["metin"]))
 
 
 static func bolge(o: Dictionary) -> String:
@@ -117,42 +116,42 @@ static func _uret(amac: String) -> Array:
 	var r2 := randi() % (rutbe() + 1)   # biri en yüksek rütbeden, öbürleri dağınık
 	var hn: Dictionary = WorldPeople.get_p(String(D().get("hain", "")))
 	if not hn.is_empty() and WorldPeople.alive(hn):
-		o.append(_is("hain", _rk(), Missions._near_spot(hq(), 500, 1000, true), "Hainin izi", "%s kasayı alıp kaçmıştı; saklandığı kulübe bulundu.", [String(hn["name"])], {"kisi": String(hn["id"])}))
+		o.append(_is("hain", _rk(), Missions._near_spot(hq(), 500, 1000, true), "$akatsuki_traitors_trail$", "$akatsuki_ran_off_coffer_hut_where_they$", [String(hn["name"])], {"kisi": String(hn["id"])}))
 	for vid in (D().get("ajan", {}) as Dictionary):   # ajanı her örgüt yollayabilir: yakalanınca kurtarma işi hepsinde çıkar
 		var a: Dictionary = D()["ajan"][vid]
 		if a.get("yakalandi", false):
 			var ap: Dictionary = WorldPeople.get_p(String(a["id"]))
-			o.append(_is("ajan_kurtar", _rk(), Missions._near_spot(_koy_xy(String(vid)), 450, 800, true), "Yakalanan ajan", "%s %s'de yakalandı; sorgu için köy dışındaki bir karakola götürdüler. Konuşmadan önce çıkarın.", [String(ap.get("name", "?")), WorldPeople.vname(String(vid))], {"kisi": String(a["id"]), "vid": String(vid)}))
+			o.append(_is("ajan_kurtar", _rk(), Missions._near_spot(_koy_xy(String(vid)), 450, 800, true), "$akatsuki_captured_agent$", "$akatsuki_caught_taken_outpost_outside_village_questioning$", [String(ap.get("name", "?")), WorldPeople.vname(String(vid))], {"kisi": String(a["id"]), "vid": String(vid)}))
 	match amac:
 		"yohei":
-			o.append(_is("kervan", _rk(), Missions._near_spot(hq(), 120, 260, true), "Kervan sözleşmesi", "Bir tüccar malını karşı yerleşime götürecek; yolda haydut var. Ücret kapıda ödenir."))
-			o.append(_is("savunma", _rk(r2), _yer(["hamlet", "farm", "outpost"], 300, 1800), "Köy koruma sözleşmesi", "Küçük bir köy çeteye haraç vermekten bıktı. Akşam yine gelecekler; bu kez karşılarında siz olacaksınız."))
-			o.append(_is("in", _rk(), Missions._near_spot(hq(), 400, 900, true), "Çete temizliği", "Yol kesen bir çetenin ini bulundu. Tüccarlar birliği başlarına para koydu."))
+			o.append(_is("kervan", _rk(), Missions._near_spot(hq(), 120, 260, true), "$akatsuki_caravan_contract$", "$akatsuki_merchant_taking_goods_next_settlement_there$"))
+			o.append(_is("savunma", _rk(r2), _yer(["hamlet", "farm", "outpost"], 300, 1800), "$akatsuki_village_protection_contract$", "$akatsuki_small_village_tired_paying_tribute_gang$"))
+			o.append(_is("in", _rk(), Missions._near_spot(hq(), 400, 900, true), "$akatsuki_clearing_out_gang$", "$akatsuki_den_highway_gang_has_found_merchants$"))
 		"kariudo":
 			o.append_array(_av_isleri())
 		"kakurega":
 			var k := _kovalanan(false)
 			if not k.is_empty():
 				o.append(k)
-			o.append(_is("erzak", _rk(r2), Missions._near_spot(hq(), 250, 600, true), "Erzak kervanı", "Sığınakta ağız çok, çuval az. Köy ambarından çıkan bir araba bu yoldan geçecek: yükünü bize bıraksın."))
-			o.append(_is("izsilme", _rk(), Missions._near_spot(hq(), 300, 700, true), "İz sürücüler", "Av ninjaları sığınağa giden yolu arıyor. Kamplarını bulup dağıtın; buraya kimse varmasın."))
+			o.append(_is("erzak", _rk(r2), Missions._near_spot(hq(), 250, 600, true), "$akatsuki_supply_cart$", "$akatsuki_many_mouths_hideout_few_sacks_cart$"))
+			o.append(_is("izsilme", _rk(), Missions._near_spot(hq(), 300, 700, true), "$akatsuki_trackers$", "$akatsuki_hunter_nin_looking_way_hideout_find$"))
 		"kekkei":
 			var k2 := _kovalanan(true)
 			if not k2.is_empty():
 				o.append(k2)
-			o.append(_is("goz", _rk(), Missions._near_spot(hq(), 400, 900, true), "Çalınan göz", "Bir göz tüccarı, mezardan sökülmüş gözleri kavanozda satıyor. Kampına gizlice girip kavanozu alın; göz ait olduğu klana dönecek."))
-			o.append(_is("avci", _rk(r2), Missions._near_spot(hq(), 400, 900, true), "Kan soyu avcıları", "Kan soyu taşıyanları avlayan bir çete yakında kamp kurdu. Onlar bulmadan siz bulun."))
+			o.append(_is("goz", _rk(), Missions._near_spot(hq(), 400, 900, true), "$akatsuki_stolen_eye$", "$akatsuki_eye_dealer_sells_eyes_dug_out$"))
+			o.append(_is("avci", _rk(r2), Missions._near_spot(hq(), 400, 900, true), "$akatsuki_bloodline_hunters$", "$akatsuki_gang_hunts_bloodline_carriers_has_camped$"))
 		"joho":
-			o.append(_is("belge", _rk(), Missions._near_spot(hq(), 400, 900, true), "Kurye çantası", "Bir köyün kuryesi geceyi kampta geçirecek. Fark edilmeden çantasındaki yazıları alın."))
+			o.append(_is("belge", _rk(), Missions._near_spot(hq(), 400, 900, true), "$akatsuki_couriers_bag$", "$akatsuki_village_courier_spending_night_camp_take$"))
 		"kakumei":
 			var t := String(D().get("target", ""))
 			if t != "":
 				var vn := WorldPeople.vname(t)
-				o.append(_is("bildiri", _rk(r2), Missions._near_spot(_koy_xy(t), 20, 60), "Gece bildirileri", "Gece %s sokaklarına bildiri asın: halk Kage'nin neyi sakladığını okusun. Yakalanmayın.", [vn], {"vid": t, "destek": 12}))
+				o.append(_is("bildiri", _rk(r2), Missions._near_spot(_koy_xy(t), 20, 60), "$akatsuki_night_leaflets$", "$akatsuki_put_up_leaflets_streets_night_let$", [vn], {"vid": t, "destek": 12}))
 				var kus := _kuskun(t)
 				if not kus.is_empty():
-					o.append(_is("kuskun", _rk(r2), Missions._near_spot(_koy_xy(t), 420, 700, true), "Gizli buluşma", "%s köyünden soğumuş. Surların dışında, gece buluşmayı kabul etti. Onu kazanırsan içeride bir gözümüz olur.", [String(kus["name"])], {"vid": t, "kisi": String(kus["id"]), "destek": 18}))
-				o.append(_is("depo", _rk(), Missions._near_spot(_koy_xy(t), 420, 800, true), "Silah deposu", "%s muhafızlarının silahları köy dışındaki bir depoda. Patlayıcı mühür yapıştırın; darbe günü daha az kılıç çeksinler.", [vn], {"vid": t, "destek": 10, "depo": true}))
+					o.append(_is("kuskun", _rk(r2), Missions._near_spot(_koy_xy(t), 420, 700, true), "$akatsuki_secret_meeting_2$", "$akatsuki_has_grown_cold_towards_village_agreed$", [String(kus["name"])], {"vid": t, "kisi": String(kus["id"]), "destek": 18}))
+				o.append(_is("depo", _rk(), Missions._near_spot(_koy_xy(t), 420, 800, true), "$akatsuki_weapon_store$", "$akatsuki_weapons_guards_store_outside_village_stick$", [vn], {"vid": t, "destek": 10, "depo": true}))
 	return o
 
 
@@ -180,8 +179,8 @@ static func _kovalanan(kan: bool) -> Dictionary:
 	if best.is_empty():
 		return {}
 	var vn := WorldPeople.vname(String(best["village"]))
-	return _is("kovalanan", _rk(), Missions._near_spot(hq(), 350, 850, true), "Avlanan kan soyu" if kan else "Kovalanan kaçak",
-		"%s (%s) canını kurtarmaya çalışıyor: kan soyunu isteyenler peşinde. Yetişirseniz bize katılabilir." if kan else "%s (%s) kaçıyor, av ninjaları ensesinde. Yetişirseniz sığınakta bir yeri olur.",
+	return _is("kovalanan", _rk(), Missions._near_spot(hq(), 350, 850, true), "$akatsuki_hunted_bloodline$" if kan else "$akatsuki_hunted_rogue$",
+		"$akatsuki_running_their_life_people_who_want$" if kan else "$akatsuki_run_hunter_nin_right_behind_if$",
 		[String(best["name"]), vn], {"kisi": String(best["id"]), "vid": String(best["village"])})
 
 
@@ -216,11 +215,11 @@ static func _av_isleri() -> Array:
 	var nm := TailedBeasts._bname(bid)
 	var rk := "A" if rutbe() < 3 else "S"
 	if not (D().get("iz", []) as Array).has(bid):
-		o.append(_is("iz", "B", Missions._near_spot([m.x, m.y], 520, 700, true), "İz sürme", "%s'nin geçtiği yerleri okuyun: devrilen ağaç, yanık toprak, iz. Nereden geçtiğini bilmeden kapan kurulmaz.", [nm], {"canavar": bid}))
+		o.append(_is("iz", "B", Missions._near_spot([m.x, m.y], 520, 700, true), "$akatsuki_tracking_2$", "$akatsuki_read_places_passed_through_fallen_trees$", [nm], {"canavar": bid}))
 	elif not (D().get("kapan", []) as Array).has(bid):
-		o.append(_is("kapan", "B", Missions._near_spot([m.x, m.y], 60, 90), "Zincir kapanı", "%s'nin yoluna dört mühür kazığı çakın. Dövüş kapanın içinde geçerse avcılar zincirleri tutar, canavar ağırlaşır.", [nm], {"canavar": bid}))
+		o.append(_is("kapan", "B", Missions._near_spot([m.x, m.y], 60, 90), "$akatsuki_chain_trap$", "$akatsuki_drive_four_seal_stakes_into_path$", [nm], {"canavar": bid}))
 	var ka: Array = D().get("kapan", [])
-	o.append(_is("av", rk, [m.x, m.y], "Büyük av", "%s'nin karşısına çıkın. Yere serince mührü sen vuracaksın.%s", [nm, L().t(" Kapan kurulu.") if ka.has(bid) else L().t(" Kapan kurulmadı: canavar bütün gücüyle dövüşür.")], {"canavar": bid, "guc": 900, "kasa": 0}))
+	o.append(_is("av", rk, [m.x, m.y], "$akatsuki_great_hunt$", "$akatsuki_face_when_bring_down_will_place$", [nm, L().t("$akatsuki_trap_set$") if ka.has(bid) else L().t("$akatsuki_no_trap_set_beast_fights_full$")], {"canavar": bid, "guc": 900, "kasa": 0}))
 	return o
 
 
@@ -237,71 +236,71 @@ static func _gorev(o: Dictionary) -> Dictionary:
 			var son = Missions._poi(["hamlet", "inn", "town", "settlement"], y, 2200.0)
 			if son == null or Vector2(son[0], son[1]).distance_to(Vector2(y[0], y[1])) < 250.0:
 				son = Missions._near_spot(y, 450, 800, true)
-			var t: Dictionary = Missions._npc("tuccar", ["Tüccar Kinbei", "Tüccar Mosuke", "Tüccar Tatsugorō"].pick_random(), "merchant")
+			var t: Dictionary = Missions._npc("tuccar", ["$akatsuki_merchant_kinbei$", "$akatsuki_merchant_mosuke$", "$akatsuki_merchant_tatsugoro$"].pick_random(), "merchant")
 			var kim := "bandit" if rk in ["C", "B"] else "rogue"
 			m["steps"] = [
-				{"kind": "talk", "at": y, "npc": t, "cart": true, "text": L().t("%s ile buluş.") % L().t(String(t["name"])), "say": L().t("Demek adı dilden dile dolaşan örgüt sizsiniz. Paramı köy ninjasına değil size veriyorum; pişman etmeyin.")},
-				{"kind": "escort", "npc_id": "tuccar", "from": y, "to": son, "ambush": [[0.3, kim, 3], [0.7, kim, n]], "text": L().t("Kervanı adamlarınla koru.")},
-				{"kind": "talk", "npc_id": "tuccar", "pay": "pouch", "text": L().t("Ücreti al."), "say": L().t("Bir çuvalım bile eksilmedi. Bu yolda artık yalnız sizi tutarım; öbür tüccarlara da söylerim.")}]
+				{"kind": "talk", "at": y, "npc": t, "cart": true, "text": Lang.tf("missions_meet", {"who": L().t(String(t["name"]))}), "say": L().t("$akatsuki_so_organization_everyone_talks_about_im$")},
+				{"kind": "escort", "npc_id": "tuccar", "from": y, "to": son, "ambush": [[0.3, kim, 3], [0.7, kim, n]], "text": L().t("$akatsuki_protect_caravan_people$")},
+				{"kind": "talk", "npc_id": "tuccar", "pay": "pouch", "text": L().t("$akatsuki_collect_payment$"), "say": L().t("$akatsuki_not_single_sack_missing_now_hire$")}]
 		"savunma":
-			var e: Dictionary = Missions._npc("muhtar", ["Muhtar Yahei", "Muhtar Otsune", "Muhtar Denshichi"].pick_random(), "elder")
+			var e: Dictionary = Missions._npc("muhtar", ["$akatsuki_headman_yahei$", "$akatsuki_headman_otsune$", "$akatsuki_headman_denshichi$"].pick_random(), "elder")
 			m["steps"] = [
-				{"kind": "talk", "at": y, "npc": e, "text": L().t("%s ile konuş.") % L().t(String(e["name"])), "say": L().t("Büyük köyler mektubumuza cevap bile vermedi. Siz geldiniz. Akşama burada olurlar, ne gerekiyorsa söyleyin.")},
-				{"kind": "defend", "at": y, "enemy": "bandit" if rk in ["C", "B"] else "rogue", "waves": [n, n, n + 1], "barricade": true, "text": L().t("Çeteyi köye sokma.")},
-				{"kind": "talk", "npc_id": "muhtar", "pay": "pouch", "text": L().t("%s ile konuş.") % L().t(String(e["name"])), "say": L().t("Çocuklar sancağınızı kapıya çizmiş. Topladığımız bu; azsa da içten.")}]
+				{"kind": "talk", "at": y, "npc": e, "text": Lang.tf("missions_talk", {"who": L().t(String(e["name"]))}), "say": L().t("$akatsuki_great_villages_didnt_even_answer_our$")},
+				{"kind": "defend", "at": y, "enemy": "bandit" if rk in ["C", "B"] else "rogue", "waves": [n, n, n + 1], "barricade": true, "text": L().t("$akatsuki_keep_gang_out_village$")},
+				{"kind": "talk", "npc_id": "muhtar", "pay": "pouch", "text": Lang.tf("missions_talk", {"who": L().t(String(e["name"]))}), "say": L().t("$akatsuki_children_painted_banner_door_what_we$")}]
 		"in", "avci", "izsilme":
 			var kim2: String = "bandit" if String(o["tur"]) == "in" and rk in ["C", "B"] else "rogue"
-			var bas: String = {"in": "Çete Başı", "avci": "Avcı Başı", "izsilme": "İz Sürücü Başı"}[String(o["tur"])]
-			var s := {"kind": "kill", "at": y, "enemy": kim2, "n": n, "camp": true, "boss": {"name": bas, "hp": 700.0, "level": int(KISI_GUC[rk]), "power": 2.2}, "text": L().t("Kampı dağıt, başlarındakini indir.")}
+			var bas: String = {"in": "$akatsuki_gang_leader$", "avci": "$akatsuki_head_hunter$", "izsilme": "$akatsuki_head_tracker$"}[String(o["tur"])]
+			var s := {"kind": "kill", "at": y, "enemy": kim2, "n": n, "camp": true, "boss": {"name": bas, "hp": 700.0, "level": int(KISI_GUC[rk]), "power": 2.2}, "text": L().t("$akatsuki_break_up_camp_take_down_leader$")}
 			if String(o["tur"]) == "izsilme":
 				s["uniform"] = String(Orgs.flags().get("rogue_from", Progress.home()))
-				s["ename"] = "Av Ninjası"
+				s["ename"] = "$talk_hunter_nin$"
 			m["steps"] = [s, _don()]
 		"hain":
-			m["steps"] = [{"kind": "kill", "at": y, "enemy": "rogue", "n": 1, "boss": {"person": String(o["kisi"])}, "text": L().t("%s'yi bul ve hesap sor.") % String(kisi.get("name", "?"))}, _don()]
+			m["steps"] = [{"kind": "kill", "at": y, "enemy": "rogue", "n": 1, "boss": {"person": String(o["kisi"])}, "text": Lang.tf("akatsuki_find_settle_score", {"who": String(kisi.get("name", "?"))})}, _don()]
 		"erzak":
 			m["steps"] = [
-				{"kind": "kill", "at": y, "enemy": "rogue", "n": n, "ename": "Ambar Koruması", "text": L().t("Arabanın korumalarını etkisiz hâle getir.")},
-				{"kind": "collect", "at": y, "n": 4, "item": "herb", "work": "sack", "label": L().t("[F] Çuvalı omuzla"), "spread": 6, "text": L().t("Çuvalları topla (4).")}, _don()]
+				{"kind": "kill", "at": y, "enemy": "rogue", "n": n, "ename": "$akatsuki_store_guard$", "text": L().t("$akatsuki_take_out_guards_cart$")},
+				{"kind": "collect", "at": y, "n": 4, "item": "herb", "work": "sack", "label": L().t("$akatsuki_shoulder_sack$"), "spread": 6, "text": L().t("$akatsuki_collect_sacks_4$")}, _don()]
 		"kovalanan", "ajan_kurtar":
 			var h: Dictionary = Missions._npc("kisi", String(kisi.get("name", "Kaçak")), "hostage")
 			h["look"] = WorldPeople.look_of(kisi)
 			var kv: bool = String(o["tur"]) == "ajan_kurtar"
 			var uni := String(o.get("vid", ""))
 			m["steps"] = [
-				{"kind": "kill", "at": y, "enemy": "rogue", "n": n, "camp": true, "uniform": uni, "ename": "Karakol Nöbetçisi" if kv else "Av Ninjası", "hostage": h, "text": L().t("%s'yi tutanları yen.") % h["name"]},
-				{"kind": "talk", "npc_id": "kisi", "text": L().t("%s'nin iplerini çöz.") % h["name"], "say": L().t("Tek kelime etmedim. Biliyordum, geleceğinizi biliyordum." if kv else "Beni neden kurtardınız? ...Kimse kimseyi bedavaya kurtarmaz. Söyle, ne istiyorsun?"), "then": "follow"},
-				{"kind": "goto", "at": hq(), "r": 16.0, "name": L().t("Sığınak"), "text": L().t("%s'yi sığınağa getir.") % h["name"]}]
+				{"kind": "kill", "at": y, "enemy": "rogue", "n": n, "camp": true, "uniform": uni, "ename": "$missions_checkpoint_guard$" if kv else "$talk_hunter_nin$", "hostage": h, "text": Lang.tf("akatsuki_defeat_ones_holding", {"who": h["name"]})},
+				{"kind": "talk", "npc_id": "kisi", "text": Lang.tf("akatsuki_untie", {"who": h["name"]}), "say": L().t("$akatsuki_didnt_say_word_knew_knew_would$" if kv else "$akatsuki_why_did_save_nobody_saves_anybody$"), "then": "follow"},
+				{"kind": "goto", "at": hq(), "r": 16.0, "name": L().t("$menus_hideout$"), "text": Lang.tf("akatsuki_bring_hideout", {"who": h["name"]})}]
 		"goz":
-			m["steps"] = [{"kind": "stealth", "at": y, "enemy": "rogue", "n": n, "goal": L().t("Göz kavanozunu al"), "text": L().t("Fark edilmeden kavanozu al (kırmızı görüş alanlarından uzak dur).")}, _don()]
+			m["steps"] = [{"kind": "stealth", "at": y, "enemy": "rogue", "n": n, "goal": L().t("$akatsuki_take_eye_jar$"), "text": L().t("$akatsuki_take_jar_without_being_noticed_stay$")}, _don()]
 		"belge":
-			m["steps"] = [{"kind": "stealth", "at": y, "enemy": "rogue", "n": n, "goal": L().t("Kurye çantasını al"), "text": L().t("Fark edilmeden kuryenin çantasını al.")}, _don()]
+			m["steps"] = [{"kind": "stealth", "at": y, "enemy": "rogue", "n": n, "goal": L().t("$akatsuki_take_couriers_bag$"), "text": L().t("$akatsuki_take_couriers_bag_without_being_noticed$")}, _don()]
 		"bildiri":
 			m["steps"] = [
-				{"kind": "goto", "at": y, "r": 30.0, "night": true, "name": WorldPeople.vname(String(o["vid"])), "text": L().t("Gece olunca köye gir.")},
-				{"kind": "points", "at": y, "n": 5, "spread": 45, "label": L().t("[F] Bildiri as"), "text": L().t("Duvarlara bildiri as (5).")}, _don()]
+				{"kind": "goto", "at": y, "r": 30.0, "night": true, "name": WorldPeople.vname(String(o["vid"])), "text": L().t("$akatsuki_enter_village_night$")},
+				{"kind": "points", "at": y, "n": 5, "spread": 45, "label": L().t("$akatsuki_put_up_leaflet$"), "text": L().t("$akatsuki_put_up_leaflets_walls_5$")}, _don()]
 		"kuskun":
 			var kn: Dictionary = Missions._npc("kuskun", String(kisi.get("name", "?")), "ninja")
 			kn["look"] = WorldPeople.look_of(kisi)
 			m["steps"] = [
-				{"kind": "talk", "at": y, "night": true, "npc": kn, "text": L().t("%s ile gizlice buluş.") % kn["name"], "say": L().t("Yalnız geldim. Köyümü satmıyorum; onu şu koltuktakinden kurtarmak istiyorum. Bana neden güveneyim?"),
+				{"kind": "talk", "at": y, "night": true, "npc": kn, "text": Lang.tf("akatsuki_meet_secret", {"who": kn["name"]}), "say": L().t("$akatsuki_came_alone_im_not_selling_village$"),
 					"choices": [
-						{"label": L().t("Köyün senin kalacak. Ben yalnız Kage'yi indireceğim."), "pass_flag": "kazandi", "reply": L().t("...O zaman gece nöbetini kimin tuttuğunu size ben söylerim."), "reply_bad": L().t("Güzel laf. Ama gözlerin başka söylüyor.")},
-						{"label": L().t("Bizimle gelirsen adın unutulmaz."), "fight": true, "reply_bad": L().t("Ad mı? Ben evimi istiyorum. Sizi buradan sağ çıkarmam!")}]},
-				{"kind": "kill", "at": y, "at_npc": "kuskun", "enemy": "rogue", "uniform": String(o["vid"]), "n": 2, "skip_if": "kazandi", "ename": "Köy Ninjası", "text": L().t("Pusudan sağ çık.")}, _don()]
+						{"label": L().t("$akatsuki_village_stays_yours_will_only_bring$"), "pass_flag": "kazandi", "reply": L().t("$akatsuki_then_ill_one_tell_who_stands$"), "reply_bad": L().t("$akatsuki_nice_words_but_eyes_say_something$")},
+						{"label": L().t("$akatsuki_come_us_name_will_never_forgotten$"), "fight": true, "reply_bad": L().t("$akatsuki_name_want_home_wont_let_leave$")}]},
+				{"kind": "kill", "at": y, "at_npc": "kuskun", "enemy": "rogue", "uniform": String(o["vid"]), "n": 2, "skip_if": "kazandi", "ename": "$akatsuki_village_ninja$", "text": L().t("$akatsuki_survive_ambush$")}, _don()]
 		"depo":
 			m["steps"] = [
-				{"kind": "points", "at": y, "n": 4, "spread": 14, "label": L().t("[F] Patlayıcı mühür yapıştır"), "fx": "tag", "work": "tag", "camp": true, "guards": {"enemy": "rogue", "n": 3}, "text": L().t("Silah sandıklarına mühür yapıştır (4).")},
-				{"kind": "goto", "at": Missions._near_spot(y, 70, 90), "r": 10.0, "name": L().t("Güvenli mesafe"), "boom": y, "text": L().t("Uzaklaş ve mühürleri patlat!")}, _don()]
+				{"kind": "points", "at": y, "n": 4, "spread": 14, "label": L().t("$missions_f_stick_explosive_seal$"), "fx": "tag", "work": "tag", "camp": true, "guards": {"enemy": "rogue", "n": 3}, "text": L().t("$akatsuki_stick_tags_weapon_crates_4$")},
+				{"kind": "goto", "at": Missions._near_spot(y, 70, 90), "r": 10.0, "name": L().t("$akatsuki_safe_distance$"), "boom": y, "text": L().t("$akatsuki_get_clear_set_off_tags$")}, _don()]
 		"iz":
-			m["steps"] = [{"kind": "collect", "at": y, "n": 3, "item": "herb", "work": "clue", "spread": 40, "clues": ["prints", "ash", "prints"], "finds": [L().t("Bir evin sığacağı büyüklükte ayak izi."), L().t("Toprak cam gibi yanmış: Kuyruklu Canavar Topu."), L().t("İzler hep aynı geçitten dönüyor. Kapan yeri burası.")], "label": L().t("[F] İzi oku"), "text": L().t("Canavarın izlerini oku (3).")}, _don()]
+			m["steps"] = [{"kind": "collect", "at": y, "n": 3, "item": "herb", "work": "clue", "spread": 40, "clues": ["prints", "ash", "prints"], "finds": [L().t("$akatsuki_footprint_big_enough_hold_house$"), L().t("$akatsuki_soil_burnt_glass_tailed_beast_ball$"), L().t("$akatsuki_tracks_always_turn_back_same_pass$")], "label": L().t("$world_read_tracks$"), "text": L().t("$akatsuki_read_beasts_tracks_3$")}, _don()]
 		"kapan":
-			m["steps"] = [{"kind": "points", "at": y, "n": 4, "spread": 26, "label": L().t("[F] Mühür kazığını çak"), "text": L().t("Dört köşeye zincirli mühür kazığı çak (4).")}]
+			m["steps"] = [{"kind": "points", "at": y, "n": 4, "spread": 26, "label": L().t("$akatsuki_drive_seal_stake$"), "text": L().t("$akatsuki_drive_chained_seal_stakes_into_four$")}]
 	return m
 
 
 static func _don() -> Dictionary:
-	return {"kind": "goto", "at": hq(), "r": 16.0, "name": L().t("Sığınak"), "text": L().t("Adamlarınla sığınağa dön.")}
+	return {"kind": "goto", "at": hq(), "r": 16.0, "name": L().t("$menus_hideout$"), "text": L().t("$akatsuki_return_hideout_people$")}
 
 
 # ------------------------------------------------------------------ yola çıkış
@@ -316,12 +315,12 @@ static func oran(o: Dictionary, ids: Array) -> float:
 
 static func yargi(r: float) -> Array:
 	if r >= 1.15:
-		return [L().t("Güçleri yeter"), Color(0.6, 0.9, 0.6)]
+		return [L().t("$akatsuki_strong_enough$"), Color(0.6, 0.9, 0.6)]
 	if r >= 0.8:
-		return [L().t("Sınırda: yaralı verirler"), Color(0.95, 0.85, 0.5)]
+		return [L().t("$akatsuki_edge_some_will_wounded$"), Color(0.95, 0.85, 0.5)]
 	if r >= 0.5:
-		return [L().t("Yetmez: eli boş dönerler"), Color(0.95, 0.6, 0.45)]
-	return [L().t("Ölüme yollarsın"), Color(0.95, 0.35, 0.3)]
+		return [L().t("$akatsuki_not_enough_theyll_come_back_empty$"), Color(0.95, 0.6, 0.45)]
+	return [L().t("$akatsuki_youd_sending_them_die$"), Color(0.95, 0.35, 0.3)]
 
 
 static func _cikar(o: Dictionary) -> void:
@@ -333,9 +332,9 @@ static func _cikar(o: Dictionary) -> void:
 ## Sen de gidiyorsun: üyeler yanında. Dönen yazı boş değilse gidilemiyor.
 static func basina_gec(o: Dictionary, ids: Array) -> String:
 	if not aktif().is_empty() or not Missions.active().is_empty():
-		return L().t("Önce elindeki işi bitir.")
+		return L().t("$family_finish_what_youre_doing_first$")
 	if Missions.quiet():
-		return L().t("Şu an yola çıkılmaz.")
+		return L().t("$akatsuki_cant_set_out_right_now$")
 	_cikar(o)
 	D()["aktif"] = {"is": o, "ids": ids.duplicate(), "t": Aging.clock()}
 	var w: Vector3 = Game.from_map(Vector2(float(o["yer"][0]), float(o["yer"][1])))
@@ -350,13 +349,13 @@ static func basina_gec(o: Dictionary, ids: Array) -> String:
 
 static func yolla(o: Dictionary, ids: Array) -> String:
 	if ids.is_empty():
-		return L().t("Kim gidecek? En az bir üye seç.")
+		return L().t("$akatsuki_who_going_pick_least_one_member$")
 	_cikar(o)
 	var yol := Vector2(float(o["yer"][0]), float(o["yer"][1])).distance_to(Vector2(hq()[0], hq()[1]))
 	var sure := clampf(180.0 + yol * 0.25, 240.0, 900.0)
 	(D().get_or_add("yolda", []) as Array).append({"is": o, "ids": ids.duplicate(), "t0": Aging.clock(), "t1": Aging.clock() + sure})
 	var ad: String = " & ".join(PackedStringArray(ids.map(func(x): return String(WorldPeople.get_p(String(x)).get("name", "?")))))
-	return L().t("%s yola çıktı: %s, %s. Oraya gidersen onları iş başında bulursun.") % [ad, adi(o), bolge(o)]
+	return Lang.tf("akatsuki_set_out_go_there_youll_find", {"who": ad, "x": adi(o), "x2": bolge(o)})
 
 
 # ------------------------------------------------------------------ yanındaki üyeler
@@ -417,10 +416,10 @@ static func _dusen_tick(dt: float) -> void:
 			e.team = "neutral"
 			e.target = null
 			e.model.play("kneel", 0.2, 1.0, true)
-			var it := {"pos": e.global_position, "radius": 2.6, "kind": "porg_sar", "pid": pid, "label": L().t("[F] %s'nin yarasını sar") % String(e.display_name)}
+			var it := {"pos": e.global_position, "radius": 2.6, "kind": "porg_sar", "pid": pid, "label": Lang.tf("akatsuki_bandage", {"display_name": String(e.display_name)})}
 			Interact.add(it)
 			_dusen[pid] = {"t": KAN, "item": it}
-			Hud.msg(L().t("%s düştü! Yarasını sarmazsan ölecek.") % String(e.display_name), Color(1.0, 0.45, 0.4), 6.0)
+			Hud.msg(Lang.tf("akatsuki_down_they_will_die_unless_bandage", {"display_name": String(e.display_name)}), Color(1.0, 0.45, 0.4), 6.0)
 		elif _dusen.has(pid):
 			var r: Dictionary = _dusen[pid]
 			r["t"] = float(r["t"]) - dt
@@ -429,7 +428,7 @@ static func _dusen_tick(dt: float) -> void:
 				_kalk(pid)
 				e.remove_meta("spare")
 				e.take_hit({"dmg": e.max_hp, "attacker": null})
-				_kayip(WorldPeople.get_p(pid), L().t("%s seferinde öldü") % String(D()["name"]))
+				_kayip(WorldPeople.get_p(pid), Lang.tf("akatsuki_died_expedition", {"who": String(D()["name"])}))
 
 
 static func _kalk(pid: String) -> void:
@@ -446,7 +445,7 @@ static func sar(pid: String) -> void:
 	p["hurt_t"] = Aging.clock() + YARA
 	bag(p, 12)
 	Sfx.play("cloth", Game.player.global_position)
-	Hud.msg(L().t("%s: \"Beni bırakmadın... Bunu unutmam.\" (Sığınakta iyileşecek.)") % String(p["name"]), Color(0.75, 0.95, 0.75), 6.0)
+	Hud.msg(Lang.tf("akatsuki_didnt_leave_wont_forget_they_will", {"who": String(p["name"])}), Color(0.75, 0.95, 0.75), 6.0)
 	_gonder(pid)
 
 
@@ -528,7 +527,7 @@ static func bitir(o: Dictionary, ids: Array, ok: bool, lider: bool) -> void:
 			for id in iki:
 				bag(WorldPeople.get_p(String(id)), 12)
 			d.erase("ikili")
-			Hud.msg(L().t("%s ile %s dönüş yolunda ilk kez birlikte güldü.") % [String(WorldPeople.get_p(String(iki[0]))["name"]), String(WorldPeople.get_p(String(iki[1]))["name"])], Color(0.8, 0.95, 0.8), 6.0)
+			Hud.msg(Lang.tf("akatsuki_laughed_together_first_time_way_back", {"who": String(WorldPeople.get_p(String(iki[0]))["name"]), "who2": String(WorldPeople.get_p(String(iki[1]))["name"])}), Color(0.8, 0.95, 0.8), 6.0)
 		d["un"] = un() + int(UN[String(o["rk"])])
 		d["basari"] = int(d.get("basari", 0)) + 1
 		_ozel(o)
@@ -537,7 +536,7 @@ static func bitir(o: Dictionary, ids: Array, ok: bool, lider: bool) -> void:
 	var giren := int(int(o["kasa"]) * (1.0 - float(LazyFx.g("OrgHayat").PAY[LazyFx.g("OrgHayat").pay_i()][1]))) if ok else 0
 	(d.get_or_add("rapor", []) as Array).append({"ad": String(o["ad"]), "ok": ok, "kim": adlar, "kasa": giren, "lider": lider})
 	if ok and lider:
-		Hud.banner(L().t("SEFER TAMAM"), L().t("%s. Kasaya %d Ryō girdi, %s'nin adı duyuluyor.") % [adi(o), giren, String(d["name"])], Color(0.95, 0.8, 0.5))
+		Hud.banner(L().t("$akatsuki_expedition_complete$"), Lang.tf("akatsuki_ryo_went_into_coffer_name_spreading", {"x": adi(o), "n": giren, "who": String(d["name"])}), Color(0.95, 0.8, 0.5))
 	Game.save_soon()
 
 
@@ -549,12 +548,12 @@ static func _ozel(o: Dictionary) -> void:
 		"kovalanan":
 			if not p.is_empty() and WorldPeople.alive(p):
 				if not WorldPeople.is_rogue(p):
-					WorldPeople.defect(p, "kendisini kurtaran %s örgütüne sığındı" % String(d["name"]))
+					WorldPeople.defect(p, Lang.f("akatsuki_took_refuge_organization_saved_them", {"who": String(d["name"])}))
 				if PO().members().size() < PO().MAX:
 					p["porg"] = true
 					bag(p, 20)
 					(d["members"] as Array).append(String(p["id"]))
-					WorldPeople.log_event(p, "%s örgütüne katıldı" % String(d["name"]))
+					WorldPeople.log_event(p, Lang.f("misc_joined_organization", {"text": String(d["name"])}))
 				else:
 					(d.get_or_add("siginan", []) as Array).append(String(p["id"]))
 		"ajan_kurtar":
@@ -580,7 +579,7 @@ static func _ozel(o: Dictionary) -> void:
 			if String(o["tur"]) == "kuskun" and not p.is_empty():
 				d["icerden"] = String(p["id"])
 				p["loyalty"] = mini(int(p.get("loyalty", 50)), 10)
-			Hud.msg(L().t("%s'de destek: %d / 100") % [WorldPeople.vname(String(o["vid"])), int(d["destek"])], Color(0.95, 0.8, 0.5), 6.0)
+			Hud.msg(Lang.tf("akatsuki_support_100", {"village": WorldPeople.vname(String(o["vid"])), "n": int(d["destek"])}), Color(0.95, 0.8, 0.5), 6.0)
 		"iz":
 			(d.get_or_add("iz", []) as Array).append(String(o["canavar"]))
 			d.erase("isler")
@@ -606,7 +605,7 @@ static func _av_tick() -> void:
 		return
 	var b = TailedBeasts.spawned.get(bid)
 	if not is_instance_valid(b) and not st in ["wild", "free"]:   # sen yoldayken başkası mühürledi
-		Hud.msg(L().t("%s artık orada değil: başkası senden önce mühürledi. Yeni bir av seç.") % TailedBeasts._bname(bid), Color(1.0, 0.7, 0.45), 6.0)
+		Hud.msg(Lang.tf("akatsuki_no_longer_there_someone_sealed_before", {"beast": TailedBeasts._bname(bid)}), Color(1.0, 0.7, 0.45), 6.0)
 		bitir(a["is"], a["ids"], false, true)
 		D().erase("aktif")
 		D()["hunt"] = ""
@@ -635,7 +634,7 @@ static func darbe_isi() -> Dictionary:
 		return {}
 	var at: Vector3 = LazyFx.g("VillageFall").flag_pos(t)
 	var m: Vector2 = Game.to_map(at)
-	return _is("darbe", "S", [m.x, m.y], "Darbe", "%s Kage'sini makamının kapısında devirin. Halkın desteği arttıkça karşınıza daha az muhafız çıkar.", [WorldPeople.vname(t)], {"vid": t, "guc": PO()._need(t), "kasa": 0})
+	return _is("darbe", "S", [m.x, m.y], "$akatsuki_coup$", "$akatsuki_bring_down_kage_door_their_office$", [WorldPeople.vname(t)], {"vid": t, "guc": PO()._need(t), "kasa": 0})
 
 
 static func _darbe_tick() -> void:
@@ -665,7 +664,7 @@ static func _darbe_tick() -> void:
 		k.home = k.global_position
 		_darbe = {"vid": vid, "kage": k, "muhafiz": muh}
 		Hud.boss_bar(k)
-		Hud.banner(L().t("DARBE"), L().t("%s makamının önünde: %s ve %d muhafız.") % [WorldPeople.vname(vid), Kage.kage_name(vid), muh.size()], Color(0.95, 0.35, 0.3))
+		Hud.banner(L().t("$clans_coup_banner$"), Lang.tf("akatsuki_front_kage_office_guards", {"village": WorldPeople.vname(vid), "kage": Kage.kage_name(vid), "n": muh.size()}), Color(0.95, 0.35, 0.3))
 		return
 	if pl.is_dead():
 		_darbe_son(false)
@@ -699,7 +698,7 @@ static func _darbe_son(ok: bool) -> void:
 		D()["depo"] = 0
 	else:
 		D()["destek"] = maxi(0, int(D().get("destek", 0)) - 30)
-		Hud.banner(L().t("DARBE BASTIRILDI"), L().t("%s makamı ayakta. Köydeki destekçilerin saklanıyor.") % WorldPeople.vname(vid), Color(0.9, 0.3, 0.25))
+		Hud.banner(L().t("$clans_coup_suppressed$"), Lang.tf("akatsuki_kage_office_still_stands_supporters_village", {"village": WorldPeople.vname(vid)}), Color(0.9, 0.3, 0.25))
 	bitir(a["is"], a["ids"], ok, true)
 
 
@@ -724,12 +723,12 @@ static func _yolda_tick(dt: float) -> void:
 			if r < 1.15 and not ids.is_empty():
 				var zayif: Dictionary = WorldPeople.get_p(String(ids[-1]))
 				if r < 0.5:
-					_kayip(zayif, L().t("%s seferinde öldü") % String(D()["name"]))
+					_kayip(zayif, Lang.tf("akatsuki_died_expedition", {"who": String(D()["name"])}))
 				else:
 					zayif["hurt_t"] = Aging.clock() + YARA
 			yl.erase(y)
 			bitir(o, ids, r >= 0.8, false)
-			Hud.msg(L().t("Takımın döndü: %s. Sığınakta anlatacaklar.") % adi(o), Color(0.95, 0.8, 0.5), 6.0)
+			Hud.msg(Lang.tf("akatsuki_team_back_theyll_tell_about_hideout", {"x": adi(o)}), Color(0.95, 0.8, 0.5), 6.0)
 
 
 static func _sahne_kur(y: Dictionary, at: Vector3) -> void:
@@ -757,7 +756,7 @@ static func _sahne_kur(y: Dictionary, at: Vector3) -> void:
 		onlar.append(e)
 	_sahne = {"y": y, "biz": biz, "onlar": onlar, "at": at}
 	_ekip.merge(biz)
-	Hud.msg(L().t("Adamların burada: %s! Dövüş sürüyor.") % adi(o), Color(0.95, 0.8, 0.5), 5.0)
+	Hud.msg(Lang.tf("akatsuki_people_here_fight_goes", {"x": adi(o)}), Color(0.95, 0.8, 0.5), 5.0)
 
 
 static func _sahne_tick(dt: float) -> void:
@@ -791,7 +790,7 @@ static func _sahne_tick(dt: float) -> void:
 	_sahne = {}
 	bitir(y["is"], y["ids"], onlar.is_empty(), false)
 	if onlar.is_empty():
-		Hud.msg(L().t("Adamların seni görünce doğruldu: \"Şef bizzat gelmiş!\""), Color(0.8, 0.95, 0.8), 5.0)
+		Hud.msg(L().t("$akatsuki_people_straightened_up_when_they_saw$"), Color(0.8, 0.95, 0.8), 5.0)
 
 
 static func tick(dt: float) -> void:

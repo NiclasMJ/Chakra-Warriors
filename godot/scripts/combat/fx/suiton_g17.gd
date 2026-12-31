@@ -19,7 +19,7 @@ static func gosuikyaku(pj, c: Node3D, t: Node3D) -> void:
 	var m = c.get("model")
 	var ov = m.overlay if m and m.get("overlay") else null
 	if c is Player:
-		Buffs.add("gosuikyaku", 10.0, {"speed": 1.25, "melee": 1.2, "_name": "Gōsuikyaku", "_desc": "su pompalanmış bacak kasları"})
+		Buffs.add("gosuikyaku", 10.0, {"speed": 1.25, "melee": 1.2, "_name": "Gōsuikyaku", "_desc": "$combat_leg_muscles_pumped_with_water$"})
 	elif c.has_method("add_buff"):
 		c.add_buff("gosuikyaku", 10.0, {"speed": 1.25, "melee": 1.2})
 	if ov:
@@ -209,7 +209,7 @@ static func dekisui_suiho(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 12.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Dekisui Suihō: suyun saracağı hedef yok", Color(0.6, 0.85, 1.0))
+			Hud.msg("$combat_dekisui_suiho_no_target_for$", Color(0.6, 0.85, 1.0))
 		return
 	pj.busy(c, 0.7)
 	pj._face(c, tt)
@@ -253,7 +253,7 @@ static func dekisui_suiho(pj, c: Node3D, t: Node3D) -> void:
 		pj.attach(x, blob, 4.2, Vector3.UP * float(bas_y.call(x)), 1)
 		var gt = blob.create_tween()
 		gt.tween_property(blob, "scale", Vector3.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		Combat.popup_text(x.global_position + Vector3.UP * 2.6, "Nefes alamıyor!", Color(0.6, 0.85, 1.0))
+		Combat.popup_text(x.global_position + Vector3.UP * 2.6, "$combat_cant_breathe$", Color(0.6, 0.85, 1.0))
 		pj.st(x, "slow", 4.2)
 		pj.st(x, "sealed", 4.2)   # nefessiz teknik atılamaz
 		var bw = weakref(blob)
@@ -282,7 +282,7 @@ static func dekisui_suiho(pj, c: Node3D, t: Node3D) -> void:
 				pj.st(x2, "stun", 2.0)   # sonuna dek tutulursa bayılır
 				dagit.call(head_of.call(x2))
 				b2.visible = false
-				Combat.popup_text(x2.global_position + Vector3.UP * 2.6, "Bayıldı!", Color(0.6, 0.85, 1.0))
+				Combat.popup_text(x2.global_position + Vector3.UP * 2.6, "$combat_fainted$", Color(0.6, 0.85, 1.0))
 		pj.every(4.0, 0.1, choke, faint)
 	pj.after(0.3, wrap)
 
@@ -303,7 +303,7 @@ static func suika_bakuso(pj, c: Node3D, t: Node3D) -> void:
 	KA.koy(pj, KA.kur(ID, "eri"), from, yon)
 	Sfx.play("water", from, 1.0)
 	if c is Player:
-		Buffs.add("suika_bakuso", 1.6, {"armor": 0.25, "_name": "Suika Bakusō", "_desc": "beden su: darbeler içinden geçer"})
+		Buffs.add("suika_bakuso", 1.6, {"armor": 0.25, "_name": "Suika Bakusō", "_desc": "$combat_body_water_blows_pass_through$"})
 	elif c.has_method("add_buff"):
 		c.add_buff("suika_bakuso", 1.6, {"armor": 0.25})
 	pj.after(0.22, func():

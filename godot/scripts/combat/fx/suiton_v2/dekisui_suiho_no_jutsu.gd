@@ -24,7 +24,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 12.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Dekisui Suihō: suyun saracağı hedef yok", Color(0.6, 0.85, 1.0))
+			Hud.msg("$combat_dekisui_suiho_no_target_for$", Color(0.6, 0.85, 1.0))
 		return
 	pj.busy(c, 0.7)
 	pj._face(c, tt)
@@ -51,7 +51,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 		gt.tween_property(blob, "scale", blob.scale / 0.3, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		h["blob"] = blob
 		h["bag"] = _bag(v, pj, cw, tw)
-		Combat.popup_text(x.global_position + Vector3.UP * 2.6, "Nefes alamıyor!", Color(0.6, 0.85, 1.0))
+		Combat.popup_text(x.global_position + Vector3.UP * 2.6, "$combat_cant_breathe$", Color(0.6, 0.85, 1.0))
 		pj.st(x, "slow", 4.2)
 		pj.st(x, "sealed", 4.2)   # nefessiz teknik atılamaz
 		var choke = func(i, _k):
@@ -78,7 +78,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 				pj.st(x2, "stun", 2.0)   # sonuna dek tutulursa bayılır
 				_dagit(v, pj, _bas(x2))
 				b2.visible = false
-				Combat.popup_text(x2.global_position + Vector3.UP * 2.6, "Bayıldı!", Color(0.6, 0.85, 1.0))
+				Combat.popup_text(x2.global_position + Vector3.UP * 2.6, "$combat_fainted$", Color(0.6, 0.85, 1.0))
 			_kopar(h, true)
 		pj.every(4.0, 0.1, choke, faint)
 	pj.after(0.3, wrap)

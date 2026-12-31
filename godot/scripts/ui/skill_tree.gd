@@ -22,19 +22,19 @@ static func _fit(br: String) -> void:
 	fitted = br
 
 const FX_TEXT := {
-	"charm": "Dostluk bağı kazancı %+d%%", "love": "Gönül kazancı %+d%%", "haggle": "Pazarlık şansı %+d%%", "persuade": "Kaçak pes ettirme %+d%%",
-	"hp": "Maks can %+d", "chakra": "Chakra rezervi %+d", "melee": "Yakın dövüş %+d%%", "jutsu": "Jutsu hasarı %+d%%", "speed": "Koşu hızı %+d%%",
-	"regen_chakra": "Chakra yenilenmesi %+d%%", "regen_hp": "Can yenilenmesi %+d%%", "jutsu_cost": "Jutsu maliyeti %+d%%", "seal_speed": "Mühür hızı %+d%%",
-	"wall_run": "Duvar koşusu hızı %+d%%", "leap": "Ctrl sıçrayış mesafesi %+d%%", "air_dash": "Havada atılma %+d", "jumps": "Havada zıplama %+d",
-	"water_cost": "Su üstü chakra tüketimi %+d%%", "guard": "Blokta hasar azaltma %+d%%", "def": "Alınan hasar azaltma %+d%%", "throw_dmg": "Atış hasarı %+d%%",
-	"tag_dmg": "Patlayıcı/tuzak hasarı %+d%%", "kg": "Kekkei genkai jutsuları %+d%%", "gen_power": "Genjutsu gücü %+d%%", "gen_resist": "Genjutsu direnci %+d%%",
-	"heal": "İyileştirme %+d%%", "poison_resist": "Zehir/yanık direnci %+d%%", "sage_time": "Sennin süresi %+d%%", "sage_power": "Sennin gücü %+d%%",
-	"summon_cost": "Çağırma maliyeti %+d%%", "summon_power": "Çağrı gücü %+d%%", "eye_cost": "Göz chakra maliyeti %+d%%", "eye_power": "Göz teknikleri %+d%%",
-	"eye_dodge": "Göz öngörüsü kaçış %+d%%", "eye_cd": "Göz bekleme süresi %+d%%", "shop": "Dükkân fiyatları %+d%%", "xp": "XP %+d%%", "ryo": "Kazanılan Ryō %+d%%",
-	"stealth": "Gizlilik %+d%%", "sense": "Algılama mesafesi %+d%%", "squad": "Müttefik gücü %+d%%", "combo": "Kombo hızı %+d%%", "el_main": "Ana doğa jutsuları %+d%%",
-	"el_all": "Tüm element jutsuları %+d%%", "gates": "Sekiz Kapı dayanımı %+d%%", "carry": "Taşıma %+d%%", "fuin": "Mühür jutsuları %+d%%", "backstab": "Arkadan saldırı %+d%%",
-	"rep": "İtibar kazancı %+d%%", "w_all": "Tüm silahlar %+d%%", "w_blade": "Bıçaklar %+d%%", "w_dual": "Çift silah %+d%%", "w_sword": "Kılıçlar %+d%%",
-	"w_heavy": "Ağır silahlar %+d%%", "w_staff": "Sopa/mızrak %+d%%", "w_chain": "Zincir %+d%%", "w_sickle": "Orak %+d%%", "w_fan": "Yelpaze %+d%%", "w_claw": "Pençe %+d%%",
+	"charm": "$menus_friendship_bond_gain$", "love": "$menus_affection_gain$", "haggle": "$menus_haggling_chance$", "persuade": "$menus_rogue_surrender_chance$",
+	"hp": "$menus_max_health$", "chakra": "$menus_chakra_reserve_2$", "melee": "$menus_melee$", "jutsu": "$menus_jutsu_damage$", "speed": "$menus_run_speed$",
+	"regen_chakra": "$menus_chakra_regeneration$", "regen_hp": "$menus_health_regeneration$", "jutsu_cost": "$menus_jutsu_cost$", "seal_speed": "$menus_seal_speed$",
+	"wall_run": "$menus_wall_run_speed$", "leap": "$menus_ctrl_leap_distance$", "air_dash": "$menus_air_dashes$", "jumps": "$menus_air_jumps$",
+	"water_cost": "$menus_water_walking_chakra_use$", "guard": "$menus_block_damage_reduction$", "def": "$menus_damage_taken_reduction$", "throw_dmg": "$menus_throw_damage$",
+	"tag_dmg": "$menus_explosive_trap_damage$", "kg": "$menus_kekkei_genkai_jutsu$", "gen_power": "$menus_genjutsu_power$", "gen_resist": "$menus_genjutsu_resistance$",
+	"heal": "$menus_healing$", "poison_resist": "$menus_poison_burn_resistance$", "sage_time": "$menus_sage_mode_duration$", "sage_power": "$menus_sage_mode_power$",
+	"summon_cost": "$menus_summoning_cost$", "summon_power": "$menus_summon_power$", "eye_cost": "$menus_eye_chakra_cost$", "eye_power": "$menus_eye_techniques$",
+	"eye_dodge": "$menus_eye_foresight_evasion$", "eye_cd": "$menus_eye_cooldown$", "shop": "$menus_shop_prices$", "xp": "XP %+d%%", "ryo": "$menus_ryo_earned$",
+	"stealth": "$menus_stealth$", "sense": "$menus_detection_range$", "squad": "$menus_ally_power$", "combo": "$menus_combo_speed$", "el_main": "$menus_main_nature_jutsu$",
+	"el_all": "$menus_all_element_jutsu$", "gates": "$menus_eight_gates_endurance$", "carry": "$menus_carry_capacity$", "fuin": "$menus_sealing_jutsu$", "backstab": "$menus_back_attack$",
+	"rep": "$menus_reputation_gain$", "w_all": "$menus_all_weapons$", "w_blade": "$menus_blades$", "w_dual": "$menus_dual_weapons$", "w_sword": "$menus_swords$",
+	"w_heavy": "$menus_heavy_weapons$", "w_staff": "$menus_staff_spear$", "w_chain": "$menus_chain$", "w_sickle": "$menus_sickle_2$", "w_fan": "$menus_fan$", "w_claw": "$menus_claw$",
 }
 const FLAT := ["hp", "chakra", "air_dash", "jumps"]
 
@@ -44,12 +44,12 @@ static func fx_lines(n: Dictionary) -> Array:
 	for k in n.get("fx", {}):
 		var v = float(n["fx"][k])
 		var fmt: String = FX_TEXT.get(k, k + " %+d")
-		out.append(fmt % (int(v) if k in FLAT else int(round(v * 100.0))))
+		out.append(Lang.fmt(fmt, int(v) if k in FLAT else int(round(v * 100.0))))
 	for u in n.get("unlock", []):
-		out.append("Açar: " + {"genjutsu": "genjutsu teknikleri", "kai": "Kai (genjutsu çözme)", "gentle_fist": "Yumuşak Yumruk", "strong_fist": "Güçlü Yumruk",
-			"gates": "Sekiz Kapı ustalığı", "elem2": "ikinci chakra doğası", "elem3": "üçüncü chakra doğası", "barrier": "bariyer mühürü", "scroll_store": "parşömen deposu",
-			"scalpel": "chakra neşteri", "wire": "tel tuzakları", "multi_throw": "çoklu atış", "mark_teleport": "ışınlanma işareti", "sensor": "algılayıcı ninja",
-			"lotus": "Ön Lotus", "shape": "şekil dönüşümü", "gen_reflect": "genjutsu yansıtma", "byakugou": "yüz mühürü", "gossip": "dedikodudan gerçek ipuçları (haritada işaretlenir)"}.get(u, u))
+		out.append("$menus_unlocks$" + {"genjutsu": "$menus_genjutsu_techniques$", "kai": "$menus_kai_genjutsu_release$", "gentle_fist": "$menus_gentle_fist$", "strong_fist": "$menus_strong_fist$",
+			"gates": "$menus_eight_gates_mastery$", "elem2": "$menus_second_chakra_nature$", "elem3": "$menus_third_chakra_nature$", "barrier": "$menus_barrier_seal$", "scroll_store": "$menus_scroll_storage$",
+			"scalpel": "$menus_chakra_scalpel$", "wire": "$menus_wire_traps$", "multi_throw": "$menus_multi_throw$", "mark_teleport": "$menus_teleportation_mark$", "sensor": "$menus_sensor_ninja$",
+			"lotus": "$skills_tai_lotus_name$", "shape": "$menus_shape_transformation$", "gen_reflect": "$menus_genjutsu_reflection$", "byakugou": "$menus_face_seal$", "gossip": "$menus_real_clues_from_gossip_marked$"}.get(u, u))
 	return out
 
 
@@ -89,7 +89,7 @@ static func build(main: Node, body: Control) -> void:
 	# --- üst: dal sekmeleri + puan
 	var top = UI.hbox(10)
 	root.add_child(top)
-	top.add_child(UI.icon_label("star", "Yetenek puanı: %d" % int(pr.get("sp", 0)), 20, UI.GOLD))
+	top.add_child(UI.icon_label("star", Lang.f("menus_skill_points", {"sp": int(pr.get("sp", 0))}), 20, UI.GOLD))
 	var spacer = Control.new()
 	spacer.custom_minimum_size = Vector2(20, 0)
 	top.add_child(spacer)
@@ -170,7 +170,7 @@ static func build(main: Node, body: Control) -> void:
 	for sid in pos:
 		tiers[int(nodes[sid]["tier"])] = true
 	for t in tiers:
-		var tl = UI.label("Kademe %d" % t, 12, Color(1, 1, 1, 0.25))
+		var tl = UI.label(Lang.f("menus_stage", {"cur_tier": t}), 12, Color(1, 1, 1, 0.25))
 		tl.position = Vector2(-560, 60.0 + (t - 1) * 140.0)
 		canvas.add_child(tl)
 	# --- sağ: ayrıntı kartı
@@ -236,12 +236,12 @@ static func build(main: Node, body: Control) -> void:
 		nl.size = Vector2(170, 18)
 		nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		canvas.add_child(nl)
-		var ll = UI.label("Güç %d" % int(n["level"]), 11, Color(1, 1, 1, 0.35), HORIZONTAL_ALIGNMENT_CENTER)
+		var ll = UI.label(Lang.f("menus_power_4", {"level": int(n["level"])}), 11, Color(1, 1, 1, 0.35), HORIZONTAL_ALIGNMENT_CENTER)
 		ll.position = pos[sid] + Vector2(-40, 60)
 		ll.size = Vector2(80, 14)
 		ll.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		canvas.add_child(ll)
-	root.add_child(UI.label("Sürükle: kaydır   •   Tekerlek: yakınlaştır   •   Tıkla: seç, sonra Öğren", 12, UI.MUTED))
+	root.add_child(UI.label("$menus_drag_pan_wheel_zoom_click$", 12, UI.MUTED))
 	detail.call(sel)
 
 
@@ -251,8 +251,8 @@ static func _detail(main: Node, rv: VBoxContainer, sid: String) -> void:
 	var pr = Game.profile
 	var nodes: Dictionary = Data.skills.get("nodes", {})
 	if sid == "" or not nodes.has(sid):
-		rv.add_child(UI.label("Bir düğüm seç.", 16, UI.MUTED))
-		rv.add_child(UI.label("Her seviyede 1 puan, her 10 seviyede +2 bonus kazanırsın. Tüm ağacı açamazsın: yolunu seç.", 13, UI.MUTED, HORIZONTAL_ALIGNMENT_LEFT))
+		rv.add_child(UI.label("$menus_select_node$", 16, UI.MUTED))
+		rv.add_child(UI.label("$menus_gain_1_point_per_level$", 13, UI.MUTED, HORIZONTAL_ALIGNMENT_LEFT))
 		return
 	var n: Dictionary = nodes[sid]
 	var owned: bool = sid in pr["skills"]
@@ -263,7 +263,7 @@ static func _detail(main: Node, rv: VBoxContainer, sid: String) -> void:
 	for b in Data.skills.get("branches", []):
 		if b["id"] == n["branch"]:
 			bname = b["name"]
-	rv.add_child(UI.label("%s   •   Kademe %d   •   %d puan" % [bname, int(n["tier"]), int(n["cost"])], 14, UI.MUTED, HORIZONTAL_ALIGNMENT_LEFT, true))
+	rv.add_child(UI.label(Lang.f("menus_tier_points", {"bname": bname, "tier": int(n["tier"]), "cost": int(n["cost"])}), 14, UI.MUTED, HORIZONTAL_ALIGNMENT_LEFT, true))
 	var d = UI.label(n["desc"], 16, UI.TEXT)
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	d.custom_minimum_size = Vector2(360, 0)
@@ -271,40 +271,40 @@ static func _detail(main: Node, rv: VBoxContainer, sid: String) -> void:
 	for line in fx_lines(n):
 		rv.add_child(UI.label("• " + line, 15, UI.GOOD))
 	# şartlar
-	rv.add_child(UI.label("Şartlar", 14, UI.GOLD, HORIZONTAL_ALIGNMENT_LEFT, true))
+	rv.add_child(UI.label("$menus_requirements$", 14, UI.GOLD, HORIZONTAL_ALIGNMENT_LEFT, true))
 	var ok_lv = int(pr["level"]) >= int(n["level"])
-	rv.add_child(UI.label(("✓ " if ok_lv else "✗ ") + "Güç %d" % int(n["level"]), 14, UI.GOOD if ok_lv else UI.BAD))
+	rv.add_child(UI.label(("✓ " if ok_lv else "✗ ") + Lang.f("menus_power_4", {"level": int(n["level"])}), 14, UI.GOOD if ok_lv else UI.BAD))
 	for r in n["req"]:
 		var have = r in pr["skills"]
 		rv.add_child(UI.label(("✓ " if have else "✗ ") + nodes.get(r, {}).get("name", r), 14, UI.GOOD if have else UI.BAD))
 	var need: Dictionary = n.get("need", {})
 	if need.get("clanless", false):
-		rv.add_child(UI.label("• Yalnızca klansız ninjalar", 14, UI.MUTED))
+		rv.add_child(UI.label("$menus_clanless_ninja_only$", 14, UI.MUTED))
 	if need.has("rank"):
-		rv.add_child(UI.label("• Rütbe: %s" % Data.RANKS[mini(int(need["rank"]), Data.RANKS.size() - 1)], 14, UI.MUTED))
+		rv.add_child(UI.label(Lang.f("menus_rank_2", {"rank": Data.RANKS[mini(int(need["rank"]), Data.RANKS.size() - 1)]}), 14, UI.MUTED))
 	if need.get("eye", false):
-		rv.add_child(UI.label("• Bir dōjutsu gözü", 14, UI.MUTED))
+		rv.add_child(UI.label("$menus_dojutsu_eye$", 14, UI.MUTED))
 	if need.get("kg", false):
-		rv.add_child(UI.label("• Bir kekkei genkai", 14, UI.MUTED))
+		rv.add_child(UI.label("$menus_kekkei_genkai$", 14, UI.MUTED))
 	if owned:
-		rv.add_child(UI.icon_label("check", "Öğrenildi", 18, UI.GOLD))
+		rv.add_child(UI.icon_label("check", "$menus_learned_2$", 18, UI.GOLD))
 		return
 	if block != "":
 		rv.add_child(UI.label(block, 15, UI.BAD, HORIZONTAL_ALIGNMENT_LEFT, true))
 		return
 	if sid != sel:
-		rv.add_child(UI.label("Öğrenmek için düğüme tıkla.", 14, UI.MUTED))
+		rv.add_child(UI.label("$menus_click_node_learn$", 14, UI.MUTED))
 		return
 	if confirm != sid:
-		rv.add_child(UI.primary("Öğren (%d puan)" % int(n["cost"]), func():
+		rv.add_child(UI.primary(Lang.f("menus_learn_points", {"cost": int(n["cost"])}), func():
 			confirm = sid
 			Menus.ninja_menu(main, "skills"), 360, "plus"))
 	else:
-		rv.add_child(UI.label("Emin misin? %d puan harcanacak." % int(n["cost"]), 15, UI.GOLD))
+		rv.add_child(UI.label(Lang.f("menus_sure_points_will_be_spent", {"cost": int(n["cost"])}), 15, UI.GOLD))
 		var row = UI.hbox(8)
 		rv.add_child(row)
-		row.add_child(UI.primary("Onayla", func(): learn(main, sid), 180, "check"))
-		row.add_child(UI.button("Vazgeç", func():
+		row.add_child(UI.primary("$menus_confirm$", func(): learn(main, sid), 180, "check"))
+		row.add_child(UI.button("$beasts_cancel$", func():
 			confirm = ""
 			Menus.ninja_menu(main, "skills"), 160))
 
@@ -328,11 +328,11 @@ static func learn(main: Node, sid: String) -> void:
 				Progress.clan_unlocks(true)
 				if Game.player:
 					Game.player.apply_profile_stats()})
-		Hud.dialog("Yeni Chakra Doğası", "Hangi doğayı geliştireceksin?", opts)
+		Hud.dialog("$menus_new_chakra_nature$", "$menus_which_nature_will_develop$", opts)
 		return
 	if Stats.learn_skill(pr, sid):
 		Sfx.play("levelup", null, 1.4, 0.6)
-		Hud.msg("Yeni yetenek: %s" % n["name"], Color(0.95, 0.8, 0.45))
+		Hud.msg(Lang.f("menus_new_skill", {"who": Lang.who(n)}), Color(0.95, 0.8, 0.45))
 		if Game.player:
 			Game.player.apply_profile_stats()
 	Menus.ninja_menu(main, "skills")

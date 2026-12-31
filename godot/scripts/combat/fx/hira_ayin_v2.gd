@@ -1188,7 +1188,7 @@ static func jashin_ketsueki(pj, c: Node3D, _t: Node3D) -> void:
 	var AC_L := {"LeftUpperArm": Vector3(0.85, -0.45, -0.20), "LeftLowerArm": Vector3(0.60, -0.70, 0.30)}
 	J.poz(pj, c, 1.3, 0.3, [J.K(0.0, 0.14, 0, -4, IC, J.G_L, LG.FIGHT), J.K(0.16, 0.14, 6, -16, IC, J.G_L, LG.FIGHT), J.K(0.34, 0.40, 0, 26, IC, AC_L, LG.LOW), J.K(0.58, 0.18, 0, -18, AC_R, AC_L, LG.FIGHT), J.K(1.0, 0.18, 0, -14, AC_R, AC_L, LG.FIGHT), J.K(1.3, 0.1, 0, 0, J.G_R, J.G_L, LG.FIGHT)])
 	if c is Player:
-		Buffs.add("kan_yemini", 10.0, {"melee": 1.2, "lifesteal": 0.2, "_name": "Kan Yemini", "_desc": "vuruşlar kanatır ve can çalar"})
+		Buffs.add("kan_yemini", 10.0, {"melee": 1.2, "lifesteal": 0.2, "_name": "$paths_blood_oath$", "_desc": "$paths_strikes_cause_bleeding_steal_health$"})
 	var ms: ShaderMaterial = YB._golge(OLUM_SH, "hra_olum", FIL)
 	var kc := [c]
 	var S := {"hp": float(c.hp) if c.get("hp") != null else 0.0, "an": -9.0}
@@ -1239,7 +1239,7 @@ static func jashin_fumetsu(pj, c: Node3D, _t: Node3D) -> void:
 	var DUA_L := {"LeftUpperArm": Vector3(0.35, -0.60, 0.70), "LeftLowerArm": Vector3(-0.66, 0.62, 0.42)}
 	J.poz(pj, c, 1.1, 0.3, [J.K(0.0, 0.14, 0, 0, J.G_R, J.G_L, LG.FIGHT), J.K(0.14, 0.24, 0, 18, DUA_R, DUA_L, LG.FIGHT), J.K(0.55, 0.20, 0, -8, DUA_R, DUA_L, LG.FIGHT), J.K(1.1, 0.1, 0, 0, J.G_R, J.G_L, LG.FIGHT)])
 	if c is Player:
-		Buffs.add("fumetsu", 8.0, {"armor": 0.3, "_name": "Ölümsüz Beden", "_desc": "canın 1'in altına inmez"})
+		Buffs.add("fumetsu", 8.0, {"armor": 0.3, "_name": "$paths_immortal_body$", "_desc": "$paths_health_does_not_drop_below$"})
 	var kc := [c]
 	var S := {"hp": float(c.hp) if c.get("hp") != null else 0.0, "an": -9.0, "t": 0.0}
 	pj.every(8.0, 0.05, func(_i, _k):

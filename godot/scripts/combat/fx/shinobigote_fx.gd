@@ -154,7 +154,7 @@ static func _take(who: Node3D) -> bool:
 	if _load(who) <= 0:
 		Sfx.play("click", who.global_position + Vector3.UP * 1.2, 0.7, 0.7)
 		if who is Player:
-			Combat.popup_text(who.global_position + Vector3.UP * 2.1, "Kartuş boş", Color(0.8, 0.84, 0.9))
+			Combat.popup_text(who.global_position + Vector3.UP * 2.1, "$combat_cartridges_empty$", Color(0.8, 0.84, 0.9))
 		return false
 	who.set_meta("sg_load", float(who.get_meta("sg_load")) - 1.0)
 	who.set_meta("sg_last", Game.now())

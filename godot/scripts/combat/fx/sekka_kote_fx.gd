@@ -97,7 +97,7 @@ static func petrify(t: Node3D, n_add: int) -> void:
 		t.apply_status("bind", STONE_T)
 		t.set_meta("sk_kirik", now + BRITTLE_T)
 		_stone_skin(t, BRITTLE_T)
-		Combat.popup_text(t.global_position + Vector3.UP * 2.3, "Taşlaştı!", Color(0.8, 0.76, 0.8))
+		Combat.popup_text(t.global_position + Vector3.UP * 2.3, "$combat_turned_stone$", Color(0.8, 0.76, 0.8))
 		Sfx.play("earth", t.global_position, 1.5, 0.7)
 	else:
 		t.apply_status("slow", 1.5 * n)
@@ -163,5 +163,5 @@ static func strike(who: Node3D, i: int, dmg: float) -> void:
 			if t != null and Game.now() < float(t.get_meta("sk_kirik", 0.0)):
 				t.set_meta("sk_kirik", 0.0)
 				t.take_hit({"dmg": dmg * 2.2, "knock": 7.0, "kind": "heavy", "attacker": who, "dir": f, "hitstop": 0.1, "pierce_guard": true})
-				Combat.popup_text(t.global_position + Vector3.UP * 2.4, "Parçalandı!", Color(0.95, 0.6, 0.85))
+				Combat.popup_text(t.global_position + Vector3.UP * 2.4, "$combat_shattered$", Color(0.95, 0.6, 0.85))
 				Yk.shake(who, 0.4)

@@ -9,34 +9,34 @@ extends Node
 const HOSTS := ["konoha", "suna", "kiri", "kumo", "iwa"]
 const DAY_LEN := 60.0
 const QUIZ := [
-	["Bir kunai 12 m yükseklikteki bir daldan, 30° açıyla, 18 m uzaklıktaki saklanmış düşmana atılacak. Hangi açı düzeltmesi isabet şansını artırır?", ["Yerçekimi için hedefin biraz üstüne nişan almak", "Doğrudan hedefe nişan almak", "Hedefin altına nişan almak"], 0],
-	["Bir şifre mesajında her harf, mühür sırasının üç sonrakiyle değiştirilmiş. 'Kaplan' mührünün üç sonrası hangisidir?", ["Ejderha", "At", "Yılan"], 0],
-	["Genjutsu'yu bozmanın en güvenilir yolu hangisidir?", ["Chakra akışını kesip yeniden başlatmak (Kai)", "Gözleri kapatıp beklemek", "Daha hızlı koşmak"], 0],
-	["Su ile yangını söndürmek için Suiton yeterli değilse ne yapılır?", ["Toprakla boğmak (Doton)", "Rüzgarla beslemek", "Yıldırımla vurmak"], 0],
-	["Takımdan biri genjutsuya düştü. Lider olarak ilk adımın ne olur?", ["Diğerlerinin chakrasıyla onu uyandırmak ve pozisyonu korumak", "Onu bırakıp devam etmek", "Hemen geri çekilmek"], 0],
-	["Bir ağaca chakra ile tırmanırken kabuk kırılıyorsa sorun nedir?", ["Ayaklara fazla chakra veriliyor", "Az chakra veriliyor", "Ağaç çürük"], 0],
-	["Bir Gök Parşömeni sınav bitmeden açılırsa ne olur?", ["İçindeki mühür seni bayıltır; elenirsin", "Bir jutsu öğrenirsin", "Kule kapısı açılır"], 0],
-	["Rüzgar elementi hangi elemente karşı güçlüdür?", ["Yıldırım", "Su", "Ateş"], 0],
-	["Bir ninjanın gücünü düşmandan saklamasının en iyi yolu hangisidir?", ["Sınavda sadece gerekeni göstermek", "En güçlü jutsuyu hemen kullanmak", "Herkese tekniklerini anlatmak"], 0],
-	["Kuşatılmış bir takım için en iyi kaçış planı hangisidir?", ["Bir yem/klon ile dikkat dağıtıp farklı yönlere çekilmek", "Hepsinin aynı yöne koşması", "Teslim olmak"], 0],
-	["Hangi durumda bir genin chūnin olur?", ["Yalnızca turnuvayı kazanırsa", "Jüri komutanlık yeteneği görürse, kaybetse bile", "Seviyesi yeterliyse"], 1],
-	["Kum fırtınasında takipten kurtulmak için?", ["Rüzgârın tersine dönüp izleri silmek", "Hızlanmak", "Durup beklemek"], 0],
+	["$world_kunai_be_thrown_from_branch$", ["$world_aiming_slightly_above_target_account$", "$world_aiming_directly_at_target$", "$world_aiming_below_target$"], 0],
+	["$world_coded_message_each_letter_replaced$", ["$combat_dragon$", "$combat_horse$", "$combat_snake$"], 0],
+	["$world_what_most_reliable_way_break$", ["$world_stopping_restarting_chakra_flow_kai$", "$world_closing_eyes_waiting$", "$world_running_faster$"], 0],
+	["$world_if_suiton_isnt_enough_put$", ["$world_smother_with_earth_doton$", "$world_feed_with_wind$", "$world_strike_with_lightning$"], 0],
+	["$world_teammate_has_fallen_into_genjutsu$", ["$world_wake_them_with_others_chakra$", "$world_leave_them_move$", "$world_retreat_immediately$"], 0],
+	["$world_if_bark_breaks_while_climbing$", ["$world_too_much_chakra_going_feet$", "$world_too_little_chakra_being_used$", "$world_tree_rotten$"], 0],
+	["$world_what_happens_if_heaven_scroll$", ["$world_seal_inside_knocks_out_youre$", "$world_learn_jutsu$", "$world_tower_door_opens$"], 0],
+	["$world_which_element_wind_strong_against$", ["$combat_lightning$", "$combat_water$", "$combat_fire$"], 0],
+	["$world_what_best_way_for_ninja$", ["$world_showing_only_whats_necessary_exam$", "$world_using_strongest_jutsu_right_away$", "$world_telling_everyone_about_techniques$"], 0],
+	["$world_what_best_escape_plan_for$", ["$world_create_distraction_with_decoy_clone$", "$world_everyone_running_same_way$", "$world_surrendering$"], 0],
+	["$world_when_does_genin_become_chunin$", ["$world_only_if_they_win_tournament$", "$world_if_judges_see_leadership_ability$", "$world_if_their_level_high_enough$"], 1],
+	["$world_how_do_shake_off_pursuers$", ["$world_turn_against_wind_erase_tracks$", "$world_speed_up$", "$world_stop_wait$"], 0],
 ]
 const RIVALS := [
-	{"name": "Raiga Kurosawa", "style": "Taijutsu ustası, inanılmaz hızlı", "el": "", "j": [], "power": 1.55, "hp": 1.1, "sub": 0.35, "hair": "diken", "top": Color(0.2, 0.5, 0.25), "v": "kumo"},
-	{"name": "Kotone Ibuki", "style": "Kukla ve Fūton, mesafeden saldırır", "el": "fuuton", "j": ["fuuton_daitoppa", "fuuton_shinkuu"], "power": 1.35, "hp": 0.95, "sub": 0.2, "hair": "atkuyruğu", "top": Color(0.55, 0.42, 0.28), "v": "suna", "f": true},
-	{"name": "Haruki Aoba", "style": "Böcek klanı, sabırlı ve sinsi", "el": "doton", "j": ["doton_doryuusou"], "power": 1.3, "hp": 1.0, "sub": 0.4, "hair": "kase", "top": Color(0.3, 0.32, 0.3), "v": "konoha"},
-	{"name": "Juro Kaneda", "style": "Doton duvarlarıyla ağır savunma", "el": "doton", "j": ["doton_doryuheki", "doton_doryuusou"], "power": 1.5, "hp": 1.45, "sub": 0.1, "hair": "kısa", "top": Color(0.5, 0.25, 0.2), "v": "iwa"},
-	{"name": "Shizuku Mizuno", "style": "Suiton ejderhaları, sisli saldırı", "el": "suiton", "j": ["suiton_suiryuudan", "suiton_suikoudan"], "power": 1.4, "hp": 1.0, "sub": 0.3, "hair": "uzun", "top": Color(0.25, 0.35, 0.45), "v": "kiri", "f": true},
-	{"name": "Akane Hinode", "style": "Katon fırtınası, saldırgan", "el": "katon", "j": ["katon_goukakyuu", "katon_housenka"], "power": 1.45, "hp": 1.0, "sub": 0.2, "hair": "atkuyruğu", "top": Color(0.65, 0.2, 0.15), "v": "konoha", "f": true},
-	{"name": "Tobio Raido", "style": "Raiton ve kılıç, ani dalışlar", "el": "raiton", "j": ["raiton_nagashi", "raiton_chidori"], "power": 1.5, "hp": 1.05, "sub": 0.3, "hair": "dağınık", "top": Color(0.85, 0.85, 0.82), "v": "kumo"},
-	{"name": "Sora Kirishima", "style": "Rüzgar bıçakları ve kawarimi ustası", "el": "fuuton", "j": ["fuuton_shinkuu"], "power": 1.4, "hp": 0.95, "sub": 0.55, "hair": "uzun", "top": Color(0.35, 0.3, 0.5), "v": "ame"},
+	{"name": "Raiga Kurosawa", "style": "$world_taijutsu_master_incredibly_fast$", "el": "", "j": [], "power": 1.55, "hp": 1.1, "sub": 0.35, "hair": "diken", "top": Color(0.2, 0.5, 0.25), "v": "kumo"},
+	{"name": "Kotone Ibuki", "style": "$world_puppets_futon_attacks_from_range$", "el": "fuuton", "j": ["fuuton_daitoppa", "fuuton_shinkuu"], "power": 1.35, "hp": 0.95, "sub": 0.2, "hair": "atkuyruğu", "top": Color(0.55, 0.42, 0.28), "v": "suna", "f": true},
+	{"name": "Haruki Aoba", "style": "$world_insect_clan_patient_sly$", "el": "doton", "j": ["doton_doryuusou"], "power": 1.3, "hp": 1.0, "sub": 0.4, "hair": "kase", "top": Color(0.3, 0.32, 0.3), "v": "konoha"},
+	{"name": "Juro Kaneda", "style": "$world_heavy_defense_with_doton_walls$", "el": "doton", "j": ["doton_doryuheki", "doton_doryuusou"], "power": 1.5, "hp": 1.45, "sub": 0.1, "hair": "kısa", "top": Color(0.5, 0.25, 0.2), "v": "iwa"},
+	{"name": "Shizuku Mizuno", "style": "$world_suiton_dragons_attacks_from_mist$", "el": "suiton", "j": ["suiton_suiryuudan", "suiton_suikoudan"], "power": 1.4, "hp": 1.0, "sub": 0.3, "hair": "uzun", "top": Color(0.25, 0.35, 0.45), "v": "kiri", "f": true},
+	{"name": "Akane Hinode", "style": "$world_katon_storm_aggressive$", "el": "katon", "j": ["katon_goukakyuu", "katon_housenka"], "power": 1.45, "hp": 1.0, "sub": 0.2, "hair": "atkuyruğu", "top": Color(0.65, 0.2, 0.15), "v": "konoha", "f": true},
+	{"name": "Tobio Raido", "style": "$world_raiton_sword_sudden_dives$", "el": "raiton", "j": ["raiton_nagashi", "raiton_chidori"], "power": 1.5, "hp": 1.05, "sub": 0.3, "hair": "dağınık", "top": Color(0.85, 0.85, 0.82), "v": "kumo"},
+	{"name": "Sora Kirishima", "style": "$world_wind_blades_kawarimi_master$", "el": "fuuton", "j": ["fuuton_shinkuu"], "power": 1.4, "hp": 0.95, "sub": 0.55, "hair": "uzun", "top": Color(0.35, 0.3, 0.5), "v": "ame"},
 ]
 
 ## 2. aşama alanının adı ev sahibi köye göre: [ad, (yedek), "...ın" tamlaması, "...a gir" düğmesi]
-const AREA := {"konoha": ["Ölüm Ormanı", "", "ormanın", "Ormana"], "suna": ["Ölüm Çölü", "", "çölün", "Çöle"],
-	"kiri": ["Ölüm Bataklığı", "", "bataklığın", "Bataklığa"], "kumo": ["Ölüm Uçurumları", "", "uçurumların", "Uçurumlara"],
-	"iwa": ["Ölüm Kanyonu", "", "kanyonun", "Kanyona"]}
+const AREA := {"konoha": ["$world_forest_death$", "", "$world_forests$", "$world_into_forest$"], "suna": ["$world_desert_death$", "", "$world_deserts$", "$world_into_desert$"],
+	"kiri": ["$world_swamp_death$", "", "$world_swamps$", "$world_into_swamp$"], "kumo": ["$world_cliffs_death$", "", "$world_cliffs$", "$world_into_cliffs$"],
+	"iwa": ["$world_canyon_death$", "", "$world_canyons$", "$world_into_canyon$"]}
 
 
 func area_name() -> String:
@@ -75,7 +75,7 @@ func set_host(vid: String, why: String) -> void:
 		return
 	_flags()["chunin_host"] = {"vid": vid, "until": Aging.clock() + Aging.YEAR, "why": why}
 	var L = LazyFx.g("Lang")
-	LazyFx.g("WorldRelations")._news(L.t("Chūnin Sınavı bu yıl %s'de yapılacak (%s).") % [String(Game.village(vid).get("name", vid)), L.t(why)], Color(1, 0.8, 0.45))
+	LazyFx.g("WorldRelations")._news(Lang.f("world_this_years_chunin_exam_will", {"who": String(Game.village(vid).get("name", vid)), "why": L.t(why)}), Color(1, 0.8, 0.45))
 
 
 ## Ev sahibinin stadyumu (Konoha'da gerçek stadyum; diğerlerinde köy içi arena noktası)
@@ -111,27 +111,27 @@ func forest_center() -> Vector3:
 func apply() -> void:
 	var pr = p()
 	if int(pr["rank"]) >= 2:
-		Hud.dialog("Sınav Gözetmeni", "Sen zaten bir Chūnin'sin. Finallere izleyici olarak gelebilirsin!", [])
+		Hud.dialog("$misc_exam_proctor$", "$world_youre_already_chunin_can_come$", [])
 		return
 	if stage != 0:
-		Hud.dialog("Sınav Gözetmeni", "Sınav devam ediyor. Hedefine odaklan!", [])
+		Hud.dialog("$misc_exam_proctor$", "$world_exam_progress_focus_objective$", [])
 		return
 	var md: Dictionary = pr.get("missions_done", {})
 	var nd = int(md.get("D", 0))
 	var nc = int(md.get("C", 0))
 	if int(pr["level"]) < 30 or Progress.story() < LazyFx.g("Journal").FREE or nd < 8 or nc < 4:
 		# rütbe yalnız Güç kasarak gelmez: görev tecrübesi şart (kullanıcı: "hiç görev yapmadan rütbe alıyorum")
-		Hud.dialog("Sınav Gözetmeni", "Chūnin Sınavı için: Güç 30 (%d), 8 D-rank görev (%d) ve 4 C-rank görev (%d) gerekli. Hocan seni ancak sahada kendini kanıtlayınca önerir." % [int(pr["level"]), nd, nc], [])
+		Hud.dialog("$misc_exam_proctor$", Lang.f("world_for_chunin_exam_need_power", {"level": int(pr["level"]), "n": nd, "n2": nc}), [])
 		return
 	host = current_host()
 	var hn = String(Game.village(host).get("name", host))
-	Hud.dialog("Sınav Gözetmeni", "Bu dönemin Chūnin Sınavı %s'de. Takım arkadaşlarınla birlikte yaralanma ve ölüm feragatnamesini imzalamalısın. Hile ve zor kullanmak serbest; çekilmek ayıp değil. Kayıt olmak istiyor musun?" % hn, [
-		{"label": "İmzala ve kaydol", "cb": _register},
-		{"label": "Henüz hazır değilim", "cb": func(): pass}])
+	Hud.dialog("$misc_exam_proctor$", Lang.f("world_this_terms_chunin_exam_together", {"who": hn}), [
+		{"label": "$world_sign_register$", "cb": _register},
+		{"label": "$world_im_not_ready_yet$", "cb": func(): pass}])
 
 
 func _register() -> void:
-	LazyFx.g("Journal").add("Chūnin Sınavı'na kaydoldun.", "exam")
+	LazyFx.g("Journal").add("$world_registered_for_chunin_exam$", "exam")
 	_flags()["chunin_attempts"] = int(_flags().get("chunin_attempts", 0)) + 1
 	st = {"written": 0, "forest_days": 0.0, "prelim_wins": 0, "final_wins": 0, "jutsu": {}, "kawarimi": 0, "hp_lost": 0.0, "invasion": false, "mates_alive": 2}
 	var sp = stadium_pos()
@@ -139,10 +139,10 @@ func _register() -> void:
 		stage = 9
 		Missions.target_marker = sp
 		Missions.has_marker = true
-		Missions.target_name = "Chūnin Sınavı — %s" % Game.village(host).get("name", host)
-		Game.profile["active_mission"] = {"exam": "chunin", "title": "Chūnin Sınavı", "desc": "Ev sahibi köye (%s) git; sınav salonu stadyumun yanında." % Game.village(host).get("name", host), "type": "story", "rank": "C", "count": 1, "progress": 0}
+		Missions.target_name = Lang.f("world_chunin_exam", {"who": Game.village(host).get("name", host)})
+		Game.profile["active_mission"] = {"exam": "chunin", "title": "$world_chunin_exam_2$", "desc": Lang.f("world_go_host_village_exam_hall", {"who": Game.village(host).get("name", host)}), "type": "story", "rank": "C", "count": 1, "progress": 0}
 		Hud.objective_changed()
-		Hud.banner("CHŪNİN SINAVI", "Ev sahibi: %s — yola çık!" % Game.village(host).get("name", host), Color(1, 0.75, 0.3))
+		Hud.banner("$world_chunin_exam_3$", Lang.f("world_host_set_out", {"who": Game.village(host).get("name", host)}), Color(1, 0.75, 0.3))
 		_kayit()
 		return
 	_written()
@@ -163,8 +163,8 @@ func _written() -> void:
 	stage = 1
 	var pool = QUIZ.duplicate()
 	pool.shuffle()
-	Hud.dialog("Baş Gözetmen", "1. AŞAMA — YAZILI SINAV. Dokuz soru, bir saat... yani 3 dakika. Her kopya girişimi yakalanırsa iki puan silinir; üç kez yakalanan takımıyla birlikte çıkar. Onuncu soruyu sona sakladım. Başlayın!", [{"label": "Kâğıdı çevir", "cb": func():
-		LazyFx.g("ExamUI").written({"title": "Chūnin Seçme Sınavı — Yazılı", "subtitle": "Kopya çekmek serbest... yakalanmamak şartıyla. (Gözetmenler her şeyi görür.)", "questions": pool.slice(0, 9), "time": 180.0,
+	Hud.dialog("$world_chief_proctor$", "$world_stage_1_written_exam_nine$", [{"label": "$world_turn_paper_over$", "cb": func():
+		LazyFx.g("ExamUI").written({"title": "$world_chunin_selection_exam_written$", "subtitle": "$world_cheating_allowed_as_long_as$", "questions": pool.slice(0, 9), "time": 180.0,
 			"cheat": _cheat_level(), "q10": true}, _written_done)}])
 
 
@@ -172,10 +172,10 @@ func _written_done(r: Dictionary) -> void:
 	st["written"] = maxi(0, int(r["correct"]) - int(r["caught"]) * 2)
 	if r.get("q10", "") != "kabul":
 		stage = 0
-		LazyFx.g("Journal").add("Chūnin Sınavı'nın yazılı aşamasında çekilmeyi seçtin.", "exam")
+		LazyFx.g("Journal").add("$world_chose_withdraw_written_stage_chunin$", "exam")
 		Game.profile["active_mission"] = {}
 		Hud.objective_changed()
-		Hud.dialog("Baş Gözetmen", "Çekilmeyi seçtin. Bu da bir karardır... ama bir chūnin, takımı için bilinmezliğe adım atabilmeli. Bir sonraki dönem tekrar dene.", [])
+		Hud.dialog("$world_chief_proctor$", "$world_chose_withdraw_thats_decision_too$", [])
 		return
 	st["w_ok"] = true
 	_kayit()
@@ -184,7 +184,7 @@ func _written_done(r: Dictionary) -> void:
 
 ## Yazılıdan sonra orman kapısı penceresi (ESC ile kapatılırsa _process yeniden açar)
 func _forest_gate() -> void:
-	Hud.dialog("Baş Gözetmen", "Onuncu soru... yoktu. Asıl soru, bilinmeyen bir tehlikeye takımını götürme cesaretiydi. Kalan herkes GEÇTİ! (Yazılı puanın: %d)\n\n2. AŞAMA — %s. Takımına bir parşömen veriyoruz; diğerini rakiplerden alıp 5 gün içinde %s ortasındaki kuleye ulaşın. Parşömenleri kulede açın, önce değil!" % [st["written"], area_name().to_upper(), AREA.get(host, AREA["konoha"])[2]], [{"label": "%s gir" % AREA.get(host, AREA["konoha"])[3], "cb": _forest}])
+	Hud.dialog("$world_chief_proctor$", Lang.f("world_tenth_question_didnt_exist_real", {"written": st["written"], "area_name": area_name().to_upper(), "konoha": AREA.get(host, AREA["konoha"])[2]}), [{"label": Lang.f("world_enter", {"konoha": AREA.get(host, AREA["konoha"])[3]}), "cb": _forest}])
 
 
 # ------------------------------------------------------------------ 2. aşama: Ölüm Ormanı
@@ -206,7 +206,7 @@ func tower_door() -> Vector3:
 func _kapi_noktasi() -> void:
 	var k := tower_door()
 	if not Interact.items.any(func(it): return String(it.get("kind", "")) == "fod_tower" and Vector2(it["pos"].x - k.x, it["pos"].z - k.z).length() < 8.0):
-		Interact.add({"pos": k, "radius": 8.0, "kind": "fod_tower", "label": "[F] Merkez Kule"})
+		Interact.add({"pos": k, "radius": 8.0, "kind": "fod_tower", "label": "$places_f_central_tower$"})
 
 
 func _forest() -> void:
@@ -246,10 +246,10 @@ func _forest() -> void:
 			tc = Vector3(float(yerler[t][0]), c.y, float(yerler[t][1]))
 		st["camps"].append({"pos": [tc.x, tc.y, tc.z], "carrier": true, "i": t, "spawned": false})
 	_kapi_noktasi()
-	_mark(tower_door(), "%s — Kule" % area_name())
-	Game.profile["active_mission"] = {"exam": "chunin", "title": area_name(), "desc": "%s Parşömeni'ni rakip takımlardan al (✉) ve 5 gün içinde kuleye ulaş." % ("Yer" if st["need"] == "earth" else "Gök"), "type": "story", "rank": "C", "count": 1, "progress": 0}
+	_mark(tower_door(), Lang.f("world_tower", {"area_name": area_name()}))
+	Game.profile["active_mission"] = {"exam": "chunin", "title": area_name(), "desc": Lang.f("world_take_scroll_from_rival_teams", {"earth": ("$world_earth$" if st["need"] == "earth" else "$world_heaven$")}), "type": "story", "rank": "C", "count": 1, "progress": 0}
 	Hud.objective_changed()
-	Hud.banner(area_name().to_upper(), "Gün 1 / 5 — elinde %s Parşömeni var" % ("Gök" if have == "heaven" else "Yer"), Color(0.5, 0.85, 0.4))
+	Hud.banner(area_name().to_upper(), Lang.f("world_day_1_5_hold_scroll", {"heaven": ("$world_heaven$" if have == "heaven" else "$world_earth$")}), Color(0.5, 0.85, 0.4))
 
 
 ## Sınav adayları — sabit liste yok, her dönem yeni insanlar (anime: her köyden, her tarzdan aday):
@@ -273,10 +273,10 @@ const _ELS := ["katon", "fuuton", "suiton", "doton", "raiton"]
 const _EL_TR := {"katon": "Katon", "fuuton": "Fūton", "suiton": "Suiton", "doton": "Doton", "raiton": "Raiton"}
 ## odak -> jutsu kategorileri + açıklama
 const _FOCUS := {
-	"ninjutsu": [["ninjutsu"], "%s ninjutsusu"], "taijutsu": [["taijutsu"], "taijutsu ustası, yakın dövüşte acımasız"],
-	"kenjutsu": [["kenjutsu", "taijutsu"], "%s ile kenjutsu"], "genjutsu": [["genjutsu", "ninjutsu"], "genjutsu kullanıcısı, aklını karıştırır"],
-	"fuinjutsu": [["fuinjutsu", "ninjutsu"], "mühür ustası, bağlar ve kilitler"], "iryo": [["medical", "taijutsu"], "tıbbi ninja, yaralarını kapatır"],
-	"hiden": [["hiden", "kekkei_genkai", "ninjutsu"], "klanının gizli teknikleri"]}
+	"ninjutsu": [["ninjutsu"], "$world_ninjutsu$"], "taijutsu": [["taijutsu"], "$world_taijutsu_master_ruthless_close_combat$"],
+	"kenjutsu": [["kenjutsu", "taijutsu"], "$world_kenjutsu_with$"], "genjutsu": [["genjutsu", "ninjutsu"], "$world_genjutsu_user_messes_with_mind$"],
+	"fuinjutsu": [["fuinjutsu", "ninjutsu"], "$world_sealing_master_binds_locks$"], "iryo": [["medical", "taijutsu"], "$world_medical_ninja_closes_their_wounds$"],
+	"hiden": [["hiden", "kekkei_genkai", "ninjutsu"], "$world_their_clans_secret_techniques$"]}
 const _FOCUS_W := {"ninjutsu": 5, "taijutsu": 3, "kenjutsu": 3, "genjutsu": 2, "fuinjutsu": 1, "iryo": 1, "hiden": 4}
 const _BAD_LEARN := ["eye:", "kg:", "sage:", "path:", "quest:", "beast", "contract", "legend"]
 static var _users := {}
@@ -414,13 +414,13 @@ func _cand_of(src: String, ti: int, pi: int, person: Dictionary) -> Dictionary:
 	var vn = String(Game.village(vid).get("name", vid))
 	var focus = String(ex["focus"])
 	var what = String(_FOCUS[focus][1])
-	if "%s" in what:
+	if Lang.needs(what, "1") or "%s" in what:
 		var w = String(LazyFx.g("Gear").item(String(ex["weapon"])).get("name", "silah")) if focus == "kenjutsu" else _EL_TR.get(String(ex["el"]), "Chakra")
-		what = what % w
+		what = Lang.fmt(what, w)
 	if String(ex.get("el2", "")) != "":
 		what += " + " + String(_EL_TR.get(String(ex["el2"]), ""))
 	var cn = ClanWorld.clan_name(String(ex["clan"])) if String(ex["clan"]) != "" else ""
-	var style = ("%s — %s" % [cn, what]) if cn != "" else what.capitalize()
+	var style = ("%s — %s" % [cn, what]) if cn != "" else Lang.cap(what)
 	return {"name": "%s (%s)" % [person["name"], vn], "style": style, "el": ex["el"], "el2": ex.get("el2", ""), "j": ex.get("kit", []),
 		"power": float(ex["power"]) + int(ex["tries"]) * 0.04, "hp": float(ex["hp"]) + int(ex["tries"]) * 0.03, "sub": ex["sub"],
 		"hair": look.get("hair_style", "diken"), "top": look.get("top", Color(0.3, 0.4, 0.35)), "v": vid, "f": String(look.get("gender", "m")) == "f",
@@ -723,11 +723,11 @@ func _forest_tick(dt: float) -> void:
 	day = clampi(day, 1, 5)
 	if day != int(st["day"]):
 		st["day"] = day
-		Hud.banner("GÜN %d / 5" % day, "Gece pusuları başlıyor, dikkat!", Color(0.6, 0.7, 1))
+		Hud.banner(Lang.f("world_day_5", {"day": day}), "$world_night_ambushes_starting_watch_out$", Color(0.6, 0.7, 1))
 		var pp = Game.player.global_position
 		for i in 2:
 			var e = _rival_enemy((_field()[4 + randi() % 3] as Array).pick_random(), 0.6, i)
-			e.display_name = "Pusucu " + e.display_name
+			e.display_name = "$world_ambusher$" + e.display_name
 			if i == 0:
 				# kanon: her takım bir parşömen taşır (yarısı Gök, yarısı Yer) — pusucular parşömensizdi, kesen eli boş kalıyordu
 				var need = String(st["need"])
@@ -743,16 +743,16 @@ func _forest_tick(dt: float) -> void:
 			if is_instance_valid(r) and r.dead and r.has_meta("carries") and not r.has_meta("looted"):
 				r.set_meta("looted", true)
 				var cr = String(r.get_meta("carries"))
-				var nm = "Gök" if cr == "heaven" else "Yer"
+				var nm = "$world_heaven$" if cr == "heaven" else "$world_earth$"
 				if cr == String(st["need"]):
 					p()["inventory"]["scroll_" + cr] = 1
-					Hud.banner("PARŞÖMEN ALINDI", "%s Parşömeni! İki parşömen de sende — kuleye git." % nm, Color(0.95, 0.85, 0.5))
+					Hud.banner("$world_scroll_obtained$", Lang.f("world_scroll_have_both_scrolls_head", {"who": nm}), Color(0.95, 0.85, 0.5))
 					Sfx.play("coin")
 				else:
-					Hud.banner("YANLIŞ PARŞÖMEN", "Bu takım da %s Parşömeni taşıyordu — sende zaten var. Başka takım bul (✉)." % nm, Color(0.85, 0.7, 0.5))
-		Hud.objective_progress("Gün %d/5  •  ⏰ %d sn  •  Gerekli: %s ✉" % [day, int(st["forest_t"]), "Yer" if st["need"] == "earth" else "Gök"])
+					Hud.banner("$world_wrong_scroll$", Lang.f("world_this_team_was_also_carrying", {"who": nm}), Color(0.85, 0.7, 0.5))
+		Hud.objective_progress(Lang.f("world_day_5_needed", {"day": day, "forest_t": int(st["forest_t"]), "earth": "$world_earth$" if st["need"] == "earth" else "$world_heaven$"}))
 	else:
-		Hud.objective_progress("Gün %d/5  •  Kuleye ulaş!" % day)
+		Hud.objective_progress(Lang.f("world_day_5_reach_tower", {"day": day}))
 		_kapi_noktasi()
 		var tw := tower_door()   # kapıda [F]; eşiğe basınca kendiliğinden
 		if Vector2(Game.player.global_position.x - tw.x, Game.player.global_position.z - tw.z).length() < 2.5 or st.get("at_tower", false):
@@ -765,7 +765,7 @@ func _forest_tick(dt: float) -> void:
 			_prelims()
 			return
 	if float(st["forest_t"]) <= 0.0:
-		_fail("Beş gün doldu. Kuleye ulaşamadınız; elendiniz.")
+		_fail("$world_five_days_have_passed_didnt$")
 
 
 ## Kule salonundan çıkış noktası: kulenin önünde, kaya / ağaç / duvar içinde olmayan açık zemin
@@ -781,11 +781,11 @@ func enter_tower() -> void:
 		_resume_exam()   # ön eleme gözetmeninin penceresi ESC ile kapatılmıştı: sınav buradan sürer
 		return
 	if stage != 2:
-		Hud.dialog("Merkez Kule", "Kule kapısı mühürlü. Yalnızca Chūnin Sınavı'nın ikinci aşamasında, iki parşömeni de taşıyan takımlar girebilir.", [])
+		Hud.dialog("$world_central_tower$", "$world_tower_door_sealed_only_teams$", [])
 		return
 	var inv: Dictionary = p()["inventory"]
 	if int(inv.get("scroll_heaven", 0)) <= 0 or int(inv.get("scroll_earth", 0)) <= 0:
-		Hud.dialog("Merkez Kule", "Gök ve Yer parşömenlerinin ikisi de olmadan kuleye giremezsin. Eksik olanı rakip takımlardan (✉) al.", [])
+		Hud.dialog("$world_central_tower$", "$world_cant_enter_tower_without_both$", [])
 		return
 	st["at_tower"] = true
 	_forest_tick(0.0)
@@ -817,15 +817,15 @@ func _prelims() -> void:
 	else:
 		Exams.make_arena(arena, 26.0, false)
 	st["arena"] = arena
-	Hud.dialog("Ön Eleme Gözetmeni", "Kuleye çok fazla takım ulaştı. Finaller için ön elemeler yapacağız: bire bir, kaybeden elenir. Takım arkadaşların da kendi maçlarında. İlk rakibin: %s — %s." % [pool[0]["name"], pool[0]["style"]],
-		[{"label": "Eşleşmeleri gör", "cb": func():
-			LazyFx.g("ExamUI").bracket("Ön Elemeler", [[p()["name"], pool[0]["name"], ""], [team_name(0), pool[5]["name"], team_name(0)], [team_name(1), pool[6]["name"], pool[6]["name"]], [p()["name"] + " / ?", pool[1]["name"], ""]],
-				"Kazanan finale çıkar. Bir ay sonra ev sahibi stadyumda final turnuvası!", _next_prelim)}])
+	Hud.dialog("$world_preliminaries_proctor$", Lang.f("world_too_many_teams_reached_tower", {"pool": Lang.who(pool[0]), "style": pool[0]["style"]}),
+		[{"label": "$world_see_matchups$", "cb": func():
+			LazyFx.g("ExamUI").bracket("$world_preliminaries$", [[p()["name"], pool[0]["name"], ""], [team_name(0), pool[5]["name"], team_name(0)], [team_name(1), pool[6]["name"], pool[6]["name"]], [p()["name"] + " / ?", pool[1]["name"], ""]],
+				"$world_winner_goes_finals_final_tournament$", _next_prelim)}])
 
 
 func team_name(i: int) -> String:
 	if i < team.size() and is_instance_valid(team[i]):
-		return String(team[i].display_name).replace(" (takım)", "")
+		return Lang.head(team[i].display_name, " (")
 	return ["Hayato", "Sayuri"][i % 2]
 
 
@@ -888,7 +888,7 @@ func _next_prelim() -> void:
 	_place(e, arena + Vector3(0, 0, -12))
 	st["duel"] = e
 	st["duel_hp0"] = Game.player.hp
-	Hud.banner("ÖN ELEME %d" % (i + 1), "%s — %s" % [r["name"], r["style"]], Color(1, 0.6, 0.3))
+	Hud.banner(Lang.f("world_preliminary", {"n": (i + 1)}), "%s — %s" % [r["name"], r["style"]], Color(1, 0.6, 0.3))
 	Hud.boss_bar(e)
 
 
@@ -899,11 +899,11 @@ func _to_finals() -> void:
 	if Interiors.inst and Interiors.inst.inside == "chunin_hall":
 		await Interiors.inst.exit()
 	var sp = stadium_pos()
-	Hud.dialog("Ön Eleme Gözetmeni", "Finale kaldın! Bir ay boyunca hazırlan (zaman atlanır) ve %s stadyumuna gel. Final turnuvasını Kage'ler, daimyōlar ve tüm köy izleyecek." % Game.village(host).get("name", host), [])
+	Hud.dialog("$world_preliminaries_proctor$", Lang.f("world_made_finals_prepare_for_month", {"who": Game.village(host).get("name", host)}), [])
 	if Game.world:
 		Game.world.env.time_of_day = 0.4
-	_mark(sp, "Chūnin Finalleri — Stadyum")
-	Game.profile["active_mission"] = {"exam": "chunin", "title": "Chūnin Finalleri", "desc": "Stadyuma git: final turnuvası.", "type": "story", "rank": "B", "count": 1, "progress": 0}
+	_mark(sp, "$world_chunin_finals_stadium$")
+	Game.profile["active_mission"] = {"exam": "chunin", "title": "$world_chunin_finals$", "desc": "$world_go_stadium_final_tournament$", "type": "story", "rank": "B", "count": 1, "progress": 0}
 	Hud.objective_changed()
 
 
@@ -916,9 +916,9 @@ func _finals() -> void:
 	Exams.spawn_audience(sp, 34.0, 40, host == "konoha" or LazyFx.g("BuildVillageStory").STYLE.has(host))
 	var fin: Array = st["finalists"]
 	st["final_i"] = int(st.get("final_i", 0))
-	LazyFx.g("ExamUI").bracket("Chūnin Final Turnuvası — %s" % Game.village(host).get("name", host),
-		[[p()["name"], fin[0]["name"], ""], [team_name(0) if team_name(0) != "" else "Finalist", fin[1]["name"], ""], ["Yarı final", fin[2]["name"], ""]],
-		"Jüri: Kage'ler ve daimyōlar. Kazanmak terfiyi garanti etmez; kaybetmek de engellemez. Taktik, liderlik ve kararlılık değerlendirilir.", _next_final)
+	LazyFx.g("ExamUI").bracket(Lang.f("world_chunin_final_tournament", {"who": Game.village(host).get("name", host)}),
+		[[p()["name"], fin[0]["name"], ""], [team_name(0) if team_name(0) != "" else "Finalist", fin[1]["name"], ""], ["$world_semifinal$", fin[2]["name"], ""]],
+		"$world_judges_kage_daimyo_winning_doesnt$", _next_final)
 
 
 func _next_final() -> void:
@@ -939,7 +939,7 @@ func _next_final() -> void:
 	_place(e, sp + Vector3(0, 0, -14))
 	st["duel"] = e
 	st["duel_hp0"] = Game.player.max_hp
-	Hud.banner("FİNAL — MAÇ %d" % (i + 1), "%s — %s" % [r["name"], r["style"]], Color(1, 0.5, 0.2))
+	Hud.banner(Lang.f("world_finals_match", {"n": (i + 1)}), "%s — %s" % [r["name"], r["style"]], Color(1, 0.5, 0.2))
 	Hud.boss_bar(e)
 	Sfx.play("roar", sp, 1.6, 0.4)
 
@@ -958,7 +958,7 @@ func _duel_tick() -> void:
 			st["prelim_wins"] = int(st["prelim_wins"]) + 1
 			st["prelim_i"] = int(st["prelim_i"]) + 1
 			_kayit()
-			Hud.banner("KAZANDIN", "Gözetmen: Kazanan %s!" % p()["name"], LazyFx.g("UI").GOOD)
+			Hud.banner("$menus_you_won$", Lang.f("world_proctor_winner", {"text": p()["name"]}), LazyFx.g("UI").GOOD)
 			get_tree().create_timer(2.5).timeout.connect(_next_prelim)
 		else:
 			st["final_wins"] = int(st["final_wins"]) + 1
@@ -970,9 +970,9 @@ func _duel_tick() -> void:
 		e.queue_free()
 		st["duel"] = null
 		Hud.boss_bar(null)
-		Hud.banner("MAÇ BİTTİ", "Gözetmen maçı durdurdu.", LazyFx.g("UI").BAD)
+		Hud.banner("$world_match_over$", "$world_proctor_stopped_match$", LazyFx.g("UI").BAD)
 		if stage == 3:
-			_fail("Ön elemelerde elendin. Bir sonraki dönemde tekrar dene!")
+			_fail("$world_were_eliminated_preliminaries_try_again$")
 		else:
 			st["hp_lost"] = float(st["hp_lost"]) + 1.0
 			_after_final_match()
@@ -984,7 +984,7 @@ func _after_final_match() -> void:
 	# finalde istila (Naruto hikâyesindeki Ses istilası) kaldırıldı: oyuncu kendi hikâyesini yaşar
 	if false and int(st["final_i"]) == 1 and not st.get("invasion_done", false) and (int(_flags().get("chunin_attempts", 1)) <= 1 or randf() < 0.35):
 		st["invasion_done"] = true
-		Hud.dialog("Baş Gözetmen", "Ne oluyor?! Tribünlerde duman... Bu bir İSTİLA! Turnuva durduruldu — tüm ninjalar savunmaya!", [{"label": "Savaş!", "cb": func():
+		Hud.dialog("$world_chief_proctor$", "$world_whats_happening_smoke_stands_its$", [{"label": "$world_fight$", "cb": func():
 			Orgs.exam_invasion(st["arena"], _invasion_over)}])
 		return
 	get_tree().create_timer(2.5).timeout.connect(_next_final)
@@ -992,7 +992,7 @@ func _after_final_match() -> void:
 
 func _invasion_over(won: bool) -> void:
 	st["invasion"] = won
-	Hud.dialog(Progress.kage_title(host), "İstila püskürtüldü. Turnuva iptal edildi, ancak jüri adayları değerlendirmeye devam edecek." if won else "Köy ağır hasar aldı... yine de jüri kararını verecek.", [{"label": "Kararı bekle", "cb": _judge}])
+	Hud.dialog(Progress.kage_title(host), "$world_invasion_was_repelled_tournament_was$" if won else "$world_village_took_heavy_damage_judges$", [{"label": "$world_await_verdict$", "cb": _judge}])
 
 
 func _judge() -> void:
@@ -1004,45 +1004,45 @@ func _judge() -> void:
 	var jcount = (st.get("jutsu", {}) as Dictionary).size()
 	var hp_ratio = clampf(1.0 - float(st["hp_lost"]) / maxf(1.0, float(int(st["final_wins"]) + int(st.get("final_i", 1)))), 0.0, 1.0)
 	var rows = [
-		["Yazılı sınav", "%d / 9" % int(st["written"]), int(st["written"]) >= 5],
-		["%s (kalan gün, takım)" % area_name(), "%.1f gün • %d/2" % [float(st["forest_days"]), int(st["mates_alive"])], float(st["forest_days"]) > 0.5],
-		["Ön eleme galibiyeti", "%d" % int(st["prelim_wins"]), int(st["prelim_wins"]) >= 2],
-		["Final galibiyeti", "%d" % int(st["final_wins"]), int(st["final_wins"]) >= 1],
-		["Taktik çeşitliliği (farklı jutsu)", "%d" % jcount, jcount >= 3],
-		["Kawarimi ile kaçış", "%d" % int(st["kawarimi"]), int(st["kawarimi"]) >= 2],
-		["Hasar kontrolü", "%%%d" % int(hp_ratio * 100), hp_ratio >= 0.4],
-		["İstilada köyü savunma", "Evet" if st["invasion"] else "—", st["invasion"]],
+		["$world_written_exam$", "%d / 9" % int(st["written"]), int(st["written"]) >= 5],
+		[Lang.f("world_days_left_team", {"area_name": area_name()}), Lang.f("world_days_2", {"forest_days": float(st["forest_days"]), "mates_alive": int(st["mates_alive"])}), float(st["forest_days"]) > 0.5],
+		["$world_preliminary_win$", "%d" % int(st["prelim_wins"]), int(st["prelim_wins"]) >= 2],
+		["$world_finals_win$", "%d" % int(st["final_wins"]), int(st["final_wins"]) >= 1],
+		["$world_tactical_variety_different_jutsu$", "%d" % jcount, jcount >= 3],
+		["$world_escapes_with_kawarimi$", "%d" % int(st["kawarimi"]), int(st["kawarimi"]) >= 2],
+		["$world_damage_control$", "%%%d" % int(hp_ratio * 100), hp_ratio >= 0.4],
+		["$world_defending_village_invasion$", "$world_yes$" if st["invasion"] else "—", st["invasion"]],
 	]
 	var score = int(st["written"]) + int(float(st["forest_days"]) * 3.0) + int(st["mates_alive"]) * 3 + int(st["prelim_wins"]) * 8 + int(st["final_wins"]) * 12
 	score += mini(5, jcount) * 3 + mini(4, int(st["kawarimi"])) * 2 + int(hp_ratio * 10.0) + (15 if st["invasion"] else 0)
 	var passed = score >= 50
-	rows.append(["JÜRİ PUANI", "%d / 50" % score, passed])
+	rows.append(["$world_judges_score$", "%d / 50" % score, passed])
 	_flags().erase("chunin_stage")
 	p()["inventory"].erase("scroll_heaven")
 	p()["inventory"].erase("scroll_earth")
 	Missions.has_marker = false
 	Game.profile["active_mission"] = {}
 	if passed:
-		LazyFx.g("ExamUI").scorecard("Chūnin Sınavı — Jüri Kararı", rows, "Turnuvadaki stratejin ve liderliğin takdir topladı. Bugünden itibaren bir CHŪNİN'sin!", true, func():
+		LazyFx.g("ExamUI").scorecard("$world_chunin_exam_judges_verdict$", rows, "$world_strategy_leadership_tournament_won_praise$", true, func():
 			# terfi töreni: Kage adını okur, yeleğini verir; adaylar alkışlar
 			var g_cb = func(): Progress.promote(2)
 			var d_cb = func():
 				Progress.add_xp(900)
 				Progress.add_ryo(1500)
-				LazyFx.g("Journal").add("Chūnin oldun! Jüri liderliğini takdir etti.", "milestone")
+				LazyFx.g("Journal").add("$world_became_chunin_judges_recognized_leadership$", "milestone")
 				Exams.exam_finished.emit("chunin", true)
 			Ceremony.start("chunin", {"grant": g_cb, "done": d_cb}))
 	else:
-		LazyFx.g("Journal").add("Chūnin Sınavı'nda jüri seni bu dönem terfi ettirmedi.", "exam")
-		LazyFx.g("ExamUI").scorecard("Chūnin Sınavı — Jüri Kararı", rows, "Jüri seni bu dönem terfi ettirmedi. Güçlenip bir sonraki dönem tekrar katıl (ev sahibi sırayla değişir).", false, func():
-			Exams.exam_finished.emit("chunin", false), "Tamam")
+		LazyFx.g("Journal").add("$world_judges_didnt_promote_this_terms$", "exam")
+		LazyFx.g("ExamUI").scorecard("$world_chunin_exam_judges_verdict$", rows, "$world_judges_didnt_promote_this_term$", false, func():
+			Exams.exam_finished.emit("chunin", false), "$eyes_ok$")
 	Hud.objective_changed()
 
 
 func _fail(text: String) -> void:
 	_reset(true)
-	LazyFx.g("Journal").add("Chūnin Sınavı'ndan elendin.", "exam")
-	Hud.dialog("Sınav Gözetmeni", text, [])
+	LazyFx.g("Journal").add("$world_were_eliminated_from_chunin_exam$", "exam")
+	Hud.dialog("$misc_exam_proctor$", text, [])
 
 
 ## Görev masasında "Görevi bırak": sınav tamamen sıfırlanır, bir sonraki başvuru açık (eskiden aşama 3'te takılı kalıyordu)
@@ -1050,7 +1050,7 @@ func withdraw() -> void:
 	if stage == 0:
 		return
 	_reset(true)
-	LazyFx.g("Journal").add("Chūnin Sınavı yarıda kaldı.", "exam")
+	LazyFx.g("Journal").add("$world_chunin_exam_was_left_unfinished$", "exam")
 
 
 func _reset(field_after: bool) -> void:
@@ -1133,7 +1133,7 @@ func _surdur() -> void:
 			_to_finals()
 		9:
 			stage = 9
-			_mark(stadium_pos(), "Chūnin Sınavı — %s" % Game.village(host).get("name", host))
+			_mark(stadium_pos(), Lang.f("world_chunin_exam", {"who": Game.village(host).get("name", host)}))
 
 
 ## Sınav aşaması kayda yazılmaz (rakipler/takım sahnede yaşar): oyun yeniden yüklenince stage 0 olur ama görev
@@ -1148,7 +1148,7 @@ func _stale_check(dt: float) -> void:
 	var am = Game.profile.get("active_mission", {})
 	if not am is Dictionary or am.is_empty():
 		return
-	var titles = ["Chūnin Sınavı", "Chūnin Finalleri"]
+	var titles = ["$world_chunin_exam_2$", "$world_chunin_finals$"]
 	for a in AREA.values():
 		titles.append(a[0])
 	if String(am.get("exam", "")) != "chunin" and not String(am.get("title", "")) in titles:
@@ -1160,11 +1160,11 @@ func _stale_check(dt: float) -> void:
 		if int(p()["exam_save"].get("stage", 0)) == 9:
 			_surdur()
 			return
-		Hud.dialog("Sınav Gözetmeni", "Chūnin Sınavı kaldığın yerden sürüyor. Hazır mısın?", [
-			{"label": "Devam et", "cb": _surdur},
-			{"label": "Sınavdan çekil", "cb": func():
+		Hud.dialog("$misc_exam_proctor$", "$world_chunin_exam_continues_where_left_off$", [
+			{"label": "$menus_keep_going$", "cb": _surdur},
+			{"label": "$world_withdraw_exam$", "cb": func():
 				_reset(true)
-				LazyFx.g("Journal").add("Chūnin Sınavı yarıda kaldı.", "exam")}])
+				LazyFx.g("Journal").add("$world_chunin_exam_was_left_unfinished$", "exam")}])
 		return
 	var inv: Dictionary = p()["inventory"]
 	inv.erase("scroll_heaven")
@@ -1172,8 +1172,8 @@ func _stale_check(dt: float) -> void:
 	Missions.has_marker = false
 	Game.profile["active_mission"] = {}
 	Hud.objective_changed()
-	LazyFx.g("Journal").add("Chūnin Sınavı yarıda kaldı.", "exam")
-	Hud.dialog("Sınav Gözetmeni", "Sınav sen yokken sona erdi; yarıda kalan aday elenmiş sayılır. Bir sonraki dönem yeniden kaydolabilirsin.", [])
+	LazyFx.g("Journal").add("$world_chunin_exam_was_left_unfinished$", "exam")
+	Hud.dialog("$misc_exam_proctor$", "$world_exam_ended_while_were_away$", [])
 
 
 func _process(dt: float) -> void:

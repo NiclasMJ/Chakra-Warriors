@@ -57,7 +57,7 @@ static func meikyo_shisui(pj, c: Node3D, t: Node3D) -> void:
 			ayna_can.queue_free()
 			KA.koy(pj, KA.kur(ID, "cok"), q, -b.z)
 			Sfx.play("water", q, 1.0))
-	var mods = {"armor": 0.4, "_name": "Meikyō Shisui", "_desc": "su aynası önünde: atılanı durdurur, darbeleri keser"}
+	var mods = {"armor": 0.4, "_name": "Meikyō Shisui", "_desc": "$combat_water_mirror_front_stops_projectiles$"}
 	if c is Player:
 		Buffs.add(ID, DUR, mods)
 	elif c.has_method("add_buff"):
@@ -289,7 +289,7 @@ static func ketsueki_henkan(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 4.5)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Ketsueki Henkan: kanını çekecek kadar yakın hedef yok", Color(0.75, 0.2, 0.25))
+			Hud.msg("$combat_ketsueki_henkan_no_target_close$", Color(0.75, 0.2, 0.25))
 		return
 	pj.busy(c, 2.3)
 	var d = pj._face(c, tt)
@@ -297,7 +297,7 @@ static func ketsueki_henkan(pj, c: Node3D, t: Node3D) -> void:
 	var cw = weakref(c)
 	var tw = weakref(tt)
 	pj.st(tt, "bind", 2.1)
-	Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Kanı çekiliyor!", Color(0.85, 0.2, 0.25))
+	Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_blood_drawn_out$", Color(0.85, 0.2, 0.25))
 	Sfx.play("absorb", tt.global_position, 0.8)
 	var m0 = tt.get("model")
 	var ipler := []
@@ -370,7 +370,7 @@ static func ketsueki_henkan(pj, c: Node3D, t: Node3D) -> void:
 			ex["execute"] = true
 			ex["dmg"] = hp + 1.0
 			x.take_hit(ex)
-			Combat.popup_text(x.global_position + Vector3.UP * 2.8, "Kurudu!", Color(0.85, 0.2, 0.25))
+			Combat.popup_text(x.global_position + Vector3.UP * 2.8, "$combat_shrivelled$", Color(0.85, 0.2, 0.25))
 		else:
 			x.take_hit(pj.inf(cc, ID, 1.0, {"knock": 4.0, "kind": "heavy", "stun": 1.2, "pierce_guard": true}))
 	pj.every(2.0, 0.05, drain, fin)

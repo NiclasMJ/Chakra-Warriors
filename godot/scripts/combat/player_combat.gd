@@ -196,7 +196,7 @@ func _yogur(dt: float) -> bool:
 	if Combat.jutsu_ustalik(p, cast_jutsu) < 1.0:
 		if t > cast_time + 0.25 and not _hakim_yazi.has(cast_jutsu):   # her teknik için oturumda bir kez
 			_hakim_yazi[cast_jutsu] = true
-			Hud.msg("Bu jutsuya henüz hâkim değilsin: %d kez daha yaparsan tuşu basılı tutup büyütebilirsin." % maxi(1, int(Combat.HAKIM_ATIS[clampi(int(jd.get("tier", 2)), 0, 5)]) - int(Game.profile.get("jcast", {}).get(cast_jutsu, 0))), Color(0.6, 0.85, 1.0), 3.5)
+			Hud.msg(Lang.f("combat_dont_have_grip_jutsu_yet_use", {"n": maxi(1, int(Combat.HAKIM_ATIS[clampi(int(jd.get("tier", 2)), 0, 5)]) - int(Game.profile.get("jcast", {}).get(cast_jutsu, 0)))}), Color(0.6, 0.85, 1.0), 3.5)
 			return false
 		return t < cast_time + 0.25 and not _hakim_yazi.has(cast_jutsu)
 	var r: float = jutsu_cost(jd) * Combat.YOGURMA_BEDEL * dt
@@ -1377,7 +1377,7 @@ func _update_charge(dt: float) -> void:
 			_chg_pose = true
 			if not _med_soylendi:
 				_med_soylendi = true
-				Hud.msg("Meditasyon: chakra kontrolün gelişiyor. Kontrol arttıkça chakran kendi kendine daha hızlı dolar.", Color(0.6, 0.95, 1.0), 6.0)
+				Hud.msg("$combat_meditation_chakra_control_growing_better_control$", Color(0.6, 0.95, 1.0), 6.0)
 		if _med != null:
 			_med._apply_poses(dt)
 		_med_t += dt
@@ -1385,7 +1385,7 @@ func _update_charge(dt: float) -> void:
 			_med_t = 0.0
 			var v := float(LazyFx.g("Mastery").get_v(Game.profile, "chakra"))
 			if v > _med_v:
-				Combat.popup_text(p.global_position + Vector3.UP * 1.5, Lang.t("Chakra kontrolü +%.3f") % (v - _med_v), Color(0.55, 0.85, 0.95))
+				Combat.popup_text(p.global_position + Vector3.UP * 1.5, Lang.tf("combat_chakra_control", {"n": (v - _med_v)}), Color(0.55, 0.85, 0.95))
 			_med_v = v
 	elif action == "charge":
 		action = ""
@@ -1496,10 +1496,10 @@ func substitute() -> void:
 	if sub_bars < 1.0 or action in ["cast"]:
 		return
 	if Combat.acik(p):
-		Combat.popup_text(p.global_position + Vector3.UP * 2.2, "Dengen bozuk!", Color(1.0, 0.7, 0.45))
+		Combat.popup_text(p.global_position + Vector3.UP * 2.2, "$combat_off_balance_2$", Color(1.0, 0.7, 0.45))
 		return
 	if p.chakra < Combat.KAWARIMI_COST:   # chakrası tükenen Kawarimi yapamaz (düşmanla aynı)
-		Combat.popup_text(p.global_position + Vector3.UP * 2.2, "Chakra yetmiyor", Color(0.6, 0.75, 1.0))
+		Combat.popup_text(p.global_position + Vector3.UP * 2.2, "$combat_not_enough_chakra_2$", Color(0.6, 0.75, 1.0))
 		return
 	p.chakra -= Combat.KAWARIMI_COST
 	sub_bars -= 1.0
@@ -1611,16 +1611,16 @@ func throw_tool() -> void:
 		return
 	var tool: String = Game.profile.get("throw_sel", "kunai")
 	if not tool_owned(tool):
-		Hud.msg("%s kalmadı: silahçıdan al ya da attıklarını topla." % Data.items.get(tool, {"name": tool})["name"], Color(1, 0.6, 0.5))
+		Hud.msg(Lang.f("combat_out_buy_more_weapon_shop_pick", {"who": Data.items.get(tool, {"name": tool})["name"]}), Color(1, 0.6, 0.5))
 		return
 	if tool == "nuno_maki" and not load("res://scripts/combat/fx/nuno_maki_fx.gd").has_roll(p):
-		Hud.msg("Sırtında kumaş rulosu yok: Nuno Maki'yi sırt yuvasına tak.", Color(1, 0.75, 0.5))
+		Hud.msg("$combat_no_cloth_roll_back_put$", Color(1, 0.75, 0.5))
 		return
 	if tool == "boenkyo" and not load("res://scripts/combat/fx/boenkyo_fx.gd").has_scope(p):
-		Hud.msg("Yüzünde Bōenkyō takılı değil.", Color(1, 0.75, 0.5))
+		Hud.msg("$combat_youre_not_wearing_boenkyo$", Color(1, 0.75, 0.5))
 		return
 	if float(tool_cd.get(tool, 0.0)) > 0.0:
-		Hud.msg("%s hazır değil: %d sn" % [Data.items.get(tool, {"name": tool})["name"], ceili(float(tool_cd[tool]))], Color(1, 0.75, 0.5))
+		Hud.msg(Lang.f("combat_not_ready", {"who": Data.items.get(tool, {"name": tool})["name"], "doku": ceili(float(tool_cd[tool]))}), Color(1, 0.75, 0.5))
 		return
 	tool_cd[tool] = LazyFx.g("Stats").alet_bekleme(tool) / (1.0 + LazyFx.g("Mastery").get_v(Game.profile, "shurikenjutsu") / 50.0)   # shurikenjutsu ustalığı: alet daha çabuk hazır
 	action = "throw"
@@ -1659,7 +1659,7 @@ func summon_key() -> void:
 		return
 	LazyFx.g("Contracts").ensure()
 	if LazyFx.g("Contracts").active() == "" or not "kuchiyose" in Game.profile.get("learned", []):
-		Hud.msg("Hiçbir hayvanla sözleşmen yok. Gizli bilgelerin yerlerini bul ya da köy sözleşme ustalarına danış.", Color(1, 0.7, 0.5))
+		Hud.msg("$combat_have_no_animal_contract_find$", Color(1, 0.7, 0.5))
 		return
 	begin_cast("kuchiyose")
 
@@ -1744,7 +1744,7 @@ func begin_cast(jid: String) -> void:
 	if j.is_empty():
 		return
 	if String(j.get("shape", "")) == "clone" and ShadowClone.dismiss_of(p) > 0:   # ikinci basış: klonları dağıt (chakra harcamaz)
-		Hud.msg("Klonlar dağıldı.", Color(0.85, 0.9, 1.0), 1.5)
+		Hud.msg("$combat_clones_dispelled$", Color(0.85, 0.9, 1.0), 1.5)
 		return
 	if p.wall_n != Vector3.ZERO:
 		# duvarda / ağaçta jutsu: duvardan geri sekip havada mühür yapar (havada atış zaten var; tırmanışta dövüş adımı işlemez)
@@ -1754,33 +1754,33 @@ func begin_cast(jid: String) -> void:
 		p.velocity = wn * 6.5 + Vector3.UP * 5.5
 	# Jūken ile tenketsu kapatıldıysa chakra yoğrulamaz: yalnız taijutsu (düşmanla aynı kural)
 	if p.has_status("sealed") and not LazyFx.g("Stats").is_taijutsu(j):
-		Hud.msg("Chakra noktaların kapalı: şimdilik yalnız taijutsu yapabilirsin.", Color(0.6, 0.8, 1.0))
+		Hud.msg("$combat_chakra_points_sealed_for_now$", Color(0.6, 0.8, 1.0))
 		return
 	if Game.now() < float(p.get_meta("fuin_until", 0.0)) and (String(j.get("category", "")) == "summoning" or String(jid).begins_with("kuchiyose")):
-		Hud.msg("Mühür etiketi üstünde: çağırma yapılamıyor.", Color(0.9, 0.35, 0.4))
+		Hud.msg("$combat_seal_tag_summoning_blocked$", Color(0.9, 0.35, 0.4))
 		return
 	# dōjutsu teknikleri: göz açık olmadan yapılamaz (V)
 	if String(j.get("learn", "")).begins_with("eye:") and not String(j.get("learn", "")).ends_with("susanoo"):
 		var ey = modes.eyes if modes else null
 		if ey == null or not ey.active:
-			Hud.msg("%s için önce gözlerini aç (V)." % String(j["name"]).split(" (")[0], Color(1, 0.55, 0.5))
+			Hud.msg(Lang.f("combat_open_eyes_first_v_for", {"who": Lang.head(String(j["name"]), " (")}), Color(1, 0.55, 0.5))
 			return
 		# tekniğin gözü takılı olmalı (en az bir göz): Rinnegan tekniği Eternal Mangekyō ile atılmaz
 		var ek = String(j.get("learn", "")).substr(4)
 		if Progress.EYE_KINDS.has(ek) and not Progress.has_eye(ek):
-			Hud.msg("%s için en az bir gözün %s olmalı." % [String(j["name"]).split(" (")[0], {"rinnegan": "Rinnegan", "ems": "Eternal Mangekyō", "mangekyo": "Mangekyō", "sharingan": "Sharingan", "byakugan": "Byakugan", "tenseigan": "Tenseigan", "jogan": "Jōgan", "ketsuryugan": "Ketsuryūgan"}.get(ek, ek)], Color(1, 0.55, 0.5))
+			Hud.msg(Lang.f("combat_for_at_least_one_eyes", {"who": Lang.head(String(j["name"]), " ("), "ketsuryugan": {"rinnegan": "Rinnegan", "ems": "Eternal Mangekyō", "mangekyo": "Mangekyō", "sharingan": "Sharingan", "byakugan": "Byakugan", "tenseigan": "Tenseigan", "jogan": "Jōgan", "ketsuryugan": "Ketsuryūgan"}.get(ek, ek)}), Color(1, 0.55, 0.5))
 			return
 	if Eyes.ketsu_gozden(Game.profile, jid) and jid in Game.profile.get("ketsu_goz", []):   # nakil Ketsuryūgan: göz açık olmadan çalışmaz
 		var kg = modes.eyes if modes else null
 		if kg == null or not kg.active:
-			Hud.msg("%s için önce gözlerini aç (V)." % String(j["name"]).split(" (")[0], Color(1, 0.55, 0.5))
+			Hud.msg(Lang.f("combat_open_eyes_first_v_for", {"who": String(j["name"]).split(" (")[0]}), Color(1, 0.55, 0.5))
 			return
 	# Susanoo teknikleri gerçek Susanoo ile yapılır: Susanoo (yeterli kademede) açılabilmeli
 	if Susanoo.need_tier(jid) > 0:
 		var sg = Susanoo.gate_msg(jid, String(j["name"]))
 		var ey2 = modes.eyes if modes else null
 		if sg == "" and ey2 and not ey2.susanoo and ey2.blind() >= 1.0 and not (ey2._kind("sag") == 5 or ey2._kind("sol") == 5):
-			sg = "Gözlerin kör: Susanoo'yu çağıramıyorsun."
+			sg = "$eyes_eyes_blind_cant_summon_susanoo$"
 		if sg != "":
 			Hud.msg(sg, Color(1, 0.55, 0.5))
 			return
@@ -1788,40 +1788,40 @@ func begin_cast(jid: String) -> void:
 	var need = String(j.get("need", ""))
 	var sage_on: bool = (modes and modes.sage) or Buffs.has("sennin_modo") or Buffs.has("hakuja") or Buffs.has("rikudo_sennin") or Buffs.has("rikudo_senjutsu")   # teknikten açılan Bilge / Altı Yol modu da sayılır
 	if need == "rikudo_mode" and not (Buffs.has("rikudo_sennin") or Buffs.has("rikudo_senjutsu") or Game.profile.get("jubi_jinchuriki", false)):
-		Hud.msg("%s yalnız Altı Yol modunda (Rikudō Sennin Modu / Rikudō Senjutsu) kullanılır." % String(j["name"]), Color(1, 0.8, 0.4))
+		Hud.msg(Lang.f("combat_can_only_be_used_six", {"who": Lang.who(j)}), Color(1, 0.8, 0.4))
 		return
 	if need == "sage" and not sage_on and not Game.profile.get("jubi_jinchuriki", false):   # On Kuyruk jinchūrikisi: Altı Yol senjutsusu hep açık
-		Hud.msg("%s sadece sennin modunda atılabilir." % String(j["name"]), Color(1, 0.7, 0.4))
+		Hud.msg(Lang.f("combat_can_only_be_cast_sage", {"who": Lang.who(j)}), Color(1, 0.7, 0.4))
 		return
 	# canavar modu: pelerin kademesi ya da canavarın chakra / bağ / Baryon modu (tech_level) — 2026-12-08 kullanıcı: tam dönüşüm
 	# olmadan Bijūdama atılamıyordu (Chakra / Bağ modunda pelerin kademesi 0 kalıyor). Kanon: Bağ Modu Naruto, Sürüm 2 Bee küçük top atar.
 	var in_beast = modes and (modes.beast or (modes.cloak != null and (modes.cloak.level > 0 or modes.cloak.tech_level() > 0)))
 	if need == "beast" and not in_beast:
-		Hud.msg("%s sadece kuyruklu canavar modunda atılabilir." % String(j["name"]), Color(1, 0.55, 0.3))
+		Hud.msg(Lang.f("combat_can_only_be_cast_tailed", {"who": Lang.who(j)}), Color(1, 0.55, 0.3))
 		return
 	if Eyes.ms_tracked(jid) and modes and modes.eyes and not modes.eyes.ms_on:   # kanon: Mangekyō teknikleri ancak Mangekyō açıkken
-		Hud.msg("%s için Mangekyō açık olmalı (V: Sharingan, tekrar V: Mangekyō)." % String(j["name"]), Color(1, 0.4, 0.4))
+		Hud.msg(Lang.f("combat_mangekyo_must_be_active_for", {"who": Lang.who(j)}), Color(1, 0.4, 0.4))
 		return
 	var cblock = LazyFx.g("CanonRules").block(p, jid)
 	if cblock != "":
 		Hud.msg("%s: %s" % [String(j["name"]), cblock], Color(1, 0.65, 0.45))
 		return
 	if LazyFx.g("CanonRules").dmg_mult(p, jid) < 1.0:
-		Hud.msg("Yakında su yok — suyu kendi chakrandan üretiyorsun: yarı güç.", Color(0.6, 0.8, 1.0))
+		Hud.msg("$combat_no_water_nearby_produce_water$", Color(0.6, 0.8, 1.0))
 	if not LazyFx.g("PathJutsu").gate_ok(p, jid):
-		Hud.msg("%s için en az %d. kapı açık olmalı: B ile ya da Hachimon Tonkō ile kapıları aç." % [String(j["name"]), int(LazyFx.g("PathJutsu").GATE_REQ[jid])], Color(1, 0.6, 0.45))
+		Hud.msg(Lang.f("combat_least_gate_must_open_open_gates", {"who": String(j["name"]), "n": int(LazyFx.g("PathJutsu").GATE_REQ[jid])}), Color(1, 0.6, 0.45))
 		return
 	if LOTUS_M.has(jid) and Jutsu._tg(p, _cast_target(jid), float(LOTUS_M[jid])) == null:   # yakında rakip yoksa hiç başlamaz: bedel, bekleme ve ustalık kazancı da yok
-		Hud.msg("%s için yakında bir rakip olmalı." % String(j["name"]), Color(1, 0.75, 0.45))
+		Hud.msg(Lang.f("paths_needs_opponent_nearby", {"jname": String(j["name"])}), Color(1, 0.75, 0.45))
 		return
 	if need == "kurama_bound" and not TailedBeasts.bound("kurama"):   # kanon: Kyūbi Chakra Modu Kurama'nın chakrasını iç dövüşte çekip alan jinchūriki'nin
-		Hud.msg("%s yalnız Kurama'nın chakrasını zihin dünyasında savaşarak ele geçiren jinchūriki kullanabilir." % String(j["name"]), Color(1, 0.75, 0.3))
+		Hud.msg(Lang.f("combat_can_only_be_used_by", {"who": Lang.who(j)}), Color(1, 0.75, 0.3))
 		return
 	if jid == "rikudo_sennin_modo" and not LazyFx.g("Modes").rikudo_ok(jid):
-		Hud.msg("%s: Yalnız On Kuyruk'un jinchūriki'si açabilir." % String(j["name"]), Color(1, 0.75, 0.3))
+		Hud.msg(Lang.f("combat_only_ten_tails_jinchuriki_can_use_2", {"who": String(j["name"])}), Color(1, 0.75, 0.3))
 		return
 	if need == "rikudo" and not LazyFx.g("Modes").rikudo_ok():   # kanon: Altı Yol gücü (On Kuyruk jinchūriki'si ya da canavarıyla tek olmuş Sennin)
-		Hud.msg("%s için Altı Yol gücü gerekir: On Kuyruk'un jinchūriki'si ol ya da canavarının chakrasını alıp Sennin Modunu öğren." % String(j["name"]), Color(1, 0.75, 0.3))
+		Hud.msg(Lang.f("combat_requires_six_paths_power_become", {"who": Lang.who(j)}), Color(1, 0.75, 0.3))
 		return
 	var MD = LazyFx.g("Modes")
 	var opens_mode: bool = MD.is_mode_jutsu(jid) and not MD.is_on(jid) and not Game.has_meta("sandbox")
@@ -1829,61 +1829,61 @@ func begin_cast(jid: String) -> void:
 		Hud.msg("%s: %s" % [MD.name_of(jid), MD.lock_reason(jid)], Color(1, 0.7, 0.45), 3.0)
 		return
 	if need == "jin:any" and TailedBeasts.player_jinchuriki() == "":
-		Hud.msg("%s yalnız bir jinchūriki kullanabilir." % String(j["name"]), Color(1, 0.6, 0.45))
+		Hud.msg(Lang.f("combat_can_only_be_used_by_2", {"who": Lang.who(j)}), Color(1, 0.6, 0.45))
 		return
 	if need.begins_with("jin:") and need != "jin:any" and TailedBeasts.player_jinchuriki() != need.substr(4):   # kanon: canavarın kendi tekniği
-		Hud.msg("%s yalnız %s jinchūrikisi kullanabilir." % [String(j["name"]), "Sekiz Kuyruk" if need.substr(4) == "gyuki" else need.substr(4).capitalize()], Color(1, 0.6, 0.45))
+		Hud.msg(Lang.f("combat_can_only_be_used_by_3", {"who": Lang.who(j), "gyuki": "$combat_eight_tails$" if need.substr(4) == "gyuki" else need.substr(4).capitalize()}), Color(1, 0.6, 0.45))
 		return
 	if need.begins_with("contract:") and not LazyFx.g("Contracts").signed(need.substr(9)):   # kanon: çağrı hayvanının tekniği (Enma -> Kongōnyoi)
-		Hud.msg("%s için %s gerekir." % [String(j["name"]), String(LazyFx.g("Contracts").DEFS.get(need.substr(9), {}).get("name", need.substr(9)))], Color(1, 0.75, 0.45))
+		Hud.msg(Lang.f("combat_requires", {"who": Lang.who(j), "who2": String(LazyFx.g("Contracts").DEFS.get(need.substr(9), {}).get("name", need.substr(9)))}), Color(1, 0.75, 0.45))
 		return
 	if need.begins_with("own:") and not need.substr(4) in LazyFx.g("Gear").owned_ids(Game.profile):   # sahip olunan araç (Altı Yol hazineleri)
-		Hud.msg("%s için %s gerekir." % [String(j["name"]), String(LazyFx.g("Gear").item(need.substr(4)).get("name", need.substr(4)))], Color(1, 0.75, 0.45))
+		Hud.msg(Lang.f("combat_requires", {"who": Lang.who(j), "who2": String(LazyFx.g("Gear").item(need.substr(4)).get("name", need.substr(4)))}), Color(1, 0.75, 0.45))
 		return
 	if need.begins_with("weapon:") and not need.substr(7) in LazyFx.g("Gear").held_ids(Game.profile):   # kılıca özgü teknik
-		Hud.msg("%s için %s kuşanmalısın." % [String(j["name"]), String(LazyFx.g("Gear").item(need.substr(7)).get("name", need.substr(7)))], Color(1, 0.75, 0.45))
+		Hud.msg(Lang.f("combat_for_must_equip", {"who": Lang.who(j), "who2": String(LazyFx.g("Gear").item(need.substr(7)).get("name", need.substr(7)))}), Color(1, 0.75, 0.45))
 		return
 	if need == "islak_zemin":
 		var tgj = _cast_target()
 		var gpos: Vector3 = tgj.global_position if tgj else p.aim_point(40.0)
 		if not LazyFx.g("ClanMech").prepared_ground(gpos):
-			Hud.msg("%s için zemini hazırla: toprağı kır (Doton) ve su ekle (Suiton) — ya da çamur/su başında kullan." % String(j["name"]), Color(0.7, 0.85, 0.5))
+			Hud.msg(Lang.f("combat_prepare_ground_for_break_earth", {"who": Lang.who(j)}), Color(0.7, 0.85, 0.5))
 			return
 	if need == "sototoro" and not (Buffs.has("sototoro") or Buffs.has("santoro")):   # kanon: ninkenle birleşik kurt biçiminde
-		Hud.msg("%s yalnız Sōtōrō (ya da Santōrō) biçimindeyken yapılır." % String(j["name"]), Color(0.9, 0.9, 0.95))
+		Hud.msg(Lang.f("combat_can_only_be_done_sotoro", {"who": Lang.who(j)}), Color(0.9, 0.9, 0.95))
 		return
 	if need == "santoro" and not Buffs.has("santoro"):
-		Hud.msg("%s yalnız Santōrō (üç başlı kurt) biçimindeyken yapılır." % String(j["name"]), Color(0.9, 0.9, 0.95))
+		Hud.msg(Lang.f("combat_can_only_be_done_santoro", {"who": Lang.who(j)}), Color(0.9, 0.9, 0.95))
 		return
 	if need == "senju_dna" and not Eyes.has_senju_dna(Game.profile):   # kanon: Danzō'nun Mokutonu nakledilmiş Hashirama hücresinden gelir
-		Hud.msg("%s için Hashirama hücresi gerekir (Senju hücresi nakli)." % String(j["name"]), Color(0.75, 0.9, 0.6))
+		Hud.msg(Lang.f("combat_requires_hashiramas_cells_senju_cell", {"who": Lang.who(j)}), Color(0.75, 0.9, 0.6))
 		return
 	if need == "senninka" and not (Buffs.has("jugo_senninka") or Buffs.has("jugo_senninka2")):   # kanon: Jūgo bu biçimleri Senninka ile alır
-		Hud.msg("%s için önce Senninka ile bedenini dönüştürmelisin." % String(j["name"]), Color(0.75, 0.9, 0.6))
+		Hud.msg(Lang.f("combat_must_first_transform_body_with", {"who": Lang.who(j)}), Color(0.75, 0.9, 0.6))
 		return
 	if need == "senninka2" and not Buffs.has("jugo_senninka2"):
-		Hud.msg("%s Senninka'nın ikinci aşamasında yapılır (dönüşümdeyken Senninka'yı yeniden kullan)." % String(j["name"]), Color(0.75, 0.9, 0.6))
+		Hud.msg(Lang.f("combat_done_second_stage_senninka_use", {"who": Lang.who(j)}), Color(0.75, 0.9, 0.6))
 		return
 	if need == "raiton_modo" and not Buffs.has("raiton_chakura_modo"):   # kanon: Raikage nintaijutsusu yalnız Raiton Chakra Modu'ndayken
-		Hud.msg("%s yalnız Raiton Chakra Modu'ndayken yapılır." % String(j["name"]), Color(0.75, 0.88, 1.0))
+		Hud.msg(Lang.f("combat_can_only_be_done_raiton", {"who": Lang.who(j)}), Color(0.75, 0.88, 1.0))
 		return
 	if need == "juin2" and not Buffs.has("juin2"):   # kanon: Kimimaro yalnız lanet mührünün ikinci aşamasında
-		Hud.msg("%s için Lanetli Mühür'ün ikinci aşamasında olmalısın." % String(j["name"]), Color(0.85, 0.55, 1.0))
+		Hud.msg(Lang.f("combat_must_be_second_stage_cursed", {"who": Lang.who(j)}), Color(0.85, 0.55, 1.0))
 		return
 	if need.begins_with("contract:") and not LazyFx.g("Contracts").signed(need.substr(9)):   # kurbağa yağı vb.: sözleşme gerekir
-		Hud.msg("%s için %s gerekli." % [String(j["name"]), String(LazyFx.g("Contracts").DEFS.get(need.substr(9), {}).get("name", "çağırma sözleşmesi"))], Color(1, 0.7, 0.4))
+		Hud.msg(Lang.f("combat_for_required", {"who": Lang.who(j), "who2": String(LazyFx.g("Contracts").DEFS.get(need.substr(9), {}).get("name", "$combat_summoning_contract$"))}), Color(1, 0.7, 0.4))
 		return
 	if need.begins_with("beast:"):   # belirli canavarın tekniği (Shukaku'nun fūtonu, Kurama'nın Rasenshurikeni...)
 		var bid = need.substr(6)
 		if not in_beast or modes.cloak == null or modes.cloak.beast_id() != bid:
-			var bn = String(LazyFx.g("BeastModels").INFO.get(bid, {}).get("name", bid)).split(" —")[0]
-			Hud.msg("%s sadece %s jinchūriki'si olarak, canavar modundayken atılabilir." % [String(j["name"]), bn], Color(1, 0.55, 0.3))
+			var bn = Lang.head(String(LazyFx.g("BeastModels").INFO.get(bid, {}).get("name", bid)), " —")
+			Hud.msg(Lang.f("combat_can_only_be_cast_as", {"who": Lang.who(j), "text": bn}), Color(1, 0.55, 0.3))
 			return
 	if jid == "byoen_hoka" and (modes == null or modes.cloak == null or modes.cloak.level < 6):   # kanon: yalnız Matatabi'ye tam dönüşmüşken
-		Hud.msg("%s yalnız İki Kuyruk'a (Matatabi) tam dönüşmüşken atılabilir." % String(j["name"]), Color(0.45, 0.65, 1.0))
+		Hud.msg(Lang.f("combat_can_only_be_used_while", {"who": Lang.who(j)}), Color(0.45, 0.65, 1.0))
 		return
 	if cooldowns.get(jid, 0.0) > 0.0 and not _ikinci_basis(jid):
-		Hud.msg("%s hazır değil (%.1fsn)" % [j["name"], cooldowns[jid]], Color(0.8, 0.8, 1))
+		Hud.msg(Lang.f("combat_not_ready_2", {"who": Lang.who(j), "jid": cooldowns[jid]}), Color(0.8, 0.8, 1))
 		return
 	# art arda atış engeli (ortak bekleme + chakra yorgunluğu) kaldırıldı: sınır chakranın kendisi (seviyeyle büyüyen maliyet)
 	var cost = jutsu_cost(j)
@@ -1898,16 +1898,16 @@ func begin_cast(jid: String) -> void:
 	if tai and not Game.has_meta("sandbox"):
 		cost = LazyFx.g("Stats").tai_stamina_cost(j)   # stamina bedeli seviyeyle şişmez (büyüyen şey stamina barı: dayanıklılık/taijutsu ustalığı)
 	if tai and p.stamina < cost:
-		Hud.msg("Nefesin tükendi! Biraz soluklan (stamina)", Color(1, 0.75, 0.35))
+		Hud.msg("$combat_youre_out_breath_catch_breath$", Color(1, 0.75, 0.35))
 		return
 	if not tai and p.chakra < cost:
 		if p.hp <= Combat.can_bedeli(p, cost) + 1.0:
-			Hud.msg("Chakran bitti, bedenin bunu kaldırmaz.", Color(1, 0.5, 0.45))
+			Hud.msg("$combat_out_chakra_body_cannot_take$", Color(1, 0.5, 0.45))
 			return
 		if _zor_id != jid or Time.get_ticks_msec() - _zor_ms > 2500:   # yanlışlıkla candan yakmasın: ikinci basış onaylar
 			_zor_id = jid
 			_zor_ms = Time.get_ticks_msec()
-			Hud.msg("Chakran yetmiyor. Tekrar basarsan canından yakarsın." if p.in_fight() else "Chakran yetmiyor. Kendiliğinden dolmasını bekle ya da tekrar basıp canından yak.", Color(0.5, 0.8, 1), 2.5)
+			Hud.msg("$combat_not_enough_chakra_press_again_burn$" if p.in_fight() else "$combat_not_enough_chakra_wait_recover_press$", Color(0.5, 0.8, 1), 2.5)
 			return
 		_zor_id = ""
 	# ninjutsu ustalığı: yetersizse teknik yapılamaz; sınırdaysa mühür bozulabilir (yaptıkça gelişme)
@@ -2002,7 +2002,7 @@ func _do_cast(dt: float) -> bool:
 			# mühür bozuldu: chakra boşa gider, teknik çıkmaz (yine de biraz öğrenilir)
 			_seal_fail = false
 			FX.smoke_puff(p.global_position + Vector3.UP * 1.3 + p.face_dir() * 0.4, 0.35, 5)
-			Combat.popup_text(p.global_position + Vector3.UP * 2.3, "Mühür bozuldu!", Color(1, 0.6, 0.4))
+			Combat.popup_text(p.global_position + Vector3.UP * 2.3, "$misc_seal_broken$", Color(1, 0.6, 0.4))
 			cooldowns[cast_jutsu] = minf(float(cooldowns.get(cast_jutsu, 0.0)), 2.0)
 			LazyFx.g("Mastery").gain(Game.profile, LazyFx.g("Mastery").branch_of(jd), 0.1 * (1.0 + int(jd.get("tier", 2)) * 0.3))
 			return true
@@ -2021,7 +2021,7 @@ func _do_cast(dt: float) -> bool:
 		LazyFx.g("Istatistik").atis(cast_jutsu)
 		Game.profile["jcast"][cast_jutsu] = int(Game.profile["jcast"].get(cast_jutsu, 0)) + 1   # en çok kullanılan teknik (Epithet lakabı) + hâkimiyet (Combat.jutsu_ustalik)
 		if int(Game.profile["jcast"][cast_jutsu]) == int(Combat.HAKIM_ATIS[clampi(int(jd.get("tier", 2)), 0, 5)]) and Combat.yogurulur(jd):
-			Hud.msg("%s tekniğine hâkim oldun: artık tuşu basılı tutarak büyütebilirsin." % String(jd.get("name", "")), Color(0.6, 1.0, 0.7), 4.0)
+			Hud.msg(Lang.f("combat_now_have_grip_hold_key_grow", {"who": String(jd.get("name", ""))}), Color(0.6, 1.0, 0.7), 4.0)
 		if Combat.dev_teknik(jd):
 			Combat.dev_izle(p, jd)
 		Jutsu.execute(p, cast_jutsu, tg)
@@ -2077,7 +2077,7 @@ func take_hit(info: Dictionary) -> void:
 	LazyFx.g("ClanMech").on_player_hit(info)
 	Jutsu.kurama_ido_check(p)   # Kurama: can düşünce Ido uyanabilir
 	if p.has_meta("shintenshin_t"):   # boş bedene darbe: Yamanaka'nın ruhu bedene geri çekilir
-		Combat.popup_text(p.global_position + Vector3.UP * 2.4, "Ruh bedene döndü!", Color(0.8, 0.65, 1))
+		Combat.popup_text(p.global_position + Vector3.UP * 2.4, "$combat_spirit_returned_body$", Color(0.8, 0.65, 1))
 		var ruh = p.get_meta("shintenshin_t")   # ruhun girdiği kişi bu arada ölüp silinmiş olabilir
 		Jutsu.shintenshin_release(p, ruh if is_instance_valid(ruh) else null)
 	if Combat.storm and action == "knockdown" and down_land >= 0.0 and float(info.get("knock", 2.0)) > 0.5:
@@ -2092,7 +2092,7 @@ func take_hit(info: Dictionary) -> void:
 	if action == "guard" and Combat.crushes_guard(info, p):   # dev gövdenin darbesi bloklanmaz (düşmanla aynı)
 		action = ""
 		p.model.overlay.set_pose("guard", 0.0)
-		Combat.popup_text(p.global_position + Vector3.UP * 2.2, "BLOK KIRILDI!", Color(1.0, 0.6, 0.35))
+		Combat.popup_text(p.global_position + Vector3.UP * 2.2, "$combat_block_broken$", Color(1.0, 0.6, 0.35))
 		Sfx.play("block", p.global_position, 0.7)
 	# silah bloğu önce: düz vuruş + kenjutsu stamina ile tutulur; tutamadığında action boşalır, aşağıdaki yumruk bloğu da işlemez
 	if action == "guard" and atk and is_instance_valid(atk) and p.model != null and p.model.overlay != null and String(p.model.overlay.guard_kind) != "":
@@ -2110,7 +2110,7 @@ func take_hit(info: Dictionary) -> void:
 				p.model.overlay.set_pose("guard", 0.0)
 			elif wg:
 				if guard_t < 0.18:
-					Combat.popup_text(p.global_position + Vector3.UP * 2.2, "MÜKEMMEL!", Color(0.6, 0.9, 1))
+					Combat.popup_text(p.global_position + Vector3.UP * 2.2, "$combat_perfect$", Color(0.6, 0.9, 1))
 					Sfx.play("clash", p.global_position, 1.25)
 					if atk.has_method("stagger"):
 						atk.stagger(1.0)
@@ -2130,7 +2130,7 @@ func take_hit(info: Dictionary) -> void:
 				p.stamina = 0.0
 				action = ""
 				p.model.overlay.set_pose("guard", 0.0)
-				Combat.popup_text(p.global_position + Vector3.UP * 2.2, "BLOK KIRILDI!", Color(1.0, 0.6, 0.35))
+				Combat.popup_text(p.global_position + Vector3.UP * 2.2, "$combat_block_broken$", Color(1.0, 0.6, 0.35))
 				Sfx.play("block", p.global_position, 0.7)
 				info = info.duplicate()
 				info["kind"] = "heavy"
@@ -2145,7 +2145,7 @@ func take_hit(info: Dictionary) -> void:
 			var gskill = clampf(LazyFx.g("Stats").skill(Game.profile, "guard"), 0.0, 0.8)
 			if guard_t < 0.18 and tier < 3:
 				# mükemmel blok (yakın dövüş ve küçük jutsu): saldıran sendeler
-				Combat.popup_text(p.global_position + Vector3.UP * 2.2, "MÜKEMMEL!", Color(0.6, 0.9, 1))
+				Combat.popup_text(p.global_position + Vector3.UP * 2.2, "$combat_perfect$", Color(0.6, 0.9, 1))
 				FX.ring(p.global_position + Vector3.UP, Color(0.6, 0.9, 1), 4.0, 0.3, false)
 				Sfx.play("block", p.global_position, 1.3)
 				if tier < 0 and atk.has_method("stagger"):
@@ -2164,7 +2164,7 @@ func take_hit(info: Dictionary) -> void:
 				# blok kırıldı: kalan hasarla birlikte devrilir
 				p.chakra = maxf(0.0, p.chakra - cost)
 				action = ""
-				Combat.popup_text(p.global_position + Vector3.UP * 2.2, "BLOK KIRILDI!", Color(1.0, 0.6, 0.35))
+				Combat.popup_text(p.global_position + Vector3.UP * 2.2, "$combat_block_broken$", Color(1.0, 0.6, 0.35))
 				Sfx.play("block", p.global_position, 0.7)
 				info = info.duplicate()
 				info["kind"] = "heavy"
@@ -2263,7 +2263,7 @@ func take_hit(info: Dictionary) -> void:
 		stun_from.clear()
 		invuln = 1.0
 		action = ""
-		Combat.popup_text(p.global_position + Vector3.UP * 2.3, "Kombo kırıldı!", Color(0.7, 0.9, 1.0))
+		Combat.popup_text(p.global_position + Vector3.UP * 2.3, "$combat_combo_broken$", Color(0.7, 0.9, 1.0))
 		FX.ring(p.global_position + Vector3.UP * 0.9, Color(0.7, 0.9, 1.0), 4.5, 0.35)
 		Combat.hit_sphere(p, p.global_position + Vector3.UP, 3.2, {"dmg": 6.0, "knock": 14.0, "kind": "light"})
 		return

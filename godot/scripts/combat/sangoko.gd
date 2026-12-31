@@ -576,7 +576,7 @@ func _tut(info: Dictionary) -> bool:
 		if catlak < 0.5:
 			catlak = 1.0
 			_guc_yaz(0.6)
-			Combat.popup_text(who.global_position + Vector3.UP * 2.2, "Kabuk çatladı!", Color(0.7, 0.9, 1.0))
+			Combat.popup_text(who.global_position + Vector3.UP * 2.2, "$combat_shell_cracked$", Color(0.7, 0.9, 1.0))
 			Sfx.play("hit_blade", who.global_position, 0.8, 0.8)
 		catlak = 1.0
 		if evre == 1:
@@ -589,7 +589,7 @@ func _tut(info: Dictionary) -> bool:
 	var ck := float(who.get("chakra"))
 	if ck < bedel or Combat.crushes_guard(info, who):   # chakra yetmezse ya da dev gövde ezerse kabuk açılır
 		who.set("chakra", maxf(0.0, ck - bedel))
-		Combat.popup_text(who.global_position + Vector3.UP * 2.2, "Kabuk kırıldı!", Color(1.0, 0.6, 0.45))
+		Combat.popup_text(who.global_position + Vector3.UP * 2.2, "$combat_shell_broke$", Color(1.0, 0.6, 0.45))
 		Sfx.play("hit_heavy", who.global_position, 0.6)
 		catlak = maxf(catlak, 0.75)
 		_guc_yaz(0.6)
@@ -945,7 +945,7 @@ class Mercan extends Node3D:
 		f.apply_status("slow", 1.2)
 		if int(_sayi[id]) % 3 == 0:
 			f.apply_status("stun", 0.8)
-			Combat.popup_text(f.global_position + Vector3.UP * 2.2, "Mercan sardı!", Color(1.0, 0.55, 0.5))
+			Combat.popup_text(f.global_position + Vector3.UP * 2.2, "$combat_wrapped_coral$", Color(1.0, 0.55, 0.5))
 			can -= ilk * 0.34   # saran mercan kopar
 
 	func kir() -> void:

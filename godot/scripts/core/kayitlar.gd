@@ -250,19 +250,19 @@ static func sure_yazi(sn: float) -> String:
 	var dk := int(sn / 60.0)
 	if dk < 1:
 		return ""
-	return Lang.t("%d dk oynandı") % dk if dk < 60 else Lang.t("%d sa %d dk oynandı") % [dk / 60, dk % 60]
+	return Lang.tf("misc_min_played", {"n": dk}) if dk < 60 else Lang.tf("misc_h_min_played", {"n": dk / 60, "n2": dk % 60})
 
 
 static func tarih_yazi(unix: float) -> String:
 	var simdi := float(Time.get_unix_time_from_datetime_string(Time.get_datetime_string_from_system()))
 	var fark := simdi - unix
 	if fark < 90.0:
-		return Lang.t("az önce")
+		return Lang.t("$world_just_now$")
 	if fark < 3600.0:
-		return Lang.t("%d dk önce") % int(fark / 60.0)
+		return Lang.tf("misc_min_ago", {"n": int(fark / 60.0)})
 	if fark < 86400.0:
-		return Lang.t("%d saat önce") % int(fark / 3600.0)
+		return Lang.tf("misc_h_ago", {"n": int(fark / 3600.0)})
 	if fark < 7.0 * 86400.0:
-		return Lang.t("%d gün önce") % int(fark / 86400.0)
+		return Lang.tf("world_d_ago", {"n": int(fark / 86400.0)})
 	var t := Time.get_datetime_dict_from_unix_time(int(unix))
 	return "%02d.%02d.%d" % [t["day"], t["month"], t["year"]]

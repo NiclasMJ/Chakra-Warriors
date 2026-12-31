@@ -72,7 +72,7 @@ static func build_all(parent: Node3D) -> void:
 		_uzakta_kapali(root)
 		var ep: Vector3 = c + (Vector3(0, _h(c, 0, -140) + 1.0, -140.0) if id == "kurbağa" else Vector3(0, 1.0, -6.0))
 		Interact.add({"pos": ep, "radius": 5.0, "kind": "contract_realm", "contract": id,
-			"label": "Konuş: %s" % Contracts.DEFS[id]["elder"]})
+			"label": Lang.f("menus_talk", {"display": Contracts.DEFS[id]["elder"]})})
 	_keepers(parent)
 
 
@@ -213,7 +213,7 @@ static func _keepers(parent: Node3D) -> void:
 		# salonun binası köyün planındaki kendi parselinde (plan/blender/kuchi, 2026-12-30; eskiden kodla kurulan kutu sokağa düşüyordu):
 		# köy kurulunca kapı oraya oturur (suna_bl _kapilar, konoha_bl_link, kumo_bl)
 		Interact.add({"pos": wp + Vector3(0, 0.2, -5.2), "radius": 3.0, "kind": "enter", "room": "contract_hall", "vid": vid, "village": vid,
-			"label": "[F] Gir: Sözleşme Ustası (kuchiyose sözleşmeleri)"})
+			"label": "$places_f_enter_contract_master_kuchiyose$"})
 	load("res://scripts/world/konoha_bl_link.gd").sozlesme_kapi()
 
 

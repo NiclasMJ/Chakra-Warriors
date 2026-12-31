@@ -1330,7 +1330,7 @@ static func _gate_burst(pj: PathJutsu, c: Node3D, g: int) -> void:
 	_steam_burst(pj, c.global_position + UP * 1.0, col.lightened(0.25), 18 + g * 2, 0.9, 5.0, 1.1, Vector3(0.4, 0.7, 0.4))
 	_float_rocks(pj, g0, 4 + int(g / 2.0), 1.2, 3.5, 0.9)
 	_dust_ring(pj, g0, 0.6, 3.5 + g * 0.3, 10, 1.3, 0.8, DUST_C, 0.3)
-	Combat.popup_text(c.global_position + UP * 2.6, "%d. Kapı: %s Kapısı açıldı!" % [g, PathJutsu.GATE_NAMES[g]], col)
+	Combat.popup_text(c.global_position + UP * 2.6, Lang.f("combat_gate_gate_opened", {"n": g, "gate_names": PathJutsu.GATE_NAMES[g]}), col)
 	if g >= 8:
 		_steam_burst(pj, c.global_position + UP * 0.5, GATE_RED, 30, 1.4, 9.0, 1.4, Vector3(0.3, 0.3, 0.3))
 		var until = float(c.get_meta("gates_until", 0.0))
@@ -1338,7 +1338,7 @@ static func _gate_burst(pj: PathJutsu, c: Node3D, g: int) -> void:
 			if pj.live(c):   # Ölüm Kapısı kapanınca beden tükenir (kanon: kullanıcı ölür; oyunda can 1, uzun yavaşlık)
 				c.hp = 1.0
 				pj.st(c, "slow", 15.0)
-				Combat.popup_text(c.global_position + UP * 2.4, "Ölüm Kapısı'nın bedeli: beden tükendi", Color(1, 0.4, 0.35))
+				Combat.popup_text(c.global_position + UP * 2.4, "$combat_cost_gate_death_body_spent$", Color(1, 0.4, 0.35))
 		pj.after(maxf(0.5, until - Game.now()), cost)
 
 
@@ -1446,7 +1446,7 @@ static func hachimon_tonko_no_jin(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	c.set_meta("gates", nxt)
 	c.set_meta("gates_until", Game.now() + 25.0)
 	if c is Player:
-		Combat.popup_text(c.global_position + UP * 2.6, "%d. Kapı: %s Kapısı açıldı!" % [nxt, PathJutsu.GATE_NAMES[nxt]], PathJutsu.GATE_GREEN)
+		Combat.popup_text(c.global_position + UP * 2.6, Lang.f("combat_gate_gate_opened", {"n": nxt, "gate_names": PathJutsu.GATE_NAMES[nxt]}), PathJutsu.GATE_GREEN)
 	pj.busy(c, 0.8)
 	pj.anim(c, "cast", 1.0)
 	pj.shake(0.8)
@@ -1505,8 +1505,8 @@ static func hachimon_tonko_no_jin(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 static func _gate_buff(c: Node3D, g: int, dur: float) -> void:
 	var mods := {"melee": 1.25 + 0.1 * g + (0.6 if g >= 8 else 0.0), "speed": 1.1 + 0.06 * g + (0.3 if g >= 8 else 0.0)}
 	if c is Player:
-		mods["_name"] = "Sekiz Kapı Açık (%d)" % g
-		mods["_desc"] = "açık kapı başına güç ve hız; can erir, alışkın olmadığın kapılar kapanınca bitkin düşürür"
+		mods["_name"] = Lang.f("combat_eight_gates_open", {"n": g})
+		mods["_desc"] = "$combat_power_speed_per_open_gate_health$"
 		Buffs.add("hachimon", dur, mods)
 	elif c.has_method("add_buff"):
 		c.add_buff("hachimon", dur, mods)
@@ -1727,7 +1727,7 @@ static func yagai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		if c is Player:
 			c.hp = minf(c.hp, c.max_hp * 0.1)
 			pj.st(c, "slow", 12.0)
-			Hud.msg("Gece Gayı'nın bedeli: bedenin tükendi.", Color(1, 0.4, 0.4))
+			Hud.msg("$combat_cost_night_guy_body_spent$", Color(1, 0.4, 0.4))
 	pj.after(0.9, kick)
 
 
@@ -2324,7 +2324,7 @@ static func kisho_tensei(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			break
 	if tgt == null:
 		if c is Player:
-			Hud.msg("Diriltecek düşmüş bir dost yok.", Color(1, 0.7, 0.5))
+			Hud.msg("$combat_there_no_fallen_friend_revive$", Color(1, 0.7, 0.5))
 			c.combat.cooldowns.erase("kisho_tensei")   # boşa harcanmasın
 		return
 	var revive = func():
@@ -2343,11 +2343,11 @@ static func kisho_tensei(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		_life_column(pj, e.global_position)
 		_life_thread(pj, c.global_position + UP * 1.1, e.global_position + UP * 1.0)
 		_body_steam(pj, c, GOLD, 1.6, 0.8, 16)
-		Combat.popup_text(e.global_position + UP * 2.6, "Dirildi", green)
+		Combat.popup_text(e.global_position + UP * 2.6, "$combat_gedo_no_target_range$", green)
 		Enemy.fallen.erase(tgt)
 		if c is Player:   # bedel: yaşam gücü verildi
 			c.hp = 1.0
-			Buffs.add("rinne_bedel", 60.0, {"speed": 0.7, "melee": 0.7, "no_heal": 1.0, "_name": "Yaşam Bedeli", "_desc": "yaşam gücünü verdin: iyileşemezsin"})
+			Buffs.add("rinne_bedel", 60.0, {"speed": 0.7, "melee": 0.7, "no_heal": 1.0, "_name": "$combat_life_price$", "_desc": "$combat_gave_life_force_cannot_heal$"})
 		else:
 			c.hp = 1.0
 	pj.after(1.4, revive)

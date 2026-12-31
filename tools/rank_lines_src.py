@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 """Köylülerin oyuncuya rütbesine göre sözleri (2026-11-30; kullanıcı: "Kage'yim, köylü bana Kage gibi davranmıyor; tüm rütbeler
-için ayrı replik; koşunca 'burada koşamazsın' diyor, sen kimsin"). Üretir: godot/scripts/core/rank_lines.gd + en.json.
+için ayrı replik; koşunca 'burada koşamazsın' diyor, sen kimsin"). Üretir: godot/scripts/core/rank_lines.gd. Yazılar data/localization/*/talk_l_*.yml
+içindedir: var olan söz ORADA düzeltilir; yeni söz ilgili listenin SONUNA eklenir (sıra, var olan anahtarları bulmaya yarar).
     python tools/rank_lines_src.py
 Anahtar: rütbe (0 öğrenci, 1 genin, 2 chūnin, 3 jōnin, 4 ANBU — tanınmaz, 5 Kage adayı, 6 Kage) × konuşan (a yetişkin, e yaşlı, k çocuk);
 "bump" = koşarken çarpınca. %s = Kage unvanı (Hokage...)."""
-import json, os
+import json, os, re
+import loc
 
 L = {
  "0a": [("Akademi'de ilk yıl mı? Sabırlı ol, hepimiz oradan geçtik.", "First year at the Academy? Be patient; we all went through it."),
@@ -73,22 +75,18 @@ L = {
                ("Yol açın! %s-sama geçiyor!", "Make way! %s-sama is coming through!"), ("(eğilerek kenara çekilir) Özür dilerim, %s-sama.", "(bows and steps aside) My apologies, %s-sama.")],
 }
 
-lines = ["extends RefCounted", "## OTOMATİK ÜRETİLDİ: tools/rank_lines_src.py. Köylülerin oyuncuya rütbesine göre sözleri (%s = Kage unvanı).", "const LINES := {"]
-en = {}
-for k, arr in L.items():
-    lines.append("\t%s: [%s]," % (json.dumps(k), ", ".join(json.dumps(a, ensure_ascii=False) for a, _ in arr)))
-    for a, b in arr:
-        en[a] = b
-lines.append("}")
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-open(os.path.join(root, "godot/scripts/core/rank_lines.gd"), "w", encoding="utf-8", newline="\n").write("\n".join(lines) + "\n")
-fn = os.path.join(root, "godot/data/i18n/en.json")
-raw = open(fn, "rb").read().decode("utf-8"); nl = "\r\n" if "\r\n" in raw else "\n"
-cur = json.loads(raw)
-add = [k for k in en if k not in cur]
-if add:
-    body = raw[:raw.rstrip().rfind("}")].rstrip()
-    if not body.endswith(","): body += ","
-    raw = body + nl + ("," + nl).join(json.dumps(k, ensure_ascii=False) + ": " + json.dumps(en[k], ensure_ascii=False) for k in add) + nl + "}" + nl
-    json.loads(raw); open(fn, "wb").write(raw.encode("utf-8"))
-print("satır", sum(len(v) for v in L.values()), "yeni çeviri", len(add))
+FN = os.path.join(root, "godot/scripts/core/rank_lines.gd")
+old = {m.group(1): json.loads(m.group(2)) for m in re.finditer(r'^\t"(\w+)": (\[.*\]),$', open(FN, encoding="utf-8").read(), re.M)}
+n_new = 0
+lines = ["extends RefCounted", "## OTOMATİK ÜRETİLDİ: tools/rank_lines_src.py. Köylülerin oyuncuya rütbesine göre sözleri (%s = Kage unvanı).", "const LINES := {"]
+for k, arr in L.items():
+    was = old.get(k, [])
+    out = was[:len(arr)]
+    for i, (a, b) in enumerate(arr[len(was):], len(was)):
+        out.append(loc.put("talk", "talk_rank_%s_%d" % (k, i + 1), loc.template(a), loc.template(b)))
+        n_new += 1
+    lines.append("\t%s: %s," % (json.dumps(k), json.dumps(out, ensure_ascii=False)))
+lines.append("}")
+open(FN, "w", encoding="utf-8", newline="\n").write("\n".join(lines) + "\n")
+print("satır", sum(len(v) for v in L.values()), "yeni yazı", n_new)

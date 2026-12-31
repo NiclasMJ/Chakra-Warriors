@@ -270,7 +270,7 @@ static func _fell(who: Node3D, h: Node3D, dmg: float, aim: Vector3) -> void:
 	var felled = n >= 2
 	h.take_hit({"dmg": dmg * 0.24 * n, "attacker": who, "dir": aim, "knock": 9.0 if felled else 1.0, "kind": "heavy" if felled else "light", "hitstop": 0.05, "melee": true})
 	if felled:
-		Combat.popup_text(h.global_position + Vector3.UP * 2.3, "Devrildi!", Color(1.0, 0.8, 0.45))
+		Combat.popup_text(h.global_position + Vector3.UP * 2.3, "$combat_knocked_down$", Color(1.0, 0.8, 0.45))
 		Sfx.play("hit_heavy_weapon", h.global_position, 0.62, 0.9)
 
 

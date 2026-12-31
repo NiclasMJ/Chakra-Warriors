@@ -30,7 +30,7 @@ func frames(n: int) -> void:
 
 
 func find_btn(n: Node, text: String) -> Button:
-	if n is Button and text in (n as Button).text and not n.is_queued_for_deletion():
+	if n is Button and text in Lang.src((n as Button).text) and not n.is_queued_for_deletion():
 		return n
 	for c in n.get_children():
 		if c.is_queued_for_deletion():
@@ -288,7 +288,7 @@ func _ready() -> void:
 	await frames(2)
 	var found := false
 	for l in Menus._set_bg.find_children("*", "Label", true, false):
-		if "Köşelerde" in l.text:
+		if "Köşelerde" in Lang.src(l.text):
 			found = true
 	ok(found, "açıklama: seçilen ayarın açıklaması görünüyor")
 	if main.shot_dir != "":

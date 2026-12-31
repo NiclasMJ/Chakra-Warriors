@@ -215,7 +215,7 @@ static func sabaku_fuyu(pj, c: Node3D, _t: Node3D) -> void:
 		var hz = Vector2(x.velocity.x, x.velocity.z).length()
 		hal["eg"] = lerpf(hal["eg"], clampf(hz * 0.010 + dn, 0.0, 0.55), 1.0 - exp(-dt * 7.0))
 		body.rotation.x = hal["eg"])
-	c.start_flight("sand", {"speed": 15.0, "lift": 8.0, "drain": 2.0, "vis": vis, "name": "Kum bulutu", "stand": true})
+	c.start_flight("sand", {"speed": 15.0, "lift": 8.0, "drain": 2.0, "vis": vis, "name": "$clans_sand_cloud$", "stand": true})
 
 
 # ================================================================== 718 Sabakuha
@@ -581,7 +581,7 @@ static func sabaku_kyu(pj, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.8)
 	if tt == null:
 		if c is Player:
-			Hud.msg("Hedef yok.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_no_target$", Color(0.8, 0.8, 0.8))
 		return
 	var stc = _sar(pj, tt, 0.6)
 	var kz = tt.get_meta("kum_koza")
@@ -859,7 +859,7 @@ static func sabaku_ro(pj, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.7)
 	if tt == null:
 		if c is Player:
-			Hud.msg("Hedef yok.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_no_target$", Color(0.8, 0.8, 0.8))
 		return
 	pj.anim(c, "push", 1.2)
 	var fit = pj._tgt_fit(tt)
@@ -1055,7 +1055,7 @@ static func sabaku_sotaiso_fuin(pj, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 1.4)
 	if tt == null:
 		if c is Player:
-			Hud.msg("Hedef yok.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_no_target$", Color(0.8, 0.8, 0.8))
 		return
 	pj.anim(c, "seal", 1.0)
 	var fit = pj._tgt_fit(tt, 1.8, 8.0)
@@ -1142,7 +1142,7 @@ static func sabaku_sotaiso_fuin(pj, c: Node3D, t: Node3D) -> void:
 			SandCoat.remove(coat, 0.4)
 			return
 		pj.st(tt, "bind", lock_t)
-		Combat.popup_text(g + UP * hgt, "Mühürlendi!", K.KUM[2])
+		Combat.popup_text(g + UP * hgt, "$combat_sealed$", K.KUM[2])
 		var kt := [tt]
 		pj.every(lock_t, 1.0, func(_i, _k):
 			var x = VFX.canli(kt)

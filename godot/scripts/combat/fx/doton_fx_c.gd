@@ -1249,7 +1249,7 @@ static func domu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	DL.crack(pj, g, 1.4, 2.6, 0.35, 1.4, 6.0)
 	DL.grit(pj, c.global_position + Vector3.UP * 1.2, 16, Color(0.2, 0.18, 0.17), {"dir": Vector3.DOWN, "spread": 70.0, "vmin": 0.3, "vmax": 1.5, "r": 0.4, "life": 0.8, "size": 0.035})
 	if c is Player:
-		Buffs.add("domu", 8.0, {"armor": 0.85, "melee": 1.4, "speed": 0.85, "_name": "Domu", "_desc": "taş ten: fiziksel hasar neredeyse sıfır"})
+		Buffs.add("domu", 8.0, {"armor": 0.85, "melee": 1.4, "speed": 0.85, "_name": "Domu", "_desc": "$combat_stone_skin_physical_damage_nearly$"})
 	Sfx.play("earth", c.global_position, 1.2)
 
 

@@ -16,12 +16,12 @@ static func try_transfer(c: Node3D, t: Node3D) -> bool:
 		return false
 	var v := _vessel(c, t)
 	if v == null:
-		Hud.msg(Lang.t("Fushi Tensei: direnci kırılmış bir ninja gerekir (canı az ya da sersem, yakınında)."), Color(1, 0.7, 0.6), 3.0)
+		Hud.msg(Lang.t("$misc_fushi_tensei_need_subdued_ninja$"), Color(1, 0.7, 0.6), 3.0)
 		return false
 	var p: Dictionary = Game.profile
 	if int(v.level) > int(p.get("level", 1)) + 10:
 		c.hp = maxf(1.0, c.hp - c.max_hp * 0.25)
-		Hud.banner("FUSHI TENSEI", Lang.t("Kabın iradesi ruhunu geri itti!"), Color(0.9, 0.5, 0.6))
+		Hud.banner("FUSHI TENSEI", Lang.t("$misc_vessels_will_pushed_soul_back$"), Color(0.9, 0.5, 0.6))
 		return false
 	var lk: Dictionary = (v.look as Dictionary).duplicate(true)
 	var yrs := _years_of(lk)
@@ -58,8 +58,8 @@ static func try_transfer(c: Node3D, t: Node3D) -> bool:
 	Aging._shown.clear()
 	c.rebuild_model()
 	c.hp = c.max_hp
-	Hud.banner("FUSHI TENSEI", Lang.t("Ruhun yeni bedene geçti (%d yaşında).") % int(yrs), Color(0.85, 0.75, 0.95))
-	LazyFx.g("Journal").add(Lang.t("Fushi Tensei ile yeni bir bedene geçtin. Bu beden yaklaşık üç yıl sonra seni reddetmeye başlayacak."), "milestone")
+	Hud.banner("FUSHI TENSEI", Lang.tf("misc_soul_moved_into_new_body", {"yrs": int(yrs)}), Color(0.85, 0.75, 0.95))
+	LazyFx.g("Journal").add(Lang.t("$misc_moved_into_new_body_with$"), "milestone")
 	Game.save_soon()
 	return true
 
@@ -100,7 +100,7 @@ static func tick(pl: Node) -> void:
 		return
 	if not p.get("vessel_warn", false):
 		p["vessel_warn"] = true
-		Hud.banner("FUSHI TENSEI", Lang.t("Beden ruhunu reddetmeye başladı: yeni bir kap bul."), Color(0.9, 0.55, 0.65))
+		Hud.banner("FUSHI TENSEI", Lang.t("$misc_body_has_started_rejecting_soul$"), Color(0.9, 0.55, 0.65))
 	if pl.hp > pl.max_hp * 0.3:
 		pl.hp -= pl.max_hp * 0.006   # 4 sn'de %0.6: savaşta fark edilir, kendi başına öldürmez
 	pl.chakra = maxf(0.0, pl.chakra - pl.max_chakra * 0.01)

@@ -3,68 +3,68 @@ extends RefCounted
 ## Aileye özel görevler: her kaderin kendi hikâyesi (Kin.LOST sırasıyla), ömürde bir kez. Evi çeviren kişiyle konuşurken çıkar;
 ## evde kimse yoksa postacı kapına mektup bırakır (tick). Adımlar ve ödül genel görev sistemiyle (Missions), sonuç done().
 
-const W := "Bahsetmek istediğin bir şey mi var?"
+const W := "$family_there_something_want_tell$"
 ## kayıp -> kaçıncı yazı -> görev
 const TALES := {
 	"baba": [
-		{"t": "Babanın Tuttuğu Köprü", "b": "Babanın son durduğu köprünün korkulukları hâlâ kırık. O gün geçen kervanın sürücüsü her yıl oraya döner.",
-			"w": "plank", "n": 4, "l": "[F] Tahta getir ve çak", "x": "Köprünün kırık korkuluklarını onar (4).",
-			"who": ["surucu", "Sürücü Rokuro", "merchant"], "ask": "Kervan sürücüsü Rokuro'yla konuş.",
-			"say": "O gün dizginleri ben tutuyordum. Baban arkasına bakmadan bağırdı: 'Sür, durma!' Durmadım. Sekiz kişi yaşıyoruz. Kemerinden düşen kese bende kaldı, sahibini bekliyordu.",
-			"end": "Bu keseyi ben dikmiştim ona... Dikişi hâlâ sağlam. Artık senin.", "g": {"kunai": 6}},
-		{"t": "Üçüncü Çocuk", "b": "Babanın sel gecesi peşinden daldığı üçüncü çocuğun adını kimse bilmiyordu. Bir balıkçı, adının Isona olduğunu söylüyor.",
-			"w": "fish", "n": 3, "l": "[F] Oltayı at", "x": "Isona'nın iskelesinde balık tut (3).", "water": true,
-			"who": ["isona", "Balıkçı Isona", "civ"], "ask": "Balıkçı Isona'yla konuş.",
-			"say": "Beni bir kütüğe bağladı, düğümü iki kez yokladı. Sonra su onu aldı. O düğümü hâlâ atarım, ağlarımın hepsinde o var. Gel, sana da öğreteyim.",
-			"end": "Demek o çocuk yaşamış... Bunca yıl bunu bilmek isterdim. Otur, balıkları pişirelim.", "g": {"pill": 2}},
-		{"t": "Sönmeyen Lamba", "b": "Babanın çalıştığı madenin lambaları yıllardır sönük. Eski ustabaşı, yolun yeniden aydınlanmasını istiyor.",
-			"w": "lamp", "n": 3, "l": "[F] Feneri yak", "x": "Maden yolundaki fenerleri yak (3).",
-			"who": ["usta", "Ustabaşı Gonta", "elder"], "ask": "Ustabaşı Gonta'yla konuş.",
-			"say": "Baban her vardiyada en son çıkardı. 'İçeride biri kalmasın' derdi. Ciğeri bundan gitti. Şu merhem tarifini de o buldurdu bize, al, sende dursun.",
-			"end": "Fenerler mi yandı? Pencereden gördüm. Bir an eve dönüyor sandım.", "g": {"salve": 4}}],
+		{"t": "$family_bridge_father_held$", "b": "$family_railings_bridge_where_father_made_his$",
+			"w": "plank", "n": 4, "l": "$missions_f_bring_plank_nail$", "x": "$family_repair_broken_bridge_railings_4$",
+			"who": ["surucu", "$family_rokuro_driver$", "merchant"], "ask": "$family_talk_rokuro_caravan_driver$",
+			"say": "$family_holding_reins_day_father_shouted_without$",
+			"end": "$family_sewed_pouch_him_stitches_still_hold$", "g": {"kunai": 6}},
+		{"t": "$family_third_child$", "b": "$family_nobody_knew_name_third_child_father$",
+			"w": "fish", "n": 3, "l": "$missions_f_cast_line$", "x": "$family_catch_fish_isonas_pier_3$", "water": true,
+			"who": ["isona", "$family_isona_fisher$", "civ"], "ask": "$family_talk_isona_fisher$",
+			"say": "$family_he_tied_log_tested_knot_twice$",
+			"end": "$family_so_child_lived_all_these_years$", "g": {"pill": 2}},
+		{"t": "$family_lamp_stays_lit$", "b": "$family_lamps_mine_where_father_worked_have$",
+			"w": "lamp", "n": 3, "l": "$missions_f_light_lantern$", "x": "$family_light_lamps_mine_road_3$",
+			"who": ["usta", "$family_foreman_gonta$", "elder"], "ask": "$family_talk_foreman_gonta$",
+			"say": "$family_father_last_one_out_every_shift$",
+			"end": "$family_lamps_lit_saw_them_window_moment$", "g": {"salve": 4}}],
 	"anne": [
-		{"t": "Annenin Ot Defteri", "b": "Annenin salgın yılında tuttuğu defterde yarım kalmış bir ilaç var. Eksik ot köyün dışında yetişiyor.",
-			"w": "herb", "n": 6, "l": "[F] Şifalı otu kes", "x": "Defterdeki otu topla (6).",
-			"who": ["sifaci", "Şifacı Ofuku", "elder"], "ask": "Otları Şifacı Ofuku'ya götür.",
-			"say": "Bu onun yazısı... Son sayfada durmuş. Bak, ölçüyü bulmuş da yazmaya gücü yetmemiş. Birlikte tamamladık evladım. İlk kaplar senin.",
-			"end": "Defteri rafa değil, masaya koyalım. Artık bitmiş bir kitap o.", "g": {"salve": 6}},
-		{"t": "Son Mektup", "b": "Çığdan kurtulan çantada bir mektup eksikti. Karlar eriyince dağ yolunda izler çıktı.",
-			"w": "clue", "n": 3, "l": "[F] İzi incele", "x": "Dağ yolundaki izleri incele (3).",
-			"who": ["alici", "Dokumacı Otsuru", "civ"], "ask": "Mektubu Dokumacı Otsuru'ya ver.",
-			"say": "Yıllardır kardeşimin bana küstüğünü sanıyordum. Meğer 'Bahara geliyorum' yazmış... Annen bunu bana getirirken... Ah yavrum. Bu atkıyı onun için örmüştüm, içine biraz para diktim.",
-			"end": "Demek çantası şimdi boşaldı. Artık rahat uyur.", "g": {}, "ryo": 160},
-		{"t": "Adını Kim Koydu", "b": "Annenin mezarını otlar bastı. Seni doğurtan ebe her ay oraya uğruyormuş.",
-			"w": "weed", "n": 6, "l": "[F] Otu kökünden sök", "x": "Mezarın çevresindeki otları sök (6).",
-			"who": ["ebe", "Ebe Tome", "elder"], "ask": "Ebe Tome'yle konuş.",
-			"say": "Seni kucağına verdiğimde bir kez baktı, hiç düşünmeden söyledi adını. 'Bu ad ona yakışacak' dedi. Haklıymış. Şu muskayı da beşiğine asmıştı, bende emanetti.",
-			"end": "Ebe Tome'yi mi gördün? Adını anlattı demek... O gece ben de kapıdaydım.", "g": {"pill": 1, "salve": 2}}],
+		{"t": "$family_mothers_herb_book$", "b": "$family_there_unfinished_remedy_notebook_mother_kept$",
+			"w": "herb", "n": 6, "l": "$missions_f_cut_medicinal_herb$", "x": "$family_gather_herb_notebook_6$",
+			"who": ["sifaci", "$family_ofuku_healer$", "elder"], "ask": "$family_bring_herbs_ofuku_healer$",
+			"say": "$family_her_handwriting_she_stopped_last_page$",
+			"end": "$family_lets_not_put_notebook_shelf_but$", "g": {"salve": 6}},
+		{"t": "$family_last_letter$", "b": "$family_one_letter_missing_bag_saved_avalanche$",
+			"w": "clue", "n": 3, "l": "$missions_f_examine_trail$", "x": "$family_examine_traces_mountain_road_3$",
+			"who": ["alici", "$family_otsuru_weaver$", "civ"], "ask": "$family_give_letter_otsuru_weaver$",
+			"say": "$family_years_thought_sister_angry_here_she$",
+			"end": "$family_so_her_bag_empty_last_now$", "g": {}, "ryo": 160},
+		{"t": "$family_who_named$", "b": "$family_weeds_have_covered_mothers_grave_midwife$",
+			"w": "weed", "n": 6, "l": "$missions_f_pull_weed_out_by$", "x": "$family_pull_weeds_around_grave_6$",
+			"who": ["ebe", "$family_tome_midwife$", "elder"], "ask": "$family_talk_tome_midwife$",
+			"say": "$family_when_put_her_arms_she_looked$",
+			"end": "$family_met_tome_midwife_so_she_told$", "g": {"pill": 1, "salve": 2}}],
 	"ikisi": [
-		{"t": "İki Alın Bandı", "b": "Annenle babanın son görevinden köye yalnız alın bantları döndü. O geçitte hâlâ aynı çete yol kesiyor.",
-			"kill": 3, "x": "Geçitteki çeteyi dağıt (3).",
-			"who": ["izci", "Yaşlı İzci Torakichi", "ninja"], "ask": "Yaşlı izciyle konuş.",
-			"say": "O gün yaralıydım, ikisi beni saklayıp çeteyi peşlerine taktılar. Yan yana koşuyorlardı, korkmuyorlardı. Bugün sen de öyle koştun. Kunailerini sakladım, al.",
-			"end": "Geçit açılmış. Bütün köy bunu konuşuyor. Onlar da duymuştur.", "g": {"kunai": 5, "shuriken": 5}},
-		{"t": "Yanık Ev", "b": "Yangından kalan arsa yıllardır boş. Mahalle, yerine herkesin kullanacağı bir ambar kurmak istiyor.",
-			"w": "build", "n": 4, "l": "[F] Tomruk getir", "x": "Ambarı kur: direk, kiriş, duvar, çatı (4).",
-			"who": ["komsu", "Komşu Kiku", "elder"], "ask": "Komşu Kiku'yla konuş.",
-			"say": "Seni o pencereden ben aldım. Annen 'sıkı tut' dedi, baban gülümsedi. Bunca yıl sana bakınca o geceyi görürdüm. Bugün ilk kez başka bir şey gördüm.",
-			"end": "Külün üstüne çatı kurdun. Bundan büyük görev yok.", "g": {}, "ryo": 140},
-		{"t": "Kuzey Nöbeti", "b": "Annenle babanın kaldığı kuzey nöbet yerinde fenerler o geceden beri yanmadı.",
-			"w": "lamp", "n": 3, "l": "[F] Feneri yak", "x": "Nöbet yerindeki fenerleri yak (3).",
-			"who": ["nobetci", "Nöbetçi Heisuke", "ninja"], "ask": "Nöbetçi Heisuke'yle konuş.",
-			"say": "O gece vardiyayı benimle değiştiler, kızım doğuyordu. Kızım şimdi senin yaşında. Her sabah bu direğe selam veririm. Bu hapları nöbet çantalarında buldum.",
-			"end": "Fenerler yanınca sınırdan bile görünüyormuş. Nöbet tamamlandı.", "g": {"pill": 3}}],
+		{"t": "$family_two_headbands$", "b": "$family_only_headbands_came_home_parents_last$",
+			"kill": 3, "x": "$family_break_up_gang_pass_3$",
+			"who": ["izci", "$family_torakichi_old_scout$", "ninja"], "ask": "$family_talk_old_scout$",
+			"say": "$family_wounded_day_two_them_hid_drew$",
+			"end": "$family_pass_open_whole_village_talking_about$", "g": {"kunai": 5, "shuriken": 5}},
+		{"t": "$family_burnt_house$", "b": "$family_lot_left_fire_has_stood_empty$",
+			"w": "build", "n": 4, "l": "$missions_f_bring_log$", "x": "$missions_build_granary_posts_beams_walls$",
+			"who": ["komsu", "$family_kiku_next_door$", "elder"], "ask": "$family_talk_kiku_next_door$",
+			"say": "$family_im_one_who_took_window_mother$",
+			"end": "$family_put_roof_over_ashes_there_no$", "g": {}, "ryo": 140},
+		{"t": "$family_northern_watch$", "b": "$family_northern_watch_post_where_parents_fell$",
+			"w": "lamp", "n": 3, "l": "$missions_f_light_lantern$", "x": "$family_light_lamps_watch_post_3$",
+			"who": ["nobetci", "$family_heisuke_watchman$", "ninja"], "ask": "$family_talk_heisuke_watchman$",
+			"say": "$family_they_traded_shifts_night_because_daughter$",
+			"end": "$family_they_say_lamps_can_seen_all$", "g": {"pill": 3}}],
 	"tam": [
-		{"t": "Babanın Unuttuğu Çanta", "b": "Evden biri sabah telaşında iş çantasını yolda düşürmüş. İçindekiler etrafa saçılmış, akşama kadar bulunmalı.",
-			"w": "clue", "n": 3, "l": "[F] İzi incele", "x": "Yola saçılanları bul (3).",
-			"who": ["bekci", "Yol Bekçisi Heita", "civ"], "ask": "Yol bekçisi Heita'yla konuş.",
-			"say": "Çanta mı? Bir keçi sürüklüyordu, elinden zor aldım! İçindeki pirinç topunu yemiş ama, ona karışmam.",
-			"end": "Keçi mi yemiş?! Bu akşam sofrada bunu anlatacaksın, herkes duysun!", "g": {"salve": 1}, "ryo": 60},
-		{"t": "Bir Tabak Fazla", "b": "Evde kalabalık bir sofra kurulacak. Bir kap taze balık lazım.",
-			"w": "fish", "n": 3, "l": "[F] Oltayı at", "x": "Akşam için balık tut (3).", "water": true,
-			"who": ["ihtiyar", "Yalnız Balıkçı Mosuke", "elder"], "ask": "İskeledeki ihtiyarla konuş.",
-			"say": "Sizin evde sofra mı kuruluyor? Güzel... Benimki hep tek tabaktır. Ne, ben de mi geleyim? Dur, üstümü değiştireyim bari!",
-			"end": "Yanında misafir mi getirdin? İyi ki bir tabak fazla koymuşum.", "g": {"pill": 1}}],
+		{"t": "$family_dads_forgotten_bag$", "b": "$family_someone_home_dropped_their_work_bag$",
+			"w": "clue", "n": 3, "l": "$missions_f_examine_trail$", "x": "$family_find_what_scattered_along_road_3$",
+			"who": ["bekci", "$family_heita_road_keeper$", "civ"], "ask": "$family_talk_heita_road_keeper$",
+			"say": "$family_bag_goat_dragging_off_barely_got$",
+			"end": "$family_goat_ate_youre_telling_dinner_tonight$", "g": {"salve": 1}, "ryo": 60},
+		{"t": "$family_one_plate_too_many$", "b": "$family_there_will_big_dinner_home_basket$",
+			"w": "fish", "n": 3, "l": "$missions_f_cast_line$", "x": "$family_catch_fish_evening_3$", "water": true,
+			"who": ["ihtiyar", "$family_mosuke_lonely_fisherman$", "elder"], "ask": "$family_talk_old_man_pier$",
+			"say": "$family_big_dinner_place_nice_mine_always$",
+			"end": "$family_brought_guest_good_thing_set_one$", "g": {"pill": 1}}],
 }
 
 
@@ -101,10 +101,10 @@ static func offer(id: String) -> void:
 	var q: Array = tale()
 	if q.is_empty():
 		return
-	var who: String = String(Friends.all()[id]["name"]) if id != "" and Friends.all().has(id) else L().t("Komşu Mektubu")
+	var who: String = String(Friends.all()[id]["name"]) if id != "" and Friends.all().has(id) else L().t("$family_neighbors_letter$")
 	Hud.dialog(who, L().t(String(q[1]["b"])), [
-		{"label": "Ben hallederim", "cb": func(): start(id)},
-		{"label": "Şimdi olmaz", "cb": func(): pass}])
+		{"label": "$clans_ill_take_care$", "cb": func(): start(id)},
+		{"label": "$akatsuki_not_now$", "cb": func(): pass}])
 
 
 static func start(id: String) -> void:
@@ -125,7 +125,7 @@ static func start(id: String) -> void:
 			"herb": is1["item"] = "herb"
 			"weed": is1.merge({"item": "yabani ot", "pile": "weeds"})
 			"clue": is1["item"] = "ipucu"
-	Missions.accept({"title": t["t"], "rank": "D", "village": home, "giver": String(Friends.all()[id]["name"]) if id != "" and Friends.all().has(id) else "Komşu Mektubu",
+	Missions.accept({"title": t["t"], "rank": "D", "village": home, "giver": String(Friends.all()[id]["name"]) if id != "" and Friends.all().has(id) else "$family_neighbors_letter$",
 		"brief": t["b"], "hook": "KinQuests.done", "fid": id, "steps": [is1, {"kind": "talk", "at": Missions._near_spot(at, 14, 24), "npc": npc, "text": t["ask"], "say": t["say"]}]})
 
 

@@ -36,7 +36,7 @@ static func formation_ino_shika_cho(pj, c: Node3D, t: Node3D) -> void:
 	var clan = String(Game.profile.get("clan", "")) if c is Player else String(c.get("arch").get("clan", "")) if c.get("arch") is Dictionary else ""
 	if not clan in ["yamanaka", "nara", "akimichi"]:
 		if c is Player:
-			Hud.msg("Ino–Shika–Chō düzeni yalnız Yamanaka, Nara ya da Akimichi klanından biri yapabilir.", Color(1.0, 0.7, 0.4))
+			Hud.msg("$combat_inoshikacho_formation_can_only_be$", Color(1.0, 0.7, 0.4))
 		return
 	var tt = pj.tg(c, t, 18.0)
 	pj.busy(c, 1.6)
@@ -149,7 +149,7 @@ static func kusakage_happasho(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 10.0)
 	if tt == null or not pj.live(tt):
 		if c is Player:
-			Hud.msg(LazyFx.g("Lang").t("Happa Shō: vuracak kimse yok (yakın menzil)."), Color(1.0, 0.8, 0.5))
+			Hud.msg(LazyFx.g("Lang").t("$combat_emit_destroy_palm_no_one$"), Color(1.0, 0.8, 0.5))
 		return
 	pj.busy(c, 1.4)
 	var m: float = Jutsu._mult(c)
@@ -185,7 +185,7 @@ static func kusakage_happasho(pj, c: Node3D, t: Node3D) -> void:
 				var big: bool = float(e.get("size") if e.get("size") != null else 1.0) >= 2.0
 				if pj.live(e):
 					pj.st(e, "stun", 1.2 if big else 2.6)
-					Combat.popup_text(e.global_position + UP * 2.4, LazyFx.g("Lang").t("Baskı noktası!"), Color(0.8, 0.9, 1.0))
+					Combat.popup_text(e.global_position + UP * 2.4, LazyFx.g("Lang").t("$combat_pressure_point$"), Color(0.8, 0.9, 1.0))
 				Sfx.play("hit_heavy", neck, 1.0, 0.8)
 				pj.shake(0.25)
 			else:

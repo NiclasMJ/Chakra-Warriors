@@ -26,7 +26,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 		return
 	var tg = pj.tg(c, t, 18.0)
 	if tg == null:
-		if c is Player: Hud.msg("Hapsedilecek hedef yakında değil.", Color(0.8, 0.8, 0.8))
+		if c is Player: Hud.msg("$combat_theres_no_target_nearby_trap$", Color(0.8, 0.8, 0.8))
 		return
 	Sfx.play("water", tg.global_position)
 	var g: Vector3 = tg.global_position

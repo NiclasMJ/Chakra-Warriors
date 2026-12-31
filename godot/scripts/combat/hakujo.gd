@@ -3,7 +3,7 @@ const KM := preload("res://scripts/combat/kuyruk_mod.gd")
 ## Hakujō (ak buhar): beş kuyruklu (Kokuō) modun özgün görünüşü ve buhar basınçlı atılışı. Ak plaka zırh, kahve uçlu boynuz ve kuyruklar.
 
 func _yap() -> void:
-	ZAYIF = ["chill", "Buhar dondu!"]
+	ZAYIF = ["chill", "$combat_steam_froze$"]
 	KOMBO = [["sap", 2], ["kamci", 2], ["sap", 3], ["kamci", 2], ["supur", 5]]
 	iz_renk = Color(1.0, 0.82, 0.74)
 	var dr := _ortu(5, Vector3(0.085, 0.012, 0.016), Vector3(1.0, 0.42, 0.26), 0.5, Color(1.0, 0.72, 0.58), Color(0.75, 0.88, 0.95), Color(0.45, 0.92, 1.0), 0.24)

@@ -33,7 +33,7 @@ static func bakusui_shoha(pj, c: Node3D, t: Node3D) -> void:
 				pj.st(e, "slow", 0.6)
 				e.take_hit(pj.inf(c, ID, 0.3, {"knock": 0.0, "kind": "light", "element": "suiton"})), Callable())
 		if c is Player:
-			Buffs.add("bakusui", 5.0, {"speed": 1.4, "_name": "Patlayan Su Dalgası", "_desc": "suda hızlanırsın"})
+			Buffs.add("bakusui", 5.0, {"speed": 1.4, "_name": "$combat_exploding_water_wave$", "_desc": "$combat_move_faster_water$"})
 		pj.shake(0.8))
 	Sfx.play("water", at, 0.5)
 

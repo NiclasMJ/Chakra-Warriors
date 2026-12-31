@@ -67,12 +67,12 @@ static func score(p: Dictionary) -> float:
 
 static func _why(p: Dictionary) -> String:
 	if p.get("grief", false):
-		return "Yakınını kaybettikten sonra güçten başka bir şey düşünmez oldu"
+		return "$world_after_losing_loved_one_they$"
 	if p.get("behind", false):
-		return "Rakibinin gerisinde kalmaya dayanamadı; ne pahasına olursa olsun güçlenmeye yemin etti"
+		return "$world_couldnt_bear_falling_behind_their$"
 	if int(p.get("loyalty", 60)) < 40:
-		return "Köyünün onu geride tuttuğuna inanıyor; gücün her yolunu arıyor"
-	return "Kendi sınırını görmek istiyor; hiçbir yasak onu durdurmuyor"
+		return "$world_believes_their_village_holds_them$"
+	return "$world_wants_see_their_own_limits$"
 
 
 ## Sayı TARGET'ın altındaysa dünyadan yeni biri güce takar (ilk kuruluşta hepsi birden, sonra birer birer)
@@ -96,7 +96,7 @@ static func ensure() -> void:
 		p["amb"] = {"t": Aging.clock(), "ctrl": [], "want": ""}
 		WorldPeople.log_event(p, _why(p))
 		if not first and randf() < 0.5:
-			WorldNews.headline("Söylenti: %s gücün peşinde tehlikeli yollara sapmış." % String(p["name"]), Color(0.9, 0.6, 0.9))
+			WorldNews.headline(Lang.f("world_rumour_has_strayed_onto_dangerous", {"who": Lang.who(p)}), Color(0.9, 0.6, 0.9))
 
 
 # ------------------------------------------------------------------ canavar kayıtları
@@ -140,7 +140,7 @@ static func cleanup() -> void:
 			if q.is_empty() or not WorldPeople.alive(q):
 				b["state"] = "wild"
 				b.erase("host")
-				TailedBeasts._news("SÖYLENTİ", "%s öldü; içindeki %s serbest kalıp inine döndü." % [String(q.get("name", "Taşıyıcısı")), TailedBeasts._bname(id)])
+				TailedBeasts._news("$beasts_rumour$", Lang.f("world_died_inside_them_broke_free", {"who": String(q.get("name", "$world_its_host$")), "bname": TailedBeasts._bname(id)}))
 		var cb = String(b.get("ctrl_by", ""))
 		if cb != "":
 			var q2 = WorldPeople.get_p(cb)
@@ -219,7 +219,7 @@ static func step(p: Dictionary) -> void:
 static func _awaken_ms(p: Dictionary) -> bool:
 	if p.get("grief", false):   # yas tutan en yakınını öldürmeye kalkmaz: kaybın acısı yeter
 		p["eye"] = [4, 3]
-		WorldPeople.log_event(p, "Kaybının acısıyla Mangekyō Sharingan'ı uyandı")
+		WorldPeople.log_event(p, "$world_pain_their_loss_awakened_their$")
 		WorldPeople._learn(p)
 		_sync(p)
 		return true
@@ -227,15 +227,15 @@ static func _awaken_ms(p: Dictionary) -> bool:
 	if not c.is_empty() and WorldPeople.alive(c) and String(c.get("kage", "")) == "":
 		var cn = String(c["name"])
 		p["eye"] = [4, 3]
-		WorldPeople._die(c, "En yakını %s tarafından öldürüldü" % String(p["name"]))
-		_go_rogue(p, "En yakınını, %s'yi kendi eliyle öldürdü" % cn)
-		_crime(p, "Mangekyō Sharingan için en yakını %s'yi öldürdü" % cn)
+		WorldPeople._die(c, Lang.f("world_was_killed_by_their_closest", {"who": Lang.who(p)}))
+		_go_rogue(p, Lang.f("world_killed_their_closest_person_with", {"clan": cn}))
+		_crime(p, Lang.f("world_killed_their_closest_person_for", {"clan": cn}))
 		WorldPeople._learn(p)
-		WorldNews.headline("Söylenti: %s en yakınını öldürmüş; gözlerinin biçimi değişmiş diyorlar." % String(p["name"]), Color(0.95, 0.4, 0.4))
+		WorldNews.headline(Lang.f("world_rumour_killed_their_closest_person", {"who": Lang.who(p)}), Color(0.95, 0.4, 0.4))
 		return true
 	if p.get("grief", false):
 		p["eye"] = [4, 3]
-		WorldPeople.log_event(p, "Kaybının acısıyla Mangekyō Sharingan'ı uyandı")
+		WorldPeople.log_event(p, "$world_pain_their_loss_awakened_their$")
 		WorldPeople._learn(p)
 		_sync(p)
 		return true
@@ -262,15 +262,15 @@ static func _take_ems(p: Dictionary) -> bool:
 	var v: Dictionary = vs.pick_random()
 	var vn = String(v["name"])
 	if float(p["level"]) * randf_range(0.7, 1.3) < float(v["level"]) * randf_range(0.7, 1.3):
-		WorldPeople.log_event(p, "%s'nin gözleri için saldırdı, püskürtüldü" % vn)
-		WorldPeople.log_event(v, "Gözlerinin peşindeki %s'yi püskürttü" % String(p["name"]))
+		WorldPeople.log_event(p, Lang.f("world_attacked_for_their_eyes_was", {"village": vn}))
+		WorldPeople.log_event(v, Lang.f("world_drove_off_who_was_after", {"who": Lang.who(p)}))
 		return true
 	p["eye"] = [5, 3]
-	WorldPeople._die(v, "Gözleri için %s tarafından öldürüldü" % String(p["name"]))
-	_go_rogue(p, "%s'yi gözleri için öldürdü" % vn)
-	_crime(p, "%s'yi öldürüp gözlerini nakletti: Ebedi Mangekyō Sharingan" % vn)
+	WorldPeople._die(v, Lang.f("world_killed_by_for_their_eyes", {"who": Lang.who(p)}))
+	_go_rogue(p, Lang.f("world_killed_for_their_eyes", {"village": vn}))
+	_crime(p, Lang.f("world_killed_transplanted_their_eyes_eternal", {"village": vn}))
 	WorldPeople._learn(p)
-	WorldNews.headline("Söylenti: %s, %s'nin gözlerini almış. Artık kör olmayacak." % [String(p["name"]), vn], Color(0.95, 0.35, 0.35))
+	WorldNews.headline(Lang.f("world_rumour_took_eyes_theyll_never", {"who": Lang.who(p), "village": vn}), Color(0.95, 0.35, 0.35))
 	return true
 
 
@@ -284,14 +284,14 @@ static func _take_cells(p: Dictionary) -> bool:
 	var v: Dictionary = vs.pick_random()
 	var vn = String(v["name"])
 	if float(p["level"]) * randf_range(0.7, 1.3) < float(v["level"]) * randf_range(0.6, 1.2):
-		WorldPeople.log_event(p, "Senju %s'nin hücreleri için saldırdı, püskürtüldü" % vn)
+		WorldPeople.log_event(p, Lang.f("world_attacked_senju_for_their_cells", {"village": vn}))
 		return true
 	p["eye"] = [6, 3]
 	p["ems_line"] = true   # Ebedi Mangekyō'dan uyanan Rinnegan Susanoo'yu korur (kanon: Madara); doğuştan / nakil Rinnegan'da Susanoo yok
-	WorldPeople._die(v, "Hücreleri için %s tarafından öldürüldü" % String(p["name"]))
-	_crime(p, "Senju %s'yi öldürüp hücrelerini kendine nakletti: Rinnegan uyandı" % vn)
+	WorldPeople._die(v, Lang.f("world_killed_by_for_their_cells", {"who": Lang.who(p)}))
+	_crime(p, Lang.f("world_killed_senju_transplanted_their_cells", {"village": vn}))
 	WorldPeople._learn(p)
-	WorldNews.headline("Söylenti: %s'nin gözlerinde halkalar görülmüş. Rinnegan geri döndü." % String(p["name"]), Color(0.75, 0.6, 1.0))
+	WorldNews.headline(Lang.f("world_rumour_rings_have_been_seen", {"who": Lang.who(p)}), Color(0.75, 0.6, 1.0))
 	return true
 
 
@@ -311,22 +311,22 @@ static func _steal_eye(p: Dictionary) -> bool:
 	if randf() > (0.85 if medic else 0.3):
 		v["eye"] = [0, 0]
 		v["eye_lost"] = true
-		WorldPeople.log_event(v, "%s gözünü sökmeye çalıştı; göz parçalandı, artık göremiyor" % String(p["name"]))
-		_crime(p, "%s'nin gözünü sökmeye çalıştı, göz parçalandı" % vn)
+		WorldPeople.log_event(v, Lang.f("world_tried_cut_out_their_eye", {"who": Lang.who(p)}))
+		_crime(p, Lang.f("world_tried_cut_out_eye_eye", {"village": vn}))
 		return false
 	p["eye"] = [ek, int(v["eye"][1])]
 	p["amb"]["implant"] = true
 	var en = String(Eyes.KINDS.get(ek, "Göz"))
 	if randf() < 0.5:
-		WorldPeople._die(v, "%s'ı için %s tarafından öldürüldü" % [en, String(p["name"])])
+		WorldPeople._die(v, Lang.f("world_killed_by_for_their", {"text": en, "who": Lang.who(p)}))
 	else:
 		v["eye"] = [0, 0]
 		v["eye_lost"] = true
-		WorldPeople.log_event(v, "%s gözünü çaldı; artık göremiyor" % String(p["name"]))
-	_go_rogue(p, "%s'nin gözünü çaldı" % vn)
-	_crime(p, "%s'nin %s'ını söküp kendine nakletti" % [vn, en])
+		WorldPeople.log_event(v, Lang.f("world_stole_their_eye_they_can", {"who": Lang.who(p)}))
+	_go_rogue(p, Lang.f("world_stole_eye", {"village": vn}))
+	_crime(p, Lang.f("world_ripped_out_transplanted_into_themselves", {"village": vn, "text": en}))
 	WorldPeople._learn(p)
-	WorldNews.headline("Söylenti: %s, %s'nin %s'ını çalmış." % [String(p["name"]), vn, en], Color(0.95, 0.5, 0.5))
+	WorldNews.headline(Lang.f("world_rumour_stole", {"who": Lang.who(p), "village": vn, "text": en}), Color(0.95, 0.5, 0.5))
 	return true
 
 
@@ -356,7 +356,7 @@ static func _beast(p: Dictionary) -> bool:
 	var bn = TailedBeasts._bname(id)
 	var lv = float(p["level"])
 	if randf() > clampf((lv - 110.0) / 150.0, 0.1, 0.8):
-		WorldPeople.log_event(p, "%s ile boy ölçüştü, geri çekilmek zorunda kaldı" % bn)
+		WorldPeople.log_event(p, Lang.f("world_matched_strength_with_had_retreat", {"text": bn}))
 		return true
 	claim(p, id)
 	return true
@@ -376,24 +376,24 @@ static func claim(p: Dictionary, id: String) -> void:
 		var hw = WorldPeople.get_p(String(h.get("wp", "")))
 		if not hw.is_empty() and WorldPeople.alive(hw):
 			hw.erase("beast")
-			WorldPeople._die(hw, "İçindeki %s, %s tarafından söküldü" % [bn, String(p["name"])])
+			WorldPeople._die(hw, Lang.f("world_inside_them_was_extracted_by", {"text": bn, "who": Lang.who(p)}))
 		if h.get("rogue", false):
 			Missions.remove_rogue_jinchuriki(id)
-		_crime(p, "Jinchūriki %s'yi öldürüp içindeki %s'yi söktü" % [String(h.get("name", "?")), bn])
-		LazyFx.g("BeastTransfer").on_extracted(h, bn, "İçindeki %s, %s tarafından söküldü" % [bn, String(p["name"])])   # dost / köylü taşıyıcı da ölür
+		_crime(p, Lang.f("world_killed_jinchuriki_extracted_inside_them", {"who": String(h.get("name", "?")), "text": bn}))
+		LazyFx.g("BeastTransfer").on_extracted(h, bn, Lang.f("world_inside_them_was_extracted_by", {"text": bn, "who": Lang.who(p)}))   # dost / köylü taşıyıcı da ölür
 		b.erase("host")
 		b["state"] = "wild"
 	if can_ctrl and (not can_seal or randf() < 0.5):
 		b["ctrl_by"] = String(p["id"])
 		(p["amb"]["ctrl"] as Array).append(id)
-		_crime(p, "Gözleriyle kuyruklu canavar %s'yi emrine aldı" % bn)
-		TailedBeasts._news("SÖYLENTİ", "%s, %s'yi gözleriyle emrine almış; onu savaşa çağırabiliyor." % [String(p["name"]), bn], Color(0.9, 0.4, 0.5))
+		_crime(p, Lang.f("world_enslaved_tailed_beast_with_their", {"text": bn}))
+		TailedBeasts._news("$beasts_rumour$", Lang.f("world_has_brought_under_their_command", {"who": Lang.who(p), "text": bn}), Color(0.9, 0.4, 0.5))
 	else:
 		b["state"] = "host"
 		b["host"] = {"name": String(p["name"]), "village": String(p["village"]), "rogue": WorldPeople.is_rogue(p), "level": int(p["level"]), "gender": "f" if p["female"] else "m", "wp": String(p["id"])}
 		p["beast"] = id
-		_crime(p, "%s'yi kendi bedenine mühürledi" % bn)
-		TailedBeasts._news("SÖYLENTİ", "%s, %s'yi kendi bedenine mühürledi." % [String(p["name"]), bn], Color(1.0, 0.5, 0.35))
+		_crime(p, Lang.f("world_sealed_into_their_own_body", {"text": bn}))
+		TailedBeasts._news("$beasts_rumour$", Lang.f("world_sealed_into_their_own_body_2", {"who": Lang.who(p), "text": bn}), Color(1.0, 0.5, 0.35))
 
 
 # ------------------------------------------------------------------ Kage'ler
@@ -416,8 +416,8 @@ static func kage_step() -> void:
 					b["state"] = "host"
 					b["host"] = {"name": String(p["name"]), "village": vid, "rogue": false, "level": int(p["level"]), "gender": "f" if p["female"] else "m", "wp": String(p["id"])}
 					p["beast"] = id
-					WorldPeople.log_event(p, "%s'yi kendi bedenine mühürledi" % TailedBeasts._bname(id))
-					TailedBeasts._news("HABER", "%s Kage'si %s, %s'yi kendi bedenine mühürledi." % [WorldPeople.vname(vid), String(p["name"]), TailedBeasts._bname(id)], Color(1.0, 0.75, 0.4))
+					WorldPeople.log_event(p, Lang.f("world_sealed_into_their_own_body", {"text": TailedBeasts._bname(id)}))
+					TailedBeasts._news("$MENUS_NEWS$", Lang.f("world_kage_sealed_into_their_own", {"village": WorldPeople.vname(vid), "who": Lang.who(p), "bname": TailedBeasts._bname(id)}), Color(1.0, 0.75, 0.4))
 					break
 		if randf() < 0.03:
 			var rs = people().filter(func(q): return WorldPeople.is_rogue(q) and String(q["village"]) == vid and not q.get("missing", false))
@@ -425,17 +425,17 @@ static func kage_step() -> void:
 				continue
 			var r: Dictionary = rs.pick_random()
 			if float(p["level"]) * randf_range(0.7, 1.3) > float(r["level"]) * randf_range(0.7, 1.3):
-				WorldPeople.log_event(p, "Kaçak %s'nin peşine bizzat düştü ve onu öldürdü" % String(r["name"]))
-				WorldPeople._die(r, "%s Kage'si %s tarafından öldürüldü" % [WorldPeople.vname(vid), String(p["name"])])
+				WorldPeople.log_event(p, Lang.f("world_personally_hunted_down_rogue_killed", {"who": Lang.who(r)}))
+				WorldPeople._die(r, Lang.f("world_killed_by_kage", {"village": WorldPeople.vname(vid), "who": Lang.who(p)}))
 				var be = WorldPeople.bingo_of(r)
 				if not be.is_empty():
 					be["status"] = "dead"
-				WorldNews.headline("%s Kage'si %s, kaçak %s'yi bizzat bulup öldürdü." % [WorldPeople.vname(vid), String(p["name"]), String(r["name"])], Color(0.75, 1.0, 0.7))
+				WorldNews.headline(Lang.f("world_kage_personally_found_killed_rogue", {"village": WorldPeople.vname(vid), "who": Lang.who(p), "who2": Lang.who(r)}), Color(0.75, 1.0, 0.7))
 			else:
 				p["hurt_t"] = Aging.clock() + randf_range(400.0, 900.0)
-				WorldPeople.log_event(p, "Kaçak %s'nin peşine düştü; yaralı döndü" % String(r["name"]))
-				_crime(r, "%s Kage'si %s'yi yaralayıp kaçtı" % [WorldPeople.vname(vid), String(p["name"])])
-				WorldNews.headline("%s Kage'si %s, kaçak %s ile çarpıştı ve yaralı döndü." % [WorldPeople.vname(vid), String(p["name"]), String(r["name"])], Color(1.0, 0.6, 0.5))
+				WorldPeople.log_event(p, Lang.f("world_went_after_rogue_came_back", {"who": Lang.who(r)}))
+				_crime(r, Lang.f("world_wounded_kage_escaped", {"village": WorldPeople.vname(vid), "who": Lang.who(p)}))
+				WorldNews.headline(Lang.f("world_kage_clashed_with_rogue_came", {"village": WorldPeople.vname(vid), "who": Lang.who(p), "who2": Lang.who(r)}), Color(1.0, 0.6, 0.5))
 
 
 # ------------------------------------------------------------------ dövüş: ulaştıklarını kullanır
@@ -491,14 +491,14 @@ static func summon(e: Enemy) -> bool:
 	b.global_position = at
 	b.home = at
 	b.make_ally(e, 45.0)
-	b.display_name = "%s (%s'nin emrinde)" % [TailedBeasts._bname(id), e.display_name]
+	b.display_name = Lang.f("world_under_command", {"bname": TailedBeasts._bname(id), "display_name": e.display_name})
 	b.rig.scale = Vector3.ONE * 0.05
 	b.rig.create_tween().tween_property(b.rig, "scale", Vector3.ONE, 0.7).set_trans(Tween.TRANS_BACK)
 	if Game.world:
 		Game.world.env.add_shake(1.2)
 	Sfx.play("roar", at, 0.7)
 	Combat.popup_text(e.global_position + Vector3.UP * 2.6, "Kuchiyose no Jutsu!", Color(0.85, 0.6, 1.0))
-	Hud.banner("BİJŪ KUCHİYOSE", "%s, %s'yi savaş alanına çağırdı!" % [e.display_name, TailedBeasts._bname(id)], LazyFx.g("BeastModels").INFO[id]["chakra"])
+	Hud.banner("$beasts_biju_kuchiyose$", Lang.f("world_summoned_onto_battlefield", {"display_name": e.display_name, "bname": TailedBeasts._bname(id)}), LazyFx.g("BeastModels").INFO[id]["chakra"])
 	return true
 
 
@@ -524,7 +524,7 @@ static func beast_armor(b: TailedBeast, e: Enemy) -> void:
 
 # ------------------------------------------------------------------ oyuncunun peşine düşen
 static func _want_text(w: String) -> String:
-	return {"player_eyes": "Gözlerini istiyor.", "player_beast": "İçindeki canavarı istiyor.", "player_cells": "Senju hücrelerini istiyor."}.get(w, "")
+	return {"player_eyes": "$world_they_want_eyes$", "player_beast": "$world_they_want_beast_inside$", "player_cells": "$world_they_want_senju_cells$"}.get(w, "")
 
 
 static func _still_wants(p: Dictionary) -> bool:
@@ -572,5 +572,5 @@ static func come(p: Dictionary) -> Enemy:
 	Game.player.get_tree().current_scene.add_child(e)
 	LazyFx.g("Awareness").seek([e])   # yerini bilmez: uzaktan gelir, arar
 	_hunter = weakref(e)
-	Hud.banner(String(p["name"]), "Seni arıyor. %s" % _want_text(String(p["amb"].get("want", ""))), Color(0.95, 0.35, 0.35))
+	Hud.banner(String(p["name"]), Lang.f("world_they_looking_for", {"want": _want_text(String(p["amb"].get("want", "")))}), Color(0.95, 0.35, 0.35))
 	return e

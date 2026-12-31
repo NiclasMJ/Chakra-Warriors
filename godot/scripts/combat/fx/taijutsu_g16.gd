@@ -80,7 +80,7 @@ static func daburu_nikudan_sensha(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			partner = f
 	if partner == null:
 		if c is Player:
-			Hud.msg("Daburu Nikudan Sensha iki kişilik tekniktir: yakında bir ortak (takım arkadaşı, gölge klon, çağrı) olmalı.", Color(1.0, 0.7, 0.4))
+			Hud.msg("$combat_daburu_nikudan_sensha_two_person$", Color(1.0, 0.7, 0.4))
 		return
 	pj.busy(c, 1.6)
 	var tt = pj.tg(c, t, 24.0)

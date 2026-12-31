@@ -38,12 +38,12 @@ static var medic_lv := 20.0   # seçeneği açan takım arkadaşının gücü (s
 
 static func surgeons(pr: Dictionary) -> Dictionary:
 	return {
-		"medic": {"title": "Sahada nakil", "chance": medic_chance(medic_lv), "price": 0, "hp": 0.15, "recover": 150.0,
-			"ok": "Gözün sarıldı. \"Bir süre bandajı çıkarma; beden yeni gözü tanıyana kadar ağrıyacak.\""},
-		"self": {"title": "Kendi tıbbi ninjutsunla nakil", "chance": self_chance(pr), "price": 0, "hp": 0.4, "recover": 300.0,
-			"ok": "Titreyen ellerle son sinir bağını da kapattın. Göz tuttu."},
-		"black": {"title": "Kara Cerrah", "chance": 0.35, "price": 1200, "hp": 0.1, "recover": 90.0,
-			"ok": "Kara Cerrah dikişleri attı: \"Kimden aldığını sormadım, sen de unut.\""},
+		"medic": {"title": "$eyes_transplant_field$", "chance": medic_chance(medic_lv), "price": 0, "hp": 0.15, "recover": 150.0,
+			"ok": "$eyes_eye_was_bandaged_dont_take$"},
+		"self": {"title": "$eyes_transplant_with_own_medical_ninjutsu_2$", "chance": self_chance(pr), "price": 0, "hp": 0.4, "recover": 300.0,
+			"ok": "$eyes_with_trembling_hands_closed_last$"},
+		"black": {"title": "$eyes_black_surgeon$", "chance": 0.35, "price": 1200, "hp": 0.1, "recover": 90.0,
+			"ok": "$eyes_black_surgeon_made_stitches_i$"},
 	}
 
 
@@ -56,13 +56,13 @@ static func canon_block(eye_kind: int, clan: String, senju_dna: bool) -> String:
 	match eye_kind:
 		6:
 			if not senju_dna and not clan in ["uzumaki", "otsutsuki"]:
-				return "Rinnegan'ın chakrasını sıradan beden taşıyamaz: Senju hücresi (Obito) ya da Uzumaki yaşam gücü (Nagato) gerekir."
+				return "$eyes_ordinary_body_cannot_bear_rinnegans$"
 		7:
 			if not clan in ["hyuga", "otsutsuki"]:
-				return "Tenseigan Hamura'nın chakrasıyla yaşar: yalnız Hyūga ya da Ōtsutsuki soyunun bedeninde çalışır (Toneri)."
+				return "$eyes_tenseigan_lives_hamuras_chakra_only$"
 		8:
 			if not clan in ["uzumaki", "hyuga", "otsutsuki"]:
-				return "Jōgan Ōtsutsuki chakrasına bağlı: yalnız o kanı taşıyan soyda (Uzumaki, Hyūga, Ōtsutsuki) tutar."
+				return "$eyes_jogan_bound_otsutsuki_chakra_only$"
 	return ""
 
 
@@ -81,14 +81,14 @@ static func notes(pr: Dictionary, g: Dictionary, slot: String) -> Array:
 	var k = eye_kind_of(g)
 	var clan = String(pr.get("clan", ""))
 	if k in [1, 4, 5] and clan != "uchiha":
-		out.append("Uchiha kanın yok: bu Sharingan hiç kapanmaz, açık olmasa da chakranı durmadan emer (Kakashi).")
+		out.append("$eyes_have_no_uchiha_blood_this$")
 	if k == 4:
 		var cur = LazyFx.g("Gear").equipped(pr, slot)
 		if not cur.is_empty() and cur["id"] == "goz_mangekyo":
-			out.append("Mangekyō + Mangekyō: Ebedi Mangekyō olur, körlük biter.")
+			out.append("$eyes_mangekyo_mangekyo_becomes_eternal_mangekyo$")
 	if k == 6 and not Eyes.has_senju_dna(pr):
-		out.append("Uzumaki yaşam gücü Rinnegan'ı taşır ama beden ağır yıpranır (Nagato).")
-	out.append("Nakil göz doğuştan gözden çok daha fazla chakra harcar.")
+		out.append("$eyes_uzumaki_life_force_can_carry$")
+	out.append("$eyes_transplanted_eye_uses_far_more$")
 	return out
 
 
@@ -101,7 +101,7 @@ static func eye_label(g: Dictionary) -> String:
 	if Eyes.MS_STYLES.has(st):
 		nm += "  — %s" % String(Eyes.MS_STYLES[st]["name"])
 	if bool(g.get("own", false)):
-		nm += "  (%s)" % LazyFx.g("Lang").t("kendi gözün")
+		nm += "  (%s)" % LazyFx.g("Lang").t("$eyes_own_eye$")
 	return nm
 
 
@@ -129,19 +129,18 @@ static func choose_slot(uid: int, kind: String) -> void:
 		return
 	var why = block_reason(pr, g)
 	if why != "":
-		Hud.dialog("Göz Nakli", "%s takılamaz.\n%s" % [eye_label(g), why], [])
+		Hud.dialog("$eyes_eye_transplant$", Lang.f("eyes_cannot_be_implanted", {"eye_label": eye_label(g), "why": why}), [])
 		return
 	var s: Dictionary = surgeons(pr)[kind]
 	var opts = []
-	for sl in [["sag_goz", "Sağ göze tak"], ["sol_goz", "Sol göze tak"]]:
+	for sl in [["sag_goz", "$eyes_implant_right_eye$"], ["sol_goz", "$eyes_implant_left_eye$"]]:
 		var slot = sl[0]
 		var cur = LazyFx.g("Gear").equipped(pr, slot)
-		var lbl = String(sl[1]) + (("  (şimdiki: %s — kavanoza)" % String(LazyFx.g("Gear").item(cur["id"])["name"])) if not cur.is_empty() else "")
+		var lbl = String(sl[1]) + ((Lang.f("eyes_current_goes_jar", {"id": String(LazyFx.g("Gear").item(cur["id"])["name"])})) if not cur.is_empty() else "")
 		opts.append({"label": lbl, "tip": "\n".join(notes(pr, g, slot)), "cb": func(): operate(uid, slot, kind)})
 	var price = int(s["price"])
-	var txt = "%s  •  %s\nTutma şansı %%%d%s\n%s" % [eye_label(g), String(s["title"]), int(round(float(s["chance"]) * 100.0)), (", %d Ryō" % price) if price > 0 else "",
-		"\n".join(notes(pr, g, "sag_goz"))]
-	Hud.dialog("Göz Nakli", txt, opts)
+	var txt = Lang.f("eyes_success_chance", {"eye_label": eye_label(g), "title": String(s["title"]), "chance": int(round(float(s["chance"]) * 100.0)), "cost": (", %d Ryō" % price) if price > 0 else "", "sag_goz": "\n".join(notes(pr, g, "sag_goz"))})
+	Hud.dialog("$eyes_eye_transplant$", txt, opts)
 
 
 ## Kavanozdaki her göz türü için bir seçenek (önce göz, sonra yuva); kanonca takılamayan gözler nedeniyle listede kalır
@@ -155,14 +154,14 @@ static func options(kind: String) -> Array:
 		var why = block_reason(pr, g)
 		var cnt = ("  x%d" % int(grp[1])) if int(grp[1]) > 1 else ""
 		if why != "":
-			opts.append({"label": "%s%s  — takılamaz" % [eye_label(g), cnt], "tip": why, "cb": func(): choose_slot(uid, kind)})
+			opts.append({"label": Lang.f("eyes_cannot_be_implanted_2", {"eye_label": eye_label(g), "cnt": cnt}), "tip": why, "cb": func(): choose_slot(uid, kind)})
 		else:
-			opts.append({"label": "%s%s  (tutma %%%d)" % [eye_label(g), cnt, int(round(float(s["chance"]) * 100.0))], "cb": func(): choose_slot(uid, kind)})
+			opts.append({"label": Lang.f("eyes_success", {"eye_label": eye_label(g), "cnt": cnt, "chance": int(round(float(s["chance"]) * 100.0))}), "cb": func(): choose_slot(uid, kind)})
 	# Senju hücresi nakli (Yamato / Danzō / Madara): kavanozda doku varsa ve beden henüz taşımıyorsa
 	if int(pr.get("flags", {}).get("senju_jar", 0)) > 0 and not Eyes.has_senju_dna(pr):
 		var c2 = clampf(float(s["chance"]) - 0.25, 0.1, 0.9)   # kanon: hücre çoğu bedeni öldürür — gözden çok daha riskli
 		var price2 = int(s["price"]) * 2
-		opts.append({"label": "Senju hücresi nakli  (tutma %%%d%s)" % [int(round(c2 * 100.0)), (", %d Ryō" % price2) if price2 > 0 else ""], "cb": func(): operate(-1, "senju", kind)})
+		opts.append({"label": Lang.f("eyes_senju_cell_transplant_success_rate", {"n": int(round(c2 * 100.0)), "price2": (", %d Ryō" % price2) if price2 > 0 else ""}), "cb": func(): operate(-1, "senju", kind)})
 	return opts
 
 
@@ -197,20 +196,20 @@ static func menu_offer(uid: int, slot: String) -> void:
 		return
 	var why = block_reason(pr, g)
 	if why != "":
-		Hud.dialog("Göz Nakli", "%s takılamaz.\n%s" % [eye_label(g), why], [])
+		Hud.dialog("$eyes_eye_transplant$", Lang.f("eyes_cannot_be_implanted", {"eye_label": eye_label(g), "why": why}), [])
 		return
-	var side = "sağ" if slot == "sag_goz" else "sol"
+	var side = "$combat_right$" if slot == "sag_goz" else "sol"
 	var opts = []
 	if can_self(pr):
-		opts.append({"label": "Kendi tıbbi ninjutsunla nakil yap (tutma %%%d)" % int(round(self_chance(pr) * 100.0)), "cb": func(): operate(uid, slot, "self")})
+		opts.append({"label": Lang.f("eyes_transplant_with_own_medical_ninjutsu", {"self_chance": int(round(self_chance(pr) * 100.0))}), "cb": func(): operate(uid, slot, "self")})
 	if field_medic() != null:
-		opts.append({"label": "Takımının tıbbi ninjası taksın (tutma %%%d)" % int(round(medic_chance(medic_lv) * 100.0)), "cb": func(): operate(uid, slot, "medic")})
+		opts.append({"label": Lang.f("eyes_have_teams_medical_ninja_implant", {"medic_lv": int(round(medic_chance(medic_lv) * 100.0))}), "cb": func(): operate(uid, slot, "medic")})
 	if Game.has_meta("sandbox"):   # beceri deneme modu: Kara Cerrah her yerde
-		opts.append({"label": "Kara Cerrah taksın (tutma %35, 1200 Ryō)", "cb": func(): operate(uid, slot, "black")})
-	var txt = "%s → %s göz\n%s" % [eye_label(g), side, "\n".join(notes(pr, g, slot))]
+		opts.append({"label": "$eyes_have_black_surgeon_implant_success$", "cb": func(): operate(uid, slot, "black")})
+	var txt = Lang.f("eyes_eye", {"eye_label": eye_label(g), "side": side, "slot": "\n".join(notes(pr, g, slot))})
 	if opts.is_empty():
-		txt += "\n\nŞu an nakli yapacak kimse yok. Takımındaki tıbbi ninja sahada takar (Rin–Kakashi), Shōsen ve 50 Iryō ustalığıyla kendin yaparsın ya da kaçakların mağarasındaki Kara Cerrah gizlice takar."
-	Hud.dialog("Göz Nakli", txt, opts)
+		txt += "$eyes_no_one_can_perform_transplant$"
+	Hud.dialog("$eyes_eye_transplant$", txt, opts)
 
 
 ## Ameliyat olayı: düşman yokken oturur, şifa chakrası çalışır, sonra sonuç
@@ -227,11 +226,11 @@ static func operate(uid: int, slot: String, kind: String) -> void:
 			Hud.msg(why, Color(1, 0.6, 0.4))
 			return
 	if int(pr.get("ryo", 0)) < int(s["price"]) * (2 if cells else 1):
-		Hud.msg("Yeterli Ryō yok.", Color(1, 0.5, 0.4))
+		Hud.msg("$combat_not_enough_ryo$", Color(1, 0.5, 0.4))
 		return
 	for f in p.get_tree().get_nodes_in_group("fighters"):
 		if Combat.hostile(p, f) and not f.is_dead() and f.global_position.distance_to(p.global_position) < 35.0:
-			Hud.msg("Düşman yakındayken göz nakli yapılmaz — önce güvenli bir yere çekil.", Color(1, 0.6, 0.4))
+			Hud.msg("$eyes_eye_transplant_cant_be_done$", Color(1, 0.6, 0.4))
 			return
 	if int(s["price"]) > 0:
 		Progress.add_ryo(-int(s["price"]) * (2 if cells else 1))
@@ -243,7 +242,7 @@ static func operate(uid: int, slot: String, kind: String) -> void:
 	p.velocity = Vector3.ZERO
 	p.model.play("idle", 0.3)
 	p.input_locked = OP_TIME + 0.5
-	Hud.msg("Göz nakli başladı... kıpırdama." if kind != "self" else "Bir eline ayna, öbürüne şifa chakrası... kendi gözünü açıyorsun.", Color(0.6, 1.0, 0.65))
+	Hud.msg("$eyes_eye_transplant_began_dont_move$" if kind != "self" else "$eyes_mirror_one_hand_healing_chakra$", Color(0.6, 1.0, 0.65))
 	var head = p.global_position + Vector3.UP * 1.0
 	# sahada nakil: takımdaki tıbbi ninja yanına gelir, karşına diz çöküp şifa chakralı ellerini gözüne tutar
 	if kind == "medic":
@@ -302,19 +301,19 @@ static func _finish(uid: int, slot: String, kind: String) -> void:
 		# beden reddetti: göz bozuldu (kavanozdan da gider)
 		pr["gear"].erase(g)
 		Buffs.add("nakil", float(s["recover"]) * 0.5, {"speed": 0.85, "melee": 0.85})
-		Hud.banner("NAKİL TUTMADI", "Beden gözü reddetti — göz kullanılamaz hale geldi", Color(0.8, 0.3, 0.3))
+		Hud.banner("$eyes_transplant_rejected$", "$eyes_body_rejected_eye_eye_became$", Color(0.8, 0.3, 0.3))
 		return
 	var gid = String(g["id"])
 	Eyes.transplant(pr, uid, slot)
 	Buffs.add("nakil", float(s["recover"]), {"speed": 0.85, "melee": 0.85})
 	var txt = String(s["ok"])
 	if gid in ["goz_sharingan", "goz_mangekyo", "goz_ems"] and String(pr.get("clan", "")) != "uchiha":
-		txt += "\nUchiha kanın olmadığı için bu Sharingan kapanmaz: açık olmasa da chakranı durmadan emer."
+		txt += "$eyes_since_dont_have_uchiha_blood$"
 	if gid == "goz_rinnegan" and not Eyes.has_senju_dna(pr):
 		# kanon (Nagato): Uzumaki yaşam gücü Rinnegan'ı taşır ama beden erir — uzun iyileşme
 		Buffs.add("nakil", float(s["recover"]) * 2.0, {"speed": 0.75, "melee": 0.75})
-		txt += "\nRinnegan bedenini zorluyor: iyileşmen uzun sürecek."
-	Hud.dialog("Göz Nakli", txt, [])
+		txt += "$eyes_rinnegan_strains_body_recovery_will$"
+	Hud.dialog("$eyes_eye_transplant$", txt, [])
 	if kind == "self":
 		LazyFx.g("Mastery").gain(pr, "chakra", 0.5)
 
@@ -332,18 +331,18 @@ static func _finish_cells(kind: String) -> void:
 	if randf() > chance:
 		p.hp = maxf(1.0, p.hp - p.max_hp * 0.5)
 		Buffs.add("nakil", float(s["recover"]), {"speed": 0.8, "melee": 0.8})
-		Hud.banner("HÜCRE REDDEDİLDİ", "Beden Senju dokusunu reddetti — doku öldü, sen zor kurtuldun", Color(0.8, 0.3, 0.3))
+		Hud.banner("$eyes_cell_rejected$", "$eyes_body_rejected_senju_tissue_tissue$", Color(0.8, 0.3, 0.3))
 		return
 	p.hp = maxf(1.0, p.hp - p.max_hp * float(s["hp"]))
 	Buffs.add("nakil", float(s["recover"]), {"speed": 0.85, "melee": 0.85})
 	fl["senju_cells"] = true
 	if not Progress.has_nature("mokuton"):
 		Progress.awaken_nature("mokuton")
-	var txt = "Senju hücreleri bedeninde kök saldı. Mokuton artık senin — bedelini chakranla ödeyeceksin."
+	var txt = "$eyes_senju_cells_took_root_body$"
 	var ey = p.combat.modes.eyes if p.combat and p.combat.modes else null
 	if ey and ey._both_slots_kind(5):
-		txt += "\nEbedi Mangekyō'n Ashura'nın chakrasını hissediyor: açık tuttukça Rinnegan uyanacak."
-	Hud.dialog("Hücre Nakli", txt, [])
+		txt += "$eyes_eternal_mangekyo_senses_ashuras_chakra$"
+	Hud.dialog("$eyes_cell_transplant$", txt, [])
 
 
 ## Oyuncunun göz hizası (baş kemiğinden; yoksa çömelme yüksekliği)
@@ -380,7 +379,7 @@ static func friend_sides_of(f: Dictionary) -> Array:
 
 
 static func _side_label(s: Array) -> String:
-	return String(Eyes.KINDS.get(int(s[0]), "Göz")) if int(s[0]) > 0 else "sıradan göz"
+	return String(Eyes.KINDS.get(int(s[0]), "Göz")) if int(s[0]) > 0 else "$eyes_ordinary_eye$"
 
 
 ## Takımdaki dostun sahadaki bedeni (yoksa null)
@@ -432,7 +431,7 @@ static func friend_options(kind: String) -> Array:
 		var fid = String(id)
 		var f: Dictionary = Friends.all()[fid]
 		var sd = friend_sides_of(f)
-		opts.append({"label": "Takımdaki dosta nakil: %s" % String(f.get("name", "")), "tip": "Gözleri: sağ %s, sol %s" % [_side_label(sd[0]), _side_label(sd[1])],
+		opts.append({"label": Lang.f("eyes_transplant_into_party_friend", {"who": Lang.who(f)}), "tip": Lang.f("eyes_eyes_right_left", {"side_label": _side_label(sd[0]), "side_label2": _side_label(sd[1])}),
 			"cb": func(): friend_pick(fid, kind)})
 	return opts
 
@@ -443,14 +442,14 @@ static func friend_offer() -> void:
 	var opts = []
 	if can_self(pr):
 		for o in friend_options("self"):
-			o["label"] = String(o["label"]) + "  (kendi tıbbi ninjutsunla)"
+			o["label"] = String(o["label"]) + "$eyes_with_own_medical_ninjutsu$"
 			opts.append(o)
 	if Game.has_meta("sandbox"):
 		opts.append_array(friend_options("black"))
-	var txt = "Kavanozdaki bir gözü takımındaki dosta naklet: tek göz (Kakashi gibi) ya da iki göz."
+	var txt = "$eyes_transplant_jar_eye_into_party$"
 	if opts.is_empty():
-		txt += "\n\nŞu an nakli yapacak kimse yok. Dostunu takımında yanına alıp kaçakların sığınağındaki Kara Cerrah'a götür ya da Shōsen ve 50 Iryō ustalığıyla kendin yap."
-	Hud.dialog("Göz Nakli", txt, opts)
+		txt += "$eyes_no_one_can_perform_transplant_2$"
+	Hud.dialog("$eyes_eye_transplant$", txt, opts)
 
 
 ## Dost seçildi: hangi kavanoz gözü (kanonca takılamayanlar nedeniyle listede kalır)
@@ -468,11 +467,11 @@ static func friend_pick(fid: String, kind: String) -> void:
 		var cnt = ("  x%d" % int(grp[1])) if int(grp[1]) > 1 else ""
 		var lbl = eye_label(g)
 		if why != "":
-			opts.append({"label": "%s%s  — takılamaz" % [lbl, cnt], "tip": why, "cb": func(): Hud.dialog("Göz Nakli", "%s takılamaz.\n%s" % [lbl, why], [])})
+			opts.append({"label": Lang.f("eyes_cannot_be_implanted_2", {"eye_label": lbl, "cnt": cnt}), "tip": why, "cb": func(): Hud.dialog("$eyes_eye_transplant$", Lang.f("eyes_cannot_be_implanted", {"eye_label": lbl, "why": why}), [])})
 		else:
-			opts.append({"label": "%s%s  (tutma %%%d)" % [lbl, cnt, int(round(float(s["chance"]) * 100.0))], "cb": func(): friend_sides(fid, uid, kind)})
+			opts.append({"label": Lang.f("eyes_success", {"eye_label": lbl, "cnt": cnt, "chance": int(round(float(s["chance"]) * 100.0))}), "cb": func(): friend_sides(fid, uid, kind)})
 	var sd = friend_sides_of(f)
-	Hud.dialog("Göz Nakli", "%s  •  %s\nŞimdiki gözleri: sağ %s, sol %s\nHangi göz nakledilecek?" % [String(f.get("name", "")), String(s["title"]), _side_label(sd[0]), _side_label(sd[1])], opts)
+	Hud.dialog("$eyes_eye_transplant$", Lang.f("eyes_current_eyes_right_left_which", {"who": Lang.who(f), "title": String(s["title"]), "side_label": _side_label(sd[0]), "side_label2": _side_label(sd[1])}), opts)
 
 
 ## Dosta nakilden önce söylenen kanon bedelleri / sonuçlar
@@ -480,10 +479,10 @@ static func friend_notes(f: Dictionary, g: Dictionary) -> Array:
 	var out = []
 	var k = eye_kind_of(g)
 	if k in [1, 4, 5] and String(f.get("clan", "")) != "uchiha":
-		out.append("Uchiha kanı yok: bu Sharingan onda hiç kapanmaz, açık olmasa da chakrasını durmadan emer (Kakashi).")
+		out.append("$eyes_no_uchiha_blood_this_sharingan$")
 	if k == 4:
-		out.append("Mangekyō sahibi gözüne Mangekyō: o göz Ebedi Mangekyō olur.")
-	out.append("Yerinden çıkan dōjutsu gözü kavanozuna gelir. Tutmazsa göz bozulur.")
+		out.append("$eyes_mangekyo_into_mangekyo_eye_that$")
+	out.append("$eyes_dojutsu_eye_that_removed_goes$")
 	return out
 
 
@@ -499,18 +498,17 @@ static func friend_sides(fid: String, uid: int, kind: String) -> void:
 	var sd = friend_sides_of(f)
 	var twins = _jar_twins(pr, g)
 	var opts = []
-	for o in [[1, "Yalnız sol göze (tek göz, Kakashi gibi)"], [0, "Yalnız sağ göze (tek göz)"]]:
+	for o in [[1, "$eyes_left_eye_only_one_eye$"], [0, "$eyes_right_eye_only_one_eye$"]]:
 		var si = int(o[0])
-		var cur = ("  (şimdiki: %s — kavanoza)" % _side_label(sd[si])) if int(sd[si][0]) > 0 else ""
+		var cur = (Lang.f("eyes_current_goes_jar", {"id": _side_label(sd[si])})) if int(sd[si][0]) > 0 else ""
 		opts.append({"label": String(o[1]) + cur + ((", %d Ryō" % price) if price > 0 else ""), "cb": func(): operate_friend(fid, [uid], [si], kind)})
 	if twins.size() >= 2:
 		var u2 = int(twins[1])
-		opts.append({"label": "İki göze de" + ((", %d Ryō" % (price * 2)) if price > 0 else ""), "cb": func(): operate_friend(fid, [uid, u2], [0, 1], kind)})
+		opts.append({"label": "$eyes_both_eyes$" + ((", %d Ryō" % (price * 2)) if price > 0 else ""), "cb": func(): operate_friend(fid, [uid, u2], [0, 1], kind)})
 	else:
-		opts.append({"label": "(İki göz için kavanozda aynı türden iki göz gerekir)", "cb": func(): pass})
-	var txt = "%s → %s\nTutma şansı göz başına %%%d%s\n%s" % [eye_label(g), String(f.get("name", "")), int(round(float(s["chance"]) * 100.0)),
-		(", göz başına %d Ryō" % price) if price > 0 else "", "\n".join(friend_notes(f, g))]
-	Hud.dialog("Göz Nakli", txt, opts)
+		opts.append({"label": "$eyes_both_eyes_needs_two_eyes$", "cb": func(): pass})
+	var txt = Lang.f("eyes_success_chance_per_eye", {"eye_label": eye_label(g), "who": Lang.who(f), "chance": int(round(float(s["chance"]) * 100.0)), "cost": (Lang.f("eyes_ryo_per_eye", {"cost": price})) if price > 0 else "", "friend_notes": "\n".join(friend_notes(f, g))})
+	Hud.dialog("$eyes_eye_transplant$", txt, opts)
 
 
 ## Dosta ameliyat olayı: dost yanında olmalı; düşman yokken yerinde durur, yeşil şifa chakrası gözünde çalışır, sonra sonuç
@@ -524,7 +522,7 @@ static func operate_friend(fid: String, uids: Array, sis: Array, kind: String) -
 		return
 	var nm = String(f.get("name", ""))
 	if not fid in Friends.party_ids():
-		Hud.msg("%s takımında değil." % nm, Color(1, 0.6, 0.4))
+		Hud.msg(Lang.f("eyes_not_party", {"who": nm}), Color(1, 0.6, 0.4))
 		return
 	for u in uids:
 		var gg = LazyFx.g("Gear").find(pr, int(u))
@@ -536,16 +534,16 @@ static func operate_friend(fid: String, uids: Array, sis: Array, kind: String) -
 			return
 	var n = friend_node(fid)
 	if n == null or n.global_position.distance_to(p.global_position) > 30.0:
-		Hud.msg("%s yanında değil — nakil için onu takımında yanına getir." % nm, Color(1, 0.6, 0.4))
+		Hud.msg(Lang.f("eyes_not_with_bring_them_along", {"who": nm}), Color(1, 0.6, 0.4))
 		return
 	var s: Dictionary = surgeons(pr)[kind]
 	var cost = int(s["price"]) * uids.size()
 	if int(pr.get("ryo", 0)) < cost:
-		Hud.msg("Yeterli Ryō yok.", Color(1, 0.5, 0.4))
+		Hud.msg("$combat_not_enough_ryo$", Color(1, 0.5, 0.4))
 		return
 	for e in p.get_tree().get_nodes_in_group("fighters"):
 		if Combat.hostile(p, e) and not e.is_dead() and e.global_position.distance_to(p.global_position) < 35.0:
-			Hud.msg("Düşman yakındayken göz nakli yapılmaz — önce güvenli bir yere çekil.", Color(1, 0.6, 0.4))
+			Hud.msg("$eyes_eye_transplant_cant_be_done$", Color(1, 0.6, 0.4))
 			return
 	if cost > 0:
 		Progress.add_ryo(-cost)
@@ -566,7 +564,7 @@ static func operate_friend(fid: String, uids: Array, sis: Array, kind: String) -
 	if kind == "self":
 		p.model.play("idle", 0.3)
 		CastAnim.play(p, "shousen", t)   # şifa elleri öne, dostunun gözüne
-	Hud.msg("%s için göz nakli başladı..." % nm, Color(0.6, 1.0, 0.65))
+	Hud.msg(Lang.f("eyes_eye_transplant_for_has_begun", {"who": nm}), Color(0.6, 1.0, 0.65))
 	var aura = FX.aura(n, Color(0.4, 1.0, 0.5), 0.6, Vector3(0, 1.0, 0), 0.0)
 	Sfx.play("heal", n.global_position + Vector3.UP)
 	var tw = p.create_tween()
@@ -628,7 +626,7 @@ static func _finish_friend(fid: String, uids: Array, sis: Array, kind: String) -
 	if n and is_instance_valid(n):
 		n.hp = maxf(1.0, n.hp - n.max_hp * float(s["hp"]))
 	if ok_n == 0:
-		Hud.banner("NAKİL TUTMADI", ("%s: beden gözü reddetti — göz kullanılamaz hale geldi" if bad_n == 1 else "%s: beden gözleri reddetti — gözler kullanılamaz hale geldi") % nm, Color(0.8, 0.3, 0.3))
+		Hud.banner("$eyes_transplant_rejected$", Lang.f("eyes_body_rejected_eye_ruined" if bad_n == 1 else "eyes_body_rejected_eyes_they_ruined", {"who": nm}), Color(0.8, 0.3, 0.3))
 		return
 	f["eye_sides"] = sd
 	f["eye"] = newest   # dövüşte kullandığı göz: yeni naklettiğin
@@ -649,14 +647,14 @@ static func _finish_friend(fid: String, uids: Array, sis: Array, kind: String) -
 		apply_friend_eyes(n, f)
 	Friends.add_bond(fid, 5 * ok_n)
 	var one = int(sd[0][0]) == 0 or int(sd[1][0]) == 0 or int(sd[0][0]) != int(sd[1][0])
-	var txt = String(s["ok"]) + "\n%s artık %s taşıyor%s." % [nm, String(Eyes.KINDS.get(int(newest[0]), "Göz")), " (tek gözünde)" if one else ""]
+	var txt = String(s["ok"]) + Lang.f("eyes_now_carries", {"who": nm, "newest": String(Eyes.KINDS.get(int(newest[0]), "Göz")), "one": "$eyes_one_eye$" if one else ""})
 	if bad_n > 0:
-		txt += "\nGözlerden biri tutmadı ve bozuldu."
+		txt += "$eyes_one_eyes_was_rejected_ruined$"
 	if ems:
-		txt += "\nİki Mangekyō birleşti: o göz artık Ebedi Mangekyō."
+		txt += "$eyes_two_mangekyo_merged_that_eye$"
 	if drain > 0:
-		txt += "\nUchiha kanı olmadığı için bu Sharingan onda kapanmaz: chakrasını durmadan emer."
-	Hud.dialog("Göz Nakli", txt, [])
+		txt += "$eyes_without_uchiha_blood_this_sharingan$"
+	Hud.dialog("$eyes_eye_transplant$", txt, [])
 	if kind == "self":
 		LazyFx.g("Mastery").gain(pr, "chakra", 0.5)
 		LazyFx.g("Mastery").gain(pr, "iryo", 0.8 * uids.size())

@@ -207,7 +207,7 @@ func _kaiten() -> void:
 func _juken(t: Node3D, amount: float) -> void:
 	if t == Game.player:
 		Game.player.chakra = maxf(0.0, Game.player.chakra - amount)
-		Combat.popup_text(t.global_position + Vector3.UP * 2.0, "Chakra noktası kapandı -%d" % int(amount), Color(0.7, 0.8, 1.0))
+		Combat.popup_text(t.global_position + Vector3.UP * 2.0, Lang.f("clans_chakra_point_sealed", {"amount": int(amount)}), Color(0.7, 0.8, 1.0))
 
 
 # ------------------------------------------------------------------ Kaguya
@@ -247,7 +247,7 @@ func _bone_spikes(t: Node3D) -> void:
 
 # ------------------------------------------------------------------ Chinoike
 func _blood_gaze(t: Node3D) -> void:
-	_cast_pose("Ketsuryūgan: Kan Genjutsusu", Color(0.95, 0.15, 0.2))
+	_cast_pose("$clans_ketsuryugan_blood_genjutsu$", Color(0.95, 0.15, 0.2))
 	FX.burst(f.global_position + Vector3.UP * 1.6, {"amount": 40, "life": 1.2, "add": false, "size": 0.9, "vmin": 2, "vmax": 6,
 		"colors": [Color(0.6, 0.02, 0.05, 0.9), Color(0.3, 0.0, 0.02, 0)]})
 	if t == Game.player:
@@ -279,7 +279,7 @@ func _shadow_bind(t: Node3D) -> void:
 	tw.tween_callback(func():
 		if is_instance_valid(t) and t.global_position.distance_to(b) < 4.0 and t.has_method("apply_status"):
 			t.apply_status("bind", 2.2)
-			Combat.popup_text(t.global_position + Vector3.UP * 2.0, "Gölgen bağlandı!", Color(0.6, 0.6, 0.7)))
+			Combat.popup_text(t.global_position + Vector3.UP * 2.0, "$clans_shadow_bound$", Color(0.6, 0.6, 0.7)))
 	tw.tween_interval(2.2)
 	tw.tween_callback(strip.queue_free)
 
@@ -308,7 +308,7 @@ func _body_slam(t: Node3D) -> void:
 
 # ------------------------------------------------------------------ Aburame
 func _swarm(t: Node3D) -> void:
-	_cast_pose("Kikaichū Sürüsü", Color(0.5, 0.55, 0.4))
+	_cast_pose("$clans_kikaichu_swarm$", Color(0.5, 0.55, 0.4))
 	var from := f.global_position + Vector3.UP * 1.2
 	var cloud := FX.burst(from, {"amount": 60, "life": 1.6, "add": false, "size": 0.12, "vmin": 1, "vmax": 3, "gravity": Vector3.ZERO,
 		"colors": [Color(0.05, 0.05, 0.04, 1), Color(0.1, 0.1, 0.08, 0)]})
@@ -334,8 +334,8 @@ func _player_lost(pl: Node3D) -> void:
 	f.remove_from_group("fighters")
 	f.model.play("idle", 0.2)
 	pl.hp = maxf(pl.hp, pl.max_hp * 0.3)
-	Combat.popup_text(f.global_position + Vector3.UP * (f.height + 1.0), "Yeter, bu kadar! İyi dövüştün.", Color(0.8, 0.95, 1.0))
-	Hud.msg("Düelloyu kaybettin. Dostça dövüştü, kimse ölmedi.", Color(1, 0.85, 0.55), 4.0)
+	Combat.popup_text(f.global_position + Vector3.UP * (f.height + 1.0), "$clans_enough_thats_fought_well$", Color(0.8, 0.95, 1.0))
+	Hud.msg("$clans_lost_duel_was_friendly_fight$", Color(1, 0.85, 0.55), 4.0)
 	var tw := create_tween()
 	tw.tween_interval(1.6)
 	tw.tween_callback(func():
@@ -351,7 +351,7 @@ func _yield() -> void:
 	f.target = null
 	f.remove_from_group("fighters")
 	f.model.play("idle", 0.2)
-	Combat.popup_text(f.global_position + Vector3.UP * (f.height + 1.0), "Tamam, tamam! Pes ediyorum!", Color(1, 0.9, 0.6))
+	Combat.popup_text(f.global_position + Vector3.UP * (f.height + 1.0), "$clans_okay_okay_i_give_up$", Color(1, 0.9, 0.6))
 	var tw := create_tween()
 	tw.tween_interval(1.6)
 	tw.tween_callback(func():

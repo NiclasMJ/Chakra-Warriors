@@ -86,4 +86,4 @@ static func build_site(b, v: Dictionary, _arg) -> void:
 	K.box(c, Vector3(5.5, 0.45, R + 3.5), Vector3(2.4, 0.12, 0.8), Color(0.46, 0.34, 0.24), 0.0, true, 0.0, 0.0)
 	# giriş etkileşimi (ortak oda sistemi)
 	var door_n := -(R + 1.5)
-	b.interact(Vector3(0, 0, door_n), 4, "enter", "[F] Gir: %s Hastanesi" % v["name"], {"room": "hospital", "vid": v["id"], "out": b.w(Vector3(0, 0, door_n - 2.0))})
+	b.interact(Vector3(0, 0, door_n), 4, "enter", Lang.f("places_f_enter_hospital", {"village": Lang.who(v)}), {"room": "hospital", "vid": v["id"], "out": b.w(Vector3(0, 0, door_n - 2.0))})

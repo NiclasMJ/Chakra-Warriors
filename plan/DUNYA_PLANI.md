@@ -39,7 +39,7 @@
   çizilir (fener, çatı kiremidi değil — tüm çatı tek mesh). Tek bina ≤ 12k üçgen, LOD1 ≤ 3k, LOD2 (siluet) ≤ 600.
 - **Kanon karakter yok:** Hokage yüzleri, Vadi heykelleri vb. oyunda zaten nasılsa öyle kalır; yeni kanon kişi heykeli ekleme.
 - **Duman yok, 2B kart yok, geometrik kabuk yok** (atmosfer bölümündeki sis / yağmur / kar dışındaki efektlerde).
-- **İsimler Japonca romaji** (bina, mekân, levha): Türkçe yalnız açıklama. Oyuncuya görünen her yeni yazı `en.json`'a.
+- **İsimler Japonca romaji** (bina, mekân, levha): Türkçe yalnız açıklama. Oyuncuya görünen her yeni yazı `data/localization/` yml'lerine.
 - **Dünya oyuncu merkezli değil:** mekânlar gerçek yerinde, oyuncuya göre doğmaz.
 
 ### 0.3 Koordinatlar ve KATMANLAR
@@ -559,6 +559,6 @@ Her paketten sonra: önce-sonra görüntü (aynı açılar), FPS (yalnız FPS), 
 - [ ] Üçgen / doku bütçesi (§0.2), VRAM ölçümü (`tests/test_vram.gd`).
 - [ ] Gece görünüşü (fenerler) + gündüz.
 - [ ] NPC'ler yeni yollarda yürüyor (VillageLife yolları), hedef oku doğru noktayı gösteriyor.
-- [ ] Yeni yazılar `en.json`'da; `python tools/i18n_extract.py` temiz.
+- [ ] Yeni yazılar `data/localization/`'da; `python tools/loc_check.py` temiz.
 - [ ] `python tools/gdcheck.py` temiz; köy testi BAKE_ANY olmadan.
 - [ ] Belgeye "YAPILDI" + açık kalanlar.

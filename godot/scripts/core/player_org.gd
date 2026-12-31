@@ -4,12 +4,12 @@ extends RefCounted
 ## yaptığı iş amaca göre değişir. Üyeler dünyanın gerçek ninjalarıdır (WorldPeople, porg bayrağı): ölürler, ihanet edebilirler,
 ## Akatsuki onları alamaz. Örgüt yokken güçlü bir kaçak isen Akatsuki'yi de buradan kurabilirsin.
 const GOALS := {
-	"yohei": {"name": "Yōheidan", "desc": "Paralı askerler: kervan korur, köy savunur, çete dağıtır. Her sözleşmeyi adamlarınla birlikte sen yürütürsün.", "min": 60},
-	"kariudo": {"name": "Bijū Kariudo", "desc": "Kuyruklu canavar avcıları: izini sürer, zincir kapanı kurar, gerçek canavarla birlikte dövüşür, mührü sen vurursun.", "min": 90},
-	"kakurega": {"name": "Kakurega", "desc": "Sığınak: av ninjalarının kovaladığı kaçakları kurtarıp getirirsin; burada yaşar, kimi sana katılır. Başındaki ödül yavaşça söner.", "min": 0},
-	"kekkei": {"name": "Kekkei no Mori", "desc": "Kan soyu koruyucuları: avlanan kekkei genkai ve dōjutsu taşıyanları kurtarır, çalınan gözleri geri alır.", "min": 30},
-	"joho": {"name": "Kage no Me", "desc": "Bilgi ağı: köylere kılık değiştirmiş ajan yerleştirir; haberi satar ya da kullanırsın. Yakalanan ajanı kurtarmak sana düşer.", "min": 30},
-	"kakumei": {"name": "Kakumei", "desc": "İhtilal: bir köyde gizlice destek toplar, sonra makamının kapısında Kage'yi gerçek bir savaşta devirirsin.", "min": 70},
+	"yohei": {"name": "Yōheidan", "desc": "$misc_mercenaries_protect_caravans_defend_villages_sca$", "min": 60},
+	"kariudo": {"name": "Bijū Kariudo", "desc": "$misc_tailed_beast_hunters_track_lay_chain$", "min": 90},
+	"kakurega": {"name": "Kakurega", "desc": "$misc_refuge_rescue_rogues_hunted_hunter_nin$", "min": 0},
+	"kekkei": {"name": "Kekkei no Mori", "desc": "$misc_bloodline_keepers_rescue_hunted_carriers_kekkei$", "min": 30},
+	"joho": {"name": "Kage no Me", "desc": "$misc_information_network_place_disguised_agents_villa$", "min": 30},
+	"kakumei": {"name": "Kakumei", "desc": "$misc_revolution_gather_support_village_secret_then$", "min": 70},
 }
 const SENSE := ["yamanaka", "aburame", "hyuga", "inuzuka", "nara", "kurama", "uchiha"]
 const MAX := 10
@@ -44,10 +44,10 @@ static func members() -> Array:
 ## kıyafeti vardır (Akatsuki pelerini, Kara Ajan Ne'nin zırhı, Otogakure'nin mor kuşağı). Pano "Forma" sekmesinde set + üst / alt
 ## rengi seçilir; üyeler (WorldPeople.look_of, porg) giyer, oyuncu "Ben de giyeyim" ile set yuvasına alır.
 ## Boya oyunun set boyası (set_dye: SetEl üst / alt rengi çevirir): ayrı giydirme yolu yok.
-const UNI_COLORS := [["Setin kendi rengi", null], ["Gece siyahı", Color(0.07, 0.07, 0.09)], ["Lacivert", Color(0.1, 0.12, 0.26)],
-	["Kan kırmızısı", Color(0.55, 0.06, 0.08)], ["Kül grisi", Color(0.38, 0.38, 0.4)], ["Kemik beyazı", Color(0.88, 0.86, 0.8)],
-	["Orman yeşili", Color(0.13, 0.3, 0.16)], ["Gece moru", Color(0.28, 0.14, 0.38)], ["Toprak kahvesi", Color(0.32, 0.21, 0.12)],
-	["Çöl kumu", Color(0.72, 0.6, 0.4)], ["Deniz mavisi", Color(0.12, 0.35, 0.55)], ["Kızıl turuncu", Color(0.85, 0.35, 0.1)], ["Altın", Color(0.78, 0.6, 0.2)]]
+const UNI_COLORS := [["$misc_original_colour$", null], ["$misc_night_black$", Color(0.07, 0.07, 0.09)], ["$misc_navy$", Color(0.1, 0.12, 0.26)],
+	["$misc_blood_red$", Color(0.55, 0.06, 0.08)], ["$misc_ash_grey$", Color(0.38, 0.38, 0.4)], ["$misc_bone_white$", Color(0.88, 0.86, 0.8)],
+	["$misc_forest_green$", Color(0.13, 0.3, 0.16)], ["$misc_night_purple$", Color(0.28, 0.14, 0.38)], ["$misc_earth_brown$", Color(0.32, 0.21, 0.12)],
+	["$misc_desert_sand$", Color(0.72, 0.6, 0.4)], ["$misc_sea_blue$", Color(0.12, 0.35, 0.55)], ["$misc_blaze_orange$", Color(0.85, 0.35, 0.1)], ["$misc_gold$", Color(0.78, 0.6, 0.2)]]
 static var _sets: Array = []
 
 
@@ -93,7 +93,7 @@ static func dress(lk: Dictionary, u := {}) -> Dictionary:
 static func set_uniform(sid: String, c1, c2) -> void:
 	D()["uni"] = {"set": sid, "c1": _hex(c1), "c2": _hex(c2)}
 	_redress_spawned()
-	Hud.msg(L().t("Örgütün forması belirlendi: %s. Üyeler bundan sonra bunu giyer.") % L().t(String(LazyFx.g("Gear").item(sid).get("name", sid))), Color(0.95, 0.8, 0.5), 6.0)
+	Hud.msg(Lang.tf("misc_uniform_chosen_members_will_wear", {"who": L().t(String(LazyFx.g("Gear").item(sid).get("name", sid)))}), Color(0.95, 0.8, 0.5), 6.0)
 
 
 ## Forma değişince o an dünyada duran üyeler (kapı nöbetçileri dahil) yeni formayı giyer (2026-12-09 kullanıcı: "dışarıdaki
@@ -137,7 +137,7 @@ static func wear_uniform() -> void:
 	G.apply_look(p)
 	if Game.player:
 		Game.player.rebuild_model()
-	Hud.msg(L().t("Örgütün formasını giydin."), Color(0.95, 0.8, 0.5), 5.0)
+	Hud.msg(L().t("$misc_put_organizations_uniform$"), Color(0.95, 0.8, 0.5), 5.0)
 
 
 static func power() -> int:
@@ -155,16 +155,16 @@ static func table() -> void:
 static func _create(goal: String, target: String, ad := "", renk := "kan") -> void:
 	var nm := ad.strip_edges() if ad.strip_edges() != "" else String(GOALS[goal]["name"])
 	Game.profile["porg"] = {"name": nm, "goal": goal, "target": target, "members": [], "funds": 0, "founded": Aging.clock(), "renk": renk, "un": 0, "karar_t": Aging.clock() + 900.0}
-	Journal.add(L().t("%s örgütünü kurdum.") % nm, "milestone")
-	Hud.banner(L().t("ÖRGÜT KURULDU"), L().t("%s. Sancağın sığınağın önüne dikildi; masadan üye aramaya başla.") % nm, Color(0.9, 0.75, 0.4))
+	Journal.add(Lang.tf("misc_founded_organization", {"x": nm}), "milestone")
+	Hud.banner(L().t("$misc_organization_founded$"), Lang.tf("misc_banner_planted_front_hideout_start_looking", {"x": nm}), Color(0.9, 0.75, 0.4))
 	# örgütün sığınağı (Orgs.hideout_pos: köyün dışında harabe / kamp yeri): üyeler orada, masası orada; haritada işaretli
 	var hp: Vector3 = Orgs.hideout_pos()
-	Game.profile["waypoint"] = [hp.x, hp.y, hp.z, L().t("Örgütün sığınağı")]
+	Game.profile["waypoint"] = [hp.x, hp.y, hp.z, L().t("$misc_organizations_hideout$")]
 	Game.profile["track"] = "waypoint"
 	if is_instance_valid(Orgs._hideout_node):   # kaçak sığınağı zaten kuruluysa sancakla yeniden kurulur
 		Orgs._hideout_node.queue_free()
 		Orgs._hideout_node = null
-	Hud.msg(L().t("Örgütünün sığınağı köyün dışında, haritada işaretlendi. Üyelerin orada toplanır."), Color(0.9, 0.75, 0.4), 7.0)
+	Hud.msg(L().t("$misc_organizations_hideout_outside_village_marked$"), Color(0.9, 0.75, 0.4), 7.0)
 
 
 # ------------------------------------------------------------------ alım
@@ -240,7 +240,7 @@ static func _need(vid: String) -> int:
 ## kimse seçilmezse köy kendi Kage'sini seçer.
 static func tahta(tgt: String, pid: String) -> void:
 	var nk: Dictionary = WorldPeople.get_p(pid)
-	var neden := "%s örgütünün darbesiyle devrildi" % String(D()["name"])
+	var neden := Lang.f("misc_overthrown_coup", {"who": String(D()["name"])})
 	var loot: int = _need(tgt) * 40
 	Progress.add_ryo(loot / 2)
 	D()["funds"] = int(D().get("funds", 0)) + loot / 2
@@ -264,8 +264,8 @@ static func tahta(tgt: String, pid: String) -> void:
 	rp[tgt] = maxi(int(rp.get(tgt, 0)), 0)
 	D()["target"] = ""
 	D().erase("icerden")
-	Hud.banner(L().t("İHTİLAL"), L().t("%s düştü! Makamda artık %s oturuyor. Köy hazinesinden %d Ryō (yarısı örgüt kasasına); köy sana kapılarını açtı.") % [WorldPeople.vname(tgt), String(nk.get("name", "?")) if not nk.is_empty() else L().t("köyün seçtiği biri"), loot], Color(0.95, 0.4, 0.3))
-	Journal.add(L().t("%s örgütü %s'nin Kage'sini devirdi.") % [String(D()["name"]), WorldPeople.vname(tgt)], "milestone")
+	Hud.banner(L().t("$misc_revolution$"), Lang.tf("misc_has_fallen_now_sits_office_ryo", {"village": WorldPeople.vname(tgt), "who": String(nk.get("name", "?")) if not nk.is_empty() else L().t("$misc_someone_chosen_village$"), "n": loot}), Color(0.95, 0.4, 0.3))
+	Journal.add(Lang.f("misc_organization_overthrew_kage", {"text": String(D()["name"]), "village": WorldPeople.vname(tgt)}), "milestone")
 
 
 ## Bu köyün Kage'si senin kuklan mı (kaçak olsan da köy seni avlamaz)
@@ -296,7 +296,7 @@ static func dissolve() -> void:
 	for p in members():
 		p.erase("porg")
 	Game.profile.erase("porg")
-	Hud.msg(L().t("Örgüt dağıldı."), Color(0.8, 0.8, 0.85))
+	Hud.msg(L().t("$misc_organization_was_disbanded$"), Color(0.8, 0.8, 0.85))
 
 
 ## Örgütün dünyadaki işi (Kage._process üzerinden)
@@ -308,7 +308,7 @@ const BUILD_COST := 8000
 static var _build_item := {}
 static func build_start() -> void:
 	D()["build"] = true
-	Hud.msg(L().t("Sığınak için bir yer seç: köylerin dışında istediğin yere git, [F] ile kur (%d Ryō).") % BUILD_COST, Color(0.95, 0.8, 0.5), 8.0)
+	Hud.msg(Lang.tf("misc_choose_spot_for_hideout_go", {"build_cost": BUILD_COST}), Color(0.95, 0.8, 0.5), 8.0)
 
 
 static func build_cancel() -> void:
@@ -324,17 +324,17 @@ static func _build_item_off() -> void:
 
 static func build_ok(pos: Vector3) -> String:
 	if LazyFx.g("VillageFall").vid_at(pos, 1.15) != "":
-		return L().t("Köyün bu kadar yakınında gizli sığınak olmaz.")
+		return L().t("$misc_secret_hideout_cant_be_this$")
 	if Interiors.inst != null and Interiors.inst.inside != "":
-		return L().t("Önce dışarı çık.")
+		return L().t("$misc_go_outside_first$")
 	# yalnız sınav / büyük dövüş sırasında kurulmaz: süren uzun görev (kaçağın Kefaret görevi vb.) engellemez
 	# (oyuncu bildirimi 2026-12-05: kaçak ninja görevini bitiremeyince sığınak hiç kurulamıyordu)
 	if int(ChuninExam.stage) != 0 or Exams.cur != "" or Game.has_meta("arena") or (Hud.boss != null and is_instance_valid(Hud.boss)):
-		return L().t("Sınav ya da büyük dövüş sürerken sığınak kurulmaz.")
+		return L().t("$misc_cant_build_hideout_during_exam$")
 	if Orgs.hideout_pos().distance_to(pos) < 60.0:
-		return L().t("Sığınağın zaten burada.")
+		return L().t("$misc_hideout_already_here$")
 	if int(D().get("funds", 0)) + int(Game.profile.get("ryo", 0)) < BUILD_COST:
-		return L().t("Yeterli para yok (%d Ryō gerekli; kasa + cebin).") % BUILD_COST
+		return Lang.tf("misc_not_enough_money_ryo_needed", {"build_cost": BUILD_COST})
 	return ""
 
 
@@ -346,7 +346,7 @@ static func _build_tick() -> void:
 	if _build_item.is_empty():
 		# "back": oyuncunun ayağının dibinde yürüdüğü için en yakın hep oydu, kurma modunda F hiçbir binaya / kişiye gitmiyordu
 		# (oyuncu bildirimi 2026-12-05); artık yakında başka etkileşim yoksa seçilir
-		_build_item = {"pos": pl.global_position, "radius": 2.5, "kind": "porg_build", "back": true, "label": L().t("[F] Örgüt sığınağını buraya kur")}
+		_build_item = {"pos": pl.global_position, "radius": 2.5, "kind": "porg_build", "back": true, "label": L().t("$misc_f_build_organizations_hideout_here$")}
 		Interact.add(_build_item)
 	_build_item["pos"] = pl.global_position
 
@@ -359,7 +359,7 @@ static func build_here() -> void:
 	if why != "":
 		# kurulamıyorsa kurma modu kapanır: [F] yazısı oyuncunun peşinde takılı kalmaz, F başka işe yarar
 		build_cancel()
-		Hud.msg(why + " " + L().t("Sığınak kurma iptal edildi; örgüt panosundan yeniden başlatabilirsin."), Color(1, 0.6, 0.5), 6.0)
+		Hud.msg(why + " " + L().t("$misc_hideout_building_cancelled_can_start$"), Color(1, 0.6, 0.5), 6.0)
 		return
 	var d := D()
 	var from_funds: int = mini(int(d.get("funds", 0)), BUILD_COST)
@@ -377,12 +377,12 @@ static func build_here() -> void:
 	await pl.get_tree().process_frame
 	Orgs._ensure_hideout()
 	var wp = Game.profile.get("waypoint", [])
-	if wp is Array and wp.size() >= 4 and String(wp[3]) == L().t("Örgütün sığınağı"):
+	if wp is Array and wp.size() >= 4 and String(wp[3]) == L().t("$misc_organizations_hideout$"):
 		var hp: Vector3 = Orgs.hideout_pos()
 		Game.profile["waypoint"] = [hp.x, hp.y, hp.z, wp[3]]   # yön oku eski sığınağı göstermesin
 	d["hideouts_built"] = int(d.get("hideouts_built", 0)) + 1
-	Hud.banner(L().t("YENİ SIĞINAK"), L().t("%s artık burada saklanıyor. Lideri sensin.") % String(d["name"]), Color(0.95, 0.75, 0.45))
-	Journal.add(L().t("%s için yeni bir sığınak kurdum.") % String(d["name"]), "milestone")
+	Hud.banner(L().t("$misc_new_hideout$"), Lang.tf("misc_now_hides_here_its_leader", {"who": Lang.who(d)}), Color(0.95, 0.75, 0.45))
+	Journal.add(Lang.f("misc_i_built_new_hideout_for", {"who": Lang.who(d)}), "milestone")
 	Game.save_soon()
 
 
@@ -390,7 +390,7 @@ static func build_here() -> void:
 static func _build_scene(pl: Node3D) -> void:
 	var tree := pl.get_tree()
 	var ms := members()
-	Hud.msg(L().t("Üyelerin kayayı oyup sığınağı kuruyor...") if not ms.is_empty() else L().t("Kayayı tek başına oyuyorsun..."), Color(0.95, 0.8, 0.5), 4.0)
+	Hud.msg(L().t("$misc_members_carving_rock_building_hideout$") if not ms.is_empty() else L().t("$misc_carve_rock_own$"), Color(0.95, 0.8, 0.5), 4.0)
 	pl.model.play("jab", 0.1, 1.0, true)
 	var at: Vector3 = pl.global_position + pl.face_dir() * 6.0
 	for k in 6:

@@ -926,7 +926,7 @@ static func rinbo_hengoku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.6)
 	if tt == null:
 		if c is Player:
-			Hud.msg("Rinbo: Hengoku: menzilde hedef yok.", Color(0.75, 0.65, 0.95))
+			Hud.msg("$combat_pains_body$", Color(0.75, 0.65, 0.95))
 		return
 	var n = 4
 	if c is Player:
@@ -972,7 +972,7 @@ static func rinbo_hengoku(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				tw.parallel().tween_method(_pfa(shadow_can, "fade"), 1.0, 0.0, 0.3)
 				tw.tween_callback(shadow_can.queue_free))
 	if c is Player:
-		Combat.popup_text(c.global_position + Vector3.UP * 2.6, "Rinbo: %d gölge" % n, Color(0.75, 0.65, 0.95))
+		Combat.popup_text(c.global_position + Vector3.UP * 2.6, Lang.f("combat_rinbo_shadows", {"n": n}), Color(0.75, 0.65, 0.95))
 	Sfx.play("genjutsu", tt.global_position, 1.4)
 
 
@@ -1098,7 +1098,7 @@ static func jigokudo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		pj.st(tt, "bind", 3.0)
 		if c is Player:
 			c.input_locked = 2.4
-		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Sorgu: yalan söylersen dilin koparılır", Color(0.95, 0.5, 0.8))
+		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_interrogation_if_lie_tongue_torn$", Color(0.95, 0.5, 0.8))
 		tw.tween_property(flap, "rotation:x", -1.4, 0.4)   # örtü kalkar
 		tw.tween_callback(func():
 			if not (pj.live(tt) and pj.live(c) and is_instance_valid(head)):
@@ -1124,12 +1124,12 @@ static func jigokudo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 					pj.st(tt, "stun", 1.5)
 					if tt is Player:
 						tt.chakra = 0.0
-						Buffs.add("jigoku_bitkin", 8.0, {"speed": 0.75, "_name": "Bitkin", "_desc": "Cehennem Kralı'nın sorgusu: ruhun yorgun"})
+						Buffs.add("jigoku_bitkin", 8.0, {"speed": 0.75, "_name": "$combat_accepted_their_fate$", "_desc": "$combat_king_hells_interrogation_spirit_weary$"})
 					tt.take_hit(pj.inf(c, "jigokudo", 0.0, {"dmg": float(tt.max_hp) * (0.2 if tt is Player else 0.1), "knock": 0.0, "launch": 0.0, "kind": "light", "pierce_guard": true}))
-					Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Bitkin düştü", Color(0.95, 0.6, 0.85))
+					Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_collapsed_from_exhaustion$", Color(0.95, 0.6, 0.85))
 				else:
 					tt.take_hit(pj.inf(c, "jigokudo", 0.0, {"dmg": float(tt.max_hp) * 4.0, "no_blood": true, "knock": 0.0, "launch": 0.0, "kind": "light", "pierce_guard": true}))
-					Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Yalan — dili koparıldı", Color(0.95, 0.5, 0.8))))
+					Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_lie_tongue_torn_out$", Color(0.95, 0.5, 0.8))))
 		tw.tween_interval(1.4)
 	else:
 		# onarım: Kral kullanıcıyı yutar, onarıp geri çıkarır
@@ -1155,7 +1155,7 @@ static func jigokudo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				if c.get("statuses") != null:
 					c.statuses.clear()
 				pj.heal(c, float(c.max_hp) * 0.45)
-				Combat.popup_text(c.global_position + Vector3.UP * 2.6, "Beden onarıldı", Color(0.95, 0.6, 0.85))
+				Combat.popup_text(c.global_position + Vector3.UP * 2.6, "$combat_body_repaired$", Color(0.95, 0.6, 0.85))
 				_mend_bands(host, c)))
 		tw.tween_interval(2.4)
 	tw.tween_property(flap, "rotation:x", 0.0, 0.3)
@@ -1234,7 +1234,7 @@ static func gedo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 24.0)
 	if tt == null:
 		if c is Player:
-			Hud.msg("Gedō: menzilde hedef yok.", Color(0.75, 0.65, 0.95))
+			Hud.msg("$combat_gedo_no_target_range_2$", Color(0.75, 0.65, 0.95))
 		return
 	pj.anim(c, "cast", 1.2)
 	var host = _host(pj)
@@ -1319,7 +1319,7 @@ static func gakido(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 7.0)
 	if tt == null:
 		if c is Player:
-			Hud.msg("Gakidō: emmek için hedefe dokunman gerek (7 m).", Color(0.75, 0.9, 1.0))
+			Hud.msg("$combat_gakido_must_touch_target_absorb$", Color(0.75, 0.9, 1.0))
 		return
 	pj.busy(c, 0.5)
 	var dv = pj._face(c, tt)
@@ -1330,7 +1330,7 @@ static func gakido(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.after(0.3, func():
 		if not (pj.live(c) and pj.live(tt)) or c.global_position.distance_to(tt.global_position) > 3.2:
 			if c is Player:
-				Hud.msg("Kavrayamadın.", Color(0.75, 0.9, 1.0))
+				Hud.msg("$combat_failed_grip$", Color(0.75, 0.9, 1.0))
 			return
 		var sage = (tt is Player and Buffs.has("sage")) or tt.has_meta("sage")
 		pj.anim(c, "interact", 1.0)
@@ -1358,7 +1358,7 @@ static func gakido(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				tt_can.statuses.erase("bind")
 				if c_can is Player:
 					c_can.input_locked = 0.0
-				Combat.popup_text(c_can.global_position + Vector3.UP * 2.4, "Kavrayış koptu!", Color(1, 0.6, 0.5))
+				Combat.popup_text(c_can.global_position + Vector3.UP * 2.4, "$combat_grip_broke$", Color(1, 0.6, 0.5))
 				drop_seal.call()
 				return
 			var from = tt_can.global_position + Vector3.UP * 1.3
@@ -1367,7 +1367,7 @@ static func gakido(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			if sage:
 				c_can.apply_status("stun", 3.0)
 				c_can.take_hit({"dmg": float(c_can.max_hp) * 0.25, "knock": 0.0, "launch": 0.0, "kind": "light", "pierce_guard": true})
-				Combat.popup_text(c_can.global_position + Vector3.UP * 2.6, "Doğa enerjisi! Taşlaşıyor...", Color(0.75, 0.7, 0.6))
+				Combat.popup_text(c_can.global_position + Vector3.UP * 2.6, "$combat_natural_energy_turning_stone$", Color(0.75, 0.7, 0.6))
 				_stone_crust(host, c_can)
 				drop_seal.call()
 				tt_can.remove_meta("gaki_hold")
@@ -1474,7 +1474,7 @@ static func pein_rikudo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			bodies.append(f)
 	if bodies.is_empty():
 		if c is Player:
-			Hud.msg("Pein Rikudō: alıcı saplanacak ceset yok (yakında, son 2 dakikada ölmüş biri gerek).", Color(0.75, 0.65, 0.95))
+			Hud.msg("$combat_pein_rikudo_no_corpse_impale$", Color(0.75, 0.65, 0.95))
 		return
 	pj.anim(c, "cast", 1.0)
 	var host = _host(pj)
@@ -1506,7 +1506,7 @@ static func pein_rikudo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 				rod.position = Vector3(randf_range(-0.15, 0.15), randf_range(1.0, 1.75), -0.12)
 				rod.rotation = Vector3(randf_range(-0.3, 0.3), PI + randf_range(-0.4, 0.4), 0)
 			_puppet_rise(host, p)
-			Combat.popup_text(p + Vector3.UP * 2.6, "Pain bedeni", Color(0.8, 0.7, 1.0))
+			Combat.popup_text(p + Vector3.UP * 2.6, "$combat_pain_body$", Color(0.8, 0.7, 1.0))
 			Enemy.fallen.erase(f)
 			# kanon: altı beden çağıranın çevresinde dolaşır (rastgele gezmez) — yoldaşlarla aynı yol: ev = çağıranın yanı
 			var off = Vector3(cos(i * 1.05 + 0.5), 0, sin(i * 1.05 + 0.5)) * 3.5
@@ -1592,11 +1592,11 @@ static func rikudo_jubi_kyuin(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			jubi = b
 	if jubi == null:
 		if c is Player:
-			Hud.msg("Rikudō Jūbi Kyūin yalnız On Kuyruk'un yakınında yapılabilir.", Color(1.0, 0.5, 0.45))
+			Hud.msg("$combat_rikudo_jubi_kyuin_can_only$", Color(1.0, 0.5, 0.45))
 		return
 	if not WorldJubi.can_absorb(jubi, c):   # kanon: başkasının On Kuyruk'u boyun eğmeden çekilemez
 		if c is Player:
-			Hud.msg("On Kuyruk boyun eğmeden bedenine çekilemez. Önce diz çöktür.", Color(1.0, 0.5, 0.45))
+			Hud.msg("$combat_ten_tails_cant_be_drawn$", Color(1.0, 0.5, 0.45))
 		return
 	pj.busy(c, 2.0)
 	var host = _host(pj)
@@ -1715,7 +1715,7 @@ static func kuchiyose_gedo_mazo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	var drain_rate = 0.0 if senju_uchiha else (0.012 if clan == "uzumaki" else 0.025)   # can/sn (oran)
 	if senju_uchiha:
 		c.hp = maxf(1.0, c.hp - c.max_hp * 0.05)   # kan sunusu
-		Combat.popup_text(c.global_position + Vector3.UP * 2.4, "Kan sunusu", Color(0.8, 0.2, 0.25))
+		Combat.popup_text(c.global_position + Vector3.UP * 2.4, "$combat_kotoamatsukami_no_target_2$", Color(0.8, 0.2, 0.25))
 	var eyes = WorldJubi.gathered().size() if c is Player else int(c.get_meta("gedo_eyes", 0))
 	# yükseliş: zemin yarılır, toz perdesi, heykel dimdik çıkar
 	var g = GedoMazo.spawn(host, at - Vector3.UP * GedoMazo.H * 0.75, yaw, eyes)
@@ -1775,9 +1775,9 @@ static func kuchiyose_gedo_mazo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	var heir_guard: bool = c is Enemy and bool(WorldPeople.get_p(String((c.arch as Dictionary).get("world_person", ""))).get("heir", false))
 	if heir_guard:
 		drain_rate = 0.0
-		c.add_buff("gedo_guard", 60.0, {"_desc": "Gedō Mazō'nun kalkanı"})
+		c.add_buff("gedo_guard", 60.0, {"_desc": "$combat_gedo_statues_shield$"})
 		Combat.set_shield(c, "gedo_guard", 3000.0, true)
-		Combat.popup_text(c.global_position + Vector3.UP * 2.8, LazyFx.g("Lang").t("Heykel onu koruyor!"), Color(0.75, 0.6, 1.0))
+		Combat.popup_text(c.global_position + Vector3.UP * 2.8, LazyFx.g("Lang").t("$combat_statue_protects_them$"), Color(0.75, 0.6, 1.0))
 	# kara alıcılar: heykelin göğsünden çağıranın sırtına (yaşam gücü bedeli varsa)
 	var rods: Array = []
 	if drain_rate > 0.0 or heir_guard:
@@ -1810,7 +1810,7 @@ static func kuchiyose_gedo_mazo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		if heir_guard and t0[0] > 1.0:   # kalkan kırıldı: heykel yenildi, çöker
 			var gs: Dictionary = (c.get_meta("shields", {}) as Dictionary).get("gedo_guard", {})
 			if gs.is_empty() or float(gs.get("hp", 0.0)) <= 0.0:
-				Combat.popup_text(c.global_position + Vector3.UP * 2.8, LazyFx.g("Lang").t("Gedō Mazō çöktü!"), Color(1.0, 0.6, 0.4))
+				Combat.popup_text(c.global_position + Vector3.UP * 2.8, LazyFx.g("Lang").t("$combat_gedo_statue_has_collapsed$"), Color(1.0, 0.6, 0.4))
 				return true
 		# yaşam gücü bedeli: kara alıcılar sırta saplı, can akar
 		if (drain_rate > 0.0 or heir_guard) and t0[0] > 2.6:
@@ -1818,7 +1818,7 @@ static func kuchiyose_gedo_mazo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 				c.hp = maxf(1.0, c.hp - c.max_hp * drain_rate * dt)
 				if c.hp <= c.max_hp * 0.12:
 					if c is Player:
-						Hud.msg("Yaşam gücün tükeniyor — Gedō Mazō çözüldü.", Color(0.85, 0.6, 0.9))
+						Hud.msg("$combat_life_force_running_out_gedo$", Color(0.85, 0.6, 0.9))
 					return true
 			var back = c.global_position + Vector3.UP * 1.25 - c.face_dir() * 0.12
 			var src = g.chest_pos()
@@ -1837,7 +1837,7 @@ static func kuchiyose_gedo_mazo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 				rod.global_position = a0.lerp(src, 0.5)
 			if not drained[0] and drain_rate > 0.0:
 				drained[0] = true
-				Combat.popup_text(c.global_position + Vector3.UP * 2.6, "Yaşam gücü akıyor...", Color(0.75, 0.55, 0.9))
+				Combat.popup_text(c.global_position + Vector3.UP * 2.6, "$combat_life_force_flowing$", Color(0.75, 0.55, 0.9))
 				_life_drip(host, c)
 		# hayalet ejderhalar: ağızdan çıkar, hedefin ruhunu söker
 		dragon_cd[0] -= dt
@@ -1856,10 +1856,10 @@ static func kuchiyose_gedo_mazo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	# dokuz göz açık: heykel On Kuyruk'a dönüştürülebilir (oyuncunun yolu)
 	var rev := {}
 	if c is Player and WorldJubi.can_revive():
-		rev = {"pos": at, "radius": GedoWalker.RIDE_REACH + 5.0, "kind": "jubi_revive", "label": "Dirilt: Jūbi", "statue": g}
+		rev = {"pos": at, "radius": GedoWalker.RIDE_REACH + 5.0, "kind": "jubi_revive", "label": "$combat_blood_offering$", "statue": g}
 		Interact.add(rev)
 		g.set_meta("revive", rev)   # F binmeden önce diriltir (GedoWalker.ride_toggle)
-		Hud.msg("Gedō Mazō'nun dokuz gözü de açık. Heykelin dibinde [F]: On Kuyruk'u dirilt.", Color(0.85, 0.7, 1.0), 6.0)
+		Hud.msg("$combat_all_nine_eyes_gedo_mazo$", Color(0.85, 0.7, 1.0), 6.0)
 	elif c is Player:
 		var why: String = WorldJubi.revive_why()
 		if why != "":
@@ -2129,9 +2129,9 @@ static func _gm_soul_rip(pj, c: Node3D, tt: Node3D, g: Node3D) -> void:
 			tt.chakra = 0.0
 		pj.st(tt, "stun", 1.6)
 		tt.take_hit(pj.inf(c, "kuchiyose_gedo_mazo", 0.0, {"dmg": tt.max_hp * (0.2 if tt is Player else 0.08), "knock": 0.0, "launch": 0.0, "kind": "light", "pierce_guard": true, "attacker": c}))
-		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Çakra söküldü!", Color(0.7, 0.85, 1.0))
+		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_chakra_torn_out$", Color(0.7, 0.85, 1.0))
 	else:
-		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Ruhu söküldü", Color(0.8, 0.9, 1.0))
+		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_soul_torn_out$", Color(0.8, 0.9, 1.0))
 		tt.take_hit(pj.inf(c, "kuchiyose_gedo_mazo", 0.0, {"dmg": tt.max_hp * 4.0, "no_blood": true, "knock": 0.0, "launch": 0.0, "kind": "light", "pierce_guard": true, "attacker": c}))
 
 
@@ -2144,7 +2144,7 @@ static func susanoo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	if sn == null:
 		return
 	if had:
-		Hud.msg("Susanoo zaten açık.", Color(0.8, 0.85, 1.0), 1.2)
+		Hud.msg("$combat_susanoo_already_active$", Color(0.8, 0.85, 1.0), 1.2)
 		return
 	var H = sn.h()
 	_susanoo_manifest(pj, c, sn.color(), H)
@@ -2322,7 +2322,7 @@ static func tsukuyomi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 static func tsukuyomi_core(c: Node3D, t: Node3D) -> void:
 	var tg = Jutsu._tg(c, t, 20.0)
 	if tg == null:
-		if c is Player: Hud.msg("Göz göze gelecek hedef yok.", Color(0.8, 0.8, 0.8))
+		if c is Player: Hud.msg("$eyes_theres_no_target_make_eye$", Color(0.8, 0.8, 0.8))
 		return
 	var gm = Eyes.genjutsu_land(c, tg, true)
 	if gm <= 0.0:
@@ -2373,7 +2373,7 @@ static func tsukuyomi_core(c: Node3D, t: Node3D) -> void:
 				Sfx.play("throw_kunai", hitp, 0.7))
 			tw2.tween_interval(1.5 - k * 0.12)
 			tw2.tween_callback(sw.queue_free))
-	Combat.popup_text(base + Vector3.UP * 2.8, "72 saat...", Color(0.95, 0.2, 0.2))
+	Combat.popup_text(base + Vector3.UP * 2.8, "$combat_72_hours$", Color(0.95, 0.2, 0.2))
 	# 4) gerçek dünyada bir an geçti: kurban çöker
 	c.get_tree().create_timer(1.75).timeout.connect(func():
 		if is_instance_valid(cross):
@@ -2394,7 +2394,7 @@ static func tsukuyomi_core(c: Node3D, t: Node3D) -> void:
 				n.chakra = maxf(0.0, float(n.chakra) - float(n.get("max_chakra") if n.get("max_chakra") != null else 100.0) * 0.3 * gm)
 		if n.get("model"):
 			n.model.play("crouch", 0.1, 0.8)
-		Combat.popup_text(n.global_position + Vector3.UP * 2.4, "Zihni çöktü", Color(0.9, 0.3, 0.35)))
+		Combat.popup_text(n.global_position + Vector3.UP * 2.4, "$combat_their_mind_collapsed$", Color(0.9, 0.3, 0.35)))
 
 
 ## Ekran katmanı: Tsukuyomi dünyası (0.12 sn açılır, 1.5 sn kalır, 0.3 sn söner); açılışta kenarlarda kara ışın çizgileri
@@ -2498,7 +2498,7 @@ static func kamuibashiri(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	_kamui_vortex(host, c.global_position + Vector3.UP * 1.0, 1.0, 0.4)
 	_eye_glint(pj, c, Color(1.0, 0.12, 0.1), 1.0)
 	if c is Player:
-		Buffs.add("kamuibashiri", 0.9, {"armor": 0.0, "_name": "Kamui Koşusu", "_desc": "saldırılar içinden geçer"})
+		Buffs.add("kamuibashiri", 0.9, {"armor": 0.0, "_name": "$combat_kamui_run$", "_desc": "$combat_attacks_pass_through$"})
 		c.combat.invuln = maxf(c.combat.invuln, 0.6)
 	var m = c.get("model")
 	MsArts.ghost(m, 0.55)
@@ -2612,12 +2612,12 @@ static func tensha_core(c: Node3D, t: Node3D) -> void:
 	var mark = Jutsu._tg(c, t, 60.0)
 	if mark == null:
 		if c is Player:
-			Hud.msg("Tensha Fūin: mühürlenecek hedef yok (kilitle ya da yakına gel).", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_tensha_fuin_no_target_seal$", Color(0.8, 0.8, 0.8))
 		return
 	Sfx.play("seal", c.global_position, 0.8)
 	_tensha_seal(c)
 	if c is Player:
-		Hud.msg("Tensha Fūin: %s gözüne girdiği an Amaterasu kendiliğinden yanacak." % String(mark.get("display_name") if mark.get("display_name") != null else "hedef"), Color(0.8, 0.5, 1.0))
+		Hud.msg(Lang.f("combat_tensha_fuin_moment_enters_its", {"hedef": String(mark.get("display_name") if mark.get("display_name") != null else "hedef")}), Color(0.8, 0.5, 1.0))
 	var st = {"fired": false, "armed": false, "seen": false}
 	var wr = weakref(mark)
 	Jutsu._ticks(int(90.0 / 0.25), 0.25, func(i):
@@ -2713,7 +2713,7 @@ static func magen_kyo_tenchi_ten(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	var DUR = 6.0
 	_eye_glint(pj, c, Color(1.0, 0.12, 0.12), DUR)
 	if c is Player:
-		Buffs.add("magen_kyo", DUR, {"_name": "Kyō Tenchi-ten", "_desc": "sana yapılan genjutsu saldırana geri döner"})
+		Buffs.add("magen_kyo", DUR, {"_name": "$combat_revive_jubi$", "_desc": "$combat_genjutsu_cast_reflected_back_caster$"})
 	else:
 		c.set_meta("kyo_until", Time.get_ticks_msec() + int(DUR * 1000.0))
 	var host = _host(pj)

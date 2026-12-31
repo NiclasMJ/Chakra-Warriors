@@ -221,7 +221,7 @@ func _isaretle(p: Vector2) -> void:
 	Game.profile["waypoint"] = [w.x, Game.ground_height(w.x, w.y), w.y, "İşaret"]
 	Game.profile["track"] = "waypoint"
 	if Game.player:
-		Hud.msg(_L("İşaret kondu (%d m) — sağ tık: kaldır") % int(w.distance_to(Vector2(Game.player.global_position.x, Game.player.global_position.z))), Color(1, 0.85, 0.4))
+		Hud.msg(Lang.tf("menus_marker_placed_m_right_click_remove", {"n": int(w.distance_to(Vector2(Game.player.global_position.x, Game.player.global_position.z)))}), Color(1, 0.85, 0.4))
 	Sfx.play("click")
 	queue_redraw()
 
@@ -230,7 +230,7 @@ func yol_goster(l: Dictionary) -> void:
 	var p: Vector3 = l["pos"]
 	Game.profile["waypoint"] = [p.x, p.y, p.z, l["name"]]
 	Game.profile["track"] = "waypoint"
-	Hud.msg(_L("Yol gösteriliyor: %s") % _L(String(l["name"])), Color(1, 0.85, 0.4))
+	Hud.msg(Lang.tf("menus_guiding", {"who": _L(String(l["name"]))}), Color(1, 0.85, 0.4))
 	Sfx.play("click")
 	queue_redraw()
 
@@ -240,7 +240,7 @@ func _isaret_kaldir() -> void:
 		Game.profile.erase("waypoint")
 		if String(Game.profile.get("track", "")) == "waypoint":
 			Game.profile["track"] = ""
-		Hud.msg("İşaret kaldırıldı", Color(0.85, 0.85, 0.9))
+		Hud.msg("$menus_marker_removed$", Color(0.85, 0.85, 0.9))
 		queue_redraw()
 
 

@@ -12,7 +12,7 @@ var is_dog = false
 func _ready() -> void:
 	add_to_group("catchables")   # köydeki gezgin hayvan da [F] alır: yakalanmaz, sevilir
 	if ambient:
-		catch_label = "Sev"
+		catch_label = "$misc_pet$"
 	collision_layer = 0
 	collision_mask = 1
 	var cs = CollisionShape3D.new()
@@ -32,7 +32,7 @@ func _ready() -> void:
 var hay := {}         # TownAnimals: model + hareketler
 var dur := ""         # dururken ne yapıyor: otur / yala / uyu / idle
 var gez_t := 0.0
-var catch_label = "Yakala!"
+var catch_label = "$misc_catch$"
 var pet := 0          # 0 yok, 1 oyuncu yaklaşıyor (durup bekler), 2 seviliyor, 3 sevildi (köpek peşinden gelir / kedi sürtünür)
 var pet_t := 0.0
 var pet_who: Node3D = null
@@ -183,6 +183,6 @@ func catch() -> void:
 	if not Missions.active().is_empty() and Missions._cur().get("kind", "") == "cat":
 		MissionWork.I().catch_cat(self)   # çömel, kavra, omza al
 		return
-	Hud.dialog("Mikan", "Miyaaav! (Kediyi yakaladın, çizik içindesin ama görev tamam.)", [])
+	Hud.dialog("Mikan", "$misc_meow_caught_cat_youre_covered$", [])
 	Missions.on_cat_caught()
 	queue_free()

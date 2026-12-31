@@ -17,7 +17,7 @@ static func cast(pj, c: Node3D, _t: Node3D) -> void:
 	var MD = LazyFx.g("Modes")
 	var D: float = MD.mode_s(ID)
 	if c is Player:
-		Buffs.add(ID, D, {"speed": 1.3, "melee": 1.25, "armor": 0.9, "_desc": "refleks şimşek kaçışı, sana vuranı çarpar"})
+		Buffs.add(ID, D, {"speed": 1.3, "melee": 1.25, "armor": 0.9, "_desc": "$combat_reflex_lightning_dodge_shocks_whoever$"})
 	elif c.has_method("add_buff"):
 		c.add_buff(ID, D, {"speed": 1.3, "melee": 1.25, "armor": 0.9})
 	c.set_meta("rai_reflex", 0.3)

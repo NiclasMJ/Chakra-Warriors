@@ -89,7 +89,7 @@ static func ranshinsho(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				return
 			pj.st(e, "slow", 4.0)
 			e.add_child(KA.kur(ID, "titre", ClanJutsu.body_scale(e), {"omur": 4.0, "sonme": 0.2})))
-		Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "Sinirler karıştı!", Color(0.6, 1, 0.7))
+		Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "$combat_nerves_scrambled$", Color(0.6, 1, 0.7))
 
 
 # ================================================================ Raiton: Daburu Kuropansā

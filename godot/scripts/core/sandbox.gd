@@ -10,7 +10,7 @@ var god := true
 func _ready() -> void:
 	Game.set_meta("sandbox", true)   # SkillTest: chakra maliyeti kontrolü atlanır (seviyeyle büyüyen maliyet azami chakrayı aşabiliyordu)
 	await get_tree().process_frame
-	main.creator_state = {"slot": 9, "name": "Deneme", "gender": "m", "clan": "none", "element": "katon", "village": "konoha", "hair_style": "diken",
+	main.creator_state = {"slot": 9, "name": "$menus_trial$", "gender": "m", "clan": "none", "element": "katon", "village": "konoha", "hair_style": "diken",
 		"hair": Color(0.15, 0.12, 0.1), "top": Color(0.2, 0.25, 0.35), "pants": Color(0.15, 0.15, 0.17), "skin": Color(0.96, 0.8, 0.66), "eye": Color(0.25, 0.45, 0.8)}
 	main._start_new_game()
 	await get_tree().create_timer(1.5).timeout
@@ -78,7 +78,7 @@ func _ready() -> void:
 		Game.player.rebuild_model()
 	await get_tree().create_timer(0.5).timeout
 	_dummies()
-	Hud.banner("BECERİ DENEME MODU", "Bütün jutsular ve eşyalar hazır (K: jutsular, Tab: ekipman/çanta). F5 düşman • F6 bekleme aç/kapa • F7 ölümsüzlük", Color(1, 0.8, 0.3))
+	Hud.banner("$menus_skill_test_mode$", "$menus_all_jutsu_items_ready_k$", Color(1, 0.8, 0.3))
 	Game.save_game()
 
 
@@ -140,7 +140,7 @@ func _drain_foes() -> void:
 		e.global_position = job["at"]
 		e.home = job["at"]
 		if job["last"]:
-			Hud.msg("3 düşman çağrıldı.", Color(1, 0.6, 0.5))
+			Hud.msg("$menus_3_enemies_summoned$", Color(1, 0.6, 0.5))
 	_foe_draining = false
 
 
@@ -158,10 +158,10 @@ func _unhandled_input(e: InputEvent) -> void:
 				_spawn_foes()
 			KEY_F6:
 				no_cd = not no_cd
-				Hud.msg("Bekleme süreleri %s" % ("KAPALI" if no_cd else "AÇIK"), Color(1, 0.9, 0.5))
+				Hud.msg(Lang.f("menus_cooldowns", {"no_cd": ("$MENUS_OFF$" if no_cd else "$menus_on$")}), Color(1, 0.9, 0.5))
 			KEY_F7:
 				god = not god
-				Hud.msg("Ölümsüzlük %s" % ("AÇIK" if god else "KAPALI"), Color(1, 0.9, 0.5))
+				Hud.msg(Lang.f("menus_immortality", {"god": ("$menus_on$" if god else "$MENUS_OFF$")}), Color(1, 0.9, 0.5))
 
 
 func _process(_dt: float) -> void:

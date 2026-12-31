@@ -27,7 +27,7 @@ static func fed() -> void:
 		return
 	pr()["ate_t"] = Aging.clock()
 	_uyari = 0
-	Buffs.add("tok", FED_BUFF * (0.5 if LazyFx.g("Limbs").organ_p(pr(), "stomach") else 1.0), {"_name": "Tok karın", "_desc": "karnın tok: antrenman ve ustalık kazancı +%10"})
+	Buffs.add("tok", FED_BUFF * (0.5 if LazyFx.g("Limbs").organ_p(pr(), "stomach") else 1.0), {"_name": "$misc_full_stomach$", "_desc": "$misc_well_fed_training_mastery_gain$"})
 
 
 ## Hayatta kalma ayarı (2026-12-30 oyuncu önerisi yap7.png): hafif = eski kural, ceza yok (varsayılan) · gercek · zor.
@@ -70,8 +70,8 @@ static func _durum() -> void:
 	var k := (1 if a > 0.0 else 0) + (2 if y > 0.0 else 0) + (4 if a > 0.6 else 0) + (8 if y > 0.6 else 0)
 	if k & ~_uyari:
 		var yeni := k & ~_uyari
-		var t: String = "Açlıktan elin ayağın titriyor: chakran çok yavaş toparlanıyor." if yeni & 4 else "Uykusuzluktan gözlerin kapanıyor: yavaşladın." if yeni & 8 \
-			else "Karnın acıktı. Bir şeyler yemezsen chakran yavaş toparlanır." if yeni & 1 else "Yoruldun. Evde, handa ya da çadırda uyu."
+		var t: String = "$misc_shaking_hunger_chakra_recovers_very_slowly$" if yeni & 4 else "$misc_can_barely_keep_eyes_open_slower$" if yeni & 8 \
+			else "$misc_hungry_if_dont_eat_chakra_will$" if yeni & 1 else "$misc_tired_sleep_home_inn_tent$"
 		Hud.msg(LazyFx.g("Lang").t(t), Color(1, 0.8, 0.5), 5.0)
 	_uyari = k
 
@@ -111,7 +111,7 @@ static func tick(dt: float) -> void:
 		return
 	if Orgs.is_rogue():
 		pr()["meal_inv_t"] = Aging.clock()
-		Hud.msg(LazyFx.g("Lang").t("Karnın guruldadı. Sığınaktaki ateşin kazanında hep bir şeyler kaynar."), Color(1.0, 0.85, 0.6), 5.0)
+		Hud.msg(LazyFx.g("Lang").t("$misc_stomach_growls_theres_always_something$"), Color(1.0, 0.85, 0.6), 5.0)
 		return
 	var v = Game.village(Progress.home())
 	if v.is_empty() or Game.to_map(pl.global_position).distance_to(Vector2(v["x"], v["y"])) > float(v["r"]):
@@ -141,7 +141,7 @@ static func tick(dt: float) -> void:
 	_node = me.visitor
 	_who = id
 	_asked = false
-	Hud.msg(LazyFx.g("Lang").t("%s seni arıyor, sana doğru geliyor.") % F.all()[id]["name"], Color(1, 0.85, 0.6))
+	Hud.msg(Lang.tf("family_looking_for_coming_way", {"all": F.all()[id]["name"]}), Color(1, 0.85, 0.6))
 
 
 static func _ok(id: String) -> bool:
@@ -161,28 +161,28 @@ static func _ask() -> void:
 	var line: String
 	match rel:
 		"kardeş":
-			line = ["Hâlâ mı antrenman? Annem akşam yemeğini hazırladı, eve gelmeyi unutma! Güçlenmek için yemek de lazım." if LazyFx.g("Kin").alive("anne") else "Hâlâ mı antrenman? Akşam yemeği ocakta, eve gelmeyi unutma! Güçlenmek için yemek de lazım.",
-				"Bütün gün kukla dövdün, karnın zil çalıyordur. Hadi gel, birlikte bir şeyler yiyelim.",
-				"Yemeği atlayan ninja ikinci turda yere serilir, hocam hep öyle der. Hadi, yemeğe!"].pick_random()
+			line = ["$misc_still_training_mom_made_dinner$" if LazyFx.g("Kin").alive("anne") else "$misc_still_training_dinner_stove_dont_forget$",
+				"$misc_youve_been_beating_dummies_all$",
+				"$misc_ninja_who_skips_meals_goes$"].pick_random()
 		"anne", "baba":
-			line = ["Yine yemeği unuttun, değil mi? Aç karınla antrenman olmaz. Gel, bir şeyler yiyelim.",
-				"Kollarındaki güç tabaktan gelir evlat. Hadi, önce karnını doyur."].pick_random()
+			line = ["$misc_forgot_eat_again_didnt_cant$",
+				"$misc_strength_arms_comes_from_plate$"].pick_random()
 		_:
-			line = ["Hey! Gel benimle bir şeyler yiyelim. En güçlü shinobi karnını tok tutar!",
-				"Yüzün solmuş. En son ne zaman yemek yedin? Hadi, bu sefer benden.",
-				"Aç karınla jutsu da yarım çıkar. Gel, sıcak bir şeyler yiyelim; ben ısmarlıyorum."].pick_random()
+			line = ["$misc_hey_come_grab_something_eat$",
+				"$misc_look_pale_when_did_last$",
+				"$misc_jutsu_come_out_half_baked$"].pick_random()
 	line = LazyFx.g("Lang").t(line)
 	_node.wait = 8.0
 	_node.say(line, 4.0)
 	var id = _who
 	Hud.dialog(String(f["name"]), line, [
-		{"label": "Hadi gidelim", "cb": func():
+		{"label": "$misc_lets_go$", "cb": func():
 			F.begin_activity(id, "meal")
 			var me = F.inst()
 			if me and not (me.act as Dictionary).is_empty():
 				me.act["free"] = true},
-		{"label": "Sonra, şimdi işim var", "cb": func():
+		{"label": "$misc_later_im_busy_right_now$", "cb": func():
 			if is_instance_valid(_node):
-				_node.say(LazyFx.g("Lang").t("Peki... ama unutma, aç karınla güçlenilmez."), 3.0)
+				_node.say(LazyFx.g("Lang").t("$misc_fine_but_remember_cant_get$"), 3.0)
 			F.add_bond(id, -1)},
 	])

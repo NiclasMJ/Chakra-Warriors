@@ -66,7 +66,7 @@ static func hyoton_hyogan_domu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				L.fade_free(sl, 0.0, 0.25))
 	tw.tween_callback(dome.queue_free)
 	pj.st(tt, "bind", 4.3)
-	Combat.popup_text(at + Vector3.UP * 2.8, "Dondu!", ICE_C)
+	Combat.popup_text(at + Vector3.UP * 2.8, "$combat_frozen$", ICE_C)
 	Sfx.play("clink", at, 0.7)
 
 
@@ -470,7 +470,7 @@ static func hyoton_roga_nadare(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 						if q != p and is_instance_valid(q) and q.get("info") is Dictionary and String(q.info.get("element", "")) == "raiton" and q.global_position.distance_to(p.global_position) < 2.8:
 							L.snow(pj, p.global_position, {"n": 36, "r": 0.8, "vmin": 2.0, "vmax": 6.0})
 							L.mist(pj, p.global_position, 2.0, 0.8, {"alpha": 0.6})
-							Combat.popup_text(p.global_position + Vector3.UP, "Şimşek kurdu dağıttı", RAI_C)
+							Combat.popup_text(p.global_position + Vector3.UP, "$combat_lightning_dissolved_wolf$", RAI_C)
 							p.queue_free()
 							return)
 		# çığ: kurtların ardından yuvarlanan kar dalgası (iter, yavaşlatır)
@@ -755,7 +755,7 @@ static func hyoton_haryu_moko(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 							L.debris(pj, ice.global_position + Vector3.UP, {"n": 10, "s": 0.4, "r": 0.8, "v": 4.0, "up": 3.5})
 							L.chips(pj, ice.global_position + Vector3.UP * 1.2, {"n": 14, "r": 0.7})
 							ice.queue_free())
-					Combat.popup_text(e.global_position + Vector3.UP * 2.6, "Dondu!", ICE_C))
+					Combat.popup_text(e.global_position + Vector3.UP * 2.6, "$combat_frozen$", ICE_C))
 		pr.radius = 2.0
 		pr.homing_turn = 1.2
 		var ttr = L.trail(h, {"n": 30, "life": 0.6, "r": 0.8, "dir": Vector3(0, 1, 1), "spread": 45.0, "vmin": 1.0, "vmax": 3.0, "g": Vector3(0, -5.0, 0), "smin": 0.14, "smax": 0.3})
@@ -773,7 +773,7 @@ static func hyoton_haryu_moko(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				if q != p and is_instance_valid(q) and q.get("shooter") != c and q.get("info") is Dictionary and String(q.info.get("element", "")) == "suiton" and q.global_position.distance_to(p.global_position) < 3.6:
 					L.debris(pj, q.global_position, {"n": 8, "s": 0.3, "r": 0.5, "v": 3.0, "up": 2.0})
 					L.glints(pj, q.global_position, {"n": 8, "r": 0.5})
-					Combat.popup_text(q.global_position + Vector3.UP, "Su dondu", ICE_C)
+					Combat.popup_text(q.global_position + Vector3.UP, "$combat_water_froze_2$", ICE_C)
 					q.queue_free()
 		pj.shake(0.4)
 		Sfx.play("wind", c.global_position, 0.8))
@@ -847,7 +847,7 @@ static func hyoton_jisarenhyo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 18.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Buz zincirini bağlayacak hedef yok", Color(1, 0.7, 0.5))
+			Hud.msg("$combat_no_target_bind_with_ice$", Color(1, 0.7, 0.5))
 		return
 	var from = pj.hand_pos(c, true)
 	for k in 8:
@@ -861,7 +861,7 @@ static func hyoton_jisarenhyo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		var dur = 10.0
 		var until = Game.now() + dur
 		pj.st(tt, "slow", dur)
-		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Buz zinciri", ICE_C)
+		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_ice_chain$", ICE_C)
 		L.frost(pj, pj.gp(tt.global_position), 2.0, 1.0, {"t": 0.2, "out": 0.3})
 		# başın üstünde oluşup yağan buz zerreleri (süre boyunca)
 		var hh = float(tt.get("height")) if tt.get("height") != null else 1.8
@@ -906,7 +906,7 @@ static func hyoton_jisarenhyo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 					ice.queue_free())
 			if pj.live(c):
 				tt.take_hit(pj.inf(c, "hyoton_jisarenhyo", 1.6, {"knock": 0.0, "kind": "light", "element": "hyoton", "pierce_guard": true}))
-			Combat.popup_text(tt.global_position + Vector3.UP * 2.8, "Chakra yoğurdu: dondu!", ICE_C)
+			Combat.popup_text(tt.global_position + Vector3.UP * 2.8, "$combat_moulded_chakra_frozen$", ICE_C)
 			Sfx.play("clink", tt.global_position, 0.7)
 		Jutsu.jutsu_cast.connect(surge)
 		var wt = weakref(tt)

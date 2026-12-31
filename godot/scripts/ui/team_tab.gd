@@ -2,10 +2,10 @@ extends RefCounted
 ## Tab > Takım: takımındakiler, öğrencilerin ve çağırabileceğin ninjalar; kim neyde iyi, hangi jutsuları biliyor (Discord 2026-12-14).
 ## Gösterilen teknikler kişinin dövüşte gerçekten kullandıklarıdır (Friends.arch, kayıtlı).
 
-const SKILLS := [["tai", "Taijutsu"], ["nin", "Ninjutsu"], ["gen", "Genjutsu"], ["med", "Şifa"], ["fuin", "Mühür / çağırma"]]
+const SKILLS := [["tai", "Taijutsu"], ["nin", "Ninjutsu"], ["gen", "Genjutsu"], ["med", "$menus_healing_3$"], ["fuin", "$menus_sealing_summoning$"]]
 const CAT := {"taijutsu": "tai", "kenjutsu": "tai", "bukijutsu": "tai", "genjutsu": "gen", "dojutsu": "gen", "medical": "med",
 	"fuinjutsu": "fuin", "summoning": "fuin", "space_time": "fuin"}   # geri kalan (doğa, kan bağı, klan tekniği) ninjutsu
-const ROLE := {"tai": "Ön saf (yakın dövüş)", "nin": "Hasar (ninjutsu)", "gen": "Kontrol (genjutsu)", "med": "Şifacı", "fuin": "Destek (mühür)"}
+const ROLE := {"tai": "$menus_front_line_close_combat$", "nin": "$menus_damage_ninjutsu$", "gen": "$menus_control_genjutsu$", "med": "$missions_healer$", "fuin": "$menus_support_sealing$"}
 const RANK_W := {"E": 1.0, "D": 1.5, "C": 2.0, "B": 3.0, "A": 4.0, "S": 5.0}
 
 
@@ -53,16 +53,16 @@ static func build(_main: Node, body: Control) -> void:
 	var rest: Array = fs.keys().filter(func(i): return bool(fs[i].get("ninja", false)) and String(fs[i].get("status", "")) == "" and not i in party and not i in pup and int(fs[i].get("bond", 0)) > 0)
 	rest.sort_custom(func(x, y): return int(fs[x].get("bond", 0)) > int(fs[y].get("bond", 0)))
 	if party.is_empty() and pup.is_empty() and rest.is_empty():
-		col.add_child(U.label(T("Henüz tanıdığın bir ninja yok. Köyde ninjalarla tanış; takımına alabileceklerin burada becerileriyle görünür."), 17, U.MUTED))
+		col.add_child(U.label(T("$menus_dont_know_any_ninja_yet_meet$"), 17, U.MUTED))
 		return
 	if not party.is_empty():
 		var have := {}
 		for i in party:
 			have[sheet(fs[i])["role"]] = true
 		var miss: Array = ["tai", "gen", "med"].filter(func(r): return not have.has(r)).map(func(r): return T(ROLE[r]))
-		col.add_child(U.label(T("Takım dengeli: ön saf, kontrol ve şifacı var.") if miss.is_empty() else T("Takımında eksik: %s") % ", ".join(miss), 16, U.GOOD if miss.is_empty() else U.GOLD))
+		col.add_child(U.label(T("$menus_balanced_team_front_line_control_medic$") if miss.is_empty() else Lang.tf("menus_missing_team", {"miss": ", ".join(miss)}), 16, U.GOOD if miss.is_empty() else U.GOLD))
 	col.add_child(LazyFx.g("TakimDuzen").secici())
-	for g in [["Takımın", party], ["Öğrencilerin", pup], ["Tanıdığın ninjalar", rest.slice(0, 24)]]:
+	for g in [["$menus_team_4$", party], ["$menus_students$", pup], ["$menus_ninja_know$", rest.slice(0, 24)]]:
 		if (g[1] as Array).is_empty():
 			continue
 		col.add_child(U.label(T(g[0]), 20, U.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
@@ -80,7 +80,7 @@ static func _card(f: Dictionary) -> Control:
 	l.custom_minimum_size = Vector2(300, 0)
 	h.add_child(l)
 	l.add_child(U.label(String(f["name"]), 20, U.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
-	l.add_child(U.label("%s  •  %s" % [T(LazyFx.g("Friends").rank_label(f)), T("Güç %d") % int(s["lv"])], 14, U.MUTED))
+	l.add_child(U.label("%s  •  %s" % [T(LazyFx.g("Friends").rank_label(f)), Lang.tf("menus_power_4", {"level": int(s["lv"])})], 14, U.MUTED))
 	l.add_child(U.label(T(ROLE[s["role"]]), 16, U.GOLD))
 	var m = U.vbox(3)
 	h.add_child(m)
@@ -99,7 +99,7 @@ static func _card(f: Dictionary) -> Control:
 	var jv = U.vbox(3)
 	jv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(jv)
-	jv.add_child(U.label(T("Bildiği jutsular"), 13, U.GOLD))
+	jv.add_child(U.label(T("$menus_known_jutsu$"), 13, U.GOLD))
 	for id in s["jutsu"]:
 		var j: Dictionary = Data.jutsu[id]
 		var jl = U.label("%s  [%s]" % [String(j.get("name", id)), String(j.get("canon_rank", "?"))], 14, U.TEXT)
@@ -107,5 +107,5 @@ static func _card(f: Dictionary) -> Control:
 		jl.mouse_filter = Control.MOUSE_FILTER_PASS
 		jv.add_child(jl)
 	if (s["jutsu"] as Array).is_empty():
-		jv.add_child(U.label(T("Yalnız taijutsu"), 14, U.MUTED))
+		jv.add_child(U.label(T("$menus_taijutsu_only$"), 14, U.MUTED))
 	return card

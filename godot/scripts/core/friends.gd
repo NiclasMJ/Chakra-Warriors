@@ -14,7 +14,7 @@ const JOIN_BOND := 55
 const TALK_CD := 600.0      # sn (gerçek zaman)
 const RETURN_T := 60.0
 const DEATH_P := 0.06     # takımdaki dost düşünce kalıcı ölme olasılığı (ölüm nadir)
-const RANKS := ["Genin", "Chūnin", "Jōnin", "Elit Jōnin"]
+const RANKS := ["Genin", "Chūnin", "Jōnin", "$friends_elite_jonin$"]
 const ROGUE_CLASS := ["C", "B", "A", "S"]
 
 
@@ -35,11 +35,11 @@ static func is_rogue(f: Dictionary) -> bool:
 
 const NINJA_ROLES := ["patrol", "roof", "guard", "spar", "teacher"]
 const ELS := ["katon", "suiton", "fuuton", "doton", "raiton"]
-const CHAT := ["Bugün hava güzel, değil mi? Antrenman için ideal.", "Geçen gün pazarda harika bir dango buldum, sana da getiririm.",
-	"Köyde senden bahsediyorlar. İyi şeyler, merak etme!", "Çocukken Hokage olmayı hayal ederdim. Sen?", "Sınırda yine hareketlilik varmış... dikkatli ol.",
-	"Seninle konuşmak iyi geliyor.", "Bir gün birlikte bir göreve çıkalım!", "Yeni bir teknik mi öğrendin? Göster bakalım!"]
-const COLD := ["Ne istiyorsun?", "Meşgulüm.", "Seninle konuşacak havamda değilim.", "Hı."]
-const HOSTILE := ["Gözüme görünme.", "Bir gün hesaplaşacağız, unutma.", "Senin gibileri köyden kovmak lazım.", "Yolumdan çekil."]
+const CHAT := ["$friends_nice_weather_today_isnt_ideal$", "$friends_i_found_some_great_dango$",
+	"$friends_people_village_talking_about_good$", "$friends_as_kid_i_dreamed_becoming$", "$friends_theres_movement_at_border_again$",
+	"$friends_talking_with_does_me_good$", "$friends_lets_go_mission_together_someday$", "$friends_learned_new_technique_show_me$"]
+const COLD := ["$friends_what_do_want$", "$friends_im_busy$", "$friends_im_not_mood_talk$", "$friends_hm$"]
+const HOSTILE := ["$friends_get_out_my_sight$", "$friends_one_day_well_settle_this$", "$friends_people_like_should_be_thrown$", "$friends_out_my_way$"]
 
 var members: Array = []    # [{"id", "node", "down"}]
 var t := 0.0
@@ -101,21 +101,21 @@ static func _free_given(fs: Dictionary, female: bool) -> String:
 
 static func level_name(b: int) -> String:
 	if b <= -60:
-		return "Ezeli Düşman"
+		return "$friends_sworn_enemy$"
 	if b <= -30:
-		return "Düşman"
+		return "$friends_enemy$"
 	if b < 0:
-		return "Soğuk"
-	return "Yakın Dost" if b >= 60 else ("Arkadaş" if b >= 30 else "Tanıdık")
+		return "$appearance_cold$"
+	return "$friends_close_friend$" if b >= 60 else ("$friends_friend_2$" if b >= 30 else "$friends_acquaintance$")
 
 
 ## İlişki etiketi duruma göre: ölmüşse "Öldü" (öldürdüğün kişi "Ezeli Düşman" görünüyordu), hapisteyse "Hapiste"
 static func bond_label(f: Dictionary) -> String:
 	match String(f.get("status", "")):
 		"öldü":
-			return "Öldü"
+			return "$friends_dead$"
 		"hapiste":
-			return "Hapiste"
+			return "$friends_prison$"
 	return level_name(int(f.get("bond", 0)))
 
 
@@ -240,7 +240,7 @@ static func _look_raw(f: Dictionary) -> Dictionary:
 static func log_event(f: Dictionary, text: String) -> void:
 	if not f.has("log"):
 		f["log"] = []
-	f["log"].append(text)
+	f["log"].append(Lang.about(text, f))
 	if (f["log"] as Array).size() > 6:
 		f["log"].pop_front()
 
@@ -265,9 +265,9 @@ static func add_bond(id: String, n: int, quiet := false) -> void:
 	f["peak"] = maxi(int(f.get("peak", 0)), int(f["bond"]))   # en yüksek yakınlık (ihanet/kaçış sonrası da hatırlanır: Mangekyō)
 	var after = level_name(int(f["bond"]))
 	if after != before:
-		Hud.banner(after.to_upper(), "%s ile aranız: %s" % [f["name"], after], level_color(int(f["bond"])))
+		Hud.banner(after.to_upper(), Lang.f("friends_relationship_with", {"who": Lang.who(f), "after": after}), level_color(int(f["bond"])))
 	elif not quiet:
-		Hud.msg("%s: bağ %+d (%d, %s)" % [f["name"], n, int(f["bond"]), after], level_color(int(f["bond"])))
+		Hud.msg(Lang.f("friends_bond", {"who": Lang.who(f), "n": n, "bond": int(f["bond"]), "after": after}), level_color(int(f["bond"])))
 
 
 # ------------------------------------------------------------------ konuşma
@@ -297,7 +297,7 @@ static func options_for(v: Node) -> Array:
 			v.say(LazyFx.g("Talk").hello(af), 4.0)
 		return []
 	if v.has_meta("grad_id"):
-		return [{"label": "Kendini tanıt (yeni mezun)", "cb": func(): _meet_grad(v)}]
+		return [{"label": "$friends_introduce_yourself_new_graduate$", "cb": func(): _meet_grad(v)}]
 	if v.has_meta("gecici"):
 		return []   # tören / sınav sahnesinin kişisi: sahne bitince gider, tanışılmaz
 	if v.role == "teacher" and v.interior:
@@ -309,10 +309,10 @@ static func options_for(v: Node) -> Array:
 	if String(v.role) == "kid" and v.interior:
 		return HomeLife.kid_opts(v)   # kendi çocuğun: dersler, oyun
 	if v.has_meta("world_person"):
-		return [{"label": "Kendini tanıt", "cb": func(): WorldDay.meet(v)}]   # dünya ninjası: gerçek kimliğiyle tanışılır
+		return [{"label": "$friends_introduce_yourself$", "cb": func(): WorldDay.meet(v)}]   # dünya ninjası: gerçek kimliğiyle tanışılır
 	if not is_ninja(v):
 		return []   # sıradan köylüler, çocuklar, özel kişiler (Kage, hocalar) dost/takım olmaz
-	return [{"label": "Kendini tanıt", "cb": func(): _meet(v)}]
+	return [{"label": "$friends_introduce_yourself$", "cb": func(): _meet(v)}]
 
 
 ## Kulağı Delik (Sosyal): köylü gerçek bir yer söyler ve haritada işaretlenir; yoksa sıradan dedikodu
@@ -326,31 +326,31 @@ static func _gossip_tip(nm: String) -> void:
 		Hud.dialog(nm, String(RUMORS.pick_random()), [])
 		return
 	var q: Dictionary = cands.pick_random()
-	var lines = {"ruin": "Eski bir harabede hâlâ açılmamış sandıklar varmış diyorlar.", "camp": "Yol üstünde haydutlar kamp kurmuş, kervanlar korkuyor.",
-		"bandit": "Yol üstünde haydutlar kamp kurmuş, kervanlar korkuyor.", "shrine": "Ormandaki eski tapınakta tuhaf ışıklar görülmüş.",
-		"onsen": "Dağdaki kaplıcanın suyu yaraları kapatırmış.", "monument": "Eski bir anıtın dibinde bir şey gömülüymüş."}
+	var lines = {"ruin": "$friends_they_say_there_still_unopened$", "camp": "$friends_bandits_have_camped_along_road$",
+		"bandit": "$friends_bandits_have_camped_along_road$", "shrine": "$friends_strange_lights_have_been_seen$",
+		"onsen": "$friends_they_say_water_hot_spring$", "monument": "$friends_something_said_be_buried_at$"}
 	var at = Game.from_map(Vector2(float(q["x"]), float(q["y"])))
 	at.y = float(q.get("g", Game.ground_height(at.x, at.z)))
-	pr()["waypoint"] = [at.x, at.y, at.z, String(q.get("name", "Söylenti"))]
+	pr()["waypoint"] = [at.x, at.y, at.z, String(q.get("name", "$friends_rumour$"))]
 	pr()["track"] = "waypoint"
-	Hud.dialog(nm, "%s Yeri: %s." % [lines.get(String(q["t"]), "Bir şeyler dönüyor oralarda."), String(q.get("name", "?"))], [])
-	Hud.msg("Haritada işaretlendi: %s" % q.get("name", "Söylenti"), Color(0.8, 0.95, 1.0))
+	Hud.dialog(nm, Lang.f("friends_place", {"lines": lines.get(String(q["t"]), "$friends_somethings_going_over_there$"), "who": String(q.get("name", "?"))}), [])
+	Hud.msg(Lang.f("friends_marked_map", {"who": q.get("name", "$friends_rumour$")}), Color(0.8, 0.95, 1.0))
 
 
 ## Herhangi bir köylüyle kısa sohbet: köyde neler oluyor, yol tarifi, hal hatır (tek taraflı diyalog olmasın)
 static func small_talk(v: Node) -> Array:
 	if pr().is_empty() or v.get("interior"):
 		return []
-	var nm = String(v.get("display")) if v.get("display") else "Köylü"
+	var nm = String(v.get("display")) if v.get("display") else "$misc_villager$"
 	var opts = []
-	opts.append({"label": "Köyde neler oluyor?", "cb": func():
+	opts.append({"label": "$friends_whats_happening_village$", "cb": func():
 		Hud.dialog(nm, LazyFx.g("Talk").village_news(), [
-			{"label": "İlginç, sağ ol.", "cb": func(): pass},
-			{"label": "Başka ne duydun?", "cb": func(): _gossip_tip(nm)}])})
+			{"label": "$friends_interesting_thanks$", "cb": func(): pass},
+			{"label": "$friends_what_else_have_heard$", "cb": func(): _gossip_tip(nm)}])})
 	if not v is ClanResident:
 		opts.append_array(LazyFx.g("Tarih").secenek(LazyFx.g("VillageFall").vid_at((v as Node3D).global_position), "", nm))   # köyün meselesi
 	opts.append(LazyFx.g("HaberAgi").sor_secenek(v, nm))
-	opts.append({"label": "Buralarda yemek/konaklama nerede?", "cb": func():
+	opts.append({"label": "$friends_where_can_i_eat_stay$", "cb": func():
 		var best = {}
 		var bd = 1500.0
 		for it in Interact.items:
@@ -362,13 +362,13 @@ static func small_talk(v: Node) -> Array:
 					bd = d
 					best = it
 		if best.is_empty():
-			Hud.dialog(nm, "Bu civarda bilmiyorum, kusura bakma.", [])
+			Hud.dialog(nm, "$friends_i_dont_know_around_here$", [])
 			return
 		var p: Vector3 = best["pos"]
-		Game.profile["waypoint"] = [p.x, p.y, p.z, "Yemek / konaklama"]
+		Game.profile["waypoint"] = [p.x, p.y, p.z, "$friends_food_lodging$"]
 		Game.profile["track"] = "waypoint"
-		Hud.dialog(nm, "Şuradan dümdüz git, %d adım kadar. Haritana işaretledim." % int(bd), [])})
-	opts.append({"label": "Kolay gelsin.", "cb": func(): Hud.dialog(nm, (["...Sağ ol. Sen buralı değilsin, değil mi?", "Alnındaki çizik... Ben bir şey görmedim, tamam mı?", "Kolay gelsin. Muhafızlar dolaşıyor, bilesin."] if Orgs.is_rogue() else ["Sana da ninja! Dikkatli ol.", "Sağ ol evlat.", "Köyümüzü koruduğunuz için teşekkürler."]).pick_random(), [])})   # kaçağa "köyümüzü koruduğun için" denmez
+		Hud.dialog(nm, Lang.f("friends_go_straight_that_way_about", {"n": int(bd)}), [])})
+	opts.append({"label": "$friends_take_easy$", "cb": func(): Hud.dialog(nm, (["$friends_thanks_youre_not_from_around$", "$friends_that_scratch_forehead_i_didnt$", "$friends_take_easy_guards_making_rounds$"] if Orgs.is_rogue() else ["$friends_too_ninja_be_careful$", "$friends_thanks_kid$", "$friends_thank_for_protecting_our_village$"]).pick_random(), [])})   # kaçağa "köyümüzü koruduğun için" denmez
 	return opts
 
 
@@ -437,51 +437,51 @@ static func greeting(id: String) -> String:
 
 ## Kişilik: sohbet konusu ve hediyeye tepkiyi belirler (3 sohbetten sonra öğrenirsin)
 const TRAITS := {
-	"ciddi": {"like": ["antrenman"], "hate": ["şaka", "dedikodu"], "desc": "Ciddi — antrenmandan konuşmayı sever, şakadan hoşlanmaz"},
-	"neşeli": {"like": ["şaka", "dedikodu"], "hate": [], "desc": "Neşeli — şakaya ve köy dedikodusuna bayılır"},
-	"utangaç": {"like": ["aile"], "hate": ["dedikodu", "övgü"], "desc": "Utangaç — ailesinden söz etmeyi sever, övülünce kızarır"},
-	"gururlu": {"like": ["övgü", "antrenman"], "hate": ["şaka"], "desc": "Gururlu — övülmeyi ve güç konuşmayı sever"},
-	"sıcakkanlı": {"like": ["aile", "şaka"], "hate": [], "desc": "Sıcakkanlı — herkesle iyi geçinir, aile sohbetini sever"},
-	"alaycı": {"like": ["dedikodu"], "hate": ["övgü", "aile"], "desc": "Alaycı — dedikoduya bayılır, duygusal laflardan hoşlanmaz"},
+	"ciddi": {"like": ["antrenman"], "hate": ["şaka", "dedikodu"], "desc": "$friends_serious_likes_talking_about_training$"},
+	"neşeli": {"like": ["şaka", "dedikodu"], "hate": [], "desc": "$friends_cheerful_loves_jokes_village_gossip$"},
+	"utangaç": {"like": ["aile"], "hate": ["dedikodu", "övgü"], "desc": "$friends_shy_likes_talking_about_family$"},
+	"gururlu": {"like": ["övgü", "antrenman"], "hate": ["şaka"], "desc": "$friends_proud_likes_being_praised_talking$"},
+	"sıcakkanlı": {"like": ["aile", "şaka"], "hate": [], "desc": "$friends_warm_gets_along_with_everyone$"},
+	"alaycı": {"like": ["dedikodu"], "hate": ["övgü", "aile"], "desc": "$friends_sarcastic_loves_gossip_dislikes_sentimental$"},
 }
-const TOPICS := [["antrenman", "Antrenmandan, tekniklerden konuş"], ["aile", "Ailesini sor"], ["şaka", "Şaka yap"], ["dedikodu", "Köy dedikodusu anlat"], ["övgü", "Onu öv"]]
-const REPLIES := {"like": ["Haha, tam da bunu konuşmak istiyordum!", "Seninle konuşmak gerçekten iyi geliyor.", "Beni iyi tanıyorsun."],
-	"neutral": ["Hmm, olabilir.", "Anlıyorum.", "İlginç."], "hate": ["...Bunu konuşmasak?", "Pek hoşuma gitmedi bu.", "Ciddi misin?"]}
+const TOPICS := [["antrenman", "$friends_talk_about_training_techniques$"], ["aile", "$friends_ask_about_their_family$"], ["şaka", "$friends_tell_joke$"], ["dedikodu", "$friends_share_village_gossip$"], ["övgü", "$friends_praise_them$"]]
+const REPLIES := {"like": ["$friends_haha_thats_exactly_what_i$", "$friends_talking_with_really_does_me$", "$friends_know_me_well$"],
+	"neutral": ["$friends_hmm_maybe$", "$talk_i_see$", "$friends_interesting$"], "hate": ["$friends_can_we_not_talk_about$", "$friends_i_didnt_really_like_that$", "$friends_serious$"]}
 ## Hediyeler: [ad, fiyat]; herkes birini sever, birinden hoşlanmaz
 ## Konuşmanın ikinci yarısı: dostun sözü ve senin cevap seçeneklerin [üslup, söz]
 ## Kaçak ninjanın sözleri: köyden ayrılmış, saklanan, av ninjalarından kaçan biri (köy hayatı/akademi/aile haberi yok)
-const ROGUE_CHAT := ["Sesini alçak tut. Bu yolda av ninjaları dolaşıyor.", "Bandımı çizdiğim gün geri dönüş yolunu da çizdim.",
-	"Bingo Kitabı'nda yüzüm biraz daha yaşlı çizilmiş. Hah.", "Sığınakta ateş yakmıyorum artık; duman ele veriyor.",
-	"Eski köyümün kokusunu bazen rüzgârda alıyorum. Geçiyor sonra.", "Simsar yine iş buldu. Kimin kanı, sormadım."]
+const ROGUE_CHAT := ["$friends_keep_voice_down_hunter_nin$", "$friends_day_i_slashed_my_headband$",
+	"$friends_my_face_bingo_book_drawn$", "$friends_i_dont_light_fires_at$",
+	"$friends_sometimes_i_catch_scent_my$", "$friends_broker_found_work_again_whose$"]
 const ROGUE_TOPIC_TALK := {
-	"antrenman": ["Kaçakken antrenman başka: kimse seni izlemiyor, kimse de düzeltmiyor. Hatan seni ilk kavgada öldürür.",
-		[["destek", "Yine de hâlâ ayaktasın."], ["dürüst", "O yüzden dikkatsiz olamazsın."], ["şaka", "Hocasız da iyi gidiyorsun ama."]]],
-	"aile": ["Ailem mi? Kaçtığım gün benim adımı ağızlarına almamaya yemin ettiler. Belki doğrusu da buydu.",
-		[["dinle", "Anlat, dinliyorum."], ["destek", "Belki bir gün affederler."], ["dürüst", "Seçimini sen yaptın."]]],
-	"şaka": ["Ödülüm arttı, biliyor musun? Artık beni teslim edip zengin olabilirsin. ...Şaka. Değil mi?",
-		[["şaka", "Fiyatın daha düşük olsa düşünürdüm!"], ["dinle", "Merak etme."], ["dürüst", "Böyle şeylerle şaka yapma."]]],
-	"dedikodu": ["Yeraltında söylenti var: bir örgüt kuyruklu canavarların peşindeymiş. İkişer ikişer geziyorlarmış.",
-		[["şaka", "Sen de katılsana, kıyafetleri güzelmiş."], ["dürüst", "Uzak dur onlardan."], ["dinle", "Başka ne duydun?"]]],
-	"övgü": ["Övgü mü? Benim gibi birine? ...Garip bir insansın.",
-		[["övgü", "Ciddiyim, güçlüsün."], ["destek", "Herkes geçmişinden ibaret değil."], ["şaka", "Tamam, şımarma."]]],
+	"antrenman": ["$friends_training_as_rogue_different_no$",
+		[["destek", "$friends_still_youre_still_standing$"], ["$friends_honest$", "$friends_thats_why_cant_afford_be$"], ["şaka", "$friends_youre_doing_well_without_teacher$"]]],
+	"aile": ["$friends_my_family_day_i_fled$",
+		[["dinle", "$friends_go_im_listening$"], ["destek", "$friends_maybe_one_day_theyll_forgive$"], ["$friends_honest$", "$friends_made_choice$"]]],
+	"şaka": ["$friends_my_bounty_went_up_know$",
+		[["şaka", "$friends_if_price_were_lower_id$"], ["dinle", "$friends_dont_worry$"], ["$friends_honest$", "$friends_dont_joke_about_things_like$"]]],
+	"dedikodu": ["$friends_theres_rumour_underworld_organization_hunting$",
+		[["şaka", "$friends_should_join_i_hear_their$"], ["$friends_honest$", "$friends_stay_away_from_them$"], ["dinle", "$friends_what_else_have_heard$"]]],
+	"övgü": ["$friends_praise_for_someone_like_me$",
+		[["övgü", "$friends_im_serious_youre_strong$"], ["destek", "$friends_no_one_just_their_past$"], ["şaka", "$friends_okay_dont_get_cocky$"]]],
 }
 ## Kişiliğe göre sevilen / sevilmeyen cevap üslubu
 const STYLE_TASTE := {
-	"ciddi": {"like": ["dürüst", "dinle"], "hate": ["şaka"]}, "neşeli": {"like": ["şaka", "destek"], "hate": ["dürüst"]},
-	"utangaç": {"like": ["dinle", "destek"], "hate": ["şaka"]}, "gururlu": {"like": ["övgü", "destek"], "hate": ["dürüst"]},
-	"sıcakkanlı": {"like": ["destek", "dinle"], "hate": []}, "alaycı": {"like": ["şaka", "dürüst"], "hate": ["övgü"]},
+	"ciddi": {"like": ["$friends_honest$", "dinle"], "hate": ["şaka"]}, "neşeli": {"like": ["şaka", "destek"], "hate": ["$friends_honest$"]},
+	"utangaç": {"like": ["dinle", "destek"], "hate": ["şaka"]}, "gururlu": {"like": ["övgü", "destek"], "hate": ["$friends_honest$"]},
+	"sıcakkanlı": {"like": ["destek", "dinle"], "hate": []}, "alaycı": {"like": ["şaka", "$friends_honest$"], "hate": ["övgü"]},
 }
-const STYLE_REACT := {"like": ["Ha! Tam da bunu duymak istiyordum.", "Seninle konuşmak gerçekten iyi geliyor.", "İşte bu yüzden seninle takılıyorum."],
-	"ok": ["Hmm... olabilir.", "Haklı olabilirsin.", "Bunu düşüneceğim."],
-	"hate": ["...Peki. Bunu söylemene gerek yoktu.", "Tch. Hiç komik değil.", "Bunu senden beklemezdim."]}
+const STYLE_REACT := {"like": ["$friends_ha_just_what_i_wanted$", "$friends_talking_with_really_does_me$", "$friends_thats_exactly_why_i_hang$"],
+	"ok": ["$friends_hmm_maybe_2$", "$friends_might_be_right$", "$friends_ill_think_about$"],
+	"hate": ["$friends_fine_didnt_need_say_that$", "$friends_tch_not_funny_at_all$", "$friends_i_didnt_expect_that_from$"]}
 ## Köylülerle sohbet: köyde neler oluyor
-const RUMORS := ["Kage Kulesi'nde bu hafta çok hareket var, bir şeyler dönüyor.", "Sınırda av ninjaları görülmüş. Kaçaklar ormanda saklanıyormuş.",
-	"Ichiraku tarzı tezgâh yeni bir tarif denemiş, sıra kapıya kadar.", "Akademide bu dönem çok yetenekli bir öğrenci varmış, herkes ondan bahsediyor.",
-	"Yol hanında gece kapüşonlu biri oturuyormuş. Kimse yüzünü görmemiş.", "Geçen gece mezarlıkta tütsü yanıyordu. Biri yine birini kaybetmiş.",
-	"Tüccarlar kervan yolunda haydutlardan şikâyetçi. Görev panosuna iş düşer yakında.", "Kuzeydeki çiftliklerde hasat bu yıl iyi, şenlik yapılacakmış."]
+const RUMORS := ["$friends_theres_lot_activity_at_kage$", "$friends_hunter_nin_have_been_seen$",
+	"$friends_ichiraku_style_stall_tried_new$", "$friends_theres_very_talented_student_at$",
+	"$friends_someone_hood_was_sitting_roadside$", "$friends_incense_was_burning_at_cemetery$",
+	"$friends_merchants_complaining_about_bandits_caravan$", "$friends_harvest_at_northern_farms_good$"]
 
 
-const GIFTS := [["Dango kutusu", 60], ["Kunai takımı", 160], ["Eski parşömen", 260], ["Çiçek demeti", 40], ["Ramen kuponu", 90], ["Sake", 120]]
+const GIFTS := [["$friends_box_dango$", 60], ["$friends_kunai_set$", 160], ["$friends_old_scroll$", 260], ["$friends_bouquet_flowers$", 40], ["$friends_ramen_coupon$", 90], ["Sake", 120]]
 const GIFT_CD := 1800.0
 const TRAIN_CD := 1200.0
 
@@ -541,43 +541,43 @@ static func _friend_opts(id: String, v: Node) -> Array:
 	opts.append_array(LazyFx.g("KinDrama").opts(id, v))   # hastanede yatan yakın: başucu
 	opts.append_array(LazyFx.g("Legacy").opts(id, v))   # mezun çocuğun: yolunu ona bırak
 	if f.get("child", false) and String(f.get("status", "")) == "":
-		opts.append({"label": "Sana bir teknik öğreteyim... (Güç %d)" % int(f.get("pupil_lv", 6)), "cb": func(): PupilSquad._teach_menu(id)})
+		opts.append({"label": Lang.f("friends_let_me_teach_technique_power", {"pupil_lv": int(f.get("pupil_lv", 6))}), "cb": func(): PupilSquad._teach_menu(id)})
 	opts.append_array(LazyFx.g("SageOgret").options(id))   # öğrencine / çocuğuna Sennin modu
 	opts.append_array(PupilSquad.options(id))   # öğrencin: göreve götür / teknik öğret / gelişimi
 	opts.append_array(LazyFx.g("FriendPlots").option(id))
 	if String(f.get("squad_key", "")) == "sensei" and String(f.get("status", "")) == "" and int(pr().get("rank", 0)) == 1:
-		opts.append({"label": "Görev var mı, hocam?", "cb": func(): LazyFx.g("GeninSquad").request_mission()})
-		opts.append({"label": "Bana bir teknik öğretir misin?", "cb": func():
+		opts.append({"label": "$friends_any_missions_sensei$", "cb": func(): LazyFx.g("GeninSquad").request_mission()})
+		opts.append({"label": "$friends_will_teach_me_technique$", "cb": func():
 			var sqn = Game.find_named((Engine.get_main_loop() as SceneTree).current_scene, "GeninSquad")
 			if sqn and sqn.has_method("_lesson_menu"):
 				sqn._lesson_menu()})
 	if b < 0:
 		if can_talk:
-			opts.append({"label": "Özür dile, arayı düzelt", "cb": func():
+			opts.append({"label": "$friends_apologize_make_amends$", "cb": func():
 				f["last_talk"] = Time.get_unix_time_from_system()
 				var ok = randf() < (0.6 if b > -60 else 0.25)
 				Hud.dialog(String(f["name"]), LazyFx.g("Talk").react(f, "sorry_ok" if ok else "sorry_no"), [])
 				add_bond(id, 8 if ok else 0)})
 	elif can_talk:
-		opts.append({"label": "Sohbet et...", "cb": func(): _topic_dialog(id)})
+		opts.append({"label": "$friends_chat$", "cb": func(): _topic_dialog(id)})
 	if now - float(f.get("last_gift", 0.0)) >= GIFT_CD:
-		opts.append({"label": "Hediye ver...", "cb": func(): _gift_dialog(id)})
+		opts.append({"label": "$friends_give_gift$", "cb": func(): _gift_dialog(id)})
 	if b >= 0 and f.get("ninja", true):
-		opts.append({"label": "Silah ver...", "cb": func(): weapon_dialog(String(f["name"]), f, func(): _rearm(id))})
-		opts.append({"label": "Kıyafet / aksesuar ver...", "cb": func(): accessory_dialog(String(f["name"]), f, func(): _rearm(id))})
+		opts.append({"label": "$friends_give_weapon$", "cb": func(): weapon_dialog(String(f["name"]), f, func(): _rearm(id))})
+		opts.append({"label": "$friends_give_outfit_accessory$", "cb": func(): accessory_dialog(String(f["name"]), f, func(): _rearm(id))})
 	var rogue = is_rogue(f) and (String(f.get("status", "")) == "kaçak" or not Orgs.is_rogue())   # kaçak köye giremez: köy içi etkinlikler yok
 	if rogue and String(f.get("status", "")) != "kaçak":
 		opts.append_array(LazyFx.g("RogueBonds").pardon_opts(id))   # yolda / sığınakta tanıştığın kaçak da affedilebilir
 	if b >= 15 and now - float(f.get("last_train", 0.0)) >= TRAIN_CD and not rogue:
-		opts.append({"label": "Antrenman alanına gidip idman yapalım", "cb": func(): begin_activity(id, "train")})
+		opts.append({"label": "$friends_lets_go_train_at_training$", "cb": func(): begin_activity(id, "train")})
 	if b >= 25 and now - float(f.get("last_meal", 0.0)) >= TRAIN_CD and not rogue:
-		opts.append({"label": "Birlikte yemeğe gidelim (150 Ryō)", "cb": func():
+		opts.append({"label": "$friends_lets_go_eat_together_150$", "cb": func():
 			if int(pr().get("ryo", 0)) < 150:
-				Hud.msg("Yeterli Ryō yok.", Color(1, 0.5, 0.4))
+				Hud.msg("$combat_not_enough_ryo$", Color(1, 0.5, 0.4))
 				return
 			begin_activity(id, "meal")})
 	if b > -60:
-		opts.append({"label": "Laf sok / kışkırt", "cb": func():
+		opts.append({"label": "$friends_needle_provoke_them$", "cb": func():
 			Hud.dialog(String(f["name"]), LazyFx.g("Talk").react(f, "provoke"), [])
 			add_bond(id, -14)})
 	opts.append_array(_romance_opts(id))
@@ -585,17 +585,17 @@ static func _friend_opts(id: String, v: Node) -> Array:
 	if f.get("pupil", false):
 		pass   # öğrencin zaten senin takımın (görevlere PupilSquad ile gelir)
 	elif f.get("party", false):
-		opts.append({"label": "Takımdan ayrıl (köyde bekle)", "cb": func(): set_party(id, false)})
+		opts.append({"label": "$friends_leave_team_wait_village$", "cb": func(): set_party(id, false)})
 	elif b >= JOIN_BOND and rank_ok(f):
-		opts.append({"label": "Takımıma katıl", "cb": func():
+		opts.append({"label": "$friends_join_my_team$", "cb": func():
 			if set_party(id, true) and v != null and is_instance_valid(v) and v.has_method("vanish"):
 				v.vanish()})
 	elif b >= JOIN_BOND:
-		opts.append({"label": "Takım (o bir %s, sen henüz değilsin)" % rank_label(f), "cb": func():
-			Hud.msg("%s: \"Bir %s rütbesi daha düşük birinin peşinden gitmez. Rütbe atla, sonra konuşuruz.\"" % [f["name"], rank_label(f)], Color(0.9, 0.85, 0.6))})
+		opts.append({"label": Lang.f("friends_team_theyre_arent_yet", {"me": Lang.who(f), "rank_label": rank_label(f)}), "cb": func():
+			Hud.msg(Lang.f("friends_doesnt_follow_someone_lower_rank", {"who": Lang.who(f), "rank_label": rank_label(f)}), Color(0.9, 0.85, 0.6))})
 	elif b >= 0:
-		opts.append({"label": "Takım (bağ %d gerekir, şu an %d)" % [JOIN_BOND, b], "cb": func():
-			Hud.msg("%s seni daha iyi tanımak istiyor: doğru konuları konuş, sevdiği hediyeyi bul, birlikte antrenman yap." % f["name"], Color(0.9, 0.85, 0.6))})
+		opts.append({"label": Lang.f("friends_team_requires_bond_currently", {"join_bond": JOIN_BOND, "n": b}), "cb": func():
+			Hud.msg(Lang.f("friends_wants_get_know_better_talk", {"who": Lang.who(f)}), Color(0.9, 0.85, 0.6))})
 	return opts
 
 
@@ -613,7 +613,7 @@ static func _topic_dialog(id: String) -> void:
 			var kind = "like" if key in tr["like"] else ("hate" if key in tr["hate"] else "neutral")
 			var txt = (LazyFx.g("KinTalk").REPLY[kk] if kk != "" else REPLIES)[kind].filter(func(l): return kk == "" or LazyFx.g("KinTalk").fits(String(l), kk)).pick_random()
 			if int(f["talks"]) == 3:
-				txt += "\n\n(Onu artık daha iyi tanıyorsun: %s)" % tr["desc"]
+				txt += Lang.f("friends_know_them_better_now", {"desc": tr["desc"]})
 			add_bond(id, {"like": 5, "neutral": 3, "hate": -5}[kind], true)   # 2026-11-30 kullanıcı: "bağ 1-2 geliyor, çok az, 5 yap"
 			if kind == "hate":
 				Hud.dialog(String(f["name"]), txt, [])
@@ -630,7 +630,7 @@ static func _topic_dialog(id: String) -> void:
 					add_bond(id, {"like": 5, "ok": 3, "hate": -2}[res])
 					Hud.dialog(String(f["name"]), String((LazyFx.g("KinTalk").REACT[kk] if kk != "" else STYLE_REACT)[res].filter(func(l): return kk == "" or LazyFx.g("KinTalk").fits(String(l), kk)).pick_random()), [])})
 			Hud.dialog(String(f["name"]), "%s\n\n%s" % [txt, tk[0]], ropts)})
-	Hud.dialog(String(f["name"]), "Ne hakkında konuşalım?" + (("\n(%s)" % TRAITS[f["trait"]]["desc"]) if trait_known(f) else ""), opts)
+	Hud.dialog(String(f["name"]), "$friends_what_shall_we_talk_about$" + (("\n(%s)" % TRAITS[f["trait"]]["desc"]) if trait_known(f) else ""), opts)
 
 
 ## Silah ver (2026-12-08 Discord): çantandaki (kuşanılmamış) bir silahı takım arkadaşına / örgüt üyesine verirsin; o silahı taşır ve
@@ -652,14 +652,14 @@ static func weapon_dialog(who: String, holder: Dictionary, after: Callable) -> v
 				holder["weapon_prev"] = holder.get("weapon", "")
 			holder["given_wpn"] = gg
 			holder["weapon"] = String(gg["id"])
-			Hud.msg(L.t("%s artık %s taşıyor.") % [who, L.t(String(Gear.item(String(gg["id"])).get("name", "")))], Color(0.7, 0.95, 0.8))
+			Hud.msg(Lang.tf("beasts_now_carries", {"who": who, "bid": L.t(String(Gear.item(String(gg["id"])).get("name", "")))}), Color(0.7, 0.95, 0.8))
 			after.call()})
 	if holder.has("given_wpn"):
-		opts.append({"label": L.t("Verdiğin silahı geri al (%s)") % L.t(String(Gear.item(String(holder["given_wpn"].get("id", ""))).get("name", ""))), "cb": func():
+		opts.append({"label": Lang.tf("friends_take_back_weapon_gave", {"who": L.t(String(Gear.item(String(holder["given_wpn"].get("id", ""))).get("name", "")))}), "cb": func():
 			_weapon_back(holder)
-			Hud.msg(L.t("Silahını geri aldın."), Color(0.8, 0.85, 0.9))
+			Hud.msg(L.t("$friends_took_weapon_back$"), Color(0.8, 0.85, 0.9))
 			after.call()})
-	var txt: String = L.t("Çantandaki silahlardan birini ver; onu taşır ve onunla dövüşür. Kuşandığın silah verilemez.") if opts.size() > (1 if holder.has("given_wpn") else 0) else L.t("Çantanda verebileceğin bir silah yok (kuşandığın silah verilemez).")
+	var txt: String = L.t("$friends_give_one_weapons_bag_they$") if opts.size() > (1 if holder.has("given_wpn") else 0) else L.t("$friends_have_no_weapon_bag_give$")
 	Hud.dialog(who, txt, opts)
 
 
@@ -709,17 +709,17 @@ static func accessory_dialog(who: String, holder: Dictionary, after: Callable) -
 			if not holder.has("given_acc"):
 				holder["given_acc"] = {}
 			holder["given_acc"][sl] = gg
-			Hud.msg(L.t("%s artık %s taşıyor.") % [who, L.t(String(Gear.item(String(gg["id"])).get("name", "")))], Color(0.7, 0.95, 0.8))
+			Hud.msg(Lang.tf("beasts_now_carries", {"who": who, "bid": L.t(String(Gear.item(String(gg["id"])).get("name", "")))}), Color(0.7, 0.95, 0.8))
 			after.call()})
 	var n_back := 0
 	for sl in (holder.get("given_acc", {}) as Dictionary).keys():
 		var ssl := String(sl)
 		n_back += 1
-		opts.append({"label": L.t("Verdiğin eşyayı geri al (%s)") % L.t(String(Gear.item(String(holder["given_acc"][ssl].get("id", ""))).get("name", ""))), "cb": func():
+		opts.append({"label": Lang.tf("friends_take_back_item_gave", {"who": L.t(String(Gear.item(String(holder["given_acc"][ssl].get("id", ""))).get("name", "")))}), "cb": func():
 			_acc_back(holder, ssl)
-			Hud.msg(L.t("Eşyanı geri aldın."), Color(0.8, 0.85, 0.9))
+			Hud.msg(L.t("$friends_took_item_back$"), Color(0.8, 0.85, 0.9))
 			after.call()})
-	var txt: String = L.t("Çantandaki kıyafet, sırt ya da kafa eşyalarından birini ver; üstünde taşır. Kuşandığın eşya verilemez.") if opts.size() > n_back else L.t("Çantanda verebileceğin bir aksesuar yok (kuşandığın eşya verilemez).")
+	var txt: String = L.t("$friends_give_one_outfits_back_head_items$") if opts.size() > n_back else L.t("$friends_have_no_accessory_bag_give$")
 	Hud.dialog(who, txt, opts)
 
 
@@ -841,9 +841,9 @@ static func _gift_dialog(id: String) -> void:
 		var g: Array = GIFTS[gi]
 		var idx = gi
 		var known = int(f.get("gift_known", -1)) == idx
-		opts.append({"label": "%s (%d Ryō)%s" % [g[0], int(g[1]), "  ♥ sever" if known else ""], "cb": func():
+		opts.append({"label": "%s (%d Ryō)%s" % [g[0], int(g[1]), "$friends_loves$" if known else ""], "cb": func():
 			if int(pr().get("ryo", 0)) < int(g[1]):
-				Hud.msg("Yeterli Ryō yok.", Color(1, 0.5, 0.4))
+				Hud.msg("$combat_not_enough_ryo$", Color(1, 0.5, 0.4))
 				return
 			Progress.add_ryo(-int(g[1]))
 			var tnow = Time.get_unix_time_from_system()
@@ -868,7 +868,7 @@ static func _gift_dialog(id: String) -> void:
 			else:
 				Hud.dialog(String(f["name"]), LazyFx.g("Talk").react(f, "gift_ok" if bnd >= 0 else "gift_cold", String(g[0])), [])
 				add_bond(id, maxi(0, int(5 * mult)))})
-	Hud.dialog(String(f["name"]), "(Hangi hediyeyi vereceksin? Her hediyeden sonra bir süre beklemelisin.)", opts)
+	Hud.dialog(String(f["name"]), "$friends_which_gift_will_give_must$", opts)
 
 
 ## Şu an birlikte olduğun kişi (sevgili / eş; bu kişi hariç). Ölen sevgilinin bağı kendiliğinden çözülür
@@ -890,14 +890,14 @@ static func partner_id(except := "") -> String:
 static func break_up(id: String, by_letter: bool) -> void:
 	if not all().has(id) or romance_of(id) != "sevgili":
 		if all().has(id) and romance_of(id) == "eş":
-			Hud.msg(LazyFx.g("Lang").t("Eşinden böyle ayrılamazsın."), Color(1, 0.7, 0.5))
+			Hud.msg(LazyFx.g("Lang").t("$friends_cant_leave_spouse_like_this$"), Color(1, 0.7, 0.5))
 		return
 	var f: Dictionary = all()[id]
 	f["romance"] = ""
 	f["love"] = int(int(f.get("love", 0)) / 3)
-	log_event(f, "Ondan ayrıldın" if not by_letter else "Ondan haber göndererek ayrıldın")
+	log_event(f, "$friends_broke_up_with_them$" if not by_letter else "$friends_broke_up_with_them_by$")
 	if by_letter:
-		Hud.msg(LazyFx.g("Lang").t("%s'ye ayrılmak istediğini bildirdin. Artık birlikte değilsiniz.") % String(f["name"]), Color(1, 0.75, 0.8), 5.0)
+		Hud.msg(Lang.tf("friends_told_want_break_up_no", {"who": Lang.who(f)}), Color(1, 0.75, 0.8), 5.0)
 	else:
 		Hud.dialog(String(f["name"]), LazyFx.g("Talk").react(f, "breakup"), [])
 	add_bond(id, -40 if not by_letter else -50)
@@ -921,14 +921,14 @@ static func _romance_opts(id: String) -> Array:
 	# niyet en baştan seçilir: flört (başkasıyla evlenmez, hemen flört aşaması) ya da sadece arkadaş
 	var wed = (f.get("family", []) as Array).any(func(m): return String(m["rel"]) in ["Karısı", "Kocası"])
 	if romance_of(id) == "" and not wed and String(f.get("intent", "")) == "":
-		opts.append({"label": "Ona ilgi duyduğunu belli et (flört) ♡", "cb": func():
+		opts.append({"label": "$friends_show_that_youre_interested_flirt$", "cb": func():
 			f["intent"] = "flirt"
 			f["romance"] = "flört"
 			f["love"] = maxi(int(f.get("love", 0)), 30)
-			log_event(f, "Ona ilgi duyduğunu söyledin")
+			log_event(f, "$friends_told_them_youre_interested$")
 			Hud.dialog(String(f["name"]), LazyFx.g("Talk").react(f, "flirt_start"), [])
-			Hud.banner("FLÖRT", "%s ile aranızda bir şeyler başlıyor..." % f["name"], Color(1, 0.65, 0.8))})
-		opts.append({"label": "Sadece arkadaş kalalım", "cb": func():
+			Hud.banner("$friends_flirting$", Lang.f("friends_something_starting_between", {"who": Lang.who(f)}), Color(1, 0.65, 0.8))})
+		opts.append({"label": "$friends_lets_just_stay_friends$", "cb": func():
 			f["intent"] = "friend"
 			Hud.dialog(String(f["name"]), LazyFx.g("Talk").react(f, "friend_only"), [])})
 	if b < 35 and romance_of(id) == "":
@@ -940,19 +940,19 @@ static func _romance_opts(id: String) -> Array:
 	var taken = pid != ""
 	if rm in ["", "flört"] and taken:
 		var pn := String(all()[pid]["name"])
-		opts.append({"label": LazyFx.g("Lang").t("Flört (%s ile birliktesin)") % pn, "cb": func():
-			Hud.dialog(String(f["name"]), LazyFx.g("Lang").t("%s ile birlikteyken flört ilerlemez. Ondan ayrılmak istiyor musun?") % pn, [
-				{"label": LazyFx.g("Lang").t("%s'ye ayrılmak istediğini haber gönder") % pn, "cb": func(): break_up(pid, true)},
-				{"label": LazyFx.g("Lang").t("Vazgeç"), "cb": func(): pass}])})
+		opts.append({"label": Lang.tf("friends_flirt_with", {"who": pn}), "cb": func():
+			Hud.dialog(String(f["name"]), Lang.tf("friends_flirting_cant_progress_while_with", {"who": Lang.who(all()[pid])}), [
+				{"label": Lang.tf("friends_send_word_that_want_break", {"who": pn}), "cb": func(): break_up(pid, true)},
+				{"label": LazyFx.g("Lang").t("$beasts_cancel$"), "cb": func(): pass}])})
 	if rm in ["", "flört", "sevgili", "eş"] and (rm == "eş" or not taken):   # evliler de (2026-12-27 Discord)
 		# flört ve sevgili: gönül ölçeği (ayrı) iltifat ve gece yürüyüşüyle dolar; bağ tek başına yetmez (2026-12-01 Discord: sevgili
 		# olunca ♡ seçenekleri kayboluyordu, evlilik için gönül 85'e çıkmanın tek yolu 20 dk'da bir randevuydu)
 		var fl_left = 600.0 - (now - float(f.get("last_flirt", 0.0)))
 		if fl_left > 0.0:   # bekleme süresinde seçenek kaybolmaz, kalan süreyi söyler
-			opts.append({"label": LazyFx.g("Lang").t("İltifat et ♡ (%d dk sonra)") % ceili(fl_left / 60.0), "cb": func():
-				Hud.msg("Az önce iltifat ettin; biraz zaman geçsin.", Color(1, 0.75, 0.8))})
+			opts.append({"label": Lang.tf("friends_compliment_min", {"fl_left": ceili(fl_left / 60.0)}), "cb": func():
+				Hud.msg("$friends_just_complimented_them_let_some$", Color(1, 0.75, 0.8))})
 		else:
-			opts.append({"label": "İltifat et ♡", "cb": func():
+			opts.append({"label": "$friends_compliment$", "cb": func():
 				f["last_flirt"] = Time.get_unix_time_from_system()
 				var g = {"gururlu": 9, "utangaç": 7, "sıcakkanlı": 6, "neşeli": 5, "ciddi": 3, "alaycı": 1}.get(String(f.get("trait", "")), 4)
 				if b < 50:
@@ -961,75 +961,75 @@ static func _romance_opts(id: String) -> Array:
 				g = maxi(g, 5)   # 2026-11-30 kullanıcı: "flört gönülü 1-2 geliyor, en az 5 yap"
 				f["love"] = mini(100, love + g)
 				Hud.dialog(String(f["name"]), LazyFx.g("Talk").react(f, "compliment"), [])
-				Hud.msg("Gönül %+d (%d/100)" % [g, f["love"]], Color(1, 0.6, 0.75))
+				Hud.msg(Lang.f("friends_affection_100", {"n": g, "love": f["love"]}), Color(1, 0.6, 0.75))
 				_flirt_stage(id)})
 		var night = Game.world and (Game.world.env.time_of_day < 0.24 or Game.world.env.time_of_day > 0.78)
 		if b >= 50:
 			var wk_left = 1200.0 - (now - float(f.get("last_walk", 0.0)))
 			if wk_left > 0.0:
-				opts.append({"label": LazyFx.g("Lang").t("Ay ışığında yürüyüş ♡ (%d dk sonra)") % ceili(wk_left / 60.0), "cb": func():
-					Hud.msg("Yakın zamanda birlikte yürüdünüz; biraz zaman geçsin.", Color(1, 0.75, 0.8))})
+				opts.append({"label": Lang.tf("friends_moonlight_walk_min", {"wk_left": ceili(wk_left / 60.0)}), "cb": func():
+					Hud.msg("$friends_walked_together_recently_let_some$", Color(1, 0.75, 0.8))})
 			elif night:
-				opts.append({"label": "Ay ışığında yürüyüşe çıkalım ♡", "cb": func(): begin_activity(id, "walk")})
+				opts.append({"label": "$friends_lets_take_moonlight_walk$", "cb": func(): begin_activity(id, "walk")})
 			else:
-				opts.append({"label": "Ay ışığında yürüyüş ♡ (gece olmalı)", "cb": func():
-					Hud.msg("Ay ışığında yürüyüş için gece olmasını bekle.", Color(1, 0.75, 0.8))})
+				opts.append({"label": "$friends_moonlight_walk_needs_night$", "cb": func():
+					Hud.msg("$friends_wait_for_nightfall_for_moonlight$", Color(1, 0.75, 0.8))})
 		if rm == "flört":
 			var need = []
 			if love < 60:
-				need.append(Lang.t("gönül %d/60") % love)
+				need.append(Lang.tf("friends_affection_60", {"love": love}))
 			if b < 65:
-				need.append(Lang.t("bağ %d/65") % b)
+				need.append(Lang.tf("friends_bond_65", {"n": b}))
 			if need.is_empty():
-				opts.append({"label": "Çıkma teklif et ♥", "cb": func():
+				opts.append({"label": "$friends_ask_them_out$", "cb": func():
 					if randf() < clampf((love - 40) / 40.0, 0.3, 0.95):
 						f["romance"] = "sevgili"
 						f["since"] = Time.get_unix_time_from_system()
-						log_event(f, "Seninle sevgili oldu")
+						log_event(f, "$friends_became_partner$")
 						Hud.dialog(String(f["name"]), LazyFx.g("Talk").react(f, "date_yes"), [])
-						Hud.banner("SEVGİLİ", "%s ile artık birliktesiniz ♥" % f["name"], Color(1, 0.55, 0.7))
+						Hud.banner("$friends_partners$", Lang.f("friends_now_together", {"who": Lang.who(f)}), Color(1, 0.55, 0.7))
 					else:
 						f["love"] = maxi(0, love - 8)
 						Hud.dialog(String(f["name"]), LazyFx.g("Talk").react(f, "date_no"), [])})
 			else:
-				opts.append({"label": "Çıkma teklifi (henüz değil: %s)" % ", ".join(need), "cb": func():
-					Hud.msg("Önce aranızdaki bağı ve gönlü büyüt: iltifat, gece yürüyüşü, sevdiği hediye, birlikte görev.", Color(1, 0.75, 0.8))})
+				opts.append({"label": Lang.f("friends_ask_out_not_yet", {"need": ", ".join(need)}), "cb": func():
+					Hud.msg("$friends_first_grow_bond_affection_compliments$", Color(1, 0.75, 0.8))})
 	if rm == "sevgili":
 		var dating = now - float(f.get("since", now))
 		var need2 = []
 		if love < 85:
-			need2.append(Lang.t("gönül %d/85") % love)
+			need2.append(Lang.tf("friends_affection_85", {"love": love}))
 		if b < 85:
-			need2.append(Lang.t("bağ %d/85") % b)
+			need2.append(Lang.tf("friends_bond_85", {"n": b}))
 		if dating < 1800.0:
-			need2.append(Lang.t("birlikte %d dk daha") % int((1800.0 - dating) / 60.0))
+			need2.append(Lang.tf("friends_more_min_together", {"dating": int((1800.0 - dating) / 60.0)}))
 		if spouse_id() != "":
-			need2.append(Lang.t("zaten evlisin"))
+			need2.append(Lang.t("$friends_youre_already_married$"))
 		if Wedding.pending():
 			if String(pr()["wedding"].get("id", "")) == id:
-				opts.append({"label": "Tören alanını haritada göster 💍", "cb": func(): Wedding.mark()})
+				opts.append({"label": "$friends_show_ceremony_site_map$", "cb": func(): Wedding.mark()})
 		elif need2.is_empty():
-			opts.append({"label": "Evlenme teklif et 💍", "cb": func(): _marry(id)})
+			opts.append({"label": "$friends_propose$", "cb": func(): _marry(id)})
 		else:
-			opts.append({"label": "Evlilik (henüz değil: %s)" % ", ".join(need2), "cb": func():
-				Hud.msg("Evlilik için sevgili olarak zaman geçirin; gönül ve bağ 85'e ulaşsın.", Color(1, 0.75, 0.8))})
+			opts.append({"label": Lang.f("friends_marriage_not_yet", {"need2": ", ".join(need2)}), "cb": func():
+				Hud.msg("$friends_for_marriage_spend_time_as$", Color(1, 0.75, 0.8))})
 		opts.append(_date_opt(id))
-		opts.append({"label": "Ayrıl", "cb": func(): break_up(id, false)})
+		opts.append({"label": "$friends_break_up$", "cb": func(): break_up(id, false)})
 	elif rm == "eş":
 		opts.append_array(HomeLife.spouse_opts(id))
 		if now >= float(pr().get("lohusa", 0.0)):   # doğumun hemen ardından dinlenir
 			opts.append(_date_opt(id))
 		var due = float(pr().get("baby_due", 0.0))
 		if due <= 0.0:
-			opts.append({"label": "Çocuk sahibi olalım", "cb": func():
+			opts.append({"label": "$friends_lets_have_child$", "cb": func():
 				pr()["baby_due"] = Time.get_unix_time_from_system() + randf_range(480.0, 900.0)
 				Hud.dialog(String(f["name"]), LazyFx.g("Talk").react(f, "baby"), [])})
-		opts.append({"label": "Boşan", "cb": func():
+		opts.append({"label": "$friends_divorce$", "cb": func():
 			f["romance"] = ""
 			pr()["spouse"] = ""
 			pr()["baby_due"] = 0.0
 			pr()["birth_wait"] = 0.0
-			log_event(f, "Senden boşandı")
+			log_event(f, "$friends_divorced$")
 			add_bond(id, -60)})
 	return opts
 
@@ -1038,9 +1038,9 @@ static func _romance_opts(id: String) -> Array:
 static func _date_opt(id: String) -> Dictionary:
 	var left := 1200.0 - (Time.get_unix_time_from_system() - float(all()[id].get("last_walk", 0.0)))
 	if left <= 0.0:
-		return {"label": "Randevuya çıkalım ♡", "cb": func(): begin_activity(id, "date")}
-	return {"label": LazyFx.g("Lang").t("Randevu ♡ (%d dk sonra)") % ceili(left / 60.0), "cb": func():
-		Hud.msg("Yakın zamanda birlikte vakit geçirdiniz; biraz zaman geçsin.", Color(1, 0.75, 0.8))}
+		return {"label": "$friends_lets_go_date$", "cb": func(): begin_activity(id, "date")}
+	return {"label": Lang.tf("friends_date_min_2", {"n": ceili(left / 60.0)}), "cb": func():
+		Hud.msg("$friends_spent_time_together_recently_let$", Color(1, 0.75, 0.8))}
 
 
 ## Bu kişi şu an oyuncuyla dışarıda mı (yemek, yürüyüş, randevu)
@@ -1053,8 +1053,8 @@ static func _flirt_stage(id: String) -> void:
 	var f: Dictionary = all()[id]
 	if romance_of(id) == "" and int(f.get("love", 0)) >= 30 and romance_age_ok(f):
 		f["romance"] = "flört"
-		log_event(f, "Aranızda bir şeyler başladı")
-		Hud.banner("FLÖRT", "%s ile aranızda bir şeyler başlıyor..." % f["name"], Color(1, 0.65, 0.8))
+		log_event(f, "$friends_something_started_between$")
+		Hud.banner("$friends_flirting$", Lang.f("friends_something_starting_between", {"who": Lang.who(f)}), Color(1, 0.65, 0.8))
 
 
 static func _marry(id: String) -> void:
@@ -1064,11 +1064,11 @@ static func _marry(id: String) -> void:
 		return
 	if Wedding.plan(id):
 		# gerçek tören: konuklar toplanır, nikâhı Kage / klan büyüğü kıyar (evlilik törenin sonunda kesinleşir)
-		log_event(f, "Evlenme teklifini kabul etti")
-		Hud.dialog(String(f["name"]), "...Evet! Evet, tabii ki! Herkese haber salıyorum; tören alanında buluşalım. Gelinliğimi... yani, hazırlanmam lazım!" if String(f.get("look", {}).get("gender", "m")) == "f" else "...Evet. Seninle bir ömür. Herkese haber salıyorum; tören alanında buluşalım.", [])
+		log_event(f, "$friends_accepted_proposal$")
+		Hud.dialog(String(f["name"]), "$friends_yes_yes_course_im_telling$" if String(f.get("look", {}).get("gender", "m")) == "f" else "$friends_yes_lifetime_with_im_telling$", [])
 		return
 	wed_done(id)   # kaçak hayatı: tören yok
-	Hud.banner("DÜĞÜN", "%s ile evlendiniz ♥" % f["name"], Color(1, 0.6, 0.75))
+	Hud.banner("$friends_wedding$", Lang.f("friends_married", {"who": Lang.who(f)}), Color(1, 0.6, 0.75))
 
 
 ## Evlilik kesinleşir (törenin sonunda)
@@ -1081,8 +1081,8 @@ static func wed_done(id: String) -> void:
 	pr()["spouse"] = id
 	pr().erase("wedding")
 	pr()["home_away"] = 0.0
-	log_event(f, "Seninle evlendi")
-	f["news"] = "Evliliğimizin ilk günü! Köyde herkes bizden bahsediyor."
+	log_event(f, "$friends_married_3$")
+	f["news"] = "$friends_first_day_our_marriage_everyone$"
 	add_bond(id, 15, true)
 
 
@@ -1109,16 +1109,16 @@ static func _baby_tick() -> void:
 		if door == Vector3.INF or Orgs.is_rogue() or not available(sp):
 			var k0 = birth()   # ev yok / kaçak hayatı: sahnesiz
 			if not k0.is_empty():
-				Hud.banner("BİR %s OLDU!" % ("KIZINIZ" if k0["gender"] == "f" else "OĞLUNUZ"), "%s dünyaya geldi ♥" % k0["name"], Color(1, 0.75, 0.8))
+				Hud.banner(Lang.f("friends_its", {"gender": ("$FRIENDS_DAUGHTER$" if k0["gender"] == "f" else "$friends_son$")}), Lang.f("friends_was_born", {"who": Lang.who(k0)}), Color(1, 0.75, 0.8))
 			return
 		pr()["birth_wait"] = now
 		sp["party"] = false   # takımdaysa doğum için eve döner (takımda kalırsa evde olmaz, doğum sahnesi hiç gelmezdi)
 		if is_instance_valid(HomeLife.cur) and HomeLife.labor_here():
-			Hud.banner("DOĞUM BAŞLADI", "%s sancılandı, ebe geldi!" % sp["name"], Color(1, 0.75, 0.8))
+			Hud.banner("$friends_labour_has_begun$", Lang.f("friends_went_into_labor_midwife_here", {"who": Lang.who(sp)}), Color(1, 0.75, 0.8))
 			return
-		pr()["waypoint"] = [door.x, door.y, door.z, "Evin (doğum!)"]
+		pr()["waypoint"] = [door.x, door.y, door.z, "$friends_home_birth$"]
 		pr()["track"] = "waypoint"
-		Hud.banner("DOĞUM BAŞLADI", "%s sancılandı, ebe evde. Eve koş!" % sp["name"], Color(1, 0.75, 0.8))
+		Hud.banner("$friends_labour_has_begun$", Lang.f("friends_has_gone_into_labour_midwife", {"who": Lang.who(sp)}), Color(1, 0.75, 0.8))
 		return
 	if is_instance_valid(HomeLife.cur) and HomeLife.labor_here():
 		return   # evdeydin (bir sahne bitmesini bekliyordu): doğum şimdi evde
@@ -1126,7 +1126,7 @@ static func _baby_tick() -> void:
 		var k1 = birth()
 		if not k1.is_empty():
 			pr()["lohusa"] = now + 1800.0
-			Hud.msg("%s sensiz doğdu. %s evde seni bekliyor." % [String(k1["name"]).split(" ")[-1], sp["name"]], Color(1, 0.8, 0.85), 7.0)
+			Hud.msg(Lang.f("friends_was_born_without_there_waiting", {"who": Lang.who(k1, true), "who2": Lang.who(sp)}), Color(1, 0.8, 0.85), 7.0)
 			add_bond(spouse_id(), -4, true)
 
 
@@ -1153,7 +1153,7 @@ static func birth() -> Dictionary:
 	LazyFx.g("KidLife").kid_id(kid)
 	LazyFx.g("KidLife").ensure(kid)   # kalıtım: saç / ten / göz / klan / doğa iki ebeveynden
 	pr()["children"].append(kid)
-	log_event(sp, "%s adında bir %s oldu (seninle)" % [kid["name"], "kızınız" if fem else "oğlunuz"])
+	log_event(sp, Lang.f("friends_had_named_with", {"who": Lang.who(kid), "fem": "$friends_daughter$" if fem else "$friends_son_2$"}))
 	return kid
 
 
@@ -1181,7 +1181,7 @@ static func _rank_of(v: Node, age: String) -> int:
 	# 2026-12-13 Discord: bazıları yanlış rütbeyle tanışıyordu (tüm görünüm yazılarında "jonin" / "chunin" aranıyordu; set adları
 	# karışıyordu). Önce kişinin kendi kıyafet arketipi ve ad etiketi ("Iwa Jōnin") — bunlar ne diyorsa o
 	var arch := String(v.get("oarch")) if v.get("oarch") != null else ""
-	var disp := String(v.get("display")) if v.get("display") != null else ""
+	var disp := Lang.src(String(v.get("display"))) if v.get("display") != null else ""
 	if arch == "jonin" or disp.ends_with("Jōnin") or _is_anbu(v):
 		return 2
 	if arch == "chunin" or disp.ends_with("Chūnin") or disp.ends_with("Chunin"):
@@ -1300,17 +1300,17 @@ static func _meet(v, name_over := "", silent := false) -> void:
 	fs[id] = {"name": given, "role": v.role, "ninja": true, "look": _ser(lk), "bond": start, "village": vil, "party": false,
 		"last_talk": Time.get_unix_time_from_system(), "element": ELS.pick_random(), "clan": clan, "eye": eye, "rank": rank,
 		"family": _family(clan, female, rank), "status": "", "log": [], "news": "", "anbu": is_anbu,
-		"title": ("%s klanı" % ClanWorld.clan_name(clan)) if clan != "" else "%s ninjası" % String(Game.village(Progress.home()).get("name", "Köy"))}
+		"title": (Lang.f("friends_clan", {"clan": ClanWorld.clan_name(clan)})) if clan != "" else Lang.f("friends_ninja", {"who": String(Game.village(Progress.home()).get("name", "$misc_village$"))})}
 	if v.role == "nurse" or (v.role == "job" and String(v.job) in ["heal", "supply", "stretcher", "chart", "rounds"]):
 		# iryō-nin (hastane / sahra şifacısı): dost olunca da şifacı kalır (unvan, iryō-nin kıyafeti, Shōsen) — 2026-12-08 Discord
 		fs[id]["medic"] = true
-		fs[id]["title"] = "Iryō-nin (%s)" % String(Game.village(Progress.home()).get("name", "Köy"))
+		fs[id]["title"] = "Iryō-nin (%s)" % String(Game.village(Progress.home()).get("name", "$misc_village$"))
 	if v.has_meta("rogue_npc") or String(v.look.get("band_style", "")) == "slashed":
 		# sığınaktaki kaçak: köy rütbesi, köy ailesi yok; rütbesi Bingo Kitabı sınıfı (Nukenin)
 		fs[id]["rogue"] = true
 		fs[id]["family"] = []
 		fs[id]["village"] = String(v.look.get("village", Progress.home()))
-		fs[id]["title"] = "Kaçak ninja (%s)" % String(Game.village(fs[id]["village"]).get("name", "?"))
+		fs[id]["title"] = Lang.f("friends_rogue_ninja", {"who": String(Game.village(fs[id]["village"]).get("name", "?"))})
 		# yolda tanıştığın kaçak sığınaktaki ateş başına yerleşir (boş yer varsa)
 		if not v.has_meta("site_key"):
 			for k in 4:
@@ -1347,7 +1347,7 @@ static func _meet(v, name_over := "", silent := false) -> void:
 			v.say(LazyFx.g("Talk").react(fs[id], "meet"), 5.0)
 	else:
 		Hud.dialog(given, LazyFx.g("Talk").react(fs[id], "meet"), [])
-	Hud.msg("Yeni tanıdık: %s (Tab > İlişkiler)" % given, Color(0.6, 1.0, 0.7))
+	Hud.msg(Lang.f("friends_new_acquaintance_tab_relationships", {"given": given}), Color(0.6, 1.0, 0.7))
 
 
 ## Sahnede olmayan kalıcı biriyle tanışma (gezen köy takımlarının üyeleri): dost kaydı açar, kimliği döner
@@ -1366,9 +1366,9 @@ static func add_person(given: String, look: Dictionary, rank: int, role: String,
 	fs[id] = {"name": given, "role": role, "ninja": true, "look": _ser(lk), "bond": clampi(rep / 10, -25, 20), "village": village, "party": false,
 		"last_talk": Time.get_unix_time_from_system(), "element": ELS.pick_random(), "clan": "", "eye": [0, 0], "rank": rank,
 		"family": _family("", female, rank), "status": "", "log": [], "news": "",
-		"title": title if title != "" else "%s ninjası" % String(Game.village(village).get("name", "Köy")),
+		"title": title if title != "" else Lang.f("friends_ninja", {"who": String(Game.village(village).get("name", "$misc_village$"))}),
 		"home": [snappedf(pos.x, 0.1), snappedf(pos.y, 0.1), snappedf(pos.z, 0.1)]}
-	Hud.msg("Yeni tanıdık: %s (Tab > İlişkiler)" % given, Color(0.6, 1.0, 0.7))
+	Hud.msg(Lang.f("friends_new_acquaintance_tab_relationships", {"given": given}), Color(0.6, 1.0, 0.7))
 	return id
 
 
@@ -1376,13 +1376,13 @@ static func add_person(given: String, look: Dictionary, rank: int, role: String,
 static func forget_block(id: String) -> String:
 	var f: Dictionary = all().get(id, {})
 	if f.is_empty():
-		return "Bu kişi zaten listende yok."
+		return "$friends_this_person_isnt_list$"
 	if romance_of(id) == "eş":
-		return "Eşini unutamazsın."
+		return "$friends_cant_forget_spouse$"
 	if f.get("pupil", false):
-		return "Öğrencini unutamazsın (öğrenci takımından ayrılınca)."
+		return "$friends_cant_forget_student_until_they$"
 	if String(f.get("squad_key", "")) == "sensei" or String(f.get("role", "")) == "teacher":
-		return "Takım hocanı unutamazsın."
+		return "$friends_cant_forget_teams_teacher$"
 	return ""
 
 
@@ -1394,7 +1394,7 @@ static func forget(id: String) -> void:
 	for n in Engine.get_main_loop().get_nodes_in_group("talkers") if Engine.get_main_loop() else []:
 		if is_instance_valid(n) and String(n.get_meta("friend_id", "")) == id:
 			n.remove_meta("friend_id")
-	Hud.msg("%s ilişkiler listenden silindi." % nm, Color(0.8, 0.8, 0.85))
+	Hud.msg(Lang.f("friends_was_removed_from_relationships_list", {"who": nm}), Color(0.8, 0.8, 0.85))
 
 
 static func set_party(id: String, on: bool) -> bool:
@@ -1403,21 +1403,21 @@ static func set_party(id: String, on: bool) -> bool:
 		return false
 	if on:
 		if not available(f):
-			var why = "şu an köyde değil"
+			var why = "$friends_not_village_right_now$"
 			if Orgs.is_rogue() and not is_rogue(f):
-				why = "kaçak birinin takımına girmez (köyüne bağlı)"
+				why = "$friends_wont_join_rogues_team_loyal$"
 			elif Time.get_unix_time_from_system() < float(f.get("away", 0.0)):
-				why = "şu an uzakta (görevde ya da yaralı)"
+				why = "$friends_away_right_now_mission_or$"
 			Hud.msg("%s %s." % [f["name"], why], Color(1, 0.7, 0.4))
 			return false
 		if party_ids().size() >= party_max():
-			Hud.msg("Takımın dolu (en fazla %d kişi). Önce birini köyde beklet." % party_max(), Color(1, 0.7, 0.4))
+			Hud.msg(Lang.f("friends_team_full_max_first_have", {"party_max": party_max()}), Color(1, 0.7, 0.4))
 			return false
 		f["party"] = true
-		Hud.msg("%s takımına katıldı!" % f["name"], Color(0.6, 1.0, 0.7))
+		Hud.msg(Lang.f("friends_joined_team", {"who": Lang.who(f)}), Color(0.6, 1.0, 0.7))
 	else:
 		f["party"] = false
-		Hud.msg("%s köyde bekleyecek." % f["name"], Color(0.7, 0.9, 1.0))
+		Hud.msg(Lang.f("friends_will_wait_village", {"who": Lang.who(f)}), Color(0.7, 0.9, 1.0))
 	return true
 
 
@@ -1427,9 +1427,9 @@ static func on_player_defect() -> void:
 		var f: Dictionary = all()[id]
 		f["party"] = false
 		add_bond(id, -35 if int(f["bond"]) < 60 else -20, true)
-		log_event(f, "Köyden kaçmana çok kızdı")
+		log_event(f, "$friends_very_angry_that_fled_village$")
 	if not all().is_empty():
-		Hud.msg("Köydeki dostların kaçışını duydu. Çoğu sana küstü.", Color(1, 0.55, 0.5), 5.0)
+		Hud.msg("$friends_friends_village_heard_about_desertion$", Color(1, 0.55, 0.5), 5.0)
 
 
 static func on_player_pardon() -> void:
@@ -1554,13 +1554,13 @@ func _life_event() -> void:
 			f["rank"] = rank + 1
 			if f.get("rogue", false):
 				# kaçağın köy terfisi olmaz: Bingo Book'taki sınıfı yükselir (başına konan ödül artar)
-				log_event(f, "Bingo Book'ta %s oldu" % rank_label(f))
-				f["news"] = "Bingo Book'ta adım yükselmiş: artık %s. Başıma konan ödül arttı, gözünü dört aç." % rank_label(f)
-				Hud.msg("Haber: %s artık %s" % [f["name"], rank_label(f)], Color(0.95, 0.6, 0.5), 5.0)
+				log_event(f, Lang.f("friends_became_bingo_book", {"rank_label": rank_label(f)}))
+				f["news"] = Lang.f("friends_my_names_moved_up_bingo", {"rank_label": rank_label(f)})
+				Hud.msg(Lang.f("friends_news_now", {"who": Lang.who(f), "rank_label": rank_label(f)}), Color(0.95, 0.6, 0.5), 5.0)
 			else:
-				log_event(f, "%s oldu" % RANKS[rank + 1])
-				f["news"] = "Duydun mu? Artık %s oldum! Yeleği giyince insan bir tuhaf oluyor." % RANKS[rank + 1]
-				Hud.msg("Haber: %s %s oldu!" % [f["name"], RANKS[rank + 1]], Color(0.6, 1.0, 0.75), 5.0)
+				log_event(f, Lang.f("friends_became", {"rank": RANKS[rank + 1]}))
+				f["news"] = Lang.f("friends_did_hear_im_now_wearing", {"rank": RANKS[rank + 1]})
+				Hud.msg(Lang.f("friends_news_became", {"who": Lang.who(f), "rank": RANKS[rank + 1]}), Color(0.6, 1.0, 0.75), 5.0)
 		elif r < defect_p + 0.33 and randf() < 0.4 and not spouse and rank >= 1 and romance_of(id) == "" and not likes_you(f) and not String(f.get("kin", "")) in ["baba", "anne"] and LazyFx.g("Lineage").gen_of(f) == 0 and Aging.person_years(f) >= LazyFx.g("Lineage").WED_AGE:   # evlilik: arada bir (eskiden olayların %12si)
 			var fem = String(f["look"].get("gender", "m")) == "f"
 			# kimi zaman tanıdığın başka bir dostla evlenir (ikisi de bekâr, karşı cins, aynı köy, sana gönlü olmayan)
@@ -1576,9 +1576,9 @@ func _life_event() -> void:
 			var sc = String(vclans.pick_random()) if not vclans.is_empty() and randf() < 0.45 else ""
 			var sp = ClanWorld.person_name(sc, not fem) if sc != "" else "%s %s" % [String(Missions.BB_FAMILY.pick_random()), (ClanWorld.GIVEN_M if fem else ClanWorld.GIVEN_F).pick_random()]
 			fam.append({"rel": "Kocası" if fem else "Karısı", "name": sp, "alive": true, "clan": sc})
-			log_event(f, "%s ile evlendi" % sp)
-			f["news"] = "%s ile evlendim! Düğüne gelemedin ama hediyeni bekliyorum, haha." % sp
-			Hud.msg("Haber: %s, %s ile evlendi." % [f["name"], sp], Color(1, 0.85, 0.6), 5.0)
+			log_event(f, Lang.f("friends_married_2", {"text": sp}))
+			f["news"] = Lang.f("friends_i_married_couldnt_make_wedding", {"text": sp})
+			Hud.msg(Lang.f("friends_news_married", {"who": Lang.who(f), "text": sp}), Color(1, 0.85, 0.6), 5.0)
 		elif r < defect_p + 0.52 and spouse and fam.filter(func(m): return String(m["rel"]) in ["Oğlu", "Kızı"]).size() < 3:
 			var kf = randf() < 0.5
 			var sur = String(f["name"]).split(" ")[0] if " " in String(f["name"]) else String(Missions.BB_FAMILY.pick_random())
@@ -1589,37 +1589,37 @@ func _life_event() -> void:
 					sclan = String(m2.get("clan", ""))
 			var kid = {"rel": "Kızı" if kf else "Oğlu", "name": kn, "alive": true, "born": now}
 			if sclan != "" and String(f.get("clan", "")) != "" and sclan != String(f["clan"]):
-				kid["mix"] = "%s × %s melezi" % [ClanWorld.clan_name(String(f["clan"])), ClanWorld.clan_name(sclan)]
+				kid["mix"] = Lang.f("friends_hybrid", {"clan": ClanWorld.clan_name(String(f["clan"])), "clan2": ClanWorld.clan_name(sclan)})
 			fam.append(kid)
 			for m3 in fam:   # eşi de tanıdığınsa çocuk onun ailesine de yazılır (aynı kayıt)
 				if String(m3["rel"]) in ["Karısı", "Kocası"] and fs.has(String(m3.get("fid", ""))):
 					(fs[String(m3["fid"])]["family"] as Array).append(kid)
-			log_event(f, "%s adında bir %s oldu" % [kn, "kızı" if kf else "oğlu"])
-			f["news"] = "Bir %s oldu! Adı %s. Bir gün akademiye gidecek." % ["kızım" if kf else "oğlum", kn]
-			Hud.msg("Haber: %s'in bir %s oldu." % [f["name"], "kızı" if kf else "oğlu"], Color(1, 0.85, 0.6), 5.0)
+			log_event(f, Lang.f("friends_had_named", {"text": kn, "text2": "kızı" if kf else "oğlu"}))
+			f["news"] = Lang.f("friends_i_had_their_name_one", {"text": "$friends_my_daughter$" if kf else "$friends_my_son$", "text2": kn})
+			Hud.msg(Lang.f("friends_news_had", {"who": Lang.who(f), "text": "kızı" if kf else "oğlu"}), Color(1, 0.85, 0.6), 5.0)
 		elif r < defect_p + 0.7:
 			f["away"] = now + randf_range(300.0, 600.0)
-			log_event(f, "Uzun bir göreve çıktı")
-			f["news"] = "Görevden yeni döndüm. Sınırda işler karışık, haberin olsun."
-			Hud.msg("Haber: %s uzun bir göreve çıktı." % f["name"], Color(0.7, 0.85, 1.0))
+			log_event(f, "$friends_left_long_mission$")
+			f["news"] = "$friends_i_just_got_back_from$"
+			Hud.msg(Lang.f("friends_news_left_long_mission", {"who": Lang.who(f)}), Color(0.7, 0.85, 1.0))
 		elif r < defect_p + 0.8 and close:
-			injure(id, "Görevde yaralandı")   # hastanede yatar: başucuna gidebilirsin
+			injure(id, "$friends_injured_mission$")   # hastanede yatar: başucuna gidebilirsin
 		elif r < defect_p + 0.8:
 			f["away"] = now + 300.0
-			log_event(f, "Görevde yaralandı, hastanede")
-			f["news"] = "Hastaneden çıktım. Bir dahaki sefere kimseye sırtımı dönmeyeceğim."
-			Hud.msg("Haber: %s görevde yaralandı, hastanede yatıyor." % f["name"], Color(1, 0.75, 0.5))
+			log_event(f, "$friends_injured_mission_hospital$")
+			f["news"] = "$friends_im_out_hospital_next_time$"
+			Hud.msg(Lang.f("friends_news_was_injured_mission_hospital", {"who": Lang.who(f)}), Color(1, 0.75, 0.5))
 		elif r < defect_p + 0.81 and not close:
-			LazyFx.g("KinDrama").slain_far(id, "Bir görevde öldü")
+			LazyFx.g("KinDrama").slain_far(id, "$friends_died_mission_2$")
 		else:
 			var alive = fam.filter(func(m): return m.get("alive", true) and String(m["rel"]) in ["Babası", "Annesi"])
 			if not alive.is_empty():
 				var m: Dictionary = alive.pick_random()
 				m["alive"] = false
 				f["grief"] = true
-				log_event(f, "%s (%s) bir görevde öldü" % [m["name"], String(m["rel"]).to_lower()])
-				f["news"] = "%s... bir görevden dönmedi. Bu köy için savaştı. Ben de öyle yapacağım... sanırım." % m["name"]
-				Hud.msg("Haber: %s'in %s bir görevde hayatını kaybetti." % [f["name"], String(m["rel"]).to_lower()], Color(0.8, 0.8, 0.9), 5.0)   # tam sözcük ("babası"): kırpınca Türkçede "babas", İngilizcede çevrilmeden kalıyordu
+				log_event(f, Lang.f("friends_died_mission", {"who": Lang.who(m), "rel": Lang.low(String(m["rel"]))}))
+				f["news"] = Lang.f("friends_didnt_come_back_from_mission", {"who": Lang.who(m)})
+				Hud.msg(Lang.f("friends_news_lost_their_life_mission", {"who": Lang.who(f), "rel": Lang.low(String(m["rel"]))}), Color(0.8, 0.8, 0.9), 5.0)   # tam sözcük ("babası"): kırpınca Türkçede "babas", İngilizcede çevrilmeden kalıyordu
 	# köyden kimi zaman tanımadığın ninjalar da kaçar (Bingo Kitabı'na girer)
 	if randf() < 0.03 and not WorldPeople.bingo_from_world(Progress.home()).is_empty():
 		pass   # dünyadan gerçek biri kaçtı (haber WorldPeople.defect'te)
@@ -1628,9 +1628,9 @@ func _life_event() -> void:
 		var hv = Progress.home()
 		e["village"] = hv
 		e["look"]["village"] = hv
-		e["crimes"].append("%s köyünden kaçtı" % Game.village(hv).get("name", hv))
+		e["crimes"].append(Lang.f("friends_fled_from", {"who": Game.village(hv).get("name", hv)}))
 		Missions._bingo()["list"].append(e)
-		Hud.msg("Haber: köyden bir ninja kaçtı — %s (Bingo Kitabı)" % e["name"], Color(1, 0.6, 0.5), 5.0)
+		Hud.msg(Lang.f("friends_news_ninja_has_deserted_village", {"who": Lang.who(e)}), Color(1, 0.6, 0.5), 5.0)
 
 
 ## Dost köyden kaçar: takımdan ayrılır, Bingo Kitabı'na girer (yakalarsan öldürmek ya da affettirmek sana kalmış değil: o artık kaçak)
@@ -1638,13 +1638,13 @@ func _defect(id: String) -> void:
 	var f: Dictionary = all()[id]
 	f["status"] = "kaçak"
 	f["rogue"] = true   # rütbesi Nukenin olur, köy haberleri/sohbetleri biter
-	f["title"] = "Kaçak ninja"
+	f["title"] = "$friends_rogue_ninja_2$"
 	f["news"] = ""
 	f["party"] = false
 	var rank = int(f.get("rank", 0))
 	var e: Dictionary = Missions._bb_new(["C", "B", "A", "S"][rank])
 	e["name"] = String(f["name"])
-	e["alias"] = ["Dönek", "Kayıp Gölge", "Kırık Bant", "Yalnız Kurt"].pick_random()
+	e["alias"] = ["$friends_turncoat$", "$friends_lost_shadow$", "$friends_broken_band$", "$friends_lone_wolf$"].pick_random()
 	e["village"] = String(f.get("village", Progress.home()))
 	# kimliği (yüz, saç, ten, cinsiyet) kendisinin; kıyafeti artık kaçak kıyafeti (_bb_new'in rogue seti) — chūnin yeleğiyle gezmez
 	var lk = look_of(f)
@@ -1660,22 +1660,22 @@ func _defect(id: String) -> void:
 		e["clan"] = f["clan"]
 	else:
 		e.erase("clan")
-	e["crimes"] = ["%s köyünden kaçtı" % Game.village(e["village"]).get("name", e["village"]),
-		"Eskiden senin %s idi" % level_name(maxi(0, int(f["bond"]))).to_lower()]
+	e["crimes"] = [Lang.f("friends_fled_from", {"who": Game.village(e["village"]).get("name", e["village"])}),
+		Lang.f("friends_used_be", {"bond": Lang.low(level_name(maxi(0, int(f["bond"]))))})]
 	if int(f["bond"]) <= -30:
-		e["crimes"].append("Sana kin besliyor")
+		e["crimes"].append("$friends_holds_grudge_against$")
 	e["friend_id"] = id
 	if String(f.get("wid", "")) != "":
 		e["person_id"] = String(f["wid"])   # dünyadaki kaydı da aynı kişi
 	Missions._bingo()["list"].append(e)
 	WorldDay.friend_sync(f)
-	log_event(f, "Köyden kaçtı — artık Bingo Kitabı'nda")
-	Hud.banner("%s KÖYDEN KAÇTI" % String(f["name"]).to_upper(), "Bandını çizip gitti. Artık Bingo Kitabı'nda bir kaçak.", Color(1, 0.45, 0.4))
+	log_event(f, "$friends_deserted_village_now_bingo_book$")
+	Hud.banner(Lang.f("friends_has_deserted_village", {"who": String(f["name"]).to_upper()}), "$friends_they_slashed_their_headband_left$", Color(1, 0.45, 0.4))
 
 
 ## Dost gözünün önünde öldü: kalıcı. Mangekyō: yanında ölen dost da gözü uyandırır (yakın birini kendi elinle öldürmenin yanında).
 func _die_in_battle(id: String, n: Node) -> void:
-	LazyFx.g("KinDrama").slain(id, n, [], Game.player.global_position, "Senin yanında savaşırken öldü")
+	LazyFx.g("KinDrama").slain(id, n, [], Game.player.global_position, "$friends_died_fighting_at_side$")
 
 
 
@@ -1788,7 +1788,7 @@ func _visit(dt: float) -> void:
 	visitor = _spawn_npc(id, Game.player.global_position + d, true)
 	visit_t = 0.0
 	var b = int(f["bond"])
-	Hud.msg(("%s seni gördü, yanına geliyor." if b >= 0 else "%s sana doğru geliyor... pek dostça görünmüyor.") % f["name"], level_color(b))
+	Hud.msg(Lang.f("friends_saw_coming_over" if b >= 0 else "friends_coming_toward_doesnt_look_friendly", {"who": Lang.who(f)}), level_color(b))
 
 
 ## Amegakure'nin üç yetimi birlikte gezer (WorldAkatsuki yürütür): tanıdık olsalar da ziyaretçi olarak tek başına gelmezler
@@ -1837,7 +1837,7 @@ func _spawn_npc(id: String, at: Vector3, walk: bool) -> Villager:
 		var ek: Array = f.get("eye", [0, 0])
 		r.eye_kind = int(ek[0])
 		r.eye_lvl = int(ek[1])
-		r.lines_override = ClanWorld.LORE.get(r.clan, ["Köyümüzü korumak görevimiz."])
+		r.lines_override = ClanWorld.LORE.get(r.clan, ["$friends_protecting_our_village_our_duty$"])
 		vg = r
 	else:
 		vg = Villager.new()
@@ -1908,22 +1908,22 @@ static func show_on_map(id: String) -> void:
 	if Orgs.is_rogue() and not f0.is_empty() and String(f0.get("status", "")) == "" and not is_rogue(f0):
 		if LazyFx.g("KinDrama").is_family(id) and HomeLife.door_pos() != Vector3.INF:
 			var hd: Vector3 = HomeLife.door_pos()
-			Game.profile["waypoint"] = [hd.x, hd.y, hd.z, LazyFx.g("Lang").t("Evin (gece gizlice)")]
+			Game.profile["waypoint"] = [hd.x, hd.y, hd.z, LazyFx.g("Lang").t("$friends_home_sneak_at_night$")]
 			Game.profile["track"] = "waypoint"
 			Game.profile.erase("find_friend")
-			Hud.msg(LazyFx.g("Lang").t("Kaçaksın: %s seni köyde açıkta görmez. Ailenle ancak gece evinde, gizlice buluşabilirsin; evin işaretlendi.") % String(f0["name"]), Color(0.95, 0.8, 0.5), 7.0)
+			Hud.msg(Lang.tf("friends_rogue_wont_meet_out_open", {"who": Lang.who(f0)}), Color(0.95, 0.8, 0.5), 7.0)
 		else:
-			Hud.msg(LazyFx.g("Lang").t("Kaçaksın: %s köyde kaldı ve artık seninle görüşmüyor.") % String(f0["name"]), Color(1, 0.7, 0.5), 6.0)
+			Hud.msg(Lang.tf("friends_rogue_stayed_village_no_longer", {"who": Lang.who(f0)}), Color(1, 0.7, 0.5), 6.0)
 		return
 	var p = where(id)
 	if p == Vector3.INF:
 		var ff: Dictionary = all().get(id, {})
-		Hud.msg("%s görevde, köy dışında. Yolda karşılaşabilirsin." % ff.get("name", "") if job_of(ff) == "görev" and String(ff.get("status", "")) == "" else "Nerede olduğunu bilmiyorsun.", Color(1, 0.7, 0.4))
+		Hud.msg(Lang.f("friends_mission_outside_village_might_run", {"who": Lang.who(ff)}) if job_of(ff) == "görev" and String(ff.get("status", "")) == "" else "$friends_dont_know_where_they$", Color(1, 0.7, 0.4))
 		return
-	Game.profile["waypoint"] = [p.x, p.y, p.z, "Dost: %s" % all()[id]["name"]]
+	Game.profile["waypoint"] = [p.x, p.y, p.z, Lang.f("friends_friend", {"all": all()[id]["name"]})]
 	Game.profile["track"] = "waypoint"
 	Game.profile["find_friend"] = id
-	Hud.msg("%s haritada işaretlendi (ışık sütunu). L: görev / diğer hedeflere geri dön." % all()[id]["name"], Color(0.6, 1.0, 0.75))
+	Hud.msg(Lang.f("friends_marked_map_light_pillar_l", {"all": all()[id]["name"]}), Color(0.6, 1.0, 0.75))
 
 
 
@@ -1943,19 +1943,19 @@ static func where_text(id: String) -> String:
 	if st == "hapiste":
 		return LazyFx.g("Lang").t("hapiste")
 	if f.get("party", false):
-		return LazyFx.g("Lang").t("takımında, yanında")
+		return LazyFx.g("Lang").t("$friends_team_beside$")
 	if f.get("abducted", false):
-		return LazyFx.g("Lang").t("kaçırıldı")
+		return LazyFx.g("Lang").t("$friends_kidnapped$")
 	if Orgs.is_rogue() and st == "" and LazyFx.g("KinDrama").is_family(id):
-		return LazyFx.g("Lang").t("köyde — gece gizlice evine uğrayabilirsin")
+		return LazyFx.g("Lang").t("$friends_village_can_secretly_visit_their$")
 	if not available(f):
 		# tanıdıklar listesiyle aynı kural: yara bu ayrılışınki mi (iyileşip sonra göreve çıkanda eski yara kaydı kalıyordu: Aile sekmesi
 		# "hastanede", liste "görevde" diyordu — Discord yaparque.png)
-		return LazyFx.g("Lang").t("hastanede") if in_hospital(f) else LazyFx.g("Lang").t("köy dışında (görev)")
-	return LazyFx.g("Lang").t(String(JOB_NAMES.get(job_of(f), "Evde")).to_lower()) + LazyFx.g("Lang").t("  (tıkla: haritada göster)")
+		return LazyFx.g("Lang").t("hastanede") if in_hospital(f) else LazyFx.g("Lang").t("$friends_outside_village_mission$")
+	return LazyFx.g("Lang").t(Lang.low(String(JOB_NAMES.get(job_of(f), "$friends_at_home$")))) + LazyFx.g("Lang").t("$friends_click_show_map$")
 
 
-const JOB_NAMES := {"nöbet": "Kapıda nöbette", "antrenman": "Antrenmanda", "evde": "Evde", "görev": "Görevde (köy dışında)", "hastane": "Hastanede", "dükkân": "Dükkânında çalışıyor"}
+const JOB_NAMES := {"nöbet": "$friends_watch_at_gate$", "antrenman": "$friends_training$", "evde": "$friends_at_home$", "görev": "$friends_mission_outside_village$", "hastane": "$friends_at_hospital$", "dükkân": "$friends_works_shop$"}
 var present := {}   # id -> köylü düğümü (işinin başında duran dost)
 var fights: Array = []   # [{fid, foes, ally, at, t, title}]
 var _wt := 0.0
@@ -2057,9 +2057,9 @@ static func _spouse_sync() -> void:
 	f.erase("home")
 	f.erase("from_fall")
 	var vn = WorldPeople.vname(hv)
-	log_event(f, "Seninle aynı evde yaşamak için %s köyüne taşındı" % vn)
+	log_event(f, Lang.f("friends_moved_live_same_home_as", {"village": vn}))
 	if Game.player != null:
-		Hud.msg("%s seninle aynı evde yaşamak için %s köyüne taşındı." % [String(f.get("name", "")), vn], Color(1, 0.75, 0.8), 7.0)
+		Hud.msg(Lang.f("friends_moved_live_same_home_as_2", {"who": Lang.who(f), "village": vn}), Color(1, 0.75, 0.8), 7.0)
 
 
 ## Kaçağın gizli kampı: çadır, kamp ateşi, eşya (kaçak düğümüyle birlikte gelir/gider)
@@ -2107,8 +2107,8 @@ static func fill_clan(f: Dictionary) -> void:
 	if c == "":
 		return
 	f["clan"] = c
-	if String(f.get("title", "")).ends_with("ninjası"):
-		f["title"] = "%s klanı" % ClanWorld.clan_name(c)
+	if Lang.src(String(f.get("title", ""))).ends_with("ninjası"):
+		f["title"] = Lang.f("friends_clan", {"clan": ClanWorld.clan_name(c)})
 
 
 func _world_tick(dt: float) -> void:
@@ -2194,7 +2194,7 @@ func _world_tick(dt: float) -> void:
 		if fp != Vector3.INF and pp.distance_to(fp) < 45.0:
 			Game.profile.erase("find_friend")
 			if not available(all()[fid]):
-				Hud.msg("%s şu an burada değil (%s)." % [all()[fid]["name"], "görevde" if job_of(all()[fid]) == "görev" else "köyde yok"], Color(1, 0.75, 0.5))
+				Hud.msg(Lang.f("friends_isnt_here_right_now", {"fid": all()[fid]["name"], "fid2": "görevde" if job_of(all()[fid]) == "görev" else "$friends_not_village$"}), Color(1, 0.75, 0.5))
 	# yolda: görevdeki dost saldırıya uğramış (köy dışındaysan)
 	var quiet_now = Missions.quiet()   # görev / antrenman / sınav sırasında araya olay girmez
 	if not quiet_now:
@@ -2210,12 +2210,12 @@ func _world_tick(dt: float) -> void:
 				# Yakınındaysa (1,2 km) haberini alırsın ve gidersen yardım edersin; uzaktaysa olay sensiz sonuçlanır.
 				var sp2 = _mission_spot(all()[id2])
 				if sp2 != Vector3.INF and sp2.distance_to(pp) < 1200.0:
-					Hud.msg("Haber: %s görev yolunda pusuya düşmüş (%d m). Haritada işaretlendi." % [all()[id2]["name"], int(sp2.distance_to(pp))], Color(1, 0.75, 0.5), 7.0)
-					ambush(id2, ["bandit", "rogue"].pick_random(), randi_range(3, 5), "Yol pususu", true, sp2)
+					Hud.msg(Lang.f("friends_news_was_ambushed_way_mission", {"id2": all()[id2]["name"], "distance_to": int(sp2.distance_to(pp))}), Color(1, 0.75, 0.5), 7.0)
+					ambush(id2, ["bandit", "rogue"].pick_random(), randi_range(3, 5), "$friends_road_ambush$", true, sp2)
 				elif randf() < 0.3:
 					all()[id2]["away"] = now + 600.0
-					LazyFx.g("Friends").log_event(all()[id2], "Görev yolunda pusuya düştü, yaralı döndü")
-					all()[id2]["news"] = "Görev yolunda pusuya düştük. Ucuz atlattım, birkaç gün dinleneceğim."
+					LazyFx.g("Friends").log_event(all()[id2], "$friends_ambushed_way_mission_came_back$")
+					all()[id2]["news"] = "$friends_we_were_ambushed_way_mission$"
 	# arka planda ilerleyen planlar
 	if not quiet_now:
 		_plot_t -= 1.0
@@ -2244,7 +2244,7 @@ func _plot_tick() -> void:
 			# iyi planı sen dinlemezsen bir süre sonra kendi başına yapar
 			if Time.get_unix_time_from_system() - float(p.get("t", 0.0)) > 1800.0:
 				p["stage"] = "done"
-				LazyFx.g("Friends").log_event(f, "%s planını kendi başına yürüttü" % sc.get("title", ""))
+				LazyFx.g("Friends").log_event(f, Lang.f("friends_carried_out_plan_their_own", {"title": sc.get("title", "")}))
 			continue
 		if Time.get_unix_time_from_system() - float(p.get("t", 0.0)) < 600.0:
 			continue
@@ -2266,23 +2266,23 @@ func _kage_order(id: String, sc: Dictionary, urgent: bool) -> void:
 	var f: Dictionary = all()[id]
 	# Kage A-rank emri Chūnin'e, S-rank (acil) emri Jōnin'e verir; genin/akademi öğrencisine değil — işi ANBU halleder
 	if int(pr().get("rank", 0)) < (3 if urgent else 2) or Orgs.is_rogue():
-		log_event(f, "ANBU '%s' planını bozdu" % sc.get("title", ""))   # seninle ilişkisi bundan bozulmaz
-		Hud.msg("Köyde fısıltı: ANBU, %s'in gizli bir planını son anda bozmuş." % f["name"], Color(0.85, 0.8, 0.95), 6.0)
+		log_event(f, Lang.f("friends_anbu_foiled_plan", {"title": sc.get("title", "")}))   # seninle ilişkisi bundan bozulmaz
+		Hud.msg(Lang.f("friends_whispers_village_anbu_foiled_secret", {"who": Lang.who(f)}), Color(0.85, 0.8, 0.95), 6.0)
 		return
 	var vid = String(f.get("village", Progress.home()))
 	var kt = Kage.kage_name(vid)
 	var lv = int(pr().get("level", 1))
 	var at = Missions._spot(vid, 250, 600)
-	var m = {"title": ("ACİL: " if urgent else "") + "%s'i Durdur" % f["name"], "rank": "A" if not urgent else "S", "village": vid, "giver": kt,
+	var m = {"title": ("$friends_urgent$" if urgent else "") + Lang.f("friends_stop", {"who": Lang.who(f)}), "rank": "A" if not urgent else "S", "village": vid, "giver": kt,
 		"hook": "Friends.order_done", "fid": id,
-		"brief": "ANBU raporu: %s, '%s' adlı bir plan yürütüyor. %s Onu durdur — gerekirse zorla." % [f["name"], sc["title"], "Plan başarıya çok yakın, vakit yok!" if urgent else ""],
+		"brief": Lang.f("friends_anbu_report_carrying_out_plan", {"who": Lang.who(f), "title": sc["title"], "urgent": "$friends_plan_close_succeeding_theres_no$" if urgent else ""}),
 		"steps": [{"kind": "kill", "at": at, "enemy": "rogue", "n": 3 if not urgent else 4, "camp": true,
-			"boss": {"name": "%s (hain)" % f["name"], "hp": 900.0 + lv * 40.0, "level": lv + 2, "power": 1.6 + lv * 0.02, "flee": false},
-			"text": "%s ve adamlarını yen." % f["name"]}]}
-	Hud.banner("ANBU RAPORU" if not urgent else "ACİL OLAY", "%s'in planı ortaya çıktı: %s" % [f["name"], sc["title"]], Color(1, 0.5, 0.35))
+			"boss": {"name": Lang.f("friends_traitor", {"who": Lang.who(f)}), "hp": 900.0 + lv * 40.0, "level": lv + 2, "power": 1.6 + lv * 0.02, "flee": false},
+			"text": Lang.f("friends_defeat_their_men", {"who": Lang.who(f)})}]}
+	Hud.banner("$friends_anbu_report$" if not urgent else "$friends_urgent_event$", Lang.f("friends_plan_has_been_exposed", {"who": Lang.who(f), "title": sc["title"]}), Color(1, 0.5, 0.35))
 	if Missions.active().is_empty():
-		Hud.dialog(kt, String(m["brief"]), [{"label": "Görevi kabul et", "cb": func(): Missions.accept(m)},
-			{"label": "Reddet (ANBU halleder)", "cb": func(): _anbu_handles(id, sc, urgent)}])
+		Hud.dialog(kt, String(m["brief"]), [{"label": "$friends_accept_mission$", "cb": func(): Missions.accept(m)},
+			{"label": "$friends_refuse_anbu_will_handle$", "cb": func(): _anbu_handles(id, sc, urgent)}])
 	else:
 		_anbu_handles(id, sc, urgent)
 
@@ -2294,8 +2294,8 @@ func _anbu_handles(id: String, sc: Dictionary, urgent: bool) -> void:
 	else:
 		f["status"] = "hapiste"
 		f["party"] = false
-		LazyFx.g("Friends").log_event(f, "ANBU tarafından tutuklandı")
-		Hud.msg("ANBU %s'i tutukladı." % f["name"], Color(0.8, 0.85, 1.0), 5.0)
+		LazyFx.g("Friends").log_event(f, "$friends_arrested_by_anbu$")
+		Hud.msg(Lang.f("friends_anbu_arrested", {"who": Lang.who(f)}), Color(0.8, 0.85, 1.0), 5.0)
 
 
 ## Kage görevi bitti: hain dost yakalandı (canlı yakalanması zor: çoğu dövüşte düşer)
@@ -2306,7 +2306,7 @@ func order_done(m: Dictionary, ok: bool) -> void:
 	var f: Dictionary = all()[id]
 	f["status"] = "öldü" if randf() < 0.6 else "hapiste"
 	f["party"] = false
-	LazyFx.g("Friends").log_event(f, "Kage'nin emriyle onu durdurdun (%s)" % ("öldü" if f["status"] == "öldü" else "tutuklandı"))
+	LazyFx.g("Friends").log_event(f, Lang.f("friends_stopped_them_kages_orders", {"status": ("öldü" if f["status"] == "öldü" else "$friends_arrested$")}))
 	Missions._rep(String(f.get("village", Progress.home())), 25)
 
 
@@ -2377,7 +2377,7 @@ func ambush(id: String, kind: String, n: int, title: String, ally: bool, spot :=
 		al.global_position = Missions.open_ground(at, 20.0)
 		al.home = al.global_position
 		al.set_meta("teammate", true)
-	Game.profile["waypoint"] = [at.x, at.y, at.z, "Olay: %s" % title]
+	Game.profile["waypoint"] = [at.x, at.y, at.z, Lang.f("friends_event", {"title": title})]
 	Game.profile["track"] = "waypoint"
 	fights.append({"fid": id, "foes": foes, "ally": al, "at": at, "t": 0.0, "title": title, "grace": 60.0 + at.distance_to(pp) / 5.0})
 
@@ -2396,18 +2396,18 @@ func _fights_tick(dt: float) -> void:
 		var f: Dictionary = all()[id]
 		if alive.is_empty() or ally_dead or far or float(fg["t"]) > 400.0 + float(fg.get("grace", 60.0)):
 			fights.erase(fg)
-			if Game.profile.has("waypoint") and String(Game.profile["waypoint"][3]).begins_with("Olay:"):
+			if Game.profile.has("waypoint") and Lang.src(String(Game.profile["waypoint"][3])).begins_with("Olay:"):
 				Game.profile.erase("waypoint")
 			if alive.is_empty() and not ally_dead:
 				add_bond(id, 10)
-				LazyFx.g("Friends").log_event(f, "%s: birlikte kazandınız" % fg["title"])
-				Hud.msg("%s: \"Sen olmasan bitmiştim. Borçluyum.\"" % f["name"], Color(0.6, 1.0, 0.75), 5.0)
+				LazyFx.g("Friends").log_event(f, Lang.f("friends_won_together", {"title": fg["title"]}))
+				Hud.msg(Lang.f("friends_without_id_have_been_finished", {"who": Lang.who(f)}), Color(0.6, 1.0, 0.75), 5.0)
 			elif ally_dead or (far and randf() < 0.35):
 				if randf() < 0.15:
-					LazyFx.g("KinDrama").slain(id, al, fg["foes"], fg["at"], "%s sırasında öldü" % fg["title"])
+					LazyFx.g("KinDrama").slain(id, al, fg["foes"], fg["at"], Lang.f("friends_died_during", {"title": fg["title"]}))
 				else:
 					f["away"] = Time.get_unix_time_from_system() + 600.0
-					LazyFx.g("Friends").log_event(f, "%s: ağır yaralandı" % fg["title"])
+					LazyFx.g("Friends").log_event(f, Lang.f("friends_badly_wounded", {"title": fg["title"]}))
 			if is_instance_valid(al):
 				FX.smoke_puff(al.global_position + Vector3.UP, 0.6, 8)
 				al.queue_free()
@@ -2419,15 +2419,15 @@ func betray_attack(id: String) -> void:
 	f["party"] = false
 	f["bond"] = -100
 	f["status"] = "kaçak"
-	LazyFx.g("Friends").log_event(f, "Sana pusu kurdu")
+	LazyFx.g("Friends").log_event(f, "$friends_ambushed$")
 	var e = _spawn(id)
 	e.team = "enemy"
 	e.set_meta("teammate", false)
 	e.target = Game.player
 	if e.nameplate:
 		e.nameplate.modulate = Color(1, 0.4, 0.35)
-	e.display_name = "%s (HAİN)" % f["name"]
-	Hud.banner("İHANET", "%s sana arkadan saldırdı!" % f["name"], Color(1, 0.3, 0.25))
+	e.display_name = Lang.f("friends_traitor_2", {"who": Lang.who(f)})
+	Hud.banner("$friends_betrayal$", Lang.f("friends_attacked_from_behind", {"who": Lang.who(f)}), Color(1, 0.3, 0.25))
 
 
 ## Hırsızlıktan sonra: köylüysen Kage'ye bildir (tutuklanır, paran geri gelir); kaçaksan kanun yok — peşine düş, kavgayla al
@@ -2436,16 +2436,16 @@ func theft_dialog(id: String) -> void:
 	var amt = int(f.get("stolen", 0))
 	var opts: Array = []
 	if not Orgs.is_rogue():
-		opts.append({"label": LazyFx.g("Lang").t("Tutuklanması için emir ver") if Kage.is_kage() else "%s'ye bildir" % Progress.home_info().get("kage", "Kage"), "cb": func():
+		opts.append({"label": LazyFx.g("Lang").t("$friends_order_their_arrest$") if Kage.is_kage() else Lang.f("friends_report", {"kage": Progress.home_info().get("kage", "Kage")}), "cb": func():
 			f["status"] = "hapiste"
 			f["party"] = false
 			Progress.add_ryo(amt)
 			f["stolen"] = 0
-			LazyFx.g("Friends").log_event(f, "Hırsızlıktan tutuklandı")
-			Hud.banner("TUTUKLANDI", "%s yakalandı; çaldığı %d Ryō sana geri verildi." % [f["name"], amt], Color(0.7, 0.85, 1.0))})
-	opts.append({"label": "Peşine düş (kavgayla geri al)", "cb": func(): _chase_thief(id)})
-	opts.append({"label": "Bırak gitsin", "cb": func(): pass})
-	Hud.dialog("Hırsızlık", "%s kesenden %d Ryō aldı ve kaçtı. Ne yapacaksın?" % [f["name"], amt], opts)
+			LazyFx.g("Friends").log_event(f, "$friends_arrested_for_theft$")
+			Hud.banner("$FRIENDS_ARRESTED$", Lang.f("friends_was_caught_ryo_they_stole", {"who": Lang.who(f), "amt": amt}), Color(0.7, 0.85, 1.0))})
+	opts.append({"label": "$friends_go_after_them_take_back$", "cb": func(): _chase_thief(id)})
+	opts.append({"label": "$friends_let_them_go$", "cb": func(): pass})
+	Hud.dialog("$friends_theft$", Lang.f("friends_took_ryo_from_purse_ran", {"who": Lang.who(f), "amt": amt}), opts)
 
 
 ## Hırsızın izini sürersin: yakınında yakalarsın, dövüşürsün; yenince parayı geri alırsın (ölürse kaydı kalıcı)
@@ -2466,8 +2466,8 @@ func _chase_thief(id: String) -> void:
 	e.target = Game.player
 	if e.nameplate:
 		e.nameplate.modulate = Color(1, 0.45, 0.35)
-	e.display_name = "%s (HIRSIZ)" % f["name"]
-	Hud.banner("PEŞİNDESİN", "%s kaçarken yakaladın!" % f["name"], Color(1, 0.55, 0.35))
+	e.display_name = Lang.f("friends_thief", {"who": Lang.who(f)})
+	Hud.banner("$friends_pursuit$", Lang.f("friends_caught_fleeing", {"who": Lang.who(f)}), Color(1, 0.55, 0.35))
 
 
 ## Hain ruhlu dostların küçük ihanetleri (yaşam olayı)
@@ -2490,11 +2490,11 @@ func _betrayal_event(id: String) -> void:
 		keep_peak(f)
 		f["bond"] = mini(int(f["bond"]), -40)
 		f["party"] = false
-		LazyFx.g("Friends").log_event(f, "Kesenden %d Ryō çaldı" % amt)
+		LazyFx.g("Friends").log_event(f, Lang.f("friends_stole_ryo_from_purse", {"amt": amt}))
 		if amt > 0:   # eskiden sessizdi: para kendi kendine azalıyor sanılıyordu
-			Hud.msg("Kesen hafifledi... %s %d Ryō'nu çalıp ortadan kayboldu!" % [f["name"], amt], Color(1, 0.45, 0.4), 8.0)
-			LazyFx.g("Journal").add("%s kesemden %d Ryō çaldı." % [f["name"], amt], "milestone")
-		Hud.banner("HIRSIZLIK", "%s kesenden %d Ryō çalıp ortadan kayboldu!" % [f["name"], amt], Color(1, 0.5, 0.4))
+			Hud.msg(Lang.f("friends_purse_feels_lighter_stole_ryo", {"who": Lang.who(f), "amt": amt}), Color(1, 0.45, 0.4), 8.0)
+			LazyFx.g("Journal").add(Lang.f("friends_stole_ryo_from_my_purse", {"who": Lang.who(f), "amt": amt}), "milestone")
+		Hud.banner("$FRIENDS_THEFT$", Lang.f("friends_stole_ryo_from_purse_vanished", {"who": Lang.who(f), "amt": amt}), Color(1, 0.5, 0.4))
 		f["stolen"] = int(f.get("stolen", 0)) + amt
 		theft_dialog(id)
 	else:
@@ -2503,8 +2503,8 @@ func _betrayal_event(id: String) -> void:
 			Game.profile["flags"]["crime_heat"] = mini(100, LazyFx.g("Crime").heat() + 20)
 		keep_peak(f)
 		f["bond"] = mini(int(f["bond"]), -30)
-		LazyFx.g("Friends").log_event(f, "Seni Kage'ye şikâyet etti")
-		Hud.banner("İHBAR", "%s seni Kage'ye şikâyet etmiş (−15 itibar)." % f["name"], Color(1, 0.55, 0.45))
+		LazyFx.g("Friends").log_event(f, "$friends_reported_kage$")
+		Hud.banner("$clans_denounced$", Lang.f("friends_reported_kage_15_reputation", {"who": Lang.who(f)}), Color(1, 0.55, 0.45))
 
 
 ## Birlikte görev / öldürme bağı artırır (takımdakiler)
@@ -2518,20 +2518,20 @@ static func on_mission_done(rank: String) -> void:
 			var rk = int(f0.get("rank", 0))
 			if rk < 3 and int(f0["sm"]) >= int(need[rk]):
 				f0["rank"] = rk + 1
-				log_event(f0, "Senin eğitimin sayesinde %s oldu" % rank_label(f0))
-				Hud.banner("ÖĞRENCİN %s OLDU" % rank_label(f0).to_upper(), "%s seninle çıktığı görevlerde büyüdü." % f0["name"], Color(0.7, 0.9, 1.0))
+				log_event(f0, Lang.f("friends_became_thanks_training", {"rank_label": rank_label(f0)}))
+				Hud.banner(Lang.f("friends_student_became", {"rank_label": rank_label(f0).to_upper()}), Lang.f("friends_grew_up_missions_they_went", {"who": Lang.who(f0)}), Color(0.7, 0.9, 1.0))
 		var r = randf()
 		if r < float(risk[0]):
-			LazyFx.g("KinDrama").slain_far(String(id), "%s-rank görevde hayatını kaybetti" % rank)
+			LazyFx.g("KinDrama").slain_far(String(id), Lang.f("friends_lost_their_life_rank_mission", {"rank": rank}))
 			continue
 		elif r < float(risk[0]) + float(risk[1]):
-			injure(id, "görevde yaralandı")
+			injure(id, "$friends_injured_mission_2$")
 			continue
 		add_bond(id, {"D": 2, "C": 3, "B": 4, "A": 6, "S": 8}.get(rank, 3), true)
 		var f: Dictionary = all()[id]
 		f["love"] = mini(100, int(f.get("love", 0)) + 5) if romance_of(id) != "" else int(f.get("love", 0))
 	if not party_ids().is_empty():
-		Hud.msg("Takımdaki dostlarla bağınız güçlendi.", Color(0.6, 1.0, 0.75))
+		Hud.msg("$friends_bond_with_teammates_grew_stronger$", Color(0.6, 1.0, 0.75))
 
 
 ## Seninle flört/sevgili aşamasında olan başkasıyla evlenmez (diğerleri normal evlenir)
@@ -2556,11 +2556,11 @@ static func _wed(a: String, b: String) -> void:
 		fb["family"] = []
 	fa["family"].append({"rel": "Kocası" if a_fem else "Karısı", "name": fb["name"], "alive": true, "clan": String(fb.get("clan", "")), "fid": b})
 	fb["family"].append({"rel": "Karısı" if a_fem else "Kocası", "name": fa["name"], "alive": true, "clan": String(fa.get("clan", "")), "fid": a})
-	log_event(fa, "%s ile evlendi" % fb["name"])
-	log_event(fb, "%s ile evlendi" % fa["name"])
-	fa["news"] = "%s ile evlendik! İkimizi de tanıyorsun, düğüne gelmeliydin!" % fb["name"]
-	fb["news"] = "%s ile evlendik. Bize bir ziyarete gel." % fa["name"]
-	Hud.banner("DÜĞÜN", "%s ile %s evlendi!" % [fa["name"], fb["name"]], Color(1, 0.85, 0.6))
+	log_event(fa, Lang.f("friends_married_2", {"text": Lang.who(fb)}))
+	log_event(fb, Lang.f("friends_married_2", {"text": Lang.who(fa)}))
+	fa["news"] = Lang.f("friends_i_got_married_know_us", {"who": Lang.who(fb)})
+	fb["news"] = Lang.f("friends_i_got_married_come_visit", {"who": Lang.who(fa)})
+	Hud.banner("$friends_wedding$", Lang.f("friends_got_married", {"who": Lang.who(fa), "who2": Lang.who(fb)}), Color(1, 0.85, 0.6))
 
 
 ## ---------------------------------------------------------------- birlikte etkinlik: gerçekten gidilir, yapılır
@@ -2574,7 +2574,7 @@ static func begin_activity(id: String, kind: String) -> void:
 	if me == null or Game.player == null:
 		return
 	if not me.act.is_empty():
-		Hud.msg("Şu an zaten %s ile birliktesin." % all().get(String(me.act["id"]), {}).get("name", "biri"), Color(1, 0.75, 0.5))
+		Hud.msg(Lang.f("friends_youre_already_with_right_now", {"who": all().get(String(me.act["id"]), {}).get("name", "biri")}), Color(1, 0.75, 0.5))
 		return
 	if Interiors.inst != null and Interiors.inst.inside != "":   # evde eşinle konuşurken: önce birlikte kapıdan çıkılır
 		await Interiors.inst.exit()
@@ -2582,7 +2582,7 @@ static func begin_activity(id: String, kind: String) -> void:
 			return
 	var dest = me._dest_for("sake" if kind in ["meal", "date"] and is_rogue(all()[id]) and not Orgs.is_rogue() else kind)   # kaçak köy lokantasına giremez: yol hanı
 	if dest.is_empty():
-		Hud.msg("Yakınlarda buna uygun bir yer yok.", Color(1, 0.75, 0.5))
+		Hud.msg("$friends_theres_no_suitable_place_nearby$", Color(1, 0.75, 0.5))
 		return
 	var f: Dictionary = all()[id]
 	var orig: Node = null
@@ -2609,12 +2609,12 @@ static func begin_activity(id: String, kind: String) -> void:
 			mates.append(n)
 	me.act = {"id": id, "kind": kind, "dest": dest, "node": comp, "orig": orig, "mates": mates, "t": 0.0, "stage": "go"}
 	var lbl = String(dest["name"])
-	Game.profile["waypoint"] = [dest["pos"].x, dest["pos"].y, dest["pos"].z, "%s ile: %s" % [f["name"], lbl]]
+	Game.profile["waypoint"] = [dest["pos"].x, dest["pos"].y, dest["pos"].z, Lang.f("friends_with", {"who": Lang.who(f), "lbl": lbl})]
 	Game.profile["track"] = "waypoint"
-	var lines = {"meal": "Acıktım zaten! %s'e gidelim, yol boyu anlatırım." % lbl, "train": "Antrenman alanına mı? Hadi, ısınarak gidelim!",
-		"walk": "Gece yürüyüşü... Peki. Kimsenin olmadığı bir yere gidelim." if Orgs.is_rogue() else "Gece yürüyüşü... Peki. Seyir yerine çıkalım mı?", "date": "Randevu mu? ...Tamam. %s olsun." % lbl}
-	comp.say(String(lines.get(kind, "Hadi gidelim!")), 3.5)
-	Hud.msg("%s seninle geliyor — %s (haritada işaretli)" % [f["name"], lbl], Color(0.6, 1.0, 0.75))
+	var lines = {"meal": Lang.f("friends_im_hungry_anyway_lets_go", {"lbl": lbl}), "train": "$friends_training_ground_come_lets_warm$",
+		"walk": "$friends_night_walk_all_right_lets$" if Orgs.is_rogue() else "$friends_night_walk_okay_shall_we$", "date": Lang.f("friends_date_okay_lets_make", {"lbl": lbl})}
+	comp.say(String(lines.get(kind, "$friends_lets_go$")), 3.5)
+	Hud.msg(Lang.f("friends_coming_with_marked_map", {"who": Lang.who(f), "lbl": lbl}), Color(0.6, 1.0, 0.75))
 
 
 func _dest_for(kind: String) -> Dictionary:
@@ -2631,7 +2631,7 @@ func _dest_for(kind: String) -> Dictionary:
 				var d = pp.distance_to(it["pos"])
 				if d < bd:
 					bd = d
-					var nm = {"ramen": "Ramen tezgâhı", "inn": "Han", "inn_sleep": "Han"}.get(k, Interiors.TITLES.get(String(it.get("room", "")), "Lokanta"))
+					var nm = {"ramen": "$friends_ramen_stall$", "inn": "Han", "inn_sleep": "Han"}.get(k, Interiors.TITLES.get(String(it.get("room", "")), "$friends_restaurant$"))
 					best = {"pos": it["pos"], "type": k, "it": it, "name": nm}
 			if best.is_empty() and kind == "date":
 				return _dest_for("meal")
@@ -2643,7 +2643,7 @@ func _dest_for(kind: String) -> Dictionary:
 				var w = Game.from_map(Vector2(float(p["x"]), float(p["y"])))
 				if w.distance_to(pp) < bd2:
 					bd2 = w.distance_to(pp)
-					best = {"pos": Missions.open_ground(w + Vector3(0, 0, 6), 15.0), "type": "inn_poi", "name": String(p.get("name", "Yol hanı"))}
+					best = {"pos": Missions.open_ground(w + Vector3(0, 0, 6), 15.0), "type": "inn_poi", "name": String(p.get("name", "$friends_roadside_inn$"))}
 		"train":
 			if Orgs.is_rogue():
 				# kaçağın köy antrenman alanı yok: sığınak yakınsa onun önü, değilse bulunduğun yerin yakınında ıssız bir açıklık
@@ -2651,10 +2651,10 @@ func _dest_for(kind: String) -> Dictionary:
 				var tq: Vector3 = hp + Vector3(8, 0, 0) if hp.distance_to(pp) < 400.0 else pp + Game.player.face_dir() * 30.0
 				tq = Missions.open_ground(tq, 25.0)
 				tq.y = Game.ground_height(tq.x, tq.z)
-				best = {"pos": tq, "type": "train", "name": "Sığınak önü" if hp.distance_to(pp) < 400.0 else "Issız açıklık"}
+				best = {"pos": tq, "type": "train", "name": "$friends_front_hideout$" if hp.distance_to(pp) < 400.0 else "$friends_deserted_clearing$"}
 			else:
 				var tp = Exams.find_point(["training"])
-				best = {"pos": tp, "type": "train", "name": "Antrenman Alanı"}
+				best = {"pos": tp, "type": "train", "name": "$friends_training_ground$"}
 		"walk":
 			if Orgs.is_rogue():
 				# 2026-12-09 kullanıcı: "rogue iken moonlight yürüyüşü şehre atıyor" — kaçağın köy seyir yeri yok (köye girerse
@@ -2665,12 +2665,12 @@ func _dest_for(kind: String) -> Dictionary:
 				if Vector2(wq.x - pp.x, wq.z - pp.z).length() > 120.0:   # açıklık araması çok uzağa düştü (yapıların arasındaysan): yakında kal
 					wq = pp + Game.player.face_dir() * 35.0
 				wq.y = Game.ground_height(wq.x, wq.z)
-				best = {"pos": wq, "type": "walk", "name": "Issız açıklık"}
+				best = {"pos": wq, "type": "walk", "name": "$friends_deserted_clearing$"}
 			else:
 				var lp = Exams.find_point(["lookout"])
 				if lp.distance_to(pp) > 900.0:
 					lp = Exams.find_point(["training"])
-				best = {"pos": lp, "type": "walk", "name": "Seyir yeri"}
+				best = {"pos": lp, "type": "walk", "name": "$friends_lookout$"}
 	return best
 
 
@@ -2698,7 +2698,7 @@ func _act_tick(dt: float) -> void:
 				act["t"] = 0.0
 				_act_arrive()
 			elif float(act["t"]) > 600.0 or pp.distance_to(n.global_position) > 300.0:
-				_act_end("%s: \"Sen gelmedin... Başka zaman o zaman.\"" % all()[String(act["id"])]["name"])
+				_act_end(Lang.f("friends_didnt_come_another_time_then", {"id": all()[String(act["id"])]["name"]}))
 		"spar":
 			var e = act.get("e")
 			var won = e == null or not is_instance_valid(e) or e.is_dead() or e.hp < e.max_hp * 0.25
@@ -2718,7 +2718,7 @@ func _act_arrive() -> void:
 		"meal", "date", "sake":
 			var seated_pair := false
 			if int(pr().get("ryo", 0)) < 150 and act["kind"] != "date":
-				_act_end("Kesende para kalmamış...")
+				_act_end("$friends_purse_empty$")
 				return
 			if String(d["type"]) == "enter":
 				# iç mekâna birlikte girilir; dost karşına oturur
@@ -2767,12 +2767,12 @@ func _act_arrive() -> void:
 			Game.player.model.play("sit", 0.2)
 			Game.player.input_locked = 13.0
 			var date = act["kind"] == "date"
-			var topic = String(f.get("news", "")) if String(f.get("news", "")) != "" else (ROGUE_CHAT.pick_random() if is_rogue(f) else ["Geçen gün görevde öyle bir şey oldu ki...", "Akademideyken hep birinci olmak isterdim, biliyor musun?", "Bazen her şeyi bırakıp gezmek istiyorum."].pick_random())
-			var seq = [[0.6, "İtadakimasu!"], [3.4, topic], [7.4, "Sen ne yapıyorsun bu aralar? Anlatsana." if not date else "Seninle böyle oturmak... iyi geliyor."],
-				[10.6, "Bir dahakine ben ısmarlarım, söz!" if not date else "Bugün çok güzeldi."]]
+			var topic = String(f.get("news", "")) if String(f.get("news", "")) != "" else (ROGUE_CHAT.pick_random() if is_rogue(f) else ["$friends_other_day_mission_something_happened$", "$friends_at_academy_i_always_wanted$", "$friends_sometimes_i_want_drop_everything$"].pick_random())
+			var seq = [[0.6, "$friends_itadakimasu$"], [3.4, topic], [7.4, "$friends_what_have_been_up_lately$" if not date else "$friends_sitting_like_this_with_feels$"],
+				[10.6, "$friends_next_time_its_my_treat$" if not date else "$friends_today_was_wonderful$"]]
 			if act["kind"] == "sake":   # kaçakla handa: başını eğik tutar, kapıyı kollar
-				seq = [[0.6, "Kampai. ...Kapıya göz kulak ol, olur mu?"], [3.6, "Hanın sahibi beni tanımıyor. Tanısaydı çoktan ihbar ederdi."],
-					[7.4, "Köydeyken böyle bir akşam sıradandı. Şimdi lüks."], [10.6, "Hesabı sen öde, ben burada yokum. Hah."]]
+				seq = [[0.6, "$friends_kampai_keep_eye_door_will$"], [3.6, "$friends_innkeeper_doesnt_recognize_me_if$"],
+					[7.4, "$friends_village_evening_like_this_was$"], [10.6, "$friends_pay_bill_im_not_here$"]]
 			var mk = LazyFx.g("KinTalk").key(f) if not is_rogue(f) else ""
 			if mk != "" and not date and act["kind"] != "sake":   # aile sofrası: kendi sözleri
 				var ml: Array = LazyFx.g("KinTalk").meal(mk)
@@ -2787,7 +2787,7 @@ func _act_arrive() -> void:
 				if Game.player:
 					Game.player.hp = Game.player.max_hp
 					Game.player.chakra = Game.player.max_chakra
-					Hud.msg("Sıcak yemek... Can ve chakra doldu.", Color(1, 0.85, 0.55)))
+					Hud.msg("$friends_hot_meal_health_chakra_restored$", Color(1, 0.85, 0.55)))
 			await get_tree().create_timer(13.0).timeout
 			if act.is_empty():
 				return
@@ -2803,14 +2803,14 @@ func _act_arrive() -> void:
 			else:
 				f["love"] = mini(100, int(f.get("love", 0)) + 8)
 				add_bond(id, 3, true)
-				Hud.msg("Gönül +8 (%d/100)" % f["love"], Color(1, 0.6, 0.75))
-			log_event(f, "Birlikte yemek yediniz" if not date else "Randevuya çıktınız")
+				Hud.msg(Lang.f("friends_affection_8_100", {"love": f["love"]}), Color(1, 0.6, 0.75))
+			log_event(f, "$friends_ate_together$" if not date else "$friends_went_date$")
 			_act_end("")
 		"walk":
 			n.goal = n.global_position
 			n.wait = 20.0
 			Game.player.input_locked = 9.0
-			var seq2 = [[0.5, "Buradan gece bambaşka görünüyor..." if Orgs.is_rogue() else "Buradan köy bambaşka görünüyor..."], [3.6, "Yıldızlara bak. Çocukken onları sayardım."], [6.8, "Seninle yürümek iyi geldi."]]
+			var seq2 = [[0.5, "$friends_night_looks_completely_different_from$" if Orgs.is_rogue() else "$friends_village_looks_completely_different_from$"], [3.6, "$friends_look_at_stars_as_kid$"], [6.8, "$friends_walking_with_did_me_good$"]]
 			for s in seq2:
 				var txt2 = String(s[1])
 				get_tree().create_timer(float(s[0])).timeout.connect(func():
@@ -2821,12 +2821,12 @@ func _act_arrive() -> void:
 				return
 			f["last_walk"] = Time.get_unix_time_from_system()
 			f["love"] = mini(100, int(f.get("love", 0)) + 10)
-			Hud.msg("Gönül +10 (%d/100)" % f["love"], Color(1, 0.6, 0.75))
-			log_event(f, "Gece birlikte yürüdünüz")
+			Hud.msg(Lang.f("friends_affection_10_100", {"love": f["love"]}), Color(1, 0.6, 0.75))
+			log_event(f, "$friends_walked_together_at_night$")
 			_flirt_stage(id)
 			_act_end("")
 		"train":
-			n.say("Hazır mısın? Gardını al — ama abartma, dostça!", 3.0)
+			n.say("$friends_ready_raise_guard_but_dont$", 3.0)
 			await get_tree().create_timer(2.5).timeout
 			if act.is_empty() or not is_instance_valid(n):
 				return
@@ -2836,7 +2836,7 @@ func _act_arrive() -> void:
 			a["respawn"] = false
 			if not a.has("beast"):   # jinchūriki idmanda canavarının gücünü dizginleyemez (kanon): indirim yok
 				a["power"] = float(a.get("power", 1.0)) * 0.8
-			a["name"] = "%s (idman)" % f["name"]
+			a["name"] = Lang.f("friends_sparring", {"who": Lang.who(f)})
 			var e = Enemy.new()
 			e.setup(a)
 			e.set_meta("spar", true)
@@ -2849,7 +2849,7 @@ func _act_arrive() -> void:
 			act["e"] = e
 			act["stage"] = "spar"
 			act["t"] = 0.0
-			Hud.banner("İDMAN MAÇI", "%s ile dostça dövüş — %%25 cana inen kaybeder" % f["name"], Color(0.9, 0.85, 0.55))
+			Hud.banner("$friends_sparring_match$", Lang.f("friends_friendly_fight_with_first_drop", {"who": Lang.who(f)}), Color(0.9, 0.85, 0.55))
 
 
 ## Birlikte idman dostu da güçlendirir (2026-12-26 oyuncu önerisi: "friendly rivalries grow with you"); yenilen daha çok hırslanır.
@@ -2865,7 +2865,7 @@ static func idman_gelis(id: String, amt: float) -> void:
 	if ebeveyn and f.has("pupil_lv"):
 		f["pupil_lv"] = float(f["pupil_lv"]) + amt
 	if int(float(f["idman"])) > int(once):
-		Hud.msg(LazyFx.g("Lang").t("%s seninle çalışa çalışa güçlendi (Güç +%d).") % [f["name"], int(float(f["idman"]))], Color(0.7, 0.95, 0.7), 5.0)
+		Hud.msg(Lang.tf("friends_has_grown_stronger_training_power", {"who": f["name"], "n": int(float(f["idman"]))}), Color(0.7, 0.95, 0.7), 5.0)
 
 
 func _spar_end(won: bool) -> void:
@@ -2880,13 +2880,13 @@ func _spar_end(won: bool) -> void:
 		e.queue_free()
 	if is_instance_valid(n):
 		n.visible = true
-		n.say("Pes ediyorum! Gelişmişsin." if won else "Hah! Bu sefer ben kazandım. Bir dahakine!", 3.5)
+		n.say("$friends_i_give_up_youve_improved$" if won else "$friends_hah_i_won_this_time$", 3.5)
 	Game.player.hp = maxf(Game.player.hp, Game.player.max_hp * 0.3)
 	var lv = int(pr().get("level", 1))
 	Progress.add_xp(25 + lv * 6 + (10 if won else 0))
 	f["last_train"] = Time.get_unix_time_from_system()
 	add_bond(id, 3 if TRAITS.get(String(f.get("trait", "")), {}).get("like", []).has("antrenman") else 2)
-	log_event(f, "Antrenman alanında idman yaptınız (%s)" % ("sen kazandın" if won else "o kazandı"))
+	log_event(f, Lang.f("friends_sparred_at_training_ground", {"won": ("$friends_won$" if won else Lang.f("friends_they_won", {"me": Lang.who(f)}))}))
 	PupilSquad.on_spar(id, won)
 	LazyFx.g("Kin").on_spar(id, won)
 	idman_gelis(id, IDMAN_KAZANC + (0.2 if won else 0.0))
@@ -2925,7 +2925,7 @@ func _act_end(msg: String) -> void:
 ## ---------------------------------------------------------------- ölüm, cenaze, mezarlık
 ## Dost ölünce ~4 dk sonra köyünün mezarlığında cenaze töreni; gelirsen tören oynar (rahip, aile, yas tutanlar, son sözler).
 ## Tören bitince ya da 40 dk geçince defnedilir: İlişkiler listesinden düşer, mezar taşında adı kalır.
-const EPITAPHS := ["Ateşin İradesi onda yaşadı", "Son nefesine kadar savaştı", "Arkadaşlarını korurken düştü", "Huzur içinde uyu", "Gölgesi köyü korumaya devam ediyor"]
+const EPITAPHS := ["$friends_will_fire_lived_them$", "$friends_fought_their_last_breath$", "$friends_fell_protecting_their_friends$", "$friends_rest_peace$", "$friends_their_shadow_keeps_protecting_village$"]
 var _gy_wait := {}   # köy -> mezarlık için köyün kurulmasını bekleme süresi (sn)
 var graves := {}       # köy -> Graveyard düğümü
 var funeral := {}      # süren tören
@@ -2954,7 +2954,7 @@ static func revive(id: String) -> void:
 	f["status"] = ""
 	for k in ["buried", "died_t", "killer"]:
 		f.erase(k)
-	log_event(f, "Gedō: Rinne Tensei ile hayata döndü")
+	log_event(f, "$friends_gedo_brought_back_life_with$")
 
 
 func _funeral_tick() -> void:
@@ -2982,31 +2982,31 @@ func _funeral_tick() -> void:
 			f["died_t"] = now
 			f["buried"] = true
 			f["party"] = false
-			log_event(f, "Kaçak olarak öldü; köyü ona tören yapmadı")
+			log_event(f, "$friends_died_rogue_village_held_no$")
 			if int(f.get("bond", 0)) >= 0:
-				Hud.msg("%s öldü. Kaçak olduğu için köyü cenaze töreni yapmayacak; adı kayıtlardan silindi." % String(f["name"]), Color(0.8, 0.8, 0.85), 6.0)
+				Hud.msg(Lang.f("friends_died_because_they_were_rogue", {"who": Lang.who(f)}), Color(0.8, 0.8, 0.85), 6.0)
 			continue
 		if not f.has("died_t"):
 			f["died_t"] = now
 			f["funeral_t"] = now + 240.0
 			f["epitaph"] = EPITAPHS.pick_random()
-			var vn = Game.village(String(f.get("village", Progress.home()))).get("name", "Köy")
+			var vn = Game.village(String(f.get("village", Progress.home()))).get("name", "$misc_village$")
 			if Orgs.is_rogue():
 				# kaçaksın: köy seni cenazeye çağırmaz (ulak gelmez); haberi dolaylı duyarsın
 				if int(f.get("bond", 0)) >= 0:
-					Hud.msg("Kulağına bir haber çalındı: %s hayatını kaybetmiş. Kaçak olduğun için cenazesine çağrılmadın." % String(f["name"]), Color(0.8, 0.8, 0.85), 7.0)
+					Hud.msg(Lang.f("friends_word_reached_has_passed_away", {"who": Lang.who(f)}), Color(0.8, 0.8, 0.85), 7.0)
 			elif int(f.get("bond", 0)) >= 0:
 				# ulak seni törene çağırır (isteğe bağlı)
 				var gp = LazyFx.g("Graveyard").pos_of(String(f.get("village", Progress.home())))
 				var nm = String(f["name"])
-				var metin: String = "%s hayatını kaybetti... Herkes %s mezarlığında toplanıyor; sen geldiğinde tören başlayacak. Köyün önderi olarak son sözleri senden bekliyorlar. Ailesi de seni orada görmek istiyor." % [nm, vn] \
-					if LazyFx.g("ClanPolitics").player_kage_of(String(f.get("village", Progress.home()))) else "%s hayatını kaybetti... Herkes %s mezarlığında toplanıyor; sen geldiğinde tören başlayacak. %s da konuşma yapacak. Ailesi seni de orada görmek istiyor." % [nm, vn, Kage.kage_name(String(f.get("village", Progress.home())))]
-				Hud.dialog("Ulak", metin, [
-					{"label": "Katılacağım", "cb": func():
-						Game.profile["waypoint"] = [gp.x, gp.y, gp.z, "Cenaze: %s" % nm]
+				var metin: String = Lang.f("friends_has_passed_away_everyone_gathering_graveyard", {"x": nm, "x2": vn}) \
+					if LazyFx.g("ClanPolitics").player_kage_of(String(f.get("village", Progress.home()))) else Lang.f("friends_has_passed_away_everyone_gathering", {"who": nm, "village": vn, "village2": Kage.kage_name(String(f.get("village", Progress.home())))})
+				Hud.dialog("$friends_messenger$", metin, [
+					{"label": "$friends_ill_attend$", "cb": func():
+						Game.profile["waypoint"] = [gp.x, gp.y, gp.z, Lang.f("friends_funeral", {"who": nm})]
 						Game.profile["track"] = "waypoint"
-						Hud.msg("Mezarlık haritada işaretlendi.", Color(0.85, 0.85, 0.95))},
-					{"label": "Katılamam", "cb": func(): Hud.msg("Tören sensiz yapılacak.", Color(0.8, 0.8, 0.85))}])
+						Hud.msg("$friends_cemetery_marked_map$", Color(0.85, 0.85, 0.95))},
+					{"label": "$friends_i_cant_attend$", "cb": func(): Hud.msg("$friends_ceremony_will_be_held_without$", Color(0.8, 0.8, 0.85))}])
 		elif funeral.is_empty() and now >= float(f["died_t"]) + 3.0:
 			# mezarlığa varınca tören hemen başlar (eskiden ölümden 4 dk sonrasını bekliyordu: erken gelen boş mezarlıkta dikiliyordu)
 			var gp2 = LazyFx.g("Graveyard").pos_of(String(f.get("village", Progress.home())))
@@ -3052,7 +3052,7 @@ func _graves_tick() -> void:
 ## ulak işareti ölüm anında koyar; oyuncu uzaktaysa köy kurulmamıştır, yer tahminidir. Köy kurulup mezarlık yerleşince işaret taşınır.
 func _funeral_wp_fix(vid: String) -> void:
 	var wp = Game.profile.get("waypoint", [])
-	if not (wp is Array and wp.size() >= 4 and String(wp[3]).begins_with("Cenaze")):
+	if not (wp is Array and wp.size() >= 4 and Lang.src(String(wp[3])).begins_with("Cenaze")):
 		return
 	var nm := String(wp[3]).trim_prefix("Cenaze: ")
 	for id in all():
@@ -3078,8 +3078,8 @@ func _bury(id: String, attended: bool) -> void:
 		if k != id and String(o.get("status", "")) == "öldü" and not o.get("buried", false) and String(o.get("name", "")) == String(f.get("name", "")) and String(o.get("village", "")) == String(f.get("village", "")):
 			o["buried"] = true
 			o["party"] = false
-	log_event(f, "Köyün mezarlığına defnedildi" + (" (törene katıldın)" if attended else ""))
-	if Game.profile.has("waypoint") and String(Game.profile["waypoint"][3]).begins_with("Cenaze"):
+	log_event(f, "$friends_buried_village_cemetery$" + ("$friends_attended_ceremony$" if attended else ""))
+	if Game.profile.has("waypoint") and Lang.src(String(Game.profile["waypoint"][3])).begins_with("Cenaze"):
 		Game.profile.erase("waypoint")
 	_rebuild_grave(String(f.get("village", Progress.home())))
 
@@ -3091,10 +3091,10 @@ func _start_funeral(id: String) -> void:
 	var people = []
 	var monk = Villager.new()
 	monk.role = "guard"
-	monk.display_override = "Rahip"
+	monk.display_override = "$friends_priest$"
 	monk.look_extra = {"top_style": "kimono", "top": Color(0.85, 0.82, 0.75), "top2": Color(0.3, 0.28, 0.25), "pants": Color(0.3, 0.28, 0.25), "pants_style": "sivil",
 		"hair_style": "kase", "hair": Color(0.1, 0.1, 0.1), "age": "adult", "gender": "m", "vest": null, "band": null}
-	people.append([monk, Vector3(0, 0, -4.0), "Rahip"])
+	people.append([monk, Vector3(0, 0, -4.0), "$friends_priest$"])
 	# köyün Kage'si de gelir ve konuşur; köyün Kage'si oyuncuysa konuşmayı o yapar (ikinci bir Kage doğmaz)
 	var ben: bool = LazyFx.g("ClanPolitics").player_kage_of(vid)
 	var kg: Villager = null
@@ -3132,7 +3132,7 @@ func _start_funeral(id: String) -> void:
 		var lk = LazyFx.g("Outfits").roll(["chunin", "chunin", "jonin"].pick_random(), vid)
 		lk["gender"] = ["m", "m", "f"].pick_random()
 		lk["age"] = "adult"
-		guests.append(["%s ninjası" % String(Game.village(vid).get("name", "Köy")), lk])
+		guests.append([Lang.f("friends_ninja", {"who": String(Game.village(vid).get("name", "$misc_village$"))}), lk])
 	for i in guests.size():
 		var gv = Villager.new()
 		gv.role = "guard"
@@ -3157,25 +3157,25 @@ func _start_funeral(id: String) -> void:
 		if n.model:
 			n.model.rotation.y = n.facing
 	funeral = {"id": id, "people": people.map(func(x): return x[0])}
-	Hud.banner("CENAZE TÖRENİ", "%s son yolculuğuna uğurlanıyor" % f["name"], Color(0.8, 0.8, 0.9))
+	Hud.banner("$friends_funeral_3$", Lang.f("friends_being_sent_off_their_final", {"who": Lang.who(f)}), Color(0.8, 0.8, 0.9))
 	var first_rel = mourners[0]
-	var seq = [[0.5, monk, "Bugün %s'i uğurluyoruz. Köyü için yaşadı, köyü için düştü." % f["name"]],
-		[4.5, kg if kg != null else monk, LazyFx.g("Lang").t("Şimdi söz köyümüzün önderinde.") if ben else "%s bu köyün bir ninjasıydı. Onun fedakârlığı sayesinde çocuklarımız bu gece güvende uyuyacak." % f["name"]],
-		[9.0, kg if not ben else null, "Onun iradesini taşımak bizim borcumuz. Köy onu asla unutmayacak."],
-		[13.0, people[ilk][0], "%s... Seni hep yanımda sanırdım." % String(f["name"]).split(" ")[-1] if first_rel[1] != "Silah arkadaşı" else "Son görevinde yanında olmak isterdim."],
-		[17.0, people[ilk + 1][0], "Onun bıraktığı yeri biz dolduracağız."],
-		[21.0, monk, "Ateşin İradesi onu taşıyanla ölmez. Huzur içinde uyu."]]
+	var seq = [[0.5, monk, Lang.f("friends_today_we_bid_farewell_they", {"who": Lang.who(f)})],
+		[4.5, kg if kg != null else monk, LazyFx.g("Lang").t("$friends_now_our_villages_leader_will_speak$") if ben else Lang.f("friends_was_ninja_this_village_thanks", {"who": Lang.who(f)})],
+		[9.0, kg if not ben else null, "$friends_carrying_their_will_our_duty$"],
+		[13.0, people[ilk][0], Lang.f("friends_i_always_thought_youd_be", {"who": Lang.who(f, true)}) if first_rel[1] != "Silah arkadaşı" else "$friends_i_wish_id_been_with$"],
+		[17.0, people[ilk + 1][0], "$friends_well_fill_place_they_left$"],
+		[21.0, monk, "$friends_will_fire_doesnt_die_with$"]]
 	if ben:
 		get_tree().create_timer(7.5).timeout.connect(func():
 			var soyle := func(soz: String):
 				f["kage_sozu"] = true
-				log_event(f, "Cenazesinde köyün önderi olarak konuştun")
+				log_event(f, "$friends_spoke_their_funeral_as_leader_village$")
 				Hud.msg("%s: «%s»" % [Kage.kage_name(vid), LazyFx.g("Lang").t(soz)], Color(1, 0.95, 0.8), 5.0)
 				Missions._rep(vid, 2)
-			Hud.dialog("Cenaze — %s" % f["name"], "Herkes sana bakıyor. Köyün önderi olarak ne söyleyeceksin?", [
-				{"label": "Onun fedakârlığı sayesinde çocuklarımız bu gece güvende uyuyacak.", "cb": func(): soyle.call("Onun fedakârlığı sayesinde çocuklarımız bu gece güvende uyuyacak.")},
-				{"label": "Onun iradesini taşımak bizim borcumuz. Köy onu asla unutmayacak.", "cb": func(): soyle.call("Onun iradesini taşımak bizim borcumuz. Köy onu asla unutmayacak.")},
-				{"label": "Ailesi artık bütün köyün ailesidir.", "cb": func(): soyle.call("Ailesi artık bütün köyün ailesidir.")}]))
+			Hud.dialog(Lang.f("friends_funeral_4", {"who": f["name"]}), "$friends_everyone_looking_what_will_say_as$", [
+				{"label": "$friends_thanks_sacrifice_our_children_will_sleep$", "cb": func(): soyle.call("$friends_thanks_sacrifice_our_children_will_sleep$")},
+				{"label": "$friends_carrying_their_will_our_duty$", "cb": func(): soyle.call("$friends_carrying_their_will_our_duty$")},
+				{"label": "$friends_their_family_now_family_whole_village$", "cb": func(): soyle.call("$friends_their_family_now_family_whole_village$")}]))
 	for s in seq:
 		if s[1] == null:
 			continue
@@ -3190,10 +3190,10 @@ func _start_funeral(id: String) -> void:
 		if String(funeral.get("id", "")) != id:
 			return   # tören bu arada bitti (canavar baskını, kayıt yükleme): veda yeniden sorulmaz
 		_veda_bekle(id)
-		Hud.dialog("Cenaze — %s" % f["name"], "Herkes sessizce sırasını bekliyor. Sıra sana geldi.", [
-			{"label": "Tütsü yak", "cb": func(): _end_funeral(id, "Mezarına tütsü yaktın")},
-			{"label": "Son sözlerini söyle: \"Seni unutmayacağım.\"", "cb": func(): _end_funeral(id, "Mezarı başında ona söz verdin")},
-			{"label": "Sessizce dua et", "cb": func(): _end_funeral(id, "Mezarı başında dua ettin")}]))
+		Hud.dialog(Lang.f("friends_funeral_2", {"who": Lang.who(f)}), "$friends_everyone_waits_their_turn_silence$", [
+			{"label": "$friends_light_incense$", "cb": func(): _end_funeral(id, "$friends_lit_incense_at_their_grave$")},
+			{"label": "$friends_say_last_words_i_wont$", "cb": func(): _end_funeral(id, "$friends_made_them_promise_at_their$")},
+			{"label": "$friends_pray_silence$", "cb": func(): _end_funeral(id, "$friends_prayed_at_their_grave$")}]))
 
 
 ## Veda penceresi seçimsiz kapatılırsa (Esc) sessizce vedalaşmış sayılır: tören yarım kalmaz
@@ -3202,7 +3202,7 @@ func _veda_bekle(id: String) -> void:
 	while Hud.dialog_open():
 		await get_tree().create_timer(0.3).timeout
 	if String(funeral.get("id", "")) == id:
-		_end_funeral(id, "Mezarı başında sessizce durdun")
+		_end_funeral(id, "$friends_stood_silence_grave$")
 
 
 ## Köyde serbest canavar: tören sürmez, gelenler dağılır (Discord 2026-12-29: canavar mezarlıkta gezerken herkes dua ediyordu)
@@ -3211,8 +3211,8 @@ static func toren_dagit(p: Vector3) -> void:
 		return
 	var id := String(_inst.funeral.get("id", ""))
 	if id != "" and all().has(id):
-		Hud.msg("Canavar köyde! Tören yarıda kaldı, herkes dağılıyor.", Color(1, 0.7, 0.45), 5.0)
-		_inst._end_funeral(id, "Tören canavar saldırısıyla yarıda kaldı")
+		Hud.msg("$friends_beast_village_ceremony_cut_short_everyone$", Color(1, 0.7, 0.45), 5.0)
+		_inst._end_funeral(id, "$friends_ceremony_cut_short_beast_attack$")
 
 
 func _end_funeral(id: String, what: String) -> void:
@@ -3220,7 +3220,7 @@ func _end_funeral(id: String, what: String) -> void:
 		return   # tören bir kez biter
 	var f: Dictionary = all()[id]
 	log_event(f, what)
-	Hud.msg("Tören sona erdi. %s artık köyün mezarlığında yatıyor." % f["name"], Color(0.85, 0.85, 0.95), 6.0)
+	Hud.msg(Lang.f("friends_ceremony_over_now_rests_village", {"who": Lang.who(f)}), Color(0.85, 0.85, 0.95), 6.0)
 	var people: Array = funeral.get("people", [])
 	funeral = {}
 	_bury(id, true)
@@ -3234,7 +3234,7 @@ func _end_funeral(id: String, what: String) -> void:
 
 
 ## Yaralanma: takımdan düşer, hastanede yatar (bir süre köyde değil)
-const INJURIES := ["kolu kırıldı", "kaburgaları çatladı", "ağır yanık", "zehirlendi", "chakra tükenmesi", "derin kılıç yarası", "bacağı kırıldı"]
+const INJURIES := ["$friends_broken_arm$", "$friends_cracked_ribs$", "$friends_severe_burns$", "zehirlendi", "$friends_chakra_exhaustion$", "$friends_deep_sword_wound$", "$friends_broken_leg$"]
 
 
 ## Şu an hastanede mi (yara bu ayrılışa ait): tanıdıklar listesi ve Aile sekmesi aynı yerden okur
@@ -3260,8 +3260,8 @@ static func injure(id: String, why: String) -> void:
 	f["party"] = false
 	if randf() < 0.4:
 		LazyFx.g("Kin").goz_ilerle(f, "yara")   # Uchiha yakınının gözü ölüm kalım anında açılır
-	log_event(f, "%s (%s), hastaneye kaldırıldı" % [why, f["injury"]])
-	Hud.banner("%s YARALANDI" % String(f["name"]).to_upper(), "%s — hastanede ~%d dk yatacak." % [String(f["injury"]).capitalize(), int(mins)], Color(1, 0.7, 0.45))
+	log_event(f, Lang.f("friends_taken_hospital", {"why": why, "injury": f["injury"]}))
+	Hud.banner(Lang.f("friends_was_injured", {"who": String(f["name"]).to_upper()}), Lang.f("friends_will_be_hospital_for_min", {"injury": Lang.cap(String(f["injury"])), "minutes": int(mins)}), Color(1, 0.7, 0.45))
 
 
 static func party_max() -> int:
@@ -3354,24 +3354,24 @@ func graduation() -> void:
 			var cl: Array = kid.get("clans", [])
 			var lk = LazyFx.g("KidLife").look(kid, "teen")   # büyümüş hâli: aynı saç / ten / göz, klanının genin kıyafeti
 			cl = kid.get("clans", [])
-			var id = _make_friend(String(kid["name"]), String(cl[0]) if not cl.is_empty() else "", lk, 80, "Senin %s" % ("kızın" if fem else "oğlun"))
+			var id = _make_friend(String(kid["name"]), String(cl[0]) if not cl.is_empty() else "", lk, 80, Lang.f("friends_your", {"fem": ("$friends_daughter_2$" if fem else "$friends_son_3$")}))
 			LazyFx.g("KidLife").graduate_into(kid, all()[id])   # doğası, verdiğin derslerle kazandığı Güç, klan gözü
 			all()[id]["loyalty"] = 95
 			all()[id]["blood"] = cl.duplicate()   # iki ebeveynin klanı (yarı Senju vb.): Senju kanı nakil / Rinnegan için sayılır
-			all()[id]["family"] = [{"rel": "Ebeveyni", "name": "%s (sen)" % pr().get("name", ""), "alive": true}]
+			all()[id]["family"] = [{"rel": "Ebeveyni", "name": Lang.f("friends_you", {"who": pr().get("name", "")}), "alive": true}]
 			if kid.get("sib", false):   # miras sonrası: evdeki küçük kardeşin mezun oldu
 				all()[id].erase("child")
 				all()[id]["kin"] = "kardeş"
-				all()[id]["title"] = "Kardeşin"
-				all()[id]["family"] = [{"rel": "Kardeşi", "name": "%s (sen)" % pr().get("name", ""), "alive": true}]
+				all()[id]["title"] = LazyFx.g("Kin").sib_word(fem)
+				all()[id]["family"] = [{"rel": "Kardeşi", "name": Lang.f("friends_you", {"who": pr().get("name", "")}), "alive": true}]
 			elif kid.has("aunt"):   # miras torunaysa: evdeki küçükler teyze / amca kuşağı (mirasçı olmaz)
 				var au := String(kid["aunt"])
 				all()[id].erase("child")
 				all()[id]["elder_kin"] = true
-				all()[id]["title"] = ("Teyzen" if fem else "Dayın") if au == "anne" else (("Halan" if fem else "Amcan") if au == "baba" else "Akraban")
+				all()[id]["title"] = ("$friends_aunt$" if fem else "$friends_uncle$") if au == "anne" else (("$friends_aunt_2$" if fem else "$friends_uncle_2$") if au == "baba" else "$friends_relative$")
 				all()[id]["family"] = []
-			log_event(all()[id], "Akademiden mezun oldu! Alın koruyucusunu sana gösterdi")
-			names.append(LazyFx.g("Lang").t("%s (senin %s)") % [kid["name"], LazyFx.g("Lang").t("kızın" if fem else "oğlun")])   # listede birleşiyor: parça parça çevrilir
+			log_event(all()[id], "$friends_graduated_from_academy_showed_their$")
+			names.append(Lang.tf("friends_text", {"who": kid["name"], "fem": LazyFx.g("Lang").t("$friends_daughter_2$" if fem else "$friends_son_3$")}))   # listede birleşiyor: parça parça çevrilir
 	names.append_array(LazyFx.g("Lineage").graduate_all(now, CHILD_GROW))   # torunların: gerçek tanıdık kaydı olur
 	for id in all():
 		var f: Dictionary = all()[id]
@@ -3380,12 +3380,12 @@ func graduation() -> void:
 					and now - float(m.get("born", now - CHILD_GROW)) >= CHILD_GROW and randf() < 0.5:
 				m["grad"] = true
 				var g = _new_grad(vid, m["rel"] == "Kızı", String(f.get("clan", "")), String(m["name"]))
-				g["parent"] = "%s'in %s" % [f["name"], "kızı" if m["rel"] == "Kızı" else "oğlu"]
+				g["parent"] = Lang.f("friends_s", {"who": Lang.who(f), "rel": "kızı" if m["rel"] == "Kızı" else "oğlu"})
 				g["parent_id"] = id
 				gl.append(g)
 				cohort.append(g)
-				names.append("%s (%s)" % [g["name"], LazyFx.g("Lang").t("%s'in %s") % [f["name"], LazyFx.g("Lang").t("kızı" if m["rel"] == "Kızı" else "oğlu")]])
-				log_event(f, "%s akademiden mezun oldu" % m["name"])
+				names.append("%s (%s)" % [g["name"], Lang.tf("friends_s", {"who": f["name"], "rel": LazyFx.g("Lang").t("kızı" if m["rel"] == "Kızı" else "oğlu")})])
+				log_event(f, Lang.f("friends_graduated_from_academy", {"who": Lang.who(m)}))
 	for k in randi_range(2, 4):
 		var g = _new_grad(vid, randf() < 0.5, "", "")
 		gl.append(g)
@@ -3396,19 +3396,19 @@ func graduation() -> void:
 		g["student"] = teach
 	if Orgs.is_rogue():
 		return   # köy hayatı sürer ama kaçağa köyün mezuniyet duyurusu/öğretmen teklifi gelmez
-	Hud.news("AKADEMİ MEZUNİYETİ", "%d yeni genin alın koruyucusunu taktı. Bir saat boyunca akademi avlusundalar." % names.size(), Color(0.7, 0.9, 1.0))
-	Hud.news_line(LazyFx.g("Lang").t("Mezunlar: ") + ", ".join(names.slice(0, 6)), Color(0.75, 0.9, 1.0), 8.0)
+	Hud.news("$friends_academy_graduation$", Lang.f("friends_new_genin_put_their_forehead", {"names": names.size()}), Color(0.7, 0.9, 1.0))
+	Hud.news_line(LazyFx.g("Lang").t("$friends_graduates$") + ", ".join(names.slice(0, 6)), Color(0.75, 0.9, 1.0), 8.0)
 	if teach:
 		pr()["lessons"] = 0
 		Progress.add_ryo(250 * cohort.size())
 		Missions._rep(vid, 5)
-		Hud.msg("Ders verdiğin öğrenciler mezun oldu (+%d Ryō, +5 itibar). Seni hocaları olarak tanıyorlar." % (250 * cohort.size()), Color(0.7, 0.9, 1.0), 6.0)
+		Hud.msg(Lang.f("friends_students_taught_have_graduated_ryo", {"cohort": (250 * cohort.size())}), Color(0.7, 0.9, 1.0), 6.0)
 	# Jōnin: isteğe bağlı genin takımı hocalığı
 	if int(pr().get("rank", 0)) >= 3 and not PupilSquad.active_team() and cohort.size() >= 3 and not Kage.is_kage():   # Kage takım dağıtır, almaz
 		var team = cohort.slice(0, 3)
-		Hud.dialog(Progress.home_info()["kage"], "Bu dönemin mezunlarından üçü bir jōnin hocaya ihtiyaç duyuyor: %s. Takımı sen alır mısın? (İsteğe bağlı; görevlerine seninle çıkarlar, büyüdükçe rütbe atlarlar.)" % ", ".join(team.map(func(g): return g["name"])), [
-			{"label": "Takımı al (Jōnin hocası ol)", "cb": func(): _take_team(team)},
-			{"label": "Şimdi değil", "cb": func(): pass}])
+		Hud.dialog(Progress.home_info()["kage"], Lang.f("friends_three_this_terms_graduates_need", {"who": ", ".join(team.map(func(g): return g["name"]))}), [
+			{"label": "$friends_take_team_become_jonin_teacher$", "cb": func(): _take_team(team)},
+			{"label": "$progress_not_now$", "cb": func(): pass}])
 
 
 ## Jōnin hocalığı: 3 genin öğrencin olur (dost listesine girer, takım sınırı 3)
@@ -3416,15 +3416,15 @@ static func _take_team(team: Array) -> void:
 	var nm = []
 	var tids := []
 	for g in team:
-		var sid = _make_friend(String(g["name"]), String(g["clan"]), look_of(g), 45, "Öğrencin")
+		var sid = _make_friend(String(g["name"]), String(g["clan"]), look_of(g), 45, "$friends_student$")
 		all()[sid]["student"] = true
 		all()[sid]["family"] = _family(String(g["clan"]), bool(g["female"]), 0)
-		log_event(all()[sid], "Senin genin takımına verildi")
+		log_event(all()[sid], "$friends_assigned_genin_team$")
 		grads().erase(g)
 		nm.append(g["name"])
 		tids.append(sid)
 	PupilSquad.adopt(tids)
-	Hud.banner("JŌNİN HOCASI", "Genin takımın: %s. Takım sınırın 3 kişiye çıktı." % ", ".join(nm), Color(0.7, 0.9, 1.0))
+	Hud.banner("$friends_jonin_teacher$", Lang.f("friends_genin_team_team_limit_rose", {"who": ", ".join(nm)}), Color(0.7, 0.9, 1.0))
 
 
 ## Kage'den istediğin zaman öğretmenlik görevi (isteğe bağlı): Chūnin -> akademi, Jōnin -> genin takımı
@@ -3435,31 +3435,31 @@ static func _kage_teach_opts() -> Array:
 	var kt = Kage.sozcu()
 	var opts = []
 	if not pr().get("teacher", false):
-		opts.append({"label": "Akademide öğretmenlik görevi istiyorum", "cb": func():
+		opts.append({"label": "$friends_id_like_teaching_post_at$", "cb": func():
 			pr()["teacher"] = true
 			var ac = Exams.find_point(["academy"])
-			Game.profile["waypoint"] = [ac.x, ac.y, ac.z, "Akademi (ders ver)"]
+			Game.profile["waypoint"] = [ac.x, ac.y, ac.z, "$friends_academy_teach$"]
 			Game.profile["track"] = "waypoint"
-			Hud.dialog(kt, "Akademi senin gibi birine muhtaç. Sınıfa git, hocayla konuşup ders ver. Ders verdiğin dönem mezun olunca öğrencilerin olurlar.", [])})
+			Hud.dialog(kt, "$friends_academy_needs_someone_like_go$", [])})
 	else:
-		opts.append({"label": "Akademi öğretmenliğini bırakmak istiyorum", "cb": func():
+		opts.append({"label": "$friends_i_want_quit_teaching_at$", "cb": func():
 			pr()["teacher"] = false
-			Hud.dialog(kt, "Anlaşıldı. Sahada sana daha çok ihtiyaç var zaten.", [])})
+			Hud.dialog(kt, "$friends_understood_we_need_more_field$", [])})
 	if rk >= 3:
 		if not PupilSquad.active_team():
-			opts.append({"label": "Bir genin takımı istiyorum (Jōnin hocası)", "cb": func():
+			opts.append({"label": "$friends_i_want_genin_team_jonin$", "cb": func():
 				var team = grads().filter(func(g): return true).slice(0, 3)
 				while team.size() < 3:
 					team.append(_new_grad(Progress.home(), randf() < 0.5, "", ""))
-				Hud.dialog(kt, "Akademinin son mezunlarından üçü hâlâ hocasız. Onlar artık senin sorumluluğunda.", [])
+				Hud.dialog(kt, "$friends_three_academys_latest_graduates_still$", [])
 				_take_team(team)})
 		else:
-			opts.append({"label": "Genin takımımı bırakmak istiyorum", "cb": func():
+			opts.append({"label": "$friends_i_want_give_up_my$", "cb": func():
 				PupilSquad.release()
 				for id in party_ids():
 					if party_ids().size() > PARTY_MAX:
 						all()[id]["party"] = false
-				Hud.dialog(kt, "Öğrencilerin seni unutmayacak. Yine de görüşmeye devam edersiniz.", [])})
+				Hud.dialog(kt, "$friends_students_wont_forget_youll_still$", [])})
 	return opts
 
 
@@ -3495,7 +3495,7 @@ func _spawn_grad(g: Dictionary, at: Vector3) -> Villager:
 	vg.goal = q
 	vg.wander_r = 4.0
 	if vg.has_method("set_name_tag"):
-		vg.set_name_tag("%s\n%s" % [g["name"], "Öğrencin • Yeni Genin" if g.get("student", false) else ("Yeni Genin" if g["parent"] == "" else g["parent"])], Color(0.7, 0.9, 1.0))
+		vg.set_name_tag("%s\n%s" % [g["name"], "$friends_student_new_genin$" if g.get("student", false) else ("$friends_new_genin$" if g["parent"] == "" else g["parent"])], Color(0.7, 0.9, 1.0))
 	return vg
 
 
@@ -3516,16 +3516,16 @@ static func _meet_grad(v) -> void:
 		return
 	var f: Dictionary = all()[id]
 	f["rank"] = 0
-	f["title"] = "Yeni mezun"
+	f["title"] = "$friends_new_graduate$"
 	if String(g["clan"]) != "":
-		f["title"] = "%s klanı" % ClanWorld.clan_name(String(g["clan"]))
+		f["title"] = Lang.f("friends_clan", {"clan": ClanWorld.clan_name(String(g["clan"]))})
 	if String(g.get("parent_id", "")) != "" and all().has(g["parent_id"]):
 		var pf: Dictionary = all()[g["parent_id"]]
 		f["family"] = [{"rel": "Annesi" if String(pf["look"].get("gender", "m")) == "f" else "Babası", "name": pf["name"], "alive": String(pf.get("status", "")) != "öldü"}]
 		f["bond"] = maxi(int(f["bond"]), int(int(pf["bond"]) / 3))   # anne/babasıyla aran ona da yansır
 	if g.get("student", false):
 		f["student"] = true
-		f["title"] = "Öğrencin"
+		f["title"] = "$friends_student$"
 		f["bond"] = maxi(int(f["bond"]), 30)
 	grads().erase(g)
 	tag(v)
@@ -3537,14 +3537,14 @@ static func _teacher_opts() -> Array:
 		return []
 	var opts = []
 	if not pr().get("teacher", false):
-		opts.append({"label": "Akademide öğretmenlik yapmak istiyorum", "cb": func():
+		opts.append({"label": "$friends_id_like_teach_at_academy$", "cb": func():
 			pr()["teacher"] = true
-			Hud.dialog("Akademi", "Bir chūnin'in ders vermesi çocuklara çok iyi gelir! Ders verdikçe sınıfın seni tanır; mezun olduklarında senin öğrencilerin olurlar.", [])
-			Hud.banner("AKADEMİ ÖĞRETMENİ", "İstediğin zaman ders verebilir ya da bırakabilirsin.", Color(0.7, 0.9, 1.0))})
+			Hud.dialog("$friends_academy$", "$friends_lessons_from_chunin_do_kids$", [])
+			Hud.banner("$friends_academy_teacher$", "$friends_can_teach_or_quit_whenever$", Color(0.7, 0.9, 1.0))})
 		return opts
 	var left = 900.0 - (Time.get_unix_time_from_system() - float(pr().get("last_lesson", 0.0)))
 	if left <= 0.0:
-		for ls in [["Taijutsu dersi ver", "Çocuklarla temel duruşları ve yumruk serilerini çalıştın."], ["Ninjutsu dersi ver", "Mühür dizilerini ve Bunshin'i anlattın; biri ilk kez başardı!"], ["Strateji dersi ver", "Shōgi tahtasında pusu kurmayı ve geri çekilmeyi gösterdin."]]:
+		for ls in [["$friends_teach_taijutsu_lesson$", "$friends_practised_basic_stances_punch_combos$"], ["$friends_teach_ninjutsu_lesson$", "$friends_explained_seal_sequences_bunshin_one$"], ["$friends_teach_strategy_lesson$", "$friends_showed_them_how_set_ambushes$"]]:
 			var txt = String(ls[1])
 			opts.append({"label": ls[0], "cb": func():
 				pr()["last_lesson"] = Time.get_unix_time_from_system()
@@ -3553,13 +3553,13 @@ static func _teacher_opts() -> Array:
 				Progress.add_ryo(pay)
 				Progress.add_xp(40 + int(pr().get("level", 1)) * 3)
 				Missions._rep(Progress.home(), 2)
-				Hud.dialog("Sınıf", txt + " Bu dönemin öğrencileri mezun olunca seni hocaları olarak anacak.", [])
-				Hud.msg("Ders verildi: +%d Ryō, +2 itibar" % pay, Color(0.7, 0.9, 1.0))})
+				Hud.dialog("$friends_classroom$", txt + "$friends_when_this_terms_students_graduate$", [])
+				Hud.msg(Lang.f("friends_lesson_given_ryo_2_reputation", {"pay": pay}), Color(0.7, 0.9, 1.0))})
 	else:
-		opts.append({"label": "Ders ver (sonraki ders %d dk sonra)" % ceili(left / 60.0), "cb": func(): Hud.msg("Çocuklar teneffüste. Biraz sonra gel.", Color(0.8, 0.85, 1.0))})
-	opts.append({"label": "Öğretmenliği bırak", "cb": func():
+		opts.append({"label": Lang.f("friends_teach_next_lesson_min", {"left": ceili(left / 60.0)}), "cb": func(): Hud.msg("$friends_kids_break_come_back_little$", Color(0.8, 0.85, 1.0))})
+	opts.append({"label": "$friends_quit_teaching$", "cb": func():
 		pr()["teacher"] = false
-		Hud.msg("Akademi öğretmenliğini bıraktın.", Color(0.8, 0.85, 1.0))})
+		Hud.msg("$friends_quit_teaching_at_academy$", Color(0.8, 0.85, 1.0))})
 	return opts
 
 
@@ -3654,7 +3654,7 @@ func _process(dt: float) -> void:
 			if randf() < DEATH_P:
 				_die_in_battle(m["id"], n)
 			else:
-				injure(m["id"], "savaşta ağır yaralandı")
+				injure(m["id"], "$friends_badly_wounded_battle$")
 		elif float(m["down"]) > 0.0:
 			m["down"] = float(m["down"]) - 0.4
 		else:
@@ -3728,17 +3728,17 @@ func _approach(v: Node) -> void:
 			var lines: Array
 			var tail: String
 			if training and act == "antrenman" and not elder:
-				lines = ["İyi teknik! Her gün buradasın, çok çalışıyorsun.", "Sabahtan beri izliyorum, vuruşların sertleşmiş.", "Bu sahada senin kadar ter döken azdır."]
-				tail = "Bir gün birlikte antrenman yapalım mı?"
+				lines = ["$friends_nice_technique_youre_here_every$", "$friends_ive_been_watching_since_morning$", "$friends_few_people_sweat_this_ground$"]
+				tail = "$friends_want_train_together_some_day$"
 			elif elder:
-				lines = ["Gençleri izlemek bu yaşta en büyük keyfim. Seni de sık görüyorum.", "Benim zamanımda da senin gibi hırslı çocuklar vardı.", "Bu bankta oturup köyü izlerim; seni hep koşarken görüyorum."] if training else ["Bu bankta oturup köyü izlerim; seni sık görüyorum.", "Gençlerin adını öğrenmeyi severim, yaşlı kafa unutsa da.", "Köyde adın geçiyor evlat, merak ettim."]
-				tail = "Bir ihtiyarla tanışır mısın?"
+				lines = ["$friends_at_my_age_watching_young$", "$friends_my_day_there_were_driven$", "$friends_i_sit_this_bench_watch$"] if training else ["$friends_i_sit_this_bench_watch_2$", "$friends_i_like_learning_young_ones$", "$friends_name_comes_up_around_village$"]
+				tail = "$friends_would_get_acquainted_with_old$"
 			else:
-				lines = ["Antrenmanlarını gördüm, emek veriyorsun.", "Seni bu sokaklarda sık görüyorum."] if training else ["Seni bu sokaklarda sık görüyorum.", "Hep aynı yoldan geçiyoruz, değil mi?", "Köyde adın geçiyor, merak ettim."]
-				tail = "Tanışalım mı?"
+				lines = ["$friends_ive_seen_training_really_put$", "$friends_i_see_around_these_streets$"] if training else ["$friends_i_see_around_these_streets$", "$friends_we_always_take_same_road$", "$friends_name_comes_up_around_village_2$"]
+				tail = "$friends_shall_we_get_acquainted$"
 			Hud.dialog(given if given != "" else "Ninja", "%s %s" % [Lang.t(String(lines.pick_random())), Lang.t(tail)], [
-				{"label": "Olur, tanışalım", "cb": func(): if is_instance_valid(v): WorldDay.meet(v, true)},
-				{"label": "Şimdi değil", "cb": func(): if is_instance_valid(v): v.say(Lang.t("Peki, başka zaman."), 3.0)}])
+				{"label": "$friends_sure_lets_get_acquainted$", "cb": func(): if is_instance_valid(v): WorldDay.meet(v, true)},
+				{"label": "$progress_not_now$", "cb": func(): if is_instance_valid(v): v.say(Lang.t("$friends_alright_another_time$"), 3.0)}])
 			break
 		v.approach = Game.player
 		await get_tree().create_timer(0.3).timeout
@@ -3759,8 +3759,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			var fid = String(m["id"])
 			var opts = _friend_opts(fid, null)
-			opts.append({"label": "İhanet et (saldır!)", "cb": func():
-				Orgs.ihanet_sor("Takım arkadaşına saldırmak üzeresin. Aranızdaki bağ tamamen kopar, bu bir suç sayılır ve geri dönüşü yoktur.", "Evet, ihanet et", func():
+			opts.append({"label": "$friends_betray_attack$", "cb": func():
+				Orgs.ihanet_sor("$friends_about_attack_teammate_bond_will_broken$", "$friends_yes_betray_them$", func():
 					var c = LazyFx.g("Crime").inst()
 					if c and is_instance_valid(n) and not n.is_dead():
 						LazyFx.g("TakimDuzen").birak(n)

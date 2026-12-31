@@ -54,7 +54,7 @@ static func line_of_jutsu(jl: Array) -> String:
 static func _gold_weighs(pj, e: Node3D) -> void:
 	if pj.live(e) and _sand_user(e):
 		pj.st(e, "stun", 0.6)
-		Combat.popup_text(e.global_position + Vector3.UP * 2.4, "Altın tozu kumu bastırdı!", Color(1.0, 0.82, 0.3))
+		Combat.popup_text(e.global_position + Vector3.UP * 2.4, "$combat_gold_dust_smothers_sand$", Color(1.0, 0.82, 0.3))
 
 
 # ====================================================================== ALTIN KUM (Rasa)

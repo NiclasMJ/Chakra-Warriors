@@ -641,7 +641,7 @@ func _islak(dt: float) -> void:
 	cam.set_shader_parameter("kirik", catlak)
 	if once < 0.5 and catlak >= 0.5:
 		_guc_yaz(0.6)
-		Combat.popup_text(who.global_position + Vector3.UP * 2.2, "Cam çatladı!", Color(0.7, 0.9, 1.0))
+		Combat.popup_text(who.global_position + Vector3.UP * 2.2, "$combat_glass_cracked$", Color(0.7, 0.9, 1.0))
 		Sfx.play("hit_blade", who.global_position, 1.5, 0.7)
 	elif once >= 0.5 and catlak < 0.5:
 		_guc_yaz(1.0)

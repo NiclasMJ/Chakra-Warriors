@@ -53,7 +53,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 			a.queue_free()
 			_cok(vb, q, -b.z)
 			Sfx.play("water", q, 1.0))
-	var mods = {"armor": 0.4, "_name": "Meikyō Shisui", "_desc": "su aynası önünde: atılanı durdurur, darbeleri keser"}
+	var mods = {"armor": 0.4, "_name": "Meikyō Shisui", "_desc": "$combat_water_mirror_front_stops_projectiles$"}
 	if c is Player:
 		Buffs.add(ID, DUR, mods)
 	elif c.has_method("add_buff"):

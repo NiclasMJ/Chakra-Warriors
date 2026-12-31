@@ -17,7 +17,7 @@ func _ready() -> void:
 	Interiors.inst.enter(dr)
 	await _w(6.0)
 	var org: Vector3 = Interiors.inst.origin
-	var gs = get_tree().get_nodes_in_group("talkers").filter(func(n): return n is Villager and String(n.display).contains("ANBU"))
+	var gs = get_tree().get_nodes_in_group("talkers").filter(func(n): return n is Villager and Lang.src(String(n.display)).contains("ANBU"))
 	print("AN muhafız=", gs.map(func(n): return String(n.model.look.get("set_id", ""))))
 	var cam := Camera3D.new()
 	main.add_child(cam)

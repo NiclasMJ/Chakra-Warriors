@@ -938,7 +938,7 @@ static func futon_rasen_shoheki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		_shoheki_burst(pj, o, d, pj.gp(cc.global_position))
 		Sfx.play("wind", o, 0.8)
 		if cc is Player:
-			Buffs.add("rasen_shoheki", 1.4, {"armor": 0.2, "_name": "Rasen Shōheki", "_desc": "rüzgâr bariyeri: gelen darbeler kesilir"})
+			Buffs.add("rasen_shoheki", 1.4, {"armor": 0.2, "_name": "Rasen Shōheki", "_desc": "$combat_wind_barrier_incoming_blows_cut$"})
 		elif cc.has_method("add_buff"):
 			cc.add_buff("rasen_shoheki", 1.4, {"armor": 0.2})
 		var pushed = []

@@ -74,12 +74,12 @@ static func sart(p: Dictionary) -> Dictionary:
 static func sart_yazi(p: Dictionary) -> String:
 	var s := sart(p)
 	match String(s["tur"]):
-		"ad": return T("Adını duymamış: itibarın %d, gereken %d") % [itibar(), int(s["n"])]
-		"duello": return T("Şartı: önce onu yeneceksin")
-		"pesin": return T("Şartı: %d Ryō peşin") % int(s["n"])
-		"is": return T("Şartı: önce %d başarılı sefer görmek istiyor (%d)") % [int(s["n"]), int(D().get("basari", 0))]
-		"koy": return T("Köyüne sadık: şimdilik gelmez")
-	return T("Gelmeye hazır")
+		"ad": return Lang.tf("akatsuki_never_heard_reputation_takes", {"n": itibar(), "n2": int(s["n"])})
+		"duello": return T("$akatsuki_condition_beat_them_first$")
+		"pesin": return Lang.tf("akatsuki_condition_ryo_up_front", {"n": int(s["n"])})
+		"is": return Lang.tf("akatsuki_condition_wants_see_successful_expeditions_first", {"n": int(s["n"]), "n2": int(D().get("basari", 0))})
+		"koy": return T("$akatsuki_loyal_their_village_will_not_come$")
+	return T("$akatsuki_ready_join$")
 
 
 static func davet(pid: String) -> void:
@@ -88,48 +88,48 @@ static func davet(pid: String) -> void:
 		return
 	var ad := String(p["name"])
 	if PO().refused(p):
-		Hud.dialog(ad, T("Cevabımı verdim. Ulağını bir daha yollama."), [])
+		Hud.dialog(ad, T("$misc_already_have_my_answer_dont$"), [])
 		return
 	var s := sart(p)
 	match String(s["tur"]):
 		"ad":
-			Hud.dialog(ad, T("\"Bu örgütün adını hiç duymadım. Duyulacak bir iş yapınca yine gel.\" (Sefer kazandıkça örgütün ünü, güçlendikçe itibarın artar.)"), [])
+			Hud.dialog(ad, T("$akatsuki_have_never_heard_organization_come_back$"), [])
 		"koy":
-			Hud.dialog(ad, T("\"Köyümü bırakmam. Bir daha sorma.\""), [])
+			Hud.dialog(ad, T("$akatsuki_will_not_leave_village_do_not$"), [])
 		"is":
-			Hud.dialog(ad, T("\"Lafa değil işe bakarım. İki seferden sağ salim ve elin dolu dön, sonra konuşalım.\""), [])
+			Hud.dialog(ad, T("$akatsuki_judge_deeds_not_words_come_back$"), [])
 		"pesin":
-			Hud.dialog(ad, T("\"Bedava kılıç sallamam. %d Ryō peşin, gerisini sonra konuşuruz.\" (Kasada %d Ryō var.)") % [int(s["n"]), int(D().get("funds", 0))], [
-				{"label": T("Kasadan öde"), "cb": func():
+			Hud.dialog(ad, Lang.tf("akatsuki_do_not_swing_sword_free_ryo", {"n": int(s["n"]), "n2": int(D().get("funds", 0))}), [
+				{"label": T("$akatsuki_pay_coffers$"), "cb": func():
 					if int(D().get("funds", 0)) < int(s["n"]):
-						Hud.dialog(ad, T("\"Kasan boşmuş. Dolunca haber yolla.\""), [])
+						Hud.dialog(ad, T("$akatsuki_coffers_empty_send_word_when_they$"), [])
 						return
 					D()["funds"] = int(D()["funds"]) - int(s["n"])
 					Sfx.play("coin")
-					katil(p, 45, T("\"Güzel. Param bitene kadar seninim.\""))},
-				{"label": T("Vazgeç"), "cb": func(): pass}])
+					katil(p, 45, T("$akatsuki_good_am_yours_until_money_runs$"))},
+				{"label": T("$beasts_cancel$"), "cb": func(): pass}])
 		"duello":
 			if D().has("duello"):
-				Hud.dialog(ad, T("\"Önce kapında bekleyen işi bitir, sonra beni çağır.\""), [])
+				Hud.dialog(ad, T("$akatsuki_finish_business_waiting_door_first_then$"), [])
 				return
-			Hud.dialog(ad, T("\"Senin emrine gireceksem önce kim olduğunu göreyim. Sığınağının önünde bekliyorum. Beni yenersen gelirim.\""), [
-				{"label": T("Geliyorum"), "cb": func(): _kur(p, false)},
-				{"label": T("Vazgeç"), "cb": func(): pass}])
+			Hud.dialog(ad, T("$akatsuki_if_am_take_orders_show_who$"), [
+				{"label": T("$akatsuki_im_coming$"), "cb": func(): _kur(p, false)},
+				{"label": T("$beasts_cancel$"), "cb": func(): pass}])
 		_:
-			katil(p, 55, T("\"Peki. Senin bayrağın altındayım.\""))
+			katil(p, 55, T("$akatsuki_very_well_stand_under_banner$"))
 
 
 static func katil(p: Dictionary, b: int, soz: String) -> void:
 	if p.get("porg", false) or not WorldPeople.alive(p):
 		return
 	if not WorldPeople.is_rogue(p):
-		WorldPeople.defect(p, "%s örgütüne katılmak için köyünü bıraktı" % String(D()["name"]))
+		WorldPeople.defect(p, Lang.f("akatsuki_left_their_village_join_organization", {"who": String(D()["name"])}))
 	p["porg"] = true
 	p["porg_bag"] = b
 	(D()["members"] as Array).append(String(p["id"]))
-	WorldPeople.log_event(p, "%s örgütüne katıldı" % String(D()["name"]))
+	WorldPeople.log_event(p, Lang.f("misc_joined_organization", {"text": String(D()["name"])}))
 	Hud.dialog(String(p["name"]), soz, [])
-	LazyFx.g("WorldNews").headline(T("%s, %s adlı örgüte katıldı.") % [String(p["name"]), String(D()["name"])], Color(0.9, 0.75, 0.5))
+	LazyFx.g("WorldNews").headline(Lang.tf("akatsuki_joined_organization_called", {"who": String(p["name"]), "who2": String(D()["name"])}), Color(0.9, 0.75, 0.5))
 	Game.save_soon()
 
 
@@ -137,7 +137,7 @@ static func katil(p: Dictionary, b: int, soz: String) -> void:
 static func _kur(p: Dictionary, lider: bool) -> void:
 	D()["duello"] = {"pid": String(p["id"]), "t": Aging.clock() + SURE, "lider": lider}
 	var hp: Vector3 = Orgs.hideout_pos()
-	Game.profile["waypoint"] = [hp.x, hp.y, hp.z, T("Düello: %s") % String(p["name"])]
+	Game.profile["waypoint"] = [hp.x, hp.y, hp.z, Lang.tf("akatsuki_duel", {"who": String(p["name"])})]
 	Game.profile["track"] = "waypoint"
 
 
@@ -179,7 +179,7 @@ static func tick() -> void:
 		_e.home = _e.global_position
 		_e.target = Game.player
 		WorldPeople._active[String(d["pid"])] = weakref(_e)
-		Hud.banner(T("DÜELLO"), T("%s seni sınıyor. Canı dörtte birin altına inen kaybeder.") % String(p["name"]), Color(0.95, 0.75, 0.45))
+		Hud.banner(T("$akatsuki_duel_2$"), Lang.tf("akatsuki_testing_whoever_falls_below_quarter_their", {"who": String(p["name"])}), Color(0.95, 0.75, 0.45))
 		return
 	Game.player.set_meta("bout_t", Game.now())
 	var won: bool = _e.is_dead() or float(_e.hp) < float(_e.max_hp) * 0.25
@@ -204,11 +204,11 @@ static func _bitti(p: Dictionary, lider: bool, won: bool, gelmedi: bool) -> void
 		p["porg_boyun"] = true
 		if lider:
 			OS_().bag(p, 45)
-			Hud.dialog(ad, T("\"...Tamam. Lider sensin. Bir daha sormam.\""), [])
+			Hud.dialog(ad, T("$akatsuki_fine_leader_will_not_ask_again$"), [])
 			for q in PO().members():
 				OS_().bag(q, 4)
 		else:
-			katil(p, 65, T("\"Güzel dövüştün. Sözüm söz: senin bayrağın altındayım.\""))
+			katil(p, 65, T("$akatsuki_fought_well_word_word_stand_under$"))
 		return
 	if not gelmedi:
 		Game.player.hp = maxf(Game.player.hp, Game.player.max_hp * 0.3)
@@ -217,7 +217,7 @@ static func _bitti(p: Dictionary, lider: bool, won: bool, gelmedi: bool) -> void
 			LazyFx.g("OrgHayat")._ayril(p, true)
 	else:
 		p["porg_no"] = Aging.clock() + PO().REFUSE_T
-		Hud.dialog(ad, T("\"Gelmedin. Korkağın emrine girmem.\"") if gelmedi else T("\"Beni yenemeyenin emrine girmem. Güçlenince yine çağır.\""), [])
+		Hud.dialog(ad, T("$akatsuki_never_came_do_not_take_orders$") if gelmedi else T("$akatsuki_do_not_serve_someone_who_cannot$"), [])
 
 
 # ------------------------------------------------------------------ içerideki güçlü üye
@@ -233,4 +233,4 @@ static func gun() -> void:
 		var b: int = OS_().bag(p, -PAY_DUS)
 		if b <= 25 and not D().has("duello") and not WorldDay.hurt(p) and LazyFx.g("OrgHayat").huy(p) != "sadik":
 			_kur(p, true)
-			Hud.banner(T("MEYDAN OKUMA"), T("%s senden güçlü olduğunu söylüyor ve örgütün başına geçmek istiyor. Sığınağın önünde bekliyor; gelmezsen kasadan pay alıp gider.") % String(p["name"]), Color(0.95, 0.4, 0.3))
+			Hud.banner(T("$akatsuki_challenge$"), Lang.tf("akatsuki_claims_stronger_than_wants_lead_organization", {"who": String(p["name"])}), Color(0.95, 0.4, 0.3))

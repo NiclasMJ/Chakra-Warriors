@@ -116,7 +116,7 @@ static func _bless(f: Node3D) -> void:
 			had = true
 	if had and f is Player:
 		f.input_locked = 0.0
-	Combat.popup_text(f.global_position + Vector3.UP * 2.2, "Genjutsu çözüldü" if had else "Ezgi", Color(1.0, 0.88, 0.58))
+	Combat.popup_text(f.global_position + Vector3.UP * 2.2, "$combat_genjutsu_dispelled$" if had else "$combat_tune$", Color(1.0, 0.88, 0.58))
 
 
 static func use(who: Node3D) -> void:
@@ -146,10 +146,10 @@ static func player_use(p: Node3D) -> void:
 		return
 	var nm = str(Data.items.get("okarina", {"name": "Okarina"})["name"])
 	if not c.tool_owned("okarina"):
-		Hud.msg("%s sende yok — pazardan bir kez al, sonra sınırsız." % nm, Color(1, 0.6, 0.5))
+		Hud.msg(Lang.f("combat_dont_have_buy_once_from", {"who": nm}), Color(1, 0.6, 0.5))
 		return
 	if float(c.tool_cd.get("okarina", 0.0)) > 0.0:
-		Hud.msg("%s hazır değil: %d sn" % [nm, ceili(float(c.tool_cd["okarina"]))], Color(1, 0.75, 0.5))
+		Hud.msg(Lang.f("combat_not_ready", {"who": nm, "doku": ceili(float(c.tool_cd["okarina"]))}), Color(1, 0.75, 0.5))
 		return
 	c.tool_cd["okarina"] = CD
 	c.action = "throw"

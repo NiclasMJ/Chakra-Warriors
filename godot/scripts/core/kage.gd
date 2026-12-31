@@ -18,19 +18,19 @@ const VILLAGE_CUT := 0.3
 const SQUAD_WAGE := 1500
 const IDLE_WAGE := 600
 const UPGRADES := {
-	"akademi": ["Akademi", "Her seviye yeni bir genin takımı ve daha güçlü mezunlar.", "book"],
-	"hastane": ["Hastane", "Yaralı takımlar daha hızlı iyileşir, görevlerde ölüm riski azalır.", "heart"],
-	"savunma": ["Savunma", "Gözcü kuleleri: baskında kapıya daha çok muhafız yetişir, istilada kayıp azalır.", "rock"],
-	"pazar": ["Pazar ve Ticaret", "Günlük gelir artar; dükkânlar sana her seviyede yüzde 5 daha ucuza satar.", "coin"],
-	"istihbarat": ["İstihbarat", "Takımların başarı şansı artar; Bingo Kitabı'ndaki yeni kaçakların saklandığı bölge haritada daralır.", "eye"],
+	"akademi": ["$friends_academy$", "$kage_each_level_brings_new_genin$", "book"],
+	"hastane": ["$kage_hospital$", "$kage_wounded_teams_heal_faster_risk$", "heart"],
+	"savunma": ["$gear_defense$", "$kage_watchtowers_more_guards_reach_gate_raid$", "rock"],
+	"pazar": ["$kage_market_trade$", "$kage_daily_income_rises_shops_sell_5$", "coin"],
+	"istihbarat": ["$kage_intelligence$", "$kage_squads_succeed_more_often_hiding_area$", "eye"],
 }
-const SQUAD_NAMES := ["Takım Hayabusa", "Takım Kagerō", "Takım Tsubaki", "Takım Raijin", "Takım Kurenai-ha", "Takım Iwatsuki", "Takım Mizuchi", "Takım Shirasagi"]
+const SQUAD_NAMES := ["$kage_team_hayabusa$", "$kage_team_kagero$", "$kage_team_tsubaki$", "$kage_team_raijin$", "$kage_team_kurenai_ha$", "$kage_team_iwatsuki$", "$kage_team_mizuchi$", "$kage_team_shirasagi$"]
 const MEMBER_NAMES := ["Arata", "Benika", "Chōji-ro", "Daigo", "Emi", "Fuyuki", "Genma-ro", "Hikari", "Isamu", "Jun", "Kaede", "Ryūsei", "Mai", "Nobu", "Otoha", "Riku", "Sakon", "Tamaki", "Ukyō", "Yae"]
-const CLIENTS_KOY := ["Tüccar Loncası", "Köy Çiftçileri", "Liman Kaptanı", "Kaplıca Kasabası Muhtarı", "Sınır Köyü Muhtarı"]   # D ve C işi: saray / elçi kedi aratmaz
-const CLIENTS := ["Daimyō Sarayı", "Tüccar Loncası", "Ateş Tapınağı Rahipleri", "Köy Çiftçileri", "Liman Kaptanı", "Demir Ülkesi Elçisi", "Kaplıca Kasabası Muhtarı", "Sınır Köyü Muhtarı"]
-const JOBS := {"D": ["Kayıp kedi", "Tarla işi", "Tapınak temizliği", "Nehir temizliği", "Çocuk bakıcılığı", "Alışveriş taşıma"],
-	"C": ["Kervan eskortu", "Haydut temizliği", "Köprü inşaatı koruması", "Yaban hayvanı avı", "Tüccar koruması"],
-	"B": ["Casus avı", "Sınır devriyesi", "Kaçakçı baskını"], "A": ["Daimyō muhafızlığı", "Kaçak jōnin takibi", "Gizli belge teslimi"], "S": ["Akatsuki istihbaratı", "Savaş önleme müzakeresi", "Kuyruklu canavar takibi"]}
+const CLIENTS_KOY := ["$kage_merchants_guild$", "$kage_village_farmers$", "$kage_harbour_captain$", "$kage_hot_spring_town_headman$", "$kage_border_village_headman$"]   # D ve C işi: saray / elçi kedi aratmaz
+const CLIENTS := ["$kage_daimyos_palace$", "$kage_merchants_guild$", "$kage_fire_temple_monks$", "$kage_village_farmers$", "$kage_harbour_captain$", "$kage_land_iron_envoy$", "$kage_hot_spring_town_headman$", "$kage_border_village_headman$"]
+const JOBS := {"D": ["$kage_lost_cat$", "$kage_farm_work$", "$kage_temple_cleaning$", "$kage_river_cleanup$", "$kage_babysitting$", "$kage_grocery_carrying$"],
+	"C": ["$kage_caravan_escort$", "$kage_bandit_clearing$", "$kage_bridge_construction_guard$", "$kage_wild_beast_hunt$", "$kage_merchant_escort$"],
+	"B": ["$kage_spy_hunt$", "$kage_border_patrol$", "$kage_smuggler_raid$"], "A": ["$kage_daimyo_bodyguard$", "$kage_rogue_jonin_pursuit$", "$kage_secret_document_delivery$"], "S": ["$kage_akatsuki_intelligence$", "$kage_war_prevention_negotiation$", "$kage_tailed_beast_tracking$"]}
 const KAGE_NAMES := {"konoha": "Hokage Hōjō Akitsugu", "suna": "Kazekage Sabaku-ha Raiden", "kiri": "Mizukage Kirisame Utsuho", "kumo": "Raikage Ikazuchi Gōki", "iwa": "Tsuchikage Iwanaga Dosan"}
 
 var _decor: Node3D
@@ -38,7 +38,7 @@ var _decor_sig := ""
 var _decor_t := 0.0
 var _reign_t := 900.0
 const REIGN_CHECK := 1500.0    # gerçek sn: her ~25 dk'da bir Kage değişimi zarı
-const REIGN_REASONS := ["yaşlandı ve şapkasını bıraktı", "bir savaşta şehit düştü", "konsey tarafından görevden alındı", "bir suikaste kurban gitti", "ağır bir hastalığa yenik düştü"]
+const REIGN_REASONS := ["$kage_grew_old_gave_up_hat$", "$kage_fell_battle$", "$kage_was_removed_from_office_by$", "$kage_fell_victim_assassination$", "$kage_succumbed_grave_illness$"]
 
 
 ## ---------------------------------------------------------------- dinamik Kage (her oyunda farklı)
@@ -52,7 +52,7 @@ func reign(vid: String) -> Dictionary:
 
 ## Oyuncu Kage iken köyün ona seslenen sözcüsü (hayalet "Hokage" penceresi çıkmasın, 2026-12-25); değilken Kage'nin kendisi
 func sozcu() -> String:
-	return Lang.t("Köy Danışmanı") if is_kage() else String(Progress.home_info()["kage"])
+	return Lang.t("$kage_village_advisor$") if is_kage() else String(Progress.home_info()["kage"])
 
 
 func kage_name(vid: String) -> String:
@@ -145,7 +145,7 @@ func _ninja_of(vid: String, i: int, lv: int, team: String, look_ov := {}) -> Ene
 		var hi = Progress.home_info()
 		L["band"] = hi["band"]
 	LazyFx.g("Outfits").village_set(L, vid)
-	a["name"] = "%s %s" % [String(Game.village(vid).get("name", vid)).trim_suffix("gakure"), "Akıncısı" if team == "enemy" else "Muhafızı"]
+	a["name"] = "%s %s" % [String(Game.village(vid).get("name", vid)).trim_suffix("gakure"), "$kage_raider$" if team == "enemy" else "$kage_guard_2$"]
 	if not look_ov.is_empty():
 		a["look"] = look_ov.duplicate(true)   # savaşa katılan köy ninjası: kendi görünüşüyle
 	var e = Enemy.new()
@@ -201,19 +201,19 @@ func start_raid(from: String) -> void:
 		var sum = 0
 		for wp in foes:
 			sum += int(wp["level"])
-			WorldPeople.log_event(wp, "%s baskınına katıldı" % String(v.get("name", home)))
+			WorldPeople.log_event(wp, Lang.f("kage_took_part_raid", {"who": String(v.get("name", home))}))
 		lv = int(sum / float(foes.size()))   # adsız akıncılar da bu takımın gücünde
 	for i in n + 1:
 		var e: Enemy
 		if i == n and not foes.is_empty():
 			e = _real_ninja(foes[0], "enemy")
-			e.display_name = "Akın Komutanı %s" % String(foes[0]["name"])
+			e.display_name = Lang.f("kage_raid_commander", {"foes": Lang.who(foes[0])})
 		elif i < foes.size() - 1:
 			e = _real_ninja(foes[i + 1], "enemy")
 		else:
 			e = _ninja_of(from, i, lv + (6 if i == n else randi_range(-3, 2)), "enemy")
 			if i == n:
-				e.display_name = "%s Akın Komutanı" % String(Game.village(from).get("name", from)).trim_suffix("gakure")
+				e.display_name = Lang.f("kage_raid_commander_2", {"who": String(Game.village(from).get("name", from)).trim_suffix("gakure")})
 				e.max_hp *= 2.0
 				e.hp = e.max_hp
 		get_tree().current_scene.add_child(e)
@@ -226,7 +226,7 @@ func start_raid(from: String) -> void:
 		var d: Enemy
 		if i < guards.size():
 			d = _real_ninja(guards[i], "player")
-			WorldPeople.log_event(guards[i], "Köyü %s baskınına karşı savundu" % String(Game.village(from).get("name", from)))
+			WorldPeople.log_event(guards[i], Lang.f("kage_defended_village_against_raid", {"who": String(Game.village(from).get("name", from))}))
 		else:
 			d = _ninja_of(home, i, lv + randi_range(-2, 3), "player")
 		get_tree().current_scene.add_child(d)
@@ -243,7 +243,7 @@ func start_raid(from: String) -> void:
 	p()["waypoint"] = [at.x, at.y, at.z, "Olay: Baskın"]
 	p()["track"] = "waypoint"
 	var fn = String(Game.village(from).get("name", from))
-	Hud.banner("BASKIN!", "%s ninjaları köyün kapısına dayandı! Köyünü savun." % fn, Color(1, 0.3, 0.25))
+	Hud.banner("$kage_raid$", Lang.f("kage_ninja_at_village_gate_defend", {"who": fn}), Color(1, 0.3, 0.25))
 	Sfx.play("roar", null, 0.7, 0.5)
 
 
@@ -273,7 +273,7 @@ func _raid_rally() -> void:
 		var d: Enemy
 		if not rw.is_empty() and WorldDay._free(rw):
 			d = _real_ninja(rw, "player")   # sokaktaki gerçek ninja: kendi gücü ve jutsularıyla savaşa girer
-			WorldPeople.log_event(rw, "Baskında köyü savundu")
+			WorldPeople.log_event(rw, "$kage_defended_village_raid$")
 		else:
 			d = _ninja_of(Progress.home(), (raid["rallied"] as Array).size(), lv + randi_range(-3, 2), "player", lk if lk is Dictionary else {})
 			d.display_name = String(vg.get("display")) if vg.get("display") else d.display_name
@@ -296,7 +296,7 @@ var _assist_cd := 0.0
 func dismiss_team() -> int:
 	var n := 0
 	if Exams.cur != "" or int(ChuninExam.stage) != 0:
-		Hud.msg("Sınav sürerken takımını gönderemezsin.", Color(1, 0.7, 0.4))
+		Hud.msg("$kage_cant_dismiss_team_during_exam$", Color(1, 0.7, 0.4))
 		return 0
 	var F = LazyFx.g("Friends")
 	for id in F.party_ids():
@@ -323,7 +323,7 @@ func dismiss_team() -> int:
 			vg.visible = true
 			vg.process_mode = Node.PROCESS_MODE_INHERIT
 	assist = {}
-	Hud.msg("Takımındakiler gitti; tek başınasın." if n > 0 else "Yanında takım yok.", Color(0.7, 0.9, 1.0))
+	Hud.msg("$kage_team_has_left_youre_own$" if n > 0 else "$kage_have_no_team_with$", Color(0.7, 0.9, 1.0))
 	return n
 func _assist_tick(dt: float) -> void:
 	if not raid.is_empty() or Game.player == null:
@@ -427,7 +427,7 @@ func _rally_add(d: Enemy, at: Vector3, A: Dictionary, which: String, wander = nu
 		d.wander_to = wander
 	(A["allies"] as Array).append(d)
 	if which == "assist":
-		Combat.popup_text(d.global_position + Vector3.UP * 2.3, "Köyde saldırı! Yardıma geldim!", Color(0.6, 0.9, 1.0))
+		Combat.popup_text(d.global_position + Vector3.UP * 2.3, "$kage_attack_village_im_here_help$", Color(0.6, 0.9, 1.0))
 
 
 ## Oyuncu baskında öldü: baskıncılar kazanır — köyü yağmalayıp çekilir (itibar ve kasa kaybı), olay biter
@@ -447,8 +447,8 @@ func lose_raid() -> void:
 		p().erase("waypoint")
 		p()["track"] = ""
 	Missions._rep(Progress.home(), -15)
-	Hud.banner("BASKIN KAYBEDİLDİ", "%s baskıncıları köyü yağmalayıp çekildi." % Game.village(from).get("name", from), Color(0.9, 0.35, 0.3))
-	LazyFx.g("Journal").add("Baskında yenildim; %s köyü yağmalayıp çekildi." % Game.village(from).get("name", from), "milestone")
+	Hud.banner("$kage_raid_lost$", Lang.f("kage_raiders_looted_village_withdrew", {"who": Game.village(from).get("name", from)}), Color(0.9, 0.35, 0.3))
+	LazyFx.g("Journal").add(Lang.f("kage_i_was_defeated_raid_looted", {"who": Game.village(from).get("name", from)}), "milestone")
 	raid = {}
 
 
@@ -501,10 +501,10 @@ func _raid_watch(dt: float) -> void:
 			Progress.add_xp(200 + lv * 30)
 			Missions._rep(Progress.home(), 25)
 			change_relation(from, -5)
-			Hud.banner("BASKIN PÜSKÜRTÜLDÜ", "Köyün seni kahraman olarak anıyor (+25 itibar, +%d Ryō)" % (300 + lv * 40), Color(0.6, 1.0, 0.7))
+			Hud.banner("$kage_raid_repelled$", Lang.f("kage_village_hails_as_hero_25", {"level": (300 + lv * 40)}), Color(0.6, 1.0, 0.7))
 		else:
 			Missions._rep(Progress.home(), -10)
-			Hud.banner("BASKINCILAR ÇEKİLDİ", "Köy hasar gördü; akıncılar ganimetle kaçtı.", Color(1, 0.6, 0.4))
+			Hud.banner("$kage_raiders_withdrew$", "$kage_village_was_damaged_raiders_fled$", Color(1, 0.6, 0.4))
 		raid = {}
 
 
@@ -535,7 +535,7 @@ func _attire_fix() -> void:
 ## Belirli bir dost Kage olur (darbe / seçim kampanyası)
 func force_successor(vid: String, fid: String, reason: String) -> void:
 	if is_kage() and vid == Progress.home():
-		Hud.msg("%s seni devirmeye kalktı ama başaramadı!" % LazyFx.g("Friends").all()[fid]["name"], Color(1, 0.5, 0.4))
+		Hud.msg(Lang.f("kage_tried_overthrow_but_failed", {"fid": Lang.who(LazyFx.g("Friends").all()[fid])}), Color(1, 0.5, 0.4))
 		return
 	if not p().has("reigns"):
 		p()["reigns"] = {}
@@ -549,9 +549,9 @@ func force_successor(vid: String, fid: String, reason: String) -> void:
 			persona[k] = [lk[k].r, lk[k].g, lk[k].b] if lk[k] is Color else lk[k]
 	f["kage"] = vid
 	f["party"] = false
-	LazyFx.g("Friends").log_event(f, "%s oldu!" % title)
+	LazyFx.g("Friends").log_event(f, Lang.f("kage_became", {"title": title}))
 	p()["reigns"][vid] = {"name": String(f["name"]), "gen": gen, "persona": persona, "friend": fid}
-	Hud.news("YENİ %s: %s" % [title.to_upper(), String(f["name"]).to_upper()], reason, Color(1, 0.8, 0.45))
+	Hud.news(Lang.f("clans_new", {"village": title.to_upper(), "who": String(f["name"]).to_upper()}), reason, Color(1, 0.8, 0.45))
 	if vid != Progress.home():
 		change_relation(vid, 20 if int(f["bond"]) >= 30 else (-25 if int(f["bond"]) <= -30 else 0))
 
@@ -572,9 +572,9 @@ func kage_clan(vid: String) -> String:
 func kage_killed(vid: String, by_player: bool) -> void:
 	var old = kage_name(vid)
 	var vn = String(Game.village(vid).get("name", vid))
-	Hud.banner("%s ÖLDÜ" % old.to_upper(), "%s'in lideri %s." % [vn, "senin elinden düştü" if by_player else "savaşta düştü"], Color(0.9, 0.2, 0.2))
-	LazyFx.g("Journal").add("%s'i öldürdüm." % old if by_player else "%s öldü." % old, "milestone")
-	TailedBeasts._news("HABER", "%s öldü! %s yasta." % [old, vn])
+	Hud.banner(Lang.f("kage_has_died", {"old": old.to_upper()}), Lang.f("kage_leader", {"village": vn, "by_player": "$kage_fell_by_hand$" if by_player else "$kage_fell_battle_2$"}), Color(0.9, 0.2, 0.2))
+	LazyFx.g("Journal").add(Lang.f("kage_i_killed", {"old": old}) if by_player else Lang.f("kage_died", {"old": old}), "milestone")
+	TailedBeasts._news("$MENUS_NEWS$", Lang.f("kage_has_died_mourning", {"old": old, "village": vn}))
 	if by_player:
 		# Kage öldüren herkesin gözünde S sınıfıdır (2026-12-31 oyuncu: Hokage'yi öldürünce kaçak rütbesi yalnız C'den B'ye çıkıyordu)
 		Orgs.add_infamy(maxi(800, int(Orgs.ROGUE_RANKS[3][0]) - Orgs.infamy()))
@@ -588,7 +588,7 @@ func kage_killed(vid: String, by_player: bool) -> void:
 		LazyFx.g("VillageFall").on_kage_killed(vid, true)
 		if LazyFx.g("VillageFall").siege(vid):
 			return   # kuşatma: köy lidersiz kalır, yeni Kage ancak kuşatma kalkınca seçilir
-	succeed(vid, "savaşta öldürüldü")
+	succeed(vid, "$kage_was_killed_battle$")
 
 
 func succeed(vid: String, why := "") -> void:
@@ -618,8 +618,8 @@ func succeed(vid: String, why := "") -> void:
 				persona[k] = [lk[k].r, lk[k].g, lk[k].b] if lk[k] is Color else lk[k]
 		f["kage"] = vid
 		f["party"] = false
-		LazyFx.g("Friends").log_event(f, "%s oldu!" % title)
-		f["news"] = "İnanabiliyor musun? Artık %s benim. Kapım sana her zaman açık." % title
+		LazyFx.g("Friends").log_event(f, Lang.f("kage_became", {"title": title}))
+		f["news"] = Lang.f("kage_can_believe_im_now_my", {"title": title})
 	elif not WorldDay.kage_candidate(vid).is_empty():
 		# köyün gerçek ninjalarından: en güçlü, hedefi bu olan, güçlü klandan gelen
 		wkage = WorldDay.kage_candidate(vid)
@@ -650,9 +650,9 @@ func succeed(vid: String, why := "") -> void:
 				p()["reigns"][vid]["clan"] = c2   # Kage'nin klanı: baskında klanının en güçlü teknikleriyle dövüşür
 				break
 	var vn = String(Game.village(vid).get("name", vid))
-	Hud.news("YENİ %s: %s" % [title.to_upper(), who.to_upper()], "%s %s. %s'in %d. %s'i yemin etti." % [old, why if why != "" else REIGN_REASONS.pick_random(), vn, gen, title], Color(1, 0.8, 0.45))
+	Hud.news(Lang.f("clans_new", {"village": title.to_upper(), "who": who.to_upper()}), Lang.f("kage_has_sworn_its", {"old": old, "reign_reasons": why if why != "" else REIGN_REASONS.pick_random(), "village": vn, "gen": gen, "title": title}), Color(1, 0.8, 0.45))
 	if is_kage():
-		add_log("%s: %s yeni %s oldu." % [vn, who, title])
+		add_log(Lang.f("kage_became_new", {"village": vn, "who": who, "title": title}))
 	# yeni liderin sana bakışı köyler arası ilişkiyi kaydırır
 	if vid != Progress.home() and not Game.profile.is_empty():
 		if fid != "":
@@ -698,7 +698,7 @@ func change_relation(vid: String, n: int) -> void:
 
 func add_log(text: String) -> void:
 	var lg: Array = st()["log"]
-	lg.push_front("Gün %d — %s" % [int(st()["day"]), text])
+	lg.push_front(Lang.f("kage_day", {"day": int(st()["day"]), "text": text}))
 	if lg.size() > 30:
 		lg.resize(30)
 
@@ -707,15 +707,15 @@ func add_log(text: String) -> void:
 func candidacy_ready() -> String:
 	var pr = p()
 	if int(pr["rank"]) < 3:
-		return "En az Jōnin olmalısın."
+		return "$kage_must_be_at_least_jonin$"
 	if int(pr["level"]) < 180:
-		return "Kage adaylığı için Güç 180 gerekli (şu an %d)." % int(pr["level"])
+		return Lang.f("kage_kage_candidacy_requires_power_180", {"level": int(pr["level"])})
 	if Missions.rep(Progress.home()) < 150:
-		return "Köyünde 150 itibar gerekli (şu an %d)." % Missions.rep(Progress.home())
+		return Lang.f("kage_requires_150_reputation_village_currently", {"home": Missions.rep(Progress.home())})
 	if int(pr["missions_done"].get("S", 0)) < 5:
-		return "5 S-rank görev gerekli (şu an %d)." % int(pr["missions_done"].get("S", 0))
+		return Lang.f("kage_requires_5_rank_missions_currently", {"missions_done": int(pr["missions_done"].get("S", 0))})
 	if Orgs.is_rogue():
-		return "Kaçak bir ninja Kage olamaz."
+		return "$kage_rogue_ninja_cannot_become_kage$"
 	return ""
 
 
@@ -723,14 +723,14 @@ func offer_candidacy() -> void:
 	var why = candidacy_ready()
 	var kt = Progress.home_info()["kage"]
 	if why != "":
-		Hud.dialog(kt, "Bir gün bu koltuğa oturacağına inanıyorum. Ama henüz değil: %s" % why, [])
+		Hud.dialog(kt, Lang.f("kage_i_believe_youll_sit_this", {"why": why}), [])
 		return
 	if Missions.active().get("hook", "") == "Kage.selection_done":
-		Hud.dialog(kt, "Seçim süreci devam ediyor.", [])
+		Hud.dialog(kt, "$kage_selection_process_ongoing$", [])
 		return
-	Hud.dialog(kt, "Yaşlandım %s. Konsey ve daimyō yeni bir %s arıyor; adın herkesin dilinde. Aday olmak, konseyin, daimyōnun ve jōninlerin güvenini kazanmak; rakip adayla yüzleşmek ve köyü bir krizde korumak demek. Hazır mısın?" % [p()["name"], kt], [
-		{"label": "Adaylığımı koyuyorum", "cb": _start_selection},
-		{"label": "Henüz değil", "cb": func(): pass}])
+	Hud.dialog(kt, Lang.f("kage_ive_grown_old_council_daimyo", {"text": p()["name"], "title": kt}), [
+		{"label": "$kage_im_putting_myself_forward$", "cb": _start_selection},
+		{"label": "$kage_not_yet$", "cb": func(): pass}])
 
 
 func _start_selection() -> void:
@@ -741,47 +741,47 @@ func _start_selection() -> void:
 func _selection_mission() -> Dictionary:
 	var vid = Progress.home()
 	var kt = Progress.home_info()["kage"]
-	var e1 = Missions._npc("danisman1", "Danışman Tsugumi", "elder")
-	var e2 = Missions._npc("danisman2", "Danışman Gonza", "elder")
-	var dm = Missions._npc("elci", "Daimyō'nun Elçisi Matsudaira", "vip")
+	var e1 = Missions._npc("danisman1", "$misc_advisor_tsugumi$", "elder")
+	var e2 = Missions._npc("danisman2", "$misc_advisor_gonza$", "elder")
+	var dm = Missions._npc("elci", "$kage_matsudaira_daimyos_envoy$", "vip")
 	# rakip aday köyün gerçek kişisi: şapkaya en yakın ninja (yoksa eski uydurma aday); düello dostça, ölmez, pes eder
 	var rk: Dictionary = WorldDay.kage_candidate(vid)
 	var rad := String(rk.get("name", "Kurogane Daisuke"))
-	var rival = Missions._npc("rakip", "Rakip Aday %s" % rad, "ninja")
+	var rival = Missions._npc("rakip", Lang.f("kage_rival_candidate", {"rad": rad}), "ninja")
 	if not rk.is_empty():
 		rival["look"] = (rk.get("look", {}) as Dictionary).duplicate()
 	var cur_kage = Missions._npc("kage", kage_name(vid), "elder")
 	cur_kage["look"]["top"] = Missions._hex(Color(0.95, 0.94, 0.9))
 	var gate = Missions._inside(vid, 0.85, 0.95)
-	return {"title": "%s Seçimi" % kt, "rank": "S", "village": vid, "hook": "Kage.selection_done", "giver": "Köy Konseyi",
-		"brief": "Konseyin iki danışmanını, daimyōnun elçisini ikna et; rakip adayla yüzleş ve köy kapısına yapılan saldırıyı püskürterek liderliğini kanıtla. Toplanan oylar kararı belirler.",
+	return {"title": Lang.f("kage_selection", {"title": kt}), "rank": "S", "village": vid, "hook": "Kage.selection_done", "giver": "$kage_village_council$",
+		"brief": "$kage_win_over_councils_two_advisors$",
 		"steps": [
-			{"kind": "talk", "at": Missions._inside(vid, 0.05, 0.2), "npc": e1, "text": "Danışman Tsugumi ile konuş.", "say": "Bir Kage'nin ilk görevi nedir sence?",
-				"choices": [{"label": "Köyün çocuklarını, geleceği korumak", "ok": true, "vote": 2, "reply": "Ateşin İradesi... doğru cevap. Oyum seninle."},
-					{"label": "Köyü en güçlü köy yapmak", "ok": true, "vote": 1, "reply": "Güç önemlidir ama tek başına yetmez."},
-					{"label": "Düşmanları cezalandırmak", "ok": false, "vote": 0, "reply": "İntikam bir köyü yönetemez."}]},
-			{"kind": "talk", "at": Missions._inside(vid, 0.05, 0.2), "npc": e2, "text": "Danışman Gonza ile konuş.", "say": "Bütçe kısıtlı: akademiye mi, sınır savunmasına mı yatırım yaparsın?",
-				"choices": [{"label": "İkisine dengeli; önce yaralı ninjaların bakımı", "ok": true, "vote": 2, "reply": "Pragmatik ve vicdanlı. Beğendim."},
-					{"label": "Tamamen savunmaya", "ok": true, "vote": 1, "reply": "Temkinli... savaş zamanında işe yarar."},
-					{"label": "Kendi birliğime", "ok": false, "vote": 0, "reply": "Bu bir Kage'nin değil, bir hizip liderinin cevabı."}]},
-			{"kind": "talk", "at": Missions._inside(vid, 0.1, 0.3), "npc": dm, "text": "Daimyō'nun elçisi ile konuş.", "say": "Daimyō köyünüzden ne bekleyebileceğini bilmek istiyor. Ülkenin askeri gücü sizsiniz.",
-				"choices": [{"label": "Ülkeyi koruruz ama köy kendi kararlarını verir", "ok": true, "vote": 2, "reply": "Onurlu bir denge. Daimyō'ya olumlu rapor vereceğim."},
-					{"label": "Daimyō ne isterse yaparız", "ok": true, "vote": 1, "reply": "Sadakat güzel... ama köy ninjalarına haksızlık olabilir."},
-					{"label": "Bize karışmasın", "ok": false, "vote": 0, "reply": "Bu sözler sarayda iyi karşılanmaz."}]},
-			{"kind": "talk", "at": Missions._inside(vid, 0.3, 0.5), "npc": rival, "text": "Rakip aday %s ile yüzleş." % rad, "say": "Konsey seni seviyor ama ben bu köyü yıllardır savunuyorum. Bir Kage'nin gücünü görmeden çekilmem.",
-				"choices": [{"label": "Seni yardımcım olarak istiyorum; birlikte daha güçlüyüz", "ok": true, "vote": 2, "reply": "...Bunu beklemiyordum. Yine de gücünü göster, sonra elini sıkarım."},
-					{"label": "O halde dövüşelim", "ok": true, "vote": 1, "reply": "Güzel! Arenada görüşürüz."}]},
+			{"kind": "talk", "at": Missions._inside(vid, 0.05, 0.2), "npc": e1, "text": "$kage_talk_advisor_tsugumi$", "say": "$kage_what_do_think_kages_first$",
+				"choices": [{"label": "$kage_protecting_villages_children_its_future$", "ok": true, "vote": 2, "reply": "$kage_will_fire_right_answer_have$"},
+					{"label": "$kage_making_village_strongest$", "ok": true, "vote": 1, "reply": "$kage_strength_matters_but_isnt_enough$"},
+					{"label": "$kage_punishing_enemies$", "ok": false, "vote": 0, "reply": "$kage_revenge_cannot_govern_village$"}]},
+			{"kind": "talk", "at": Missions._inside(vid, 0.05, 0.2), "npc": e2, "text": "$kage_talk_advisor_gonza$", "say": "$kage_budget_limited_would_invest_academy$",
+				"choices": [{"label": "$kage_balance_both_care_for_wounded$", "ok": true, "vote": 2, "reply": "$kage_pragmatic_conscientious_i_like$"},
+					{"label": "$kage_all_into_defense$", "ok": true, "vote": 1, "reply": "$kage_cautious_useful_wartime$"},
+					{"label": "$kage_into_my_own_unit$", "ok": false, "vote": 0, "reply": "$kage_thats_answer_faction_leader_not$"}]},
+			{"kind": "talk", "at": Missions._inside(vid, 0.1, 0.3), "npc": dm, "text": "$kage_talk_daimyos_envoy$", "say": "$kage_daimyo_wants_know_what_expect$",
+				"choices": [{"label": "$kage_we_protect_nation_but_village$", "ok": true, "vote": 2, "reply": "$kage_honourable_balance_ill_give_daimyo$"},
+					{"label": "$kage_well_do_whatever_daimyo_wishes$", "ok": true, "vote": 1, "reply": "$kage_loyalty_fine_but_may_be$"},
+					{"label": "$kage_tell_him_stay_out_our$", "ok": false, "vote": 0, "reply": "$kage_those_words_wont_be_well$"}]},
+			{"kind": "talk", "at": Missions._inside(vid, 0.3, 0.5), "npc": rival, "text": Lang.f("kage_face_rival_candidate", {"rad": rad}), "say": "$kage_council_likes_but_ive_defended$",
+				"choices": [{"label": "$kage_i_want_as_my_second$", "ok": true, "vote": 2, "reply": "$kage_i_didnt_expect_that_still$"},
+					{"label": "$kage_then_lets_fight$", "ok": true, "vote": 1, "reply": "$kage_good_see_arena$"}]},
 			{"kind": "kill", "at_npc": "rakip", "at": Missions._inside(vid, 0.3, 0.5), "enemy": "rogue", "n": 1,
-				"boss": {"name": "%s (rakip aday)" % rad, "hp": 4200.0, "level": 170, "power": 2.6, "person": String(rk.get("id", "")), "dostca": true}, "text": "Rakip adayı onurlu bir düelloda yen."},
-			{"kind": "defend", "at": gate, "enemy": "rogue", "waves": [4, 5, 6], "text": "KRİZ: Köy kapısına saldırı! Adaylığını savunmayla kanıtla."},
-			{"kind": "talk", "at": Missions._inside(vid, 0.0, 0.1), "npc": cur_kage, "text": "%s'in huzuruna çık." % kt, "say": "Konsey toplandı, oylar sayıldı..."}]}
+				"boss": {"name": Lang.f("kage_rival_candidate_2", {"rad": rad}), "hp": 4200.0, "level": 170, "power": 2.6, "person": String(rk.get("id", "")), "dostca": true}, "text": "$kage_defeat_rival_candidate_honourable_duel$"},
+			{"kind": "defend", "at": gate, "enemy": "rogue", "waves": [4, 5, 6], "text": "$kage_crisis_attack_village_gate_prove$"},
+			{"kind": "talk", "at": Missions._inside(vid, 0.0, 0.1), "npc": cur_kage, "text": Lang.f("kage_appear_before", {"title": kt}), "say": "$kage_council_has_convened_votes_counted$"}]}
 
 
 func selection_done(m: Dictionary, ok: bool) -> void:
 	var kt = Progress.home_info()["kage"]
 	if not ok:
 		Progress.promote(3)
-		Hud.dialog("Köy Konseyi", "Seçim süreci yarıda kaldı. Adaylığın düştü; hazır olduğunda yeniden başvurabilirsin.", [])
+		Hud.dialog("$kage_village_council$", "$kage_selection_process_was_cut_short$", [])
 		return
 	var votes = int(m.get("flags", {}).get("votes", 0)) + int(Missions.rep(Progress.home()) / 100)
 	if votes >= 6:
@@ -789,11 +789,11 @@ func selection_done(m: Dictionary, ok: bool) -> void:
 			inaugurate()
 		else:
 			Exams.flags()["kage_elect"] = true
-			Hud.dialog("Köy Konseyi", "Konsey oybirliğiyle seni seçti! Ancak gelenek gereği yemin, ancak ninjalığın zirvesinde (Güç 200) edilebilir. O güne kadar Seçilmiş %s olarak köyün en önemli görevlerini üstleneceksin." % kt, [])
+			Hud.dialog("$kage_village_council$", Lang.f("kage_council_has_chosen_unanimously_but", {"title": kt}), [])
 			return
 	else:
 		Progress.promote(3)
-		Hud.dialog("Köy Konseyi", "Oylar yetersiz (%d/6). Konsey seni henüz hazır görmüyor; itibarını artır ve tekrar dene." % votes, [])
+		Hud.dialog("$kage_village_council$", Lang.f("kage_not_enough_votes_6_council", {"votes": votes}), [])
 
 
 func inaugurate() -> void:
@@ -830,12 +830,12 @@ func _inaug_done() -> void:
 	var kt = Progress.home_info()["kage"]
 	var pr = p()
 	st()
-	add_log("%s yemin etti. Yeni dönem başladı." % pr["name"])
+	add_log(Lang.f("kage_has_taken_oath_new_era", {"who": Lang.who(pr)}))
 	_ensure_squads()
 	_gen_requests()
 	became_kage.emit()
-	Hud.banner("%s %s" % [String(Game.village(Progress.home()).get("name", "")).to_upper(), kt.to_upper()], "Yemin töreni: köy halkı tezahürat yapıyor!", Color(1, 0.75, 0.3))
-	Hud.dialog("Köy Halkı", "%s! %s! Yeni %s'imiz %s!" % [kt, kt, kt, pr["name"]], [{"label": "Kage masasına geç", "cb": func(): LazyFx.g("KageDesk").open()}])
+	Hud.banner("%s %s" % [String(Game.village(Progress.home()).get("name", "")).to_upper(), kt.to_upper()], "$kage_oath_ceremony_villagers_cheering$", Color(1, 0.75, 0.3))
+	Hud.dialog("$kage_villagers$", Lang.f("kage_our_new", {"title": kt, "title2": kt, "title3": kt, "who": Lang.who(pr)}), [{"label": "$kage_take_seat_at_kages_desk$", "cb": func(): LazyFx.g("KageDesk").open()}])
 	decorate()
 
 
@@ -895,7 +895,7 @@ func _new_squad(i: int, power_bonus := 0) -> Dictionary:
 		for mm in real:
 			pw0 += int(mm["pow"])
 		var lead: String = String(real[0]["name"]).get_slice(" ", 1) if " " in String(real[0]["name"]) else String(real[0]["name"])
-		return {"name": "Takım %s" % lead, "members": real, "power": pw0, "morale": 70, "status": "hazır", "busy": 0.0, "job": {}, "missions": 0}
+		return {"name": Lang.f("kage_team", {"lead": lead}), "members": real, "power": pw0, "morale": 70, "status": "hazır", "busy": 0.0, "job": {}, "missions": 0}
 	var names = MEMBER_NAMES.duplicate()
 	names.shuffle()
 	var members = []
@@ -998,7 +998,7 @@ const CEPHE_ZOR := 150
 
 
 func cephe_isi(foe: String) -> Dictionary:
-	return {"id": randi(), "cephe": foe, "title": LazyFx.g("Lang").t("%s cephesi") % LazyFx.g("WorldRelations").vn(foe), "rank": "A", "client": "Köy", "pay": 0, "diff": CEPHE_ZOR, "days": 2}
+	return {"id": randi(), "cephe": foe, "title": Lang.tf("kage_front", {"foe": LazyFx.g("WorldRelations").vn(foe)}), "rank": "A", "client": "Köy", "pay": 0, "diff": CEPHE_ZOR, "days": 2}
 
 
 func cepheye(squad_i: int, foe: String) -> void:
@@ -1006,7 +1006,7 @@ func cepheye(squad_i: int, foe: String) -> void:
 	if sq["status"] != "hazır":
 		return
 	_yola(sq, cephe_isi(foe), 2.0)
-	add_log(LazyFx.g("Lang").t("%s cepheye çıktı: %s ile savaş.") % [tad(sq), LazyFx.g("WorldRelations").vn(foe)])
+	add_log(Lang.tf("kage_left_front_war", {"who": tad(sq), "foe": LazyFx.g("WorldRelations").vn(foe)}))
 	Sfx.play("seal", null, 1.2)
 
 
@@ -1016,14 +1016,14 @@ func _cephe_sonucu(req: Dictionary, ok: bool) -> Array:
 	var home := Progress.home()
 	var foe := String(req["cephe"])
 	if not WR.at_war(home, foe):
-		return [true, L.t("Cepheye vardığımızda savaş bitmişti; geri döndük.")]
+		return [true, L.t("$kage_war_over_when_we_reached_front$")]
 	var b: Dictionary = WR.battle(home, foe, {home: 0.45} if ok else {foe: 0.25})
 	if b.is_empty():
 		return [ok, ""]
 	var dead := ", ".join(PackedStringArray(b["dead"]))
 	if String(b["win"]) == home:
-		return [true, L.t("Cephede biz üstün geldik. %s'nin kayıpları: %s.") % [WR.vn(foe), dead]]
-	return [false, L.t("Cephede geri çekildik. Kayıplarımız: %s.") % dead]
+		return [true, Lang.tf("kage_we_won_front_losses", {"foe": WR.vn(foe), "dead": dead})]
+	return [false, Lang.tf("kage_we_fell_back_front_our_losses", {"dead": dead})]
 
 
 ## Köy savunması (baskın / istila) sonucu: takımla, bizzat ya da karar verilmeden; gözcü kuleleri zararı azaltır
@@ -1036,22 +1036,22 @@ func _savunma_sonucu(req: Dictionary, ok: bool) -> String:
 	var sav := int(k["upg"].get("savunma", 0))
 	if ok:
 		for c in CPk.clans_of(home):
-			CPk.change(home, c, 3 if ist else 1, L.t("Köy savunuldu"))
+			CPk.change(home, c, 3 if ist else 1, L.t("$kage_village_defended$"))
 		Missions._rep(home, 10 if ist else 4)
-		return L.t("Öncü birlik surlardan geri püskürtüldü; köy ayakta.") if ist else L.t("Haydutlar dağıldı, mezra kurtuldu.")
+		return L.t("$kage_vanguard_thrown_back_walls_village_stands$") if ist else L.t("$kage_bandits_scattered_hamlet_safe$")
 	var zarar := mini(int(k["funds"]), (20000 - sav * 4000) if ist else (6000 - sav * 1000))
 	k["funds"] = int(k["funds"]) - zarar
 	Missions._rep(home, -12 if ist else -6)
 	if not ist:
-		return L.t("Mezra yağmalandı. Halka hazineden %d Ryō yardım gitti.") % zarar
-	var out: String = L.t("Birlik surları aştı, bir mahalle yandı. Onarım %d Ryō tuttu.") % zarar
+		return Lang.tf("kage_hamlet_looted_treasury_sent_ryo_aid", {"n": zarar})
+	var out: String = Lang.tf("kage_enemy_got_over_walls_district_burned", {"n": zarar})
 	var cs: Array = CPk.clans_of(home)
 	if not cs.is_empty():
 		var c0: String = cs.pick_random()
-		var n: int = LazyFx.g("ClanFolk").kill(home, c0, maxi(1, 3 - sav), "istilada surları savunurken düştü")
+		var n: int = LazyFx.g("ClanFolk").kill(home, c0, maxi(1, 3 - sav), "$kage_fell_defending_walls_during_invasion$")
 		if n > 0:
-			CPk.change(home, c0, -5, L.t("İstilada %d ninjası düştü") % n)
-			out += " " + L.t("Surlarda %s klanından %d ninja düştü.") % [CPk.cn(c0), n]
+			CPk.change(home, c0, -5, Lang.tf("kage_ninja_fell_invasion", {"n": n}))
+			out += " " + Lang.tf("kage_walls_clan_lost_ninja", {"clan": CPk.cn(c0), "n": n})
 	return out
 
 
@@ -1109,7 +1109,7 @@ func _finish_job(sq: Dictionary) -> void:
 		ek = _savunma_sonucu(req, ok)
 	elif req.has("devriye"):
 		change_relation(String(req["devriye"]), 15 if ok else 4)
-		ek = LazyFx.g("Lang").t("%s sınırı bizimle birlikte temizledi (ilişki %+d).") % [LazyFx.g("WorldRelations").vn(String(req["devriye"])), 15 if ok else 4]
+		ek = Lang.tf("kage_cleared_border_together_us_relations", {"devriye": LazyFx.g("WorldRelations").vn(String(req["devriye"])), "n": 15 if ok else 4})
 	if ok:
 		var cut: int = int(round(float(req["pay"]) * VILLAGE_CUT / 100.0)) * 100
 		k["funds"] = int(k["funds"]) + cut
@@ -1123,11 +1123,11 @@ func _finish_job(sq: Dictionary) -> void:
 		if ek != "":
 			add_log("✔ %s: %s" % [tad(sq), ek])
 		else:
-			add_log(LazyFx.g("Lang").t("✔ %s başarıyla döndü: %s (ücret %d, köyün payı +%d Ryō)") % [tad(sq), req["title"], int(req["pay"]), cut])
+			add_log(Lang.tf("kage_returned_successfully_fee_village_share_ryo", {"who": tad(sq), "title": req["title"], "ryo": int(req["pay"]), "n": cut}))
 		if String(req["rank"]) in ["A", "S"]:   # büyük iş başaran ninjanın klanı gurur duyar
 			for mm in sq["members"]:
 				if mm.has("cid") and not LazyFx.g("ClanFolk").is_fam(String(mm["cid"])):
-					LazyFx.g("ClanPolitics").change(Progress.home(), String(mm["cid"]), 2, LazyFx.g("Lang").t("%s büyük bir görevi başardı") % String(mm["name"]))
+					LazyFx.g("ClanPolitics").change(Progress.home(), String(mm["cid"]), 2, Lang.tf("kage_completed_major_mission", {"who": String(mm["name"])}))
 		sq["report"] = {"ok": true, "title": req["title"], "rank": req["rank"], "client": req["client"], "pay": int(req["pay"]), "cut": cut, "lost": "", "heal": 0.0, "day": int(k["day"]), "ek": ek}
 	else:
 		sq["morale"] = maxi(10, int(sq["morale"]) - 20)
@@ -1138,18 +1138,18 @@ func _finish_job(sq: Dictionary) -> void:
 		var lost_name := ""
 		if randf() < (0.25 - int(k["upg"].get("hastane", 0)) * 0.07) and (sq["members"] as Array).size() > 2:
 			var who = (sq["members"] as Array).pop_back()
-			lost = " — %s şehit düştü. Adı Anıt Taşı'na yazıldı." % who["name"]
+			lost = Lang.f("kage_fell_line_duty_their_name", {"who": Lang.who(who)})
 			lost_name = String(who["name"])
 			if who.has("pid"):   # gerçek kişi: klan kaydından düşer (şehit derdi, yas, nüfus)
 				var CFk = LazyFx.g("ClanFolk")
 				var pp: Dictionary = CFk.rec(Progress.home(), String(who["cid"])).get("m", {}).get(String(who["pid"]), {})
 				if not pp.is_empty():
-					CFk.kill_one(Progress.home(), String(who["cid"]), pp, "%s görevinde şehit düştü" % String(req["title"]))
+					CFk.kill_one(Progress.home(), String(who["cid"]), pp, Lang.f("kage_fell_line_duty_mission", {"title": String(req["title"])}))
 					if not CFk.is_fam(String(who["cid"])):
-						LazyFx.g("ClanPolitics").change(Progress.home(), String(who["cid"]), -6, LazyFx.g("Lang").t("%s görevde öldü") % lost_name)
+						LazyFx.g("ClanPolitics").change(Progress.home(), String(who["cid"]), -6, Lang.tf("kage_died_mission", {"lost_name": lost_name}))
 		sq["power"] = _sum_pow(sq)
 		Missions._rep(Progress.home(), -3)
-		add_log("✘ %s başarısız: %s%s" % [tad(sq), req["title"], lost])
+		add_log(Lang.f("kage_failed", {"who": tad(sq), "title": req["title"], "lost": lost}))
 		sq["report"] = {"ok": false, "title": req["title"], "rank": req["rank"], "client": req["client"], "pay": int(req["pay"]), "cut": 0, "lost": lost_name, "heal": heal_days, "day": int(k["day"]), "ek": ek}
 	sq["job"] = {}
 	# 2026-12-05 kullanıcı: "göreve gönderdiğimiz kişiler gelip görevle ilgili rapor versin" — lider gelir, raporu bizzat verir
@@ -1175,7 +1175,7 @@ func buy_upgrade(id: String) -> bool:
 		return false
 	k["funds"] = int(k["funds"]) - upgrade_cost(id)
 	k["upg"][id] = lv + 1
-	add_log("Yatırım: %s seviye %d" % [UPGRADES[id][0], lv + 1])
+	add_log(Lang.f("kage_investment_level", {"upgrades": UPGRADES[id][0], "level": lv + 1}))
 	if id == "akademi":
 		_ensure_squads()
 	Missions._rep(Progress.home(), 5)
@@ -1222,7 +1222,7 @@ func daily_income() -> int:
 # ================================================================== köy olayları
 ## Takımın görünen adı ("Takım Reiko" / "Team Reiko")
 func tad(sq: Dictionary) -> String:
-	return LazyFx.g("Lang").t("Takım %s") % String(sq["name"]).trim_prefix("Takım ")
+	return Lang.tf("kage_team", {"lead": String(sq["name"]).trim_prefix("Takım ")})
 
 
 ## Olaylar beklemez: her birinin süresi var (gün). Süre dolunca mektup / festival / afet cevapsız sayılır, baskın ve istilada
@@ -1257,7 +1257,7 @@ func _gen_event() -> void:
 		"mektup":
 			var v: String = dost.pick_random()
 			ev["village"] = v
-			ev["title"] = "%s'den diplomatik mektup" % Game.village(v).get("name", v)
+			ev["title"] = Lang.f("kage_diplomatic_letter_from", {"who": Game.village(v).get("name", v)})
 			var ks := ["devriye", "sinav"]
 			var oteki: Array = GREAT.filter(func(x): return x != home and x != v and not WR.at_war(x, home))
 			if not oteki.is_empty():
@@ -1265,26 +1265,26 @@ func _gen_event() -> void:
 			ev["k"] = ks.pick_random()
 			match String(ev["k"]):
 				"devriye":
-					ev["text"] = "Ortak sınırımızda bir kaçakçı çetesi türedi. Bir takımınız bizimkilerle birlikte devriyeye çıkarsa ikimiz de rahat uyuruz."
+					ev["text"] = "$kage_smuggling_gang_has_appeared_our_shared$"
 				"sinav":
-					ev["text"] = "Bu yılın Chūnin Sınavı'nı köyümüzde yapmak istiyoruz. Geninlerinizi ve masrafın bir bölümünü gönderir misiniz?"
+					ev["text"] = "$kage_we_want_hold_years_chunin_exam$"
 				"parsomen":
 					var o: String = oteki.pick_random()
 					ev["v2"] = o
-					ev["text"] = L.t("%s arşivimizden bir parşömen çaldı ve inkâr ediyor. Sözü iki tarafta da geçen bir Kage'nin hakemliğini istiyoruz.") % WR.vn(o)
+					ev["text"] = Lang.tf("kage_stole_scroll_our_archive_denies_we", {"x": WR.vn(o)})
 		"festival":
-			ev["title"] = "Bahar Festivali"
-			ev["text"] = "Halk festival istiyor. Masrafı köy karşılarsa moral ve itibar artar."
+			ev["title"] = "$kage_spring_festival$"
+			ev["text"] = "$kage_people_want_festival_if_village$"
 		"afet":
-			ev["title"] = (["Kum fırtınası", "Sel baskını"] if home == "suna" else ["Sel baskını", "Orman yangını"]).pick_random()   # kum fırtınası yalnız çölde
-			ev["text"] = "Mahalleler zarar gördü. Yardım ekibi ve para gerekiyor."
+			ev["title"] = (["$menus_sandstorm$", "$kage_flood$"] if home == "suna" else ["$kage_flood$", "$kage_forest_fire$"]).pick_random()   # kum fırtınası yalnız çölde
+			ev["text"] = "$kage_neighbourhoods_were_damaged_relief_teams$"
 		"baskin":
-			ev["title"] = "Mezraya haydut baskını"
-			ev["text"] = "Köyün dışındaki bir mezra haydutların saldırısı altında."
+			ev["title"] = "$kage_bandit_raid_hamlet$"
+			ev["text"] = "$kage_hamlet_outside_village_under_bandit$"
 		"istila":
 			ev["village"] = worst
-			ev["title"] = "%s ordusu sınırda!" % Game.village(worst).get("name", worst)
-			ev["text"] = "Cephe yarıldı. Öncü birlikler köy kapısına ilerliyor." if WR.at_war(home, worst) else "Savaş ilan etmeden sınırı geçtiler. Öncü birlikler köy kapısına ilerliyor."
+			ev["title"] = Lang.f("kage_army_at_border", {"who": Game.village(worst).get("name", worst)})
+			ev["text"] = "$kage_front_has_broken_vanguard_units_advancing$" if WR.at_war(home, worst) else "$kage_they_crossed_border_without_declaring_war$"
 	k["events"].append(ev)
 	LazyFx.g("KageOffice").event_arrived(ev)   # haberi getiren kişi oyuncuyu bulur; olayı makamda kendisi anlatır
 
@@ -1326,12 +1326,12 @@ func resolve_event(ev_id: int, choice: String, kendi := false) -> String:
 	# para yoksa yapılamaz: olay bekler, hazine dolunca yeniden konuşulur
 	var cost := olay_bedeli(ev, choice)
 	if cost > 0 and int(k["funds"]) < cost:
-		return L.t("Hazinede yeterli para yok (%s Ryō gerekiyor, hazinede %s). Karar bekliyor.") % [cost, int(k["funds"])]
+		return Lang.tf("kage_treasury_short_ryo_needed_available", {"cost": cost, "funds": int(k["funds"])})
 	var takim = _hazir_en_guclu()
 	if takim == null and not kendi and (choice == "takim" or (choice == "kabul" and String(ev.get("k", "")) == "devriye")):
-		return L.t("Hazır takım yok. Karar bekliyor; biri dönünce yine konuşalım.")
+		return L.t("$kage_no_squad_ready_decision_hold_lets$")
 	if choice == "kabul" and String(ev["type"]) in ["baskin", "istila"] and not Missions.active().is_empty():
-		return L.t("Elinizde yarım bir görev var. Önce onu bitirin ya da bir takım gönderin, Kage-sama.")
+		return L.t("$kage_have_unfinished_mission_finish_first_send$")
 	k["events"].erase(ev)
 	k["funds"] = int(k["funds"]) - cost
 	var out = ""
@@ -1343,14 +1343,14 @@ func resolve_event(ev_id: int, choice: String, kendi := false) -> String:
 		["mektup", "kabul"]:
 			var v := String(ev["village"])
 			if String(ev.get("k", "")) == "devriye":
-				_yola(takim, {"id": randi(), "devriye": v, "title": L.t("%s ile ortak sınır devriyesi") % LazyFx.g("WorldRelations").vn(v), "rank": "C", "client": "Köy", "pay": 0, "diff": 50, "days": 1}, 1.0)
-				out = L.t("%s ortak devriyeye çıktı. Dönünce ilişkiler ısınacak.") % tad(takim)
+				_yola(takim, {"id": randi(), "devriye": v, "title": Lang.tf("kage_joint_border_patrol", {"x": LazyFx.g("WorldRelations").vn(v)}), "rank": "C", "client": "Köy", "pay": 0, "diff": 50, "days": 1}, 1.0)
+				out = Lang.tf("kage_left_joint_patrol_relations_will_warm", {"who": tad(takim)})
 			else:
 				change_relation(v, 15)
-				out = L.t("Teklif kabul edildi (+15 ilişki, −5.000 Ryō).")
-				if String(ev.get("k", "")) == "sinav" or "Chūnin" in String(ev.get("text", "")):   # gerçek etki: sınav bu yıl teklif eden köyde
-					ChuninExam.set_host(v, "ortak sınav anlaşması")
-					out += " " + L.t("Bu yılın Chūnin Sınavı orada yapılacak.")
+				out = L.t("$kage_offer_accepted_15_relations_5$")
+				if String(ev.get("k", "")) == "sinav" or "Chūnin" in Lang.src(String(ev.get("text", ""))):   # gerçek etki: sınav bu yıl teklif eden köyde
+					ChuninExam.set_host(v, "$kage_joint_exam_agreement$")
+					out += " " + L.t("$kage_this_years_chunin_exam_will$")
 		["mektup", "arabul"]:
 			var a := String(ev["village"])
 			var b := String(ev["v2"])
@@ -1359,50 +1359,50 @@ func resolve_event(ev_id: int, choice: String, kendi := false) -> String:
 				change_relation(a, 12)
 				change_relation(b, 8)
 				LazyFx.g("WorldRelations").change(a, b, 12)
-				out = L.t("%s parşömeni geri verdi; iki köy de hakemliğini unutmayacak (+12, +8 ilişki).") % LazyFx.g("WorldRelations").vn(b)
+				out = Lang.tf("kage_gave_scroll_back_both_villages_will", {"x": LazyFx.g("WorldRelations").vn(b)})
 			else:
 				change_relation(a, 3)
 				change_relation(b, -5)
-				out = L.t("%s suçlamayı kabul etmedi, masadan kalktı (+3, −5 ilişki).") % LazyFx.g("WorldRelations").vn(b)
+				out = Lang.tf("kage_rejected_accusation_left_table_3_5", {"x": LazyFx.g("WorldRelations").vn(b)})
 		["mektup", "yan"]:
 			change_relation(String(ev["village"]), 15)
 			change_relation(String(ev["v2"]), -15)
-			out = L.t("%s'nin yanında durdun; %s bunu yazdı (+15, −15 ilişki).") % [LazyFx.g("WorldRelations").vn(String(ev["village"])), LazyFx.g("WorldRelations").vn(String(ev["v2"]))]
+			out = Lang.tf("kage_stood_took_note_15_15_relations", {"village": LazyFx.g("WorldRelations").vn(String(ev["village"])), "v2": LazyFx.g("WorldRelations").vn(String(ev["v2"]))})
 		["mektup", "ret"]:
 			change_relation(String(ev["village"]), -8 if kendi else -12)
-			out = L.t("Mektup cevapsız kaldı (−8 ilişki).") if kendi else L.t("Teklif reddedildi (−12 ilişki).")
+			out = L.t("$kage_letter_went_unanswered_8_relations$") if kendi else L.t("$kage_offer_refused_12_relations$")
 		["festival", "kabul"]:
 			Missions._rep(home, 12)
 			for sq in k["squads"]:
 				sq["morale"] = mini(100, int(sq["morale"]) + 15)
 			for c in LazyFx.g("ClanPolitics").clans_of(home):
-				LazyFx.g("ClanPolitics").change(home, c, 2, L.t("Bahar Festivali"))
-			out = L.t("Festival düzenlendi! Moral ve itibar arttı.")
+				LazyFx.g("ClanPolitics").change(home, c, 2, L.t("$kage_spring_festival$"))
+			out = L.t("$kage_festival_was_held_morale_reputation$")
 			LazyFx.g("ClanScene").add_village(home, "toren", "festival")   # meydanda gerçek festival (fener, tezgâh, davul, dans)
 		["festival", "ret"]:
 			Missions._rep(home, -4)
-			out = L.t("Festival iptal edildi. Halk biraz kırgın.")
+			out = L.t("$kage_festival_was_cancelled_people_little$")
 			LazyFx.g("ClanScene").add_village(home, "protesto", "")
 		["afet", "kabul"]:
 			Missions._rep(home, 10)
-			out = L.t("Yardım ekipleri gönderildi; halk minnettar.")
+			out = L.t("$kage_relief_teams_were_sent_people$")
 			LazyFx.g("ClanScene").add_village(home, "teslim", "pirinc")   # yardım ekibi erzak taşır (dünyada görülür)
 		["afet", "ret"]:
 			Missions._rep(home, -15)
-			out = L.t("Yardım gönderilmedi. Halk öfkeli (−15 itibar).")
+			out = L.t("$kage_no_aid_was_sent_people$")
 			LazyFx.g("ClanScene").add_village(home, "protesto", "")
 		["baskin", "kabul"], ["istila", "kabul"]:
 			_personal_defense(ev)
-			out = L.t("Bizzat savunmaya gidiyorsun!")
+			out = L.t("$kage_youre_going_defend_person$")
 		["baskin", "takim"], ["istila", "takim"]:
 			var ist: bool = String(ev["type"]) == "istila"
 			var job := {"id": randi(), "sav": String(ev["type"]), "foe": String(ev.get("village", "")), "rank": "S" if ist else "B", "title": ev["title"], "client": "Köy", "pay": 0,
 				"diff": (200 - int(k["upg"].get("savunma", 0)) * 35) if ist else 90, "days": 1}
 			if takim == null:
-				out = L.t("Köyde hazır takım yoktu.") + " " + _savunma_sonucu(job, false)
+				out = L.t("$kage_there_no_squad_ready_village$") + " " + _savunma_sonucu(job, false)
 			else:
 				_yola(takim, job, 0.5)
-				out = (L.t("Savunma Komutanı kendi kararını verdi: %s savunmaya çıktı.") if kendi else L.t("%s savunmaya gönderildi.")) % tad(takim)
+				out = Lang.t(Lang.fmt(("$kage_defense_commander_made_call_went_out$" if kendi else "$kage_was_sent_defend$"), tad(takim)))
 	add_log("%s: %s" % [ev["title"], out])
 	return out
 
@@ -1414,7 +1414,7 @@ func _personal_defense(ev: Dictionary) -> void:
 	var waves = [5, 6, 7] if ev["type"] == "istila" else [3, 4]
 	Missions.accept({"title": ev["title"], "rank": "S" if ev["type"] == "istila" else "B", "village": vid, "giver": "Kage", "brief": ev["text"],
 		"hook": "Kage.savunma_bitti", "sav": String(ev["type"]), "foe": String(ev.get("village", "")),
-		"steps": [{"kind": "defend", "at": at, "enemy": kind, "waves": waves, "text": "Saldırıyı püskürt."}]})
+		"steps": [{"kind": "defend", "at": at, "enemy": kind, "waves": waves, "text": "$kage_repel_attack$"}]})
 
 
 # ================================================================== Beş Kage Zirvesi
@@ -1450,8 +1450,8 @@ func summit_done(m: Dictionary, ok: bool) -> void:
 	var gain = 30 if votes >= 3 else (15 if votes >= 2 else 5)
 	for v in GREAT:
 		change_relation(v, gain)
-	add_log("Beş Kage Zirvesi: %s (ilişkiler +%d)" % ["Müttefik Shinobi Kuvvetleri kuruldu" if votes >= 3 else "kısmi uzlaşı", gain])
-	Hud.banner("BEŞ KAGE ZİRVESİ", "Müttefik Shinobi Kuvvetleri kuruldu!" if votes >= 3 else "Kısmi bir uzlaşı sağlandı.", Color(1, 0.8, 0.4))
+	add_log(Lang.f("kage_five_kage_summit_relations", {"votes": "$kage_allied_shinobi_forces_were_formed$" if votes >= 3 else "$kage_partial_agreement$", "gain": gain}))
+	Hud.banner("$kage_five_kage_summit_2$", "$kage_allied_shinobi_forces_have_been$" if votes >= 3 else "$kage_partial_agreement_was_reached$", Color(1, 0.8, 0.4))
 
 
 # ================================================================== köyde görünür değişiklikler
@@ -1617,8 +1617,8 @@ func _process(dt: float) -> void:
 			for sq in k["squads"]:
 				sq["morale"] = maxi(10, int(sq["morale"]) - 8)
 			Missions._rep(Progress.home(), -2)
-			add_log(LazyFx.g("Lang").t("Hazine boş: ninjaların maaşı ödenemedi. Takımların morali düştü."))
-			Hud.msg(LazyFx.g("Lang").t("Hazine boş: maaşlar ödenemedi, takımların morali düşüyor."), Color(1, 0.5, 0.4), 6.0)
+			add_log(LazyFx.g("Lang").t("$kage_treasury_empty_ninja_could_not$"))
+			Hud.msg(LazyFx.g("Lang").t("$kage_treasury_empty_wages_went_unpaid$"), Color(1, 0.5, 0.4), 6.0)
 		LazyFx.g("KageInvest").day()   # inşaatlar ilerler
 		_olay_suresi()
 		_gen_requests()
@@ -1629,4 +1629,4 @@ func _process(dt: float) -> void:
 			k["ev_day"] = int(k["day"])
 			_gen_event()
 		if summit_ready():
-			Hud.msg("Demir Ülkesi'nden davet: Beş Kage Zirvesi! (Kage masası > Olaylar)", Color(1, 0.8, 0.4))
+			Hud.msg("$kage_invitation_from_land_iron_five$", Color(1, 0.8, 0.4))

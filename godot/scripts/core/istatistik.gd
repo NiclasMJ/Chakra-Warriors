@@ -83,12 +83,12 @@ static func adim(dt: float) -> void:
 ## Kişi adındaki unvan ("Hōzuki Kaçak Ninja") seçili dile
 static func _ad(s: String) -> String:
 	var c := Lang.t(s)
-	return c if c != s else s.replace("Kaçak Ninja", Lang.t("Kaçak Ninja"))
+	return c if c != s else s.replace("Kaçak Ninja", Lang.t("$misc_rogue_ninja$"))
 
 
 static func sure(s: float) -> String:
 	var dk := int(s / 60.0)
-	return Lang.t("%d sa %d dk") % [int(dk / 60.0), dk % 60] if dk >= 60 else Lang.t("%d dk") % dk
+	return Lang.tf("menus_h_min", {"n": int(dk / 60.0), "n2": dk % 60}) if dk >= 60 else Lang.tf("menus_min", {"n": dk})
 
 
 static func sayi(v: float) -> String:   # 1234567 -> 1.234.567
@@ -109,9 +109,9 @@ static func ozet() -> Dictionary:
 	var o := {"ad": String(pr.get("name", "")), "lakap": LazyFx.g("Epithet").text(), "look": (pr.get("look", {}) as Dictionary).duplicate(true),
 		"rutbe": Lang.t(Orgs.rank_title()), "koy": String(Game.village(String(pr.get("village", "konoha"))).get("name", "")), "klan": "" if String(pr.get("clan", "")) in ["", "none"] else String(pr["clan"]).capitalize(),
 		"guc": int(pr.get("level", 1)), "yas": int(Aging.player_years()), "sure": sure(float(pr.get("oynama_s", 0.0)))}
-	o["olum"] = Lang.t("Savaşta düştü.")
+	o["olum"] = Lang.t("$menus_fell_battle$")
 	if not _vuran.is_empty() and Game.now() - float(_vuran["t"]) < 20.0 and _vuran["ad"] != "":
-		o["olum"] = Lang.t("Son darbe: %s") % _ad(_vuran["ad"])
+		o["olum"] = Lang.tf("menus_final_blow", {"who": _ad(_vuran["ad"])})
 		if int(_vuran["guc"]) > 0:
 			o["olum"] += "  (%s %d)" % [Lang.t("Güç"), int(_vuran["guc"])]
 		if Data.jutsu.has(_vuran["jid"]):
@@ -142,20 +142,20 @@ static func ozet() -> Dictionary:
 		if id == Friends.spouse_id():
 			es = String(f.get("name", ""))
 	var bol: Array = []
-	bol.append(["DÖVÜŞ", [["Yendiğin düşman", sayi(maxf(float(i.get("oldurme", 0)), float(st.get("kills", 0))))],
-		["En güçlü rakibin", "%s  (%s %d)" % [_ad(i["rakip_ad"]), Lang.t("Güç"), int(i["rakip_guc"])] if String(i.get("rakip_ad", "")) != "" else ""],
-		["Devirdiğin Kage", sayi(i.get("kage", 0))], ["Bingo Kitabı avı", sayi(maxf(float(i.get("bingo", 0)), float(st.get("bingo_caught", 0))))], ["Yendiğin Akatsuki", sayi(i.get("akatsuki", 0))],
-		["Verdiğin hasar", sayi(i.get("verdi", 0))], ["Yediğin hasar", sayi(i.get("yedi", 0))], ["En sert vuruşun", sayi(i.get("en_sert", 0))]]])
-	var tek: Array = [["Bildiğin teknik", sayi((pr.get("learned", []) as Array).size())], ["Attığın teknik", sayi(atis_n)]]
+	bol.append(["$menus_combat_2$", [["$menus_enemies_beaten$", sayi(maxf(float(i.get("oldurme", 0)), float(st.get("kills", 0))))],
+		["$menus_strongest_rival_beaten$", "%s  (%s %d)" % [_ad(i["rakip_ad"]), Lang.t("Güç"), int(i["rakip_guc"])] if String(i.get("rakip_ad", "")) != "" else ""],
+		["$menus_kage_beaten$", sayi(i.get("kage", 0))], ["$menus_bingo_book_kills$", sayi(maxf(float(i.get("bingo", 0)), float(st.get("bingo_caught", 0))))], ["$menus_akatsuki_beaten$", sayi(i.get("akatsuki", 0))],
+		["$menus_damage_dealt$", sayi(i.get("verdi", 0))], ["$menus_damage_taken$", sayi(i.get("yedi", 0))], ["$menus_hardest_hit$", sayi(i.get("en_sert", 0))]]])
+	var tek: Array = [["$menus_techniques_known$", sayi((pr.get("learned", []) as Array).size())], ["$menus_techniques_used$", sayi(atis_n)]]
 	for k in mini(3, ids.size()):
-		tek.append([["En sevdiğin teknik", "İkinci tekniğin", "Üçüncü tekniğin"][k], "%s  ×%s" % [String(Data.jutsu[ids[k]].get("name", "")), sayi(tk[ids[k]])]])
+		tek.append([["$menus_favorite_technique$", "$menus_second_favorite$", "$menus_third_favorite$"][k], "%s  ×%s" % [String(Data.jutsu[ids[k]].get("name", "")), sayi(tk[ids[k]])]])
 	bol.append(["JUTSU", tek])
-	bol.append(["GÖREVLER", [["Tamamlanan görev", sayi(top)], ["D / C / B / A / S", "%d / %d / %d / %d / %d" % [gor["D"], gor["C"], gor["B"], gor["A"], gor["S"]]],
-		["Başarısız görev", sayi(i.get("gorev_kotu", 0))], ["Kazandığın Ryō", sayi(i.get("kazanc", 0))], ["Harcadığın Ryō", sayi(i.get("harcama", 0))]]])
-	bol.append(["HAYAT", [["Katettiğin yol", "%.1f km" % (float(i.get("yol", 0.0)) / 1000.0)], ["Gördüğün köy", sayi((i.get("koyler", {}) as Dictionary).size())],
-		["Yakın dost", sayi(dost)], ["Eşin", es], ["Çocuğun", sayi(cocuk)], ["Süren nesil", sayi(1 + int(i.get("nesil", 0)))]]])
+	bol.append(["$menus_missions_2$", [["$menus_missions_completed$", sayi(top)], ["D / C / B / A / S", "%d / %d / %d / %d / %d" % [gor["D"], gor["C"], gor["B"], gor["A"], gor["S"]]],
+		["$menus_missions_failed$", sayi(i.get("gorev_kotu", 0))], ["$menus_ryo_earned_2$", sayi(i.get("kazanc", 0))], ["$menus_ryo_spent$", sayi(i.get("harcama", 0))]]])
+	bol.append(["$menus_life$", [["$menus_distance_traveled$", "%.1f km" % (float(i.get("yol", 0.0)) / 1000.0)], ["$menus_villages_visited$", sayi((i.get("koyler", {}) as Dictionary).size())],
+		["$menus_close_friends$", sayi(dost)], ["Eşin", es], ["$menus_children$", sayi(cocuk)], ["$menus_generations$", sayi(1 + int(i.get("nesil", 0)))]]])
 	for b in bol:   # boş kalan satır yazılmaz ("0" öldürme, görev, yol kalır)
-		b[1] = (b[1] as Array).filter(func(s): return s[1] != "" and not (s[1] == "0" and s[0] in ["Devirdiğin Kage", "Bingo Kitabı avı", "Yendiğin Akatsuki", "Çocuğun", "Başarısız görev"]))
+		b[1] = (b[1] as Array).filter(func(s): return s[1] != "" and not (s[1] == "0" and s[0] in ["$menus_kage_beaten$", "$menus_bingo_book_kills$", "$menus_akatsuki_beaten$", "$menus_children$", "$menus_missions_failed$"]))
 	o["bolum"] = bol
 	var an: Array = LazyFx.g("Journal").entries().filter(func(j): return String(j.get("kind", "")) in ["milestone", "bingo", "rival"])
 	o["anilar"] = an.slice(-5).map(func(j): return "%s %d  •  %s" % [Lang.t("Güç"), int(j.get("lv", 1)), Lang.t(String(j.get("text", "")))])

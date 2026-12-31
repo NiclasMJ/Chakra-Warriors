@@ -763,7 +763,7 @@ static func kage_bunshin_raikiriso(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 24.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Kage Bunshin: Raikirisō: klonun saldıracağı hedef yok", Color(0.8, 0.9, 1.0))
+			Hud.msg("$combat_kage_bunshin_raikiriso_no_target$", Color(0.8, 0.9, 1.0))
 		return
 	pj.busy(c, 0.6)
 	var id = "kage_bunshin_raikiriso"
@@ -1405,7 +1405,7 @@ static func raikiri_issen(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tgn = Jutsu._tg(c, t, 26.0)
 	if tgn == null:
 		if c is Player:
-			Hud.msg("Raikiri Issen: hedef yok.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_raikiri_issen_no_target$", Color(0.8, 0.8, 0.8))
 		return
 	var d = MsArts._turn(c, tgn.global_position)
 	var H = float(tgn.get("height")) if tgn.get("height") != null else 1.8
@@ -1655,7 +1655,7 @@ static func raiton_daburu_rariatto(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			partner = f
 	if partner == null:
 		if c is Player:
-			Hud.msg("Daburu Rariatto iki kişilik tekniktir: yakında bir ortak (takım arkadaşı, gölge klon ya da çağrı) olmalı.", Color(0.75, 0.88, 1.0))
+			Hud.msg("$combat_daburu_rariatto_two_person_technique$", Color(0.75, 0.88, 1.0))
 		return
 	if tt == null:
 		return

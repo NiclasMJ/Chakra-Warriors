@@ -25,8 +25,8 @@ static func build(b: Builder, rock: Dictionary, cliff_n: float, v: Dictionary) -
 	var gap = carve(b, rock, cliff_n, v)
 	BuildKonoha._cliff_stairs(b, -2.0 * gap - gap * 1.1, cliff_n, top, rc.darkened(0.2))
 	var ln = _terrace(b, cx, cliff_n, top)
-	BuildKonoha._act(b, cx, ln, 14, "lookout", "[F] Köyü seyret (kayıt)")
-	BuildKonoha._act(b, cx + 30, ln, 4, "shrine", "[F] Kayadaki küçük sunakta dua et")
+	BuildKonoha._act(b, cx, ln, 14, "lookout", "$places_f_watch_village_save$")
+	BuildKonoha._act(b, cx + 30, ln, 4, "shrine", "$places_f_pray_at_small_altar$")
 
 
 ## Hokage Kayası tepesinde seyir terası (2026-11-27, kullanıcı: "adam gibi, içinden geçilmeyen manzara izlemelik bir şey";
@@ -734,7 +734,7 @@ static func rt_tick() -> void:
 		var lk: Dictionary = Game.profile.get("look", {})
 		Game.profile["kage_face"]["konoha"] = {"name": String(Game.profile.get("name", "")), "gender": String(lk.get("gender", Game.profile.get("gender", "m"))),
 			"hair_style": String(lk.get("hair_style", "")), "age_years": Aging.years(Game.profile) if Game.profile.has("born_t") else 30.0}
-		Hud.msg("Hokage Kayası'na yüzün oyuluyor: köyün üstünde, öncekilerin sağında.", Color(1.0, 0.85, 0.45), 8.0)
+		Hud.msg("$places_face_being_carved_into_hokage$", Color(1.0, 0.85, 0.45), 8.0)
 	var P := _params()
 	var c := _wpos(P, 0.0, 0.0, 0.0)
 	var d: float = Vector2(Game.player.global_position.x - c.x, Game.player.global_position.z - c.z).length()

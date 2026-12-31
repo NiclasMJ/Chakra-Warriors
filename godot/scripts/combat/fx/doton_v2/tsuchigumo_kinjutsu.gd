@@ -64,7 +64,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 	var v := O.yukle(ID)
 	if not c.has_meta("dohatsuten_until") or float(c.get_meta("dohatsuten_until")) < Time.get_ticks_msec() / 1000.0:
 		if c is Player:
-			Hud.msg("Dohatsuten için önce Tenchi Kaibyaku ile doğa enerjisi toplamalısın.", Color(1, 0.75, 0.45), 5.0)
+			Hud.msg("$combat_for_dohatsuten_must_first_gather$", Color(1, 0.75, 0.45), 5.0)
 		# şart yok: ayak altında kısa, sönük yarık titreyip söner (oynanış yok)
 		if not v.is_empty():
 			var fz := _serili(v, pj.gp(c.global_position), 1.6)

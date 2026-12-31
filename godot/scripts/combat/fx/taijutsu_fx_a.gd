@@ -1149,7 +1149,7 @@ static func hien(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 				var h = pj.hand_pos(c, true)
 				_smear(pj, h, fd.rotated(UP, randf() * TAU), randf_range(0.28, 0.42), -150.0, 60.0, 0.07, Color(0.88, 0.97, 1.0), Color(0.4, 0.68, 0.95), randf_range(-70.0, 70.0), {"sweep": 0.1, "hold": 0.02, "fade": 0.12, "tail": 1.1}))
 	if c is Player:
-		Buffs.add("hien", 15.0, {"melee": 1.2, "reach": 1.6, "_name": "Uçan Kırlangıç", "_desc": "bıçağa rüzgâr çakrası: menzil +%30, hasar +%20"})
+		Buffs.add("hien", 15.0, {"melee": 1.2, "reach": 1.6, "_name": "$combat_flying_swallow$", "_desc": "$combat_wind_chakra_blade_range_30$"})
 	Sfx.play("wind", c.global_position, 1.6)
 
 

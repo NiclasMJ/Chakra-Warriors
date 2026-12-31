@@ -877,7 +877,7 @@ static func iburi_kemuri_bakusan(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		m.visible = false
 	c.set_meta("kemuri_tai_until", Time.get_ticks_msec() / 1000.0 + 0.8)
 	if c is Player:
-		Buffs.add("kemuri_tai", 0.8, {"armor": 0.05, "_name": "Duman Beden", "_desc": "fiziksel darbeler içinden geçer"})
+		Buffs.add("kemuri_tai", 0.8, {"armor": 0.05, "_name": "$clans_iburi_kg$", "_desc": "$combat_physical_blows_pass_through$"})
 	_kemuri_burst(pj, p)
 	Sfx.play("boom", p, 0.8)
 	pj.shake(0.35)
@@ -1177,7 +1177,7 @@ static func sango_shogeki(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 20.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Sango Shōgeki: mercanın çıkacağı hedef yok", CORAL)
+			Hud.msg("$combat_sango_shogeki_no_target_for$", CORAL)
 		return
 	pj.busy(c, 0.7)
 	var id = "sango_shogeki"
@@ -1217,7 +1217,7 @@ static func shujin_juin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 4.5)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Shūjin Juin: mühür basacak kadar yakın hedef yok", Color(0.75, 0.4, 0.9))
+			Hud.msg("$combat_shujin_juin_no_target_close$", Color(0.75, 0.4, 0.9))
 		return
 	pj.busy(c, 0.8)
 	var id = "shujin_juin"
@@ -1236,7 +1236,7 @@ static func shujin_juin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		pj.st(x, "sealed", DUR)
 		pj.st(x, "slow", DUR)
 		x.take_hit(pj.inf(cc, id, 0.6, {"knock": 1.0, "kind": "light", "hitstop": 0.06, "pierce_guard": true}))
-		Combat.popup_text(x.global_position + Vector3.UP * 2.6, "Mahkûm mührü!", Color(0.75, 0.4, 0.9))
+		Combat.popup_text(x.global_position + Vector3.UP * 2.6, "$combat_prisoner_seal$", Color(0.75, 0.4, 0.9))
 		Sfx.play("seal", x.global_position, 0.9)
 		var mark = _seal_brand(pj, x, DUR)
 		var p0 = {"p": x.global_position}
@@ -1310,7 +1310,7 @@ static func _seal_sear(pj: PathJutsu, x: Node3D, mark) -> void:
 static func sojasosai_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 14.0)
 	if tt == null:
-		Hud.msg("Sōjasōsai: hedef en fazla 14 metrede olmalı", Color(0.85, 0.7, 1.0))
+		Hud.msg("$combat_sojasosai_target_must_be_within$", Color(0.85, 0.7, 1.0))
 		return
 	pj.busy(c, 1.6)
 	if c is Player:
@@ -1345,7 +1345,7 @@ static func sojasosai_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		pj.hit(c, p, tt.radius + 1.0, pj.inf(c, "sojasosai_no_jutsu", 6.0, {"knock": 4.0, "kind": "heavy", "pierce_guard": true, "hitstop": 0.2}))
 		if is_instance_valid(c):
 			c.hp = maxf(1.0, c.hp * 0.5)
-			Combat.popup_text(c.global_position + Vector3.UP * 2.4, "Bedel: canının yarısı", Color(0.85, 0.55, 0.9)))
+			Combat.popup_text(c.global_position + Vector3.UP * 2.4, "$combat_cost_half_health$", Color(0.85, 0.55, 0.9)))
 
 
 static func _sojasosai_strike(pj: PathJutsu, c: Node3D, tt: Node3D, p: Vector3) -> void:
@@ -1368,12 +1368,12 @@ static func _sojasosai_strike(pj: PathJutsu, c: Node3D, tt: Node3D, p: Vector3) 
 static func juin_ni_no_dankai(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	if c.has_meta("fuja_until") and Time.get_ticks_msec() < int(c.get_meta("fuja_until")):   # Fūja Hōin bastırdı
 		if c is Player:
-			Hud.msg("Lanet mührü Fūja Hōin ile bastırılmış — şimdilik uyanmıyor.", Color(0.85, 0.3, 0.3))
+			Hud.msg("$combat_curse_mark_suppressed_with_fuja$", Color(0.85, 0.3, 0.3))
 		return
 	# 2026-12-14 Discord: ikinci aşama açıkken yeniden açınca kaya bedeni büyümüş hâlin üstüne bir daha büyüyordu ("bigger and bigger")
 	if c.has_meta("juin2_until") and Game.now() < float(c.get_meta("juin2_until")):
 		if c is Player:
-			Hud.msg("Lanetli mühür zaten ikinci aşamada.", Color(0.8, 0.55, 0.95))
+			Hud.msg("$combat_curse_mark_already_at_second$", Color(0.8, 0.55, 0.95))
 		return
 	var dur: float = LazyFx.g("Modes").mode_s("juin2")
 	c.set_meta("juin2_until", Game.now() + dur)
@@ -1410,13 +1410,13 @@ static func juin_ni_no_dankai(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	var wings: Array = built["nodes"]
 	if c is Player:
 		var mods: Dictionary = (F["mods"] as Dictionary).duplicate()
-		mods["_name"] = "Lanetli Mühür II — %s" % F["name"]
+		mods["_name"] = Lang.f("combat_cursed_seal_ii", {"who": Lang.who(F)})
 		mods["_desc"] = F["desc"]
 		Buffs.add("juin2", dur, mods)
 		Buffs.remove("juin1")
 		if form == "kanat":
 			c.set_meta("juin_wings_end", Game.now() + dur)   # kendiliğinden uçmaz: havada Space ile havalanır (Player)
-		Hud.msg("İkinci aşama — %s! %s. Canın hızla eriyor!" % [F["name"], F["desc"]], Color(0.85, 0.55, 1.0))
+		Hud.msg(Lang.f("combat_second_stage_health_draining_fast", {"who": Lang.who(F), "desc": F["desc"]}), Color(0.85, 0.55, 1.0))
 	LazyFx.g("Modes").watch(c, "juin2", dur, 1.0, func(i):
 		if is_instance_valid(c) and c.hp > c.max_hp * 0.1:
 			c.hp -= c.max_hp * 0.004
@@ -1426,14 +1426,14 @@ static func juin_ni_no_dankai(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		if is_instance_valid(c) and el > dur * 0.6 and not c.is_dead() and randf() < 0.04 + 0.12 * (el - dur * 0.6) / maxf(1.0, dur * 0.4):
 			c.apply_status("stun", 2.5)
 			c.hp = maxf(1.0, c.hp - c.max_hp * 0.03)
-			Combat.popup_text(c.global_position + Vector3.UP * 2.4, "Mühür bedenini ele geçiriyor!", Color(0.75, 0.3, 0.95))
+			Combat.popup_text(c.global_position + Vector3.UP * 2.4, "$combat_seal_taking_over$", Color(0.75, 0.3, 0.95))
 			if c is Player:
-				Hud.msg("Lanetli mühür bilincini yutuyor — kasılıp kalıyorsun!", Color(0.8, 0.4, 1.0), 2.5), func():
+				Hud.msg("$combat_cursed_seal_swallows_mind_seize$", Color(0.8, 0.4, 1.0), 2.5), func():
 		# bittiğinde beden bitkin düşer (kanon: Sasuke ikinci aşamadan sonra ayakta duramadı)
 		if is_instance_valid(c) and not c.is_dead():
 			if c is Player:
-				Buffs.add("juin_bitkin", 40.0, {"speed": 0.7, "melee": 0.75, "jutsu": 0.75, "_name": "Mühür Bitkinliği", "_desc": "ikinci aşamanın bedeli: beden ve chakra tükendi"})
-				Hud.msg("Mühür geri çekildi: bedenin bitkin, chakran tükendi.", Color(0.75, 0.55, 0.9), 4.0)
+				Buffs.add("juin_bitkin", 40.0, {"speed": 0.7, "melee": 0.75, "jutsu": 0.75, "_name": "$combat_seal_exhaustion$", "_desc": "$combat_price_stage_two_body_chakra$"})
+				Hud.msg("$combat_seal_recedes_body_exhausted_chakra$", Color(0.75, 0.55, 0.9), 4.0)
 			else:
 				c.apply_status("slow", 12.0)
 			if "chakra" in c:
@@ -1807,7 +1807,7 @@ static func kagemane_shuriken_no_jutsu(pj: ClanJutsu, c: Node3D, t: Node3D) -> v
 		if pj.live(target):
 			_shadow_bind_line(pj, c, target, 3.0)
 			pj.st(target, "bind", 3.0)
-			Combat.popup_text(target.global_position + Vector3.UP * 2.4, "Gölge bağlandı!", Color(0.65, 0.6, 0.85)))
+			Combat.popup_text(target.global_position + Vector3.UP * 2.4, "$combat_shadow_bound$", Color(0.65, 0.6, 0.85)))
 	pr.spin = Vector3(0, 25.0, 0)
 	var shade_kutu := [shade]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	pr.on_tick = func(p: Node3D, _dt: float) -> void:
@@ -1922,7 +1922,7 @@ static func kage_onishibari_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> voi
 	var tt = pj.tg(c, t, minf(24.0, Jutsu.shadow_reach()))
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Kage Onishibari: gölgenin uzanacağı hedef yok", Color(0.8, 0.8, 0.9))
+			Hud.msg("$combat_kage_onishibari_no_target_for$", Color(0.8, 0.8, 0.9))
 		return
 	pj.busy(c, 2.1)
 	var d = pj._face(c, tt)
@@ -1952,7 +1952,7 @@ static func kage_onishibari_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> voi
 			return
 		pj.st(x, "bind", 2.2)
 		grip["n"] = _onishi_grip(pj, x, 2.0)
-		Combat.popup_text(x.global_position + Vector3.UP * 2.6, "Gölge elleri sardı!", Color(0.65, 0.6, 0.85))
+		Combat.popup_text(x.global_position + Vector3.UP * 2.6, "$combat_shadow_hands_took_hold$", Color(0.65, 0.6, 0.85))
 	pj.after(0.3, wrap)
 	var crush = func():
 		var cc = cw.get_ref()
@@ -2250,7 +2250,7 @@ static func orochimaru_ryu_no_kawarimi_no_jutsu(pj: PathJutsu, c: Node3D, _t: No
 			c.statuses.erase(s)
 	if c is Player:
 		c.combat.invuln = 1.2
-	Combat.popup_text(c.global_position + Vector3.UP * 2.4, "Kabuk değiştirdi!", Color(0.85, 0.95, 0.8))
+	Combat.popup_text(c.global_position + Vector3.UP * 2.4, "$combat_shed_its_shell$", Color(0.85, 0.95, 0.8))
 
 
 ## Kabuğa yapışık sümük iplikleri (kabuğun yerel uzayında: kabukla birlikte çöker)

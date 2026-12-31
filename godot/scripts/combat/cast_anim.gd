@@ -10,20 +10,20 @@ extends Node
 ## Model uzayı: +Z karakterin önü, +X karakterin solu, +Y yukarı.
 ## Pozların kendisi Blender'dan: scripts/combat/muhur.gd + data/anim/muhur.json (her parmak ayrı, eller birbirinin içinden geçmez)
 const SEALS := {
-	"Ne": {"tr": "Fare"},
-	"Ushi": {"tr": "Öküz"},
-	"Tora": {"tr": "Kaplan"},
-	"U": {"tr": "Tavşan"},
-	"Tatsu": {"tr": "Ejderha"},
-	"Mi": {"tr": "Yılan"},
-	"Uma": {"tr": "At"},
-	"Hitsuji": {"tr": "Koç"},
-	"Saru": {"tr": "Maymun"},
-	"Tori": {"tr": "Kuş"},
-	"Inu": {"tr": "Köpek"},
-	"I": {"tr": "Domuz"},
-	"Bunshin": {"tr": "Klon"},
-	"Tairitsu": {"tr": "Yüzleşme", "one": true},
+	"Ne": {"tr": "$combat_mouse$"},
+	"Ushi": {"tr": "$combat_ox$"},
+	"Tora": {"tr": "$combat_tiger$"},
+	"U": {"tr": "$misc_rabbit$"},
+	"Tatsu": {"tr": "$combat_dragon$"},
+	"Mi": {"tr": "$combat_snake$"},
+	"Uma": {"tr": "$combat_horse$"},
+	"Hitsuji": {"tr": "$combat_ram$"},
+	"Saru": {"tr": "$combat_monkey$"},
+	"Tori": {"tr": "$combat_bird$"},
+	"Inu": {"tr": "$combat_dog$"},
+	"I": {"tr": "$combat_boar$"},
+	"Bunshin": {"tr": "$combat_clone$"},
+	"Tairitsu": {"tr": "$combat_confrontation$", "one": true},
 }
 
 # ------------------------------------------------------------------ atma stilleri

@@ -50,20 +50,20 @@ static func options(fid: String) -> Array:
 	if not ogrenci_mi(f) or bilgim() == "" or f.has("sage"):
 		return []
 	if f.get("sage_yol", false):
-		return [{"label": T("Sennin eğitimi: şelalede buluşacağız (%d/3)") % int(f.get("sage_deneme", 0)), "cb": func():
-			Hud.dialog(String(f["name"]), "Seni Gizli Şelale'de bekliyorum. Bilgeyle konuş, yan yana oturalım.", [])}]
-	return [{"label": "Sana Sennin modunu öğreteyim", "cb": func(): _teklif(fid)}]
+		return [{"label": Lang.tf("misc_sage_training_well_meet_falls_3", {"n": int(f.get("sage_deneme", 0))}), "cb": func():
+			Hud.dialog(String(f["name"]), "$misc_ill_waiting_hidden_falls_talk_sage$", [])}]
+	return [{"label": "$misc_let_teach_sage_mode$", "cb": func(): _teklif(fid)}]
 
 
 static func _teklif(fid: String) -> void:
 	var f: Dictionary = Friends.all()[fid]
 	var g := int(float(f.get("pupil_lv", 6.0)))
 	if g < guc_sarti():
-		Hud.dialog(String(f["name"]), T("Doğa enerjisi küçük bir chakra rezervini ezer, taşa dönerim. Güç %d olmalıyım, şimdi %d'yim. Beni biraz daha çalıştır.") % [guc_sarti(), g], [])
+		Hud.dialog(String(f["name"]), Lang.tf("misc_natural_energy_would_crush_small_chakra", {"n": guc_sarti(), "n2": g}), [])
 		return
 	f["sage_yol"] = true
 	Game.save_soon()
-	Hud.dialog(String(f["name"]), "Doğa enerjisini mi? Hazırım. Şelale Ülkesi'ndeki Gizli Şelale'de buluşalım; oradaki bilgeyle konuşunca yanına otururum. Sözleşme diyarın da olur.", [])
+	Hud.dialog(String(f["name"]), "$misc_natural_energy_im_ready_lets_meet$", [])
 
 
 ## Bilgenin konuşma seçenekleri: eğitime söz vermiş her öğrenci
@@ -76,7 +76,7 @@ static func bilge_opts(istenen := "") -> Array:
 		var f: Dictionary = Friends.all()[fid]
 		if not f.get("sage_yol", false) or f.has("sage") or not ogrenci_mi(f):
 			continue
-		out.append({"label": T("%s ile birlikte meditasyon (%d/3)") % [f["name"], int(f.get("sage_deneme", 0))], "cb": func(): basla(fid, k)})
+		out.append({"label": Lang.tf("misc_meditate_together_3", {"who": f["name"], "n": int(f.get("sage_deneme", 0))}), "cb": func(): basla(fid, k)})
 	return out
 
 
@@ -86,7 +86,7 @@ static func basla(fid: String, k: String) -> void:
 	var f: Dictionary = Friends.all()[fid]
 	var kal := float(f.get("sage_dinlen", 0.0)) - Time.get_unix_time_from_system()
 	if kal > 0.0:
-		Hud.msg(T("%s hâlâ yorgun: bedeni %d dakika daha dinlenmeli.") % [f["name"], ceili(kal / 60.0)], Color(1, 0.8, 0.6), 5.0)
+		Hud.msg(Lang.tf("misc_still_worn_out_their_body_needs", {"who": f["name"], "n": ceili(kal / 60.0)}), Color(1, 0.8, 0.6), 5.0)
 		return
 	var me = load("res://scripts/core/sage_ogret.gd").new()
 	me.id = fid
@@ -123,8 +123,8 @@ func _ready() -> void:
 	n.stand_face = n.facing
 	if n.model:
 		n.model.rotation.y = n.facing
-	Hud.banner("BİRLİKTE MEDİTASYON", T("[C] basılı tut, kıpırdama: %s doğa enerjisini seninle toplar. %%85-100 arasında C'yi bırak. Nefesi dalgalanınca enerji hızla yükselir!") % f["name"], RENK)
-	n.say("Doğayla bir ol... Dinliyorum, hocam." if not f.get("child", false) else "Seninle aynı nefeste... Hazırım.", 4.0)
+	Hud.banner("$misc_meditating_together$", Lang.tf("misc_hold_stay_still_gathers_natural_energy", {"who": f["name"]}), RENK)
+	n.say("$misc_become_one_nature_im_listening_sensei$" if not f.get("child", false) else "$misc_breathing_together_im_ready$", 4.0)
 
 
 func _exit_tree() -> void:
@@ -149,7 +149,7 @@ func _process(dt: float) -> void:
 			queue_free()
 		return
 	if pl.global_position.distance_to(n.global_position) > 14.0 or pl.is_dead():
-		Hud.msg(T("%s ile meditasyon yarım kaldı. Bilgeyle konuşup sürdürebilirsin.") % f["name"], Color(1, 0.8, 0.6), 5.0)
+		Hud.msg(Lang.tf("misc_meditation_cut_short_talk_sage_continue", {"who": f["name"]}), Color(1, 0.8, 0.6), 5.0)
 		if tas > 0.0: tas_yap(n.model, false)
 		bitis = 0.01
 		return
@@ -171,14 +171,14 @@ func _process(dt: float) -> void:
 		var cubuk := ""
 		for i in 20:
 			cubuk += "▮" if i < int(e * 20.0 / 1.2) else "▯"
-		Hud.objective_progress(T("%s: doğa enerjisi %d%%  %s%s") % [f["name"], int(e * 100.0), cubuk, "  " + T("NEFESİ DALGALANIYOR!") if dalgada else ""])
+		Hud.objective_progress(Lang.tf("misc_natural_energy", {"who": f["name"], "n": int(e * 100.0), "cubuk": cubuk, "dalgada": "  " + T("$misc_breathing_wavers$") if dalgada else ""}))
 		if e > 1.0:
 			_tasa_don(f)
 	elif birakti and e > 0.05:
 		if e >= 0.85:
 			_denge(f)
 		else:
-			Hud.msg(T("Yetersiz doğa enerjisi (%d%%). Tekrar deneyin.") % int(e * 100.0), Color(0.9, 0.8, 0.6))
+			Hud.msg(Lang.tf("misc_not_enough_natural_energy_try_again", {"n": int(e * 100.0)}), Color(0.9, 0.8, 0.6))
 		_sifir()
 	elif not dur:
 		e = maxf(0.0, e - dt * 0.4)
@@ -214,7 +214,7 @@ func _tasa_don(f: Dictionary) -> void:
 	tas_n += 1
 	_sifir()
 	tas_yap(n.model, true)
-	Hud.banner(T("%s TAŞA DÖNÜŞÜYOR!") % LazyFx.g("Lang").upper(String(f["name"])), "Fazla doğa enerjisi emdi", Color(0.6, 0.6, 0.58))
+	Hud.banner(Lang.tf("misc_turning_stone", {"who": LazyFx.g("Lang").upper(String(f["name"]))}), "$misc_absorbed_too_much_natural_energy$", Color(0.6, 0.6, 0.58))
 	Sfx.play("earth", n.global_position, 0.6)
 
 
@@ -222,14 +222,14 @@ func _uyandir(f: Dictionary) -> void:
 	tas_yap(n.model, false)
 	Game.player.model.play("interact", 0.1, 1.2, true)
 	Sfx.play("hit", n.global_position, 0.6)
-	Hud.msg(T("Omzuna vurdun, taşlaşma çözüldü. (%d/%d)") % [tas_n, TAS_HAK], Color(0.85, 0.85, 0.8), 4.0)
+	Hud.msg(Lang.tf("misc_struck_their_shoulder_stone_broke", {"n": tas_n, "n2": TAS_HAK}), Color(0.85, 0.85, 0.8), 4.0)
 	Friends.add_bond(id, -1, true)
 	if tas_n >= TAS_HAK:
 		f["sage_dinlen"] = Time.get_unix_time_from_system() + DINLEN_S
-		n.say("Bedenim taş gibi ağır... Bugünlük bu kadar, biraz dinleneyim.", 4.0)
+		n.say("$misc_body_feels_heavy_as_stone_thats$", 4.0)
 		bitis = 4.0
 	else:
-		n.say("Az kalsın... Bir daha deneyelim.", 3.0)
+		n.say("$misc_close_lets_try_again$", 3.0)
 
 
 func _denge(f: Dictionary) -> void:
@@ -238,18 +238,18 @@ func _denge(f: Dictionary) -> void:
 	Friends.add_bond(id, 2, true)
 	Sfx.play("seal", n.global_position, 1.2)
 	if d < 3:
-		Hud.msg(T("%s dengeyi buldu! (%d/3)") % [f["name"], d], Color(0.6, 1, 0.6), 4.0)
-		n.say("Hissettim! Ağaçları, suyu, taşı...", 3.0)
+		Hud.msg(Lang.tf("misc_found_balance_3", {"who": f["name"], "n": d}), Color(0.6, 1, 0.6), 4.0)
+		n.say("$misc_felt_trees_water_stone$", 3.0)
 		Game.save_soon()
 		return
 	f["sage"] = tur
 	f.erase("sage_yol")
 	var ad := String(LazyFx.g("Contracts").DEFS[tur]["sage_name"])
-	LazyFx.g("Journal").add(T("%s'e Sennin modunu öğrettin (%s).") % [f["name"], T(ad)], "milestone")
-	Hud.banner(T("%s SENNİN OLDU") % LazyFx.g("Lang").upper(String(f["name"])), T("%s: dövüşte kendisi açar.") % T(ad), RENK)
+	LazyFx.g("Journal").add(Lang.tf("misc_taught_sage_mode", {"who": f["name"], "who2": T(ad)}), "milestone")
+	Hud.banner(Lang.tf("misc_became_sage", {"who": LazyFx.g("Lang").upper(String(f["name"]))}), Lang.tf("misc_they_will_enter_their_own_battle", {"who": T(ad)}), RENK)
 	Sfx.play("levelup")
 	Friends.add_bond(id, 8, true)
-	n.say("Artık doğa benimle nefes alıyor. Teşekkür ederim." if f.get("child", false) else "Bunu bana siz verdiniz hocam. Boşa harcamayacağım.", 6.0)
+	n.say("$misc_nature_breathes_now_thank$" if f.get("child", false) else "$misc_gave_sensei_wont_waste$", 6.0)
 	Game.save_soon()
 	bitis = 8.0
 	(func(): if is_instance_valid(n): n.model.set_sage(_iz())).call_deferred()

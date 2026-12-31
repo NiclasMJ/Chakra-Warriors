@@ -6,20 +6,20 @@ extends ScenePoser
 ##   Turnuva : köyün arenasında on altı kişi, dört tur (KoyTurnuva). Rakipler WorldPeople'daki gerçek kişiler, kendi güçleriyle.
 ## Yer: data/world/senlik_yer.json (köy başına ölçülmüş açık düz alan). Modeller: plan/blender/toren/senlik.py
 const TAKVIM := {   # köy -> [döngünün kaçıncı günü, ad, söz, fişek renkleri]
-	"konoha": [3, "Konoha Tōrō Matsuri", "Fenerler yakılınca bütün köy meydana iner.", ["ff7a3a", "ffd35a", "7ddc6a"]],
-	"suna": [5, "Suna Kaze Matsuri", "Rüzgâr duruncaya kadar davul susmaz.", ["ffb03a", "ffe6a0", "e0603a"]],
-	"kiri": [7, "Kiri Mizu Matsuri", "Sisin içinde yalnız fenerler görünür.", ["6ac8ff", "d8f4ff", "4a7cff"]],
-	"kumo": [9, "Kumo Raiko Matsuri", "Davulcularımız gök gürültüsüyle yarışır.", ["ffe04a", "ffffff", "6ab4ff"]],
-	"iwa": [1, "Iwa Ishi Matsuri", "Taş gibi durur, dağ gibi dans ederiz.", ["ff6a3a", "ffb878", "c8503a"]],
-	"ame": [4, "Ame Kasa Matsuri", "Yağmur da davet edildi, her yıl gelir.", ["7a9cff", "c8d8ff", "b06aff"]],
-	"kusa": [6, "Kusa Hotaru Matsuri", "Ateşböcekleri fenerlere imrenir bu gece.", ["b4f05a", "f0ffb0", "5ad08a"]],
-	"taki": [8, "Taki Mizuoto Matsuri", "Şelale davula eşlik eder.", ["4ae0c8", "d0fff4", "4a9cff"]],
-	"oto": [2, "Oto Neiro Matsuri", "Bu köyde kimse ritmi kaçırmaz.", ["b070ff", "ecd0ff", "ff6ab8"]],
-	"yu": [0, "Yu Yukemuri Matsuri", "Önce dans, sonra kaplıca.", ["ff8aa0", "ffd8d0", "ffb85a"]],
-	"shimo": [5, "Shimo Yukiakari Matsuri", "Kar ışığı yetmez, biz de ateş yakarız.", ["a0dcff", "ffffff", "6a8cff"]],
-	"tani": [7, "Tani Yamabiko Matsuri", "Bir kere vurursun, vadi üç kere cevap verir.", ["6ae08c", "e8ffc0", "ffc05a"]],
-	"nami": [1, "Nami Tairyō Matsuri", "Ağlar doldu, sofra açık.", ["5ab8ff", "ffe8b0", "ff7a5a"]],
-	"tetsu": [9, "Tetsu Hagane Matsuri", "Kılıçlar kında, eller davulda.", ["ff5a4a", "ffffff", "ffc84a"]]}
+	"konoha": [3, "Konoha Tōrō Matsuri", "$world_when_lanterns_lit_whole_village_comes$", ["ff7a3a", "ffd35a", "7ddc6a"]],
+	"suna": [5, "Suna Kaze Matsuri", "$world_drum_does_not_rest_until_wind$", ["ffb03a", "ffe6a0", "e0603a"]],
+	"kiri": [7, "Kiri Mizu Matsuri", "$world_mist_only_lanterns_can_seen$", ["6ac8ff", "d8f4ff", "4a7cff"]],
+	"kumo": [9, "Kumo Raiko Matsuri", "$world_our_drummers_race_thunder$", ["ffe04a", "ffffff", "6ab4ff"]],
+	"iwa": [1, "Iwa Ishi Matsuri", "$world_we_stand_like_stone_dance_like$", ["ff6a3a", "ffb878", "c8503a"]],
+	"ame": [4, "Ame Kasa Matsuri", "$world_rain_invited_too_comes_every_year$", ["7a9cff", "c8d8ff", "b06aff"]],
+	"kusa": [6, "Kusa Hotaru Matsuri", "$world_tonight_even_fireflies_envy_lanterns$", ["b4f05a", "f0ffb0", "5ad08a"]],
+	"taki": [8, "Taki Mizuoto Matsuri", "$world_waterfall_keeps_time_drum$", ["4ae0c8", "d0fff4", "4a9cff"]],
+	"oto": [2, "Oto Neiro Matsuri", "$world_nobody_village_misses_beat$", ["b070ff", "ecd0ff", "ff6ab8"]],
+	"yu": [0, "Yu Yukemuri Matsuri", "$world_first_dance_then_hot_springs$", ["ff8aa0", "ffd8d0", "ffb85a"]],
+	"shimo": [5, "Shimo Yukiakari Matsuri", "$world_snowlight_not_enough_so_we_light$", ["a0dcff", "ffffff", "6a8cff"]],
+	"tani": [7, "Tani Yamabiko Matsuri", "$world_strike_once_valley_answers_three_times$", ["6ae08c", "e8ffc0", "ffc05a"]],
+	"nami": [1, "Nami Tairyō Matsuri", "$world_nets_full_table_open$", ["5ab8ff", "ffe8b0", "ff7a5a"]],
+	"tetsu": [9, "Tetsu Hagane Matsuri", "$world_swords_their_sheaths_hands_drum$", ["ff5a4a", "ffffff", "ffc84a"]]}
 const DONGU := 10
 const KUR := 0.30; const AC := 0.665; const FISEK := 0.865; const KAPA := 0.985      # şenlik saatleri (gün oranı)
 const MAC_AC := 0.34; const MAC_KAPA := 0.645
@@ -211,13 +211,13 @@ func _duyur(v: String) -> void:
 		kayit()["duyuru"][w] = g
 		var vn: String = WorldPeople.vname(w)
 		if o == "senlik" and saat() < KAPA - 0.05:
-			Hud.msg(T("Bu akşam %s meydanında şenlik var: %s.") % [vn, TAKVIM[w][1]], Color(1.0, 0.82, 0.5), 7.0)
+			Hud.msg(Lang.tf("world_there_festival_tonight", {"x": vn, "x2": TAKVIM[w][1]}), Color(1.0, 0.82, 0.5), 7.0)
 		elif o == "musabaka" and saat() < MAC_KAPA - 0.05:
-			Hud.msg(T("Bugün %s arenasında turnuva var. Hakem öğleden sonraya kadar ad yazıyor.") % vn, Color(1.0, 0.82, 0.5), 7.0)
+			Hud.msg(Lang.tf("world_there_tournament_arena_today_referee_takes", {"x": vn}), Color(1.0, 0.82, 0.5), 7.0)
 		elif y == "senlik" and w == ev:
-			Hud.msg(T("Yarın akşam %s: köy hazırlığa başladı.") % TAKVIM[w][1], Color(0.95, 0.88, 0.7), 6.0)
+			Hud.msg(Lang.tf("world_tomorrow_evening_village_has_started_getting", {"x": TAKVIM[w][1]}), Color(0.95, 0.88, 0.7), 6.0)
 		elif y == "musabaka" and w == ev:
-			Hud.msg(T("Yarın %s arenasında turnuva var.") % vn, Color(0.95, 0.88, 0.7), 6.0)
+			Hud.msg(Lang.tf("world_there_tournament_arena_tomorrow", {"x": vn}), Color(0.95, 0.88, 0.7), 6.0)
 
 
 ## Gün döndü: oyuncunun katılmadığı müsabakaların birincisi kişilerin kendi gücünden çıkar
@@ -238,7 +238,7 @@ func _gun_bitti(g: int) -> void:
 		_birinci(v, L[0])
 		LazyFx.g("KoyTurnuva").zafer_yaz(v, String(L[0]["id"]))
 		if v == Progress.home() and not Orgs.is_rogue():
-			LazyFx.g("WorldNews").headline(T("Köy turnuvasını %s kazandı.") % String(L[0]["name"]), Color(1.0, 0.85, 0.55))
+			LazyFx.g("WorldNews").headline(Lang.tf("world_won_village_tournament", {"who": String(L[0]["name"])}), Color(1.0, 0.85, 0.55))
 
 
 static func _kazanan(a: Dictionary, b: Dictionary) -> Dictionary:
@@ -251,7 +251,7 @@ static func _birinci(v: String, p: Dictionary) -> void:
 	var WP = WorldPeople
 	p["level"] = mini(int(WP.RANK_LV[int(p["rank"])][1]) + 25, int(p["level"]) + 2)
 	p["loyalty"] = mini(100, int(p.get("loyalty", 60)) + 6)
-	WP.log_event(p, "Köy müsabakasında birinci oldu")
+	WP.log_event(p, "$world_won_village_tournament_2$")
 
 
 # ------------------------------------------------------------------ alan
@@ -465,10 +465,10 @@ func _halk() -> void:
 		yk.append([q, Vector3(c.x - q.x, 0, c.z - q.z).normalized()])
 	izleyen = TRIBUN.ayakta(kok, c, vid, yk)
 	TRIBUN.ayakta(izleyen, c, vid, sat, ["sat"])
-	_nokta(_nk(0.0, 6.4), 2.6, "dans", "[F] Dansa katıl")
-	_nokta((_y[1] as Transform3D) * Vector3(0, 0, 3.0), 2.6, "nisan", "[F] Nişan tezgâhı (30 Ryō)")
-	_nokta((_y[3] as Transform3D) * Vector3(0, 0, -1.6), 2.4, "yemek", "[F] Yemek yarışı (40 Ryō)")
-	_nokta((_y[6] as Transform3D) * Vector3(0, 0, 2.6), 2.4, "odul", "[F] Ödül tezgâhı")
+	_nokta(_nk(0.0, 6.4), 2.6, "dans", "$world_join_dance$")
+	_nokta((_y[1] as Transform3D) * Vector3(0, 0, 3.0), 2.6, "nisan", "$world_target_stall_30_ryo$")
+	_nokta((_y[3] as Transform3D) * Vector3(0, 0, -1.6), 2.4, "yemek", "$world_eating_contest_40_ryo$")
+	_nokta((_y[6] as Transform3D) * Vector3(0, 0, 2.6), 2.4, "odul", "$world_prize_stall$")
 	var SF = load("res://scripts/core/street_food.gd")
 	for i in [2, 5]:
 		var yem: String = SF.food_at(vid, i)
@@ -629,7 +629,7 @@ func isle(it: Dictionary) -> void:
 	if mesgul:
 		return
 	if Missions.quiet():
-		Hud.msg(T("Önce elindeki işi bitir."), Color(1, 0.8, 0.6))
+		Hud.msg(T("$family_finish_what_youre_doing_first$"), Color(1, 0.8, 0.6))
 		return
 	var j := int(kayit()["jeton"])
 	match String(it["is"]):
@@ -651,17 +651,17 @@ func isle(it: Dictionary) -> void:
 					continue
 				var id := String(o[0])
 				var bedel := int(o[1])
-				op.append({"label": T("%s (%d jeton)") % [T(String(pr["name"])), bedel], "cb": func(): _al(id, bedel)})
-			op.append({"label": T("5 jetonu 150 Ryō'ya çevir"), "cb": func(): _cevir()})
-			op.append({"label": T("Vazgeç"), "cb": func(): pass})
-			Hud.dialog(T("Ödül tezgâhı"), T("Şenlik jetonun: %d. Gelecek şenlikte de geçer.") % j, op)
+				op.append({"label": Lang.tf("world_tokens", {"who": T(String(pr["name"])), "ryo": bedel}), "cb": func(): _al(id, bedel)})
+			op.append({"label": T("$world_trade_5_tokens_150_ryo$"), "cb": func(): _cevir()})
+			op.append({"label": T("$beasts_cancel$"), "cb": func(): pass})
+			Hud.dialog(T("$world_prize_stall_2$"), Lang.tf("world_festival_tokens_they_stay_valid_next", {"n": j}), op)
 		"kayit":
 			_mac_kayit()
 
 
 func _ode(r: int) -> bool:
 	if int(Game.profile.get("ryo", 0)) < r:
-		Hud.msg(T("Yeterli Ryō yok."), Color(1, 0.6, 0.5))
+		Hud.msg(T("$combat_not_enough_ryo$"), Color(1, 0.6, 0.5))
 		return false
 	Game.profile["ryo"] = int(Game.profile["ryo"]) - r
 	return true
@@ -669,18 +669,18 @@ func _ode(r: int) -> bool:
 
 func _al(id: String, bedel: int) -> void:
 	if int(kayit()["jeton"]) < bedel:
-		Hud.msg(T("Jetonun yetmiyor."), Color(1, 0.6, 0.5))
+		Hud.msg(T("$world_not_enough_tokens$"), Color(1, 0.6, 0.5))
 		return
 	kayit()["jeton"] = int(kayit()["jeton"]) - bedel
 	LazyFx.g("Gear").grant(Game.profile, id)
 	Sfx.play("coin", null, 1.0, 0.8)
-	Hud.msg(T("Aldın: %s (Çanta)") % T(String(LazyFx.g("Gear").item(id)["name"])), Color(0.85, 1.0, 0.75), 5.0)
+	Hud.msg(Lang.tf("world_got_bag", {"who": T(String(LazyFx.g("Gear").item(id)["name"]))}), Color(0.85, 1.0, 0.75), 5.0)
 	Game.save_soon()
 
 
 func _cevir() -> void:
 	if int(kayit()["jeton"]) < 5:
-		Hud.msg(T("Jetonun yetmiyor."), Color(1, 0.6, 0.5))
+		Hud.msg(T("$world_not_enough_tokens$"), Color(1, 0.6, 0.5))
 		return
 	kayit()["jeton"] = int(kayit()["jeton"]) - 5
 	Game.profile["ryo"] = int(Game.profile["ryo"]) + 150
@@ -689,7 +689,7 @@ func _cevir() -> void:
 
 func _jeton(n: int, baslik: String, alt: String) -> void:
 	kayit()["jeton"] = int(kayit()["jeton"]) + n
-	Hud.banner(T(baslik), alt + "  ·  " + T("+%d jeton") % n, Color(1.0, 0.85, 0.5))
+	Hud.banner(T(baslik), alt + "  ·  " + Lang.tf("world_tokens_2", {"n": n}), Color(1.0, 0.85, 0.5))
 	if n > 0:
 		Sfx.play("coin", null, 1.1, 0.8)
 	Game.save_soon()
@@ -728,7 +728,7 @@ func _dans() -> void:
 	cam.global_transform = pl.cam.global_transform if pl.cam != null else Transform3D()
 	cam.current = true
 	var S = load("res://scripts/ui/ritim_serit.gd").ac()
-	Hud.banner(T("DANS"), T("Davulla birlikte: ok halkaya gelince o yöne bas [%s %s %s %s]") % [Keys.name("left"), Keys.name("right"), Keys.name("forward"), Keys.name("back")], Color(1.0, 0.82, 0.5))
+	Hud.banner(T("$world_dance$"), Lang.tf("world_drum_press_direction_when_arrow_reaches", {"who": Keys.name("left"), "who2": Keys.name("right"), "who3": Keys.name("forward"), "who4": Keys.name("back")}), Color(1.0, 0.82, 0.5))
 	const N := 32
 	var ilk := int(ceilf(vurus)) + 6
 	ilk += posmod(-ilk, koreo.size())   # adımların başından girer
@@ -782,7 +782,7 @@ func _dans() -> void:
 				ver = 0.0
 			if ver >= 0.0:
 				S.nota[sira][2] = ver
-				S.soyle("Tam!" if ver >= 1.0 else ("İyi" if ver > 0.0 else "Kaçtı"), Color(0.7, 1.0, 0.65) if ver >= 1.0 else (Color(1.0, 0.9, 0.6) if ver > 0.0 else Color(1.0, 0.55, 0.5)))
+				S.soyle("$world_perfect$" if ver >= 1.0 else ("$world_good$" if ver > 0.0 else "$world_missed$"), Color(0.7, 1.0, 0.65) if ver >= 1.0 else (Color(1.0, 0.9, 0.6) if ver > 0.0 else Color(1.0, 0.55, 0.5)))
 				puan += ver
 				tam += 1 if ver >= 1.0 else 0
 				guc = clampf(guc + (0.5 if ver > 0.0 else -0.55), 0.15, 1.0)
@@ -825,8 +825,8 @@ func _dans() -> void:
 			dost.append(String(F.all()[String(n.get_meta("friend_id"))]["name"]))
 	if o > 0.75:
 		for n in dansci.slice(0, 3):
-			_say(n, T(["Bir tur daha!", "Bunu nerede öğrendin sen?", "Davulcu bile sana baktı!"].pick_random()), 3.0)
-	_jeton(int(round(o * 7.0)), "DANS BİTTİ", T("Uyum %%%d") % int(o * 100) + ("  ·  " + ", ".join(dost) if not dost.is_empty() else ""))
+			_say(n, T(["$world_one_more_round$", "$world_where_did_learn$", "$world_even_drummer_watching$"].pick_random()), 3.0)
+	_jeton(int(round(o * 7.0)), "$world_dance_over$", Lang.tf("world_step", {"n": int(o * 100)}) + ("  ·  " + ", ".join(dost) if not dost.is_empty() else ""))
 
 
 # ------------------------------------------------------------------ nişan
@@ -841,7 +841,7 @@ func _nisan() -> void:
 	var yz: Vector3 = f.origin - Game.player.global_position
 	Game.player.facing = atan2(-yz.x, -yz.z)
 	Game.player.yaw = rad_to_deg(Game.player.facing)   # bakış tezgâha döner
-	Hud.banner(T("NİŞAN TEZGÂHI"), T("%d levha, kunai ya da shuriken [R at, T değiştir]") % N, Color(1, 0.8, 0.4))
+	Hud.banner(T("$world_target_stall$"), Lang.tf("world_boards_kunai_shuriken", {"n": N}), Color(1, 0.8, 0.4))
 	await get_tree().create_timer(1.4).timeout
 	var canli := []
 	var cikan := 0
@@ -878,20 +878,20 @@ func _nisan() -> void:
 				n.take_hit({"dmg": 5.0, "tool": "kunai", "attacker": Game.player, "dir": Vector3.FORWARD})
 			if n.has_meta("downed"):
 				isabet += 1
-				Hud.float_text(T("İsabet!"), Color(0.7, 1, 0.6))
+				Hud.float_text(T("$world_hit$"), Color(0.7, 1, 0.6))
 				canli.erase(e)
 				get_tree().create_timer(0.7).timeout.connect(func(): if is_instance_valid(n): n.queue_free())
 			elif float(e[1]) > 3.2 - 0.08 * cikan:
 				canli.erase(e)
 				n.queue_free()
-		Hud.objective_progress(T("Levha %d / %d   isabet %d") % [cikan, N, isabet])
+		Hud.objective_progress(Lang.tf("world_board_hits", {"n": cikan, "n2": N, "n3": isabet}))
 	for e in canli:
 		if is_instance_valid(e[0]):
 			e[0].queue_free()
 	Hud.objective_progress("")
 	_bitti()
 	LazyFx.g("Mastery").gain(Game.profile, "shurikenjutsu", 0.6 * isabet / N)
-	_jeton(int(round(7.0 * isabet / N)), "NİŞAN TEZGÂHI", T("%d / %d isabet") % [isabet, N])
+	_jeton(int(round(7.0 * isabet / N)), "$world_target_stall$", Lang.tf("world_hits", {"n": isabet, "n2": N}))
 
 
 # ------------------------------------------------------------------ yemek yarışı
@@ -910,7 +910,7 @@ func _yemek() -> void:
 		var hz := 1.7 + 0.9 * float(h % 100) / 100.0
 		if String(kim.get("clan", "")) == "akimichi":
 			hz *= 1.45   # kanon: Akimichi sofrada yenilmez
-		rakip.append({"n": k, "hiz": hz, "lokma": 0.0, "dur": 0.0, "ad": String(kim.get("name", T("Köylü")))})
+		rakip.append({"n": k, "hiz": hz, "lokma": 0.0, "dur": 0.0, "ad": String(kim.get("name", T("$misc_villager$")))})
 	_lock(5.0)
 	var yp: Vector3 = f * Vector3(0, 0, -0.78)
 	yp.y = zemin_y(yp) + 0.1
@@ -924,7 +924,7 @@ func _yemek() -> void:
 	cam.global_position = f * Vector3(0.9, 1.7, 3.3)
 	cam.look_at(f * Vector3(0, 0.75, -0.6))
 	cam.current = true
-	Hud.banner(T("YEMEK YARIŞI"), T("%s ve %s'ye sırayla bas; çok hızlı yersen boğazında kalır. Çay iç: %s") % [Keys.name("left"), Keys.name("right"), Keys.name("jump")], Color(1, 0.8, 0.45))
+	Hud.banner(T("$world_eating_contest$"), Lang.tf("world_press_turn_eat_too_fast_will", {"who": Keys.name("left"), "who2": Keys.name("right"), "who3": Keys.name("jump")}), Color(1, 0.8, 0.45))
 	await _wait(2.2)
 	const SURE := 35.0
 	const KASE := 9.0
@@ -963,7 +963,7 @@ func _yemek() -> void:
 			if tik >= 1.0:
 				oks = 2.0
 				tik = 0.45
-				Hud.float_text(T("Boğazında kaldı!"), Color(1, 0.6, 0.5))
+				Hud.float_text(T("$world_choking$"), Color(1, 0.6, 0.5))
 				_say(pl, "...!", 1.4)
 		for r in rakip:
 			r["dur"] = maxf(0.0, float(r["dur"]) - dt)
@@ -983,7 +983,7 @@ func _yemek() -> void:
 				m.global_transform = Transform3D(Basis(Vector3.UP, randf() * TAU), f * Vector3([-1.1, 0.0, 1.1][i] + 0.34 + 0.2 * (q / 8), 0.395 + 0.034 * (q % 8), -0.12))
 				kase[i].append(m)
 				Sfx.play("clink", m.global_position, randf_range(1.1, 1.3), 0.4)
-		Hud.objective_progress(T("Kase %d   (%s %d, %s %d)   boğaz %%%d   %d sn") % [int(lok / KASE), String(rakip[0]["ad"]).get_slice(" ", 0), int(say[0] / KASE), String(rakip[1]["ad"]).get_slice(" ", 0), int(say[2] / KASE), int(tik * 100), int(SURE - t)])
+		Hud.objective_progress(Lang.tf("world_bowls_throat_s", {"n": int(lok / KASE), "who": String(rakip[0]["ad"]).get_slice(" ", 0), "n2": int(say[0] / KASE), "who2": String(rakip[1]["ad"]).get_slice(" ", 0), "n3": int(say[2] / KASE), "n4": int(tik * 100), "n5": int(SURE - t)}))
 	Hud.objective_progress("")
 	var sira := 1 + int(float(rakip[0]["lokma"]) > lok) + int(float(rakip[1]["lokma"]) > lok)
 	for x in [pl, rakip[0]["n"], rakip[1]["n"]]:
@@ -994,7 +994,7 @@ func _yemek() -> void:
 	else:
 		var b1 := 0 if float(rakip[0]["lokma"]) > float(rakip[1]["lokma"]) else 1
 		_pose(rakip[b1]["n"], "cheer", {"anim": "idle", "sit": "seiza"})
-		_say(rakip[b1]["n"], T("Bir kase daha var mı?"), 2.4)
+		_say(rakip[b1]["n"], T("$world_there_another_bowl$"), 2.4)
 	await _wait(2.4)
 	_clear_pose(pl)
 	for r in rakip:
@@ -1014,7 +1014,7 @@ func _yemek() -> void:
 		pl.cam.current = true
 	pl.hp = minf(pl.max_hp, pl.hp + pl.max_hp * 0.25)
 	_bitti()
-	_jeton([7, 4, 1][sira - 1], "YEMEK YARIŞI", T("%d. oldun, %d kase") % [sira, int(lok / KASE)])
+	_jeton([7, 4, 1][sira - 1], "$world_eating_contest$", Lang.tf("world_place_bowls", {"n": sira, "n2": int(lok / KASE)}))
 
 
 # ------------------------------------------------------------------ müsabaka
@@ -1064,25 +1064,25 @@ func _mac_halk() -> void:
 	izleyen = TRIBUN.kur(kok, c, R_SAHA + 2.0, 82.0, vid)   # tribünler dolu (arenanın kendi basamakları)
 	if Combat.kalabalik != null:
 		Combat.kalabalik.sahne_ac(c, R_SAHA + 2.0, 3600.0)
-	_nokta(_nk(0.0, 1.4), 3.4, "kayit", "[F] Köy turnuvası")
+	_nokta(_nk(0.0, 1.4), 3.4, "kayit", "$world_village_tournament$")
 
 
 func _mac_kayit() -> void:
 	var KT = LazyFx.g("KoyTurnuva")
 	var g := str(kayit()["gun"])
 	var sm: Dictionary = kayit()["sampiyon"].get(vid, {})
-	var son: String = ("\n\n" + T("Son birinci: %s.") % String(sm["ad"])) if not sm.is_empty() else ""
-	var liste := {"label": T("Şampiyonlar"), "cb": func(): Hud.dialog(T("Şampiyonlar"), KT.sampiyonlar(vid), [{"label": T("Geri"), "cb": func(): _mac_kayit()}])}
+	var son: String = ("\n\n" + Lang.tf("world_last_winner", {"who": String(sm["ad"])})) if not sm.is_empty() else ""
+	var liste := {"label": T("$world_champions$"), "cb": func(): Hud.dialog(T("$world_champions$"), KT.sampiyonlar(vid), [{"label": T("$menus_back_2$"), "cb": func(): _mac_kayit()}])}
 	if String(kayit()["oynadi"].get(vid, "")) == g:
-		Hud.dialog(T("Hakem"), T("Bugünkü turnuva bitti. On gün sonra yine buradayız.") + son, [liste])
+		Hud.dialog(T("$world_referee$"), T("$world_todays_tournament_over_we_will_here$") + son, [liste])
 		return
 	var ev := Progress.home()
 	if Orgs.is_rogue() or (vid != ev and WorldRelations.at_war(vid, ev)):
-		Hud.dialog(T("Hakem"), T("Senin adını bu listeye yazamam. Tribünde yer var, orada otur."), [liste])
+		Hud.dialog(T("$world_referee$"), T("$world_cannot_put_name_list_there_room$"), [liste])
 		return
 	var L := _katilan(vid, _sinif(), "", 15)
 	if L.size() < 7:
-		Hud.dialog(T("Hakem"), T("Köyde yeterince ninja yok, çoğu görevde. Bugün iptal."), [liste])
+		Hud.dialog(T("$world_referee$"), T("$world_too_few_ninja_village_most_missions$"), [liste])
 		return
 	var n := 15 if L.size() >= 15 else 7
 	var od: String = KT.gun_odulu(vid, int(kayit()["gun"]), _sinif())
@@ -1093,9 +1093,9 @@ func _mac_kayit() -> void:
 		K.odul = od
 		add_child(K)
 		K.baslat(vid, _katilan(vid, _sinif(), "", n + 1).slice(0, n if katil else n + 1), katil)
-	var op := [{"label": T("Adımı yaz"), "cb": func(): ac.call(true)}]
+	var op := [{"label": T("$world_put_name_down$"), "cb": func(): ac.call(true)}]
 	if L.size() >= n and _katilan(vid, _sinif(), "", n + 1).size() == n + 1:
-		op.append({"label": T("Yalnız izleyeceğim"), "cb": func(): ac.call(false)})
+		op.append({"label": T("$world_will_only_watch$"), "cb": func(): ac.call(false)})
 	op.append(liste)
-	op.append({"label": T("Vazgeç"), "cb": func(): pass})
-	Hud.dialog(T("Hakem"), T("%d kişi, hepsi bu köyün ninjası. İlk turlar takımla ya da dörtlü, yarı final ve final teke tek. Canı dörtte bire inen pes eder, öldürmek yok. Kendine bahis yatırabilirsin. Birincinin ödülü: %s.") % [n + 1, T(String(LazyFx.g("Gear").item(od).get("name", "-")))] + son, op)
+	op.append({"label": T("$beasts_cancel$"), "cb": func(): pass})
+	Hud.dialog(T("$world_referee$"), Lang.tf("world_fighters_all_ninja_village_early_rounds", {"n": n + 1, "who": T(String(LazyFx.g("Gear").item(od).get("name", "-")))}) + son, op)

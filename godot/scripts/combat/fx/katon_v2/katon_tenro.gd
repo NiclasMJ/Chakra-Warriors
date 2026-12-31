@@ -112,7 +112,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 		return
 	if tt == null or not pj.live(tt):
 		if c is Player:
-			Hud.msg(LazyFx.g("Lang").t("Tenrō: avucunu bastıracak kimse yok (yakın menzil)."), Color(1.0, 0.7, 0.4))
+			Hud.msg(LazyFx.g("Lang").t("$combat_heavenly_prison_theres_no_one$"), Color(1.0, 0.7, 0.4))
 		return
 	pj.busy(c, 0.75)
 	# 1) atılma: hedefin dibine (yakın menzil teknik)
@@ -167,7 +167,7 @@ static func brand(pj, c: Node3D, tt: Node3D) -> void:
 	var rec := {"node": holder, "by": c, "t": dur, "sage": sage}
 	tt.set_meta("tenro", rec)
 	if tt is Player:
-		Hud.banner(LazyFx.g("Lang").t("TENRŌ"), LazyFx.g("Lang").t("Göğsüne damga vuruldu: chakran mühürlü. Kullanıcıdan uzaklaşırsan içeriden yanarsın!"), Color(0.95, 0.4, 0.25))
+		Hud.banner(LazyFx.g("Lang").t("$combat_heavenly_prison$"), LazyFx.g("Lang").t("$combat_youve_been_branded_chest_chakra$"), Color(0.95, 0.4, 0.25))
 	var tk := [0.0]
 	var stop := [false]
 	var end_brand := func():
@@ -224,7 +224,7 @@ static func ignite(pj, c: Node3D, tt: Node3D) -> void:
 	info["dir"] = dd.normalized() if dd.length() > 0.01 else Vector3.FORWARD
 	tt.take_hit(info)
 	if tt is Player:
-		Hud.banner(LazyFx.g("Lang").t("TENRŌ"), LazyFx.g("Lang").t("Damga içeriden alev aldı!"), Color(1.0, 0.35, 0.2))
+		Hud.banner(LazyFx.g("Lang").t("$combat_heavenly_prison$"), LazyFx.g("Lang").t("$combat_brand_ignited_from_within$"), Color(1.0, 0.35, 0.2))
 	if is_instance_valid(tt):
 		tt.remove_meta("tenro")
 	if rec is Dictionary and is_instance_valid(rec.get("node")):

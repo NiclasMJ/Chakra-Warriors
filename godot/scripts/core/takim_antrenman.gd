@@ -9,27 +9,27 @@ extends Node
 ##   takim  iki arkadaşınla hocaya karşı                          → dayanıklılık + bağ
 ##   yaban  köyün dışında kendi ateşini yak (Kamp sistemi)        → Kamp becerileri
 ##   ders   akademi sınıfında kısa yazılı                         → ninjutsu
-const AD := {"dovus": "Dövüş idmanı", "atis": "Atış çalışması", "yaprak": "Yaprak çalışması", "gizli": "Gizlilik çalışması", "takim": "Takım çalışması", "yaban": "Yaban dersi", "ders": "Akademi dersi"}
+const AD := {"dovus": "$friends_sparring_2$", "atis": "$friends_throwing_practice$", "yaprak": "$friends_leaf_exercise$", "gizli": "$friends_stealth_exercise$", "takim": "$friends_teamwork_exercise$", "yaban": "$friends_survival_lesson$", "ders": "$friends_academy_lesson$"}
 const DAL := {"dovus": "taijutsu", "atis": "shurikenjutsu", "yaprak": "chakra", "gizli": "gizlilik", "takim": "dayaniklilik", "yaban": "hiz", "ders": "ninjutsu"}
 const ANLAT := {
-	"dovus": "Bugün yumruk konuşacak. Canı dörtte bire inen pes eder. Kızmak yok, öldürmek yok.",
-	"atis": "Hedefler yerden kalkacak ve çok beklemeyecek. Yalnız kunai ve shuriken. Gözün hedefte, bileğin gevşek olsun.",
-	"yaprak": "Otur. Bu yaprağı alnında tutacaksın. Chakran fazla kaçarsa bir yana kayar; karşı yana hafifçe bastır.",
-	"gizli": "Omzumda bir kurdele var. Ben ağaçları dinlerken arkamdan gelip onu alacaksın. Döndüğümde kıpırdarsan görürüm, koşarsan duyarım.",
-	"takim": "Üçünüz, bana karşı. Tek başına gelen yere düşer. Birbirinize alan açın.",
-	"yaban": "Bugün ders köyde değil. Yabana çık, kampını kur, ateşini kendin yak. Dumanı buradan göreceğim.",
-	"ders": "Bugün kâğıt kalem var. Akademide, sınıfta görüşelim."}
+	"dovus": "$friends_today_fists_do_talking_whoever_drops$",
+	"atis": "$friends_targets_will_rise_ground_wont_wait$",
+	"yaprak": "$friends_sit_will_hold_leaf_forehead_if$",
+	"gizli": "$friends_there_ribbon_shoulder_while_listen_trees$",
+	"takim": "$friends_three_against_whoever_comes_alone_goes$",
+	"yaban": "$friends_todays_lesson_not_village_go_into$",
+	"ders": "$friends_today_pen_paper_meet_academy_classroom$"}
 const SORULAR := [
-	["Rüzgâr doğası hangi doğaya üstün gelir?", ["Şimşek", "Ateş", "Su"], 0],
-	["Şimşek doğası hangi doğaya üstün gelir?", ["Toprak", "Ateş", "Rüzgâr"], 0],
-	["Islak zeminde duran düşmana hangi doğa daha çok işler?", ["Şimşek", "Ateş", "Rüzgâr"], 0],
-	["Genjutsu'ya yakalandığını anladın. İlk ne yaparsın?", ["Chakra akışını keser ya da canını yakarım", "Gözümü kapatıp koşarım", "Daha çok chakra yüklerim"], 0],
-	["Keşifte bir ayak izi buldun, kenarları keskin ve nemli. Ne anlarsın?", ["İz tazedir", "İz günler öncesindendir", "İz bir hayvanındır"], 0],
-	["Yabanda gece ateşi nereye yakılır?", ["Rüzgâr almayan, görünmeyen bir çukura", "Tepenin en üstüne", "Kuru otların içine"], 0],
-	["Takımda yaralı var, düşman yakın. Önce ne yapılır?", ["Yaralı güvene alınır, sonra karşılık verilir", "Herkes ayrı yöne kaçar", "Yaralı bırakılır"], 0],
-	["Rapor yazarken hangisi yazılmaz?", ["Tahminini kesinmiş gibi yazmak", "Saat ve yer", "Görülen kişi sayısı"], 0],
-	["Eskortta müşteri görev dışına çıkmak istiyor. Ne yaparsın?", ["Takımla konuşur, köye bildiririm", "Müşteriyi bırakırım", "Kimseye söylemeden giderim"], 0],
-	["Kibaku fuda ne zaman patlar?", ["Chakrayla tetiklenince ya da yanınca", "Suya düşünce", "Rüzgâr esince"], 0]]
+	["$friends_which_nature_does_wind_overcome$", ["$clans_lightning$", "$combat_fire$", "$combat_water$"], 0],
+	["$friends_which_nature_does_lightning_overcome$", ["$combat_earth$", "$combat_fire$", "$clans_wind$"], 0],
+	["$friends_which_nature_works_best_enemy_standing$", ["$clans_lightning$", "$combat_fire$", "$clans_wind$"], 0],
+	["$friends_realise_caught_genjutsu_what_do_do$", ["$friends_break_chakra_flow_cause_myself_pain$", "$friends_close_eyes_run$", "$friends_pour_more_chakra$"], 0],
+	["$friends_scouting_trip_find_footprint_sharp_moist$", ["$friends_track_fresh$", "$friends_track_days_old$", "$friends_track_belongs_animal$"], 0],
+	["$friends_where_do_light_fire_night_wild$", ["$friends_hidden_hollow_out_wind$", "$friends_very_top_hill$", "$friends_dry_grass$"], 0],
+	["$friends_teammate_hurt_enemy_close_what_comes$", ["$friends_get_wounded_safety_then_strike_back$", "$friends_everyone_runs_different_way$", "$friends_wounded_left_behind$"], 0],
+	["$friends_what_does_not_belong_report$", ["$friends_writing_guess_as_if_certain$", "$friends_time_place$", "$friends_number_people_seen$"], 0],
+	["$friends_escort_client_wants_go_beyond_mission$", ["$friends_talk_team_report_village$", "$friends_leave_client$", "$friends_go_along_without_telling_anyone$"], 0],
+	["$friends_when_does_explosive_tag_go_off$", ["$friends_when_triggered_chakra_when_burns$", "$friends_when_falls_into_water$", "$friends_when_wind_blows$"], 0]]
 const BAS := 0.235
 const SON := 0.46
 
@@ -119,10 +119,10 @@ func _process(dt: float) -> void:
 		_yer = Exams.find_point(["academy"] if konu() == "ders" else ["training"])
 	if int(k["soy"]) != int(k["gun"]) and not Hud.dialog_open():
 		k["soy"] = k["gun"]
-		var yn := T("akademi") if konu() == "ders" else T("antrenman alanı")
-		Hud.msg(T("Sabah antrenmanı: %s seni bekliyor (%s).") % [hoca_adi(), yn], Color(0.75, 0.95, 1.0), 6.0)
+		var yn := T("akademi") if konu() == "ders" else T("$friends_training_ground_2$")
+		Hud.msg(Lang.tf("friends_morning_training_waiting", {"x": hoca_adi(), "x2": yn}), Color(0.75, 0.95, 1.0), 6.0)
 		if not Game.profile.has("waypoint"):
-			Game.profile["waypoint"] = [_yer.x, _yer.y, _yer.z, T("Sabah antrenmanı")]
+			Game.profile["waypoint"] = [_yer.x, _yer.y, _yer.z, T("$friends_morning_training$")]
 			Game.profile["track"] = "waypoint"
 	if konu() != "ders" and nokta.is_empty() and Game.player.global_position.distance_to(_yer) < 110.0:
 		_topla()
@@ -156,7 +156,7 @@ func _topla() -> void:
 	var c: Vector3 = Missions.ceremony_site(_yer, 8.0, 84.0)   # düz, ağaçsız yer: idman ormanın içinde kütük ardında kalıyordu
 	_yer = c
 	var w0 = Game.profile.get("waypoint")
-	if w0 is Array and w0.size() > 3 and String(w0[3]) == T("Sabah antrenmanı"):
+	if w0 is Array and w0.size() > 3 and String(w0[3]) == T("$friends_morning_training$"):
 		Game.profile["waypoint"] = [c.x, c.y, c.z, w0[3]]
 	if _takim() and GS.alive_here("sensei"):
 		hoca = _kisi(GS.sensei_name(), GS.sensei_arch(45)["look"], c, "sq_sensei")
@@ -171,7 +171,7 @@ func _topla() -> void:
 	for e in esler:
 		e.stand_face = atan2(-(c.x - e.global_position.x), -(c.z - e.global_position.z))
 		e.fixed_face = true
-	nokta = {"pos": c, "radius": 3.0, "kind": "talim", "label": T("[F] Sabah antrenmanı"), "node": hoca}
+	nokta = {"pos": c, "radius": 3.0, "kind": "talim", "label": T("$friends_morning_training_2$"), "node": hoca}
 	Interact.add(nokta)
 
 
@@ -185,7 +185,7 @@ func _dagil() -> void:
 	hoca = null
 	_yer = Vector3.INF
 	var w = Game.profile.get("waypoint")
-	if w is Array and w.size() > 3 and String(w[3]) == T("Sabah antrenmanı"):
+	if w is Array and w.size() > 3 and String(w[3]) == T("$friends_morning_training$"):
 		Game.profile.erase("waypoint")
 
 
@@ -195,17 +195,17 @@ func isle(_it: Dictionary) -> void:
 		return
 	var k := konu()
 	Hud.dialog(hoca_adi(), "%s\n\n%s" % [T(AD[k]).to_upper(), T(ANLAT[k])], [
-		{"label": T("Hazırım"), "cb": func(): basla(k)},
-		{"label": T("Bugün olmaz"), "cb": func():
+		{"label": T("$friends_im_ready$"), "cb": func(): basla(k)},
+		{"label": T("$friends_not_today$"), "cb": func():
 			kayit()["son"] = kayit()["gun"]
-			Hud.msg(T("%s başını salladı: \"Yarın sabah yine buradayım.\"") % hoca_adi(), Color(0.85, 0.85, 0.9))}])
+			Hud.msg(Lang.tf("friends_nodded_ill_here_again_tomorrow_morning", {"x": hoca_adi()}), Color(0.85, 0.85, 0.9))}])
 
 
 func basla(k: String) -> void:
 	aktif = k
 	Interact.items.erase(nokta)
 	var w = Game.profile.get("waypoint")
-	if w is Array and w.size() > 3 and String(w[3]) == T("Sabah antrenmanı"):
+	if w is Array and w.size() > 3 and String(w[3]) == T("$friends_morning_training$"):
 		Game.profile.erase("waypoint")
 	var p := -1.0
 	match k:
@@ -237,8 +237,8 @@ func _bitir(k: String, puan: float) -> void:
 				F.add_bond(LazyFx.g("GeninSquad").fid(key), 3 if k == "takim" else 1, true)
 				if key != "sensei":
 					F.idman_gelis(LazyFx.g("GeninSquad").fid(key), 0.4)   # takım arkadaşların da aynı sabah çalıştı
-	var s: String = ["Zor bir gündü. Yarın daha iyi olacak; önemli olan gelmen.", "Fena değil. Nerede takıldığını biliyorsun, oraya çalış.", "Çok iyi! Bunu iki kez göstermeme gerek kalmadı."][0 if puan < 0.4 else (1 if puan < 0.8 else 2)]
-	Hud.banner(T("ANTRENMAN BİTTİ"), "%s  ·  %%%d" % [T(AD[k]), int(puan * 100)], Color(0.75, 0.95, 0.7))
+	var s: String = ["$friends_hard_day_tomorrow_will_better_what$", "$friends_not_bad_know_where_got_stuck$", "$friends_very_good_didnt_have_show_twice$"][0 if puan < 0.4 else (1 if puan < 0.8 else 2)]
+	Hud.banner(T("$friends_training_over$"), "%s  ·  %%%d" % [T(AD[k]), int(puan * 100)], Color(0.75, 0.95, 0.7))
 	Hud.dialog(hoca_adi(), T(s), [])
 	Game.save_soon()
 
@@ -308,7 +308,7 @@ func _dovus() -> float:
 	var at: Vector3 = kim.global_position if kim != hoca else Missions.open_ground(hoca.global_position + Vector3(4, 0, 0), 8.0)
 	if kim != hoca or rutbe() >= 2:
 		_gizle(kim, true)
-	Hud.banner(T("DÖVÜŞ İDMANI"), String(a["name"]).replace(" (takım)", "").replace(" (hoca)", ""), Color(0.9, 0.85, 0.55))
+	Hud.banner(T("$friends_sparring_3$"), String(a["name"]).replace(" (takım)", "").replace(" (hoca)", ""), Color(0.9, 0.85, 0.55))
 	var p := await _dovus_bekle(_rakip(a, at), 150.0)
 	_gizle(kim, false)
 	return p
@@ -335,7 +335,7 @@ func _takimca() -> float:
 	var s: Dictionary = GS.sensei_arch(clampi(lv + 14, 25, 70))
 	LazyFx.g("Stats").npc_ninja(s, clampi(lv + 14, 25, 70))
 	_gizle(hoca, true)
-	Hud.banner(T("ÜÇE KARŞI BİR"), GS.sensei_name(), Color(0.6, 0.85, 1.0))
+	Hud.banner(T("$friends_three_against_one$"), GS.sensei_name(), Color(0.6, 0.85, 1.0))
 	var p := await _dovus_bekle(_rakip(s, hoca.global_position), 170.0)
 	var ayakta := 0
 	for e in ds:
@@ -356,7 +356,7 @@ func _atis() -> float:
 	var isabet := 0
 	var c: Vector3 = hoca.global_position
 	var sure := 6.0 - 0.7 * rutbe()
-	Hud.banner(T("ATIŞ ÇALIŞMASI"), T("%d hedef, kunai ya da shuriken [R at, T değiştir]") % N, Color(1, 0.8, 0.4))
+	Hud.banner(T("$friends_throwing_practice_2$"), Lang.tf("friends_targets_kunai_shuriken", {"n": N}), Color(1, 0.8, 0.4))
 	await get_tree().create_timer(1.6).timeout
 	for i in N:
 		var a := i * 2.4 + randf_range(-0.4, 0.4)
@@ -371,7 +371,7 @@ func _atis() -> float:
 		tw.tween_property(d.vis, "scale:y", 1.0, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		Sfx.play("block", q, 0.9, 0.7)
 		Missions.target_marker = q
-		Hud.objective_progress(T("Hedef %d / %d   isabet %d") % [i + 1, N, isabet])
+		Hud.objective_progress(Lang.tf("friends_target_hits", {"n": i + 1, "n2": N, "n3": isabet}))
 		var t := 0.0
 		while t < sure and not d.has_meta("downed"):
 			await get_tree().process_frame
@@ -380,7 +380,7 @@ func _atis() -> float:
 				d.take_hit({"dmg": 50.0, "tool": "kunai", "attacker": Game.player, "dir": Vector3.FORWARD})
 		var vurdu: bool = d.has_meta("downed")
 		isabet += 1 if vurdu else 0
-		Hud.float_text(T("İsabet!") if vurdu else T("Kaçtı"), Color(0.7, 1, 0.6) if vurdu else Color(1, 0.6, 0.5))
+		Hud.float_text(T("$world_hit$") if vurdu else T("$world_missed$"), Color(0.7, 1, 0.6) if vurdu else Color(1, 0.6, 0.5))
 		await get_tree().create_timer(0.55 if vurdu else 0.1).timeout
 		d.queue_free()
 	Hud.objective_progress("")
@@ -402,7 +402,7 @@ func _yaprak() -> float:
 	cam.fov = 38.0
 	await W._wait(0.7)
 	cam.current = true
-	Hud.banner(T("YAPRAK ÇALIŞMASI"), T("Yaprak kayınca karşı yana bas [A / D]"), Color(0.6, 1.0, 0.65))
+	Hud.banner(T("$friends_leaf_exercise_2$"), T("$friends_when_leaf_slides_press_other_way$"), Color(0.6, 1.0, 0.65))
 	const SURE := 16.0
 	var x := 0.0
 	var v := 0.0
@@ -449,12 +449,12 @@ func _yaprak() -> float:
 		y.global_position = alin + yan * x * 0.07 * pl.model.age_scale - Vector3.UP * x * x * 0.03
 		y.global_transform.basis = Basis(yan, on, yan.cross(on)).orthonormalized().rotated(on, -x * 0.5).scaled(Vector3.ONE * 0.085)
 		y.set_instance_shader_parameter("ozu", 0.35 + 0.5 * (1.0 - absf(x)))
-		Hud.objective_progress(T("Yaprağı tut  %d / %d sn") % [int(tutma), int(SURE)])
+		Hud.objective_progress(Lang.tf("friends_hold_leaf_s", {"n": int(tutma), "n2": int(SURE)}))
 		if absf(x) > 1.0:
 			dusme += 1
 			dus = 0.0
 			Sfx.play("poof", alin, 1.6, 0.3)
-			Hud.float_text(T("Düştü! (%d / 3)") % dusme, Color(1, 0.7, 0.5))
+			Hud.float_text(Lang.tf("friends_fell_3", {"n": dusme}), Color(1, 0.7, 0.5))
 	y.queue_free()
 	Hud.objective_progress("")
 	W._clear_pose(pl)
@@ -487,7 +487,7 @@ func _gizli() -> float:
 	b.add("box", Vector3(0.035, -0.1, 0), Vector3(0.045, 0.18, 0.008), Color(0.78, 0.13, 0.12), Vector3(0, 0, 9))
 	kur.mesh = b.build(LazyFx.g("Props").toon())
 	get_tree().current_scene.add_child(kur)
-	Hud.banner(T("GİZLİLİK ÇALIŞMASI"), T("Önce uzaklaş, sonra sinerek ya da yürüyerek arkasından sokul. Döndüğünde kıpırdama."), Color(0.7, 0.8, 1.0))
+	Hud.banner(T("$friends_stealth_exercise_2$"), T("$friends_first_move_away_then_sneak_walk$"), Color(0.7, 0.8, 1.0))
 	var yon := atan2(-(h.x - pl.global_position.x), -(h.z - pl.global_position.z))   # sırtı sana
 	var hal := "bekle"   # bekle: uzaklaşmanı bekler | dinle | kuskulu | bak
 	var kal := 1.0
@@ -521,7 +521,7 @@ func _gizli() -> float:
 					kal = randf_range(2.6, 4.2)
 					yon = atan2(d.x, d.z)   # sırtını döner
 					bak = yon
-					Hud.msg(T("Hoca sırtını döndü. Şimdi!"), Color(0.75, 0.95, 1.0))
+					Hud.msg(T("$friends_sensei_turned_away_now$"), Color(0.75, 0.95, 1.0))
 			"dinle":
 				if uz < 11.0 and hiz > (4.6 if pl.get("lay_low") else 3.0):
 					gor = true   # ayak sesi
@@ -543,17 +543,17 @@ func _gizli() -> float:
 					bak = atan2(d.x, d.z)
 		match hal:   # her aşamada ne yapılacağı yazar (yalnız "Kurdeleyi al" yazınca oyuncu dibinde bekleyip takılıyordu)
 			"bekle":
-				Hud.objective_progress(T("Önce hocadan uzaklaş   %d / 15 m   hak %d") % [mini(int(uz), 15), hak])
+				Hud.objective_progress(Lang.tf("friends_first_move_away_teacher_15_m", {"n": mini(int(uz), 15), "n2": hak}))
 			"bak":
-				Hud.objective_progress(T("Kıpırdama, hoca bakıyor!   mesafe %d m   hak %d") % [int(uz), hak])
+				Hud.objective_progress(Lang.tf("friends_freeze_teacher_looking_distance_m_tries", {"n": int(uz), "n2": hak}))
 			_:
-				Hud.objective_progress(T("Kurdele için arkasından sokul: sin ya da yürü, koşma   mesafe %d m   hak %d") % [int(uz), hak])
+				Hud.objective_progress(Lang.tf("friends_take_ribbon_behind_sneak_walk_dont", {"n": int(uz), "n2": hak}))
 		if gor:
 			hak -= 1
 			hal = "bekle"
 			bak = atan2(-d.x, -d.z)
-			W._say(hoca, T(["Gördüm seni. Baştan!", "Ayak seslerin köyü uyandırır. Baştan!", "Nefesini bile duydum. Baştan!"].pick_random()), 2.4)
-			Hud.float_text(T("Yakalandın"), Color(1, 0.6, 0.5))
+			W._say(hoca, T(["$friends_saw_again$", "$friends_footsteps_would_wake_village_again$", "$friends_even_heard_breathe_again$"].pick_random()), 2.4)
+			Hud.float_text(T("$friends_caught$"), Color(1, 0.6, 0.5))
 		elif hal in ["dinle", "kuskulu"] and uz < 1.7:
 			puan = 0.4 + 0.2 * hak
 			break
@@ -565,7 +565,7 @@ func _gizli() -> float:
 		bak = atan2(-(pl.global_position.x - hoca.global_position.x), -(pl.global_position.z - hoca.global_position.z))
 		hoca.stand_face = bak
 		W._face(hoca, bak)
-		W._say(hoca, T("Ha?! Ne zaman..."), 2.0)
+		W._say(hoca, T("$friends_huh_when_did$"), 2.0)
 	kur.queue_free()
 	Hud.objective_progress("")
 	await get_tree().create_timer(0.8).timeout
@@ -589,14 +589,14 @@ func _yaban_ver() -> void:
 	var inv: Dictionary = Game.profile["inventory"]
 	if int(inv.get("kamp_takimi", 0)) <= 0 and Game.profile.get("kamp", {}).is_empty():
 		inv["kamp_takimi"] = 1
-		Hud.msg(T("%s sana bir Kamp Takımı verdi (Çanta).") % hoca_adi(), Color(0.85, 1, 0.75), 5.0)
+		Hud.msg(Lang.tf("friends_gave_camp_kit_bag", {"x": hoca_adi()}), Color(0.85, 1, 0.75), 5.0)
 	var s: Array = Missions._spot(Progress.home(), 60.0, 220.0)
 	var q := Game.from_map(Vector2(float(s[0]), float(s[1])))
 	kayit()["yaban"] = {"gun": kayit()["gun"]}
 	kayit()["son"] = kayit()["gun"]
-	Game.profile["waypoint"] = [q.x, q.y, q.z, T("Kamp için iyi bir yer")]
+	Game.profile["waypoint"] = [q.x, q.y, q.z, T("$friends_good_spot_camp$")]
 	Game.profile["track"] = "waypoint"
-	Hud.objective_progress(T("Yabanda kamp kur ve ateşi yak"))
+	Hud.objective_progress(T("$friends_set_up_camp_wild_light_fire$"))
 
 
 func _yaban_bak() -> void:
@@ -607,7 +607,7 @@ func _yaban_bak() -> void:
 		k.erase("yaban")
 		Hud.objective_progress("")
 		var w = Game.profile.get("waypoint")
-		if w is Array and w.size() > 3 and String(w[3]) == T("Kamp için iyi bir yer"):
+		if w is Array and w.size() > 3 and String(w[3]) == T("$friends_good_spot_camp$"):
 			Game.profile.erase("waypoint")
 		var LK = LazyFx.g("Kamp")
 		LK.kazan("ates", 2.0)
@@ -623,7 +623,7 @@ static func ders_secenek() -> Array:
 	var k := kayit()
 	if rutbe() > 2 or int(k["son"]) == int(k["gun"]) or konu() != "ders" or Missions.quiet():
 		return []
-	return [{"label": T("Bugünkü derse gir"), "cb": func(): I().ders()}]
+	return [{"label": T("$friends_attend_todays_lesson$"), "cb": func(): I().ders()}]
 
 
 func ders() -> void:
@@ -635,11 +635,11 @@ func ders() -> void:
 	await W._wait(1.2)
 	var h: Array = (Exams.ACADEMY_Q if rutbe() == 0 else SORULAR + Exams.ACADEMY_Q.slice(8)).duplicate()
 	h.shuffle()
-	LazyFx.g("ExamUI").written({"title": T("Akademi Dersi"), "subtitle": T("5 soru • 75 saniye"), "questions": h.slice(0, 5), "time": 75.0}, func(r):
+	LazyFx.g("ExamUI").written({"title": T("$friends_academy_lesson_2$"), "subtitle": T("$friends_5_questions_75_seconds$"), "questions": h.slice(0, 5), "time": 75.0}, func(r):
 		W._clear_pose(pl)
 		W._release_player()
 		var w = Game.profile.get("waypoint")
-		if w is Array and w.size() > 3 and String(w[3]) == T("Sabah antrenmanı"):
+		if w is Array and w.size() > 3 and String(w[3]) == T("$friends_morning_training$"):
 			Game.profile.erase("waypoint")
 		_yer = Vector3.INF
 		_bitir("ders", float(r["correct"]) / maxf(1.0, float(r["total"])))

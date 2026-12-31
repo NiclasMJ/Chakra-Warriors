@@ -279,7 +279,7 @@ static func kemuri_hyoi(pj, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.5)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Kemuri Hyōi: bedenine gireceğin hedef yakında olmalı (10 m).", Color(0.8, 0.75, 0.75))
+			Hud.msg("$paths_kemuri_hyoi_target_must_be$", Color(0.8, 0.75, 0.75))
 		return
 	var id = "kemuri_hyoi"
 	var cw = weakref(c)
@@ -325,11 +325,11 @@ static func kemuri_hyoi(pj, c: Node3D, t: Node3D) -> void:
 			st0["on"] = true
 			x.team = cc.team
 			x.target = null
-			Combat.popup_text(x.global_position + UP * 2.6, "Bedeni ele geçirildi!", Color(0.85, 0.8, 0.8))
+			Combat.popup_text(x.global_position + UP * 2.6, "$paths_body_possessed$", Color(0.85, 0.8, 0.8))
 		else:
 			x.set_meta("gaki_hold", true)
 			pj.st(x, "bind", DUR * 0.5)
-			Combat.popup_text(x.global_position + UP * 2.6, "Bedenine duman girdi!", Color(0.85, 0.8, 0.8))
+			Combat.popup_text(x.global_position + UP * 2.6, "$paths_smoke_entered_body$", Color(0.85, 0.8, 0.8))
 		Sfx.play("smoke", x.global_position, 0.8)
 		pj.every(DUR, 0.25, func(i, _k):
 			var c2 = cw.get_ref()
@@ -660,7 +660,7 @@ static func iburi_kemuri_kubishime(pj, c: Node3D, t: Node3D) -> void:
 			return
 		pj.st(x, "sealed", 3.0)
 		pj.st(x, "slow", 3.0)
-		Combat.popup_text(x.global_position + UP * 2.4, "Boğuluyor", Color(0.75, 0.75, 0.8))
+		Combat.popup_text(x.global_position + UP * 2.4, "$paths_drowning$", Color(0.75, 0.75, 0.8))
 		pj.every(3.0, 0.15, func(i, _k):
 			var c2 = VFX.canli(kc)
 			var x2 = VFX.canli(kt)
@@ -806,7 +806,7 @@ static func iburi_kemuri_bakusan(pj, c: Node3D, _t: Node3D) -> void:
 	goster(c, false)
 	c.set_meta("kemuri_tai_until", Time.get_ticks_msec() / 1000.0 + 0.8)
 	if c is Player:
-		Buffs.add("kemuri_tai", 0.8, {"armor": 0.05, "_name": "Duman Beden", "_desc": "fiziksel darbeler içinden geçer"})
+		Buffs.add("kemuri_tai", 0.8, {"armor": 0.05, "_name": "$clans_iburi_kg$", "_desc": "$combat_physical_blows_pass_through$"})
 	var m = p + UP * 1.0
 	# beden iri loplara ayrılır: 9 farklı boy, sıcak yüz içe bakar ve hemen söner
 	var T = []
@@ -858,7 +858,7 @@ static func _tai_acik(c: Node3D) -> bool:
 static func iburi_kemuri_tai(pj, c: Node3D, _t: Node3D) -> void:
 	pj.busy(c, 0.4)
 	if c is Player:
-		Buffs.add("kemuri_tai", 6.0, {"armor": 0.8, "speed": 1.15, "_name": "Duman Beden", "_desc": "fiziksel darbeler içinden geçer"})
+		Buffs.add("kemuri_tai", 6.0, {"armor": 0.8, "speed": 1.15, "_name": "$clans_iburi_kg$", "_desc": "$combat_physical_blows_pass_through$"})
 	else:   # düşman Iburi aynı kural (rüzgâr zayıflığı Enemy.take_hit)
 		c.set_meta("kemuri_tai_until", Time.get_ticks_msec() / 1000.0 + 6.0)
 	nefes(c.global_position)
@@ -958,7 +958,7 @@ static func iburi_ibushimi(pj, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.5)
 	if tt == null:
 		if c is Player:
-			Hud.msg("Ibushimi: bedenine gireceğin hedef yakında olmalı (10 m).", Color(0.8, 0.75, 0.75))
+			Hud.msg("$paths_ibushimi_target_whose_body_enter$", Color(0.8, 0.75, 0.75))
 		return
 	var id = "iburi_ibushimi"
 	dagil(pj, c, I.yon2(tt.global_position - c.global_position) * 0.7, 0.5)
@@ -1012,7 +1012,7 @@ static func iburi_ibushimi(pj, c: Node3D, t: Node3D) -> void:
 		pj.st(x0, "bind", DUR)
 		if c0 is Player:
 			c0.input_locked = DUR
-		Combat.popup_text(x0.global_position + UP * 2.6, "İçeriden oksitleniyor", Color(0.95, 0.6, 0.4))
+		Combat.popup_text(x0.global_position + UP * 2.6, "$paths_oxidizing_from_within$", Color(0.95, 0.6, 0.4))
 		pj.after(0.55, func():
 			if VFX.canli(kt) != null:
 				_pas(pj, kt[0]))

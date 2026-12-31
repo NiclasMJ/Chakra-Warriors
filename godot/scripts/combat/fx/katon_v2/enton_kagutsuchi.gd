@@ -79,7 +79,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 				var aim: Vector3 = (tgt.global_position + Vector3.UP * float(tgt.height) * 0.5) if tgt and is_instance_valid(tgt) else from + c.face_dir() * 10.0
 				_mizrak(c, v, from + Vector3(randf_range(-0.6, 0.6), randf_range(0.0, 0.8), randf_range(-0.6, 0.6)), aim, 0.25 + k * 0.12, inf, tick_inf, tgt)
 		if c is Player:
-			Hud.msg("Kagutsuchi: kara alevler şekil aldı", Color(0.75, 0.5, 0.9), 1.2)
+			Hud.msg("$combat_kagutsuchi_black_flames_took_shape$", Color(0.75, 0.5, 0.9), 1.2)
 		return
 	# sahada alev yok: önde dikenli kara alev bariyeri (kanon: değeni deler ve yakar)
 	var d: Vector3 = J._aim_flat(c, t)

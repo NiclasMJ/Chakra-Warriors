@@ -205,7 +205,7 @@ static func kidaichu_mushikui(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 3.2)
 	if tt == null or tt.global_position.distance_to(c.global_position) > 3.2 + tt.radius:
 		if c is Player:
-			Hud.msg("Kidaichū için düşmana dokunmalısın (yakın mesafe).", Color(0.85, 0.85, 0.7))
+			Hud.msg("$clans_must_touch_enemy_for_kidaichu$", Color(0.85, 0.85, 0.7))
 		return
 	var h = I.boy(tt)
 	var el = _el(c, true)
@@ -549,8 +549,8 @@ static func hijutsu_mushimayu(pj, c: Node3D, _t: Node3D) -> void:
 		B.kacis(pj, c.global_position + UP, 60, 0.7, 5.0, 1.1)
 		if c is Player:
 			Game.profile["kikaichu"] = LazyFx.g("ClanMech").KOLONI_MAX
-			Buffs.add("mushi_buyume", 40.0, {"jutsu": 1.25, "_name": "Büyümüş Kikaichū", "_desc": "böcek teknikleri güçlü"})
-			Hud.msg("Koza açıldı: kikaichū kolonin doldu ve böceklerin güçlendi.", Color(0.75, 0.85, 0.6))
+			Buffs.add("mushi_buyume", 40.0, {"jutsu": 1.25, "_name": "$clans_grown_kikaichu$", "_desc": "$clans_insect_techniques_powerful$"})
+			Hud.msg("$clans_cocoon_opened_kikaichu_colony_full$", Color(0.75, 0.85, 0.6))
 		elif c.has_method("add_buff"):
 			c.add_buff("mushi_buyume", 40.0, {"jutsu": 1.25}))
 
@@ -629,7 +629,7 @@ static func mushi_nawa_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 		var a1 = tt.global_position
 		var dest = pj.gp(c.global_position + c.face_dir() * 2.0)
 		tt.create_tween().tween_property(tt, "global_position", Vector3(dest.x, a1.y, dest.z), 0.5).set_trans(Tween.TRANS_QUAD)
-		Combat.popup_text(tt.global_position + UP * 2.3, "Böcek ipi!", Color(0.6, 0.6, 0.55)))
+		Combat.popup_text(tt.global_position + UP * 2.3, "$paths_insect_thread$", Color(0.6, 0.6, 0.55)))
 
 
 # ================================================================== 011 Mushiyose
@@ -675,7 +675,7 @@ static func hijutsu_mushiyose(pj, c: Node3D, _t: Node3D) -> void:
 			if c is Player:   # işaret: başının üstünde dönen tek haberci
 				_haberci(pj, e, 12.0)
 		if c is Player:
-			Hud.msg("Böcekler %d düşmanın yerini fısıldadı (işaretlendi)." % n, Color(0.6, 0.85, 1.0)))
+			Hud.msg(Lang.f("combat_insects_whispered_position_enemies_marked", {"n": n}), Color(0.6, 0.85, 1.0)))
 
 
 static func _ag_teli(pj, P: Array, r: float, sn: float, bekle: float) -> void:
@@ -773,7 +773,7 @@ static func kodoku_no_jutsu(pj, c: Node3D, _t: Node3D) -> void:
 			corpses.append(fp)
 	if corpses.size() < 2:
 		if c is Player:
-			Hud.msg("Kodoku için yakında en az iki ceset olmalı (kanon: kavanoz cesetle beslenir).", Color(0.9, 0.55, 1.0))
+			Hud.msg("$combat_for_kodoku_there_must_be$", Color(0.9, 0.55, 1.0))
 		return
 	pj.busy(c, 1.0)
 	pj.anim(c, "seal", 1.0)
@@ -928,7 +928,7 @@ static func dokujin_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 			for e in pj.enemies_near(c, p, r + 0.5):
 				if not hits.has(e):
 					hits[e] = true
-					Combat.popup_text(e.global_position + UP * 2.3, "Zehirlendi!", Color(0.75, 0.45, 0.85))
+					Combat.popup_text(e.global_position + UP * 2.3, "$combat_poisoned$", Color(0.75, 0.45, 0.85))
 					B.bedende(pj, e, 6.0, 24, B.ZEHIR)
 					var ke := [e]
 					pj.every(6.0, 0.5, func(_i2, _k2):

@@ -99,15 +99,15 @@ static func sizma_gorevi(vid: String, f: String) -> Dictionary:
 		at = [km.x, km.y]
 	var b: String
 	if WR().at_war(vid, f):
-		b = T("%s ile savaştayız ve cepheyi nereden yaracaklarını bilmiyoruz. Plan, Kage'lerinin masasında duruyor. Gece gir, öğren, görünmeden çık.") % WR().vn(f)
+		b = Lang.tf("kage_we_war_we_dont_know_where", {"x": WR().vn(f)})
 	elif WR().rel(vid, f) <= WR().TENSE_AT:
-		b = T("%s sınıra asker kaydırıyor ama elçileri gülümsüyor. Hangisi yalan, Kage'lerinin yazışmasından anlaşılır. Gece gir, kopyala, iz bırakma.") % WR().vn(f)
+		b = Lang.tf("kage_moving_troops_border_while_envoys_smile", {"x": WR().vn(f)})
 	else:
-		b = T("%s ile aramız ne sıcak ne soğuk. Böyle köyler en kötü günde şaşırtır. Kage makamlarındaki defteri gör; ama yakalanırsan bu sükûnet de biter.") % WR().vn(f)
-	return {"title": T("ANBU: Gece Sızması — %s") % WR().vn(f), "rank": "S", "village": vid, "giver": "Kage", "hook": "Orgs.anbu_done", "anbu": "sizma", "foe": f, "brief": b,
-		"steps": [{"kind": "goto", "at": dis, "r": 16.0, "night": true, "name": T("%s sınırı") % WR().vn(f), "text": T("Gece %s köyünün dışına var.") % WR().vn(f)},
-			{"kind": "points", "work": "sizma", "at": at, "n": 1, "label": "", "name": T("%s Kage binası") % WR().vn(f), "text": T("Kage binasına gir, belgeyi al ve görünmeden köyden çık.")},
-			{"kind": "goto", "at": Missions._inside(vid, 0.0, 0.2), "r": 18.0, "name": "Kage Kulesi", "text": "Kage'ye rapor ver."}]}
+		b = Lang.tf("kage_our_ties_neither_warm_nor_cold", {"x": WR().vn(f)})
+	return {"title": Lang.tf("kage_anbu_night_infiltration", {"x": WR().vn(f)}), "rank": "S", "village": vid, "giver": "Kage", "hook": "Orgs.anbu_done", "anbu": "sizma", "foe": f, "brief": b,
+		"steps": [{"kind": "goto", "at": dis, "r": 16.0, "night": true, "name": Lang.tf("kage_border", {"x": WR().vn(f)}), "text": Lang.tf("kage_reach_outskirts_night", {"x": WR().vn(f)})},
+			{"kind": "points", "work": "sizma", "at": at, "n": 1, "label": "", "name": Lang.tf("kage_kage_building", {"x": WR().vn(f)}), "text": T("$kage_enter_kage_building_take_document_leave$")},
+			{"kind": "goto", "at": Missions._inside(vid, 0.0, 0.2), "r": 18.0, "name": "$progress_kage_tower$", "text": "$akatsuki_report_kage$"}]}
 
 
 static func gozetim_gorevi(vid: String, c: String) -> Dictionary:
@@ -119,12 +119,12 @@ static func gozetim_gorevi(vid: String, c: String) -> Dictionary:
 		var k: Vector2 = Game.to_map(kapilar[0])
 		at = [k.x, k.y]
 	var benim: bool = c == CL().mine()
-	return {"title": T("ANBU: %s Gözetimi") % CP().cn(c), "rank": "A", "village": vid, "giver": "Kage", "hook": "Orgs.anbu_done", "anbu": "gozetim", "clan": c,
-		"brief": (T("Kendi klanını gözetmeni istiyorum. Kolay bir emir değil, biliyorum; bu yüzden başkasını yollamadım. Bu gece toplanacaklar. Dinle ve bana gerçeği getir.") if benim
-			else T("%s klanının büyükleri geceleri mahallelerinde toplanıyor. Görünmeden yaklaş, konuştuklarını dinle, ne duyduysan bana getir.") % CP().cn(c)),
-		"steps": [{"kind": "goto", "at": Missions._near_spot(at, 18, 30), "r": 10.0, "night": true, "name": T("%s mahallesi") % CP().cn(c), "text": "Gece klanın mahallesine git."},
-			{"kind": "points", "work": "kulak", "at": at, "n": 1, "label": "", "name": T("Gece toplantısı"), "text": T("Saklan ve toplantıyı dinle. Lay Low ile sin [Z].")},
-			{"kind": "goto", "at": Missions._inside(vid, 0.0, 0.2), "r": 18.0, "name": "Kage Kulesi", "text": "Kage'ye rapor ver."}]}
+	return {"title": Lang.tf("akatsuki_anbu_watch", {"clan": CP().cn(c)}), "rank": "A", "village": vid, "giver": "Kage", "hook": "Orgs.anbu_done", "anbu": "gozetim", "clan": c,
+		"brief": (T("$kage_want_watch_own_clan_not_easy$") if benim
+			else Lang.tf("kage_elders_clan_meet_their_quarter_night", {"clan": CP().cn(c)})),
+		"steps": [{"kind": "goto", "at": Missions._near_spot(at, 18, 30), "r": 10.0, "night": true, "name": Lang.tf("akatsuki_district", {"clan": CP().cn(c)}), "text": "$akatsuki_go_clans_district_at_night$"},
+			{"kind": "points", "work": "kulak", "at": at, "n": 1, "label": "", "name": T("$kage_night_meeting$"), "text": T("$kage_hide_listen_meeting_crouch_lay_low$")},
+			{"kind": "goto", "at": Missions._inside(vid, 0.0, 0.2), "r": 18.0, "name": "$progress_kage_tower$", "text": "$akatsuki_report_kage$"}]}
 
 
 ## Görev adımı başladı (Missions "points" / work = sizma | kulak). Dönen: hedef işareti
@@ -174,7 +174,7 @@ func _nobetci(at: Vector3, i: int, serbest := true) -> Enemy:
 	var a: Dictionary = Orgs._village_arch(foe, i, "anbu" if i % 3 == 0 else "jonin")
 	Enemy.arm(a)
 	a["respawn"] = false
-	a["name"] = T("%s Nöbetçisi") % WR().vn(foe)
+	a["name"] = Lang.tf("world_sentry", {"village": WR().vn(foe)})
 	Missions._rank_scale(a, "A")
 	e.setup(a)
 	e.set_meta("mission", true)
@@ -250,7 +250,7 @@ func _belge_koy() -> void:
 	var h := sp.intersect_ray(PhysicsRayQueryParameters3D.create(masa + Vector3.UP * 1.9, masa + Vector3.UP * 0.1, 1))
 	if not h.is_empty():
 		masa.y = (h["position"] as Vector3).y
-	belge = {"pos": masa, "radius": 2.4, "kind": "gizli", "label": T("[F] Mühürlü belgelere bak"), "interior": true}
+	belge = {"pos": masa, "radius": 2.4, "kind": "gizli", "label": T("$kage_look_sealed_documents$"), "interior": true}
 	Interact.items.append(belge)
 	II.items.append(belge)
 	orta = masa
@@ -262,13 +262,13 @@ func f(_it: Dictionary) -> void:
 	if sayfa > 0:
 		_kopyala()
 		return
-	Hud.dialog(T("Kage'nin masası"), T("Mühür henüz kurumamış. Üç sayfa. Dışarıda bir tahta gıcırdıyor."), [
-		{"label": T("Kopyala (uzun sürer, iz bırakmaz)"), "cb": func(): _kopyala()},
-		{"label": T("Belgeyi al (çabuk, sabah fark edilir)"), "cb": func():
+	Hud.dialog(T("$kage_kages_desk$"), T("$kage_seal_still_wet_three_pages_floorboard$"), [
+		{"label": T("$kage_copy_takes_time_leaves_no_trace$"), "cb": func(): _kopyala()},
+		{"label": T("$kage_take_document_quick_noticed_morning$"), "cb": func():
 			Missions.active()["flags"]["aldi"] = true
 			Sfx.play("pickup", Game.player.global_position, 0.7, 1.1)
 			_aldi()},
-		{"label": T("Dokunma"), "cb": func(): pass}])
+		{"label": T("$progress_dont_touch$"), "cb": func(): pass}])
 
 
 func _kopyala() -> void:
@@ -278,7 +278,7 @@ func _kopyala() -> void:
 	W()._pose(pl, "examine", {"anim": "idle", "at": orta})
 	var bitis := sayfa + 1
 	while sayfa < SAYFA and mesgul and tur == "sizma":
-		Hud.objective_progress(T("Kopyalanan sayfa %d/%d") % [sayfa, SAYFA])
+		Hud.objective_progress(Lang.tf("kage_pages_copied", {"n": sayfa, "n2": SAYFA}))
 		Sfx.play("pickup", pl.global_position, 0.25, 1.6)
 		await get_tree().create_timer(2.4, false).timeout
 		if tur != "sizma" or not is_instance_valid(pl) or pl.is_dead():
@@ -301,7 +301,7 @@ func _aldi() -> void:
 		Interact.items.erase(belge)
 		Interiors.inst.items.erase(belge)
 		belge = {}
-	Hud.msg(T("Belge sende. Şimdi görünmeden köyden çık."), Color(0.75, 0.9, 1.0), 5.0)
+	Hud.msg(T("$kage_have_document_now_leave_village_unseen$"), Color(0.75, 0.9, 1.0), 5.0)
 	Hud.objective_progress("")
 
 
@@ -309,7 +309,7 @@ func _aldi() -> void:
 func _devriye() -> void:
 	devriye_oldu = true
 	var II = Interiors.inst
-	Hud.msg(T("Ayak sesleri! Saklan, masanın arkasına sin."), Color(1, 0.8, 0.5), 4.0)
+	Hud.msg(T("$kage_footsteps_hide_get_down_behind_desk$"), Color(1, 0.8, 0.5), 4.0)
 	var on := Vector3(0, 0, 1)   # koltuktan kapıya doğru (oda düzeni: derinlik −Z)
 	var masa: Vector3 = II.office_stand
 	var bas_ := masa + on * 3.0
@@ -355,7 +355,7 @@ func _devriye() -> void:
 			kn.queue_free()
 	e.queue_free()
 	devriye = null
-	Hud.msg(T("Uzaklaştı. Kalan sayfaları bitir."), Color(0.75, 0.9, 1.0), 3.0)
+	Hud.msg(T("$kage_they_walked_away_finish_remaining_pages$"), Color(0.75, 0.9, 1.0), 3.0)
 
 
 func _dolasiyor(e: Node) -> bool:
@@ -425,16 +425,16 @@ static func soylesi(vid: String, c: String) -> Array:
 	var rel := int(r["rel"])
 	var out := []
 	if rel >= 10:
-		out.append([0, T("Kage kapımızı çalmadan karar almıyor. Bu, eskiden böyle değildi.")])
+		out.append([0, T("$kage_kage_no_longer_decides_without_knocking$")])
 	elif rel >= -20:
-		out.append([0, T("Söz verildi, yine unutuldu. Kapıda beklemekten dizlerim tutuldu.")])
+		out.append([0, T("$kage_promise_made_forgotten_again_knees_stiff$")])
 	else:
-		out.append([0, T("Bu köyü kuranların kanı bizde de var. Yine de kapıda bekletilen hep biziz.")])
+		out.append([0, T("$kage_blood_villages_founders_runs_us_too$")])
 	var dert: Array = LazyFx.g("ClanIssues").issues(vid, c)
 	if not dert.is_empty():
-		out.append([1, T("«%s» hâlâ çözülmedi. Çocuklar bile soruyor artık.") % T(LazyFx.g("ClanIssues").title(vid, c, dert[0]))])
+		out.append([1, Lang.tf("kage_still_not_settled_even_children_ask", {"clan": T(LazyFx.g("ClanIssues").title(vid, c, dert[0]))})])
 	else:
-		out.append([1, T("Ambar dolu, evler sağlam. Kızgınlığımız açlıktan değil, gururdan.")])
+		out.append([1, T("$kage_storehouse_full_houses_sound_our_anger$")])
 	var en := ""
 	var ek := ""
 	for c2 in CP().clans_of(vid):
@@ -445,18 +445,18 @@ static func soylesi(vid: String, c: String) -> Array:
 		if ek == "" or CP().tie(vid, c, c2) < CP().tie(vid, c, ek):
 			ek = c2
 	if en != "" and CP().tie(vid, c, en) >= 15:
-		out.append([2, T("%s klanı bize sırtını dönmez. Zor günde ilk onların kapısını çalarım.") % CP().cn(en)])
+		out.append([2, Lang.tf("kage_clan_will_not_turn_back_us", {"clan": CP().cn(en)})])
 	elif ek != "" and CP().tie(vid, c, ek) <= -10:
-		out.append([2, T("%s klanına güvenmem. Bizden duyduklarını sabaha kalmaz kuleye taşırlar.") % CP().cn(ek)])
+		out.append([2, Lang.tf("kage_do_not_trust_clan_what_they", {"clan": CP().cn(ek)})])
 	else:
-		out.append([2, T("Öbür klanlar uzaktan bakıyor. Ne dostlar, ne düşman.")])
+		out.append([2, T("$kage_other_clans_watch_distance_neither_friend$")])
 	if int(r.get("plot", 0)) == 1:
-		out.append([0, T("Öyleyse karar verildi. %d kılıcımız var. Vakti gelince kule bizim olacak.") % CF().ninjas(vid, c).size()])
+		out.append([0, Lang.tf("kage_then_decided_we_have_blades_when", {"n": CF().ninjas(vid, c).size()})])
 	elif rel < -20:
-		out.append([0, T("Kızmak başka, köye kılıç çekmek başka. O sözü burada kimse ağzına almasın.")])
+		out.append([0, T("$kage_being_angry_one_thing_drawing_blade$")])
 	else:
-		out.append([0, T("Kimse köye kılıç çekmeyecek. Biz yalnız duyulmak istiyoruz.")])
-	out.append([1, T("Dağılalım. Çatılarda bazen bir gölge fazla sayıyorum.") if r.get("watch", false) else T("Geç oldu. Çocuklar uyanmadan dağılalım.")])
+		out.append([0, T("$kage_no_one_will_draw_blade_village$")])
+	out.append([1, T("$kage_lets_break_up_some_nights_count$") if r.get("watch", false) else T("$kage_late_lets_break_up_before_children$")])
 	return out
 
 
@@ -511,7 +511,7 @@ func _dinle(dt: float) -> void:
 		g = maxf(g, _gorur(n, pl) * (1.0 if i == bakan else 0.25))   # fenerin başında birbirine bakan, karanlıktakini zor seçer
 	fark = clampf(fark + (g if g > 0.02 else -0.35) * dt, 0.0, 1.0)
 	var cub := int(fark * 10.0)
-	var bil := T("Uzaktasın, sözler seçilmiyor.") if d > DUY else T("Duyulan söz %d/%d") % [soz_i, sozler.size()]
+	var bil := T("$kage_too_far_away_make_out_words$") if d > DUY else Lang.tf("kage_lines_overheard", {"n": soz_i, "n2": sozler.size()})
 	Hud.objective_progress(bil + ("   [%s%s]" % ["█".repeat(cub), "·".repeat(10 - cub)] if fark > 0.01 else ""))
 	if fark >= 1.0:
 		_yakalandi()
@@ -545,8 +545,8 @@ func _yakalandi() -> void:
 			var to: Vector3 = Game.player.global_position - n.global_position
 			W()._face(n, atan2(-to.x, -to.z))
 	if not kisiler.is_empty() and is_instance_valid(kisiler[0]):
-		W()._say(kisiler[0], T("Kim var orada? ...Dağılın!"), 3.0)
-	Hud.banner(T("FARK EDİLDİN"), T("Toplantı dağıldı. Elindekiyle yetineceksin."), Color(1, 0.55, 0.4))
+		W()._say(kisiler[0], T("$kage_whos_there_scatter$"), 3.0)
+	Hud.banner(T("$kage_noticed$"), T("$kage_meeting_broke_up_will_have_make$"), Color(1, 0.55, 0.4))
 	_dagil(true)
 
 
@@ -598,7 +598,7 @@ func _process(dt: float) -> void:
 			if ic and not Interiors.inst.busy:
 				evre = 1
 				_belge_koy()
-				Hud.msg(T("Makam boş. Belgeler masada; ses çıkarma."), Color(0.75, 0.9, 1.0), 4.0)
+				Hud.msg(T("$kage_office_empty_documents_desk_stay_quiet$"), Color(0.75, 0.9, 1.0), 4.0)
 		1:
 			Missions.target_marker = orta
 			if not ic and not Interiors.inst.busy:
@@ -639,12 +639,12 @@ static func _rapor_sizma(m: Dictionary) -> void:
 		if WR().treaty(vid, f) != "":
 			WR().break_treaty(vid, f)
 		WR().change(vid, f, -15)
-		tx += "\n\n" + T("Seni gördüler. %s bunu kimin yaptığını biliyor (ilişki −15).") % WR().vn(f)
+		tx += "\n\n" + Lang.tf("kage_they_saw_knows_who_did_relations", {"x": WR().vn(f)})
 	elif fl.get("aldi", false):
 		WR().change(vid, f, -8)
-		tx += "\n\n" + T("Sabah masalarında eksik kâğıdı buldular; kimden şüphelendiklerini tahmin edersin (ilişki −8).")
+		tx += "\n\n" + T("$kage_morning_they_found_page_missing_can$")
 	else:
-		tx += "\n\n" + T("Orada olduğunu kimse bilmiyor.")
+		tx += "\n\n" + T("$kage_no_one_knows_there$")
 	var ver := func(kopya: bool):
 		KO.D()["intel"][f] = Aging.clock() + Aging.YEAR
 		Missions._rep(vid, 4 if fl.get("detected", false) else 14)
@@ -652,18 +652,18 @@ static func _rapor_sizma(m: Dictionary) -> void:
 			var c: String = CL().mine()
 			CL().say_add(c, 12)
 			CP().change(vid, c, 3)
-			Hud.msg(T("%s klanında sözün arttı (%d / 100).") % [CP().cn(c), CL().say(c)], Color(0.7, 0.95, 0.7), 4.0)
+			Hud.msg(Lang.tf("kage_word_carries_more_weight_clan_100", {"clan": CP().cn(c), "n": CL().say(c)}), Color(0.7, 0.95, 0.7), 4.0)
 			if randf() < 0.3:
-				suphe(1, T("Makamdaki belgenin bir kopyası klanının evinde bulundu."))
+				suphe(1, T("$kage_copy_document_office_found_clans_house$"))
 		else:
 			suphe(-1, "")
-	var o := [{"label": T("Hepsini Kage'ye bırak"), "cb": func(): ver.call(false)}]
+	var o := [{"label": T("$kage_leave_all_kage$"), "cb": func(): ver.call(false)}]
 	if CL().mine() != "" and CP().clans_of(vid).has(CL().mine()):
-		o.append({"label": T("Bir kopyasını klanımın büyüklerine de ulaştır"), "cb": func(): ver.call(true)})
+		o.append({"label": T("$kage_pass_copy_clans_elders_as_well$"), "cb": func(): ver.call(true)})
 	for c in CP().clans_of(f):
 		if int(CP().rec(f, c)["rel"]) <= -20 and not CP().clans_of(vid, true).has(c):
 			var cc: String = c
-			o.append({"label": T("%s klanı Kage'sine küsmüş; onlara kapımızı açalım de") % CP().cn(cc), "cb": func():
+			o.append({"label": Lang.tf("kage_clan_resents_kage_suggest_we_open", {"clan": CP().cn(cc)}), "cb": func():
 				ver.call(false)
 				_davet(vid, f, cc)})
 			break
@@ -673,15 +673,15 @@ static func _rapor_sizma(m: Dictionary) -> void:
 ## Küskün klana gizli davet: kabul ederse gerçekten taşınır (Kage'nin sığınma işleyişiyle aynı sonuç)
 static func _davet(vid: String, f: String, c: String) -> void:
 	if randf() > 0.35 + absf(float(CP().rec(f, c)["rel"])) / 200.0:
-		Hud.msg(T("%s klanı mektubu açmadan yaktı. Köylerini bırakmayacaklar.") % CP().cn(c), Color(0.9, 0.85, 0.7), 5.0)
+		Hud.msg(Lang.tf("kage_clan_burned_letter_unopened_they_will", {"clan": CP().cn(c)}), Color(0.9, 0.85, 0.7), 5.0)
 		return
 	var n: int = CP().pop(f, c)
 	CF().move_clan(c, f, vid)
 	(CP().D().get(f, {}) as Dictionary).erase(c)
 	CP().rec(vid, c)["rel"] = 25
 	WR().change(vid, f, -15)
-	WR()._news(T("%s klanı %s'yi terk edip %s'ye sığındı.") % [CP().cn(c), WR().vn(f), WR().vn(vid)])
-	Hud.banner(T("YENİ KLAN"), T("%s klanı köye yerleşti: %d kişi. %s bunu unutmayacak.") % [CP().cn(c), n, WR().vn(f)], Color(0.95, 0.85, 0.5))
+	WR()._news(Lang.tf("kage_clan_left_took_refuge", {"clan": CP().cn(c), "village": WR().vn(f), "village2": WR().vn(vid)}))
+	Hud.banner(T("$kage_new_clan$"), Lang.tf("kage_clan_has_settled_village_people", {"clan": CP().cn(c), "n": n, "village": WR().vn(f)}), Color(0.95, 0.85, 0.5))
 
 
 static func _rapor_gozetim(m: Dictionary) -> void:
@@ -697,9 +697,9 @@ static func _rapor_gozetim(m: Dictionary) -> void:
 		elif benim != "" and CP().clans_of(vid).has(benim):
 			CP().tie_add(vid, benim, c, -10)   # maskenin altındakinin hangi klandan olduğunu tahmin ettiler
 	var plan: bool = bool(d.get("plot", false))
-	var tx: String = T("%s klanı ne konuşuyor? Senden duymak istiyorum, kâğıttan değil.") % CP().cn(c)
-	tx += "\n\n" + (T("(Duydun: kuleyi almaya karar vermişler.)") if plan else (T("(Duydun: öfkeliler, ama darbe sözü yok.)") if int(d.get("soz", 0)) >= 4 else T("(Yarısını duydun. Gerisini bilmiyorsun.)")))
-	var o := [{"label": T("Duyduğunu olduğu gibi anlat"), "cb": func():
+	var tx: String = Lang.tf("kage_what_clan_talking_about_want_hear", {"clan": CP().cn(c)})
+	tx += "\n\n" + (T("$kage_heard_they_have_decided_take_tower$") if plan else (T("$kage_heard_they_angry_but_no_one$") if int(d.get("soz", 0)) >= 4 else T("$kage_heard_half_dont_know_rest$")))
+	var o := [{"label": T("$kage_tell_exactly_what_heard$"), "cb": func():
 		r["watch"] = true
 		Missions._rep(vid, 8)
 		suphe(-1, "")
@@ -709,16 +709,16 @@ static func _rapor_gozetim(m: Dictionary) -> void:
 			r["told"] = true
 			kage_tepki(vid, c)
 		else:
-			Hud.dialog(Kage.kage_name(vid), T("Kızgın insan konuşur, tehlikeli insan susar. Yine de gözümüz üstlerinde olsun."), [])}]
-	o.append({"label": T("Yumuşat: yalnız dertleşiyorlar"), "cb": func():
+			Hud.dialog(Kage.kage_name(vid), T("$kage_angry_people_talk_dangerous_people_stay$"), [])}]
+	o.append({"label": T("$kage_soften_they_only_venting$"), "cb": func():
 		r["watch"] = false
 		if plan:
 			r["yalan"] = true
 		if c == benim:
 			CL().say_add(c, 10)
-		Hud.dialog(Kage.kage_name(vid), T("Öyle diyorsan öyledir. Sözüne güveniyorum."), [])})
+		Hud.dialog(Kage.kage_name(vid), T("$kage_if_say_so_then_so_trust$"), [])})
 	if not plan:
-		o.append({"label": T("Abart: darbe hazırlığındalar de"), "cb": func():
+		o.append({"label": T("$kage_exaggerate_say_they_preparing_coup$"), "cb": func():
 			r["watch"] = true
 			r["seat"] = false
 			CP().change(vid, c, -25)
@@ -726,9 +726,9 @@ static func _rapor_gozetim(m: Dictionary) -> void:
 			if c == benim:
 				CL().say_add(c, -25)
 			if randf() < 0.4:
-				suphe(1, T("%s klanı hakkında uydurduğun rapor ortaya çıktı.") % CP().cn(c))
+				suphe(1, Lang.tf("kage_report_made_up_about_clan_came", {"clan": CP().cn(c)}))
 			else:
-				Hud.dialog(Kage.kage_name(vid), T("Konseydeki koltuklarını geri alıyorum. Nöbeti iki katına çıkar."), [])})
+				Hud.dialog(Kage.kage_name(vid), T("$kage_am_taking_back_their_council_seat$"), [])})
 	Hud.dialog(Kage.kage_name(vid), tx, o)
 
 
@@ -739,13 +739,13 @@ static func kage_tepki(vid: String, c: String) -> void:
 	if randf() < 0.6:
 		r["plot"] = 0
 		r["rel"] = maxi(int(r["rel"]) + 35, CP().CALM + 5)
-		WR()._news(T("%s, %s klanının büyükleriyle sabaha kadar konuştu; klan kılıcını indirdi.") % [Kage.kage_name(vid), CP().cn(c)])
+		WR()._news(Lang.tf("kage_talked_elders_clan_until_morning_clan", {"kage": Kage.kage_name(vid), "clan": CP().cn(c)}))
 		if yer:
-			Hud.dialog(Kage.kage_name(vid), T("Kılıç çekmeden önce kapılarını ben çalacağım. Verilmemiş sözlerimiz varmış."), [])
+			Hud.dialog(Kage.kage_name(vid), T("$kage_before_draw_blade_will_knock_their$"), [])
 	else:
-		CP()._purge(vid, c, 0.5, "darbe planı ANBU raporuyla ortaya çıkınca düzenlenen baskında öldürüldü")
+		CP()._purge(vid, c, 0.5, "$kage_killed_raid_followed_when_anbu_report$")
 		if yer:
-			Hud.dialog(Kage.kage_name(vid), T("Bu gece bitecek. Sabaha bu köyde darbe konuşan kimse kalmayacak."), [])
+			Hud.dialog(Kage.kage_name(vid), T("$kage_ends_tonight_morning_no_one_village$"), [])
 
 
 # ====================================================================== şüphe
@@ -756,13 +756,13 @@ static func suphe(n: int, neden: String) -> void:
 		return
 	Missions._rep(Progress.home(), -10)
 	if x < DOLU or not anbu():
-		Hud.banner(T("ANBU ŞÜPHELENİYOR"), neden + " " + T("Şüphe %d/%d.") % [x, DOLU], Color(1, 0.6, 0.45))
+		Hud.banner(T("$kage_anbu_suspects$"), neden + " " + Lang.tf("kage_suspicion", {"n": x, "n2": DOLU}), Color(1, 0.6, 0.45))
 		return
 	Game.profile["anbu_suphe"] = 0
 	Game.profile["rank"] = 3
 	Missions._rep(Progress.home(), -20)
-	LazyFx.g("Journal").add(T("Sadakatim sorgulandı: ANBU maskemi teslim ettim."), "milestone")
-	Hud.banner(T("MASKENİ TESLİM ET"), neden + " " + T("%s seni ANBU'dan çıkardı. Yeniden jōnin'sin.") % Kage.kage_name(Progress.home()), Color(1, 0.45, 0.35))
+	LazyFx.g("Journal").add(T("$kage_loyalty_questioned_handed_over_anbu_mask$"), "milestone")
+	Hud.banner(T("$kage_hand_over_mask$"), neden + " " + Lang.tf("kage_dismissed_anbu_jonin_again", {"kage": Kage.kage_name(Progress.home())}), Color(1, 0.45, 0.35))
 	Game.save_soon()
 
 
@@ -770,7 +770,7 @@ static func suphe(n: int, neden: String) -> void:
 static func yalan_cikti(vid: String, c: String) -> void:
 	CP().rec(vid, c).erase("yalan")
 	if Progress.home() == vid and anbu():
-		suphe(2, T("%s klanının planını duyup sustuğun anlaşıldı.") % CP().cn(c))
+		suphe(2, Lang.tf("kage_came_out_heard_clans_plan_kept", {"clan": CP().cn(c)}))
 
 
 ## Klanını uyarmak: gözetim düşer (izleyenleri tanırlar), klanda sözün artar; ANBU'nun haberi olabilir
@@ -779,9 +779,9 @@ static func uyar(vid: String, c: String) -> void:
 	r["watch"] = false
 	CL().say_add(c, 15)
 	CP().change(vid, c, 5)
-	Hud.msg(T("%s klanında sözün arttı (%d / 100).") % [CP().cn(c), CL().say(c)], Color(0.7, 0.95, 0.7), 4.0)
+	Hud.msg(Lang.tf("kage_word_carries_more_weight_clan_100", {"clan": CP().cn(c), "n": CL().say(c)}), Color(0.7, 0.95, 0.7), 4.0)
 	if randf() < 0.35:
-		suphe(1, T("Gözetimin klanına sızdığı anlaşıldı; çatıdaki nöbeti yalnız sen biliyordun."))
+		suphe(1, T("$kage_came_out_word_watch_reached_clan$"))
 
 
 ## Klan başıyla konuşma (ClanLead.folk_opts ekler)
@@ -791,9 +791,9 @@ static func bas_secenek(r: Node, vid: String, c: String) -> Array:
 	var rr: Dictionary = CP().rec(vid, c)
 	var kim := String(r.display)
 	if rr.get("watch", false):
-		return [{"label": T("Kage sizi gözetletiyor. Dikkatli olun."), "cb": func():
+		return [{"label": T("$kage_kage_having_watched_careful$"), "cb": func():
 			uyar(vid, c)
-			Hud.dialog(kim, T("Demek çatıdaki gölge gerçekmiş. Bunu söylemen sana pahalıya patlayabilir; unutmayacağız."), [])}]
+			Hud.dialog(kim, T("$kage_so_shadow_roof_real_telling_us$"), [])}]
 	return []
 
 
@@ -815,14 +815,14 @@ static func tick(dt: float) -> void:
 		return
 	r["soru_at"] = Aging.clock() + Aging.YEAR
 	var iz: bool = r.get("watch", false)
-	LazyFx.g("ClanIssues").messenger(vid, c, T("Seni bu saatte rahatsız etmezdim. Büyükler soruyor: Kage bizi izletiyor mu? Maskenin altında olsan da kanın bizden."), false, "klan", "", {}, [
-		{"label": T("Evet. Bir süre sessiz durun.") if iz else T("Hayır. İçiniz rahat olsun."), "cb": func():
+	LazyFx.g("ClanIssues").messenger(vid, c, T("$kage_would_not_have_disturbed_hour_elders$"), false, "klan", "", {}, [
+		{"label": T("$kage_yes_keep_quiet_while$") if iz else T("$kage_no_rest_easy$"), "cb": func():
 			if iz:
 				uyar(vid, c)
 			else:
 				CL().say_add(c, 5)},
-		{"label": T("Bunu bana sorma."), "cb": func(): CL().say_add(c, -3)},
-		{"label": T("Bir daha sorarsan bunu Kage'ye yazarım."), "cb": func():
+		{"label": T("$kage_dont_ask$"), "cb": func(): CL().say_add(c, -3)},
+		{"label": T("$kage_ask_again_will_report_kage$"), "cb": func():
 			CL().say_add(c, -12)
 			Missions._rep(vid, 6)}])
 
@@ -848,9 +848,9 @@ static func kage_tepki_sessiz(vid: String, c: String) -> void:
 	if randf() < 0.6:
 		r["plot"] = 0
 		r["rel"] = maxi(int(r["rel"]) + 35, CP().CALM + 5)
-		WR()._news(T("%s, %s klanının büyükleriyle sabaha kadar konuştu; klan kılıcını indirdi.") % [Kage.kage_name(vid), CP().cn(c)])
+		WR()._news(Lang.tf("kage_talked_elders_clan_until_morning_clan", {"kage": Kage.kage_name(vid), "clan": CP().cn(c)}))
 	else:
-		CP()._purge(vid, c, 0.5, "darbe planı ANBU raporuyla ortaya çıkınca düzenlenen baskında öldürüldü")
+		CP()._purge(vid, c, 0.5, "$kage_killed_raid_followed_when_anbu_report$")
 
 
 # ====================================================================== klan sayfası
@@ -858,12 +858,11 @@ static func kage_tepki_sessiz(vid: String, c: String) -> void:
 static func dosya_yazi(vid: String, c: String) -> String:
 	var r: Dictionary = CP().rec(vid, c)
 	var d: Dictionary = r.get("dosya", {})
-	var t: String = T("ANBU gözetiminde") if r.get("watch", false) else T("gözetim yok")
+	var t: String = T("$kage_under_anbu_watch$") if r.get("watch", false) else T("$kage_no_watch$")
 	if d.is_empty():
-		return T("ANBU dosyası: %s. Klanın ne konuştuğu bilinmiyor.") % t
+		return Lang.tf("kage_anbu_file_what_clan_talks_about", {"x": t})
 	var gun := maxi(0, int((Aging.clock() - float(d["t"])) / Aging.YEAR * 12.0))
-	return T("ANBU dosyası: %s. Son dinleme %d ay önce: %s, %d ninja, %s.") % [t, gun, CP().loyalty_word(int(d["rel"])), int(d["n"]),
-		T("darbe planı var") if d.get("plot", false) else (T("darbe sözü yok") if int(d.get("soz", 0)) >= 4 else T("yarım rapor"))]
+	return Lang.tf("kage_anbu_file_last_overheard_months_ago", {"x": t, "days": gun, "rel": CP().loyalty_word(int(d["rel"])), "n": int(d["n"]), "rapor": T("$kage_there_coup_plan$") if d.get("plot", false) else (T("$kage_no_talk_coup$") if int(d.get("soz", 0)) >= 4 else T("$kage_half_report$"))})
 
 
 static func kart(main: Node, v: Control, vid: String, c: String) -> void:
@@ -873,21 +872,21 @@ static func kart(main: Node, v: Control, vid: String, c: String) -> void:
 	v.add_child(U.label(dosya_yazi(vid, c), 14, Color(0.72, 0.8, 0.95)))
 	var h = U.hbox(10)
 	v.add_child(h)
-	h.add_child(U.button(T("Bu gece toplantılarını dinle"), func():
+	h.add_child(U.button(T("$kage_listen_their_meeting_tonight$"), func():
 		if not Missions.active().is_empty():
-			Hud.msg(T("Elindeki görevi bitir, sonra."), Color(1, 0.8, 0.5))
+			Hud.msg(T("$kage_finish_current_mission_first$"), Color(1, 0.8, 0.5))
 			return
 		main.resume()
 		Missions.accept(gozetim_gorevi(vid, c)), 290))
 	if c == CL().mine():
 		if CP().rec(vid, c).get("watch", false):
-			h.add_child(U.button(T("Klan başına git ve uyar"), func():
+			h.add_child(U.button(T("$kage_go_clan_head_warn_them$"), func():
 				var k: Array = CF().clan_doors(vid, c)
 				if k.is_empty():
 					return
-				Game.profile["waypoint"] = [k[0].x, k[0].y, k[0].z, T("Klan başı")]
+				Game.profile["waypoint"] = [k[0].x, k[0].y, k[0].z, T("$kage_clan_head$")]
 				Game.profile["track"] = "waypoint"
 				main.resume(), 250))
 		var s := int(Game.profile.get("anbu_suphe", 0))
 		if s > 0:
-			v.add_child(U.label(T("ANBU'nun sana duyduğu şüphe: %d/%d") % [s, DOLU], 14, Color(1, 0.6, 0.45)))
+			v.add_child(U.label(Lang.tf("kage_anbus_suspicion", {"n": s, "n2": DOLU}), 14, Color(1, 0.6, 0.45)))

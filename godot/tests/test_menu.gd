@@ -5,7 +5,7 @@ var main: Node
 
 func _find_button(text: String) -> Button:
 	for b in Hud.dialog_layer.find_children("*", "Button", true, false):
-		if (b as Button).text.begins_with(text) and b.is_visible_in_tree():
+		if Lang.src((b as Button).text).begins_with(text) and b.is_visible_in_tree():
 			return b
 	return null
 

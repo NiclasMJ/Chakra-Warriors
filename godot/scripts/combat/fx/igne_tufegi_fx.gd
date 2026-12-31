@@ -108,7 +108,7 @@ static func _dose(t: Node3D, n: int) -> void:
 	if d < 2:
 		t.set_meta("igne_doz", d)
 		t.apply_status("slow", 1.5)
-		Combat.popup_text(t.global_position + Vector3.UP * 2.2, "Uyuşuyor...", Color(0.78, 0.9, 0.82))
+		Combat.popup_text(t.global_position + Vector3.UP * 2.2, "$combat_going_numb$", Color(0.78, 0.9, 0.82))
 		return
 	t.set_meta("igne_doz", 0)
 	t.apply_status("slow", 1.0)
@@ -119,7 +119,7 @@ static func _sleep(t: Node3D) -> void:
 	if U.alive(t):
 		t.apply_status("stun", SLEEP_T)
 		t.set_meta("igne_uyku", Game.now() + SLEEP_T)
-		Combat.popup_text(t.global_position + Vector3.UP * 2.2, "Uyudu!", Color(0.78, 0.9, 0.82))
+		Combat.popup_text(t.global_position + Vector3.UP * 2.2, "$combat_asleep$", Color(0.78, 0.9, 0.82))
 
 
 # ------------------------------------------------------------------ atış
@@ -177,7 +177,7 @@ static func strike(who: Node3D, i: int, dmg: float) -> void:
 	elif i == 5:
 		if U.alive(tg) and asleep(tg):
 			_dart(who, aim, dmg * 2.3, 0)
-			Combat.popup_text(tg.global_position + Vector3.UP * 2.5, "Derin Uyku", Color(0.78, 0.9, 0.82))
+			Combat.popup_text(tg.global_position + Vector3.UP * 2.5, "$combat_deep_sleep$", Color(0.78, 0.9, 0.82))
 		else:
 			_dart(who, aim, dmg * 0.8, 2)
 	else:

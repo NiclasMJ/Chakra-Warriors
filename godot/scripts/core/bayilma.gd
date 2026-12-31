@@ -32,10 +32,10 @@ static func olur_mu(e: Node, info: Dictionary) -> bool:
 
 
 static func yere_ser(e: Node) -> void:
-	Combat.popup_text((e as Node3D).global_position + Vector3.UP * 2.2, L().t("BAYILDI"), Color(0.75, 0.85, 1.0))
+	Combat.popup_text((e as Node3D).global_position + Vector3.UP * 2.2, L().t("$misc_knocked_out$"), Color(0.75, 0.85, 1.0))
 	e.set_meta("bayin", true)
 	e.add_to_group("catchables")
-	e.catch_label = L().t("Baygın: ne yapacaksın?")
+	e.catch_label = L().t("$misc_unconscious_what_will_do$")
 
 
 static func sor(e: Node) -> void:
@@ -43,15 +43,15 @@ static func sor(e: Node) -> void:
 		return
 	var o := []
 	if e.has_meta("loot"):
-		o.append({"label": L().t("Üstünü ara"), "cb": func():
+		o.append({"label": L().t("$misc_search_body$"), "cb": func():
 			if is_instance_valid(e): e.ara()})
 	var lk: Dictionary = e.arch.get("look", {})
 	if (LazyFx.g("Kidnap").D()["carry"] as Dictionary).is_empty() and String(lk.get("age", "adult")) != "child":
-		o.append({"label": L().t("Bağla ve kaçır"), "cb": func():
+		o.append({"label": L().t("$misc_tie_up_kidnap$"), "cb": func():
 			if is_instance_valid(e): LazyFx.g("Kidnap").baygin(e)})
-	o.append({"label": L().t("İnfaz et"), "cb": func(): infaz(e)})
-	o.append({"label": L().t("Öylece bırak"), "cb": func(): pass})
-	Hud.dialog(String(e.display_name), L().t("Kendinde değil, ama nefes alıyor. Birazdan ayılır."), o)
+	o.append({"label": L().t("$misc_execute$"), "cb": func(): infaz(e)})
+	o.append({"label": L().t("$misc_leave_them$"), "cb": func(): pass})
+	Hud.dialog(String(e.display_name), L().t("$misc_out_cold_but_still_breathing_they$"), o)
 
 
 static func infaz(e: Node) -> void:
@@ -71,4 +71,4 @@ static func infaz(e: Node) -> void:
 	Sfx.play("hurt", at, 0.8)
 	if not e.has_meta("loot"):
 		e.remove_from_group("catchables")
-	e.catch_label = L().t("Üstünü ara")
+	e.catch_label = L().t("$misc_search_body$")

@@ -5,6 +5,7 @@ leap, air_dash (+adet), jumps (+adet), water_cost (-), guard, def, throw_dmg, w_
 heal, poison_resist, sage_time, summon_cost (-), summon_power, eye_cost (-), shop (-), xp, ryo, stealth, sense, squad, combo.
 unlock: oyun bayrakları (genjutsu, kai, gentle_fist, strong_fist, gates, elem2, elem3, barrier, scroll_store, scalpel, ...)."""
 import json, os
+import loc   # yazılar data/localization/*.yml içinde; veride anahtarı durur
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 N = []
@@ -169,5 +170,8 @@ for n in N:
     for r in n['req']:
         assert r in ids, (n['id'], r)
 out = dict(branches=BRANCHES, nodes={n['id']: n for n in N}, sp_per_level=1, sp_milestone=2, respec_cost=500)
+_eski = json.load(open(os.path.join(ROOT, 'godot', 'data', 'skills.json'), encoding='utf-8'))
+loc.keep(out['nodes'], _eski['nodes'], 'skills', ['name', 'desc'])
+loc.keep({b['id']: b for b in BRANCHES}, {b['id']: b for b in _eski['branches']}, 'skills', ['name'])
 json.dump(out, open(os.path.join(ROOT, 'godot', 'data', 'skills.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)
 print(len(N), 'düğüm,', sum(n['cost'] for n in N), 'toplam puan')

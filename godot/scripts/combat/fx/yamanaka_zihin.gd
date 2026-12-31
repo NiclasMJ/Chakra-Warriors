@@ -209,7 +209,7 @@ static func shinran_jisho(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 18.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Shinran Jishō: bir düşmanı hedefle", Color(0.8, 0.7, 1))
+			Hud.msg("$combat_shinran_jisho_target_enemy$", Color(0.8, 0.7, 1))
 		return
 	pj.busy(c, 2.3)
 	pj._face(c, tt)
@@ -234,7 +234,7 @@ static func shinran_jisho(pj, c: Node3D, t: Node3D) -> void:
 		if y == null or x == null or not pj.live(x):
 			return
 		pj.st(x, "stun", son - 0.32)
-		Combat.popup_text(x.global_position + UP * 2.6 * pj.body_scale(x), "Kolu kendine döndü!", Color(0.8, 0.6, 1))
+		Combat.popup_text(x.global_position + UP * 2.6 * pj.body_scale(x), "$combat_their_arm_turned_them$", Color(0.8, 0.6, 1))
 		YM._bakis(x, 0.8)
 		J.poz(pj, x, 1.95, 0.3, [J.K(0.0, 0.2, 0, 0, J.G_R, J.G_L, LG.FIGHT), J.K(0.24, 0.30, 14, -8, KUR_R, TUT_L, LG.LOW), J.K(0.54, 0.32, 18, -10, KUR_R, TUT_L, LG.LOW), J.K(0.64, 0.42, -14, -22, YUZ_R, TUT_L, LG.LOW),
 			J.K(0.98, 0.34, 18, -4, KUR_R, TUT_L, LG.LOW), J.K(1.08, 0.46, -18, -26, YUZ_R, SAV_L, LG.LOW), J.K(1.52, 0.30, 20, -6, KUR_R, SAV_L, LG.LOW), J.K(1.62, 0.80, -8, 38, KAR_R, SAV_L, LG.LOW), J.K(1.95, 0.55, 0, 24, KAR_R, J.G_L, LG.LOW)]))
@@ -254,7 +254,7 @@ static func shinran_jisho(pj, c: Node3D, t: Node3D) -> void:
 			var y = VFX.canli(kc)
 			var x = VFX.canli(kt)
 			if x != null:
-				Combat.popup_text(x.global_position + UP * 2.8 * pj.body_scale(x), "İradesi telleri kopardı!", Color(1, 0.8, 0.5))
+				Combat.popup_text(x.global_position + UP * 2.8 * pj.body_scale(x), "$combat_their_will_snapped_threads$", Color(1, 0.8, 0.5))
 				_carpma(pj, I.kemik(x, "RightHand", 0.6), 1.0, SOGUK)
 			if y != null:
 				pj.st(y, "stun", 0.7))
@@ -313,7 +313,7 @@ static func shinkai_hokai(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 24.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Shinkai Hōkai: zihnine gireceğin bir düşman hedefle", Color(0.8, 0.7, 1))
+			Hud.msg("$combat_shinkai_hokai_target_enemy_whose_mind$", Color(0.8, 0.7, 1))
 		return
 	var guclu := _irade(c, tt)
 	var SON := 3.05 if guclu else 5.1
@@ -392,7 +392,7 @@ static func shinkai_hokai(pj, c: Node3D, t: Node3D) -> void:
 					z.input_locked = minf(z.input_locked, 0.05)
 				if float(S["yara"]) > 0.0:   # kanon: ele geçirilen bedenin yarası sahibine yansır
 					z.hp = maxf(1.0, z.hp - minf(float(S["yara"]) * 0.12, z.max_hp * 0.15))
-					Combat.popup_text(z.global_position + UP * 2.3, "Yara yansıdı", Color(0.8, 0.6, 1)))
+					Combat.popup_text(z.global_position + UP * 2.3, "$combat_wound_reflected_back$", Color(0.8, 0.6, 1)))
 	var ge := [0.0]
 	var tw := deniz.create_tween()
 	tw.tween_method(func(el: float):
@@ -428,7 +428,7 @@ static func shinkai_hokai(pj, c: Node3D, t: Node3D) -> void:
 		pj.st(x, "stun", SON - T0 + 0.2)
 		if x == Game.player:
 			I.kenar(pj, Color(0.45, 0.2, 0.9), SON - T0, 0.8)
-		Combat.popup_text(x.global_position + UP * 2.7 * bs, "Zihni çöküyor!", Color(0.85, 0.65, 1))
+		Combat.popup_text(x.global_position + UP * 2.7 * bs, "$combat_their_mind_collapsing$", Color(0.85, 0.65, 1))
 		Sfx.play("genjutsu", x.global_position, 0.6, 1.0)
 		YM._titre(pj, x, 0.8)
 		var B := T0   # hedefin duruşu devin vuruşlarıyla aynı anda
@@ -472,7 +472,7 @@ static func shinkai_hokai(pj, c: Node3D, t: Node3D) -> void:
 			kir.call(true)
 			(x.get("statuses") as Dictionary).erase("stun")
 			pj.st(y, "stun", 0.8)
-			Combat.popup_text(y.global_position + UP * 2.4, "Bedenin vuruldu, ruhun geri çekildi!", Color(1, 0.75, 0.6)))
+			Combat.popup_text(y.global_position + UP * 2.4, "$combat_body_hit_spirit_pulled_back$", Color(1, 0.75, 0.6)))
 	pj.after(SON - 0.45 if not guclu else SON - 0.2, func():
 		var y = VFX.canli(kc)
 		var x = VFX.canli(kt)
@@ -482,7 +482,7 @@ static func shinkai_hokai(pj, c: Node3D, t: Node3D) -> void:
 			kir.call(true)
 			return
 		if guclu:
-			Combat.popup_text(x.global_position + UP * 2.8 * bs, "İradesi seni zihninden attı!", Color(1, 0.8, 0.5))
+			Combat.popup_text(x.global_position + UP * 2.8 * bs, "$combat_their_will_threw_out$", Color(1, 0.8, 0.5))
 			kir.call(true)
 			pj.st(y, "stun", 1.8)
 			return

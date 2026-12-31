@@ -78,7 +78,7 @@ static func _ripple(c: Vector3, to: Vector3) -> void:
 static func _crack(who: Node3D, c: Vector3) -> void:
 	who.set_meta("cy_bar", 0.0)
 	who.set_meta("cy_down", Game.now() + DOWN_T)
-	Combat.popup_text(who.global_position + Vector3.UP * 2.3, "Kristal Çatladı!", Color(1.0, 0.65, 0.4))
+	Combat.popup_text(who.global_position + Vector3.UP * 2.3, "$combat_crystal_cracked$", Color(1.0, 0.65, 0.4))
 	Sfx.play("clash", c, 0.6, 1.0)
 	for f in who.get_tree().get_nodes_in_group("fighters"):
 		if f != who and f is Node3D and f.has_method("is_dead") and not f.is_dead() and worn(f) and f.global_position.distance_to(who.global_position) <= NEAR:
@@ -90,7 +90,7 @@ static func _crack(who: Node3D, c: Vector3) -> void:
 static func _overload(a: Node3D, b: Node3D) -> void:
 	for t in [a, b]:
 		t.take_hit({"dmg": float(t.get("max_hp")) * 0.3 if t.get("max_hp") != null else 40.0, "knock": 9.0, "kind": "heavy", "sure": true, "hitstop": 0.1, "dir": ((t as Node3D).global_position - (a.global_position + b.global_position) * 0.5).normalized()})
-	Combat.popup_text((a.global_position + b.global_position) * 0.5 + Vector3.UP * 2.4, "Kristaller Patladı!", Color(1.0, 0.55, 0.3))
+	Combat.popup_text((a.global_position + b.global_position) * 0.5 + Vector3.UP * 2.4, "$combat_crystals_shattered$", Color(1.0, 0.55, 0.3))
 	Sfx.play("boom", a.global_position, 0.8, 1.0)
 
 

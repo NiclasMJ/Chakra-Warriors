@@ -134,7 +134,7 @@ static func _daze(f: Node3D, t: float) -> void:
 		if f.has_method("lose_target"):
 			f.lose_target(t)
 		f.apply_status("stun", t * 0.35)
-		Combat.popup_text(f.global_position + Vector3.UP * (Kit.height_of(f) + 0.6), "Sersem!", Color(1, 1, 0.75))
+		Combat.popup_text(f.global_position + Vector3.UP * (Kit.height_of(f) + 0.6), "$combat_dazed$", Color(1, 1, 0.75))
 
 
 static func _screen(t: float) -> void:

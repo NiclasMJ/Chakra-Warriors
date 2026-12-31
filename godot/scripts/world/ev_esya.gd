@@ -4,32 +4,32 @@ extends Node
 ## kurulduğunda aynı yere gelir. Döşenmiş ev huzur verir: kendi yatağında uyuyunca dinç kalkarsın.
 const YOL := "res://assets/world_bl/interiors/f/f_%s.glb"
 const KAT := [
-	{"id": "kaidan", "f": "konoha_tansu", "ad": "Kaidan Tansu", "not": "Basamaklı dolap", "fiyat": 1200, "huzur": 9},
-	{"id": "tansu", "f": "cab", "ad": "Tansu", "not": "Kapaklı dolap", "fiyat": 700, "huzur": 5},
-	{"id": "kitaplik", "f": "shelf_full", "ad": "Hondana", "not": "Dolu kitaplık", "fiyat": 900, "huzur": 7},
-	{"id": "raf", "f": "shelf_low", "ad": "Tana", "not": "Sade raf", "fiyat": 450, "huzur": 4},
-	{"id": "tomar", "f": "scroll", "ad": "Makimono-dana", "not": "Parşömen rafı", "fiyat": 850, "huzur": 6},
-	{"id": "kavanoz", "f": "jar", "ad": "Kusuri-dana", "not": "Şifalı ot rafı", "fiyat": 800, "huzur": 6},
-	{"id": "sandik", "f": "chest", "ad": "Nagamochi", "not": "Ahşap sandık", "fiyat": 400, "huzur": 3},
-	{"id": "deri_sandik", "f": "trunk", "ad": "Kawa-bako", "not": "Deri sandık", "fiyat": 480, "huzur": 4},
-	{"id": "askı", "f": "cloth", "ad": "Ikō", "not": "Kıyafet askısı", "fiyat": 520, "huzur": 5},
-	{"id": "harita", "f": "map", "ad": "Chizu-ban", "not": "Harita panosu", "fiyat": 600, "huzur": 5},
-	{"id": "byobu", "f": "screen", "ad": "Byōbu", "not": "Açık renk paravan", "fiyat": 650, "huzur": 6},
-	{"id": "byobu_kahve", "f": "screen_v2", "ad": "Byōbu", "not": "Kahverengi paravan", "fiyat": 650, "huzur": 6},
-	{"id": "byobu_mavi", "f": "screen_v3", "ad": "Byōbu", "not": "Mavi paravan", "fiyat": 650, "huzur": 6},
-	{"id": "shoji", "f": "divider", "ad": "Shōji", "not": "Kâğıt bölme", "fiyat": 550, "huzur": 4},
-	{"id": "saksi", "f": "plant", "ad": "Hachiue", "not": "Saksı bitkisi", "fiyat": 150, "huzur": 5},
-	{"id": "andon", "f": "lantern", "ad": "Andon", "not": "Yer feneri (ışık verir)", "fiyat": 260, "huzur": 7, "isik": true},
-	{"id": "zataku", "f": "low", "ad": "Zataku", "not": "Alçak masa", "fiyat": 300, "huzur": 3},
-	{"id": "col_masa", "f": "suna_low_table", "ad": "Suna Chabudai", "not": "Çöl işi çay masası", "fiyat": 900, "huzur": 8},
-	{"id": "masa", "f": "table", "ad": "Tsukue", "not": "Yüksek masa", "fiyat": 350, "huzur": 3},
-	{"id": "yazi", "f": "desk", "ad": "Bundai", "not": "Yazı masası", "fiyat": 500, "huzur": 5},
-	{"id": "komodin", "f": "nightstand", "ad": "Kodansu", "not": "Komodin", "fiyat": 220, "huzur": 3},
-	{"id": "tabure", "f": "stool", "ad": "Koshikake", "not": "Tabure", "fiyat": 80, "huzur": 1},
-	{"id": "sandalye", "f": "chair", "ad": "Isu", "not": "Sandalye", "fiyat": 150, "huzur": 2},
-	{"id": "koltuk", "f": "kiri_leather_chair", "ad": "Kiri no Isu", "not": "Deri koltuk", "fiyat": 1600, "huzur": 10},
-	{"id": "halter", "f": "kumo_halter", "ad": "Kumo no Omori", "not": "Halter sehpası", "fiyat": 1500, "huzur": 7},
-	{"id": "kup", "f": "crock", "ad": "Mizugame", "not": "Su küpü", "fiyat": 120, "huzur": 2},
+	{"id": "kaidan", "f": "konoha_tansu", "ad": "Kaidan Tansu", "not": "$interiors_stepped_chest$", "fiyat": 1200, "huzur": 9},
+	{"id": "tansu", "f": "cab", "ad": "Tansu", "not": "$interiors_cabinet$", "fiyat": 700, "huzur": 5},
+	{"id": "kitaplik", "f": "shelf_full", "ad": "Hondana", "not": "$interiors_full_bookcase$", "fiyat": 900, "huzur": 7},
+	{"id": "raf", "f": "shelf_low", "ad": "Tana", "not": "$interiors_plain_shelf$", "fiyat": 450, "huzur": 4},
+	{"id": "tomar", "f": "scroll", "ad": "Makimono-dana", "not": "$interiors_scroll_rack$", "fiyat": 850, "huzur": 6},
+	{"id": "kavanoz", "f": "jar", "ad": "Kusuri-dana", "not": "$interiors_medicinal_herb_shelf$", "fiyat": 800, "huzur": 6},
+	{"id": "sandik", "f": "chest", "ad": "Nagamochi", "not": "$interiors_wooden_trunk$", "fiyat": 400, "huzur": 3},
+	{"id": "deri_sandik", "f": "trunk", "ad": "Kawa-bako", "not": "$interiors_leather_trunk$", "fiyat": 480, "huzur": 4},
+	{"id": "askı", "f": "cloth", "ad": "Ikō", "not": "$interiors_clothes_rack$", "fiyat": 520, "huzur": 5},
+	{"id": "harita", "f": "map", "ad": "Chizu-ban", "not": "$interiors_map_board$", "fiyat": 600, "huzur": 5},
+	{"id": "byobu", "f": "screen", "ad": "Byōbu", "not": "$interiors_light_folding_screen$", "fiyat": 650, "huzur": 6},
+	{"id": "byobu_kahve", "f": "screen_v2", "ad": "Byōbu", "not": "$interiors_brown_folding_screen$", "fiyat": 650, "huzur": 6},
+	{"id": "byobu_mavi", "f": "screen_v3", "ad": "Byōbu", "not": "$interiors_blue_folding_screen$", "fiyat": 650, "huzur": 6},
+	{"id": "shoji", "f": "divider", "ad": "Shōji", "not": "$interiors_paper_partition$", "fiyat": 550, "huzur": 4},
+	{"id": "saksi", "f": "plant", "ad": "Hachiue", "not": "$interiors_potted_plant$", "fiyat": 150, "huzur": 5},
+	{"id": "andon", "f": "lantern", "ad": "Andon", "not": "$interiors_floor_lantern_gives_light$", "fiyat": 260, "huzur": 7, "isik": true},
+	{"id": "zataku", "f": "low", "ad": "Zataku", "not": "$interiors_low_table$", "fiyat": 300, "huzur": 3},
+	{"id": "col_masa", "f": "suna_low_table", "ad": "Suna Chabudai", "not": "$interiors_desert_style_tea_table$", "fiyat": 900, "huzur": 8},
+	{"id": "masa", "f": "table", "ad": "Tsukue", "not": "$interiors_table$", "fiyat": 350, "huzur": 3},
+	{"id": "yazi", "f": "desk", "ad": "Bundai", "not": "$interiors_writing_desk$", "fiyat": 500, "huzur": 5},
+	{"id": "komodin", "f": "nightstand", "ad": "Kodansu", "not": "$interiors_bedside_cabinet$", "fiyat": 220, "huzur": 3},
+	{"id": "tabure", "f": "stool", "ad": "Koshikake", "not": "$interiors_stool$", "fiyat": 80, "huzur": 1},
+	{"id": "sandalye", "f": "chair", "ad": "Isu", "not": "$interiors_chair$", "fiyat": 150, "huzur": 2},
+	{"id": "koltuk", "f": "kiri_leather_chair", "ad": "Kiri no Isu", "not": "$interiors_leather_armchair$", "fiyat": 1600, "huzur": 10},
+	{"id": "halter", "f": "kumo_halter", "ad": "Kumo no Omori", "not": "$interiors_barbell_rack$", "fiyat": 1500, "huzur": 7},
+	{"id": "kup", "f": "crock", "ad": "Mizugame", "not": "$interiors_water_jar$", "fiyat": 120, "huzur": 2},
 ]
 const EN_COK := 40
 const KESIT := 2.35   # tavandan bakışta bu yüksekliğin üstü çizilmez (tavan, kiriş, asılı fener)
@@ -74,7 +74,7 @@ static func huzur() -> int:
 
 
 static func huzur_yazi(h: int) -> String:
-	return T("Boş ev" if h < 8 else ("Sade" if h < 25 else ("Rahat" if h < 50 else ("Sıcak yuva" if h < 75 else "Gıpta edilen ev"))))
+	return T("$interiors_bare_house$" if h < 8 else ("Sade" if h < 25 else ("$interiors_comfortable$" if h < 50 else ("$interiors_cosy_home$" if h < 75 else "$interiors_envy_village$"))))
 
 
 ## Kendi yatağından kalkınca (Progress._sleep, HomeLife): huzurlu evde uyuyan dinç kalkar
@@ -84,7 +84,7 @@ static func uyandi() -> String:
 		return ""
 	var sn := 240.0 + h * 6.0
 	Buffs.add("dinc", sn, {"speed": 1.0 + h * 0.0006, "melee": 1.0 + h * 0.0008, "jutsu": 1.0 + h * 0.0008})
-	return "\n\n" + T("%s: evinde deliksiz uyudun. %d dakika dinçsin (hız ve güç biraz artar).") % [huzur_yazi(h), int(sn / 60.0)]
+	return "\n\n" + Lang.tf("interiors_slept_soundly_home_refreshed_minutes_little", {"x": huzur_yazi(h), "n": int(sn / 60.0)})
 
 
 # ------------------------------------------------------------------ odaya kurma
@@ -244,7 +244,7 @@ func _pencere() -> void:
 	panel.add_child(k)
 	var v: VBoxContainer = U.vbox(12)
 	k.add_child(v)
-	v.add_child(U.header(T("Evini döşe" if _oda == "ev_esya" else "İni döşe"), 26))
+	v.add_child(U.header(T("$interiors_furnish_home$" if _oda == "ev_esya" else "$paths_furnish_den$"), 26))
 	yz_huzur = U.label("", 18, U.GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
 	v.add_child(yz_huzur)
 	yz_para = U.label("", 17, U.CREAM)
@@ -252,7 +252,7 @@ func _pencere() -> void:
 	v.add_child(U.spacer(0, 6, false))
 	_sec = clampi(_sec, 0, KAT.size() - 1)
 	yz_not = U.label("", 16, U.MUTED, HORIZONTAL_ALIGNMENT_CENTER)
-	v.add_child(M._arrow_row("Katalog", KAT.map(func(b): return String(b["ad"])), _sec, func(i: int):
+	v.add_child(M._arrow_row("$interiors_catalogue$", KAT.map(func(b): return String(b["ad"])), _sec, func(i: int):
 		_sec = i
 		_yaz()))
 	v.add_child(yz_not)
@@ -265,7 +265,7 @@ func _pencere() -> void:
 	yz_ipucu.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	yz_ipucu.custom_minimum_size = Vector2(380, 130)
 	v.add_child(yz_ipucu)
-	v.add_child(U.primary(T("Bitti"), func(): _kapat(), 380))
+	v.add_child(U.primary(T("$interiors_done$"), func(): _kapat(), 380))
 	_yaz()
 
 
@@ -273,15 +273,15 @@ func _yaz() -> void:
 	if not is_instance_valid(yz_huzur):
 		return
 	var h := huzur()
-	yz_huzur.text = T("Huzur: %d / 100  ·  %s") % [h, huzur_yazi(h)]
+	yz_huzur.text = Lang.tf("interiors_comfort_100", {"n": h, "x": huzur_yazi(h)})
 	yz_para.text = "%s Ryō" % str(int(Game.profile.get("ryo", 0)))
 	var b: Dictionary = KAT[_sec]
-	yz_not.text = "%s   ·   %s" % [T(String(b["not"])), T("huzur +%d") % int(b["huzur"])]
-	bt_al.text = T("Satın al ve yerleştir (%d Ryō)") % int(b["fiyat"])
+	yz_not.text = "%s   ·   %s" % [T(String(b["not"])), Lang.tf("interiors_comfort", {"n": int(b["huzur"])})]
+	bt_al.text = Lang.tf("interiors_buy_place_ryo", {"ryo": int(b["fiyat"])})
 	bt_al.disabled = is_instance_valid(tas) or int(Game.profile.get("ryo", 0)) < int(b["fiyat"]) or D().size() >= EN_COK
 	bt_sat.visible = is_instance_valid(tas) and not yeni
 	if bt_sat.visible:
-		bt_sat.text = T("Sat (%d Ryō)") % (int(bilgi(String(tas_e["id"]))["fiyat"]) / 2)
+		bt_sat.text = Lang.tf("menus_sell_ryo_2", {"n": (int(bilgi(String(tas_e["id"]))["fiyat"]) / 2)})
 
 
 func _al() -> void:
@@ -377,7 +377,7 @@ func _engel() -> String:
 		for kz in [kutu.position.z, kutu.end.z]:
 			var l: Vector3 = t * Vector3(kx, 0, kz) - I.L(0, 0, 0)
 			if l.x < sinir.position.x - 0.02 or l.x > sinir.end.x + 0.02 or -l.z < sinir.position.y - 0.02 or -l.z > sinir.end.y + 0.02:
-				return "Duvara giriyor"
+				return "$interiors_goes_into_wall$"
 	var or_l: Vector3 = t * kutu.get_center() - I.L(0, 0, 0)
 	var mer := Vector2(or_l.x, -or_l.z)
 	var yar := Vector2(kutu.size.x, kutu.size.z).rotated(-tas.rotation.y).abs() * 0.5   # kaba yarı boy
@@ -387,22 +387,22 @@ func _engel() -> String:
 		var ag: Array = LazyFx.g("YilanIni").agiz("atolye", "kavsak2")
 		var kp := Vector2(ag[0].x, ag[0].y - 4.0)
 		if mer.distance_to(kp) < 2.2 + maxf(yar.x, yar.y):
-			return "Kapının önü boş kalmalı"
+			return "$interiors_doorway_must_stay_clear$"
 		if mer.distance_to(IN_ORTA) > 9.6 - maxf(yar.x, yar.y):
-			return "Duvara giriyor"
+			return "$interiors_goes_into_wall$"
 	elif alan.intersects(Rect2(-0.95, -0.5, 1.9, 3.0)):
-		return "Kapının önü boş kalmalı"
+		return "$interiors_doorway_must_stay_clear$"
 	var sf: float = I.L(0, 0, 0).z
 	for it in I.items:   # yatak, sofra, masa, beşik: başına geçilebilsin
 		var ip: Vector3 = it["pos"]
 		if String(it.get("kind", "")) != "exit" and Vector2(ip.x - I.L(0, 0, 0).x, sf - ip.z).distance_to(mer) < 0.75 + minf(yar.x, yar.y):
-			return "Buradaki eşyanın önünü kapatıyor"
+			return "$interiors_blocks_something_here$"
 	var hl = HomeLife.cur
 	var tb := Vector2(0.0, sinir.end.y * 0.5 + 0.5)
 	if is_instance_valid(hl):
 		tb = hl._table()
 	if _oda == "ev_esya" and alan.intersects(Rect2(tb.x - 1.55, tb.y - 1.25, 3.1, 2.5)):
-		return "Sofranın yeri: aile burada oturuyor"
+		return "$interiors_dining_spot_family_sits_here$"
 	var sh := BoxShape3D.new()
 	sh.size = (kutu.size - Vector3(0.06, 0.14, 0.06)).max(Vector3.ONE * 0.05)
 	var q := PhysicsShapeQueryParameters3D.new()
@@ -410,7 +410,7 @@ func _engel() -> String:
 	q.transform = t * Transform3D(Basis.IDENTITY, kutu.get_center() + Vector3(0, 0.07, 0))
 	q.collision_mask = 1
 	if not I.room.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty():
-		return "Başka bir eşyaya değiyor"
+		return "$interiors_touches_another_piece$"
 	return ""
 
 
@@ -423,7 +423,7 @@ func _process(_dt: float) -> void:
 	if Game.player:
 		Game.player.input_locked = maxf(Game.player.input_locked, 0.3)
 	if not is_instance_valid(tas):
-		yz_ipucu.text = T("Eşyaya tıkla: yerini değiştir.\nKatalogdan ◀ ▶ ile seç, satın al ve yerine koy.")
+		yz_ipucu.text = T("$interiors_click_piece_move_choose_catalogue_buy$")
 		return
 	var p := _yer(fare)
 	tas_e["x"] = snappedf(clampf(p.x, sinir.position.x, sinir.end.x), 0.05)
@@ -435,7 +435,7 @@ func _process(_dt: float) -> void:
 	uygun = e == ""
 	for mi in tas.find_children("*", "MeshInstance3D", true, false):
 		mi.material_overlay = kat_ok if uygun else kat_yok
-	yz_ipucu.text = (T(e) + "\n\n" if e != "" else "") + T("Sol tık: yerine koy\nTekerlek: çevir\nSağ tık: vazgeç")
+	yz_ipucu.text = (T(e) + "\n\n" if e != "" else "") + T("$interiors_left_click_put_down_wheel_turn$")
 
 
 func _input(ev: InputEvent) -> void:

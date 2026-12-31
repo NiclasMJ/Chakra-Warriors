@@ -41,20 +41,20 @@ static func meter() -> Dictionary:
 		return {"label": "Byakugō", "v": float(pr.get("byakugo", 0.0)), "max": 100.0, "col": Color(0.65, 0.35, 0.9)}
 	var hs: Array = pr.get("kakuzu_hearts", [])
 	if not hs.is_empty() and not clan() in ["akimichi", "aburame", "inuzuka"]:
-		var nm = {"katon": "Ateş", "fuuton": "Rüzgâr", "raiton": "Şimşek", "suiton": "Su", "doton": "Toprak"}
-		return {"label": "Kalpler: " + ", ".join(hs.map(func(h): return nm.get(h, h))), "v": float(hs.size()), "max": float(HEART_MAX), "col": Color(0.75, 0.15, 0.2)}
+		var nm = {"katon": "$combat_fire$", "fuuton": "$clans_wind$", "raiton": "$clans_lightning$", "suiton": "$combat_water$", "doton": "$combat_earth$"}
+		return {"label": "$clans_hearts$" + ", ".join(hs.map(func(h): return nm.get(h, h))), "v": float(hs.size()), "max": float(HEART_MAX), "col": Color(0.75, 0.15, 0.2)}
 	match clan():
 		"akimichi":
-			return {"label": "Kalori", "v": float(pr.get("kalori", KALORI_MAX)), "max": KALORI_MAX, "col": Color(1.0, 0.62, 0.2)}
+			return {"label": "$clans_calories$", "v": float(pr.get("kalori", KALORI_MAX)), "max": KALORI_MAX, "col": Color(1.0, 0.62, 0.2)}
 		"aburame":
 			return {"label": "Kikaichū", "v": float(pr.get("kikaichu", KOLONI_MAX)), "max": KOLONI_MAX, "col": Color(0.35, 0.55, 0.3)}
 		"hozuki":
-			return {"label": "Su", "v": float(pr.get("su", SU_MAX)), "max": SU_MAX, "col": Color(0.35, 0.7, 1.0)}
+			return {"label": "$combat_water$", "v": float(pr.get("su", SU_MAX)), "max": SU_MAX, "col": Color(0.35, 0.7, 1.0)}
 		"inuzuka":
 			var d = dog()
 			if d:
 				return {"label": String(pr.get("ninken_name", "Ninken")), "v": float(d.hp), "max": float(d.max_hp), "col": Color(0.92, 0.88, 0.8)}
-			return {"label": "%s (dönüyor %ds)" % [String(pr.get("ninken_name", "Ninken")), int(maxf(0.0, _dog_t))], "v": 0.0, "max": 1.0, "col": Color(0.6, 0.55, 0.5)}
+			return {"label": Lang.f("clans_spinning", {"ninken_name": String(pr.get("ninken_name", "Ninken")), "dog_t": int(maxf(0.0, _dog_t))}), "v": 0.0, "max": 1.0, "col": Color(0.6, 0.55, 0.5)}
 	return {}
 
 
@@ -63,15 +63,15 @@ static func cast_block(jid: String, j: Dictionary) -> String:
 	var pr = Game.profile
 	var jc = jutsu_clan(j)
 	if jid == "indora_no_ya" and TailedBeasts.held().size() + TailedBeasts.jarred().size() < 9:   # kanon: dokuz canavarın çakrasını emen Sasuke
-		return "Indora no Ya dokuz kuyruklu canavarın çakrasıyla yapılır (%d/9)." % (TailedBeasts.held().size() + TailedBeasts.jarred().size())
+		return Lang.f("clans_indora_no_ya_made_with", {"jarred": (TailedBeasts.held().size() + TailedBeasts.jarred().size())})
 	if jid in ["shinra_tensei", "bansho_ten_in", "tendo", "chibaku_tensei"] and Game.player and Jutsu.tendo_wait(Game.player) > 0.0:   # Tendō dolumu (kanon: en az 5 sn)
-		return "Tendō dolmadı — itme ve çekme peş peşe yapılamaz (%.1f sn)" % Jutsu.tendo_wait(Game.player)
+		return Lang.f("eyes_tendo_hasnt_recharged_push_pull", {"tendo_wait": Jutsu.tendo_wait(Game.player)})
 	if jid == "byakugo_no_in" and float(pr.get("byakugo", 0.0)) < 50.0:
-		return "Byakugō mührüne henüz yeterli chakra birikmedi (%d/50) — mühür zamanla dolar." % int(pr.get("byakugo", 0.0))
+		return Lang.f("clans_not_enough_chakra_has_gathered", {"byakugo": int(pr.get("byakugo", 0.0))})
 	if jid == "sozo_saisei" and not Buffs.has("byakugo") and float(pr.get("byakugo", 0.0)) < 30.0:
-		return "Sōzō Saisei mühürde biriken chakrayla yapılır: Byakugō açık olmalı ya da mühürde en az 30 birikim."
+		return "$clans_sozo_saisei_done_with_chakra$"
 	if MASKS.has(jid) and not MASKS[jid] in pr.get("kakuzu_hearts", []):
-		return "Bu maske için çalınmış bir %s kalbi gerek (Jiongu: Shinzō Ubai)." % Elements.NAMES.get(MASKS[jid], MASKS[jid])
+		return Lang.f("clans_stolen_heart_needed_for_this", {"jid": Elements.NAMES.get(MASKS[jid], MASKS[jid])})
 	match clan():
 		"akimichi":
 			if jc == "akimichi":
@@ -79,21 +79,21 @@ static func cast_block(jid: String, j: Dictionary) -> String:
 				if jid == "cho_modo" and Buffs.has("hap_togarashi"):
 					return ""
 				if float(pr.get("kalori", KALORI_MAX)) < need:
-					return "Kalorin yetmiyor (%d gerekli) — bir şeyler ye ya da Akimichi hapı al [Y]." % int(need)
+					return Lang.f("clans_not_enough_calories_needed_eat", {"need": int(need)})
 		"aburame":
 			if jc == "aburame" and float(pr.get("kikaichu", KOLONI_MAX)) < koloni_cost(j):
-				return "Kikaichū kolonin yetersiz — böceklerin çoğalmasını bekle."
+				return "$clans_kikaichu_colony_too_small_wait$"
 		"hozuki":
 			if jc == "hozuki" and float(pr.get("su", SU_MAX)) < su_cost(j):
-				return "Bedenindeki su azaldı — mataradan iç, yağmura ya da suya gir."
+				return "$clans_water_body_low_drink_from$"
 		"inuzuka":
 			if jid in DOG_COMBO and dog() == null:
-				return "%s yanında değil — ortak teknik köpeğinle yapılır." % String(pr.get("ninken_name", "Ninken"))
+				return Lang.f("clans_isnt_with_joint_technique_done", {"ninken_name": String(pr.get("ninken_name", "Ninken"))})
 	# Tate Eboshi (kanon): Hōzuki bir su kaynağıyla birleşip dalgayı oradan kaldırır
 	if jid == "suiton_tate_eboshi" and Game.player and not water_near(Game.player.global_position):
-		return "Tate Eboshi için yakında su olmalı (göl/deniz, yağmur ya da ıslak zemin)."
+		return "$clans_there_must_be_water_nearby$"
 	if jid == "hyoton_spears" and Game.player and not water_near(Game.player.global_position):   # Sensatsu Suishō (kanon): iğneler yakındaki sudan
-		return "Sensatsu Suishō için yakında su olmalı (göl/deniz, yağmur ya da ıslak zemin)."
+		return "$clans_there_must_be_water_nearby_2$"
 	return ""
 
 
@@ -182,10 +182,10 @@ static func pay(jid: String, j: Dictionary) -> void:
 static func on_eat() -> void:
 	if clan() == "akimichi":
 		Game.profile["kalori"] = KALORI_MAX
-		Hud.msg("Kaloriler doldu!", Color(1.0, 0.65, 0.25))
+		Hud.msg("$clans_calories_filled$", Color(1.0, 0.65, 0.25))
 	elif clan() == "hozuki":
 		Game.profile["su"] = SU_MAX
-		Hud.msg("Bedenindeki su doldu.", Color(0.4, 0.75, 1.0))
+		Hud.msg("$clans_water_body_replenished$", Color(0.4, 0.75, 1.0))
 
 
 ## Oyuncuya darbe: ateş bedendeki kikaichū'yu yakar
@@ -193,7 +193,7 @@ static func on_player_hit(info: Dictionary) -> void:
 	if clan() == "aburame" and String(info.get("element", "")) in ["katon", "yoton", "shakuton"]:
 		var pr = Game.profile
 		pr["kikaichu"] = maxf(0.0, float(pr.get("kikaichu", KOLONI_MAX)) - 12.0)
-		Combat.popup_text(Game.player.global_position + Vector3.UP * 2.4, "Böceklerin yanıyor!", Color(1.0, 0.55, 0.3))
+		Combat.popup_text(Game.player.global_position + Vector3.UP * 2.4, "$clans_insects_burning$", Color(1.0, 0.55, 0.3))
 
 
 # ------------------------------------------------------------------ Kakuzu kalpleri
@@ -204,7 +204,7 @@ static func steal_heart(tt: Node3D) -> void:
 		pr["kakuzu_hearts"] = []
 	var hs: Array = pr["kakuzu_hearts"]
 	if hs.size() >= HEART_MAX:   # dört maske doluyken yenisi eskisinin yerine geçmez: maske ancak yok edilince (kalp kırılınca) yer açılır (oyuncu 2026-12-12: seçtiği doğalar değişiyordu)
-		Hud.msg("Dört maske de dolu — bir kalp kırılmadan yenisi takılmaz.", Color(0.8, 0.5, 0.5))
+		Hud.msg("$clans_all_four_masks_full_new$", Color(0.8, 0.5, 0.5))
 		return
 	# kanon: Kakuzu her maskeye AYRI bir doğanın kalbini toplar (Katon, Fūton, Raiton, Suiton). Aynı doğadan ikinci kalp
 	# tutmaz (2026-12-16 Discord: Kumo yakınında dört kalbin dördü de Raiton olmuştu). Doğası olmayan kurbanın kalbi
@@ -214,11 +214,11 @@ static func steal_heart(tt: Node3D) -> void:
 	if not el in ["katon", "fuuton", "raiton", "suiton"]:
 		el = missing.pick_random()
 	elif el in hs:
-		Hud.msg("%s kalbi zaten göğsünde — başka bir doğanın kalbini bul (eksik: %s)." % [Elements.NAMES.get(el, el), ", ".join(missing.map(func(x): return Elements.NAMES.get(x, x)))], Color(0.8, 0.5, 0.5))
+		Hud.msg(Lang.f("clans_already_carry_heart_find_heart", {"names": Elements.NAMES.get(el, el), "names2": ", ".join(missing.map(func(x): return Elements.NAMES.get(x, x)))}), Color(0.8, 0.5, 0.5))
 		return
 	hs.append(el)
 	_masks_refresh()
-	Hud.banner("KALP ÇALINDI", "%s kalbi göğsünde atıyor (%d/%d) — maskesi uyandı" % [Elements.NAMES.get(el, el), hs.size(), HEART_MAX], Color(0.8, 0.2, 0.25))
+	Hud.banner("$clans_heart_stolen$", Lang.f("clans_heart_beating_chest_its_mask", {"names": Elements.NAMES.get(el, el), "n": hs.size(), "heart_max": HEART_MAX}), Color(0.8, 0.2, 0.25))
 	Sfx.play("heartbeat", Game.player.global_position, 1.0)
 
 
@@ -261,14 +261,14 @@ static func try_extra_life() -> bool:
 		var a = k * TAU / 10.0
 		var from = pl.global_position + Vector3(cos(a) * 1.4, randf_range(0.3, 1.8), sin(a) * 1.4)
 		WindFX.streak(func(q: float) -> Vector3: return from.lerp(pl.global_position + Vector3.UP * 1.0, q), 0.5, 0.03, Color(0.08, 0.08, 0.1, 1.0), k * 0.02, 8)
-	Hud.banner("KALP KIRILDI", "%s kalbi durdu — iplikler bedenini yeniden dikti (%d kalp kaldı)" % [Elements.NAMES.get(el, el), hs.size()], Color(0.6, 0.1, 0.12))
+	Hud.banner("$clans_heart_broken$", Lang.f("clans_heart_stopped_threads_restitched_body", {"names": Elements.NAMES.get(el, el), "n": hs.size()}), Color(0.6, 0.1, 0.12))
 	return true
 
 
 # ------------------------------------------------------------------ Akimichi hapları
 ## Akimichi hapları tükenmez, her birinin kendi bekleme süresi var (sn): kırmızı en ağır bedelli olduğu için en uzun
 const AKI_PILL_CD := {"mizu_tsutsu": 30.0, "zoketsugan": 150.0, "seishingan": 90.0, "hap_horenzai": 90.0, "hap_kare": 180.0, "hap_togarashi": 600.0}
-const AKI_PILL_NAMES := {"mizu_tsutsu": "Mizu Tsutsu (su matarası)", "zoketsugan": "Zōketsugan", "seishingan": "Seishingan", "pill": "Asker Hapı", "hap_horenzai": "Yeşil Hap (Hōrenzai)", "hap_kare": "Sarı Hap (Karē)", "hap_togarashi": "Kırmızı Hap (Tōgarashi)"}
+const AKI_PILL_NAMES := {"mizu_tsutsu": "$items_mizu_tsutsu_name$", "zoketsugan": "Zōketsugan", "seishingan": "Seishingan", "pill": "$items_pill_name$", "hap_horenzai": "$clans_green_pill_horenzai$", "hap_kare": "$clans_yellow_pill_kare$", "hap_togarashi": "$clans_red_pill_togarashi$"}
 
 
 ## Seçilebilir haplar: herkes asker hapı; Akimichi ayrıca üç renkli hap
@@ -291,7 +291,7 @@ const EXTRA_PILLS := {"zoketsugan": "res://scripts/combat/fx/zoketsugan_fx.gd", 
 static func use_extra_pill(id: String) -> void:
 	var left = aki_pill_left(id)
 	if left > 0.0:
-		Hud.msg("%s hazır değil: %d sn" % [AKI_PILL_NAMES[id], ceili(left)], Color(1, 0.75, 0.5))
+		Hud.msg(Lang.f("combat_not_ready", {"who": AKI_PILL_NAMES[id], "doku": ceili(left)}), Color(1, 0.75, 0.5))
 		return
 	if not load(EXTRA_PILLS[id]).use(Game.player):
 		return
@@ -308,7 +308,7 @@ static func next_pill() -> void:
 	var l = pill_list()
 	var i = (l.find(pill_sel()) + 1) % l.size()
 	Game.profile["pill_sel"] = l[i]
-	Hud.msg(("Seçili [Y]: %s" if l[i] == "mizu_tsutsu" else "Seçili hap: %s") % AKI_PILL_NAMES.get(l[i], l[i]), Color(1.0, 0.75, 0.4), 1.5)
+	Hud.msg(Lang.f("clans_selected_y" if l[i] == "mizu_tsutsu" else "clans_selected_pill", {"aki_pill_names": AKI_PILL_NAMES.get(l[i], l[i])}), Color(1.0, 0.75, 0.4), 1.5)
 
 
 ## Bekleme damgası kayıtlı oyun saatiyle (Aging.clock, kayıtla saklanır); eski süreç-başı damgalar ("aki_pill_cd") silinir = hazır
@@ -342,7 +342,7 @@ static func use_aki_pill() -> bool:
 		return false
 	var left = aki_pill_left(id)
 	if left > 0.0:
-		Hud.msg("%s hazır değil: %d sn" % [AKI_PILL_NAMES[id], ceili(left)], Color(1, 0.75, 0.5))
+		Hud.msg(Lang.f("combat_not_ready", {"who": AKI_PILL_NAMES[id], "doku": ceili(left)}), Color(1, 0.75, 0.5))
 		return true
 	if Buffs.has(id):
 		return true
@@ -351,29 +351,29 @@ static func use_aki_pill() -> bool:
 	match stage:
 		0:
 			Game.profile["kalori"] = KALORI_MAX
-			Buffs.add("hap_horenzai", 30.0, {"melee": 1.25, "_name": "Yeşil Hap (Hōrenzai)", "_desc": "kalori doldu, güç artar"})
-			Hud.banner("HŌRENZAI", "Yeşil hap: kaloriler doldu, güç artıyor", Color(0.4, 0.85, 0.35))
+			Buffs.add("hap_horenzai", 30.0, {"melee": 1.25, "_name": "$clans_green_pill_horenzai$", "_desc": "$clans_calories_filled_power_rises$"})
+			Hud.banner("HŌRENZAI", "$clans_green_pill_calories_filled_power$", Color(0.4, 0.85, 0.35))
 			FX.aura(pl, Color(0.4, 0.9, 0.35), 1.2)
 		1:
-			Buffs.add("hap_kare", 30.0, {"melee": 1.5, "armor": 0.8, "_name": "Sarı Hap (Karē)", "_desc": "yağ chakraya dönüşür; beden yıpranır"})
-			Hud.banner("KARĒ", "Sarı hap: yağ chakraya dönüşüyor — beden yıpranıyor", Color(1.0, 0.85, 0.25))
+			Buffs.add("hap_kare", 30.0, {"melee": 1.5, "armor": 0.8, "_name": "$clans_yellow_pill_kare$", "_desc": "$clans_fat_turns_into_chakra_body$"})
+			Hud.banner("KARĒ", "$clans_yellow_pill_fat_turning_into$", Color(1.0, 0.85, 0.25))
 			FX.aura(pl, Color(1.0, 0.85, 0.3), 1.4)
 		2:
 			# kırmızı hap: bütün yağ chakraya dönüşür — Kelebek Modu; bittiğinde beden ölümün eşiğine gelir
 			# bedel hap etkisi BİTİNCE (Buffs süresi: duraklatmada işlemez); can yalnız düşer, asla yükselmez (%3 iken %10'a çıkıyordu).
 			# Ölüm / kayıt değişimi / soy devri buff'ı siler: bedel yeni bedene düşmez
 			var prof: Dictionary = Game.profile
-			Buffs.add("hap_togarashi", 30.0, {"_name": "Kırmızı Hap (Tōgarashi)", "_desc": "Kelebek Modu; sonunda beden tükenir", "_on_end": func():
+			Buffs.add("hap_togarashi", 30.0, {"_name": "$clans_red_pill_togarashi$", "_desc": "$clans_butterfly_mode_body_spent_at$", "_on_end": func():
 				if not is_instance_valid(pl) or pl != Game.player or not is_same(prof, Game.profile) or pl.hp <= 0.0:
 					return
 				pl.hp = minf(pl.hp, maxf(1.0, pl.max_hp * 0.1))
 				Game.profile["kalori"] = 0.0
 				Buffs.caster = null   # bedel oyuncunun (o karede başkası jutsu atıyor olsa da)
-				Buffs.add("aki_tukenme", 90.0, {"melee": 0.5, "speed": 0.7, "_name": "Tükenmiş Beden", "_desc": "kırmızı hap bedeni sıfırladı"})
-				Hud.msg("Kırmızı hapın bedeli: beden tükendi, zayıf düştün.", Color(1.0, 0.45, 0.4), 5.0)})
+				Buffs.add("aki_tukenme", 90.0, {"melee": 0.5, "speed": 0.7, "_name": "$clans_spent_body$", "_desc": "$clans_red_pill_reset_body$"})
+				Hud.msg("$clans_price_red_pill_body_spent$", Color(1.0, 0.45, 0.4), 5.0)})
 			if pl.has_signal("died"):
 				pl.died.connect(func(): Buffs.remove("hap_togarashi"), CONNECT_ONE_SHOT)
-			Hud.banner("TŌGARASHI", "Kırmızı hap: bütün kaloriler chakraya döndü — Kelebek Modu!", Color(1.0, 0.3, 0.25))
+			Hud.banner("TŌGARASHI", "$clans_red_pill_all_calories_turned$", Color(1.0, 0.3, 0.25))
 			Jutsu.execute(pl, "cho_modo", null)
 	Sfx.play("heal", pl.global_position, 0.7)
 	return true
@@ -476,7 +476,7 @@ static func tick(dt: float) -> void:
 				if _dog_t <= 0.0:
 					_dog_t = NINKEN_RESPAWN
 					if pr.get("_dog_seen", false):
-						Hud.msg("%s yaralandı — dinlenip %d sn sonra yanına döner." % [pr["ninken_name"], int(NINKEN_RESPAWN)], Color(0.9, 0.8, 0.6))
+						Hud.msg(Lang.f("clans_was_wounded_will_rest_return", {"ninken_name": pr["ninken_name"], "ninken_respawn": int(NINKEN_RESPAWN)}), Color(0.9, 0.8, 0.6))
 					else:
 						_dog_t = 0.5
 				_dog_t -= dt

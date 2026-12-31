@@ -45,7 +45,7 @@ static func build(parent: Node3D, v: Dictionary) -> void:
 	await WL.build(b, v)
 	# Kazekage konutu (elle 3B) + oyun noktaları eski yerlerinde
 	KZ.place(b)
-	LazyFx.g("KageHall").door(b, 0, -62.0, 4.0, "suna", "[F] Gir: Kazekage Ofisi (Kazekage ile görüş, görevler)", 6.0)
+	LazyFx.g("KageHall").door(b, 0, -62.0, 4.0, "suna", "$places_f_enter_kazekage_office_meet$", 6.0)
 	LazyFx.g("KageHall").plaza(b, {"vid": "suna", "front": -70.0, "hw": 34.0, "depth": 48.0, "climate": "desert", "stone": Color(0.86, 0.74, 0.56),
 		"trim": Color(0.66, 0.52, 0.36), "acc": Color(0.16, 0.45, 0.38), "gate": Color(0.62, 0.48, 0.32), "kanji": "風",
 		"terrace_h": 4.0, "terrace_w": 24.0, "terrace_d": 0.6})
@@ -62,7 +62,7 @@ static func build(parent: Node3D, v: Dictionary) -> void:
 			continue
 		var p := Vector3(sin(deg_to_rad(a)) * 95.0, 0, cos(deg_to_rad(a)) * 95.0)
 		DS.stall(c, p, -deg_to_rad(a), k, srng)
-	b.interact(Vector3(0, 0, 95), 6, "shop_items", "[F] Suna Pazarı")
+	b.interact(Vector3(0, 0, 95), 6, "shop_items", "$places_f_suna_market$")
 	await BS._yield()
 	# plan: bölge yerleri (yapı alanlarına / kapı caddelerine düşmesin), ev dolgusundan boş tutulur
 	var clear: Array = BS._site_clear(v)

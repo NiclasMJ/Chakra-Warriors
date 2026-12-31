@@ -1,14 +1,15 @@
 """Oyuncu rehberi üretici (İngilizce, Trello kartları için): oyunun kendi verisinden.
 python tools/guide_gen.py  ->  Trello/clans_en.md, Trello/paths_en.md, Trello/jutsu_sources_en.md
 Klanlar: data/clans.json + klan teknikleri (jutsu.json learn/clan). Yollar: scripts/core/legend_paths.gd PATHS.
-Türkçe metinler data/i18n/en.json ile çevrilir (yoksa Türkçe kalır ve sonda listelenir)."""
+Yazılar data/localization/english/*.yml'den gelir (karşılığı olmayan Türkçe metin sonda listelenir)."""
 import json, os, re, collections
+import loc
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 G = os.path.join(ROOT, 'godot')
 OUT = os.path.join(ROOT, 'Trello')
 os.makedirs(OUT, exist_ok=True)
-EN = json.load(open(os.path.join(G, 'data/i18n/en.json'), encoding='utf-8'))
+EN = {tr: loc.load('english').get(k, '') for k, tr in loc.load('turkish').items()}   # anahtarsız kalan değerler için
 J = {k: v for k, v in json.load(open(os.path.join(G, 'data/jutsu.json'), encoding='utf-8')).items() if not k.startswith('_')}
 C = json.load(open(os.path.join(G, 'data/clans.json'), encoding='utf-8'))
 missing = set()
@@ -24,7 +25,7 @@ BONUS = {'melee': 'melee damage', 'jutsu': 'jutsu power', 'chakra': 'max chakra'
 
 
 def tr(s):
-    s = str(s or '')
+    s = loc.text(s, 'english')
     if not s:
         return ''
     if s in EN and EN[s]:

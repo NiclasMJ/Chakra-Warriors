@@ -149,7 +149,7 @@ class Hamam extends Node:
 
 	func yut() -> void:
 		yutuldu = true
-		Combat.popup_text(yer + Vector3.UP * 4.6, "Kurbağanın midesinde!", Color(1, 0.7, 0.3))
+		Combat.popup_text(yer + Vector3.UP * 4.6, "$combat_toads_stomach$", Color(1, 0.7, 0.3))
 		Sfx.play("water", yer, 0.6)
 		for e in canli():
 			if e is Player:

@@ -53,7 +53,7 @@ static func _heykel_ogret() -> void:
 	if "kuchiyose_gedo_mazo" in ln or not can_revive():
 		return
 	Progress.learn("kuchiyose_gedo_mazo", false)
-	Hud.banner("GEDŌ MAZŌ", LazyFx.g("Lang").t("Dokuz canavar da heykelinde. Kuchiyose: Gedō Mazō ile heykeli çağır, dibinde [F]: On Kuyruk'u dirilt."), Color(0.85, 0.7, 1.0))
+	Hud.banner("GEDŌ MAZŌ", LazyFx.g("Lang").t("$world_all_nine_beasts_statue_summon_kuchiyose$"), Color(0.85, 0.7, 1.0))
 
 
 ## Toplayan: hayatta, kayıp değil, Rinnegan'ı duruyor
@@ -120,7 +120,7 @@ static func world_tick() -> void:
 		if String(d["by"]) != "":
 			var old = WorldPeople.get_p(String(d["by"]))
 			if not (d["mazo"] as Array).is_empty():
-				WorldNews.headline("%s artık Gedō Mazō'yu tutamıyor; heykele mühürlü %d canavar zincirlerinden kurtulup inlerine döndü." % [String(old.get("name", "Heykelin sahibi")), (d["mazo"] as Array).size()], Color(0.8, 0.9, 1.0))
+				WorldNews.headline(Lang.f("world_can_no_longer_hold_gedo", {"who": String(old.get("name", "$world_owner_statue$")), "mazo": (d["mazo"] as Array).size()}), Color(0.8, 0.9, 1.0))
 			_release()
 			d["by"] = ""
 			d["stage"] = ""
@@ -164,15 +164,15 @@ static func _into_mazo(p: Dictionary, id: String) -> void:
 	d["stage"] = "gather"
 	var n = (d["mazo"] as Array).size()
 	var bn = TailedBeasts._bname(id)
-	WorldAmbition._crime(p, "%s'yi Gedō Mazō'ya mühürledi (%d/9)" % [bn, n])
-	var text = "%s, %s'yi Gedō Mazō'ya mühürledi. Heykelin dokuz gözünden %d'i açıldı." % [String(p["name"]), bn, n]
+	WorldAmbition._crime(p, Lang.f("world_sealed_into_gedo_mazo_9", {"text": bn, "n": n}))
+	var text = Lang.f("world_sealed_into_gedo_mazo_statues", {"who": Lang.who(p), "text": bn, "n": n})
 	WorldNews.headline(text, Color(0.85, 0.5, 0.9))
 	if n == 1 or n >= 6:
 		Hud.banner("GEDŌ MAZŌ", text, Color(0.8, 0.45, 0.9))
 		Journal.add(text, "milestone")
 	if n >= NINE.size() and String(p.get("id", "")) == "player":
 		_heykel_ogret()
-		Hud.msg(LazyFx.g("Lang").t("Dokuz canavar da heykelinde. Kuchiyose: Gedō Mazō ile heykeli çağır, dibinde [F]: On Kuyruk'u dirilt."), Color(0.85, 0.7, 1.0), 10.0)
+		Hud.msg(LazyFx.g("Lang").t("$world_all_nine_beasts_statue_summon_kuchiyose$"), Color(0.85, 0.7, 1.0), 10.0)
 
 
 static func _announce_revive(p: Dictionary) -> void:
@@ -183,11 +183,11 @@ static func _announce_revive(p: Dictionary) -> void:
 	d["z"] = at.z
 	d["stage"] = "revive"
 	d["at"] = Aging.clock() + REVIVE_LEAD
-	var text = "Dokuz canavarın dokuzu da %s'nin elinde. Gedō Mazō'nun bütün gözleri açıldı; On Kuyruk dirilmek üzere." % String(p["name"])
+	var text = Lang.f("world_all_nine_nine_beasts_hands", {"who": Lang.who(p)})
 	WorldNews.headline(text, Color(1.0, 0.35, 0.35))
-	Hud.banner("DOKUZ CANAVAR TOPLANDI", text, Color(1.0, 0.3, 0.3))
+	Hud.banner("$world_nine_beasts_gathered$", text, Color(1.0, 0.3, 0.3))
 	Journal.add(text, "milestone")
-	_mark("Olay: On Kuyruk'un dirilişi")
+	_mark("$world_event_revival_ten_tails$")
 
 
 static func _mark(label: String) -> void:
@@ -197,7 +197,7 @@ static func _mark(label: String) -> void:
 
 
 static func _unmark() -> void:
-	if Game.profile.has("waypoint") and String(Game.profile["waypoint"][3]).begins_with("Olay: On Kuyruk"):
+	if Game.profile.has("waypoint") and Lang.src(String(Game.profile["waypoint"][3])).begins_with("Olay: On Kuyruk"):
 		Game.profile.erase("waypoint")
 		Game.profile["track"] = ""
 
@@ -233,7 +233,7 @@ static func cikar(id: String) -> void:
 		_unmark()
 		d["stage"] = "gather"
 		d["at"] = 0.0
-		Hud.banner("DİRİLİŞ DURDU", LazyFx.g("Lang").t("Heykelden bir canavar söküldü: On Kuyruk eksik kaldı, diriliş bozuldu."), Color(0.7, 0.95, 0.75))
+		Hud.banner("$world_revival_stopped$", LazyFx.g("Lang").t("$world_beast_torn_out_statue_ten_tails$"), Color(0.7, 0.95, 0.75))
 
 
 ## Kaydı bir yerde kalmış canavar (yarıda kesilen sahne, eski kayıt): durumu bir sahibi gösteriyor ama o sahip yok. Kimsede olmayan inine döner.
@@ -269,7 +269,7 @@ static func _kayip_ara() -> void:
 		if kayip:
 			_sal(id)
 			(d["mazo"] as Array).erase(id)
-			WorldNews.headline(LazyFx.g("Lang").t("%s yeniden ininde görüldü.") % TailedBeasts._bname(id), Color(0.8, 0.9, 1.0))
+			WorldNews.headline(Lang.tf("world_has_seen_back_lair", {"beast": TailedBeasts._bname(id)}), Color(0.8, 0.9, 1.0))
 
 
 # ------------------------------------------------------------------ her kare
@@ -340,7 +340,7 @@ static func _revive() -> void:
 	var d = D()
 	var p = collector()
 	if p.is_empty():
-		WorldNews.headline("Gedō Mazō'nun sahibi diriliş tamamlanmadan öldü; dokuz canavar zincirlerinden kurtulup inlerine döndü.", Color(0.8, 0.9, 1.0))
+		WorldNews.headline("$world_owner_gedo_mazo_died_before$", Color(0.8, 0.9, 1.0))
 		_release()
 		_unmark()
 		d["stage"] = ""
@@ -352,12 +352,12 @@ static func _revive() -> void:
 	d["strikes"] = 0
 	d["hit"] = []
 	d["at"] = Aging.clock() + STRIKE_GAP * 0.5
-	WorldAmbition._crime(p, "On Kuyruk'u diriltti")
-	var text = "On Kuyruk dirildi. %s onu köylerin üstüne sürüyor; durdurulmazsa Tanrı Ağacı'na dönüşecek." % String(p["name"])
+	WorldAmbition._crime(p, "$world_revived_ten_tails$")
+	var text = Lang.f("world_ten_tails_was_revived_driving", {"who": Lang.who(p)})
 	WorldNews.headline(text, Color(1.0, 0.3, 0.3))
-	Hud.banner("ON KUYRUK DİRİLDİ", text, Color(1.0, 0.25, 0.25))
+	Hud.banner("$world_ten_tails_revived$", text, Color(1.0, 0.25, 0.25))
 	Journal.add(text, "milestone")
-	_mark("Olay: On Kuyruk")
+	_mark("$world_event_ten_tails$")
 	if Game.world and Game.world.env:
 		Game.world.env.add_shake(1.0)
 	Sfx.play("roar", null, 0.8, 0.45)
@@ -406,7 +406,7 @@ static func _sync_actor(mine: bool) -> void:
 		actor = _spawn_jubi(site())
 		if mine:
 			actor.make_ally(Game.player, 1.0e9)
-			actor.display_name = "Jūbi (emrinde)"
+			actor.display_name = "$beasts_jubi_under_command$"
 
 
 # ------------------------------------------------------------------ 3. patron: köyleri yıkar
@@ -435,7 +435,7 @@ static func _strike() -> void:
 	var vid = String(vids[0])
 	var vn = WorldPeople.vname(vid)
 	if randf() < _alliance_p():
-		_stopped("alliance", "On Kuyruk %s'e yürürken beş köyün birleşik ordusu yolunu kesti." % vn)
+		_stopped("alliance", Lang.f("world_as_ten_tails_marched_combined", {"village": vn}))
 		return
 	var v = Game.village(vid)
 	var c = Vector2(v["x"], v["y"])
@@ -452,7 +452,7 @@ static func _strike() -> void:
 	defs.shuffle()
 	var fallen = 0
 	for q in defs.slice(0, randi_range(6, 9)):
-		WorldPeople._die(q, "On Kuyruk %s'e saldırdığında köyünü savunurken öldü" % vn)
+		WorldPeople._die(q, Lang.f("world_died_defending_their_village_when", {"village": vn}))
 		fallen += 1
 	var kage_dead = false
 	if randf() < 0.6 and not (Kage.is_kage() and vid == Progress.home()):
@@ -462,12 +462,11 @@ static func _strike() -> void:
 	(d["hit"] as Array).append(vid)
 	d["at"] = now + STRIKE_GAP
 	var left = STRIKES_TO_TREE - int(d["strikes"])
-	var text = "On Kuyruk %s'i vurdu: köyün yarısı yıkıntı, %d ninja öldü%s. %s" % [vn, fallen, ", Kage de aralarında" if kage_dead else "",
-		"Durdurulmazsa %d köy sonra Tanrı Ağacı'na dönüşecek." % left if left > 0 else "Artık kök salmaya hazırlanıyor."]
+	var text = Lang.f("world_ten_tails_struck_half_village", {"village": vn, "fallen": fallen, "kage_dead": "$world_kage_among_them$" if kage_dead else "", "left": Lang.f("world_if_not_stopped_will_turn", {"left": left}) if left > 0 else "$world_now_preparing_take_root$"})
 	var finish = func() -> void:
-		WorldAssault._add_ruin(vid, ruin_at, minf(vr * 0.5, 190.0), "On Kuyruk")
-		WorldAssault._announce(vid, "ON KUYRUK %s'DE" % vn.to_upper(), text)
-		_mark("Olay: On Kuyruk")
+		WorldAssault._add_ruin(vid, ruin_at, minf(vr * 0.5, 190.0), "$world_ten_tails$")
+		WorldAssault._announce(vid, Lang.f("world_ten_tails_at", {"village": vn.to_upper()}), text)
+		_mark("$world_event_ten_tails$")
 		if WorldAssault._player_in(vid, 1.6) and Game.world and Game.world.env:
 			Game.world.env.add_shake(2.0)
 			Game.world.env.screen_flash(0.8)
@@ -482,7 +481,7 @@ static func _strike() -> void:
 	actor.facing = atan2(to_v.x, to_v.z)
 	if is_instance_valid(actor.rig):
 		actor.rig.rotation.y = actor.facing
-	Hud.banner("ON KUYRUK KAPIDA", "%s'in kapısının dışında belirdi. Ağzında dev bir Bijūdama toplanıyor!" % vn, Color(0.75, 0.6, 1.0))
+	Hud.banner("$world_ten_tails_at_gate$", Lang.f("world_has_appeared_outside_gate_colossal", {"village": vn}), Color(0.75, 0.6, 1.0))
 	Sfx.play("roar", null, 1.0, 0.5)
 	Game.world.env.add_shake(1.2)
 	var beast = actor
@@ -505,13 +504,13 @@ static func _stopped(how: String, text: String) -> void:
 	var p = collector()
 	_release()
 	if how == "alliance" and not p.is_empty():
-		WorldPeople._die(p, "Birleşik ordu On Kuyruk'u durdururken öldürüldü", true)
+		WorldPeople._die(p, "$world_was_killed_while_combined_army$", true)
 		var be = WorldPeople.bingo_of(p)
 		if not be.is_empty():
 			be["status"] = "dead"
-	text += " Dokuz canavar zincirlerinden kurtulup inlerine döndü."
+	text += "$world_nine_beasts_broke_free_their$"
 	WorldNews.headline(text, Color(0.75, 0.95, 0.8))
-	Hud.banner("ON KUYRUK DURDURULDU", text, Color(0.7, 0.95, 0.75))
+	Hud.banner("$world_ten_tails_stopped$", text, Color(0.7, 0.95, 0.75))
 	Journal.add(text, "milestone")
 	if how == "player":
 		Progress.add_xp(30000)
@@ -531,18 +530,18 @@ static func seal_dialog(b: TailedBeast) -> void:
 	var opts = []
 	if b.ally_owner == Game.player:
 		return
-	opts.append({"label": "Canavarları çekip çıkar", "tip": "Dokuz canavarın chakrasını On Kuyruk'tan söker, hepsini serbest bırakırsın. Kabuk dağılır.", "cb": func():
+	opts.append({"label": "$world_pull_out_beasts$", "tip": "$world_rip_chakra_nine_beasts_out$", "cb": func():
 		if is_instance_valid(b):
 			b.sealed_away(null)
 		actor = null
 		guard = null
-		_stopped("player", "On Kuyruk diz çöktü; içindeki dokuz canavar tek tek çekilip çıkarıldı.")})
+		_stopped("player", "$world_ten_tails_knelt_nine_beasts$")})
 	if Progress.has_eye("rinnegan") and "rikudo_jubi_kyuin" in Game.profile.get("learned", []):
-		opts.append({"label": "Rikudō Jūbi Kyūin — kendi bedenine çek", "tip": "On Kuyruk'un jinchūrikisi olursun: Altı Yol'un gücü, yaşlanmayan beden.", "cb": func():
+		opts.append({"label": "$world_rikudo_jubi_kyuin_draw_into$", "tip": "$world_become_ten_tails_jinchuriki_power$", "cb": func():
 			if is_instance_valid(b):
 				b.sealed_away(Game.player)
 			absorbed()})
-	Hud.dialog("Jūbi — On Kuyruk", "On Kuyruk diz çökmüş, içindeki dokuz canavarın chakrası ayrışıyor. Ne yapacaksın?", opts)
+	Hud.dialog("$misc_jubi_ten_tails$", "$world_ten_tails_kneeling_chakra_nine$", opts)
 	d["at"] = Aging.clock() + 120.0
 
 
@@ -557,11 +556,11 @@ static func _plant() -> void:
 	if is_instance_valid(actor):
 		actor.sealed_away(null)
 	actor = null
-	var text = "On Kuyruk kök saldı: Tanrı Ağacı göğe yükseliyor ve ay kızarmaya başladı. Ağaç kesilmezse Mugen Tsukuyomi bütün dünyayı sonsuz rüyaya hapsedecek."
+	var text = "$world_ten_tails_took_root_divine$"
 	WorldNews.headline(text, Color(1.0, 0.3, 0.3))
-	Hud.banner("TANRI AĞACI", text, Color(1.0, 0.25, 0.3))
+	Hud.banner("$world_divine_tree$", text, Color(1.0, 0.25, 0.3))
 	Journal.add(text, "milestone")
-	_mark("Olay: On Kuyruk — Tanrı Ağacı")
+	_mark("$world_event_ten_tails_divine_tree$")
 	if Game.world and Game.world.env:
 		Game.world.env.add_shake(1.6)
 
@@ -581,7 +580,7 @@ static func _sync_tree() -> void:
 	if Aging.clock() >= float(d.get("ally_t", 0.0)):
 		d["ally_t"] = Aging.clock() + 300.0
 		if dist > GUARD_R * 2.0 and randf() < _alliance_p() * 0.5:
-			_stopped("alliance", "Beş köyün birleşik ordusu Tanrı Ağacı'nı kesti.")
+			_stopped("alliance", "$world_combined_army_five_villages_cut$")
 			return
 	# bekçi
 	if guard != null and not is_instance_valid(guard):
@@ -592,13 +591,13 @@ static func _sync_tree() -> void:
 			if d.get("guard_on", false):
 				d["guard_on"] = false
 				guard = null
-				_stopped("player", "Tanrı Ağacı'nın dibindeki On Kuyruk jinchūrikisi öldürüldü; ağaç kurudu.")
+				_stopped("player", "$world_ten_tails_jinchuriki_at_foot$")
 				return
 			d["guard"] = "beast"   # başka yerde öldü: ağacı On Kuyruk'un kendisi bekler
 		elif guard == null and dist < GUARD_R and not Missions.quiet():
 			var a = WorldPeople.arch_of(p)
 			Stats.npc_ninja(a, int(p["level"]) + 60)
-			a["name"] = "%s — On Kuyruk Jinchūriki" % String(p["name"])
+			a["name"] = Lang.f("world_ten_tails_jinchuriki", {"who": Lang.who(p)})
 			a["respawn"] = false
 			var js: Array = (a.get("jutsu", []) as Array).duplicate()
 			for j in ["gudodama", "chibaku_tensei"]:
@@ -613,11 +612,11 @@ static func _sync_tree() -> void:
 			e.home = q
 			guard = e
 			d["guard_on"] = true
-			Hud.banner(String(a["name"]).to_upper(), "Ağacın dibinde bekliyor. Onu durdurmadan ağaç kesilemez.", Color(1.0, 0.3, 0.3))
+			Hud.banner(String(a["name"]).to_upper(), "$world_waiting_at_foot_tree_tree$", Color(1.0, 0.3, 0.3))
 	else:
 		if guard == null and dist < SHOW_R:
 			guard = _spawn_jubi(s + Vector3(0, 0, 170.0))
-			guard.display_name = "Jūbi — Tanrı Ağacı'nın bekçisi"
+			guard.display_name = "$world_jubi_guardian_divine_tree$"
 		elif guard != null and dist > SHOW_R * 1.3 and not guard.aggro and not guard.subdued:
 			guard.queue_free()
 			guard = null
@@ -634,10 +633,10 @@ static func _moon() -> void:
 	_tint(0.05 + 0.2 * k)
 	Hud.doom("MUGEN TSUKUYOMI  %d:%02d" % [int(maxf(rem, 0.0)) / 60, int(maxf(rem, 0.0)) % 60])
 	var w = int(d.get("warn", 0))
-	for i in [[600.0, 1, "Ay yarı yarıya kızardı. Tanrı Ağacı kesilmezse on dakika sonra Mugen Tsukuyomi."], [300.0, 2, "Ay kan kırmızı. Beş dakika kaldı."], [60.0, 3, "Tomurcuk açılıyor. Son bir dakika."]]:
+	for i in [[600.0, 1, "$world_moon_has_turned_half_red$"], [300.0, 2, "$world_moon_blood_red_five_minutes$"], [60.0, 3, "$world_bud_opening_one_last_minute$"]]:
 		if rem <= float(i[0]) and w < int(i[1]):
 			d["warn"] = int(i[1])
-			Hud.banner("MUGEN TSUKUYOMI YAKLAŞIYOR", String(i[2]), Color(1.0, 0.25, 0.25))
+			Hud.banner("$world_mugen_tsukuyomi_approaching$", String(i[2]), Color(1.0, 0.25, 0.25))
 			WorldNews.headline(String(i[2]), Color(1.0, 0.35, 0.35))
 			break
 	if rem <= 0.0:
@@ -662,7 +661,7 @@ static func _dream() -> void:
 	var pl = Game.player
 	pl.velocity = Vector3.ZERO
 	pl.input_locked = 1.0e9
-	Hud.banner("MUGEN TSUKUYOMI", "Ay kızıla döndü ve gökyüzündeki göz açıldı. Tanrı Ağacı'nın kökleri herkesi tek tek sarıp kozasına aldı.", Color(1.0, 0.25, 0.25))
+	Hud.banner("MUGEN TSUKUYOMI", "$world_moon_turned_red_eye_sky$", Color(1.0, 0.25, 0.25))
 	Sfx.play("roar", null, 0.6, 0.4)
 	await pl.get_tree().create_timer(4.5).timeout
 	if not is_instance_valid(pl) or Game.player != pl:
@@ -674,7 +673,7 @@ static func _dream() -> void:
 	await Interiors.inst._fade(0.0, 2.5)
 	pl.input_locked = 0.0
 	_ending = false
-	Hud.banner("UYANIŞ", "%d yıl sonra kozalar çürüdü ve açıldı. Herkes o yılları rüyada geçirdi; dünya eskisi gibi değil." % yrs, Color(0.85, 0.85, 1.0))
+	Hud.banner("$world_awakening$", Lang.f("world_after_years_cocoons_rotted_opened", {"yrs": yrs}), Color(0.85, 0.85, 1.0))
 
 
 ## Rüyanın sonu: dünya saati ilerler, ağaç kurur, canavarlar serbest kalır. Dönüş: geçen yıl
@@ -686,7 +685,7 @@ static func _wake() -> int:
 	pr["clock"] = Aging.clock() + yrs * Aging.YEAR
 	var p = collector()
 	if not p.is_empty():
-		WorldPeople._die(p, "Tanrı Ağacı'yla birlikte kurudu", true)
+		WorldPeople._die(p, "$world_withered_along_with_divine_tree$", true)
 		var be = WorldPeople.bingo_of(p)
 		if not be.is_empty():
 			be["status"] = "dead"
@@ -696,7 +695,7 @@ static func _wake() -> int:
 		if v.is_empty() or vid in d["hit"]:
 			continue
 		var c = Vector2(v["x"], v["y"])
-		WorldAssault._add_ruin(vid, Game.from_map(c + WorldAssault._gate_dir(vid) * float(v["r"]) * 0.4), minf(float(v["r"]) * 0.35, 130.0), "Tanrı Ağacı'nın kökleri")
+		WorldAssault._add_ruin(vid, Game.from_map(c + WorldAssault._gate_dir(vid) * float(v["r"]) * 0.4), minf(float(v["r"]) * 0.35, 130.0), "$world_roots_divine_tree$")
 	d["stage"] = ""
 	d["by"] = ""
 	d["strikes"] = 0
@@ -708,9 +707,9 @@ static func _wake() -> int:
 	pl.hp = pl.max_hp
 	pl.chakra = pl.max_chakra
 	pl.rebuild_model()   # geçen yıllar yüzünde
-	var text = "Mugen Tsukuyomi %d yıl sürdü. Tanrı Ağacı kurudu, dokuz canavar inlerine döndü; köyler köklerin altından yeniden kuruluyor." % int(yrs)
+	var text = Lang.f("world_mugen_tsukuyomi_lasted_years_divine", {"yrs": int(yrs)})
 	WorldNews.headline(text, Color(0.85, 0.85, 1.0))
-	Journal.add("Ay kızardı ve %d yılımı bir rüyanın içinde geçirdim. Uyandığımda dünya yaşlanmıştı." % int(yrs), "milestone")
+	Journal.add(Lang.f("world_moon_turned_red_i_spent", {"yrs": int(yrs)}), "milestone")
 	Game.save_soon()
 	return int(yrs)
 
@@ -742,22 +741,22 @@ static func revive_why() -> String:
 		return ""
 	var L = LazyFx.g("Lang")
 	if got.size() >= NINE.size():
-		return "" if Progress.has_eye("rinnegan") else L.t("On Kuyruk'u diriltmek için Rinnegan takılı olmalı.")
+		return "" if Progress.has_eye("rinnegan") else L.t("$world_need_rinnegan_equipped_revive_ten_tails$")
 	var yok: Array = []
 	for id in NINE:
 		if id in got:
 			continue
 		var st := String(TailedBeasts.beasts().get(id, {}).get("state", "wild"))
-		var yer: String = L.t({"host": "bir taşıyıcının içinde", "aka_seal": "Akatsuki'nin mühür töreninde", "mazo": "Akatsuki'nin heykelinde", "captured_org": "Akatsuki'nin elinde", "jubi_mine": "On Kuyruk'un içinde",
-			"jubi": "On Kuyruk'un içinde", "jubi_host": "On Kuyruk'la birlikte senin içinde"}.get(st, "serbest, ininde"))
+		var yer: String = L.t({"host": "$world_inside_jinchuriki$", "aka_seal": "$world_akatsukis_sealing_ritual$", "mazo": "$world_akatsukis_statue$", "captured_org": "$world_held_akatsuki$", "jubi_mine": "$world_inside_ten_tails$",
+			"jubi": "$world_inside_ten_tails$", "jubi_host": "$world_inside_ten_tails_2$"}.get(st, "$world_free_lair$"))
 		yok.append("%s (%s)" % [TailedBeasts._bname(id), yer])
-	return L.t("On Kuyruk için dokuz canavar gerekir, sende %d tane var. Eksik: %s.") % [got.size(), ", ".join(yok)]
+	return Lang.tf("world_ten_tails_needs_nine_beasts_have", {"n": got.size(), "yok": ", ".join(yok)})
 
 
 ## Gedō Mazō dokuz gözü açıkken: heykel On Kuyruk'a dönüşür (oyuncunun emrinde)
 static func player_revive(it: Dictionary) -> void:
 	if not can_revive():
-		Hud.msg("Diriliş için Rinnegan ve dokuz canavar gerekli (mühür kabında, kendi içinde ya da Mangekyō ile boyun eğdirilmiş).", Color(1.0, 0.6, 0.5))
+		Hud.msg("$world_revival_needs_rinnegan_all_nine$", Color(1.0, 0.6, 0.5))
 		return
 	var d = D()
 	var statue = it.get("statue")
@@ -795,16 +794,16 @@ static func player_revive(it: Dictionary) -> void:
 	d["z"] = at.z
 	actor = _spawn_jubi(at)
 	actor.make_ally(Game.player, 1.0e9)
-	actor.display_name = "Jūbi (emrinde)"
+	actor.display_name = "$beasts_jubi_under_command$"
 	actor.rig.scale = Vector3.ONE * 0.05
 	actor.rig.create_tween().tween_property(actor.rig, "scale", Vector3.ONE, 2.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	if Game.world and Game.world.env:
 		Game.world.env.add_shake(2.0)
 	Sfx.play("roar", at, 1.0, 0.45)
-	var text = "Gedō Mazō'nun dokuz gözü açıldı ve heykel On Kuyruk'a dönüştü. Rikudō Jūbi Kyūin ile onu bedenine çekebilirsin."
-	Hud.banner("ON KUYRUK DİRİLDİ", text, Color(0.85, 0.75, 1.0))
-	Journal.add("Dokuz canavarı Gedō Mazō'da birleştirip On Kuyruk'u dirilttim.", "milestone")
-	WorldNews.headline("%s On Kuyruk'u diriltti. Beş köy alarmda." % String(Game.profile.get("name", "Bir ninja")), Color(1.0, 0.4, 0.4))
+	var text = "$world_nine_eyes_gedo_mazo_opened$"
+	Hud.banner("$world_ten_tails_revived$", text, Color(0.85, 0.75, 1.0))
+	Journal.add("$world_i_joined_nine_beasts_gedo$", "milestone")
+	WorldNews.headline(Lang.f("world_revived_ten_tails_five_villages", {"who": String(Game.profile.get("name", "$world_ninja_2$"))}), Color(1.0, 0.4, 0.4))
 	Game.save_soon()
 
 
@@ -812,10 +811,10 @@ static func player_revive(it: Dictionary) -> void:
 ## chakrasını emer (TailedBeast._physics_process), biterse eksik forma döner.
 static func form_up(c: Node3D) -> void:
 	if actor == null or not is_instance_valid(actor) or actor.ally_owner != c:
-		Hud.msg("Emrinde On Kuyruk yok (Gedō Mazō ile diriltilmiş kendi On Kuyruk'un gerekli).", Color(1.0, 0.6, 0.5))
+		Hud.msg("$world_no_ten_tails_under_command$", Color(1.0, 0.6, 0.5))
 		return
 	if int(actor.phase) >= 3:
-		Hud.msg("On Kuyruk zaten son formunda.", Color(1.0, 0.8, 0.5))
+		Hud.msg("$world_ten_tails_already_its_final$", Color(1.0, 0.8, 0.5))
 		return
 	actor.set_form(int(actor.phase) + 1)
 
@@ -855,7 +854,7 @@ static func absorbed() -> void:
 		tree = null
 		_tint(0.0)
 		Hud.doom("")
-		WorldNews.headline("On Kuyruk durduruldu: %s onu kendi bedenine çekti." % String(pr.get("name", "Bir ninja")), Color(0.85, 0.8, 1.0))
-	Hud.banner("ON KUYRUK JINCHŪRIKI", "Altı Yol'un gücü bedenine aktı. Beden artık yaşlanmıyor.%s" % ("  Öğrenildi: " + ", ".join(got) if not got.is_empty() else ""), Color(0.85, 0.8, 1.0))
-	Journal.add("On Kuyruk'u kendi bedenime çektim. Artık onun jinchūrikisiyim.", "milestone")
+		WorldNews.headline(Lang.f("world_ten_tails_was_stopped_drew", {"who": String(pr.get("name", "$world_ninja_2$"))}), Color(0.85, 0.8, 1.0))
+	Hud.banner("$world_ten_tails_jinchuriki_2$", Lang.f("world_power_six_paths_flowed_into", {"is_empty": ("$world_learned_2$" + ", ".join(got) if not got.is_empty() else "")}), Color(0.85, 0.8, 1.0))
+	Journal.add("$world_i_drew_ten_tails_into$", "milestone")
 	Game.save_soon()

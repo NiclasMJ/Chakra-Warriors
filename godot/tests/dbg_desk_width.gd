@@ -22,7 +22,7 @@ func _ready() -> void:
 		for c in get_tree().root.find_children("*", "Control", true, false):
 			if c is Control and c.is_visible_in_tree():
 				mx = maxf(mx, (c as Control).get_global_rect().end.x)
-				if c is Label and "Ryō" in String(c.text) and ryo < 0.0:
+				if c is Label and "Ryō" in Lang.src(String(c.text)) and ryo < 0.0:
 					ryo = (c as Control).get_global_rect().end.x
 		print("DW %s: ekran %.0f, en sağ %.0f, Ryō sağ kenar %.0f" % [t, vw, mx, ryo])
 		if t == "diplomasi":

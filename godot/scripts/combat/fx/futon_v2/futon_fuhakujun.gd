@@ -30,7 +30,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 				_sav(v, pr, c_can.face_dir(), on)
 				pr.queue_free(), Callable())
 	if c is Player:
-		Buffs.add("fuhakujun", 4.0, {"armor": 0.5, "_name": "Rüzgâr Kalkanı"})
+		Buffs.add("fuhakujun", 4.0, {"armor": 0.5, "_name": "$combat_wind_shield$"})
 	elif c.has_method("add_buff"):
 		c.add_buff("fuhakujun", 4.0, {"armor": 0.5})
 	Sfx.play("wind", c.global_position, 1.0)

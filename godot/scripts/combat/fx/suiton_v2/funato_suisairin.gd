@@ -16,7 +16,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 	var cs = pj._crab_of(c)
 	if cs.is_empty():
 		if c is Player:
-			Hud.msg("Önce Kuchiyose: Shiomaneki ile kıskacı çağır.", Color(1, 0.75, 0.45))
+			Hud.msg("$combat_summon_claw_first_with_kuchiyose$", Color(1, 0.75, 0.45))
 		return
 	var v := O.yukle(ID)
 	var tt = pj.tg(c, t, 26.0)

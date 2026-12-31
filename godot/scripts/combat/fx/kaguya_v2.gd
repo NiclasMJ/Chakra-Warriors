@@ -480,7 +480,7 @@ static func kazaguruma(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 16.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Üstüne inilecek hedef yok", Color(1, 0.7, 0.5))
+			Hud.msg("$combat_no_target_descend$", Color(1, 0.7, 0.5))
 		return
 	pj.busy(c, 1.3)
 	LazyFx.g("KekkeiFXA")._mark(pj, c, 1.6)
@@ -813,7 +813,7 @@ static func karamatsu_no_mai(pj, c: Node3D, _t: Node3D) -> void:
 		_yonga(pj, c.global_position + UP * 1.1, Vector3.ZERO, 6, 4.0, 0.11)
 		_catlak(c.global_position, 0.8, 1.0))
 	if c is Player:
-		Buffs.add("karamatsu", 5.0, {"_name": "Karamatsu no Mai", "_desc": "yakın dövüşle vuran kemiklere saplanır"})
+		Buffs.add("karamatsu", 5.0, {"_name": "Karamatsu no Mai", "_desc": "$clans_strikes_with_close_combat_embed$"})
 	elif c.has_method("add_buff"):
 		c.add_buff("karamatsu", 5.0, {})
 	Sfx.play("hit_heavy", c.global_position, 1.1)
@@ -890,7 +890,7 @@ static func sawarabi_no_mai(pj, c: Node3D, t: Node3D) -> void:
 				c.combat.face_to(x)
 			_onkol(pj, c, true, 1.1, 0.75)
 			J.poz(pj, c, 0.80, 0.1, [J.K(0.0, 0.45, -48, 10, KUR_R, J.G_L, LG.SHIFT), J.K(0.08, 0.45, 46, 24, SAPLA_R, DENGE_L, LG.STEPIN), J.K(0.45, 0.45, 44, 22, SAPLA_R, DENGE_L, LG.STEPIN), J.K(0.80, 0.15, 0, 0, J.G_R, J.G_L, LG.FIGHT)])
-			Combat.popup_text(x.global_position + UP * 2.5, "Kemikten çıktı!", Color(0.97, 0.95, 0.88))
+			Combat.popup_text(x.global_position + UP * 2.5, "$clans_burst_out_bone$", Color(0.97, 0.95, 0.88))
 			pj.hit(c, x.global_position + UP, 1.3, pj.inf(c, "sawarabi_no_mai", 1.4, {"knock": 14.0, "launch": 3.0, "kind": "heavy", "pierce_guard": true}))
 			_catlak(x.global_position, 0.8, 1.0))
 

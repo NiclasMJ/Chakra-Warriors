@@ -1272,7 +1272,7 @@ static func raiga_bomu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	# ClanJutsu.c_raiga_bomu'nun oynanışı: hedef 16 m içindeyse önce ona koşup yakalar
 	var tt = pj.tg(c, t, 16.0)
 	if tt == null:
-		Hud.msg("Raigā Bomu: yakında hedef yok", Color(0.8, 0.9, 1))
+		Hud.msg("$clans_raiga_bomu_no_target_nearby$", Color(0.8, 0.9, 1))
 		return
 	_limb_arcs(pj, c, 1.6)
 	pj.busy(c, 1.7)

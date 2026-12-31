@@ -41,7 +41,7 @@ static func option(v: Node) -> Array:
 	var lk = v.get("look")
 	if lk is Dictionary and String((lk as Dictionary).get("age", "adult")) == "child" or String(v.get("role") if v.get("role") != null else "") in ["kid", "child", "student"]:
 		return []   # çocuk kaçırılmaz
-	return [{"label": L().t("Kaçır"), "cb": func(): start(v)}]
+	return [{"label": L().t("$family_kidnap$"), "cb": func(): start(v)}]
 
 
 static func _vid_of(v: Node) -> String:
@@ -72,7 +72,7 @@ static func start(v: Node) -> void:
 		if e == null:
 			return
 		e.set_meta("kidnap", rec)
-		Hud.msg(L().t("%s direniyor! Öldürmeden yere sermelisin.") % rec["name"], Color(1, 0.7, 0.4), 5.0)
+		Hud.msg(Lang.tf("family_fights_back_take_them_down", {"who": Lang.who(rec)}), Color(1, 0.7, 0.4), 5.0)
 		return
 	# sivil: bayılır
 	var at: Vector3 = (v as Node3D).global_position
@@ -119,7 +119,7 @@ static func baygin(e: Node) -> void:
 ## Kaçırma görüldü mü: görüldüyse suç hemen işlenir, görülmediyse kayıp dosyası açılır
 static func _gorundu(rec: Dictionary, at: Vector3, kim: Node) -> bool:
 	var C = LazyFx.g("Crime")
-	var ne: String = L().t("%s kişisini kaçırdın") % rec["name"]
+	var ne: String = Lang.tf("family_kidnapped_3", {"who": rec["name"]})
 	if String(rec["vid"]) == "" or Orgs.is_rogue() or LazyFx.g("HaberAgi").tanik(at, kim):
 		C.commit(C.ATTACK, ne, at, String(rec["vid"]))
 		return true
@@ -144,7 +144,7 @@ static func _take(rec: Dictionary, at: Vector3) -> void:
 	if String(rec["vid"]) != "" and not rec.get("gizli", false):   # gören yoksa peşine düşen de olmaz (soruşturma açılana dek)
 		rec["chase"] = randf_range(35.0, 70.0) if bool(rec["ninja"]) else randf_range(60.0, 110.0)
 	Sfx.play("seal", at, 1.2, 0.6)
-	Hud.banner(L().t("REHİNE"), L().t("%s bağlandı. Sığınağına ya da evine götür.") % String(rec["name"]), Color(0.9, 0.45, 0.3))
+	Hud.banner(L().t("$family_hostage_2$"), Lang.tf("family_tied_up_take_them_hideout", {"who": Lang.who(rec)}), Color(0.9, 0.45, 0.3))
 	_spawn(at)
 	_mark_home()
 
@@ -159,7 +159,7 @@ static func _mark_home() -> void:
 		if dp == Vector3.INF:
 			return
 		p = dp
-	Game.profile["waypoint"] = [p.x, Game.ground_height(p.x, p.z), p.z, L().t("Rehineyi götür")]
+	Game.profile["waypoint"] = [p.x, Game.ground_height(p.x, p.z), p.z, L().t("$family_take_hostage$")]
 	Game.profile["track"] = "waypoint"
 
 
@@ -169,11 +169,11 @@ static func _spawn(at: Vector3) -> void:
 		return
 	var v := Villager.new()
 	v.role = "walker"
-	v.display_override = L().t("%s (rehine)") % String(rec["name"])
+	v.display_override = Lang.tf("family_hostage", {"who": Lang.who(rec)})
 	var lk: Dictionary = (rec["look"] as Dictionary).duplicate()
 	lk["whole"] = true
 	v.look_extra = lk
-	v.lines_override = [L().t("Bırak beni! Köyüm bunu yanına bırakmaz!"), L().t("...(iplerin arasından sana bakıyor)")]
+	v.lines_override = [L().t("$family_let_me_go_my_village$"), L().t("$family_glares_at_through_ropes$")]
 	v.set_meta("captive", true)
 	Game.get_tree().current_scene.add_child(v)
 	at.y = Game.ground_height(at.x, at.z)
@@ -240,9 +240,9 @@ static func _store() -> void:
 		node.queue_free()
 	node = null
 	var wp = Game.profile.get("waypoint")
-	if wp is Array and wp.size() > 3 and String(wp[3]) == L().t("Rehineyi götür"):
+	if wp is Array and wp.size() > 3 and String(wp[3]) == L().t("$family_take_hostage$"):
 		Game.profile.erase("waypoint")
-	Hud.msg(L().t("%s içeride, bağlı. Örgüt masasından ne yapacağına karar ver.") % String(rec["name"]), Color(0.9, 0.6, 0.4), 6.0)
+	Hud.msg(Lang.tf("family_inside_tied_up_decide_what", {"who": Lang.who(rec)}), Color(0.9, 0.6, 0.4), 6.0)
 	Game.save_soon()
 
 
@@ -258,18 +258,18 @@ static func _captive(i: int) -> void:
 	var nm := String(r["name"])
 	var opts := []
 	if not r.has("ransom") and String(r["vid"]) != "":
-		opts.append({"label": L().t("Fidye iste (%s köyünden)") % _vn(String(r["vid"])), "cb": func(): _ransom_sor(r)})
+		opts.append({"label": Lang.tf("family_demand_ransom_from", {"village": _vn(String(r["vid"]))}), "cb": func(): _ransom_sor(r)})
 	if not (r.get("goz", []) as Array).is_empty():
-		opts.append({"label": L().t("Gözlerini al (başarı %%%d)") % int(_goz_sans() * 100.0), "tip": L().t("Bağlı ve baygın hastada ameliyat, savaş alanından çok daha güvenlidir."), "cb": func(): _gozler(r)})
+		opts.append({"label": Lang.tf("family_take_their_eyes_success", {"n": int(_goz_sans() * 100.0)}), "tip": L().t("$family_surgery_bound_unconscious_patient_far_safer$"), "cb": func(): _gozler(r)})
 	if bool(r["ninja"]) and Aging.clock() >= float(r.get("deney_t", 0.0)):
-		opts.append({"label": L().t("Üzerinde deney yap"), "tip": L().t("Tıbbi ustalık kazandırır. Denek ölebilir; ustalığın yüksekse lanet mührünü kaldırabilir."), "cb": func(): _deney_sor(r)})
+		opts.append({"label": L().t("$family_experiment_them$"), "tip": L().t("$family_raises_medical_mastery_subject_may_die$"), "cb": func(): _deney_sor(r)})
 	if not r.get("asked", false):
-		opts.append({"label": L().t("Sorgula"), "cb": func(): _interrogate(r)})
+		opts.append({"label": L().t("$family_interrogate$"), "cb": func(): _interrogate(r)})
 	if bool(r["ninja"]):
-		opts.append({"label": L().t("Yanına geçmeye ikna et"), "cb": func(): _persuade(r)})
-	opts.append({"label": L().t("Serbest bırak"), "cb": func(): _release(r, true)})
-	var st: String = L().t("Fidye mektubu yolda; köyünün cevabı bekleniyor.") if r.has("ransom") else L().t("İplerle bağlı, sana öfkeyle bakıyor.")
-	Hud.dialog(L().t("%s (rehine)") % nm, st, opts)
+		opts.append({"label": L().t("$family_persuade_them_join$"), "cb": func(): _persuade(r)})
+	opts.append({"label": L().t("$family_release$"), "cb": func(): _release(r, true)})
+	var st: String = L().t("$family_ransom_letter_its_way_waiting$") if r.has("ransom") else L().t("$family_tied_up_with_rope_glaring$")
+	Hud.dialog(Lang.tf("family_hostage", {"who": nm}), st, opts)
 
 
 ## Fidye değeri: kişinin gücü, konumu (jinchūriki, klan başı, jōnin) ve köyünün zenginliği
@@ -290,12 +290,12 @@ static func _price(r: Dictionary) -> int:
 
 static func _ransom_sor(r: Dictionary) -> void:
 	var o := []
-	for k in [["Düşük", 0.6, 0.25], ["Değeri kadar", 1.0, 0.0], ["Yüksek", 1.7, -0.25]]:
+	for k in [["Düşük", 0.6, 0.25], ["$family_fair_price$", 1.0, 0.0], ["Yüksek", 1.7, -0.25]]:
 		o.append({"label": L().t("%s: %d Ryō") % [L().t(String(k[0])), int(_price(r) * float(k[1]) / 100.0) * 100], "cb": func():
 			r["fiyat"] = int(_price(r) * float(k[1]) / 100.0) * 100
 			r["fiyat_s"] = float(k[2])
 			_ransom(r)})
-	Hud.dialog(L().t("Fidye"), L().t("Ne kadar isteyeceksin? Az istersen öder geçerler, çok istersen takım gönderirler."), o)
+	Hud.dialog(L().t("$family_ransom$"), L().t("$family_how_much_will_ask_ask_little$"), o)
 
 
 # ------------------------------------------------------------------ deney ve göz ameliyatı
@@ -320,18 +320,18 @@ static func _gozler(r: Dictionary) -> void:
 	var p: Dictionary = WorldPeople.get_p(String(r.get("wp", "")))
 	if not p.is_empty():
 		p["eye"] = [0, 0]
-		WorldPeople.log_event(p, "Rehineyken gözleri alındı")
+		WorldPeople.log_event(p, "$family_had_their_eyes_taken_while_held$")
 	Orgs.add_infamy(30)
-	Hud.dialog(String(r["name"]), (L().t("Ameliyat bitti: %d göz kavanoza kondu.") % alinan) if alinan > 0 else L().t("Gözler çıkarılırken parçalandı."), [])
+	Hud.dialog(String(r["name"]), (Lang.tf("family_surgery_done_eye_s_sealed_jar", {"n": alinan})) if alinan > 0 else L().t("$family_eyes_destroyed_during_removal$"), [])
 	Game.save_soon()
 
 
 static func _deney_sor(r: Dictionary) -> void:
-	var o := [{"label": L().t("Bedenini incele"), "tip": L().t("Az riskli: tıbbi ustalık."), "cb": func(): _deney(r, false)}]
+	var o := [{"label": L().t("$family_study_their_body$"), "tip": L().t("$family_low_risk_medical_mastery$"), "cb": func(): _deney(r, false)}]
 	if _iryo() >= 50.0:
-		o.append({"label": L().t("Juinjutsu dene"), "tip": L().t("Çok riskli: dayanırsa lanet mührü taşıyan, sana bağlı bir savaşçı olur."), "cb": func(): _deney(r, true)})
-	o.append({"label": L().t("Vazgeç"), "cb": func(): pass})
-	Hud.dialog(L().t("Deney"), L().t("Bundan geri dönüş yok. Duyulursa adın da temizlenmez."), o)
+		o.append({"label": L().t("$family_attempt_juinjutsu$"), "tip": L().t("$family_very_risky_if_they_survive_they$"), "cb": func(): _deney(r, true)})
+	o.append({"label": L().t("$beasts_cancel$"), "cb": func(): pass})
+	Hud.dialog(L().t("$family_experiment$"), L().t("$family_there_no_going_back_if_word$"), o)
 
 
 static func _deney(r: Dictionary, juin: bool) -> void:
@@ -346,11 +346,11 @@ static func _deney(r: Dictionary, juin: bool) -> void:
 		(D()["held"] as Array).erase(r)
 		if not p.is_empty() and WorldPeople.alive(p):
 			p["slain_by_player"] = true
-			WorldPeople._die(p, "Üzerinde yapılan deneyde öldü")
-		Hud.dialog(nm, L().t("Bedeni dayanmadı. Deneğin öldü."), [])
+			WorldPeople._die(p, "$family_died_during_experiment$")
+		Hud.dialog(nm, L().t("$family_their_body_gave_out_subject_dead$"), [])
 		return
 	if not juin:
-		Hud.dialog(nm, L().t("Notların doldu: kasların, sinirlerin ve chakra yollarının nasıl bağlandığını artık daha iyi biliyorsun."), [])
+		Hud.dialog(nm, L().t("$family_notes_full_now_understand_better_how$"), [])
 		return
 	(D()["held"] as Array).erase(r)
 	if not p.is_empty():
@@ -359,14 +359,14 @@ static func _deney(r: Dictionary, juin: bool) -> void:
 		if Data.jutsu.has("ten_no_juin") and not "ten_no_juin" in p["jutsu"]:
 			(p["jutsu"] as Array).append("ten_no_juin")
 		if not WorldPeople.is_rogue(p):
-			WorldPeople.defect(p, "lanet mührüyle efendisine bağlandı")
+			WorldPeople.defect(p, "$family_bound_master_curse_mark$")
 		if LazyFx.g("PlayerOrg").exists():
 			p["porg"] = true
 			(LazyFx.g("PlayerOrg").D()["members"] as Array).append(String(p["id"]))
 	else:
-		var id: String = LazyFx.g("Friends").add_person(nm, r["look"], 3, "patrol", String(r["vid"]), Game.player.global_position, L().t("Lanet mührü taşıyor"))
+		var id: String = LazyFx.g("Friends").add_person(nm, r["look"], 3, "patrol", String(r["vid"]), Game.player.global_position, L().t("$family_bears_curse_mark$"))
 		LazyFx.g("Friends").all()[id]["bond"] = 45
-	Hud.banner(L().t("JUINJUTSU TUTTU"), L().t("%s mühre dayandı. Artık gücünü senden alıyor ve sana bağlı.") % nm, Color(0.6, 0.35, 0.85))
+	Hud.banner(L().t("$family_curse_mark_holds$"), Lang.tf("family_survived_mark_their_power_now_comes", {"x": nm}), Color(0.6, 0.35, 0.85))
 	Game.save_soon()
 
 
@@ -376,7 +376,7 @@ static func _ransom(r: Dictionary) -> void:
 	var vid := String(r["vid"])
 	if vid != "" and vid != Progress.home() and not Orgs.is_rogue():
 		LazyFx.g("WorldRelations").change(Progress.home(), vid, -10)
-	Hud.dialog(L().t("%s (rehine)") % String(r["name"]), L().t("Fidye mektubu %s köyüne gönderildi: %d Ryō. Ya parayı öderler ya da onu almaya gelirler.") % [_vn(vid), int(r.get("fiyat", _price(r)))], [])
+	Hud.dialog(Lang.tf("family_hostage", {"who": String(r["name"])}), Lang.tf("family_ransom_letter_was_sent_ryo", {"village": _vn(vid), "price": int(r.get("fiyat", _price(r)))}), [])
 
 
 ## Fidye cevapları: öderler ya da kurtarma takımı gönderirler (sığınağındaysan dövüş; değilsen rehine kurtarılır)
@@ -397,11 +397,11 @@ static func _ransoms(dt: float) -> void:
 		var vid := String(r["vid"])
 		if randf() < (0.6 if not bool(r["ninja"]) else 0.45) + float(r.get("fiyat_s", 0.0)):
 			Progress.add_ryo(int(r.get("fiyat", _price(r))))
-			Hud.banner(L().t("FİDYE ÖDENDİ"), L().t("%s köyü %d Ryō ödedi; %s serbest bırakıldı.") % [_vn(vid), int(r.get("fiyat", _price(r))), String(r["name"])], Color(1, 0.85, 0.4))
+			Hud.banner(L().t("$family_ransom_paid$"), Lang.tf("family_paid_ryo_was_released", {"village": _vn(vid), "price": int(r.get("fiyat", _price(r))), "who": String(r["name"])}), Color(1, 0.85, 0.4))
 			_release(r, false)
 		else:
 			r["raid"] = now   # ödemediler: hemen kurtarma takımı yola çıkar
-			Hud.msg(L().t("%s köyü fidyeyi reddetti; bir takım yola çıktı.") % _vn(vid), Color(1, 0.5, 0.4), 6.0)
+			Hud.msg(Lang.tf("family_refused_ransom_team_has_set", {"village": _vn(vid)}), Color(1, 0.5, 0.4), 6.0)
 
 
 ## Kurtarma: sığınağın başındaysan takım kapıya dayanır (dövüş); içeride oyalanırsan ya da uzaktaysan kapıyı kırıp rehineyi alırlar
@@ -413,9 +413,9 @@ static func _rescue(r: Dictionary) -> void:
 	var inside_here: bool = II != null and II.inside == String(r.get("kind", "")) and II.inside != ""
 	var near: bool = inside_here or (at != Vector3.INF and pl != null and pl.global_position.distance_to(at) < 150.0)
 	if not near:
-		_freed(r, L().t("%s köyünün takımı sığınağına baskın yaptı; %s kurtarıldı.") % [_vn(vid), String(r["name"])])
+		_freed(r, Lang.tf("family_team_from_raided_hideout_was", {"village": _vn(vid), "who": Lang.who(r)}))
 		return
-	Hud.banner(L().t("KURTARMA TAKIMI"), L().t("%s köyü rehineyi (%s) almaya geldi! Kapının önündeler.") % [_vn(vid), String(r["name"])], Color(1, 0.4, 0.35))
+	Hud.banner(L().t("$family_rescue_team_2$"), Lang.tf("family_has_come_for_hostage_theyre", {"village": _vn(vid), "who": Lang.who(r)}), Color(1, 0.4, 0.35))
 	Sfx.play("roar", null, 0.6, 0.5)
 	_spawn_team(r, at, 4 if bool(r["ninja"]) else 3, "rescue")
 	r["siege"] = Time.get_unix_time_from_system() + 90.0   # içeride kalırsan 90 sn sonra kapıyı kırarlar
@@ -444,7 +444,7 @@ static func _spawn_team(r: Dictionary, near: Vector3, n: int, kind: String) -> v
 		var a: Dictionary = Orgs._village_arch(vid, k, "jonin" if k == 0 else "chunin")
 		LazyFx.g("Stats").npc_ninja(a, clampi(int(r.get("level", 45)) + randi_range(-5, 12) + (10 if k == 0 else 0), 25, 150))
 		a["respawn"] = false
-		a["name"] = (L().t("İz Sürücü (%s)") if kind == "chase" else L().t("Kurtarma Takımı (%s)")) % _vn(vid)
+		a["name"] = Lang.tf("family_tracker" if kind == "chase" else "family_rescue_team", {"village": _vn(vid)})
 		var e := Enemy.new()
 		e.setup(a)
 		Game.get_tree().current_scene.add_child(e)
@@ -464,7 +464,7 @@ static func _trackers(rec: Dictionary) -> void:
 	var pl = Game.player
 	if pl == null:
 		return
-	Hud.banner(L().t("İZ SÜRÜCÜLER"), L().t("%s köyünün iz sürücüleri peşinde! Rehineyi (%s) geri almak istiyorlar.") % [_vn(String(rec["vid"])), String(rec["name"])], Color(1, 0.5, 0.35))
+	Hud.banner(L().t("$family_trackers$"), Lang.tf("family_trackers_from_trail_they_want", {"village": _vn(String(rec["vid"])), "who": Lang.who(rec)}), Color(1, 0.5, 0.35))
 	_spawn_team(rec, pl.global_position, 3 if bool(rec["ninja"]) else 2, "chase")
 
 
@@ -475,7 +475,7 @@ static func _team_tick() -> void:
 	var alive: Array = team.filter(func(e): return is_instance_valid(e) and not e.is_dead())
 	if alive.is_empty():
 		team.clear()
-		Hud.msg(L().t("Takımı durdurdun; %s hâlâ elinde.") % String(team_rec.get("name", "")), Color(0.9, 0.7, 0.4), 5.0)
+		Hud.msg(Lang.tf("family_stopped_team_still_yours", {"who": Lang.who(team_rec)}), Color(0.9, 0.7, 0.4), 5.0)
 		team_rec.erase("siege")
 		return
 	var pl = Game.player
@@ -492,7 +492,7 @@ static func _team_tick() -> void:
 					x.state = "idle"
 					x.home = x.global_position + (x.global_position - pl.global_position).normalized() * 80.0
 				team.clear()
-				_freed(rec, L().t("İz sürücüler rehineyi (%s) kaptı ve köyüne götürdü.") % String(rec["name"]))
+				_freed(rec, Lang.tf("family_trackers_grabbed_hostage_took_them", {"who": Lang.who(rec)}))
 				return
 	if team_kind == "rescue" and team_rec.has("siege"):
 		var II = Interiors.inst
@@ -501,7 +501,7 @@ static func _team_tick() -> void:
 			for e in alive:
 				e.queue_free()
 			team.clear()
-			_freed(team_rec, L().t("Kurtarma takımı kapıyı kırdı; sen içerideyken rehineyi (%s) alıp gittiler.") % String(team_rec["name"]))
+			_freed(team_rec, Lang.tf("family_rescue_team_broke_down_door", {"who": Lang.who(team_rec)}))
 			return
 		if not inside and pl != null and team_rec.has("at"):
 			var at := Vector3(float(team_rec["at"][0]), float(team_rec["at"][1]), float(team_rec["at"][2]))
@@ -509,7 +509,7 @@ static func _team_tick() -> void:
 				for e in alive:
 					e.queue_free()
 				team.clear()
-				_freed(team_rec, L().t("Sığınağını bırakıp gittin; kurtarma takımı rehineyi (%s) aldı.") % String(team_rec["name"]))
+				_freed(team_rec, Lang.tf("family_left_hideout_rescue_team_took", {"who": Lang.who(team_rec)}))
 
 
 ## Rehine kurtuldu: köyüne döner (haber, günlük, köy rahatlar)
@@ -517,9 +517,9 @@ static func _freed(r: Dictionary, why: String) -> void:
 	(D()["held"] as Array).erase(r)
 	r.erase("siege")
 	var vid := String(r["vid"])
-	Hud.banner(L().t("REHİNE KURTARILDI"), why, Color(1, 0.5, 0.4))
+	Hud.banner(L().t("$family_hostage_rescued$"), why, Color(1, 0.5, 0.4))
 	LazyFx.g("Journal").add(why, "event")
-	LazyFx.g("WorldNews").headline(L().t("%s kurtarıldı ve %s köyüne döndü.") % [String(r["name"]), _vn(vid)], Color(0.7, 0.9, 1.0))
+	LazyFx.g("WorldNews").headline(Lang.f("family_was_rescued_returned", {"who": Lang.who(r), "village": _vn(vid)}), Color(0.7, 0.9, 1.0))
 	Game.save_soon()
 
 
@@ -530,14 +530,14 @@ static func _interrogate(r: Dictionary) -> void:
 	if not bool(r["ninja"]):
 		var g := randi_range(300, 1200)
 		Progress.add_ryo(g)
-		Hud.dialog(nm, L().t("(titreyerek) Evimin altında bir sandık var... Al, yeter ki beni bırak! (+%d Ryō)") % g, [])
+		Hud.dialog(nm, Lang.tf("family_trembling_theres_chest_under_my", {"n": g}), [])
 		return
 	var g2 := randi_range(2000, 6000)
 	Progress.add_ryo(g2)
 	if vid != "":
 		Missions._rep(vid, -3)
-	Hud.dialog(nm, L().t("...Konuşmayacağım. (Saatler sonra) %s köyünün devriye saatlerini ve gizli bir ikmal deposunu anlattı. Depodan %d Ryō değerinde mal aldın.") % [_vn(vid), g2], [])
-	LazyFx.g("Journal").add(L().t("Rehineyi (%s) sorguladın; %s köyünün sırlarını öğrendin.") % [nm, _vn(vid)], "event")
+	Hud.dialog(nm, Lang.tf("family_i_wont_talk_hours_later", {"village": _vn(vid), "n": g2}), [])
+	LazyFx.g("Journal").add(Lang.f("family_interrogated_hostage_learned_secrets", {"who": nm, "village": _vn(vid)}), "event")
 
 
 static func _persuade(r: Dictionary) -> void:
@@ -547,21 +547,21 @@ static func _persuade(r: Dictionary) -> void:
 	if not p.is_empty() and int(p.get("loyalty", 50)) < 45:
 		ch += 0.35
 	if randf() > clampf(ch, 0.05, 0.85):
-		Hud.dialog(nm, L().t("Köyüme ihanet edeceğimi mi sandın? Asla."), [])
+		Hud.dialog(nm, L().t("$family_think_id_betray_my_village$"), [])
 		return
 	(D()["held"] as Array).erase(r)
 	var vid := String(r["vid"])
 	if not p.is_empty():
 		if not WorldPeople.is_rogue(p):
-			WorldPeople.defect(p, "rehineyken kendisini kaçıranın yanına geçti")
+			WorldPeople.defect(p, "$family_hostage_joined_captor$")
 		if LazyFx.g("PlayerOrg").exists():
 			p["porg"] = true
 			(LazyFx.g("PlayerOrg").D()["members"] as Array).append(String(p["id"]))
 	else:
 		var lk: Dictionary = r["look"]
-		var id: String = LazyFx.g("Friends").add_person(nm, lk, int(r.get("rank", 2)), "patrol", vid, Game.player.global_position, L().t("Eski rehinen"))
+		var id: String = LazyFx.g("Friends").add_person(nm, lk, int(r.get("rank", 2)), "patrol", vid, Game.player.global_position, L().t("$family_former_hostage$"))
 		LazyFx.g("Friends").all()[id]["bond"] = 30
-	Hud.dialog(nm, L().t("...Köyüm beni kurtarmaya bile gelmedi. Peki. Seninleyim."), [])
+	Hud.dialog(nm, L().t("$family_my_village_didnt_even_come$"), [])
 
 
 static func _release(r: Dictionary, by_hand: bool) -> void:
@@ -570,4 +570,4 @@ static func _release(r: Dictionary, by_hand: bool) -> void:
 		var vid := String(r["vid"])
 		if vid != "" and vid != Progress.home() and not Orgs.is_rogue():
 			LazyFx.g("WorldRelations").change(Progress.home(), vid, 3)
-		Hud.dialog(String(r["name"]), L().t("Beni... bırakıyor musun? Bunu unutmayacağım."), [])
+		Hud.dialog(String(r["name"]), L().t("$family_youre_letting_me_go_i$"), [])

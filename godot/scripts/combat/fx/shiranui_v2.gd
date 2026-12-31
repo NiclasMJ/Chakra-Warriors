@@ -311,7 +311,7 @@ static func shiranui_tenketsu_bari(pj, c: Node3D, t: Node3D) -> void:
 	atis(pj, c, from, dir, pj.inf(c, id, 0.5, {"knock": 0.0, "kind": "light", "hitstop": 0.05, "pierce_guard": true}), tt, func(p, h):
 		if h and is_instance_valid(h) and pj.live(h):
 			pj.st(h, "sealed", 4.0)
-			Combat.popup_text(h.global_position + Vector3.UP * (I.boy(h) + 1.0), "Chakra noktaları kapandı!", DUGUM[1])
+			Combat.popup_text(h.global_position + Vector3.UP * (I.boy(h) + 1.0), "$clans_chakra_points_sealed$", DUGUM[1])
 			var on: Vector3 = h.global_position + UP * clampf(p.y - h.global_position.y, 0.3, I.boy(h) * 0.86) - _duz(dir) * 0.17 * ClanJutsu.body_scale(h)
 			_dugum(pj, h, on, dir, 1.6)
 			Sfx.play("clink", p, 2.2, 0.4)
@@ -508,7 +508,7 @@ static func shiranui_mahi_bari(pj, c: Node3D, t: Node3D) -> void:
 	atis(pj, c, from, dir, pj.inf(c, id, 0.5, {"knock": 0.0, "kind": "light", "stun": 1.4, "hitstop": 0.05, "pierce_guard": true}), tt, func(p, h):
 		if h and is_instance_valid(h) and pj.live(h):
 			pj.st(h, "slow", 3.0)
-			Combat.popup_text(h.global_position + Vector3.UP * 2.3, "Felç", Color(0.9, 0.9, 0.6))
+			Combat.popup_text(h.global_position + Vector3.UP * 2.3, "$paths_paralyzed$", Color(0.9, 0.9, 0.6))
 			var n = sapla(pj, h, h.global_position + UP * I.boy(h) * 0.50, dir, 1.5, 2.6)   # sinir noktası: bel kökü, belirgin titreşim
 			n.scale *= 1.1
 			var kx := [h]
@@ -665,14 +665,14 @@ static func hiraijin_no_jutsu(pj, c: Node3D, _t: Node3D) -> void:
 			allies.append(f)
 	if allies.size() < 2:
 		if c is Player:
-			Hud.msg("Hiraijin üç kişiyle yapılır: yanında (6 m) en az iki takım arkadaşın olmalı.", Color(1, 0.75, 0.45), 5.0)
+			Hud.msg("$combat_hiraijin_done_with_three_people$", Color(1, 0.75, 0.45), 5.0)
 		return
 	if Interiors.inst and Interiors.inst.inside != "":
 		if c is Player:
-			Hud.msg("Kapalı bir yerdesin: işarete ışınlanmak için dışarıda ol.", Color(1, 0.75, 0.45))
+			Hud.msg("$combat_indoors_be_outside_teleport_mark$", Color(1, 0.75, 0.45))
 		return
 	if c is Player and Orgs.is_rogue():
-		Hud.msg("İşaret köyünün Kage'sinde — kaçak bir ninjaya o halka açılmaz.", Color(1, 0.6, 0.5))
+		Hud.msg("$combat_mark_at_villages_kage_that$", Color(1, 0.6, 0.5))
 		return
 	var vid = Progress.home() if c is Player else String(c.get("look").get("village", "konoha") if c.get("look") is Dictionary else "konoha")
 	var dest = Missions.open_ground(Exams.find_point(["mission_board"], vid), 25.0)
@@ -730,7 +730,7 @@ static func hiraijin_no_jutsu(pj, c: Node3D, _t: Node3D) -> void:
 		ucgen(pj, func(h: float) -> Array: return V.map(func(p): return p + UP * h), 0.75, true)   # aynı üçgen varışta ortadan dışa açılır
 		Sfx.play("th_teleport", pj.gp(dest), 1.2)
 		if c is Player:
-			Hud.msg("Hiraijin — takım %s Kulesi'nin önüne indi." % Progress.kage_title(vid), Color(1, 0.9, 0.5)))
+			Hud.msg(Lang.f("combat_hiraijin_team_landed_front_tower", {"village": Progress.kage_title(vid)}), Color(1, 0.9, 0.5)))
 
 
 static func _ayril(pj, p: Vector3) -> void:   # beden gidince kalan dik ince çelik kesik + ayak tozu

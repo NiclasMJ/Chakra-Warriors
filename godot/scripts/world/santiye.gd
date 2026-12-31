@@ -44,12 +44,12 @@ static func ad(g: Dictionary) -> String:
 	var vn := String(Game.village(vid).get("name", ""))
 	match oda:
 		"hokage", "kage":
-			return (Lang.t("%s Köy Meclisi") % vn) if Progress.minor_leader(vid) else (Lang.t("%s Kulesi") % Progress.kage_title(vid))
+			return (Lang.tf("places_village_council", {"x": vn})) if Progress.minor_leader(vid) else (Lang.tf("missions_tower", {"title": Progress.kage_title(vid)}))
 		"hospital":
-			return Lang.t("%s Hastanesi") % vn
+			return Lang.tf("interiors_hospital", {"who": vn})
 		"academy":
-			return Lang.t("%s Ninja Akademisi") % vn
-	return Lang.t(String(Interiors.TITLES.get(oda, "Bir Ev")))
+			return Lang.tf("interiors_ninja_academy", {"who": vn})
+	return Lang.t(String(Interiors.TITLES.get(oda, "$interiors_house$")))
 
 
 ## Onarım sırası: önce Kage binası, hastane, akademi; sonra dükkân / görev yerleri; sonra evler
@@ -127,7 +127,7 @@ static func tick(host: Node, down: Array, bitir: Callable) -> void:
 			_disari(g)
 			suren.erase(g)
 			if onemli(g) and pp.distance_to(g["pos"]) < 600.0:
-				Hud.msg(Lang.t("%s yeniden ayakta.") % ad(g), Color(0.7, 1.0, 0.75), 4.0)
+				Hud.msg(Lang.tf("places_standing_again", {"who": ad(g)}), Color(0.7, 1.0, 0.75), 4.0)
 			kapat(g, true, host._now)
 			bitir.call(g)
 	if not sira.is_empty() and suren.size() < EKIP + down.size() / 12:
@@ -150,9 +150,9 @@ static func _duyur(now: float) -> void:
 				g = h
 		var dk := maxi(1, ceili(kalan(g, now) / 60.0))
 		if _haber_n > 1:
-			Hud.msg(Lang.t("%s ve %d yapı daha yıkıldı. Ustalar yerinde onaracak: yaklaşık %d dakika.") % [ad(g), _haber_n - 1, dk], Color(1, 0.75, 0.5), 6.0)
+			Hud.msg(Lang.tf("places_more_buildings_destroyed_builders_will_repair", {"who": ad(g), "n": _haber_n - 1, "n2": dk}), Color(1, 0.75, 0.5), 6.0)
 		else:
-			Hud.msg(Lang.t("%s yıkıldı. Ustalar yerinde onaracak: yaklaşık %d dakika.") % [ad(g), dk], Color(1, 0.75, 0.5), 6.0)
+			Hud.msg(Lang.tf("places_destroyed_builders_will_repair_spot_about", {"who": ad(g), "n": dk}), Color(1, 0.75, 0.5), 6.0)
 	_haber.clear()
 	_haber_n = 0
 

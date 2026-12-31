@@ -348,40 +348,40 @@ static func _cene_alti(base: Dictionary, si: int, a: Array) -> void:
 # ------------------------------------------------------------------ yaratıcı
 ## [etiket, artı yön kaydırıcısı, eksi yön kaydırıcısı ("" = tek yönlü)]
 const GROUPS := {
-	"Yüz": [["Yüz Hattı", "facelineDown", "facelineUp"], ["Yüz Derinliği", "facelineForward", "facelineBackward"], ["Çene Kemiği", "mandibleSize", ""],
-		["Çene İnceliği", "chinSlim", ""], ["Çene Ucu Yüksekliği", "chinUp", "chinDown"], ["Sivri Çene", "chinSharp", "chinRound"], ["Çene Yuvarlaklığı", "chinRoundness", ""],
-		["Tombul Yanak", "chinFullCheeked", ""], ["Çene Öne", "chinJawForward", "chinJawBackward"], ["Alın", "sinciputUp", "sinciputDown"],
-		["Erkeksi Yüz", "faceMale", "faceFemale"], ["Kafa Biçimi", "headShapeMale", "headShapeFemale"], ["Çene Çizgisi", "chinOutlineMale", "chinOutlineFemale"]],
-	"Göz": [["Göz Yüksekliği", "eyePosUp", "eyePosDown"], ["Göz Arası", "eyePosOut", "eyePosIn"], ["Göz Eni", "eyeSizeX", "eyeSizeXShrink"], ["Göz Boyu", "eyeSizeY", "eyeSizeYShrink"],
-		["Göz Eğimi", "eyeRotateOuter", "eyeRotateInner"], ["Dış Köşe", "eyeOutsideUp", "eyeOutsideDown"], ["Göz Ortası", "eyeCenterUp", "eyeCenterDown"], ["İç Köşe", "eyeInsideUp", "eyeInsideDown"],
-		["Düşük Göz", "eyeDrooping", ""], ["Yarım Bakış", "eyeJitome", ""], ["Üst Kapak Düzlüğü", "eyelidStraightUpper", ""], ["Alt Kapak Düzlüğü", "eyelidStraightLower", ""],
-		["İç Köşe Kıvrımı", "eyeInsideSuppressCurve", ""], ["Erkeksi Göz", "eyeShapeMale", "eyeShapeFemale"], ["İris Eni", "eyeIrisScaleXMag", "eyeIrisScaleXShrink"],
-		["İris Boyu", "eyeIrisScaleYMag", "eyeIrisScaleYShrink"], ["Bakış Yukarı", "gazeUpward", "gazeDownward"], ["Bakış Dışa", "gazeOutside", "gazeInside"]],
-	"Kaş": [["Kaş Yüksekliği", "eyebrowUp", "eyebrowDown"], ["Kaş Arası", "eyebrowSeparate", "eyebrowGather"], ["Kaş Kalkıklığı", "eyebrowRise", "eyebrowDrooping"],
-		["Kaş Eğimi", "eyebrowRotateOuter", "eyebrowRotateInner"], ["Kaş Eni", "eyebrowSizeX", "eyebrowSizeXShrink"], ["Kaş Kalınlığı", "eyebrowSizeY", "eyebrowSizeYShrink"],
-		["Kaş Öne", "eyebrowForward", "eyebrowBackward"], ["Erkeksi Kaş", "eyebrowShapeMale", "eyebrowShapeFemale"]],
-	"Burun": [["Burun Yüksekliği", "noseUp", "noseDown"], ["Burun Eni", "noseWide", ""], ["Burun Boyu", "noseBig", "noseSmall"], ["Burun Kökü", "noseRootLow", ""],
-		["Burun Kavisi", "noseCurve", ""], ["Burun Sırtı", "noseBridgeWide", "noseBridgeNarrow"], ["Burun Kanadı", "noseWingWide", "noseWingNarrow"],
-		["Burun Ucu", "noseBottomUp", "noseBottomDown"], ["Burun Ucu Öne", "noseBottomForward", "noseBottomBackward"], ["Burnun Tümü", "noseWholeUp", "noseWholeDown"],
-		["Erkeksi Burun", "noseShapeMale", "noseShapeFemale"]],
-	"Ağız": [["Ağız Yüksekliği", "mouthUp", "mouthDown"], ["Ağız Eni", "mouthWide", "mouthNarrow"], ["Ağız Köşesi", "mouthCornerUp", "mouthCornerDown"],
-		["Ağız Öne", "mouthForward", "mouthBackward"], ["Erkeksi Ağız", "mouthShapeMale", "mouthShapeFemale"]],
-	"Kulak": [["Kulak Boyu", "earScaleMag", "earScaleShrink"], ["Kulak Ucu", "earTipUp", "earTipDown"], ["Kulak Ucu Eni", "earTipWide", ""],
-		["Kulak Duruşu", "earStandUp", "earLieDown"], ["Yuvarlak Kulak", "earRound", ""]],
+	"Yüz": [["$appearance_face_line$", "facelineDown", "facelineUp"], ["$appearance_face_depth$", "facelineForward", "facelineBackward"], ["$appearance_jawbone$", "mandibleSize", ""],
+		["$appearance_slim_chin$", "chinSlim", ""], ["$appearance_chin_height$", "chinUp", "chinDown"], ["Sivri Çene", "chinSharp", "chinRound"], ["$appearance_chin_roundness$", "chinRoundness", ""],
+		["$appearance_chubby_cheeks$", "chinFullCheeked", ""], ["$appearance_jaw_forward$", "chinJawForward", "chinJawBackward"], ["$appearance_forehead_2$", "sinciputUp", "sinciputDown"],
+		["$appearance_masculine_face$", "faceMale", "faceFemale"], ["$appearance_head_shape$", "headShapeMale", "headShapeFemale"], ["$appearance_jawline$", "chinOutlineMale", "chinOutlineFemale"]],
+	"Göz": [["$misc_eye_height$", "eyePosUp", "eyePosDown"], ["$misc_eye_spacing$", "eyePosOut", "eyePosIn"], ["$appearance_eye_width$", "eyeSizeX", "eyeSizeXShrink"], ["$misc_eye_size$", "eyeSizeY", "eyeSizeYShrink"],
+		["$appearance_eye_tilt$", "eyeRotateOuter", "eyeRotateInner"], ["$appearance_outer_corner$", "eyeOutsideUp", "eyeOutsideDown"], ["$appearance_eye_center$", "eyeCenterUp", "eyeCenterDown"], ["$appearance_inner_corner$", "eyeInsideUp", "eyeInsideDown"],
+		["$appearance_droopy_eyes$", "eyeDrooping", ""], ["$appearance_half_lidded$", "eyeJitome", ""], ["$appearance_flat_upper_lid$", "eyelidStraightUpper", ""], ["$appearance_flat_lower_lid$", "eyelidStraightLower", ""],
+		["$appearance_inner_corner_curve$", "eyeInsideSuppressCurve", ""], ["$appearance_masculine_eyes$", "eyeShapeMale", "eyeShapeFemale"], ["$appearance_iris_width$", "eyeIrisScaleXMag", "eyeIrisScaleXShrink"],
+		["$appearance_iris_height$", "eyeIrisScaleYMag", "eyeIrisScaleYShrink"], ["$appearance_gaze_up$", "gazeUpward", "gazeDownward"], ["$appearance_gaze_outward$", "gazeOutside", "gazeInside"]],
+	"Kaş": [["$appearance_brow_height$", "eyebrowUp", "eyebrowDown"], ["$appearance_brow_spacing$", "eyebrowSeparate", "eyebrowGather"], ["$appearance_brow_raise$", "eyebrowRise", "eyebrowDrooping"],
+		["$appearance_brow_tilt$", "eyebrowRotateOuter", "eyebrowRotateInner"], ["$appearance_brow_width$", "eyebrowSizeX", "eyebrowSizeXShrink"], ["$appearance_brow_thickness$", "eyebrowSizeY", "eyebrowSizeYShrink"],
+		["$appearance_brow_forward$", "eyebrowForward", "eyebrowBackward"], ["$appearance_masculine_brows$", "eyebrowShapeMale", "eyebrowShapeFemale"]],
+	"Burun": [["$appearance_nose_height$", "noseUp", "noseDown"], ["$appearance_nose_width$", "noseWide", ""], ["$appearance_nose_size$", "noseBig", "noseSmall"], ["$appearance_nose_root$", "noseRootLow", ""],
+		["$appearance_nose_curve$", "noseCurve", ""], ["$appearance_nose_bridge$", "noseBridgeWide", "noseBridgeNarrow"], ["$appearance_nose_wings$", "noseWingWide", "noseWingNarrow"],
+		["$appearance_nose_tip$", "noseBottomUp", "noseBottomDown"], ["$appearance_nose_tip_forward$", "noseBottomForward", "noseBottomBackward"], ["$appearance_whole_nose$", "noseWholeUp", "noseWholeDown"],
+		["$appearance_masculine_nose$", "noseShapeMale", "noseShapeFemale"]],
+	"Ağız": [["$appearance_mouth_height$", "mouthUp", "mouthDown"], ["$appearance_mouth_width$", "mouthWide", "mouthNarrow"], ["$appearance_mouth_corners$", "mouthCornerUp", "mouthCornerDown"],
+		["$appearance_mouth_forward$", "mouthForward", "mouthBackward"], ["$appearance_masculine_mouth$", "mouthShapeMale", "mouthShapeFemale"]],
+	"Kulak": [["$appearance_ear_size$", "earScaleMag", "earScaleShrink"], ["$appearance_ear_tip$", "earTipUp", "earTipDown"], ["$appearance_ear_tip_width$", "earTipWide", ""],
+		["$appearance_ear_angle$", "earStandUp", "earLieDown"], ["$appearance_round_ear$", "earRound", ""]],
 }
 ## bölüm -> [ [etiket, kategori] ] doku / hazır parça seçicileri
 const PART_PICKS := {
-	"Yüz": [["Yüz Şekli", "FaceShape"], ["Yanak", "Cheek"]],
-	"Göz": [["Göz Çevresi", "EyeSurrounding"], ["İris", "Iris"], ["Göz Parıltısı", "EyeHighlight"], ["Göz Akı", "EyeWhite"], ["Kirpik", "Eyelash"], ["Göz Çizgisi", "Eyeline"]],
+	"Yüz": [["$appearance_face_shape$", "FaceShape"], ["$appearance_cheeks$", "Cheek"]],
+	"Göz": [["$appearance_eye_surrounding$", "EyeSurrounding"], ["$appearance_iris$", "Iris"], ["$appearance_eye_highlight$", "EyeHighlight"], ["$appearance_eye_white$", "EyeWhite"], ["$appearance_eyelashes$", "Eyelash"], ["$appearance_eyeline$", "Eyeline"]],
 	"Kaş": [["Kaş", "Eyebrow"]],
-	"Burun": [["Burun", "Nose"], ["Burun Işığı", "NoseLighting"]],
-	"Ağız": [["Ağız İçi", "Mouth"], ["Dudak", "Lip"], ["Ağız Çizgisi", "MouthLine"]],
+	"Burun": [["Burun", "Nose"], ["$appearance_nose_highlight$", "NoseLighting"]],
+	"Ağız": [["$appearance_mouth_inside$", "Mouth"], ["$appearance_lips$", "Lip"], ["$appearance_mouth_line$", "MouthLine"]],
 	"Kulak": [["Kulak", "Ear"]],
 }
 ## beden: [etiket, anahtar]
-const BODY := [["Boy", "h"], ["Baş", "head"], ["Boyun", "neck"], ["Omuz", "sh"], ["Göğüs", "bust"], ["Bel", "waist"], ["Kol Kalınlığı", "arm"], ["Bacak Kalınlığı", "leg"], ["Bacak Boyu", "legl"]]
+const BODY := [["$appearance_height$", "h"], ["$appearance_head$", "head"], ["$appearance_neck$", "neck"], ["$appearance_shoulders$", "sh"], ["$appearance_chest$", "bust"], ["$appearance_waist$", "waist"], ["$appearance_arm_thickness$", "arm"], ["$appearance_leg_thickness$", "leg"], ["$appearance_leg_length$", "legl"]]
 ## saç parçası seçicileri: [etiket, kategori]
-const HAIR_PICKS := [["Ön Saç", "Front"], ["Arka Saç", "Back"], ["Yan Saç", "Sideburns"], ["Bağlı Saç", "Tied"], ["Uçuşan Tutam", "Hanege"], ["Tepe Tutamı", "Ahoge"], ["Tam Saç", "AllHair"]]
+const HAIR_PICKS := [["$appearance_front_hair$", "Front"], ["$appearance_back_hair$", "Back"], ["$appearance_side_hair$", "Sideburns"], ["$appearance_tied_hair$", "Tied"], ["$appearance_flyaway_strands$", "Hanege"], ["$appearance_ahoge$", "Ahoge"], ["$appearance_full_hair$", "AllHair"]]
 const OPTIONAL := ["Cheek", "Lip", "NoseLighting", "MouthLine", "EyeSurrounding", "Nose", "Ear"]
 
 

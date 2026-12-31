@@ -209,7 +209,7 @@ static func kami_bunshin(pj, c: Node3D, _t: Node3D) -> void:
 		if is_instance_valid(dk):
 			dk.set_meta("no_smoke", true)   # kâğıda dağılır (duman değil)
 		if c is Player:
-			Buffs.add("stealth_kami", 2.5, {"_name": "Kâğıt Klon", "_desc": "düşmanlar klona yöneldi"}))
+			Buffs.add("stealth_kami", 2.5, {"_name": "$combat_paper_clone$", "_desc": "$combat_enemies_turned_toward_clone$"}))
 
 
 ## Vurulan taraftan başlayarak gevşek yapraklara ayrılan silüet; aradaki etiketler kısa parlar
@@ -334,7 +334,7 @@ static func kami_chocho(pj, c: Node3D, t: Node3D) -> void:
 			if pj.live(e):
 				pj.st(e, "stun", 3.0)
 				e.take_hit(pj.inf(c, "kami_chocho", 0.4, {"knock": 0.0, "kind": "light"}))
-				Combat.popup_text(e.global_position + UP * 2.4, "Görüşü kapandı!", PAPER_V))
+				Combat.popup_text(e.global_position + UP * 2.4, "$paths_vision_blocked$", PAPER_V))
 
 
 # ------------------------------------------------------------------ 060 Kami Tsubasa
@@ -388,7 +388,7 @@ static func kami_tsubasa(pj, c: Node3D, _t: Node3D) -> void:
 			return [r[0], r[1], smoothstep(0.05, 0.12, el)])
 	if c is Player and c.has_method("start_flight"):
 		c.start_flight("kami", {"drain": 0.0, "speed": 20.0, "dur": 20.0})
-		Buffs.add("kami_tsubasa", 20.0, {"speed": 1.15, "_name": "Kâğıt Kanatlar", "_desc": "uçuyorsun (Space/Ctrl); kanatlar kâğıt bıçak savurur"})
+		Buffs.add("kami_tsubasa", 20.0, {"speed": 1.15, "_name": "$paths_paper_wings$", "_desc": "$paths_flying_space_ctrl_wings_fling$"})
 	pj.every(20.0, 1.2, func(i, _k):
 		var x: Node3D = VFX.canli(kc)
 		if not pj.live(x):
@@ -536,7 +536,7 @@ static func shikigami_no_mai(pj, c: Node3D, t: Node3D) -> void:
 		goster.call(true)
 		sil.call())
 	if c is Player:
-		Buffs.add("shikigami", 1.2, {"armor": 0.3, "_name": "Kâğıt Kalkan"})
+		Buffs.add("shikigami", 1.2, {"armor": 0.3, "_name": "$combat_paper_shield$"})
 	const N := 132                                           # 36'sı silaha, kalanı kanatlara dizilir; sonunda beden yeniden kurulur
 	var T := []
 	for i in N:

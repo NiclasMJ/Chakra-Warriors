@@ -58,7 +58,7 @@ static func sand_shield(who: Node3D, info: Dictionary) -> bool:
 	dirv = dirv.normalized() if dirv.length() > 0.05 else (who.face_dir() if who.has_method("face_dir") else Vector3.FORWARD)
 	if _pierces(info):
 		_wall(who, dirv, true)
-		Combat.popup_text(who.global_position + Vector3.UP * 2.3, "Kum kalkanı delindi!", Color(1.0, 0.6, 0.4))
+		Combat.popup_text(who.global_position + Vector3.UP * 2.3, "$combat_sand_shield_was_pierced$", Color(1.0, 0.6, 0.4))
 		who.set_meta("tate_cd", Game.now() + SHIELD_CD)
 		return false
 	if ch != null:

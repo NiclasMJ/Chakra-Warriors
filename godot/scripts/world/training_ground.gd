@@ -26,7 +26,7 @@ static func build(b: Builder, decor: Node3D, cx: float, cn: float, rng: RandomNu
 	# eylemler / NPC yerleri (eskisi gibi)
 	act.call(b, cx - 35.0, cn + 27.0, 4.0, "memorial", "[F] Anıt Taşı")
 	act.call(b, cx, cn + 12.0, 6.0, "training", "[F] Antrenman yap (chakra kontrolü)")
-	act.call(b, cx + 14.0, cn + 12.0, 3.5, "trainer", "[F] Jonin eğitmen: jutsu öğren", {"village": "konoha"})
+	act.call(b, cx + 14.0, cn + 12.0, 3.5, "trainer", "[F] Jōnin eğitmen: jutsu öğren", {"village": "konoha"})
 	site.call(b, "trainer", cx + 14.0, cn + 14.0, {"face": PI})
 	site.call(b, "spar", cx - 12.0, cn - 2.0)
 	site.call(b, "spar", cx + 22.0, cn - 4.0)

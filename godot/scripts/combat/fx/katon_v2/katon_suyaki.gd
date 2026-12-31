@@ -135,7 +135,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 			_firin(pj, c, v, cg["at"], float(cg["r"]))
 			return
 	if c is Player:   # kanon: fırını Raiton'un on altı sütunlu kafesi kurar; kafes yoksa yalnız yer kavrulur
-		Hud.msg("Suyaki fırını için hedef önce Raiton: Jūroku Chūshibari kafesine alınmalı.", Color(1.0, 0.7, 0.4))
+		Hud.msg("$combat_for_suyaki_kiln_target_must$", Color(1.0, 0.7, 0.4))
 	var uzak := O.kamera_uzak(at)
 	_zemin(v, at, uzak)
 	# --- oynanış

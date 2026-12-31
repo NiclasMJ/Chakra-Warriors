@@ -709,14 +709,14 @@ static func shisho_tenketsu(pj, c: Node3D, _t: Node3D) -> void:
 	var g: Vector3 = pj.gp(c.global_position) + Vector3.UP * 0.06
 	var cost: float = float(c.max_hp) * 0.18
 	c.hp = maxf(1.0, float(c.hp) - cost)
-	Combat.popup_text(c.global_position + Vector3.UP * 2.3, "-%d can" % int(cost), Color(1.0, 0.5, 0.45))
+	Combat.popup_text(c.global_position + Vector3.UP * 2.3, Lang.f("combat_health", {"cost": int(cost)}), Color(1.0, 0.5, 0.45))
 	if c.get("chakra") != null:
 		c.chakra = minf(float(c.max_chakra), float(c.chakra) + float(c.max_chakra) * 0.45)
 	var mods = {"jutsu": 1.25, "melee": 1.2, "speed": 1.12}
 	if c is Player:
 		var pm = mods.duplicate()
 		pm["_name"] = "Shishō Tenketsu"
-		pm["_desc"] = "yaşam gücü chakraya dönüştü"
+		pm["_desc"] = "$combat_life_force_turned_into_chakra$"
 		Buffs.add("shisho_tenketsu", dur, pm)
 	elif c.has_method("add_buff"):
 		c.add_buff("shisho_tenketsu", dur, mods)
@@ -787,4 +787,4 @@ static func shisho_tenketsu(pj, c: Node3D, _t: Node3D) -> void:
 				w3.queue_free()
 		if pj.live(c_can):
 			pj.st(c_can, "slow", 3.0)
-			Combat.popup_text(c_can.global_position + Vector3.UP * 2.3, "Bitkin", Color(0.75, 0.82, 0.95)))
+			Combat.popup_text(c_can.global_position + Vector3.UP * 2.3, "$combat_accepted_their_fate$", Color(0.75, 0.82, 0.95)))

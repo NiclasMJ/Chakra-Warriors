@@ -109,6 +109,6 @@ static func _strike(who: Node3D, tip: Vector3, d: Vector3) -> void:
 			h.stagger(0.55)
 		elif h.has_method("apply_status"):
 			h.apply_status("stun", 0.4)
-		Combat.popup_text(h.global_position + Vector3.UP * (Kit.height_of(h) + 0.3), "Gizli Kunai!", Color(1.0, 0.85, 0.5))
+		Combat.popup_text(h.global_position + Vector3.UP * (Kit.height_of(h) + 0.3), "$combat_hidden_kunai$", Color(1.0, 0.85, 0.5))
 	if not hits.is_empty():
 		Sfx.play("hit_blade", tip, 1.25, 0.8)

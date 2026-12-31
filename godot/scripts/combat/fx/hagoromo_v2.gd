@@ -274,7 +274,7 @@ static func hagoromo_hane_goromo(pj, c: Node3D, _t: Node3D) -> void:
 	var id = "hagoromo_hane_goromo"
 	pj._yama_seal(c)
 	var DUR = 4.0
-	var mods = {"armor": 0.6, "_name": "Hane Goromo", "_desc": "tüy pelerin: atışlar takılıp düşer, darbeler yumuşar"}
+	var mods = {"armor": 0.6, "_name": "Hane Goromo", "_desc": "$combat_feather_robe_projectiles_catch_drop$"}
 	if c is Player:
 		Buffs.add(id, DUR, mods)
 	elif c.has_method("add_buff"):
@@ -527,7 +527,7 @@ static func hagoromo_senjo_hoko(pj, c: Node3D, _t: Node3D) -> void:
 	pj.busy(c, 0.8)
 	var id = "hagoromo_senjo_hoko"
 	pj.anim(c, "power", 1.2)
-	var mods = {"melee": 1.3, "_name": "Senjō Hōkō", "_desc": "savaş narası: yakın dövüş darbelerin daha sert"}
+	var mods = {"melee": 1.3, "_name": "Senjō Hōkō", "_desc": "$combat_battle_roar_close_combat_blows$"}
 	if c is Player:
 		Buffs.add(id, 8.0, mods)
 	elif c.has_method("add_buff"):

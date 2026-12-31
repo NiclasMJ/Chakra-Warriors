@@ -270,7 +270,7 @@ static func shi_tsu_hiko(pj, c: Node3D, t: Node3D) -> void:
 	J.poz(pj, c, 1.1, 0.2, [J.K(0.0, 0.35, 0, 24, CO, CL, LG.LOW), J.K(0.20, 0.60, 0, 36, CO, CL, LG.LOW), J.K(0.60, 0.42, 0, 14, CO, CL, LG.LOW), J.K(1.1, 0.15, 0, 4, J.G_R, J.G_L, LG.FIGHT)])
 	Sfx.play("roar", c.global_position, 1.1)
 	if binen:
-		c.start_flight("c2_ejder", {"drain": 0.0, "speed": 24.0, "dur": 25.0, "name": "C2 Ejderhası", "stand": true, "min_h": 2.6})
+		c.start_flight("c2_ejder", {"drain": 0.0, "speed": 24.0, "dur": 25.0, "name": "$paths_c2_dragon$", "stand": true, "min_h": 2.6})
 	var kc := [c]
 	var kd := [dr]
 	var S := {"son": 0.0, "z": 0.0, "bit": 24.2, "vy": 0.0, "kanat": 0.0}
@@ -546,11 +546,11 @@ static func kakuzu_kalp_calma(pj, c: Node3D, t: Node3D) -> void:
 			_cekirdek(pj, c, son[0], d)
 		if c is Player:
 			if tt is TrainingDummy:   # kuklanın kalbi yok (oyuncu bildirimi 2026-12-12)
-				Combat.popup_text(tt.global_position + UP * 2.4, "Kuklanın kalbi yok", Color(0.9, 0.6, 0.6))
+				Combat.popup_text(tt.global_position + UP * 2.4, "$paths_dummy_has_no_heart$", Color(0.9, 0.6, 0.6))
 			elif weak:
 				ClanMech.steal_heart(tt)
 			else:
-				Combat.popup_text(tt.global_position + UP * 2.4, "Kalp sökülemedi — önce yıprat (%30)", Color(0.9, 0.6, 0.6))
+				Combat.popup_text(tt.global_position + UP * 2.4, "$paths_heart_cant_be_torn_out$", Color(0.9, 0.6, 0.6))
 			pj.heal(c, c.max_hp * 0.1))
 	Sfx.play("blade", c.global_position, 0.5)
 

@@ -136,7 +136,7 @@ static func slot(b: Builder, node: Node3D, t: String, x: float, n: float, yaw: f
 		"teahouse":
 			put(b, "konoha:konoha_teahouse", x, n, yaw)
 			var fo := Builder.rot(0, -4.6, yaw)
-			b.interact(Vector3(x + fo.x, g, n + fo.y), 5, "teahouse", "[F] Çay evi: mola ver (20 Ryō, can + chakra dolar)")
+			b.interact(Vector3(x + fo.x, g, n + fo.y), 5, "teahouse", "$places_f_tea_house_take_break$")
 			R._villager(node, b, "vendor", Vector3(x + fo.x, g, n + fo.y))
 			R._villager(node, b, "sitter", Vector3(x + fo.x * 1.3 + 2.0, g, n + fo.y * 1.3))
 		"campfire":

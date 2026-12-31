@@ -215,7 +215,7 @@ static func kugutsu_hiruko(pj, c: Node3D, t: Node3D) -> void:
 	var by := I.boy(c) / 1.8
 	J.poz(pj, c, 1.0, 0.35, [J.K(0.0, 0.30, 0, 18, J.G_R, J.G_L, LG.LOW), J.K(0.20, 0.42, 0, 26, J.G_R, J.G_L, LG.LOW), J.K(0.36, 0.34, 0, 30, J.G_R, J.G_L, LG.LOW), J.K(1.0, 0.24, 0, 16, J.G_R, J.G_L, LG.FIGHT)])
 	if c is Player:
-		Buffs.add("hiruko", 15.0, {"armor": 0.65, "speed": 0.7, "_name": "Hiruko", "_desc": "zırh kuklasının içindesin"})
+		Buffs.add("hiruko", 15.0, {"armor": 0.65, "speed": 0.7, "_name": "Hiruko", "_desc": "$combat_inside_armor_puppet$"})
 	var kok := Node3D.new()
 	md.add_child(kok)
 	kok.scale = Vector3.ONE * by * 1.20
@@ -744,7 +744,7 @@ static func kugutsu_sandaime(pj, c: Node3D, t: Node3D) -> void:
 	pj.after(0.4, func():
 		if not pj.live(c):
 			return
-		var w := _insan(pj, c, c.global_position + d * 2.2, "Üçüncü Kazekage", 25.0, 1.8, 0)
+		var w := _insan(pj, c, c.global_position + d * 2.2, "$combat_third_kazekage$", 25.0, 1.8, 0)
 		SV.emir(pj, c, 0.30)
 		var kw := [w]
 		const N := 96
@@ -966,9 +966,9 @@ static func senju_sobu(pj, c: Node3D, t: Node3D) -> void:
 static func hitokugutsu(pj, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 1.0)
 	var d: Vector3 = pj.fwd(c, t)
-	var bodies: Array = Game.profile.get("kugutsu_bodies", []) if c is Player else ["İnsan Kuklası"]
+	var bodies: Array = Game.profile.get("kugutsu_bodies", []) if c is Player else ["$paths_human_puppet$"]
 	if bodies.is_empty():
-		Hud.msg("Hitokugutsu: henüz kuklaya çevrilmiş bir beden yok — güçlü, isimli bir rakibi yen.", Color(0.85, 0.65, 0.5))
+		Hud.msg("$paths_hitokugutsu_there_no_body_turned$", Color(0.85, 0.65, 0.5))
 		return
 	var use = bodies.slice(maxi(0, bodies.size() - 2))
 	var side := d.cross(UP).normalized()
@@ -988,7 +988,7 @@ static func hitokugutsu(pj, c: Node3D, t: Node3D) -> void:
 				return P, {"incel": 0.15})
 		pj.after(0.3 + k * 0.2, func():
 			if pj.live(c):
-				_insan(pj, c, at, "İnsan Kuklası: " + String(use[k]), 30.0, 2.0, 5 * k)
+				_insan(pj, c, at, "$paths_human_puppet_2$" + String(use[k]), 30.0, 2.0, 5 * k)
 				SV.emir(pj, c, 0.30))
 	Sfx.play("th_puppet", c.global_position, 0.8)
 
@@ -1060,7 +1060,7 @@ static func akahigi_hyakki_no_soen(pj, c: Node3D, _t: Node3D) -> void:
 			u.global_position += Vector3(randf_range(-3, 3), 0, randf_range(-3, 3))
 			u.dmg *= 0.3   # denge: 6 kukla aynı rütbenin ~10 katı vuruyordu (ölçüldü) -> ~3 kat
 			KL.par(u.kukla, "kumas", 1.0)
-	Hud.msg("Yüz Kukla Gösterisi!", Color(0.9, 0.45, 0.45))
+	Hud.msg("$clans_hundred_puppet_show$", Color(0.9, 0.45, 0.45))
 	for i in 5:
 		pj.after(0.35 + 0.16 * i, func(): KL.ses(o - d * (4.0 + 2.0 * i), 0.8 + 0.08 * i, 0.5))
 	Sfx.play("clink", c.global_position, 0.5)
@@ -1158,7 +1158,7 @@ static func kugutsu_haruchugeki(pj, c: Node3D, t: Node3D) -> void:
 	SV.yonet(pj, c, 1.4)
 	if tt == null:
 		if c is Player:
-			Hud.msg("Hedef yok.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_no_target$", Color(0.8, 0.8, 0.8))
 		return
 	var actor: Node3D = pj._ally_for(c)
 	var ak := [actor]
@@ -1302,5 +1302,5 @@ static func soen_hitomi_goku(pj, c: Node3D, _t: Node3D) -> void:
 		Buffs.add("soen_hitomi_goku", T, mods)
 	elif actor.has_method("add_buff"):
 		actor.add_buff("soen_hitomi_goku", T, mods)
-	Combat.popup_text(actor.global_position + UP * 2.4, "Kukla gösterisi!", Color(0.85, 0.95, 1.0))
+	Combat.popup_text(actor.global_position + UP * 2.4, "$combat_puppet_show$", Color(0.85, 0.95, 1.0))
 	Sfx.play("th_puppet", actor.global_position, 1.1)

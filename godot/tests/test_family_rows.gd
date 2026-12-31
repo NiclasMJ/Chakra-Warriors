@@ -6,7 +6,7 @@ func _w(t: float) -> void:
 	await get_tree().create_timer(t).timeout
 
 func _find_btn(n: Node, sub: String) -> Button:
-	if n is Button and sub in n.text:
+	if n is Button and sub in Lang.src(n.text):
 		return n
 	for c in n.get_children():
 		var r = _find_btn(c, sub)
@@ -49,7 +49,7 @@ func _ready() -> void:
 	await _w(4.0)
 	var kids = []
 	for n in get_tree().get_nodes_in_group("talkers"):
-		if "display" in n and String(n.display) == "Uchiha Mio":
+		if "display" in n and Lang.src(String(n.display)) == "Uchiha Mio":
 			kids.append(n)
 	print("FR4 inside=%s kid_nodes=%d" % [Interiors.inst.inside, kids.size()])
 	if not kids.is_empty():

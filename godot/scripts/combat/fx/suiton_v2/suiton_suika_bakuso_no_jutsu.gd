@@ -54,7 +54,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 	var yon := _duz(to - from)
 	Sfx.play("water", from, 1.0)
 	if c is Player:
-		Buffs.add("suika_bakuso", 1.6, {"armor": 0.25, "_name": "Suika Bakusō", "_desc": "beden su: darbeler içinden geçer"})
+		Buffs.add("suika_bakuso", 1.6, {"armor": 0.25, "_name": "Suika Bakusō", "_desc": "$combat_body_water_blows_pass_through$"})
 	elif c.has_method("add_buff"):
 		c.add_buff("suika_bakuso", 1.6, {"armor": 0.25})
 	var uzak := O.kamera_uzak(from)

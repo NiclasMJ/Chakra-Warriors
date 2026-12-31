@@ -44,7 +44,7 @@ static func _sar(T: Vector3, a0: float, tur: float, r0: float, r1: float, y0: fl
 static func chakra_chains(pj, c: Node3D, t: Node3D) -> void:
 	var m = Jutsu._mult(c)
 	if t == null or c.global_position.distance_to(t.global_position) > 28.0:
-		Hud.msg("Chakra zincirleri: hedef çok uzak", Color(1, 0.85, 0.4))
+		Hud.msg("$combat_chakra_chains_target_too_far$", Color(1, 0.85, 0.4))
 		return
 	var fd: Vector3 = c.face_dir() if c.has_method("face_dir") else Vector3.FORWARD
 	J.poz(pj, c, 0.85, 0.30, [J.K(0.0, 0.30, 0.0, 14.3, J.G_R, J.G_L, LG.FIGHT), J.K(0.12, 0.55, 0.0, 24.1, J.C_R, J.C_L, LG.LOW),
@@ -104,7 +104,7 @@ static func chakra_chains(pj, c: Node3D, t: Node3D) -> void:
 	if t.has_method("apply_status"):
 		t.apply_status("bind", 5.0)
 	Combat.hit_sphere(c, t.global_position + UP, 1.4, {"dmg": 12.0 * m, "knock": 0.0, "kind": "light"})
-	Combat.popup_text(t.global_position + UP * 2.6, "Mühürlendi!", Color(1, 0.85, 0.4))
+	Combat.popup_text(t.global_position + UP * 2.6, "$combat_sealed$", Color(1, 0.85, 0.4))
 
 
 # ------------------------------------------------------------------ 328 Hakke no Fūin Shiki
@@ -119,7 +119,7 @@ static func hakke_no_fuin_shiki(pj, c: Node3D, t: Node3D) -> void:
 		J.K(0.25, 0.48, -28.6, 12.6, {"RightUpperArm": Vector3(0.02, -0.42, 0.90), "RightLowerArm": Vector3(0.05, -0.10, 0.99)}, J.C_L, LG.PIVOT),
 		J.K(0.50, 0.48, -27.5, 12.6, {"RightUpperArm": Vector3(0.02, -0.42, 0.90), "RightLowerArm": Vector3(0.05, -0.10, 0.99)}, J.C_L, LG.PIVOT), J.K(0.75, 0.15, 0.0, 0.0, J.G_R, J.G_L, LG.FIGHT)])
 	if tt == null:
-		Hud.msg("Sekiz Trigram Mühürü: hedefe 6 metre içinde dokunmalısın", Color(0.9, 0.8, 0.6))
+		Hud.msg("$combat_eight_trigrams_seal_must_touch$", Color(0.9, 0.8, 0.6))
 		return
 	var bs: float = pj.body_scale(tt)
 	var kt := [tt]
@@ -174,7 +174,7 @@ static func hakke_no_fuin_shiki(pj, c: Node3D, t: Node3D) -> void:
 			var o: Vector3 = (dr.call() as Transform3D).origin
 			I.nokta(pj, o + f * 0.06, 0.42 * bs, PAL, 0.02, 0.05, 0.22, {"yildiz": 1.0})
 			_ses(o, 0.7))
-		Combat.popup_text(x.global_position + UP * 2.8, "Mühürlendi: güç yarıya indi", Color(0.9, 0.9, 1))
+		Combat.popup_text(x.global_position + UP * 2.8, "$combat_sealed_power_halved$", Color(0.9, 0.9, 1))
 		Sfx.play("seal", x.global_position, 0.7))
 
 
@@ -369,7 +369,7 @@ static func fuka_hoin(pj, c: Node3D, t: Node3D) -> void:
 		var n: int = store["fire"]
 		if n > 0 and is_instance_valid(c):
 			I.git(k, "isi", 0.45, 1.3, 0.25)
-			Combat.popup_text(s.global_position + UP * 0.6, "Ateş mühürlendi", Color(1, 0.8, 0.5))
+			Combat.popup_text(s.global_position + UP * 0.6, "$combat_fire_sealed$", Color(1, 0.8, 0.5))
 			_bosalt(pj, c, t, s, 1.0 + n * 0.3, 4.0 * pj.mult(c) * n)
 		pj.after(0.6 if n == 0 else 1.0 + n * 0.3, func():
 			var s2 = VFX.canli(kp)
@@ -521,7 +521,7 @@ static func uzumaki_fuinjutsu(pj, c: Node3D, t: Node3D) -> void:
 			pj.st(e, "bind", 2.5)
 			pj.st(e, "sealed", 6.0)
 			_kusak(pj, e, 2.5)
-			Combat.popup_text(e.global_position + UP * 2.6, "Mühürlendi!", Color(0.8, 0.85, 1.0))
+			Combat.popup_text(e.global_position + UP * 2.6, "$combat_sealed$", Color(0.8, 0.85, 1.0))
 		for p in pj.get_tree().get_nodes_in_group("projectiles"):
 			if is_instance_valid(p) and p.get("shooter") != x and Vector2(p.global_position.x - cen.x, p.global_position.z - cen.z).length() < 3.3:
 				I.nokta(pj, p.global_position, 0.4, MUR, 0.03, 0.08, 0.2, {"yildiz": 1.0})
@@ -547,7 +547,7 @@ static func kongo_fusa_rasen_no_jin(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 20.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Kongō Fūsa: zincirlerin saracağı hedef yok", Color(1, 0.85, 0.4))
+			Hud.msg("$paths_kongo_fusa_no_target_for$", Color(1, 0.85, 0.4))
 		return
 	pj.busy(c, 1.2)
 	var d: Vector3 = pj._face(c, tt)
@@ -585,7 +585,7 @@ static func kongo_fusa_rasen_no_jin(pj, c: Node3D, t: Node3D) -> void:
 	J.catlak(pj, cen, R * 1.25, 3.0, 0.6)
 	_ses(cen)
 	pj.after(0.82, func(): _ses(cen, 1.2))
-	Combat.popup_text(cen + UP * 3.0, "Zincir bariyeri!", Color(1, 0.85, 0.3))
+	Combat.popup_text(cen + UP * 3.0, "$paths_chain_barrier$", Color(1, 0.85, 0.3))
 	var kt := [tt]
 	var kc := [c]
 	pj.every(3.0, 1.0 / 30.0, func(i, _k):
@@ -764,7 +764,7 @@ static func kinbaku_kingusari_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 			_ses(x.global_position, 1.2)
 			for q in 2:
 				I.nokta(pj, (UZ[q].call() as Transform3D).origin - d * 0.12, 0.20, PAL, 0.01, 0.04, 0.12, {"yildiz": 1.0}))
-	Combat.popup_text(tt.global_position + UP * 2.6, "Altın zincirler!", Color(1, 0.85, 0.3))
+	Combat.popup_text(tt.global_position + UP * 2.6, "$clans_golden_chains$", Color(1, 0.85, 0.3))
 
 
 # ------------------------------------------------------------------ 336 Uzumaki Fūin
@@ -817,7 +817,7 @@ static func uzumaki_uzu_fuin(pj, c: Node3D, t: Node3D) -> void:
 			_ses(T, 0.8))
 		var weak: bool = not x.has_meta("boss") and float(x.get("hp")) < float(x.get("max_hp")) * 0.35 and not (x is Player)
 		if weak:
-			Combat.popup_text(x.global_position + UP * 2.4, "Mühürlendi!", Color(0.9, 0.85, 0.7))
+			Combat.popup_text(x.global_position + UP * 2.4, "$combat_sealed$", Color(0.9, 0.85, 0.7))
 			I.git(w, "don", 0.0, -1.4, 0.6, 0.0)
 			var m = x.get("model")
 			if m:   # beden sarmalın dönüşüne kapılıp göbeğe çekilir

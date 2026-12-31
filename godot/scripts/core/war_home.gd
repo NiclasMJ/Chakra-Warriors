@@ -76,9 +76,9 @@ static func on_war_dead(p: Dictionary, v: String) -> void:
 	_add(v, W_DEAD)
 	var c := String(p.get("clan", ""))
 	if c != "" and c in CP().clans_of(v):
-		CP().change(v, c, -5, L().t("%s savaşta düştü") % String(p["name"]))
+		CP().change(v, c, -5, Lang.tf("kage_fell_war", {"who": String(p["name"])}))
 		if CP().player_kage_of(v):
-			Kage.add_log(L().t("%s klanı savaşta %s'yi kaybetti; Kage'ye kırgın.") % [CP().cn(c), String(p["name"])])
+			Kage.add_log(Lang.tf("kage_clan_lost_war_they_resent", {"clan": CP().cn(c), "who": Lang.who(p)}))
 	var WK = LazyFx.g("WorldKin")
 	for kid in WK.kids_of(p):
 		var other := String(kid["mo"]) if String(kid["fa"]) == String(p["id"]) else String(kid["fa"])
@@ -87,7 +87,7 @@ static func on_war_dead(p: Dictionary, v: String) -> void:
 			kid["orphan"] = true
 			rec(v)["orphans"] = orphans(v) + 1
 			if CP().player_kage_of(v):
-				Kage.add_log(L().t("%s'nin çocuğu savaşta yetim kaldı; köyün bakımına geçti.") % String(p["name"]))
+				Kage.add_log(Lang.tf("kage_child_was_orphaned_by_war", {"who": Lang.who(p)}))
 
 
 ## Kage.daily_income: savaşın hazineye yükü (yetim bakımı + protestoda düşen vergi)
@@ -110,10 +110,10 @@ static func _effects(v: String, k: String) -> void:
 			cs.sort_custom(func(x, y): return int(CP().rec(v, x)["rel"]) < int(CP().rec(v, y)["rel"]))
 			if not cs.is_empty():
 				LazyFx.g("ClanScene").add(v, String(cs[0]), "protesto", "savas")
-			Hud.banner(L().t("SAVAŞA KARŞI"), L().t("Halk Kage kulesinin önünde toplandı: \"Çocuklarımız cephede ölüyor!\" Dükkânlar kepenk kapattı, vergi azaldı."), Color(1.0, 0.6, 0.4))
-			Kage.add_log(L().t("Savaş yorgunluğu: kulenin önünde protesto (yorgunluk %d).") % int(w))
+			Hud.banner(L().t("$kage_against_war$"), L().t("$kage_people_gathered_front_kage_tower$"), Color(1.0, 0.6, 0.4))
+			Kage.add_log(Lang.tf("kage_war_weariness_protest_front_tower", {"n": int(w)}))
 		else:
-			WorldRelations._news(L().t("%s'de halk savaşa karşı sokağa döküldü.") % vn, Color(1.0, 0.7, 0.5))
+			WorldRelations._news(Lang.f("kage_people_took_streets_against_war", {"village": vn}), Color(1.0, 0.7, 0.5))
 	if w >= MIGRATE_AT and randf() < 0.5:
 		_migrate(v)
 	if w >= VOTE_AT and _losing(k, v) and now - float(r["vote_t"]) > VOTE_GAP:
@@ -142,27 +142,27 @@ static func _migrate(v: String) -> void:
 	var n := 0
 	for p in ppl.slice(0, randi_range(1, 2)):
 		p["village"] = to
-		WorldPeople.log_event(p, "Savaştan bunalıp ailesiyle %s'e göç etti" % WorldPeople.vname(to))
+		WorldPeople.log_event(p, Lang.f("kage_weary_war_moved_with_their", {"village": WorldPeople.vname(to)}))
 		n += 1
 	if n == 0:
 		return
 	rec(v)["mig"] = int(rec(v)["mig"]) + n
 	if CP().player_kage_of(v):
-		Kage.add_log(L().t("Savaştan bunalan %d genç ninja ailesiyle %s'e göç etti.") % [n, WorldPeople.vname(to)])
-		Hud.msg(L().t("Göç: %d genç ninja ailesiyle köyden ayrıldı (%s'e).") % [n, WorldPeople.vname(to)], Color(1.0, 0.7, 0.5), 6.0)
+		Kage.add_log(Lang.tf("kage_young_ninja_weary_war_moved", {"n": n, "village": WorldPeople.vname(to)}))
+		Hud.msg(Lang.tf("kage_migration_young_ninja_left_village", {"n": n, "village": WorldPeople.vname(to)}), Color(1.0, 0.7, 0.5), 6.0)
 	else:
-		WorldRelations._news(L().t("%s'den savaştan kaçan aileler %s'e sığındı.") % [WorldPeople.vname(v), WorldPeople.vname(to)], Color(0.9, 0.8, 0.6))
+		WorldRelations._news(Lang.f("kage_families_fleeing_war_took_refuge", {"village": WorldPeople.vname(v), "village2": WorldPeople.vname(to)}), Color(0.9, 0.8, 0.6))
 
 
 ## NPC Kage: konsey güveni çekebilir (yerine yeni Kage) ya da barış istemeye zorlar
 static func _npc_vote(v: String, k: String) -> void:
 	var fall := 0.3 + (weary(v) - VOTE_AT) / 100.0
 	if randf() < fall:
-		Kage.succeed(v, "savaşı kötü yönettiği için konseyin güven oyunu kaybetti")
-		WorldRelations._news(L().t("%s konseyi Kage'ye güvenini çekti: şapka el değiştirdi.") % WorldPeople.vname(v), Color(1.0, 0.65, 0.45))
+		Kage.succeed(v, "$kage_lost_councils_vote_confidence_over$")
+		WorldRelations._news(Lang.f("kage_council_withdrew_its_confidence_kage", {"village": WorldPeople.vname(v)}), Color(1.0, 0.65, 0.45))
 		_add(v, -15.0)
 	elif randf() < 0.45:
-		WorldRelations._end_war(k, L().t("%s halkı ve konseyi barış istedi.") % WorldPeople.vname(v), v)
+		WorldRelations._end_war(k, Lang.tf("kage_people_council_asked_for_peace", {"village": WorldPeople.vname(v)}), v)
 		_add(v, -20.0)
 
 
@@ -186,26 +186,26 @@ static func _player_vote(v: String, k: String) -> void:
 	var w: Dictionary = WorldRelations.D()["war"].get(k, {})
 	var dead: Dictionary = w.get("dead", {})
 	var t := _tally(v)
-	var who: String = L().t("Kıdemli Danışman")
-	var txt: String = L().t("Kage-sama, konsey güven oyu istiyor. %s ile savaşta %d ninjamızı kaybettik (onlar %d). %d çocuk yetim kaldı, halk bıktı (yorgunluk %d). Klanlardan %d'i sizin yanınızda, %d'i karşınızda.") % [WorldPeople.vname(foe), int(dead.get(v, 0)), int(dead.get(foe, 0)), orphans(v), int(weary(v)), t[0], t[1]]
+	var who: String = L().t("$beasts_senior_advisor$")
+	var txt: String = Lang.tf("kage_kage_sama_council_demands_vote", {"village": WorldPeople.vname(foe), "dead": int(dead.get(v, 0)), "foe": int(dead.get(foe, 0)), "orphans": orphans(v), "weary": int(weary(v)), "n": t[0], "n2": t[1]})
 	var opts := [
-		{"label": L().t("Barış iste (savaşı kaybetmiş sayılırız)"), "cb": func(): _peace(v, k)},
-		{"label": L().t("Konseyi ikna et (oylamaya git)"), "cb": func(): _persuade(v, k)},
-		{"label": L().t("İstifa et"), "cb": func(): _fall(v, "savaşın ağır bedeli yüzünden istifa etti", false)},
+		{"label": L().t("$kage_sue_for_peace_we_will$"), "cb": func(): _peace(v, k)},
+		{"label": L().t("$kage_persuade_council_go_vote$"), "cb": func(): _persuade(v, k)},
+		{"label": L().t("$kage_resign$"), "cb": func(): _fall(v, "$kage_resigned_over_heavy_cost_war$", false)},
 	]
 	if Hud.dialog_open():
 		rec(v)["vote_t"] = -1e9   # başka bir konuşma açık: güven oyu bir sonraki tura kalır (pencere ezilmesin)
 		return
-	Hud.banner(L().t("GÜVEN OYU"), L().t("Konsey Kage'yi sorguluyor."), Color(1.0, 0.55, 0.4))
+	Hud.banner(L().t("$kage_vote_confidence$"), L().t("$kage_council_questioning_kage$"), Color(1.0, 0.55, 0.4))
 	Hud.dialog(who, txt, opts)
 
 
 static func _peace(v: String, k: String) -> void:
-	WorldRelations._end_war(k, L().t("%s Kage'si konseyin baskısıyla barış istedi.") % WorldPeople.vname(v), v)
+	WorldRelations._end_war(k, Lang.tf("kage_kage_sued_for_peace_under", {"village": WorldPeople.vname(v)}), v)
 	_add(v, -20.0)
 	for c in CP().clans_of(v):
-		CP().change(v, c, 3, L().t("Savaş bitti"))
-	Kage.add_log(L().t("Konseyin baskısıyla barış istendi; halk rahatladı ama köy savaşı kaybetmiş sayıldı."))
+		CP().change(v, c, 3, L().t("$kage_war_ended$"))
+	Kage.add_log(L().t("$kage_peace_was_sought_under_councils$"))
 
 
 static func _persuade(v: String, k: String) -> void:
@@ -219,19 +219,19 @@ static func _persuade(v: String, k: String) -> void:
 		if rl < 0 and rl >= -20 and randf() < sway:
 			yes += 1
 			no -= 1
-	var who: String = L().t("Kıdemli Danışman")
+	var who: String = L().t("$beasts_senior_advisor$")
 	if yes > no:
 		_add(v, -10.0)
-		Hud.banner(L().t("GÜVEN OYU KAZANILDI"), L().t("Lehte %d, aleyhte %d. Konsey savaşın sürmesine razı.") % [yes, no], Color(0.7, 1.0, 0.7))
-		Kage.add_log(L().t("Güven oyu kazanıldı (%d - %d).") % [yes, no])
+		Hud.banner(L().t("$kage_vote_confidence_won_2$"), Lang.tf("kage_for_against_council_agrees_continue", {"yes": yes, "n": no}), Color(0.7, 1.0, 0.7))
+		Kage.add_log(Lang.tf("kage_vote_confidence_won", {"yes": yes, "n": no}))
 	else:
-		Hud.dialog(who, L().t("Lehte %d, aleyhte %d. Konsey güvenini çekti, Kage-sama. Şapkayı bırakmanız isteniyor.") % [yes, no], [])
-		_fall(v, "savaşı kötü yönettiği için konseyin güven oyunu kaybetti", true)
+		Hud.dialog(who, Lang.tf("kage_for_against_council_has_withdrawn", {"yes": yes, "n": no}), [])
+		_fall(v, "$kage_lost_councils_vote_confidence_over$", true)
 
 
 static func _fall(v: String, why: String, vote: bool) -> void:
 	var title: String = Progress.kage_title(v)
 	Game.profile["rank"] = 5
-	LazyFx.g("Journal").add(("Konseyin güven oyunu kaybettim; %s makamından düştüm." if vote else "Savaşın ağır bedeli yüzünden %s makamından istifa ettim.") % title, "milestone")
+	LazyFx.g("Journal").add(Lang.f("kage_i_lost_councils_vote_confidence" if vote else "kage_i_resigned_from_office_over", {"title": title}), "milestone")
 	Kage.succeed(v, why)
 	_add(v, -15.0)

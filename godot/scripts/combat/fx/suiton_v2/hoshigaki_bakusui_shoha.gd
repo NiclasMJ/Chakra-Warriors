@@ -49,7 +49,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 					_kabarcik(v, e.global_position)
 		pj.every(5.0, 0.5, tik, Callable())
 		if cc is Player:
-			Buffs.add("bakusui", 5.0, {"speed": 1.4, "_name": "Patlayan Su Dalgası", "_desc": "suda hızlanırsın"})
+			Buffs.add("bakusui", 5.0, {"speed": 1.4, "_name": "$combat_exploding_water_wave$", "_desc": "$combat_move_faster_water$"})
 		pj.shake(0.8))
 	Sfx.play("water", at, 0.5)
 

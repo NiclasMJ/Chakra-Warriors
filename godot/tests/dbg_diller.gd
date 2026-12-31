@@ -6,7 +6,7 @@ func _w(s: float) -> void:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	await _w(1.0)
-	main.shot_dir = "D:/Naruto 3D Game/_tmp/mod/oyun"
+	main.shot_dir = "../_tmp/dil"
 	main.creator_state = {"slot": 97, "name": "Test", "gender": "m", "clan": "none", "element": "katon", "village": "konoha", "hair_style": "diken", "hair": Color(0.1, 0.1, 0.12), "top": Color(0.2, 0.2, 0.3), "pants": Color(0.15, 0.15, 0.17), "skin": Color(0.96, 0.8, 0.66), "eye": Color(0.2, 0.2, 0.2)}
 	main._start_new_game()
 	await _w(3.0)

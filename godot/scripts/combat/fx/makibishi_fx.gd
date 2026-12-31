@@ -142,7 +142,7 @@ static func _step_check(who: Node3D, at: Vector3, spikes: Array, mm: MultiMesh, 
 			Sfx.play("clink", fp, 1.9, 0.5)
 			if t >= float(s["pop"].get(id, 0.0)):
 				s["pop"][id] = t + 2.0
-				Combat.popup_text(fp + Vector3.UP * (Kit.height_of(f) + 0.3), "Ayağına battı!", Color(0.85, 0.85, 0.9))
+				Combat.popup_text(fp + Vector3.UP * (Kit.height_of(f) + 0.3), "$combat_stepped_spike$", Color(0.85, 0.85, 0.9))
 			break
 	for sp in spikes:
 		if sp["live"]:

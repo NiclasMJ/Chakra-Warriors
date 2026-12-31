@@ -29,7 +29,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 			k.queue_free()).set_delay(3.45)
 	pj.st(tt, "bind", 3.5)
 	tt.take_hit(pj.inf(c, "doton_dorojigoku", 0.4, {"knock": 0.0, "kind": "light", "element": "doton"}))
-	Combat.popup_text(at + Vector3.UP * 2.2, "Toprağa hapsoldu!", Color(0.55, 0.42, 0.3).lightened(0.3))
+	Combat.popup_text(at + Vector3.UP * 2.2, "$combat_trapped_earth$", Color(0.55, 0.42, 0.3).lightened(0.3))
 	Sfx.play("earth", at, 0.9)
 	Sfx.play("water", at, 0.45, 0.6)   # derinleşen emiş
 

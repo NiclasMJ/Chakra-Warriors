@@ -22,7 +22,7 @@ static func cast(pj, c: Node3D, _t: Node3D) -> void:
 		_kubbe(pj, v, c, at)
 	pj.shake(0.7)
 	if c is Player:
-		Buffs.add("rock_shelter", 5.0, {"armor": 0.15, "_name": "Kaya Sığınağı", "_desc": "kubbenin içindesin: gelen hasar çok azalır"})
+		Buffs.add("rock_shelter", 5.0, {"armor": 0.15, "_name": "$combat_rock_shelter$", "_desc": "$combat_inside_dome_incoming_damage_greatly$"})
 	Sfx.play("earth", at, 0.8)
 
 

@@ -117,7 +117,7 @@ const SHOPS := ["konoha_dango_shop", "konoha_ramen", "konoha_bbq", "konoha_teaho
 
 # ---------------------------------------------------------------- gezme kipi
 func _walk_start() -> void:
-	main.creator_state = {"slot": 96, "name": "Gezgin", "gender": "m", "clan": "none", "element": "katon", "village": "konoha", "hair_style": "diken", "hair": Color(0.15, 0.12, 0.1), "top": Color(0.2, 0.32, 0.22), "pants": Color(0.15, 0.15, 0.17), "skin": Color(0.96, 0.8, 0.66), "eye": Color(0.2, 0.2, 0.25)}
+	main.creator_state = {"slot": 96, "name": "$akatsuki_traveller$", "gender": "m", "clan": "none", "element": "katon", "village": "konoha", "hair_style": "diken", "hair": Color(0.15, 0.12, 0.1), "top": Color(0.2, 0.32, 0.22), "pants": Color(0.15, 0.15, 0.17), "skin": Color(0.96, 0.8, 0.66), "eye": Color(0.2, 0.2, 0.25)}
 	main._start_new_game()
 	await _w(6.0)
 	while main.loading != null:
@@ -145,7 +145,7 @@ func _walk_start() -> void:
 	await get_tree().process_frame
 	var lb := ls.find_child("L", true, false) as Label
 	if lb:
-		lb.text = LazyFx.g("Lang").t("Konoha kuruluyor") + "..."
+		lb.text = LazyFx.g("Lang").t("$places_building_konoha$") + "..."
 	var pb := ls.find_child("B", true, false) as ProgressBar
 	if pb:
 		pb.value = 0.5

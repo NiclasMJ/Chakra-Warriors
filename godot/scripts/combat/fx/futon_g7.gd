@@ -33,7 +33,7 @@ static func futon_fuhakujun(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				KA.koy(pj, KA.kur(ID, "sav"), pr.global_position, c_can.face_dir())
 				pr.queue_free(), Callable())
 	if c is Player:
-		Buffs.add("fuhakujun", 4.0, {"armor": 0.5, "_name": "Rüzgâr Kalkanı"})
+		Buffs.add("fuhakujun", 4.0, {"armor": 0.5, "_name": "$combat_wind_shield$"})
 	elif c.has_method("add_buff"):
 		c.add_buff("fuhakujun", 4.0, {"armor": 0.5})
 	Sfx.play("wind", c.global_position, 1.0)

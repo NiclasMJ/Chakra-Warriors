@@ -82,7 +82,7 @@ static func kokumu_gakure_no_jutsu(pj, c: Node3D, _t: Node3D) -> void:
 	var cw = weakref(c)
 	Sfx.play("wind", c.global_position, 0.6, 0.6)
 	var DUR = 6.0
-	var mods = {"speed": 1.2, "_name": "Kokumu Gakure", "_desc": "kara siste gizlisin: rakipler seni kaybeder"}
+	var mods = {"speed": 1.2, "_name": "Kokumu Gakure", "_desc": "$combat_hidden_black_fog_opponents_lose$"}
 	if c is Player:
 		Buffs.add(id, DUR, mods)
 	elif c.has_method("add_buff"):
@@ -185,7 +185,7 @@ static func hankyotei_no_jutsu(pj, c: Node3D, _t: Node3D) -> void:
 				V.yay(pj, 0.62, [0.30, 0.20, 0.13][w], [FUN[0], FUN[1], Color("DDF4F4")], func(): return o0, f, sg, func(t: float): return [lerpf(0.8, R, t), a0, a0 + gn * (1.0 if not yagis else 0.45), (1.0 - smoothstep(0.55, 1.0, t)) * 0.9]))
 	if yagis:   # gök gürültüsü yankıyı bozar
 		if c == Game.player:
-			Hud.msg("Gök gürültüsü yankıları bozuyor: algı tutmadı.", Color(0.7, 0.8, 0.9))
+			Hud.msg("$combat_thunder_ruins_echoes_sensing_failed$", Color(0.7, 0.8, 0.9))
 		return
 	pj.after(0.45, func():
 		var cc = cw.get_ref()
@@ -196,9 +196,9 @@ static func hankyotei_no_jutsu(pj, c: Node3D, _t: Node3D) -> void:
 			n += 1
 			pj.st(e, "marked", 10.0)
 			_yanki(pj, V, e, cc)
-			Combat.popup_text(e.global_position + UP * 2.6, "Yankı!", Color(0.6, 0.9, 1.0))
+			Combat.popup_text(e.global_position + UP * 2.6, "$combat_echo_2$", Color(0.6, 0.9, 1.0))
 		if cc == Game.player:
-			Hud.msg("Yankı: %d hedefin yeri belli." % n, Color(0.6, 0.9, 1.0)))
+			Hud.msg(Lang.f("combat_echo_targets_revealed", {"n": n}), Color(0.6, 0.9, 1.0)))
 
 
 static func _yanki(pj, V, e: Node3D, cc: Node3D) -> void:
@@ -247,7 +247,7 @@ static func funato_shiomaneki(pj, c: Node3D, _t: Node3D) -> void:
 	var sg = f.cross(UP)
 	_parsomen(pj, st, g + f * 1.35 + sg * 0.25, f)
 	if c is Player:
-		Buffs.add("shiomaneki", 25.0, {"melee": 1.25, "_name": "Shiomaneki", "_desc": "Kemancı yengeç kıskacı: yakın dövüş +%25"})
+		Buffs.add("shiomaneki", 25.0, {"melee": 1.25, "_name": "Shiomaneki", "_desc": "$combat_fiddler_crab_claw_close_combat$"})
 	elif c.has_method("add_buff"):
 		c.add_buff("shiomaneki", 25.0, {"melee": 1.25})
 	var cw = weakref(c)
@@ -351,7 +351,7 @@ static func funato_iso_ryodan(pj, c: Node3D, t: Node3D) -> void:
 	var st = pj._crab_of(c)
 	if st.is_empty():
 		if c is Player:
-			Hud.msg("Önce Kuchiyose: Shiomaneki ile kıskacı çağır.", Color(1, 0.75, 0.45))
+			Hud.msg("$combat_summon_claw_first_with_kuchiyose$", Color(1, 0.75, 0.45))
 		return
 	var tt = pj.tg(c, t, 12.0)
 	pj.busy(c, 0.7)

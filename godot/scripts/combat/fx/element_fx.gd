@@ -1520,7 +1520,7 @@ static func shoton_isshi_komyo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	oct.scale = Vector3.ONE * 0.1
 	oct.create_tween().tween_property(oct, "scale", Vector3.ONE * 1.3, 0.3).set_trans(Tween.TRANS_BACK)
 	oct.create_tween().tween_property(oct, "rotation:y", 1.2, 1.8)
-	Buffs.add("isshi_komyo", 1.6, {"armor": 0.2, "_name": "Kristal Kalkan", "_desc": "kristal sekizyüzlü"})
+	Buffs.add("isshi_komyo", 1.6, {"armor": 0.2, "_name": "$combat_crystal_shield$", "_desc": "$combat_crystal_octahedron$"})
 	pj.after(0.9, func():
 		if not pj.live(c):
 			return
@@ -2169,7 +2169,7 @@ static func hyoton_spears(js, c: Node3D, t: Node3D) -> void:
 		if Combat.hostile(c, f) and not f.is_dead() and Combat.capsule_hit(center + Vector3.UP, f, 2.6) and f.has_method("apply_status"):
 			f.apply_status("stun", 2.5)
 	for h in Combat.hit_sphere(c, center + Vector3.UP, 2.6, {"dmg": 22.0 * m, "knock": 0.0, "kind": "light", "element": "hyoton", "hitstop": 0.06}):
-		Combat.popup_text(h.global_position + Vector3.UP * 2.4, "DONDU!", Color(0.7, 0.9, 1))
+		Combat.popup_text(h.global_position + Vector3.UP * 2.4, "$combat_frozen_2$", Color(0.7, 0.9, 1))
 	sparks(js, center + Vector3.UP, {"n": 30, "life": 0.6, "vmin": 5.0, "vmax": 12.0, "size": 0.14, "g": Vector3.ZERO,
 		"cols": [Color(1, 1, 1, 1), Color(0.7, 0.9, 1, 0)]})
 

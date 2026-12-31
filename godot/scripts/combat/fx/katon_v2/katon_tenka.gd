@@ -28,7 +28,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 	var __ttw = O.zb(tt)   # gecikmeli geri çağrı silinen düğümü doğrudan yakalamasın
 	if tt == null or not pj.live(tt):
 		if c is Player:
-			Hud.msg(LazyFx.g("Lang").t("Tenka: tutuşturacak hedef yok."), Color(1.0, 0.8, 0.5))
+			Hud.msg(LazyFx.g("Lang").t("$combat_ignition_no_target_set_alight$"), Color(1.0, 0.8, 0.5))
 		return
 	pj.busy(c, 0.4)
 	if c.has_method("face_to"):

@@ -160,7 +160,7 @@ static func parry(t: Node3D, info: Dictionary) -> bool:
 		return false
 	t.remove_meta("olta_uke")
 	Sfx.play("clash", t.global_position + Vector3.UP, 1.5, 0.6)
-	Combat.popup_text(t.global_position + Vector3.UP * 2.2, "Karşılandı", Color(1.0, 0.7, 0.7))
+	Combat.popup_text(t.global_position + Vector3.UP * 2.2, "$combat_parried_2$", Color(1.0, 0.7, 0.7))
 	return true
 
 

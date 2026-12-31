@@ -1178,7 +1178,7 @@ static func chi_no_juin(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	var spin = orbit.create_tween().set_loops(4)
 	spin.tween_property(orbit, "rotation:y", TAU, 3.8).as_relative()
 	if c is Player:
-		Buffs.add("chi_no_juin", 15.0, {"melee": 1.3, "armor": 0.8, "_name": "Toprak Lanet Mührü", "_desc": "doğa enerjisi: güç +%30, gelen hasar azalır"})
+		Buffs.add("chi_no_juin", 15.0, {"melee": 1.3, "armor": 0.8, "_name": "$combat_earth_curse_seal$", "_desc": "$combat_natural_energy_power_30_incoming$"})
 	pj.get_tree().create_timer(15.0).timeout.connect(func():
 		if is_instance_valid(orbit):
 			for r in orbit.get_children():   # çakıllar düşer
@@ -1273,7 +1273,7 @@ static func kawazu_kumite(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	_inflow(pj, _chest_of(c), 3.0, 26, 0.6, NAT, NAT_HI, 1.0, 3.5)
 	_ripple(pj, pj.gp(c.global_position) + Vector3.UP * 0.05, Vector3.UP, 0.4, 2.2, 0.6, NAT, NAT_HI, 0.88)
 	if c is Player:
-		Buffs.add("kawazu_kumite", 12.0, {"melee": 1.3, "reach": 1.5, "_name": "Kurbağa Kata", "_desc": "doğa enerjisi aurası: yakın dövüş +%30, menzil +%25"})
+		Buffs.add("kawazu_kumite", 12.0, {"melee": 1.3, "reach": 1.5, "_name": "$combat_toad_kata$", "_desc": "$combat_natural_energy_aura_close_combat$"})
 	var prev = {}
 	var c_kutu := [c]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	pj.every(12.0, 0.25, func(_i, _k):
@@ -1401,7 +1401,7 @@ static func orochimaru_no_juinjutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void
 	pj.busy(c, 0.6)
 	if tt == null:
 		if c is Player:
-			Hud.msg("Isıracak kimse yok: düşmana ya da yoldaşına yaklaş.", Color(0.8, 0.8, 0.85))
+			Hud.msg("$combat_no_one_bite_move_closer_enemy$", Color(0.8, 0.8, 0.85))
 		return
 	pj._jump_at(c, tt, 0.0, 12.0)
 	var neck = _rope(pj, _track(c, Vector3.UP * 1.55), _track(tt, Vector3.UP * 1.45), 0.06, cel(Color(0.92, 0.88, 0.84), 0.01))
@@ -1446,7 +1446,7 @@ static func orochimaru_no_juinjutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void
 					p.tween_property(mark_can, "scale", Vector3.ONE * 0.26, 0.1)
 					p.tween_property(mark_can, "scale", Vector3.ONE * 0.2, 0.3)
 				tt_can.take_hit(pj.inf(c, "orochimaru_no_juinjutsu", 0.2, {"knock": 0.0, "kind": "light", "poison": 2.0})), Callable())
-		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Lanetlendi!", Color(0.7, 0.3, 0.8)))
+		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_cursed$", Color(0.7, 0.3, 0.8)))
 	Sfx.play("seal", c.global_position, 0.8)
 
 
@@ -1688,8 +1688,8 @@ static func sennin_modo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		var sdur: float = LazyFx.g("Modes").mode_s("sennin_modo")
 		var smods := {"melee": 1.6, "speed": 1.2, "reach": 1.5, "armor": 0.7}
 		if c is Player:
-			smods["_name"] = "Bilge Modu"
-			smods["_desc"] = "doğa enerjisi: güç, hız, kurbağa dövüşü (görünmez menzil), algı"
+			smods["_name"] = "$combat_rinbo_hengoku_no_target_range$"
+			smods["_desc"] = "$combat_nature_energy_power_speed_frog$"
 			Buffs.add("sennin_modo", sdur, smods)
 		elif c.has_method("add_buff"):
 			c.add_buff("sennin_modo", sdur, smods)
@@ -1728,7 +1728,7 @@ static func senninka(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		c.add_buff("senninka", dur, nmods)
 	if c is Player:
 		Buffs.add("senninka", dur, nmods)
-		Hud.msg("%s: %d sn" % [String(d.get("name", "Senninka")).split(" (")[0], int(dur)], JUGO_SKIN.lightened(0.3))
+		Hud.msg(Lang.f("combat_s", {"who": Lang.head(String(d.get("name", "Senninka")), " ("), "dur": int(dur)}), JUGO_SKIN.lightened(0.3))
 	Sfx.play("seal", c.global_position, 0.8)
 
 
@@ -1764,7 +1764,7 @@ static func rikudo_sennin_modo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			if is_instance_valid(orbit):
 				orbit.reparent(nm, false))
 	if c is Player:
-		Buffs.add("rikudo_sennin", LazyFx.g("Modes").mode_s("rikudo_sennin"), {"melee": 1.7, "speed": 1.4, "jutsu": 1.4, "armor": 0.75, "_name": "Altı Yol Bilge Modu", "_desc": "uçuş (havada Space), arayış topları yakına gelen jutsuyu siler ve düşmana atılır, düşmanlık algısı"})
+		Buffs.add("rikudo_sennin", LazyFx.g("Modes").mode_s("rikudo_sennin"), {"melee": 1.7, "speed": 1.4, "jutsu": 1.4, "armor": 0.75, "_name": "$combat_six_paths_sage_mode$", "_desc": "$combat_flight_space_air_truth_seeking$"})
 	LazyFx.g("Modes").watch(c, "rikudo_sennin", LazyFx.g("Modes").mode_s("rikudo_sennin"), 0.15, func(i):
 		if not (pj.live(c) and is_instance_valid(orbit)):
 			return
@@ -1804,7 +1804,7 @@ static func _shape_nunoboko(c: Node3D) -> void:
 	if (pr.get("gear", []) as Array).any(func(g): return String(g.get("id", "")) == "nunoboko"):
 		return
 	Gear.grant(pr, "nunoboko")
-	Hud.banner("NUNOBOKO NO KEN", Lang.t("Arayış toplarından Altı Yol kılıcını şekillendirdin (envanterde)."), Color(1.0, 0.85, 0.4))
+	Hud.banner("NUNOBOKO NO KEN", Lang.t("$combat_shaped_six_paths_sword_from$"), Color(1.0, 0.85, 0.4))
 
 
 ## Soluk altın ışın çizgileri bedenden yatay dışa + yerde altın halka
@@ -1915,7 +1915,7 @@ static func rikudo_senjutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		bob.tween_property(bb, "position:y", 0.08, 0.5 + k * 0.05).as_relative().set_trans(Tween.TRANS_SINE)
 		bob.tween_property(bb, "position:y", -0.08, 0.5 + k * 0.05).as_relative().set_trans(Tween.TRANS_SINE)
 	if c is Player:
-		Buffs.add("rikudo_senjutsu", LazyFx.g("Modes").mode_s("rikudo_senjutsu"), {"melee": 1.75, "speed": 1.35, "jutsu": 1.45, "armor": 0.8, "_name": "Altı Yol Senjutsu", "_desc": "uçuş (havada Space), arayış topları, düşmanlık algısı"})
+		Buffs.add("rikudo_senjutsu", LazyFx.g("Modes").mode_s("rikudo_senjutsu"), {"melee": 1.75, "speed": 1.35, "jutsu": 1.45, "armor": 0.8, "_name": "$combat_six_paths_senjutsu$", "_desc": "$combat_flight_space_air_truth_seeking_2$"})
 	if not c is Player:   # NPC de uçar (oyuncuyla aynı)
 		c.set_meta("fly_h", 3.0)
 	LazyFx.g("Modes").watch(c, "rikudo_senjutsu", LazyFx.g("Modes").mode_s("rikudo_senjutsu"), 0.3, func(i):

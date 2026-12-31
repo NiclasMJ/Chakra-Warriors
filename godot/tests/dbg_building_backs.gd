@@ -80,7 +80,7 @@ func _shoot_set(set_id: String, tag: String, only: Array, cam: Camera3D) -> void
 		for k in 120:   # Kage bahçesi köy akışla kurulunca kayda girer
 			var has = false
 			for e in GK.made:
-				if String(e["vid"]) == set_id and String(e["name"]) == "kage":
+				if String(e["vid"]) == set_id and Lang.src(String(e["name"])) == "kage":
 					has = true
 			if has or set_id == "konoha":
 				break

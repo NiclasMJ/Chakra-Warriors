@@ -6,27 +6,27 @@ extends RefCounted
 
 const PATH := "user://tuslar.cfg"
 const GROUPS := [
-	["Hareket", [["forward", "İleri", [KEY_W]], ["back", "Geri", [KEY_S]], ["left", "Sola", [KEY_A]], ["right", "Sağa", [KEY_D]],
-		["jump", "Zıpla / çift zıplama", [KEY_SPACE]], ["leap", "Süper zıplama / duvar atılımı", [KEY_CTRL]],
-		["dash", "Ninja koşusu / havada atılma", [KEY_SHIFT]], ["walk", "Yürüyüş (aç / kapa)", [KEY_CAPSLOCK]], ["lay_low", "Lay Low: sin / gizlen (aç / kapa)", [KEY_Z]]]],
-	["Dövüş", [["attack", "Saldırı", [-1]], ["guard", "Blok", [-2]], ["lock", "Hedefe kilitlen", [KEY_E, -3]],
-		["substitute", "Kawarimi (genjutsu'dayken: Kai)", [KEY_Q]], ["charge", "Meditasyon: chakra kontrolü çalış (dövüş dışında, basılı)", [KEY_C]],
-		["throw", "Alet fırlat", [KEY_R]], ["tool_next", "Fırlatılacak aleti değiştir", [KEY_T]],
-		["weapon_draw", "Silahı çek / kınına sok", [KEY_N]], ["wstance", "Silah duruşu (Hafif / Orta / Ağır)", [KEY_ALT]], ["omori", "Ağırlıkları çıkar / tak (Omori)", [KEY_P]], ["summon", "Çağrı hayvanını çağır / geri gönder (Kuchiyose)", [KEY_G]]]],
-	["Modlar ve çağrı", [["dojutsu", "Dōjutsu: gözleri aç / kapat (basılı: Susanoo)", [KEY_V]],
-		["gates", "Mod: seçili modu aç / bir üst kademe (basılı: kapat; mod kapalıyken jinchūriki: zihin dünyası) — Tab > Modlar", [KEY_B]], ["summon_cmd", "Çağrı komutu", [KEY_J]], ["summon_special", "Çağrı özel tekniği", [KEY_U]]]],
-	["Eşya ve etkileşim", [["interact", "Etkileşim / konuş", [KEY_F]], ["salve", "Merhem", [KEY_H]], ["pill", "Hap", [KEY_Y]],
-		["pill_next", "Hapı değiştir", [KEY_O]]]],
-	["Menüler", [["menu", "Ninja menüsü", [KEY_TAB]], ["inventory", "Envanter", [KEY_I]], ["skills", "Jutsular", [KEY_K]],
-		["map", "Harita", [KEY_M]], ["track_next", "Harita işaretçisini değiştir", [KEY_L]], ["notify_log", "Bildirim kutusu (büyüt: kaydır, türe göre süz)", [KEY_X]], ["hide_ui", "Çekim: bütün arayüzü gizle / göster", [KEY_F11]]]],
-	["Jutsu yuvaları", [["slot1", "Yuva 1", [KEY_1]], ["slot2", "Yuva 2", [KEY_2]], ["slot3", "Yuva 3", [KEY_3]], ["slot4", "Yuva 4", [KEY_4]],
-		["slot5", "Yuva 5", [KEY_5]], ["slot6", "Yuva 6", [KEY_6]], ["slot7", "Yuva 7", [KEY_7]], ["slot8", "Yuva 8", [KEY_8]], ["slot9", "Yuva 9", [KEY_9]],
-		["build_prev", "Önceki kurulum (jutsu çubuğu)", [KEY_QUOTELEFT]], ["build_next", "Sonraki kurulum (jutsu çubuğu)", [KEY_0]]]],
+	["Hareket", [["forward", "$menus_forward$", [KEY_W]], ["back", "$menus_back_2$", [KEY_S]], ["left", "$menus_left$", [KEY_A]], ["right", "$menus_right$", [KEY_D]],
+		["jump", "$menus_jump_double_jump$", [KEY_SPACE]], ["leap", "$menus_super_jump_wall_leap$", [KEY_CTRL]],
+		["dash", "$menus_ninja_run_air_dash$", [KEY_SHIFT]], ["walk", "$menus_walk_toggle$", [KEY_CAPSLOCK]], ["lay_low", "$menus_lay_low_crouch_hide_toggle$", [KEY_Z]]]],
+	["Dövüş", [["attack", "$menus_attack_2$", [-1]], ["guard", "$menus_block$", [-2]], ["lock", "$menus_lock_target$", [KEY_E, -3]],
+		["substitute", "$menus_kawarimi_genjutsu_kai$", [KEY_Q]], ["charge", "$menus_meditate_train_chakra_control_outside_fight$", [KEY_C]],
+		["throw", "$menus_throw_tool$", [KEY_R]], ["tool_next", "$menus_switch_throwing_tool$", [KEY_T]],
+		["weapon_draw", "$menus_draw_sheathe_weapon$", [KEY_N]], ["wstance", "$menus_weapon_stance_light_medium_heavy$", [KEY_ALT]], ["omori", "$menus_take_off_put_weights_omori$", [KEY_P]], ["summon", "$menus_summon_dismiss_animal_kuchiyose$", [KEY_G]]]],
+	["Modlar ve çağrı", [["dojutsu", "$menus_dojutsu_open_close_eyes_hold$", [KEY_V]],
+		["gates", "$menus_mode_activate_selected_mode_go$", [KEY_B]], ["summon_cmd", "$menus_summon_command$", [KEY_J]], ["summon_special", "$menus_summon_special_technique$", [KEY_U]]]],
+	["Eşya ve etkileşim", [["interact", "$menus_interact_talk$", [KEY_F]], ["salve", "$misc_salve$", [KEY_H]], ["pill", "$menus_pill$", [KEY_Y]],
+		["pill_next", "$menus_switch_pill$", [KEY_O]]]],
+	["Menüler", [["menu", "$menus_ninja_menu$", [KEY_TAB]], ["inventory", "$menus_inventory$", [KEY_I]], ["skills", "$menus_jutsu$", [KEY_K]],
+		["map", "$menus_map$", [KEY_M]], ["track_next", "$menus_switch_map_marker$", [KEY_L]], ["notify_log", "$menus_notification_box_expand_scroll_filter$", [KEY_X]], ["hide_ui", "$menus_capture_hide_show_whole_interface$", [KEY_F11]]]],
+	["Jutsu yuvaları", [["slot1", "$menus_slot_1$", [KEY_1]], ["slot2", "$menus_slot_2_2$", [KEY_2]], ["slot3", "$menus_slot_3$", [KEY_3]], ["slot4", "$menus_slot_4$", [KEY_4]],
+		["slot5", "$menus_slot_5$", [KEY_5]], ["slot6", "$menus_slot_6$", [KEY_6]], ["slot7", "$menus_slot_7$", [KEY_7]], ["slot8", "$menus_slot_8$", [KEY_8]], ["slot9", "$menus_slot_9$", [KEY_9]],
+		["build_prev", "$menus_previous_build_jutsu_bar$", [KEY_QUOTELEFT]], ["build_next", "$menus_next_build_jutsu_bar$", [KEY_0]]]],
 ]
 const RESERVED := [KEY_ESCAPE, KEY_F3, KEY_F4, KEY_F5, KEY_F8, KEY_F9, KEY_META, KEY_PRINT, -4, -5, -6, -7]
 const SPECIAL := {KEY_SPACE: "Space", KEY_SHIFT: "Shift", KEY_CTRL: "Ctrl", KEY_ALT: "Alt", KEY_TAB: "Tab", KEY_CAPSLOCK: "Caps Lock",
 	KEY_ENTER: "Enter", KEY_KP_ENTER: "Num Enter", KEY_BACKSPACE: "Backspace", KEY_UP: "↑", KEY_DOWN: "↓", KEY_LEFT: "←", KEY_RIGHT: "→",
-	-1: "Sol tık", -2: "Sağ tık", -3: "Orta tık", -8: "Fare 4", -9: "Fare 5"}
+	-1: "$menus_left_click$", -2: "$menus_right_click$", -3: "$menus_middle_click$", -8: "$menus_mouse_4$", -9: "$menus_mouse_5$"}
 ## Noktalama tuşları motorda adıyla gelir ("QuoteDbl"): ekranda üstünde yazan işaret görünsün
 const PUNCT := {KEY_QUOTEDBL: "\"", KEY_QUOTELEFT: "`", KEY_APOSTROPHE: "'", KEY_COMMA: ",", KEY_PERIOD: ".", KEY_SLASH: "/",
 	KEY_BACKSLASH: "\\", KEY_SEMICOLON: ";", KEY_MINUS: "-", KEY_EQUAL: "=", KEY_BRACKETLEFT: "[", KEY_BRACKETRIGHT: "]",
@@ -167,7 +167,7 @@ static func code_name(code: int) -> String:
 		if n == "":
 			n = OS.get_keycode_string(code)
 	if n == "":
-		n = "Fare %d" % -code if code < 0 else "Tuş %d" % code
+		n = Lang.f("menus_mouse", {"code": -code}) if code < 0 else Lang.f("menus_key", {"code": code})
 	_names[code] = n
 	return n
 
@@ -216,7 +216,7 @@ static func label(action: String) -> String:
 ## Eylemin idx. tuşunu değiştir. Tuş başka eylemdeyse ikisi yer değiştirir. Dönen: oyuncuya gösterilecek kısa bilgi.
 static func rebind(action: String, idx: int, code: int) -> String:
 	if code == 0 or code in RESERVED:
-		return "%s atanamaz (oyunun kendi tuşu)." % code_name(code)
+		return Lang.f("menus_cant_be_assigned_reserved_by", {"code": code_name(code)})
 	var old: int = binds[action][idx]
 	if code == old:
 		return ""
@@ -225,7 +225,7 @@ static func rebind(action: String, idx: int, code: int) -> String:
 	if not o.is_empty():
 		binds[o[0]][o[1]] = old
 		_apply(o[0])
-		info += "  •  %s artık %s" % [label(o[0]), code_name(old)]
+		info += Lang.f("menus_now_2", {"label": label(o[0]), "old": code_name(old)})
 	binds[action][idx] = code
 	_apply(action)
 	_refresh()

@@ -14,29 +14,29 @@ var _crisis_t := 0.0
 var _spec_applied := false
 
 const ACADEMY_Q := [
-	["Ninjanın temel üç akademi tekniği hangisidir?", ["Bunshin, Henge, Kawarimi", "Rasengan, Chidori, Shunshin", "Kuchiyose, Katon, Suiton"], 0],
-	["Temel el mühürleri kaç tanedir?", ["8", "12", "16"], 1],
-	["Shinobi kuralı: Bir ninja ...", ["duygularını her zaman göstermelidir", "duygularını göreve karıştırmamalıdır", "hiçbir zaman görevden çekilmemelidir"], 1],
-	["Chakra hangi iki enerjinin birleşimidir?", ["Fiziksel ve ruhsal enerji", "Doğa ve hayvan enerjisi", "Ateş ve rüzgar"], 0],
-	["Kunai fırlatırken en önemli şey nedir?", ["Bilek ve göz hizası", "Bağırarak fırlatmak", "Gözleri kapatmak"], 0],
-	["Beş büyük ülkenin gizli köylerinin liderine ne denir?", ["Daimyō", "Kage", "Jōnin Komutanı"], 1],
-	["Yer değiştirme tekniği (Kawarimi) ne işe yarar?", ["Düşmanı yakmaya", "Saldırıdan bir nesneyle yer değiştirerek kaçmaya", "Chakrayı göstermeye"], 1],
-	["D-rank görevler genelde nelerdir?", ["Suikast", "Kayıp kedi bulmak, tarla işleri", "Savaş"], 1],
-	["Doğa dönüşümünde suyu yenen element hangisidir?", ["Toprak", "Ateş", "Yıldırım"], 0],
-	["Bir takım genelde nasıl oluşur?", ["Bir jōnin hoca ve üç genin", "İki chūnin", "Beş genin"], 0],
-	["Alın koruyucu neyi simgeler?", ["Köye bağlılığı", "Zenginliği", "Klan rütbesini"], 0],
-	["Ağaca chakra ile tırmanmanın amacı nedir?", ["Chakra kontrolünü geliştirmek", "Ağacı kesmek", "Kaslanmak"], 0],
-	["Görevde arkadaşını terk eden ninja için ne söylenir?", ["Kahramandır", "Kural çiğneyenden de beterdir", "Akıllıdır"], 1],
-	["Henge no Jutsu'nun mühür sırası hangisidir?", ["Köpek - Domuz - Koç", "Kaplan - Yılan - Ejderha", "Kuş - Maymun - At"], 0],
+	["$progress_what_ninjas_three_basic_academy$", ["Bunshin, Henge, Kawarimi", "Rasengan, Chidori, Shunshin", "Kuchiyose, Katon, Suiton"], 0],
+	["$progress_how_many_basic_hand_seals$", ["8", "12", "16"], 1],
+	["$progress_shinobi_rule_ninja$", ["$progress_must_always_show_their_emotions$", "$progress_must_not_let_emotions_interfere$", "$progress_must_never_withdraw_from_mission$"], 1],
+	["$progress_chakra_combination_which_two_energies$", ["$progress_physical_spiritual_energy$", "$progress_natural_animal_energy$", "$progress_fire_wind$"], 0],
+	["$progress_what_matters_most_when_throwing$", ["$progress_wrist_eye_alignment$", "$progress_shouting_as_throw$", "$progress_closing_eyes$"], 0],
+	["$progress_what_leader_great_nations_hidden$", ["Daimyō", "Kage", "$progress_jonin_commander$"], 1],
+	["$progress_what_substitution_technique_kawarimi_for$", ["$progress_burning_enemy$", "$progress_escaping_attack_by_swapping_places$", "$progress_showing_off_chakra$"], 1],
+	["$progress_what_d_rank_missions_usually$", ["$progress_assassination$", "$progress_finding_lost_cats_farm_work$", "$progress_war$"], 1],
+	["$progress_nature_transformation_which_element_beats$", ["$combat_earth$", "$combat_fire$", "$combat_lightning$"], 0],
+	["$progress_how_team_usually_made_up$", ["$progress_one_jonin_teacher_three_genin$", "$progress_two_chunin$", "$progress_five_genin$"], 0],
+	["$progress_what_does_forehead_protector_symbolize$", ["$progress_loyalty_village$", "$progress_wealth$", "$progress_clan_rank$"], 0],
+	["$progress_what_purpose_climbing_tree_with$", ["$progress_improving_chakra_control$", "$progress_cutting_tree_down$", "$progress_building_muscle$"], 0],
+	["$progress_what_said_ninja_who_abandons$", ["$progress_theyre_hero$", "$progress_theyre_worse_than_one_who$", "$progress_theyre_smart$"], 1],
+	["$progress_what_seal_sequence_for_henge$", ["$progress_dog_boar_ram$", "$progress_tiger_snake_dragon$", "$progress_bird_monkey_horse$"], 0],
 ]
 
 const SPECIALTIES := [
-	{"id": "sorgu", "title": "Sorgu ve İşkence Birimi", "icon": "eye", "desc": "Zihin okuma, sorgu ustalığı. Bingo Kitabı muhbirleri ücretsiz, düşmanlar seni gördüğünde tereddüt eder (+%8 yakın dövüş).", "mods": {"melee": 1.08}},
-	{"id": "bariyer", "title": "Bariyer Takımı", "icon": "seal", "desc": "Köyün kalkanı: bariyer ve mühür tekniklerinde ustasın. Jutsu hasarı +%8.", "mods": {"jutsu": 1.08}},
-	{"id": "sensor", "title": "Sensör Birliği", "icon": "target", "desc": "Chakra algısı: yazılı sınavlarda güvenli kopya, menzil +%10, gizlilikte düşmanları uzaktan sezersin.", "mods": {"reach": 1.1}},
-	{"id": "zehir", "title": "Zehir ve İlaç Uzmanı", "icon": "potion", "desc": "Silahlarına zehir sürersin: yakın dövüş +%12.", "mods": {"melee": 1.12}},
-	{"id": "silah", "title": "Silah Ustası", "icon": "sword", "desc": "Her türlü ninja aletinde ustalık: yakın dövüş +%10, hız +%4.", "mods": {"melee": 1.1, "speed": 1.04}},
-	{"id": "egitmen", "title": "Akademi Eğitmeni", "icon": "book", "desc": "Yeni nesli yetiştirirsin. Ustalık gelişimi +%15 (Kage olunca akademi takımları daha güçlü).", "mods": {}},
+	{"id": "sorgu", "title": "$progress_interrogation_torture_force$", "icon": "eye", "desc": "$progress_mind_reading_interrogation_mastery_bingo$", "mods": {"melee": 1.08}},
+	{"id": "bariyer", "title": "$progress_barrier_team$", "icon": "seal", "desc": "$progress_villages_shield_master_barrier_sealing$", "mods": {"jutsu": 1.08}},
+	{"id": "sensor", "title": "$progress_sensor_unit$", "icon": "target", "desc": "$progress_chakra_sensing_safe_cheating_written$", "mods": {"reach": 1.1}},
+	{"id": "zehir", "title": "$progress_poison_medicine_specialist$", "icon": "potion", "desc": "$progress_coat_weapons_poison_melee_12$", "mods": {"melee": 1.12}},
+	{"id": "silah", "title": "$progress_weapons_master$", "icon": "sword", "desc": "$progress_mastery_every_kind_ninja_tool$", "mods": {"melee": 1.1, "speed": 1.04}},
+	{"id": "egitmen", "title": "$progress_academy_instructor$", "icon": "book", "desc": "$progress_raise_next_generation_mastery_growth$", "mods": {}},
 ]
 
 
@@ -99,8 +99,8 @@ func spawn_teammates(at: Vector3, n := 2, level := 8) -> Array:
 		var nm: Array = names[i]
 		if own and i < 2 and _mate_genin(i):   # chūnin olmuş / ölü / köyde olmayan arkadaş sınava girmez (2026-12-06 Discord): yerine aynı sınıftan genin
 			a = LazyFx.g("GeninSquad").mate_arch(i, level)
-			nm = [String(a["name"]).replace(" (takım)", ""), a["look"]["gender"], a["look"]["hair_style"]]
-		a["name"] = "%s (takım)" % nm[0]
+			nm = [Lang.head(a["name"], " ("), a["look"]["gender"], a["look"]["hair_style"]]
+		a["name"] = Lang.f("progress_team", {"who": nm[0]})
 		a["respawn"] = false
 		a["no_level"] = true
 		a["hp"] = (180.0 + level * 18.0)   # ortak NPC eğrisi (güç rakiplerle aynı ayar, aşağıda)
@@ -247,15 +247,15 @@ func academy_talk() -> void:
 	var sensei = Progress.home_info()["s1"]
 	var f = flags()
 	if f.get("academy_passed", false):
-		Hud.dialog(sensei, "Mezuniyet sınavını geçtin ama asıl sınav jōnin hocan %s'nin takım sınavı! Antrenman alanına git." % LazyFx.g("GeninSquad").sensei_name(),
-			[{"label": "Takım sınavına başla", "cb": bell_start}])
+		Hud.dialog(sensei, Lang.f("progress_passed_graduation_exam_but_real", {"sensei_name": LazyFx.g("GeninSquad").sensei_name()}),
+			[{"label": "$progress_start_team_test$", "cb": bell_start}])
 		return
 	if cur.begins_with("academy"):
-		Hud.dialog(sensei, "Sınav devam ediyor, odaklan!", [])
+		Hud.dialog(sensei, "$progress_exam_progress_focus$", [])
 		return
-	Hud.dialog(sensei, "Mezuniyet sınavı yazılı sınav: soruların yarısını bilirsen mezunsun, sonra jōnin hocanın takım sınavına geçersin. Hazır mısın %s?" % pr["name"], [
-		{"label": "Hazırım! (yazılı sınav)", "cb": academy_written},
-		{"label": "Biraz daha çalışayım", "cb": func(): pass}])
+	Hud.dialog(sensei, Lang.f("progress_graduation_exam_written_test_answer", {"who": Lang.who(pr)}), [
+		{"label": "$progress_im_ready_written_test$", "cb": academy_written},
+		{"label": "$progress_let_me_study_bit_more$", "cb": func(): pass}])
 
 
 func academy_written() -> void:
@@ -263,7 +263,7 @@ func academy_written() -> void:
 	var pool = ACADEMY_Q.duplicate()
 	pool.shuffle()
 	data = {"written": 0.0, "practical": 0, "targets": 0}
-	LazyFx.g("ExamUI").written({"title": "Akademi Mezuniyet Sınavı — Yazılı", "subtitle": "8 soru • 2 dakika • Kâğıdına odaklan.", "questions": pool.slice(0, 8), "time": 120.0, "cheat": 0}, func(r: Dictionary):
+	LazyFx.g("ExamUI").written({"title": "$progress_academy_graduation_exam_written$", "subtitle": "$progress_8_questions_2_minutes_focus$", "questions": pool.slice(0, 8), "time": 120.0, "cheat": 0}, func(r: Dictionary):
 		data["written"] = float(r["correct"]) / float(r["total"])
 		_academy_results())   # 2026-11-26: kunai / atış / oda bölümleri kalktı — yazılıdan sonra doğrudan sonuç ve takım sınavı
 
@@ -276,22 +276,22 @@ func academy_practical() -> void:
 		Progress.learn("bunshin_no_jutsu", false)
 	if not "kawarimi_no_jutsu" in p()["learned"]:
 		pass
-	Hud.banner("UYGULAMA 1/3", "Bunshin no Jutsu: klon tekniğini kullan [jutsu slotundan]", Color(0.6, 0.85, 1))
-	Hud.objective_progress("Bunshin no Jutsu'yu kullan")
+	Hud.banner("$progress_practical_1_3$", "$progress_bunshin_no_jutsu_use_clone$", Color(0.6, 0.85, 1))
+	Hud.objective_progress("$progress_use_bunshin_no_jutsu$")
 
 
 func _practical_next(ok: bool) -> void:
 	if ok:
 		data["practical"] = int(data.get("practical", 0)) + 1
-		Combat.popup_text(Game.player.global_position + Vector3.UP * 2.4, "Başarılı!", LazyFx.g("UI").GOOD)
+		Combat.popup_text(Game.player.global_position + Vector3.UP * 2.4, "$progress_success$", LazyFx.g("UI").GOOD)
 	else:
-		Combat.popup_text(Game.player.global_position + Vector3.UP * 2.4, "Başarısız", LazyFx.g("UI").BAD)
+		Combat.popup_text(Game.player.global_position + Vector3.UP * 2.4, "$progress_failed$", LazyFx.g("UI").BAD)
 	match data["task"]:
 		"bunshin_no_jutsu":
 			data["task"] = "henge"
 			data["t"] = 0.0
-			Hud.banner("UYGULAMA 2/3", "Henge no Jutsu: hocanın kılığına gir", Color(0.6, 0.85, 1))
-			Hud.objective_progress("Henge no Jutsu'yu kullan")
+			Hud.banner("$progress_practical_2_3$", "$progress_henge_no_jutsu_transform_into$", Color(0.6, 0.85, 1))
+			Hud.objective_progress("$progress_use_henge_no_jutsu$")
 		"henge":
 			academy_yard()
 		"kawarimi":
@@ -304,7 +304,7 @@ func academy_yard() -> void:
 	cur = "academy_wait"
 	var pl = Game.player
 	if Interiors.inst and Interiors.inst.inside != "":
-		Hud.banner("BAHÇEYE", "Sınavın devamı akademinin bahçesinde", Color(0.6, 0.85, 1))
+		Hud.banner("$progress_yard$", "$progress_rest_exam_academy_yard$", Color(0.6, 0.85, 1))
 		await get_tree().create_timer(1.2).timeout
 		await Interiors.inst.exit()
 		await get_tree().create_timer(0.5).timeout
@@ -312,8 +312,8 @@ func academy_yard() -> void:
 	var at = Missions.open_ground(pl.global_position + fw * 10.0, 6.0)
 	var t = Villager.new()
 	t.role = "teacher"
-	t.display_override = "Yardımcı Hoca"
-	t.lines_override = ["Gözünü kunaiden ayırma!"]
+	t.display_override = "$progress_assistant_teacher$"
+	t.lines_override = ["$progress_keep_eyes_kunai$"]
 	get_tree().current_scene.add_child(t)
 	t.global_position = at
 	t.home = at
@@ -327,8 +327,8 @@ func academy_yard() -> void:
 	data["teacher"] = t
 	data["tries"] = 0
 	data["kw_ok"] = 0
-	Hud.banner("UYGULAMA 3/3: KAWARIMI", "Yardımcı hoca kunai atacak — kunai havadayken yer değiştir [Q]", Color(0.6, 0.85, 1))
-	Hud.objective_progress("Kawarimi: kunai havadayken [Q]  (3 atıştan 2'si)")
+	Hud.banner("$progress_practical_3_3_kawarimi$", "$progress_assistant_teacher_will_throw_kunai$", Color(0.6, 0.85, 1))
+	Hud.objective_progress("$progress_kawarimi_q_while_kunai_air$")
 	cur = "academy_kawarimi"
 	await get_tree().create_timer(2.5).timeout
 	_kawarimi_throw()
@@ -371,7 +371,7 @@ func _kawarimi_throw() -> void:
 			k.queue_free()
 		Game.player.hp = maxf(1.0, Game.player.hp - 8.0)
 		Combat.damage_number(Game.player.global_position + Vector3.UP * 2.0, 8.0, Color(1, 0.4, 0.35))
-		Combat.popup_text(Game.player.global_position + Vector3.UP * 2.4, "Geç kaldın!", LazyFx.g("UI").BAD)
+		Combat.popup_text(Game.player.global_position + Vector3.UP * 2.4, "$progress_too_late$", LazyFx.g("UI").BAD)
 		_kawarimi_after())
 
 
@@ -395,7 +395,7 @@ func _kawarimi_after() -> void:
 		data["practical"] = int(data["practical"]) + (1 if int(data["kw_ok"]) >= 2 else 0)
 		academy_targets()
 		return
-	Hud.objective_progress("Kawarimi: %d / %d başarılı (3 atış)" % [int(data["kw_ok"]), int(data["tries"])])
+	Hud.objective_progress(Lang.f("progress_kawarimi_successful_3_throws", {"kw_ok": int(data["kw_ok"]), "tries": int(data["tries"])}))
 	await get_tree().create_timer(2.2).timeout
 	_kawarimi_throw()
 
@@ -432,7 +432,7 @@ func academy_targets() -> void:
 		nodes.append(d)
 		FX.smoke_puff(q + Vector3.UP, 0.7, 8)
 	Missions.target_marker = nodes.back().global_position if not nodes.is_empty() else c
-	Hud.banner("ATIŞ HEDEFLERİ", "90 saniyede %d hedefi kunai/shuriken ile vur [R at, T değiştir]" % TARGETS, Color(1, 0.8, 0.4))
+	Hud.banner("$progress_throwing_targets$", Lang.f("progress_hit_targets_with_kunai_shuriken", {"targets": TARGETS}), Color(1, 0.8, 0.4))
 
 
 func _academy_results() -> void:
@@ -440,20 +440,20 @@ func _academy_results() -> void:
 	_clear_nodes()
 	var w = float(data["written"])
 	var passed = w >= 0.5
-	var rows = [["Yazılı sınav", "%%%d" % int(w * 100), passed]]
+	var rows = [["$world_written_exam$", "%%%d" % int(w * 100), passed]]
 	if passed:
 		flags()["academy_passed"] = true
 		for jid in ["bunshin_no_jutsu", "henge", "kawarimi_no_jutsu"]:   # akademinin temel üç tekniği (eskiden uygulama bölümünde)
 			if Data.jutsu.has(jid) and not jid in p()["learned"]:
 				Progress.learn(jid, false)
 		Progress.add_xp(120)
-		LazyFx.g("ExamUI").scorecard("Akademi Mezuniyet Sınavı", rows, "MEZUN OLDUN! Ama alın koruyucuyu hak etmek için bir sınav daha var: jōnin hocan %s'nin takım sınavı. Antrenman alanına git." % LazyFx.g("GeninSquad").sensei_name(), true, func():
+		LazyFx.g("ExamUI").scorecard("$progress_academy_graduation_exam$", rows, Lang.f("progress_graduated_but_theres_one_more", {"sensei_name": LazyFx.g("GeninSquad").sensei_name()}), true, func():
 			Missions.target_marker = find_point(["training"])
 			Missions.has_marker = true
-			Missions.target_name = "Antrenman Alanı (Takım Sınavı)")
+			Missions.target_name = "$progress_training_ground_team_test$")
 		exam_finished.emit("academy", true)
 	else:
-		LazyFx.g("ExamUI").scorecard("Akademi Mezuniyet Sınavı", rows, "Bu sefer olmadı. Biraz daha çalış ve hocanla tekrar konuş.", false, func(): pass, "Tamam")
+		LazyFx.g("ExamUI").scorecard("$progress_academy_graduation_exam$", rows, "$progress_not_this_time_study_bit$", false, func(): pass, "$eyes_ok$")
 		exam_finished.emit("academy", false)
 
 
@@ -470,8 +470,8 @@ func bell_start() -> void:
 	if pl.global_position.distance_to(at) > 60.0:
 		Missions.target_marker = at
 		Missions.has_marker = true
-		Missions.target_name = "Antrenman Alanı (Takım Sınavı)"
-		Hud.msg("Takım sınavı antrenman alanında. Pusulayı takip et ve hocanla konuş.", Color(1, 0.85, 0.5))
+		Missions.target_name = "$progress_training_ground_team_test$"
+		Hud.msg("$progress_team_test_at_training_ground$", Color(1, 0.85, 0.5))
 		data = {"bell_wait": true}
 		cur = "bell_wait"
 		return
@@ -516,11 +516,11 @@ func bell_start() -> void:
 	nodes.append(s)
 	var team = spawn_teammates(pl.global_position, 2, 6)
 	data = {"sensei": s, "team": team, "t": 150.0, "scroll": sp, "grab": 0.0, "bound": null, "bound_at": randf_range(55.0, 80.0), "together": 0.0}
-	Hud.dialog(LazyFx.g("GeninSquad").sensei_name(), "Benim sınavım basit: şu kütüğün üstündeki parşömeni alın. 150 saniyeniz var, ben de onu koruyacağım. Tek başına gelen hiçbir şey alamaz. Başla!", [])
-	Hud.banner("TAKIM SINAVI", "Parşömeni al! (2.5 sn dokun — hoca korurken olmaz, arkadaşların onu oyalasın)", Color(1, 0.75, 0.3))
+	Hud.dialog(LazyFx.g("GeninSquad").sensei_name(), "$progress_my_test_simple_take_scroll$", [])
+	Hud.banner("$progress_team_test$", "$progress_take_scroll_touch_for_2$", Color(1, 0.75, 0.3))
 	Missions.target_marker = sp
 	Missions.has_marker = true
-	Missions.target_name = "Mühürlü Parşömen"
+	Missions.target_name = "$progress_sealed_scroll$"
 
 
 func _bell_tick(dt: float) -> void:
@@ -557,13 +557,13 @@ func _bell_tick(dt: float) -> void:
 		data["bound"] = m
 		m.set_physics_process(false)
 		FX.smoke_puff(m.global_position + Vector3.UP, 0.6, 8)
-		Hud.banner("ARKADAŞIN BAĞLANDI", "%s tel ile kütüğe bağlandı — yanına git, [F] ile çöz" % String(m.display_name).replace(" (takım)", ""), Color(1, 0.5, 0.4))
+		Hud.banner("$progress_teammate_was_tied_up$", Lang.f("progress_was_tied_post_with_wire", {"replace": Lang.head(m.display_name, " (")}), Color(1, 0.5, 0.4))
 	var bm = data.get("bound")
 	if bm != null and is_instance_valid(bm) and not data.get("freed", false):
 		if pl.global_position.distance_to(bm.global_position) < 2.2 and Input.is_action_just_pressed("interact"):
 			data["freed"] = true
 			bm.set_physics_process(true)
-			Combat.popup_text(bm.global_position + Vector3.UP * 2.2, "Çözüldü!", LazyFx.g("UI").GOOD)
+			Combat.popup_text(bm.global_position + Vector3.UP * 2.2, "$progress_freed$", LazyFx.g("UI").GOOD)
 	# parşömeni alma: 2.5 sn kesintisiz (vurulursan sıfırlanır — Player.hit_t kullanılmıyor, hp düşüşüyle)
 	var hp_now = pl.hp
 	if pl.global_position.distance_to(sp) < 1.6:
@@ -580,8 +580,8 @@ func _bell_tick(dt: float) -> void:
 	data["last_hp"] = hp_now
 	var bound_txt = ""
 	if bm != null and not data.get("freed", false):
-		bound_txt = "   •   ⚠ Bağlı arkadaş!"
-	Hud.objective_progress("⏰ %d sn   •   Parşömen: %d%%%s" % [int(data["t"]), int(float(data["grab"]) / 2.5 * 100.0), bound_txt])
+		bound_txt = "$progress_teammate_tied_up$"
+	Hud.objective_progress(Lang.f("progress_scroll", {"data": int(data["t"]), "grab": int(float(data["grab"]) / 2.5 * 100.0), "bound_txt": bound_txt}))
 	if float(data["t"]) <= 0.0:
 		_bell_end()
 
@@ -615,7 +615,7 @@ func _bell_result(passed: bool, why: String, ekip := []) -> void:
 	cur = ""
 	var hi = Progress.home_info()
 	if passed:
-		var t = "Parşömeni aldınız — ve bunu birlikte yaptınız. GEÇTİNİZ." if why == "scroll" else "Parşömeni alamadınız, ama hiçbiriniz diğerini geride bırakmadı ve birlikte savaştınız. Aradığım buydu. GEÇTİNİZ."
+		var t = "$progress_took_scroll_did_together_pass$" if why == "scroll" else "$progress_didnt_get_scroll_but_none$"
 		flags()["bell_passed"] = true
 		Progress.add_xp(200)
 		Progress.add_ryo(200)
@@ -623,14 +623,14 @@ func _bell_result(passed: bool, why: String, ekip := []) -> void:
 		Missions.has_marker = false
 		# mezuniyet töreni: hocan alın koruyucunu uzatır, alnına bağlarsın, takımla hatıra fotoğrafı
 		var g_cb = func(): Progress.promote(1)
-		var d_cb = func(): Hud.dialog(LazyFx.g("GeninSquad").sensei_name(), t + "\n\nArtık %s'nin bir Genin'isin! Görevleri bundan sonra ben alacağım; takım olarak çıkacağız." % String(Game.village(Progress.home()).get("name", "Köy")), [])
+		var d_cb = func(): Hud.dialog(LazyFx.g("GeninSquad").sensei_name(), t + Lang.f("progress_youre_now_genin_from_now", {"who": String(Game.village(Progress.home()).get("name", "$misc_village$"))}), [])
 		Ceremony.start("genin", {"grant": g_cb, "done": d_cb, "ekip": ekip})
 		exam_finished.emit("bell", true)
 	else:
-		var why_t = {"abandon": "Parşömeni aldın ama arkadaşını bağlı bıraktın. Görevi tamamlamak için arkadaşını terk eden bir ninjayı takımımda istemem.",
-			"time": "Süre doldu. Tek başına koştunuz, birbirinizi kollamadınız.",
-			"dead": "Yere serildin; sınav bitti. Gerçek bir görevde bu ölüm demekti."}.get(why, "Olmadı.")
-		Hud.dialog(LazyFx.g("GeninSquad").sensei_name(), why_t + " Yarın tekrar dene — benimle antrenman alanında konuş.", [])
+		var why_t = {"abandon": "$progress_took_scroll_but_left_teammate$",
+			"time": "$progress_times_up_each_ran_alone$",
+			"dead": "$progress_were_knocked_down_test_over$"}.get(why, "$progress_that_didnt_work$")
+		Hud.dialog(LazyFx.g("GeninSquad").sensei_name(), why_t + "$progress_try_again_tomorrow_talk_me$", [])
 		exam_finished.emit("bell", false)
 
 
@@ -645,47 +645,47 @@ func jonin_offer() -> bool:
 	var el = (pr["elements"] as Array).size()
 	var kage = Progress.home_info()["kage"]
 	if lv < 90 or a < 4 or bb < 6 or el < 2:
-		Hud.dialog(kage, "Jōnin olmak için: Güç 90 (%d), 6 B-rank görev (%d), 4 A-rank görev (%d) ve ikinci bir chakra doğasında ustalık (%d/2) gerekli. İkinci doğa ninjutsu ustalığı 40 olunca açılır." % [lv, bb, a, el], [])
+		Hud.dialog(kage, Lang.f("progress_become_jonin_need_power_90", {"level": lv, "n": bb, "n2": a, "n3": el}), [])
 		return true
 	if Missions.active().get("hook", "") == "Exams.jonin_done":
 		return false
 	if not Missions.active().is_empty():   # başvuru süren görevi sessizce silip yerine geçiyordu
-		Hud.dialog(kage, "Önce elindeki görevi bitir ya da bırak; terfi değerlendirmesi tüm dikkatini ister.", [])
+		Hud.dialog(kage, "$progress_finish_or_drop_current_mission$", [])
 		return true
-	Hud.dialog(kage, "Görev kayıtların göz dolduruyor. Jōnin terfi değerlendirmesine başlamak istiyor musun? İki kıdemli jōninin tavsiyesini alacak, ardından gerçek bir kriz senaryosunda liderliğini kanıtlayacaksın.", [
-		{"label": "Değerlendirmeye başla", "cb": func(): Missions.accept(_jonin_mission())},
-		{"label": "Daha hazır değilim", "cb": func(): pass}])
+	Hud.dialog(kage, "$progress_mission_record_impressive_do_want$", [
+		{"label": "$progress_begin_review$", "cb": func(): Missions.accept(_jonin_mission())},
+		{"label": "$progress_im_not_ready_yet$", "cb": func(): pass}])
 	return true
 
 
 func _jonin_mission() -> Dictionary:
 	var vid = Progress.home()
-	var j1 = Missions._npc("jonin1", "Kıdemli Jōnin Akizuki", "ninja")
-	var j2 = Missions._npc("jonin2", "Jōnin Komutanı Yamagata", "ninja")
-	var host = Missions._npc("rehine", "Daimyō'nun Yeğeni Chiyo", "vip")
+	var j1 = Missions._npc("jonin1", "$progress_senior_jonin_akizuki$", "ninja")
+	var j2 = Missions._npc("jonin2", "$progress_jonin_commander_yamagata$", "ninja")
+	var host = Missions._npc("rehine", "$progress_chiyo_daimyos_niece$", "vip")
 	var camp = Missions._spot(vid, 350, 800)
 	var tp = Game.to_map(find_point(["training"]))
 	var bp = Game.to_map(find_point(["mission_board"]))
-	return {"title": "Jōnin Terfi Değerlendirmesi", "rank": "A", "village": vid, "hook": "Exams.jonin_done", "giver": Progress.home_info()["kage"],
-		"brief": "İki kıdemli jōninin tavsiyesini al, ardından rehine krizini 4 dakika içinde çöz. Takımını ve rehineyi koru: lider olarak değerlendirileceksin.",
+	return {"title": "$progress_jonin_promotion_review$", "rank": "A", "village": vid, "hook": "Exams.jonin_done", "giver": Progress.home_info()["kage"],
+		"brief": "$progress_get_recommendations_from_two_senior$",
 		"steps": [
-			{"kind": "talk", "at": [tp.x + 8, tp.y], "npc": j1, "text": "Kıdemli Jōnin Akizuki ile konuş.", "say": "Bir görevde iki seçeneğin var: görevi tamamlarsan iki takım arkadaşın ölebilir; geri çekilirsen görev başarısız olur. Ne yaparsın?",
-				"choices": [{"label": "Görevi yeniden planlar, kimseyi feda etmem", "ok": true, "vote": 1, "reply": "İyi. Görev önemlidir ama yoldaşlar her şeydir. Tavsiyemi alacaksın."},
-					{"label": "Görev her şeyden önce gelir", "ok": false, "vote": 0, "reply": "Soğukkanlısın... ama bir jōnin, insanlarını sayıdan ibaret görmemeli."}]},
-			{"kind": "talk", "at": [bp.x + 16, bp.y - 12], "npc": j2, "text": "Jōnin Komutanı Yamagata ile konuş.", "say": "Elinde sınırlı chakra var, düşman seni ve iki geninini kuşattı. İlk emrin ne olur?",
-				"choices": [{"label": "Genin'leri geri çektirip düşmanı oyalarım", "ok": true, "vote": 1, "reply": "Lider en son çekilir. Tavsiye mektubunu yazıyorum."},
-					{"label": "Hepimiz birden saldırırız", "ok": false, "vote": 0, "reply": "Cesur ama savruk. Yine de kriz sınavına gir, görelim."}]},
+			{"kind": "talk", "at": [tp.x + 8, tp.y], "npc": j1, "text": "$progress_talk_senior_jonin_akizuki$", "say": "$progress_mission_have_two_choices_complete$",
+				"choices": [{"label": "$progress_i_re_plan_mission_sacrifice$", "ok": true, "vote": 1, "reply": "$progress_good_mission_matters_but_comrades$"},
+					{"label": "$progress_mission_comes_before_everything$", "ok": false, "vote": 0, "reply": "$progress_youre_cool_headed_but_jonin$"}]},
+			{"kind": "talk", "at": [bp.x + 16, bp.y - 12], "npc": j2, "text": "$progress_talk_jonin_commander_yamagata$", "say": "$progress_chakra_limited_enemy_has_surrounded$",
+				"choices": [{"label": "$progress_i_pull_genin_back_hold$", "ok": true, "vote": 1, "reply": "$progress_leader_last_withdraw_im_writing$"},
+					{"label": "$progress_we_all_attack_at_once$", "ok": false, "vote": 0, "reply": "$progress_brave_but_reckless_still_take$"}]},
 			{"kind": "kill", "at": camp, "enemy": "rogue", "n": 4, "camp": true, "night": true, "hostage": host,
-				"boss": {"name": "Kaçak Jōnin Kurozame", "hp": 3200.0, "level": 48, "power": 2.8},
-				"text": "KRİZ: 4 dakika içinde kaçak jōnini yen, rehineyi kurtar."},
-			{"kind": "talk", "npc_id": "rehine", "text": "Rehineyi çöz.", "say": "Beni kurtardın! Amcam Daimyō bunu asla unutmayacak.", "then": "follow"},
-			{"kind": "goto", "at": Missions._inside(vid, 0.0, 0.25), "r": 20.0, "followers": true, "name": "Kage Kulesi", "text": "Rehineyi köye getir ve rapor ver."}]}
+				"boss": {"name": "$progress_kurozame_rogue_jonin$", "hp": 3200.0, "level": 48, "power": 2.8},
+				"text": "$progress_crisis_defeat_rogue_jonin_rescue$"},
+			{"kind": "talk", "npc_id": "rehine", "text": "$progress_untie_hostage$", "say": "$progress_saved_me_my_uncle_daimyo$", "then": "follow"},
+			{"kind": "goto", "at": Missions._inside(vid, 0.0, 0.25), "r": 20.0, "followers": true, "name": "$progress_kage_tower$", "text": "$progress_bring_hostage_village_report$"}]}
 
 
 func jonin_done(m: Dictionary, ok: bool) -> void:
 	_crisis_t = 0.0
 	if not ok:
-		Hud.dialog(Progress.home_info()["kage"], "Değerlendirme başarısız. Dinlen, toparlan ve hazır hissettiğinde tekrar başvur.", [])
+		Hud.dialog(Progress.home_info()["kage"], "$progress_review_failed_rest_recover_apply$", [])
 		return
 	var votes = int(m.get("flags", {}).get("votes", 0))
 	if votes >= 1:
@@ -693,27 +693,27 @@ func jonin_done(m: Dictionary, ok: bool) -> void:
 		var g_cb = func():
 			Progress.promote(3)
 		var d_cb = func():
-			LazyFx.g("Journal").add("Jōnin oldun. Artık başkalarının hayatı senin kararlarına bağlı.", "milestone")
+			LazyFx.g("Journal").add("$progress_became_jonin_others_lives_now$", "milestone")
 			# oy sayısına göre (tek tavsiyeyle de terfi var; "oybirliği" yalnız iki oyda doğru)
-			var vt = "İki jōninin tavsiyesi ve kriz yönetimin oybirliğiyle kabul edildi." if votes >= 2 else "Bir jōninin tavsiyesi ve kriz yönetimin kurulu ikna etti."
-			Hud.dialog(Progress.home_info()["kage"], LazyFx.g("Lang").t(vt) + " " + LazyFx.g("Lang").t("Bugünden itibaren bir JŌNİN'sin. Artık bir Tokubetsu Jōnin uzmanlığı da seçebilirsin (Kage Kulesi)."), [])
+			var vt = "$progress_two_jonin_recommendations_crisis_management$" if votes >= 2 else "$progress_one_jonins_recommendation_crisis_management$"
+			Hud.dialog(Progress.home_info()["kage"], LazyFx.g("Lang").t(vt) + " " + LazyFx.g("Lang").t("$progress_from_today_jonin_can_now$"), [])
 			exam_finished.emit("jonin", true)
 		Ceremony.start("jonin", {"grant": g_cb, "done": d_cb})
 	else:
-		Hud.dialog(Progress.home_info()["kage"], "Krizi çözdün ama jōninler liderlik tercihlerinden emin değil. Biraz daha A-rank görev al ve tekrar başvur.", [])
+		Hud.dialog(Progress.home_info()["kage"], "$progress_resolved_crisis_but_jonin_arent$", [])
 		exam_finished.emit("jonin", false)
 
 
 # ================================================================== TOKUBETSU JŌNİN UZMANLIĞI
 func specialty_offer() -> void:
 	if int(p()["rank"]) < 2 or int(p()["level"]) < 70:
-		Hud.dialog("Uzmanlık", "Tokubetsu Jōnin uzmanlığı için en az Chūnin ve Güç 70 olmalısın.", [])
+		Hud.dialog("$misc_specialty$", "$progress_tokubetsu_jonin_specialty_requires_at$", [])
 		return
 	if p().get("specialty", "") != "":
 		var s = _spec(p()["specialty"])
-		Hud.dialog("Uzmanlık", "Uzmanlık alanın: %s.\n%s" % [s["title"], s["desc"]], [])
+		Hud.dialog("$misc_specialty$", Lang.f("progress_specialty", {"title": s["title"], "desc": s["desc"]}), [])
 		return
-	LazyFx.g("ExamUI").choose_cards("Tokubetsu Jōnin Uzmanlığı", "Tek bir alanda jōnin yeterliliği kazan. Seçtiğin birimin 3 aşamalı ustalık görevini tamamlarsan kalıcı yetenek kazanırsın.", SPECIALTIES, func(id):
+	LazyFx.g("ExamUI").choose_cards("$progress_tokubetsu_jonin_specialty$", "$progress_earn_jonin_level_proficiency_single$", SPECIALTIES, func(id):
 		Missions.accept(_spec_mission(String(id))))
 
 
@@ -727,32 +727,32 @@ func _spec(id: String) -> Dictionary:
 func _spec_mission(id: String) -> Dictionary:
 	var vid = Progress.home()
 	var s = _spec(id)
-	var mentor = Missions._npc("usta", "%s Şefi" % s["title"].split(" ")[0], "ninja")
+	var mentor = Missions._npc("usta", Lang.f("progress_chief", {"title": Lang.head(s["title"], " ")}), "ninja")
 	var spot = Missions._spot(vid, 250, 700)
-	var steps = [{"kind": "talk", "at": Missions._inside(vid, 0.15, 0.4), "npc": mentor, "text": "%s şefiyle konuş." % s["title"], "say": "Uzmanlık ustalık sınavına hoş geldin. Üç aşama: bilgi, saha, ustalık."}]
+	var steps = [{"kind": "talk", "at": Missions._inside(vid, 0.15, 0.4), "npc": mentor, "text": Lang.f("progress_talk_chief", {"title": s["title"]}), "say": "$progress_welcome_specialty_mastery_test_three$"}]
 	match id:
 		"sorgu":
-			var w1 = Missions._npc("tanik1", "Yakalanan Casus", "civ")
-			steps.append({"kind": "talk", "at": Missions._inside(vid, 0.2, 0.5), "npc": w1, "text": "Yakalanan casusu sorgula.", "say": "Ben hiçbir şey bilmiyorum...",
-				"choices": [{"label": "Sakin baskı: ailesini, korkularını konuş", "ok": true, "vote": 1, "reply": "...Tamam! Kampları kuzeydeki geçitte!"}, {"label": "Tehdit et", "ok": false, "reply": "Hiçbir şey söylemeyeceğim! (Bilgi yarım kaldı)"}]})
-			steps.append({"kind": "kill", "at": spot, "enemy": "rogue", "n": 4, "camp": true, "text": "Casus ağını çökert."})
+			var w1 = Missions._npc("tanik1", "$progress_captured_spy$", "civ")
+			steps.append({"kind": "talk", "at": Missions._inside(vid, 0.2, 0.5), "npc": w1, "text": "$progress_interrogate_captured_spy$", "say": "$progress_i_dont_know_anything$",
+				"choices": [{"label": "$progress_calm_pressure_talk_about_their$", "ok": true, "vote": 1, "reply": "$progress_okay_their_camp_northern_pass$"}, {"label": "$progress_threaten$", "ok": false, "reply": "$progress_i_wont_say_anything_information$"}]})
+			steps.append({"kind": "kill", "at": spot, "enemy": "rogue", "n": 4, "camp": true, "text": "$progress_bring_down_spy_network$"})
 		"bariyer":
-			steps.append({"kind": "defend", "at": spot, "enemy": "rogue", "waves": [3, 4, 4], "text": "Bariyer noktasını dalgalara karşı koru."})
-			steps.append({"kind": "points", "at": spot, "n": 4, "spread": 12, "label": "[F] Bariyer mühürünü yerleştir", "fx": "tag", "text": "Dört bariyer mühürünü yerleştir."})
+			steps.append({"kind": "defend", "at": spot, "enemy": "rogue", "waves": [3, 4, 4], "text": "$progress_defend_barrier_point_against_waves$"})
+			steps.append({"kind": "points", "at": spot, "n": 4, "spread": 12, "label": "$progress_f_place_barrier_seal$", "fx": "tag", "text": "$progress_place_four_barrier_seals$"})
 		"sensor":
-			steps.append({"kind": "stealth", "at": spot, "enemy": "rogue", "n": 4, "goal": "Gizli Rapor", "text": "Algılanmadan kampa sız, raporu al [F]."})
-			steps.append({"kind": "kill", "at": Missions._near_spot(spot, 200, 300), "enemy": "rogue", "n": 3, "text": "Sezdiğin pusucuları yakala."})
+			steps.append({"kind": "stealth", "at": spot, "enemy": "rogue", "n": 4, "goal": "$progress_secret_report$", "text": "$progress_infiltrate_camp_undetected_take_report$"})
+			steps.append({"kind": "kill", "at": Missions._near_spot(spot, 200, 300), "enemy": "rogue", "n": 3, "text": "$progress_catch_ambushers_sensed$"})
 		"zehir":
-			steps.append({"kind": "collect", "at": spot, "item": "zehirli bitki", "n": 5, "spread": 30, "guard": {"enemy": "bandit", "n": 2}, "text": "Zehirli bitki topla (5)."})
-			steps.append({"kind": "kill", "at": Missions._near_spot(spot, 150, 250), "enemy": "bandit", "n": 4, "camp": true, "text": "Panzehiri test etmek için haydut kampını etkisiz bırak."})
+			steps.append({"kind": "collect", "at": spot, "item": "$progress_poisonous_plant$", "n": 5, "spread": 30, "guard": {"enemy": "bandit", "n": 2}, "text": "$progress_gather_poisonous_plants_5$"})
+			steps.append({"kind": "kill", "at": Missions._near_spot(spot, 150, 250), "enemy": "bandit", "n": 4, "camp": true, "text": "$progress_neutralize_bandit_camp_test_antidote$"})
 		"silah":
-			steps.append({"kind": "kill", "at": spot, "enemy": "samurai", "n": 1, "boss": {"name": "Gezgin Kılıç Ustası Tetsuo", "hp": 1400.0, "level": 30, "power": 2.3}, "text": "Kılıç ustasını düelloda yen."})
+			steps.append({"kind": "kill", "at": spot, "enemy": "samurai", "n": 1, "boss": {"name": "$progress_tetsuo_wandering_swordmaster$", "hp": 1400.0, "level": 30, "power": 2.3}, "text": "$progress_defeat_swordmaster_duel$"})
 		"egitmen":
-			var kid = Missions._npc("cocuk", "Akademi Öğrencisi Taro", "kid")
-			steps.append({"kind": "babysit", "at": Missions._inside(vid, 0.2, 0.4), "npc": kid, "time": 60.0, "text": "Akademi öğrencilerine göz kulak ol (60 sn)."})
-			steps.append({"kind": "talk", "npc_id": "cocuk", "text": "Öğrencine son dersi ver.", "say": "Sensei, bir ninja neden savaşır?",
-				"choices": [{"label": "Sevdiklerini korumak için", "ok": true, "vote": 1, "reply": "Ben de herkesi koruyacağım!"}, {"label": "Güçlü olmak için", "ok": false, "reply": "Hmm... güç neden önemli ki?"}]})
-	steps.append({"kind": "talk", "npc_id": "usta", "text": "Şefe dön.", "say": "Ustalığını kanıtladın. Tokubetsu Jōnin rozetini taşımaya hak kazandın."})
+			var kid = Missions._npc("cocuk", "$progress_taro_academy_student$", "kid")
+			steps.append({"kind": "babysit", "at": Missions._inside(vid, 0.2, 0.4), "npc": kid, "time": 60.0, "text": "$progress_watch_over_academy_students_60$"})
+			steps.append({"kind": "talk", "npc_id": "cocuk", "text": "$progress_give_student_final_lesson$", "say": "$progress_sensei_why_does_ninja_fight$",
+				"choices": [{"label": "$progress_protect_ones_they_love$", "ok": true, "vote": 1, "reply": "$progress_ill_protect_everyone_too$"}, {"label": "$progress_be_strong$", "ok": false, "reply": "$progress_hmm_why_does_strength_matter$"}]})
+	steps.append({"kind": "talk", "npc_id": "usta", "text": "$progress_return_chief$", "say": "$progress_youve_proven_mastery_youve_earned$"})
 	return {"title": "Tokubetsu Jōnin: %s" % s["title"], "rank": "A", "village": vid, "hook": "Exams.specialty_done", "spec": id,
 		"brief": s["desc"], "giver": s["title"], "steps": steps}
 
@@ -764,7 +764,7 @@ func specialty_done(m: Dictionary, ok: bool) -> void:
 	p()["specialty"] = id
 	_spec_applied = false
 	_apply_specialty()
-	Hud.banner("TOKUBETSU JŌNİN", _spec(id)["title"], Color(0.9, 0.75, 0.4))
+	Hud.banner("$progress_tokubetsu_jonin$", _spec(id)["title"], Color(0.9, 0.75, 0.4))
 	exam_finished.emit("specialty", true)
 
 
@@ -789,39 +789,39 @@ func anbu_offer() -> void:
 		Orgs.anbu_hq()
 		return
 	if int(pr["rank"]) < 3 or int(pr["level"]) < 130 or int(pr["missions_done"].get("S", 0)) < 2 or int(pr["missions_done"].get("A", 0)) < 8:
-		Hud.dialog("ANBU", "Burası yetkisiz girişe kapalı. ANBU seçmelerine yalnızca Jōnin + Güç 130 (%d) + 8 A-rank (%d) ve 2 S-rank görevi (%d) olanlar çağrılır." % [int(pr["level"]), int(pr["missions_done"].get("A", 0)), int(pr["missions_done"].get("S", 0))], [])
+		Hud.dialog("ANBU", Lang.f("progress_no_unauthorized_entry_only_those", {"level": int(pr["level"]), "missions_done": int(pr["missions_done"].get("A", 0)), "missions_done2": int(pr["missions_done"].get("S", 0))}), [])
 		return
 	if Missions.active().get("hook", "") == "Exams.anbu_done":
-		Hud.dialog("Maskeli Muhafız", "Seçmeler sürüyor. Görevine dön.", [])
+		Hud.dialog("$progress_masked_guard$", "$progress_selection_underway_return_task$", [])
 		return
-	Hud.dialog("Maskeli Muhafız", "Seni bekliyorduk. ANBU seçmeleri üç aşamadır: sızma, suikast ve sadakat. Kimliğin silinecek, adın kayıtlardan çıkacak. Kabul ediyor musun?", [
-		{"label": "Kabul ediyorum", "cb": func(): Missions.accept(_anbu_mission())},
-		{"label": "Şimdi değil", "cb": func(): pass}])
+	Hud.dialog("$progress_masked_guard$", "$progress_weve_been_expecting_anbu_selection$", [
+		{"label": "$progress_i_accept$", "cb": func(): Missions.accept(_anbu_mission())},
+		{"label": "$progress_not_now$", "cb": func(): pass}])
 
 
 func _anbu_mission() -> Dictionary:
 	var vid = Progress.home()
 	var camp = Missions._spot(vid, 500, 1000)
 	var hq = Game.to_map(find_point(["anbu"]))
-	var root_agent = Missions._npc("kok", "Maskesiz Adam (Kök)", "ninja")
+	var root_agent = Missions._npc("kok", "$progress_unmasked_man_root$", "ninja")
 	root_agent["look"]["face_style"] = "anbu_kus"
-	return {"title": "ANBU Seçmeleri", "rank": "S", "village": vid, "hook": "Exams.anbu_done", "giver": "ANBU Komutanlığı",
-		"brief": "Sız, yok et, sadakatini kanıtla. Bir ANBU'nun yüzü yoktur; sadece köyü vardır.",
+	return {"title": "$progress_anbu_selection$", "rank": "S", "village": vid, "hook": "Exams.anbu_done", "giver": "$progress_anbu_command$",
+		"brief": "$progress_infiltrate_eliminate_prove_loyalty_anbu$",
 		"steps": [
-			{"kind": "goto", "at": Missions._near_spot(camp, 80, 100), "r": 10.0, "name": "Hedef Bölge", "night": true, "text": "Gece olunca hedef bölgeye git."},
-			{"kind": "stealth", "at": camp, "enemy": "rogue", "n": 5, "goal": "Şifreli Liste", "text": "Fark edilmeden şifreli listeyi al [F]."},
-			{"kind": "kill", "at": Missions._near_spot(camp, 160, 240), "enemy": "rogue", "n": 2, "boss": {"name": "Hain Jōnin Sagiri", "hp": 4200.0, "level": 68, "power": 3.0, "flee": true}, "text": "Listedeki haini etkisiz hale getir."},
-			{"kind": "talk", "at": [hq.x + 12, hq.y - 6], "npc": root_agent, "text": "Karargâhın gölgesinde biri seni bekliyor.",
-				"say": "Seçmeleri geçtin. Ama ANBU'nun da göremediği bir kök vardır. Bize katıl: Kage'nin bile bilmediği görevler, köyü gölgeden koruyan ellerin olursun. Kimse bu konuşmayı bilmeyecek.",
-				"choices": [{"label": "Kök'e gizlice katılıyorum", "ok": true, "vote": 100, "reply": "Akıllıca. Mühür dilinin altına işlendi; konuşursan dilin kilitlenir. Görevlerin sana ulaşacak."},
-					{"label": "Reddediyorum ve bunu Kage'ye bildireceğim", "ok": true, "vote": 1, "reply": "...Sadakat. Öyle olsun. Ama gölgeler seni izleyecek."},
-					{"label": "Reddediyorum, kimseye söylemem", "ok": true, "vote": 0, "reply": "Sessizlik de bir cevaptır. Kapımız açık."}]},
-			{"kind": "goto", "at": [hq.x, hq.y], "r": 14.0, "name": "ANBU Karargâhı", "text": "ANBU karargâhına dön."}]}
+			{"kind": "goto", "at": Missions._near_spot(camp, 80, 100), "r": 10.0, "name": "$progress_target_area$", "night": true, "text": "$progress_when_night_falls_go_target$"},
+			{"kind": "stealth", "at": camp, "enemy": "rogue", "n": 5, "goal": "$progress_encrypted_list$", "text": "$progress_take_encrypted_list_without_being$"},
+			{"kind": "kill", "at": Missions._near_spot(camp, 160, 240), "enemy": "rogue", "n": 2, "boss": {"name": "$progress_sagiri_traitor_jonin$", "hp": 4200.0, "level": 68, "power": 3.0, "flee": true}, "text": "$progress_neutralize_traitor_list$"},
+			{"kind": "talk", "at": [hq.x + 12, hq.y - 6], "npc": root_agent, "text": "$progress_someone_waiting_for_shadow_headquarters$",
+				"say": "$progress_passed_selection_but_there_root$",
+				"choices": [{"label": "$progress_i_secretly_join_root$", "ok": true, "vote": 100, "reply": "$progress_wise_seal_has_been_etched$"},
+					{"label": "$progress_i_refuse_ill_report_this$", "ok": true, "vote": 1, "reply": "$progress_loyalty_so_be_but_shadows$"},
+					{"label": "$progress_i_refuse_i_wont_tell$", "ok": true, "vote": 0, "reply": "$progress_silence_answer_too_our_door$"}]},
+			{"kind": "goto", "at": [hq.x, hq.y], "r": 14.0, "name": "$progress_anbu_headquarters$", "text": "$progress_return_anbu_headquarters$"}]}
 
 
 func anbu_done(m: Dictionary, ok: bool) -> void:
 	if not ok:
-		Hud.dialog("ANBU Komutanı", "Seçmeleri geçemedin. Bir yıl sonra tekrar çağrılabilirsin.", [])
+		Hud.dialog("$clans_anbu_commander$", "$progress_failed_selection_may_be_called$", [])
 		return
 	var votes = int(m.get("flags", {}).get("votes", 0))
 	var f = flags()
@@ -836,15 +836,15 @@ func anbu_done(m: Dictionary, ok: bool) -> void:
 	var hq = LazyFx.g("Journal").goal_target("anbu")   # karargâhı hemen göster: ok oraya (sonra haritanın yer listesinde hep var)
 	if not hq.is_empty():
 		var hp3: Vector3 = hq["pos"]
-		p()["waypoint"] = [hp3.x, hp3.y, hp3.z, LazyFx.g("Lang").t("ANBU Karargâhı")]
+		p()["waypoint"] = [hp3.x, hp3.y, hp3.z, LazyFx.g("Lang").t("$progress_anbu_headquarters$")]
 		p()["track"] = "waypoint"
-	LazyFx.g("Journal").add("ANBU maskesini taktın. Adın artık gölgelerde.", "milestone")
-	var t = "Maskeni tak. Artık bir ANBU'sun. ANBU Karargâhı'ndan özel görevler alabilirsin."
+	LazyFx.g("Journal").add("$progress_put_anbu_mask_name_now$", "milestone")
+	var t = "$progress_put_mask_youre_anbu_now$"
 	if f.get("root_reported", false):
-		t += " Kök'ü bildirdiğin için Kage sana özellikle güveniyor (+25 itibar)."
+		t += "$progress_because_reported_root_kage_trusts$"
 	elif f.get("root_member", false):
-		t += " (Kök görevleri karargâhın gölgesinde seni bekliyor.)"
-	Hud.dialog("ANBU Komutanı", t, [])
+		t += "$progress_root_missions_await_shadow_headquarters$"
+	Hud.dialog("$clans_anbu_commander$", t, [])
 	exam_finished.emit("anbu", true)
 
 
@@ -865,8 +865,8 @@ func on_hit(t: Node) -> void:
 		data["hits"] = int(data["hits"]) + 1
 		if int(data["hits"]) % 9 == 0 and int(data["bells"]) < 2:
 			data["bells"] = int(data["bells"]) + 1
-			Combat.popup_text(t.global_position + Vector3.UP * 2.5, "🔔 ZİL!", Color(1, 0.85, 0.3))
-			Hud.banner("ZİL ALINDI", "%d / 2" % data["bells"], Color(1, 0.85, 0.3))
+			Combat.popup_text(t.global_position + Vector3.UP * 2.5, "$progress_bell$", Color(1, 0.85, 0.3))
+			Hud.banner("$progress_bell_taken$", "%d / 2" % data["bells"], Color(1, 0.85, 0.3))
 			Sfx.play("coin", null, 1.6)
 			if int(data["bells"]) >= 2:
 				data["t"] = minf(float(data["t"]), 3.0)
@@ -892,7 +892,7 @@ func _process(dt: float) -> void:
 				_practical_next(false)
 		"academy_targets":
 			data["t"] = float(data["t"]) - dt
-			Hud.objective_progress("Hedef: %d / %d   •   ⏰ %d sn" % [int(data["broken"]), TARGETS, int(data["t"])])
+			Hud.objective_progress(Lang.f("progress_targets", {"broken": int(data["broken"]), "targets": TARGETS, "data": int(data["t"])}))
 			if float(data["t"]) <= 0.0:
 				_academy_results()
 		"bell":
@@ -908,8 +908,8 @@ func _process(dt: float) -> void:
 					if not _bell_greeted:
 						_bell_greeted = true
 						var hi = Progress.home_info()
-						Hud.dialog(LazyFx.g("GeninSquad").sensei_name(), "Geldin demek. Ben takımımı kendi sınavımla seçerim. Hazır mısın?",
-							[{"label": "Takım sınavına başla", "cb": bell_start}, {"label": "Biraz sonra", "cb": func(): pass}])
+						Hud.dialog(LazyFx.g("GeninSquad").sensei_name(), "$progress_so_came_i_choose_my$",
+							[{"label": "$progress_start_team_test$", "cb": bell_start}, {"label": "$progress_bit$", "cb": func(): pass}])
 				else:
 					_bell_greeted = false
 	# Jōnin krizi: 4 dakika sınırı (görevin 3. adımı)
@@ -919,10 +919,10 @@ func _process(dt: float) -> void:
 	if m.get("hook", "") == "Exams.jonin_done" and int(m.get("step", 0)) in [2, 3]:
 		_crisis_t = float(m.get("crisis_t", 0.0)) + dt
 		m["crisis_t"] = _crisis_t
-		Hud.objective_progress("KRİZ ⏰ %d sn" % maxi(0, int(240.0 - _crisis_t)))
+		Hud.objective_progress(Lang.f("progress_crisis", {"crisis_t": maxi(0, int(240.0 - _crisis_t))}))
 		if _crisis_t > 240.0:
 			_crisis_t = 0.0
 			m["crisis_t"] = 0.0
-			Missions.fail("Zaman doldu: rehine kaçırıldı.")
+			Missions.fail("$progress_times_up_hostage_was_taken$")
 	elif _crisis_t > 0.0 and m.get("hook", "") != "Exams.jonin_done":
 		_crisis_t = 0.0

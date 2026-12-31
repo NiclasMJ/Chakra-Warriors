@@ -1,12 +1,14 @@
 # -*- coding: utf-8 -*-
 """Klan konuları kaynağı (2026-11-30). Kullanıcı: "klanların gelip konuştuğu konu sayısı 50-100 olsun, sıkılmasın; Kage
-hazinesine bağla". Bu dosya godot/scripts/core/clan_topics.gd'yi ve en.json çevirilerini üretir:
+hazinesine bağla". Bu dosya godot/scripts/core/clan_topics_data.gd'yi üretir; yazılar data/localization/*/clans_l_*.yml
+içindedir. Var olan konunun yazısı ORADA düzeltilir (burada değiştirmek etkilemez), yeni konu iki dile de buradan eklenir:
     python tools/clan_topics_src.py
 Her konu: id, koşul (clans: belirli klanlar / boş = hepsi; vil: köyler; tag: dojutsu / big / small / war / poor / rich),
 başlık, metin (%s = klan adı), seçenekler: key, etiket, cost (hazineden Ryō; eksi = hazineye girer), inc (günlük gelir
 değişimi), rel (klanla), oth (öbür klanlarla), rep (köy itibarı), sonuç metni (%s = klan adı).
 """
 import json, os, re
+import loc
 
 T = []
 def t(id, title, text, opts, clans=(), vil=(), tag=()):
@@ -369,31 +371,42 @@ t("kucuk_evlilik", ("Soyun tükenmesi", "A dying line"),
 
 # ------------------------------------------------------------------ üret
 def gd_str(s): return json.dumps(s, ensure_ascii=False)
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FN = os.path.join(root, "godot/scripts/core/clan_topics_data.gd")
+old = {}
+for l in open(FN, encoding="utf-8"):
+    if l.startswith('\t{"id"'):
+        x = json.loads(l.strip().rstrip(","))
+        old[x["id"]] = x
+n_new = 0
+
+
+def key(was, name, tr, en):
+    """Var olan yazının anahtarı; yoksa iki dile de eklenen yeni anahtar (%s -> {1})"""
+    global n_new
+    if was:
+        return was
+    n_new += 1
+    return loc.put("clans", "clans_topic_" + name, loc.template(tr), loc.template(en))
+
+
 lines = ["extends RefCounted", "## OTOMATİK ÜRETİLDİ: tools/clan_topics_src.py (elle düzenleme; kaynağı değiştirip yeniden üret).",
          "## Klanların makama getirdiği gündelik konular (%d konu). ClanIssues bunları \"konu\" türüyle açar; seçenekler Kage hazinesine bağlı." % len(T),
          "const TOPICS := ["]
-en = {}
 for x in T:
+    was = old.get(x["id"], {})
+    wo = {q["key"]: q for q in was.get("opts", [])}
     opts = []
     for op in x["opts"]:
+        w = wo.get(op["key"], {})
+        nm = x["id"] + "_" + op["key"]
         opts.append("{\"key\": %s, \"label\": %s, \"out\": %s, \"cost\": %d, \"inc\": %d, \"rel\": %d, \"oth\": %d, \"rep\": %d}" % (
-            gd_str(op["key"]), gd_str(op["tr"]), gd_str(op["out_tr"]), op["cost"], op["inc"], op["rel"], op["oth"], op["rep"]))
-        en[op["tr"]] = op["en"]; en[op["out_tr"]] = op["out_en"]
-    en[x["title"][0]] = x["title"][1]; en[x["text"][0]] = x["text"][1]
+            gd_str(op["key"]), gd_str(key(w.get("label"), nm, op["tr"], op["en"])), gd_str(key(w.get("out"), nm + "_out", op["out_tr"], op["out_en"])),
+            op["cost"], op["inc"], op["rel"], op["oth"], op["rep"]))
     lines.append("\t{\"id\": %s, \"clans\": %s, \"vil\": %s, \"tag\": %s, \"title\": %s, \"text\": %s, \"opts\": [%s]}," % (
-        gd_str(x["id"]), gd_str(x["clans"]), gd_str(x["vil"]), gd_str(x["tag"]), gd_str(x["title"][0]), gd_str(x["text"][0]), ", ".join(opts)))
+        gd_str(x["id"]), gd_str(x["clans"]), gd_str(x["vil"]), gd_str(x["tag"]), gd_str(key(was.get("title"), x["id"], *x["title"])),
+        gd_str(key(was.get("text"), x["id"] + "_text", *x["text"])), ", ".join(opts)))
 lines.append("]")
-root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-with open(os.path.join(root, "godot/scripts/core/clan_topics_data.gd"), "w", encoding="utf-8", newline="\n") as f:
+with open(FN, "w", encoding="utf-8", newline="\n") as f:
     f.write("\n".join(lines) + "\n")
-fn = os.path.join(root, "godot/data/i18n/en.json")
-raw = open(fn, "rb").read().decode("utf-8"); nl = "\r\n" if "\r\n" in raw else "\n"
-cur = json.loads(raw)
-add = [k for k in en if k not in cur]
-if add:
-    body = raw[:raw.rstrip().rfind("}")].rstrip()
-    if not body.endswith(","): body += ","
-    raw = body + nl + (","+nl).join(json.dumps(k, ensure_ascii=False) + ": " + json.dumps(en[k], ensure_ascii=False) for k in add) + nl + "}" + nl
-    json.loads(raw)
-    open(fn, "wb").write(raw.encode("utf-8"))
-print("konu", len(T), "seçenek", sum(len(x["opts"]) for x in T), "yeni çeviri", len(add))
+print("konu", len(T), "seçenek", sum(len(x["opts"]) for x in T), "yeni yazı", n_new)

@@ -21,8 +21,8 @@ static func _alt_yazi(o: Dictionary) -> String:
 	var v: Dictionary = Game.village(String(o["koy"]))
 	if not v.is_empty():
 		p.append(String(v.get("name", "")))
-	p.append(Lang.t("Kaçak Ninja") if o["kacak"] else Lang.t(Data.RANKS[clampi(int(o["rutbe"]), 0, Data.RANKS.size() - 1)]))
-	p.append(Lang.t("Güç %d") % int(o["guc"]))
+	p.append(Lang.t("$misc_rogue_ninja$") if o["kacak"] else Lang.t(Data.RANKS[clampi(int(o["rutbe"]), 0, Data.RANKS.size() - 1)]))
+	p.append(Lang.tf("menus_power_4", {"level": int(o["guc"])}))
 	if o.get("demir", false):
 		p.append("Ironman")
 	return "  •  ".join(p)
@@ -41,10 +41,10 @@ static func ac(main: Node) -> void:
 	bg.add_child(cc)
 	var root: VBoxContainer = U.vbox(18)
 	cc.add_child(root)
-	root.add_child(U.header("KARAKTERLERİN", 28))
+	root.add_child(U.header("$menus_characters$", 28))
 	var l := K.liste()
 	if l.is_empty():
-		var bos: Label = U.label("Henüz bir karakterin yok.", 18, U.MUTED)
+		var bos: Label = U.label("$menus_have_no_character_yet$", 18, U.MUTED)
 		bos.custom_minimum_size = Vector2(1120, 120)
 		root.add_child(bos)
 	else:
@@ -55,9 +55,9 @@ static func ac(main: Node) -> void:
 	_yuzler(root)
 	var alt: HBoxContainer = U.hbox(14)
 	root.add_child(alt)
-	alt.add_child(U.button("Geri", func(): LazyFx.g("Menus").main_menu(main), 200, "arrow"))
+	alt.add_child(U.button("$menus_back_2$", func(): LazyFx.g("Menus").main_menu(main), 200, "arrow"))
 	alt.add_child(U.spacer())
-	alt.add_child(U.primary("Yeni Karakter", func(): main.start_creator(K.bos()), 260, "plus"))
+	alt.add_child(U.primary("$menus_new_character$", func(): main.start_creator(K.bos()), 260, "plus"))
 
 
 ## Portresi olmayan kayıtların yüzü sırayla çizilir, bir daha çizilmesin diye kaydın yanına yazılır
@@ -118,8 +118,8 @@ static func _satir(main: Node, bg: Control, o: Dictionary, ilk: bool) -> Control
 	y.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(y)
 	if o["bozuk"]:
-		y.add_child(U.label("Kayıt okunamadı", 24, U.TEXT, HORIZONTAL_ALIGNMENT_LEFT, true))
-		y.add_child(U.label("Dosya bozulmuş. Varsa bir geri dönüş noktasından kurtarabilirsin.", 15, U.MUTED))
+		y.add_child(U.label("$menus_save_could_not_read$", 24, U.TEXT, HORIZONTAL_ALIGNMENT_LEFT, true))
+		y.add_child(U.label("$menus_file_damaged_if_there_restore_point$", 15, U.MUTED))
 	else:
 		y.add_child(_ad(U.label(String(o["ad"]), 26, U.TEXT, HORIZONTAL_ALIGNMENT_LEFT, true)))
 		y.add_child(U.label(_alt_yazi(o), 17, U.GOLD))
@@ -128,28 +128,28 @@ static func _satir(main: Node, bg: Control, o: Dictionary, ilk: bool) -> Control
 		if su != "":
 			son.push_front(su)
 		if o.get("kopya", false):
-			son.push_front(Lang.t("Kopya"))
+			son.push_front(Lang.t("$menus_copy$"))
 		y.add_child(U.label("  •  ".join(son), 14, U.MUTED))
 	var d: HBoxContainer = U.hbox(6)
 	d.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(d)
 	if not o["bozuk"]:
-		d.add_child(U.primary("Oyna", func(): main.load_slot(no), 180, "play"))
+		d.add_child(U.primary("$menus_play$", func(): main.load_slot(no), 180, "play"))
 		if not o["demir"]:
-			d.add_child(U.icon_button("plus", "Kopyala", func():
+			d.add_child(U.icon_button("plus", "$menus_copy_2$", func():
 				var yeni := K.kopyala(no)
-				Hud.msg(Lang.t("%s kopyalandı.") % String(o["ad"]) if yeni > 0 else Lang.t("Kopyalanamadı: diskte yer ya da yazma izni yok."), Color(0.6, 1, 0.6) if yeni > 0 else Color(1, 0.5, 0.4))
+				Hud.msg(Lang.tf("menus_copied", {"who": String(o["ad"])}) if yeni > 0 else Lang.t("$menus_could_not_copy_no_disk_space$"), Color(0.6, 1, 0.6) if yeni > 0 else Color(1, 0.5, 0.4))
 				ac(main), 74))
 		else:
 			d.add_child(U.spacer(74, 0, false))   # düğmeler alt alta hizalı kalsın
 	if not o["demir"] and not K.yedekler(no).is_empty():
-		d.add_child(U.icon_button("hourglass", "Geri dön", func(): _geri(main, bg, o), 74))
+		d.add_child(U.icon_button("hourglass", "$beasts_go_back$", func(): _geri(main, bg, o), 74))
 	else:
 		d.add_child(U.spacer(74, 0, false))
-	d.add_child(U.icon_button("close", "Sil", func(): _onay(bg, "消", Lang.t("%s silinsin mi?") % String(o["ad"]),
-		Lang.t("Bu karakter, geri dönüş noktalarıyla birlikte kalıcı olarak silinir. Geri alınamaz."), "Karakteri Sil", func():
+	d.add_child(U.icon_button("close", "$menus_delete$", func(): _onay(bg, "消", Lang.tf("menus_delete_2", {"who": String(o["ad"])}),
+		Lang.t("$menus_character_deleted_good_together_restore_points$"), "$menus_delete_character$", func():
 			Game.delete_slot(no)
-			Hud.msg(Lang.t("%s silindi.") % String(o["ad"]), Color(1, 0.6, 0.5))
+			Hud.msg(Lang.tf("menus_deleted", {"who": String(o["ad"])}), Color(1, 0.6, 0.5))
 			ac(main)), 74))
 	return p
 
@@ -196,7 +196,7 @@ static func _onay(bg: Control, muhur: String, baslik: String, metin: String, eve
 	v.add_child(U.spacer(0, 6, false))
 	var h: HBoxContainer = U.hbox(12)
 	v.add_child(h)
-	var iptal: Button = U.button("Vazgeç", w[0], 200, "arrow")
+	var iptal: Button = U.button("$beasts_cancel$", w[0], 200, "arrow")
 	h.add_child(iptal)
 	h.add_child(U.spacer())
 	var e: Button = U.primary(evet, cb, 240, "check")
@@ -213,8 +213,8 @@ static func _geri(main: Node, bg: Control, o: Dictionary) -> void:
 	var no := int(o["no"])
 	var w := _pencere(bg)
 	var v: VBoxContainer = w[1]
-	_baslik(v, "戻", Lang.t("%s — geri dönüş noktaları") % String(o["ad"]))
-	var a: Label = U.label("Oyun, oynarken arada bir karakterinin o anki hâlini saklar. Bir ana dönersen şimdiki hâlin de bu listede kalır.", 15, U.MUTED)
+	_baslik(v, "戻", Lang.tf("menus_restore_points", {"who": String(o["ad"])}))
+	var a: Label = U.label("$menus_while_play_game_keeps_copy_character$", 15, U.MUTED)
 	a.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	a.custom_minimum_size = Vector2(720, 0)
 	v.add_child(a)
@@ -230,12 +230,12 @@ static func _geri(main: Node, bg: Control, o: Dictionary) -> void:
 		var su := K.sure_yazi(float(oz["oynama"]))
 		c.add_child(U.label(_alt_yazi(oz) + ("  •  " + su if su != "" else ""), 14, U.GOLD))
 		h.add_child(c)
-		h.add_child(U.primary("Bu ana dön", func():
+		h.add_child(U.primary("$menus_go_back$", func():
 			var ok := K.geri_don(no, y["yol"])
-			Hud.msg(Lang.t("%s seçtiğin ana döndü.") % String(oz["ad"]) if ok else Lang.t("Geri dönülemedi: kayıt yazılamadı."), Color(0.6, 1, 0.6) if ok else Color(1, 0.5, 0.4))
+			Hud.msg(Lang.tf("menus_went_back_point_chose", {"who": String(oz["ad"])}) if ok else Lang.t("$menus_could_not_go_back_save_could$"), Color(0.6, 1, 0.6) if ok else Color(1, 0.5, 0.4))
 			ac(main), 200, "hourglass"))
 	v.add_child(U.spacer(0, 4, false))
-	var k: Button = U.button("Kapat", w[0], 200, "arrow")
+	var k: Button = U.button("$menus_close$", w[0], 200, "arrow")
 	k.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	v.add_child(k)
 	k.call_deferred("grab_focus")

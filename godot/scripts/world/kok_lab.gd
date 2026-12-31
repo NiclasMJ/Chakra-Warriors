@@ -4,18 +4,18 @@ extends Node
 ## Akış: 5 deney kaydı -> Kırk Yedi Numara uyanır -> hücre kabı -> nakil, laboratuvarı basan Kök ajanlarına dayan.
 ## Model: plan/blender/kok_lab (iç, dış, hücre kabı). Kayıt: Game.profile["kok_lab"] = {kayit: [no], denek: bool, bildi: bool, tamam: bool}
 const D := "res://assets/world_bl/kok_lab/"
-const AD := "Kök'ün Terk Edilmiş Laboratuvarı"
+const AD := "$eyes_roots_abandoned_laboratory$"
 const YESIL := Color(0.45, 0.95, 0.62)
 const KAP := Vector3(0.0, 1.13, 44.8)
 const KIRK_YEDI := Vector3(8.0, 0.1, 36.8)   # tüpünün önü
 const DALGA := [2, 3, 3]
 ## [x, yükseklik, derinlik, etkileşim yarıçapı, başlık, yazı]
 const KAYIT := [
-	[1.55, 0.95, 10.2, 1.9, "Deney kaydı 1: Emir", "Bu yer köyün hiçbir haritasında yok. Kök'ün emriyle açıldı, Hokage'ye söylenmeyecek. Amaç: Shodai'nin hücrelerini yabancı bir bedende yaşatmak ve Mokuton'u köye geri getirmek."],
-	[-20.5, 0.95, 26.3, 2.4, "Deney kaydı 2: Liste", "Altmış satır, altmış numara. Hiçbirinin adı yazılmamış. Elli dokuz satırın üstü çizili. Son satırın yanında tek kelime var: «yaşıyor»."],
-	[20.5, 0.95, 30.8, 2.4, "Deney kaydı 3: Nakil", "Hücre bedene girince önce bedenle savaşır. Zayıf beden ağaca döner. Dayanan bedende Mokuton uyanır ama chakra bedeli hiç geçmez."],
-	[-7.5, 0.06, 32.4, 2.0, "Deney kaydı 4: Kırık tüp", "Camlar içeriden kırıldı. Bekçi, Kırk Yedi Numara'nın öldüğünü yazmış. Kimse tüpü açıp bakmamış."],
-	[-4.4, 1.2, 45.4, 2.4, "Deney kaydı 5: Son gün", "Yeri boşaltıyoruz. Kalan tek hücre kabını taşıyacak vakit yok, kaidesinde bırakıldı. Kırk Yedi Numara'nın tüpünden ses geliyor. Dönmeyeceğiz."],
+	[1.55, 0.95, 10.2, 1.9, "$akatsuki_experiment_record_1_order$", "$akatsuki_place_none_villages_maps_opened_roots$"],
+	[-20.5, 0.95, 26.3, 2.4, "$akatsuki_experiment_record_2_list$", "$akatsuki_sixty_lines_sixty_numbers_not_one$"],
+	[20.5, 0.95, 30.8, 2.4, "$akatsuki_experiment_record_3_transplant$", "$akatsuki_once_inside_cells_fight_body_first$"],
+	[-7.5, 0.06, 32.4, 2.0, "$akatsuki_experiment_record_4_broken_tank$", "$akatsuki_glass_broken_inside_guard_wrote_number$"],
+	[-4.4, 1.2, 45.4, 2.4, "$akatsuki_experiment_record_5_last_day$", "$akatsuki_we_clearing_out_there_no_time$"],
 ]
 
 static var _dis: Node3D = null    # dağdaki giriş
@@ -74,7 +74,7 @@ static func dis_kur(b: Builder, g: Callable) -> void:
 		l.global_position = b.w(Vector3(3.4 * s, y + 1.9, -2.9))
 	var onu := b.w(Vector3(0, 0, -5.2))
 	onu.y = Game.ground_height(onu.x, onu.z) + 0.2
-	_kapi = {"pos": b.w(Vector3(0, y + 0.3, -0.6)), "radius": 4.5, "kind": "enter", "label": "[F] Laboratuvara gir", "room": "kok_lab", "vid": "", "out": onu}
+	_kapi = {"pos": b.w(Vector3(0, y + 0.3, -0.6)), "radius": 4.5, "kind": "enter", "label": "$akatsuki_enter_laboratory$", "room": "kok_lab", "vid": "", "out": onu}
 	Interact.add(_kapi)
 
 
@@ -96,11 +96,11 @@ static func tik() -> void:
 	var u := Vector2(pl.global_position.x - _kapi["pos"].x, pl.global_position.z - _kapi["pos"].z).length()
 	if u < 140.0 and (Interiors.inst == null or Interiors.inst.inside == ""):
 		k["bildi"] = true
-		Hud.msg(T("Kök'ün terk edilmiş laboratuvarını buldun. Haritana işlendi; L tuşuyla yine takip edebilirsin."), YESIL, 6.0)
+		Hud.msg(T("$akatsuki_found_roots_abandoned_laboratory_marked_map$"), YESIL, 6.0)
 	elif int(Game.profile.get("level", 1)) >= KgPaths.LAB_LEVEL and String(Game.profile.get("clan", "")) != "senju" and Missions.active().is_empty() and not Hud.dialog_open() and not Game.ui_open:
 		k["bildi"] = true
-		Hud.msg(T("Bir söylenti duydun: Kök'ün Ateş Ülkesi'nde terk ettiği laboratuvarda Shodai'nin hücreleri duruyormuş. L tuşuyla takip edebilirsin."), YESIL, 8.0)
-		LazyFx.g("Journal").add("Kök'ün Ateş Ülkesi'ndeki terk edilmiş laboratuvarını duydum.", "milestone")
+		Hud.msg(T("$akatsuki_heard_rumour_first_hokages_cells_still$"), YESIL, 8.0)
+		LazyFx.g("Journal").add("$akatsuki_heard_about_roots_abandoned_laboratory_land$", "milestone")
 
 
 ## Eski sürümde bu iş bir görevdi: yarım kalan görev kapanır, yapılan kısmı laboratuvarın kendi kaydına geçer (itibar kaybı yok)
@@ -119,7 +119,7 @@ static func _eski_gorev() -> void:
 	Game.profile["active_mission"] = {}
 	Game.profile["track"] = "lab"
 	Hud.objective_changed()
-	Hud.msg(T("Senju Hücresi işi artık görev değil: laboratuvarın içine gir, kaldığın yerden sürer."), YESIL, 7.0)
+	Hud.msg(T("$akatsuki_senju_cells_no_longer_mission_go$"), YESIL, 7.0)
 
 
 ## Takip satırı (L tuşu / harita): biliniyor ve bitmemişse
@@ -146,7 +146,7 @@ static func kur(o: Interiors) -> void:
 	var n: Node3D = (load(D + "kl_ic.glb") as PackedScene).instantiate()
 	o.room.add_child(n)
 	n.global_position = o.origin
-	o.act(0, 1.0, 2.4, "exit", "[F] Dışarı çık")
+	o.act(0, 1.0, 2.4, "exit", "$akatsuki_f_go_outside$")
 	var sari := Color(1.0, 0.80, 0.52)
 	o.lamp(0, 3.2, 6.6, sari, 1.5, 7.5, false)
 	o.lamp(0, 3.0, 13.2, sari, 1.2, 7.0, false)
@@ -168,14 +168,14 @@ static func kur(o: Interiors) -> void:
 func _kur() -> void:
 	for i in KAYIT.size():
 		var q: Array = KAYIT[i]
-		it.act(q[0], q[2], q[3], "kg_site", "[F] Deney kaydını oku", {"site": "lab", "is": "kayit", "no": i})
+		it.act(q[0], q[2], q[3], "kg_site", "$akatsuki_read_experiment_record$", {"site": "lab", "is": "kayit", "no": i})
 		var p := _parsomen()
 		it.room.add_child(p)
 		p.global_position = it.L(q[0], q[1], q[2])
 		p.rotation.y = i * 1.3
 		p.visible = not i in okunan()
 		_yaprak.append(p)
-	it.act(KAP.x, KAP.z - 0.9, 2.6, "kg_site", "[F] Hücre kabına bak", {"site": "lab", "is": "kap"})
+	it.act(KAP.x, KAP.z - 0.9, 2.6, "kg_site", "$akatsuki_look_cell_jar$", {"site": "lab", "is": "kap"})
 	if not bitti():
 		kap = (load(D + "kl_kap.glb") as PackedScene).instantiate()
 		it.room.add_child(kap)
@@ -229,12 +229,12 @@ func _exit_tree() -> void:
 ## Şu an yapılacak iş ve yeri (takip oku içeride buna bakar)
 func _is() -> String:
 	if dalga >= 0:
-		return "Kök ajanlarına dayan"
+		return "$akatsuki_hold_out_against_root_agents$"
 	if okunan().size() < KAYIT.size():
-		return "Deney kayıtlarını oku"
+		return "$akatsuki_read_experiment_records$"
 	if not bool(kayit()["denek"]):
-		return "Kırk Yedi Numara'yı durdur"
-	return "Hücre kabını aç"
+		return "$akatsuki_stop_number_forty_seven$"
+	return "$akatsuki_open_cell_jar$"
 
 
 func _siradaki() -> Vector3:
@@ -266,7 +266,7 @@ func _process(dt: float) -> void:
 		elif denek != null and (not is_instance_valid(denek) or denek.dead):
 			kayit()["denek"] = true
 			denek = null if not is_instance_valid(denek) else denek
-			Hud.banner(T("KIRK YEDİ NUMARA DURDU"), T("Dipteki kaidede son hücre kabı duruyor."), YESIL)
+			Hud.banner(T("$akatsuki_number_forty_seven_down$"), T("$akatsuki_last_cell_jar_stands_pedestal_far$"), YESIL)
 			Hud.objective_changed()
 			Game.save_soon()
 	if dalga < 0:
@@ -285,7 +285,7 @@ func _process(dt: float) -> void:
 		ajan.append(_dusman(_ajan(i), Vector3((i - (n - 1) * 0.5) * 2.4, 0.1, 18.4)))
 	dalga += 1
 	ara = 2.5
-	Hud.msg(T("Kök ajanları laboratuvarı bastı (%d / %d)") % [dalga, DALGA.size()], Color(1.0, 0.7, 0.5), 3.0)
+	Hud.msg(Lang.tf("akatsuki_root_agents_stormed_laboratory", {"n": dalga, "n2": DALGA.size()}), Color(1.0, 0.7, 0.5), 3.0)
 
 
 func _dusman(a: Dictionary, yer: Vector3) -> Enemy:
@@ -310,7 +310,7 @@ func _dusman(a: Dictionary, yer: Vector3) -> Enemy:
 func _ajan(i: int) -> Dictionary:
 	var a := Enemy.archetype("rogue", i + dalga)
 	Enemy.arm(a)
-	a["name"] = "Kök Ajanı"
+	a["name"] = "$akatsuki_root_agent$"
 	a["level"] = 28 + dalga * 2
 	a["look"] = Interiors.anbu_look(["anbu_kedi", "anbu_kurt", "anbu_kus"][(i + dalga) % 3], i + dalga * 3)
 	return a
@@ -318,7 +318,7 @@ func _ajan(i: int) -> Dictionary:
 
 func _denek_uyan() -> void:
 	var a := Enemy.archetype("rogue", 2)
-	a["name"] = "Kaçak Denek: Kırk Yedi Numara"
+	a["name"] = "$paths_escaped_subject_number_forty_seven$"
 	a["level"] = 34
 	a["can_kat"] = 2.5
 	a["guc_kat"] = 1.15
@@ -334,7 +334,7 @@ func _denek_uyan() -> void:
 	lk["band"] = null
 	denek = _dusman(a, KIRK_YEDI)
 	Sfx.play("hurt", denek.global_position, 0.6)
-	Hud.banner(T("KIRK YEDİ NUMARA"), T("Tüplerin arasından biri çıktı. Bedeninin yarısı ağaca dönmüş."), Color(1.0, 0.6, 0.45))
+	Hud.banner(T("$akatsuki_number_forty_seven$"), T("$akatsuki_someone_stepped_out_between_tanks_half$"), Color(1.0, 0.6, 0.45))
 	Hud.objective_changed()
 
 
@@ -358,22 +358,22 @@ func _oku(i: int) -> void:
 		_yaprak[i].visible = false
 		Game.save_soon()
 		Hud.objective_changed()
-	Hud.dialog(T(q[4]), T(q[5]) + "\n\n" + T("Okunan kayıt: %d / %d") % [ok.size(), KAYIT.size()], [])
+	Hud.dialog(T(q[4]), T(q[5]) + "\n\n" + Lang.tf("akatsuki_records_read", {"n": ok.size(), "n2": KAYIT.size()}), [])
 
 
 ## Nakle engel olan şey; yoksa ""
 static func engel() -> String:
 	var p: Dictionary = Game.profile
 	if String(p.get("clan", "")) == "senju":
-		return T("Senju kanı zaten bu hücreleri taşıyor.")
+		return T("$paths_senju_blood_already_carries_these$")
 	if Gear.eff_rank(p) < 2:
-		return T("Kayıtlara bakılırsa denekler en az Chūnin seviyesindeymiş. Bedenin henüz dayanamaz.")
+		return T("$paths_according_records_subjects_were_at$")
 	if int(p.get("level", 1)) < KgPaths.LAB_LEVEL:
-		return T("Henüz hazır değilsin (Güç %d gerekli).") % KgPaths.LAB_LEVEL
+		return Lang.tf("akatsuki_youre_not_ready_yet_power_required", {"n": KgPaths.LAB_LEVEL})
 	if okunan().size() < KAYIT.size():
-		return T("Naklin nasıl yapıldığını bilmiyorsun: önce beş deney kaydını oku (%d / %d).") % [okunan().size(), KAYIT.size()]
+		return Lang.tf("akatsuki_dont_know_how_transplant_done_read", {"n": okunan().size(), "n2": KAYIT.size()})
 	if not bool(kayit()["denek"]):
-		return T("Kırk Yedi Numara hâlâ ayakta: önce onu durdur.")
+		return T("$akatsuki_number_forty_seven_still_standing_stop$")
 	return ""
 
 
@@ -381,14 +381,14 @@ func _kaba_bak() -> void:
 	if _nakil or dalga >= 0:
 		return
 	if bitti():
-		Hud.dialog(T("Hücre Kabı"), T("Kaide boş. Kan ve hücre zaten bedeninde, ustalaşmaya devam et."), [])
+		Hud.dialog(T("$akatsuki_cell_jar$"), T("$akatsuki_pedestal_empty_blood_cells_already_body$"), [])
 		return
-	var anlat := T("Yeşil sıvının içinde Shodai'nin hâlâ yaşayan hücreleri duruyor.") + "\n\n" + T("Nakil Mokuton'u açar ama bedenin hücrelerle savaşır: Mokuton teknikleri %30 fazla chakra yer, Hashirama seviyesi teknikler (Mokujin, Mokuryū, Shin Sūsenju...) hiç açılmaz.")
+	var anlat := T("$akatsuki_first_hokages_cells_still_alive_green$") + "\n\n" + T("$akatsuki_transplant_unlocks_mokuton_but_body_fights$")
 	var e := engel()
 	if e != "":
-		Hud.dialog(T("Hücre Kabı"), anlat + "\n\n" + e, [])
+		Hud.dialog(T("$akatsuki_cell_jar$"), anlat + "\n\n" + e, [])
 		return
-	Hud.dialog(T("Hücre Kabı"), anlat + "\n\n" + T("Hücreler kök salarken Kök ajanları gelecek. Kaçar ya da düşersen kap kaidesinde kalır, yeniden denersin."), [{"label": T("Nakle gir"), "cb": _nakle_gir}])
+	Hud.dialog(T("$akatsuki_cell_jar$"), anlat + "\n\n" + T("$akatsuki_root_agents_will_come_while_cells$"), [{"label": T("$akatsuki_take_transplant$"), "cb": _nakle_gir}])
 
 
 func _nakle_gir() -> void:
@@ -415,7 +415,7 @@ func _nakle_gir() -> void:
 	_nakil = false
 	dalga = 0
 	ara = 0.4
-	Hud.banner(T("HÜCRELER KÖK SALIYOR"), T("Laboratuvarı basan Kök ajanlarına dayan."), YESIL)
+	Hud.banner(T("$akatsuki_cells_taking_root$"), T("$akatsuki_hold_out_against_root_agents_storming$"), YESIL)
 	Hud.objective_changed()
 
 
@@ -477,6 +477,6 @@ func _bitir() -> void:
 	if String(Game.profile.get("track", "")) == "lab":
 		Game.profile["track"] = ""
 	LazyFx.g("KgPaths").quest_done({"kg": "mokuton_nakil"}, true)
-	LazyFx.g("Journal").add("Kök'ün laboratuvarında Shodai'nin hücreleri bedenime kök saldı. Mokuton uyandı.", "milestone")
+	LazyFx.g("Journal").add("$akatsuki_roots_laboratory_first_hokages_cells_took$", "milestone")
 	Hud.objective_changed()
 	Game.save_soon()

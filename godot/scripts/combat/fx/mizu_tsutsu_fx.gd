@@ -35,7 +35,7 @@ static func use(who: Node3D) -> bool:
 	if who is Player:
 		var CM = LazyFx.g("ClanMech")
 		if float(Game.profile.get("su", CM.SU_MAX)) >= CM.SU_MAX - 0.5:
-			Hud.msg("Bedenindeki su zaten dolu.", Color(0.4, 0.75, 1.0))
+			Hud.msg("$combat_bodys_water_already_full$", Color(0.4, 0.75, 1.0))
 			return false
 		if who.combat and not who.combat.action in ["", "guard"]:
 			return false
@@ -73,7 +73,7 @@ static func drink(who: Node3D) -> void:
 			_add(who, REFILL / 3.0))
 	Yk.after(who, DRINK_T, func():
 		if who is Player:
-			Hud.msg("Su içtin: bedenindeki su doldu (%d/%d)." % [int(Game.profile.get("su", 0.0)), int(LazyFx.g("ClanMech").SU_MAX)], Color(0.4, 0.75, 1.0), 2.0))
+			Hud.msg(Lang.f("combat_drank_water_bodys_water_refilled", {"su": int(Game.profile.get("su", 0.0)), "su_max": int(LazyFx.g("ClanMech").SU_MAX)}), Color(0.4, 0.75, 1.0), 2.0))
 
 
 static func _add(who: Node3D, v: float) -> void:

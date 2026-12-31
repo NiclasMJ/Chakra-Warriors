@@ -28,7 +28,7 @@ func _ready() -> void:
 	for x in Interact.items:
 		if String(x.get("room", "")) == "naka_shrine":
 			it = x
-	print("NAKA kapı bulundu: ", not it.is_empty(), " toplam=", Interact.items.size(), " naka-ish=", Interact.items.filter(func(x): return "Naka" in String(x.get("label", ""))).map(func(x): return [x.get("kind"), x.get("room")]))
+	print("NAKA kapı bulundu: ", not it.is_empty(), " toplam=", Interact.items.size(), " naka-ish=", Interact.items.filter(func(x): return "Naka" in Lang.src(String(x.get("label", "")))).map(func(x): return [x.get("kind"), x.get("room")]))
 	pl.respawn(it["pos"] + Vector3(0, 0.5, 2))
 	await _wait(1.0)
 	Interiors.inst.enter(it)

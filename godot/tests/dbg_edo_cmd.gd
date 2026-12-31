@@ -50,7 +50,7 @@ func _ready() -> void:
 		if Interiors.inst and Interiors.inst.inside != "":
 			Interiors.inst.exit()
 		await _w(2.5)
-	var lms: Array = Interact.landmarks(pl.global_position, 3000.0).filter(func(l): return String(l["name"]) == "Kumarhane")
+	var lms: Array = Interact.landmarks(pl.global_position, 3000.0).filter(func(l): return Lang.src(String(l["name"])) == "Kumarhane")
 	print("ECMD harita kumarhane işareti=%d %s" % [lms.size(), str(lms.map(func(l): return l["glyph"]))])
 	var ET = LazyFx.g("EdoTensei")
 	var foe := _person(40, pl.global_position + pl.face_dir() * 6.0)

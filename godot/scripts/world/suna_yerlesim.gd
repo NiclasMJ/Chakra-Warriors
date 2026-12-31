@@ -375,7 +375,7 @@ func _sokak_saticilar(pazar_koy: bool) -> void:
 			var ne: String = isler[0][3] if not isler.is_empty() else ""
 			if pazar_koy and ne == "sat" and not pazar:
 				pazar = true
-				Interact.add({"pos": w0, "radius": 2.6, "kind": "shop_items", "label": "[F] Pazar", "vid": vid, "_koy": vid})
+				Interact.add({"pos": w0, "radius": 2.6, "kind": "shop_items", "label": "$places_market$", "vid": vid, "_koy": vid})
 			elif ne == "pisir":
 				var f0: String = SF.food_at(vid, i)
 				if f0 == "craft":

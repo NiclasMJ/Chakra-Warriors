@@ -246,7 +246,7 @@ static func tie_of(p: Dictionary, q: Dictionary) -> String:
 	for r in LazyFx.g("WorldKin").relatives(p):
 		if r[0] == q:
 			return String(r[1])
-	return "yakını" if String(p.get("close", "")) == String(q.get("id", "?")) else ""
+	return "$missions_relative$" if String(p.get("close", "")) == String(q.get("id", "?")) else ""
 
 
 ## Yavaş tur (dakikada bir): hocasız geninlere hoca, rakipsizlere rakip; ölen / kaçan bağlar temizlenir
@@ -275,8 +275,8 @@ static func bond_pass() -> void:
 					j["students"] = []
 				(j["students"] as Array).append(String(p["id"]))
 				p["sensei"] = String(j["id"])
-				WorldPeople.log_event(p, "%s hocası oldu" % String(j["name"]))
-				WorldPeople.log_event(j, "%s adlı genini öğrenci aldı" % String(p["name"]))
+				WorldPeople.log_event(p, Lang.f("world_became_teacher", {"who": Lang.who(j)}))
+				WorldPeople.log_event(j, Lang.f("world_took_genin_named_as_student", {"who": Lang.who(p)}))
 		_dream_pass(p)
 		var rv = WorldPeople.get_p(String(p.get("rival", "")))
 		if not rv.is_empty() and not _free(rv):
@@ -294,25 +294,25 @@ static func _find_rival(p: Dictionary, all: Array) -> bool:
 	var q: Dictionary = c.pick_random()
 	p["rival"] = String(q["id"])
 	q["rival"] = String(p["id"])
-	WorldPeople.log_event(p, "%s ile rekabeti başladı" % String(q["name"]))
-	WorldPeople.log_event(q, "%s ile rekabeti başladı" % String(p["name"]))
+	WorldPeople.log_event(p, Lang.f("world_started_rivalry_with", {"who": Lang.who(q)}))
+	WorldPeople.log_event(q, Lang.f("world_started_rivalry_with", {"who": Lang.who(p)}))
 	return true
 
 
 ## Terfi: rakibi geride kalır (hırslanır), hocası / öğrencileri gurur duyar
 static func on_promote(p: Dictionary) -> void:
-	var rk = WorldPeople.RANK_NAMES[clampi(int(p["rank"]), 0, 3)].to_lower()
+	var rk = Lang.low(WorldPeople.RANK_NAMES[clampi(int(p["rank"]), 0, 3)])
 	var rv = WorldPeople.get_p(String(p.get("rival", "")))
 	if not rv.is_empty() and _free(rv) and int(rv["rank"]) < int(p["rank"]):
 		rv["behind"] = true   # geride kalan: antrenmana gömülür (act_of)
-		WorldPeople.log_event(rv, "Rakibi %s ondan önce %s oldu; antrenmanı ikiye katladı" % [String(p["name"]), rk])
-		WorldPeople.log_event(p, "Rakibi %s geçti" % LazyFx.g("WorldNews").sfx(String(rv["name"]), "i"))
+		WorldPeople.log_event(rv, Lang.f("world_their_rival_became_first_they", {"who": Lang.who(p), "rank": rk}))
+		WorldPeople.log_event(p, Lang.f("world_surpassed_their_rival", {"who": Lang.who(rv)}))
 	if p.get("behind", false) and not rv.is_empty() and int(rv["rank"]) <= int(p["rank"]):
 		p.erase("behind")
-		WorldPeople.log_event(p, "Rakibi %s yakaladı" % LazyFx.g("WorldNews").sfx(String(rv["name"]), "i"))
+		WorldPeople.log_event(p, Lang.f("world_caught_up_with_their_rival", {"who": Lang.who(rv)}))
 	var s = WorldPeople.get_p(String(p.get("sensei", "")))
 	if not s.is_empty() and _free(s):
-		WorldPeople.log_event(s, "Öğrencisi %s %s oldu" % [String(p["name"]), rk])
+		WorldPeople.log_event(s, Lang.f("world_their_student_became", {"who": Lang.who(p), "rank": rk}))
 
 
 ## Ölüm bağlara dokunur: hoca, öğrenci, rakip, takım arkadaşı (aile + yakın WorldKin / WorldPeople'da)
@@ -323,16 +323,16 @@ static func _bond_death(p: Dictionary) -> void:
 			continue
 		match String(b[1]):
 			"hocası":
-				WorldPeople.log_event(q, "Öğrencisi %s öldü" % String(p["name"]))
+				WorldPeople.log_event(q, Lang.f("world_their_student_died", {"who": Lang.who(p)}))
 				q["grief"] = true
 			"öğrencisi":
-				WorldPeople.log_event(q, "Hocası %s öldü" % String(p["name"]))
+				WorldPeople.log_event(q, Lang.f("world_their_teacher_died", {"who": Lang.who(p)}))
 				q["grief"] = true
 			"rakibi":
-				WorldPeople.log_event(q, "Rakibi %s öldü; geçecek kimsesi kalmadı" % String(p["name"]))
+				WorldPeople.log_event(q, Lang.f("world_their_rival_died_theres_no", {"who": Lang.who(p)}))
 				q.erase("behind")
 			_:
-				WorldPeople.log_event(q, "Takım arkadaşı %s öldü" % String(p["name"]))
+				WorldPeople.log_event(q, Lang.f("world_their_teammate_died", {"who": Lang.who(p)}))
 		if p.get("slain_by_player", false):
 			q["foe_of_player"] = String(p["name"])   # sana bakışı (regard)
 
@@ -381,8 +381,8 @@ static func paired(a: Node, b: Node, act := "antrenman") -> void:
 		# sohbet: yan yana duran iki tanıdık birbirinden söz eder
 		var t1 = tie_of(pa, pb)
 		if t1 != "":
-			a.lines_override = ["%s ile iki laf ediyoruz. %s." % [_first(String(pb["name"])), {"rakibi": "Rakibim ama severim", "hocası": "Hocamdır", "öğrencisi": "Öğrencimdir", "takım arkadaşı": "Takım arkadaşım"}.get(t1, "Yakınımdır")]] + lines(pa, act)
-			b.lines_override = ["%s ile iki laf ediyoruz." % _first(String(pa["name"]))] + lines(pb, act)
+			a.lines_override = [Lang.f("world_i_having_chat", {"who": _first(String(pb["name"])), "rakibi": {"rakibi": "$world_my_rival_but_i_like$", "hocası": "$world_my_teacher$", "öğrencisi": "$world_my_student$", "takım arkadaşı": "$world_my_teammate$"}.get(t1, "$world_close_me$")})] + lines(pa, act)
+			b.lines_override = [Lang.f("world_i_having_chat_2", {"who": _first(String(pa["name"]))})] + lines(pb, act)
 		return
 	a.lines_override = lines(pa, "antrenman", pb)
 	b.lines_override = lines(pb, "antrenman", pa)
@@ -392,9 +392,9 @@ static func paired(a: Node, b: Node, act := "antrenman") -> void:
 		return
 	_seen[key] = day
 	var tie = tie_of(pa, pb)
-	var how = "Rakibi %s ile kapıştı" if tie == "rakibi" else "Antrenman sahasında %s ile çalıştı"
-	WorldPeople.log_event(pa, how % String(pb["name"]))
-	WorldPeople.log_event(pb, how % String(pa["name"]))
+	var how = "$world_clashed_with_their_rival$" if tie == "rakibi" else "$world_trained_with_at_training_ground$"
+	WorldPeople.log_event(pa, Lang.fmt(how, Lang.who(pb)))
+	WorldPeople.log_event(pb, Lang.fmt(how, Lang.who(pa)))
 
 
 ## Hâlâ o işi mi yapıyor (dilim değişince sahneden çekilir)
@@ -420,43 +420,43 @@ static func lines(p: Dictionary, act: String, mate := {}) -> Array:
 				var tie = tie_of(p, mate)
 				var mn = _first(String(mate["name"]))
 				if tie == "rakibi":
-					o.append(LazyFx.g("Lang").t("%s rakibim. Onu geçmeden bu sahadan çıkmam.") % mn)
+					o.append(Lang.tf("world_my_rival_i_wont_leave", {"text": mn}))
 				elif tie == "hocası":
-					o.append(LazyFx.g("Lang").t("%s-sensei bugün beni yine yere serdi. Bir gün ben sereceğim.") % mn)
+					o.append(Lang.tf("world_sensei_knocked_me_down_again", {"text": mn}))
 				elif tie == "öğrencisi":
-					o.append(LazyFx.g("Lang").t("%s öğrencim. Hızlı öğreniyor; ona belli etmiyorum.") % mn)
+					o.append(Lang.tf("world_my_student_they_learn_fast", {"text": mn}))
 				else:
-					o.append(LazyFx.g("Lang").t("%s ile çalışıyoruz. O bırakmadan ben bırakmam.") % mn)
+					o.append(Lang.tf("world_i_training_i_wont_stop", {"text": mn}))
 			if rk < 3:
-				o.append(LazyFx.g("Lang").t("%s olmadan durmak yok. Daha çok yolum var.") % WorldPeople.RANK_NAMES[rk + 1])
+				o.append(Lang.tf("world_no_stopping_until_i_become", {"rank": WorldPeople.RANK_NAMES[rk + 1]}))
 			else:
-				o.append("Rütbe insanı korumaz. Her gün baştan çalışırım.")
+				o.append("$world_rank_doesnt_protect_i_train$")
 		"senlik":
-			o.append(["Yılın bu gecesini kaçırmam.", "Davulu duydun mu? Hadi, halkada yer var.", "Bu gece kimse görevden konuşmasın."].pick_random())
+			o.append(["$world_never_miss_night$", "$world_do_hear_drum_come_there_room$", "$world_tonight_nobody_talks_about_missions$"].pick_random())
 		"nobet":
-			o.append("Bugün nöbet bende. Kapıdan geçen herkesi görürüm.")
+			o.append("$world_im_watch_today_i_see$")
 		"devriye":
-			o.append("Devriyedeyim. Köyün sokaklarını ezbere bilirim artık.")
+			o.append("$world_im_patrol_i_know_village$")
 		"cati":
-			o.append("Haber taşıyorum; çatılar en kısa yol.")
+			o.append("$world_im_carrying_message_rooftops_shortest$")
 		"yemek":
-			o.append("Görev aralarında sıcak bir kase... başka ne ister insan.")
+			o.append("$world_hot_bowl_between_missions_what$")
 		"pazar":
-			o.append("Eve bir şeyler alıyorum. Görevden dönünce dolap hep boş oluyor.")
+			o.append("$world_im_picking_up_few_things$")
 		"bank":
-			o.append("Bu yaşta biraz oturmak da görev sayılır.")
+			o.append("$world_at_this_age_sitting_down$")
 		"meyhane":
-			o.append("Bu gece içmem lazım. Sorma." if p.get("grief", false) else "Nöbet bitti. Bir kadeh hakkım var.")
+			o.append("$world_i_need_drink_tonight_dont$" if p.get("grief", false) else "$world_watch_over_ive_earned_drink$")
 		"gezi":
-			o.append("Bugün boşum. Köyde dolaşmak iyi geliyor.")
+			o.append("$world_im_free_today_walking_around$")
 		"hasta":
-			o.append("Son görevden yaralı döndüm. Birkaç güne ayağa kalkarım.")
+			o.append("$world_i_came_back_wounded_from$")
 	var run = run_of(p)
 	if not run.is_empty():
 		o.clear()
-		o.append(LazyFx.g("Lang").t("%s-rütbe görevdeyiz: %s.") % [String(run["rank"]), String(run["what"])])
+		o.append(Lang.tf("world_were_rank_mission", {"rank": String(run["rank"]), "what": String(run["what"])}))
 	for l in LazyFx.g("WorldKin").lines_of(p):
-		if not String(l).begins_with("Köy bugün sakin"):
+		if not Lang.src(String(l)).begins_with("Köy bugün sakin"):
 			o.append(l)
 	o.append(dream_line(p))
 	for b in ties(p):
@@ -465,22 +465,18 @@ static func lines(p: Dictionary, act: String, mate := {}) -> Array:
 		var dead = not WorldPeople.alive(q)
 		match String(b[1]):
 			"hocası":
-				o.append((LazyFx.g("Lang").t("%s-sensei artık yok. Öğrettikleri bende yaşıyor.") if dead else LazyFx.g("Lang").t("Hocam %s-sensei. Ne biliyorsam ondan.")) % qn)
+				o.append(Lang.tf("world_sensei_gone_what_they_taught" if dead else "world_my_teacher_sensei_everything_i", {"who": qn}))
 			"öğrencisi":
-				o.append((LazyFx.g("Lang").t("%s öğrencimdi. Onu koruyamadım.") if dead else LazyFx.g("Lang").t("%s öğrencim; %s. Göz kulak oluyorum.")) % ([qn] if dead else [qn, WorldPeople.RANK_NAMES[clampi(int(q["rank"]), 0, 3)].to_lower()]))
+				o.append(Lang.tf("world_was_my_student_i_couldnt" if dead else "world_my_student_i_keep_eye", ([qn] if dead else [qn, Lang.low(WorldPeople.RANK_NAMES[clampi(int(q["rank"]), 0, 3)])])))
 			"rakibi":
 				if not dead:
-					o.append((LazyFx.g("Lang").t("%s benden önce terfi etti. Uzun sürmeyecek.") if p.get("behind", false) else LazyFx.g("Lang").t("%s ile aramızda bitmeyen bir yarış var.")) % qn)
+					o.append(Lang.tf("world_got_promoted_before_me_wont" if p.get("behind", false) else "world_i_have_never_ending_race", {"who": qn}))
 			_:
 				if not dead:
-					o.append(LazyFx.g("Lang").t("%s ile kaç göreve çıktık saymadım. Sırtımı ona emanet ederim.") % qn)
+					o.append(Lang.tf("world_ive_lost_count_how_many", {"who": qn}))
 	var lg: Array = p.get("log", [])
 	if not lg.is_empty():
-		# hayat kaydındaki olay Türkçe yazılır: çevirisi yoksa İngilizce oyunda gösterilmez (yarım Türkçe cümle olmasın)
-		var ev := String(lg[-1]).trim_suffix(".")
-		var evt: String = LazyFx.g("Lang").t(ev)
-		if not (LazyFx.g("Lang").is_en() and evt == ev):
-			o.append(LazyFx.g("Lang").t("Geçenlerde: %s.") % evt)
+		o.append(Lang.tf("world_recently", {"evt": Lang.decap(String(lg[-1]))}))
 	return o.map(func(x): return LazyFx.g("Lang").t(String(x)))   # düz cümleler de çevrilir (İngilizce oyunda Türkçe kalıyordu)
 
 
@@ -542,24 +538,24 @@ static func dream_line(p: Dictionary) -> String:
 		"intikam":
 			var who = String(p.get("vendetta", p.get("foe_of_player", "")))
 			if who != "":
-				return "%s hesabı kapanmadan rahat uyumam." % LazyFx.g("WorldNews").sfx(who, "in")
-			return "Kaybettiğimin hesabını soracağım. Kimden olursa."
+				return Lang.f("world_i_wont_sleep_easy_until", {"who": who})
+			return "$world_ill_make_someone_pay_for$"
 		"guc":
-			return "Köyün kuralları güçsüzler için. Ben daha fazlasını istiyorum."
+			return "$world_villages_rules_for_weak_i$"
 		"rakip":
 			var rv = WorldPeople.get_p(String(p.get("rival", "")))
-			return "%s geçeceğim. Başka hiçbir şey umurumda değil." % (LazyFx.g("WorldNews").sfx(_first(String(rv["name"])), "i") if not rv.is_empty() else "Onu")
+			return Lang.f("world_ill_surpass_nothing_else_matters", {"who": Lang.who(rv, true)}) if not rv.is_empty() else "$world_ill_surpass_rival_no_name$"
 		"aile":
-			return "Eve sağ dönmek... benim tek hedefim bu." if warm else "Ailem var. Gereksiz risk almam."
+			return "$world_getting_home_alive_thats_my$" if warm else "$world_i_have_family_i_dont$"
 		"kage":
-			return "Bir gün %s şapkasını ben takacağım. Köy bunu görecek." % Progress.kage_title(String(p["village"]))
+			return Lang.f("world_one_day_ill_wear_hat", {"title": Progress.kage_title(String(p["village"]))})
 		"hoca":
-			return "Öğrencilerim beni geçsin; başka bir şey istemem." if warm else "Öğrencilerim hayatta kalmayı öğrenecek. Gerisi onların işi."
+			return "$world_let_my_students_surpass_me$" if warm else "$world_my_students_will_learn_how$"
 		"klan":
-			return "%s adını bu köyün en tepesine yazdıracağım." % ClanWorld.clan_name(String(p["clan"]))
+			return Lang.f("world_ill_write_name_at_very", {"clan": ClanWorld.clan_name(String(p["clan"]))})
 		"usta":
-			return "%s olacağım. Sonra bir üstü." % WorldPeople.RANK_NAMES[clampi(int(p["rank"]) + 1, 0, 3)]
-	return "Köy ayakta kalsın, benim için yeter." if warm else "Görev neyse onu yaparım. Fazlasını sorma."
+			return Lang.f("world_ill_become_then_rank_above", {"rank": WorldPeople.RANK_NAMES[clampi(int(p["rank"]) + 1, 0, 3)]})
+	return "$world_as_long_as_village_stands$" if warm else "$world_i_do_whatever_mission_dont$"
 
 
 ## Hedef değiştiyse hayatına yazılır (dakikalık turda)
@@ -571,9 +567,9 @@ static func _dream_pass(p: Dictionary) -> void:
 	p["dream"] = d
 	if old == "":
 		return
-	var txt = {"intikam": "İçine intikam düştü", "guc": "Köyün kurallarını sorgulamaya başladı", "rakip": "Tek derdi rakibini geçmek oldu", "aile": "Artık ailesi için yaşıyor",
-		"kage": "Gözünü Kage koltuğuna dikti", "hoca": "Kendini öğrencilerine adadı", "klan": "Klanının adını yüceltmeye ant içti", "usta": "Bir üst rütbeye kilitlendi", "koy": "Sakinleşti; köyüne hizmet ediyor"}
-	WorldPeople.log_event(p, String(txt.get(d, "Yolunu değiştirdi")))
+	var txt = {"intikam": "$world_revenge_took_root_their_heart$", "guc": "$world_began_questioning_villages_rules$", "rakip": "$world_their_only_concern_became_surpassing$", "aile": "$world_now_lives_for_their_family$",
+		"kage": "$world_set_their_sights_kages_seat$", "hoca": "$world_devoted_themselves_their_students$", "klan": "$world_swore_glorify_their_clans_name$", "usta": "$world_fixated_next_rank_up$", "koy": "$world_calmed_down_serves_their_village$"}
+	WorldPeople.log_event(p, String(txt.get(d, "$world_changed_their_path$")))
 
 
 # ====================================================================== seni tanırlar
@@ -583,39 +579,39 @@ static func regard(p: Dictionary) -> Dictionary:
 	if p.is_empty() or Game.profile.is_empty():
 		return {}
 	var me = String(Game.profile.get("name", ""))
-	var mine = {"eşi": "eşimi", "oğlu": "oğlumu", "kızı": "kızımı", "babası": "babamı", "annesi": "annemi", "kardeşi": "kardeşimi"}
+	var mine = {"eşi": "$world_my_spouse$", "oğlu": "$world_my_son$", "kızı": "$world_my_daughter$", "babası": "$family_my_father$", "annesi": "annemi", "kardeşi": "$world_my_sibling$"}
 	if String(p.get("vendetta", "")) != "":
-		return {"k": "nefret", "act": "turn", "line": "%s... %s kanı elinde. Benimle konuşma." % [me, LazyFx.g("WorldNews").sfx(String(p["vendetta"]), "in")]}
+		return {"k": "nefret", "act": "turn", "line": Lang.f("world_blood_hands_dont_talk_me", {"you": me, "vendetta": String(p["vendetta"])})}
 	var cl = WorldPeople.get_p(String(p.get("close", "")))
 	if not cl.is_empty() and cl.get("slain_by_player", false):
-		return {"k": "nefret", "act": "turn", "line": "%s senin elinden öldü. Yüzüne bakmam." % String(cl["name"])}
+		return {"k": "nefret", "act": "turn", "line": Lang.f("world_died_by_hand_i_wont", {"who": Lang.who(cl)})}
 	if String(p.get("foe_of_player", "")) != "":
-		return {"k": "nefret", "act": "turn", "line": "%s senin elinden öldü. Bunu unutmayacağım." % String(p["foe_of_player"])}
+		return {"k": "nefret", "act": "turn", "line": Lang.f("world_died_by_hand_i_wont_2", {"foe_of_player": String(p["foe_of_player"])})}
 	if Orgs.is_rogue():
 		return {}   # kaçaksın: köy ninjasının tepkisi zaten ayrı (korku / saldırı)
 	if p.get("saved_by_player", false):
-		return {"k": "minnet", "act": "bow", "line": "%s! Kayıpken beni sen getirdin. Hayatımı sana borçluyum." % me}
+		return {"k": "minnet", "act": "bow", "line": Lang.f("world_brought_me_back_when_i", {"you": me})}
 	for r in LazyFx.g("WorldKin").relatives(p):
 		var q: Dictionary = r[0]
 		if q.get("saved_by_player", false) and WorldPeople.alive(q):
-			return {"k": "minnet", "act": "bow", "line": "%s sağ getiren sensin. Ailemiz bunu unutmaz." % String(mine.get(String(r[1]), "yakınımı")).capitalize()}
+			return {"k": "minnet", "act": "bow", "line": Lang.f("world_youre_one_who_brought_back", {"mine": Lang.cap(String(mine.get(String(r[1]), "$world_my_loved_one$")))})}
 	if p.get("band_by_player", false):
-		return {"k": "minnet", "act": "bow", "line": "O alın bandını bana sen getirdin. Onunla vedalaşabildim. Sağ ol."}
+		return {"k": "minnet", "act": "bow", "line": "$world_brought_me_that_headband_because$"}
 	var vid = String(p["village"])
 	var home = vid == Progress.home()
 	if home and Kage.is_kage():
 		return {"k": "kage", "act": "bow", "line": "%s-sama." % Progress.kage_title(vid)}
 	if not home:
-		return {"k": "yabanci", "act": "", "line": "%s ninjası değilsin. Burada misafirsin; ona göre davran." % WorldPeople.vname(vid).replace("gakure", "")}
+		return {"k": "yabanci", "act": "", "line": Lang.f("world_youre_not_ninja_youre_guest", {"village": WorldPeople.vname(vid).replace("gakure", "")})}
 	var mine_rank = int(Game.profile.get("rank", 0))
 	var his = int(p["rank"]) + 1
 	if mine_rank > his:
-		return {"k": "ust", "act": "bow", "line": "%s-san. Kolay gelsin." % me}
+		return {"k": "ust", "act": "bow", "line": Lang.f("world_san_good_luck_with_work", {"you": me})}
 	if mine_rank < his:
-		return {"k": "ast", "act": "", "line": _by_temper(p, "%s, antrenmanı aksatma. İyi gidiyorsun.", "%s. Ayağıma dolanma.", "%s! Hazır olunca söyle, bir tur atarız.", "%s. Görevde başını belaya sokma.") % me}
+		return {"k": "ast", "act": "", "line": Lang.fmt(_by_temper(p, "$world_dont_skip_training_youre_doing$", "$world_dont_get_under_my_feet$", "$world_tell_me_when_youre_ready$", "$world_dont_get_yourself_into_trouble$"), me)}
 	if dream(p) == "kage" or dream(p) == "rakip":
-		return {"k": "denk", "act": "", "line": "%s. Sen de yükseliyorsun... gözüm üstünde." % me}
-	return {"k": "denk", "act": "", "line": _by_temper(p, "Selam %s. Bugün nasılsın?", "%s.", "%s! Bir gün seninle bir tur atalım.", "%s, bugün nöbet kimde biliyor musun?") % me}
+		return {"k": "denk", "act": "", "line": Lang.f("world_youre_rising_too_im_keeping", {"you": me})}
+	return {"k": "denk", "act": "", "line": Lang.fmt(_by_temper(p, "$world_hi_how_today$", "%s.", "$world_lets_spar_round_someday$", "$world_do_know_whos_watch_today$"), me)}
 
 
 ## Mizaca göre söz: sıcak, soğuk, atılgan, temkinli (baskın olan yön)
@@ -658,7 +654,7 @@ static func friend_sync(f: Dictionary) -> void:
 	else:
 		p.erase("set")
 		p["village"] = String(f.get("village", p["village"]))
-	WorldPeople.log_event(p, "Köyünden kaçtı" if fled else "Kage tarafından affedildi, köye döndü")
+	WorldPeople.log_event(p, "$world_fled_their_village$" if fled else "$talk_pardoned_by_kage_returned_village$")
 	var n = staged(String(p["id"]))
 	if fled and n != null and Game.player != null and n.global_position.distance_to(Game.player.global_position) > 30.0:
 		n.queue_free()   # köydeki işinin başında kalmasın (gözünün önündeyse iş dilimi bitince gider)
@@ -694,7 +690,7 @@ static func on_defect(p: Dictionary, e: Dictionary) -> void:
 	f["title"] = "Kaçak ninja"
 	f["news"] = ""
 	f["party"] = false
-	LazyFx.g("Friends").log_event(f, "Köyden kaçtı — artık Bingo Kitabı'nda")
+	LazyFx.g("Friends").log_event(f, "$friends_deserted_village_now_bingo_book$")
 
 
 ## "Kendini tanıt": dünya ninjası gerçek kimliğiyle tanıdığın olur (adı, klanı, gözü, rütbesi, ailesi kayıttan)
@@ -720,11 +716,11 @@ static func meet(v, silent := false) -> void:
 	f["element"] = String((p["els"] as Array)[0])
 	f["village"] = String(p["village"])
 	f["born_t"] = Aging.aclock() - Aging.person_years(p) * Aging.YEAR
-	f["title"] = ("%s klanı" % ClanWorld.clan_name(String(p["clan"]))) if String(p["clan"]) != "" else "%s ninjası" % WorldPeople.vname(String(p["village"]))
+	f["title"] = (Lang.f("friends_clan", {"clan": ClanWorld.clan_name(String(p["clan"]))})) if String(p["clan"]) != "" else Lang.f("friends_ninja", {"who": WorldPeople.vname(String(p["village"]))})
 	var fam = []
 	for r in LazyFx.g("WorldKin").relatives(p):
 		var q: Dictionary = r[0]
-		fam.append({"rel": String(r[1]).capitalize(), "name": String(q["name"]), "alive": WorldPeople.alive(q)})
+		fam.append({"rel": Lang.cap(String(r[1])), "name": String(q["name"]), "alive": WorldPeople.alive(q)})
 	f["family"] = fam
 	LazyFx.g("Friends").tag(v)
 
@@ -745,7 +741,7 @@ static func on_death(p: Dictionary, why: String) -> void:
 	f["status"] = "öldü"
 	f["party"] = false
 	f["news"] = why
-	Hud.msg("Acı haber: tanıdığın %s öldü. (%s)" % [String(p["name"]), why], Color(1, 0.6, 0.55), 8.0)
+	Hud.msg(Lang.f("world_sad_news_whom_knew_has", {"who": Lang.who(p), "why": why}), Color(1, 0.6, 0.55), 8.0)
 
 
 # ====================================================================== büyük olaylar: gerçek ninjalar
@@ -797,14 +793,14 @@ static func exam_result(id: String, promoted: bool, finalist: bool, host: String
 	if promoted and int(p["rank"]) == 0:
 		p["rank"] = 1
 		p["level"] = maxi(int(p["level"]), int(WorldPeople.RANK_LV[1][0]))
-		WorldPeople.log_event(p, "%s'deki Chūnin Sınavı'nda jüriyi etkiledi; Chūnin oldu" % vn)
+		WorldPeople.log_event(p, Lang.f("world_impressed_judges_at_chunin_exam", {"village": vn}))
 		p["look"] = WorldPeople._make_look_keep(p)
 		WorldPeople._learn(p)
 		on_promote(p)
 	elif finalist:
-		WorldPeople.log_event(p, "%s'deki Chūnin Sınavı'nda finale kaldı ama terfi edemedi" % vn)
+		WorldPeople.log_event(p, Lang.f("world_reached_finals_chunin_exam_but", {"village": vn}))
 	elif not beaten:
-		WorldPeople.log_event(p, "%s'deki Chūnin Sınavı'nda elendi" % vn)
+		WorldPeople.log_event(p, Lang.f("world_was_eliminated_chunin_exam", {"village": vn}))
 
 
 ## Sınavda oyuncuya yenildi
@@ -813,7 +809,7 @@ static func exam_beaten(id: String) -> void:
 	if p.is_empty() or not _free(p):
 		return
 	p["exam_out"] = true
-	WorldPeople.log_event(p, "Chūnin Sınavı'nda %s yenildi" % LazyFx.g("WorldNews").sfx(String(Game.profile.get("name", "bir genin")), "e"))
+	WorldPeople.log_event(p, Lang.f("world_lost_chunin_exam", {"who": String(Game.profile.get("name", "$world_genin$"))}))
 
 
 ## Baskına / savunmaya çıkacak gerçek ninjalar (chūnin ve üstü; köyün en çok yarısı gider). En güçlüsü başta: komutan.
@@ -856,23 +852,24 @@ static func kage_leave(vid: String, why: String) -> void:
 		if not WorldPeople.alive(p):
 			continue
 		var title = Progress.kage_title(vid)
+		why = Lang.src(why)
 		if "şehit" in why or "suikast" in why or "hastalığa" in why or "öldürüldü" in why:
-			WorldPeople._die(p, "%s iken %s" % [title, "savaşta öldürüldü" if "öldürüldü" in why else ("şehit düştü" if "şehit" in why else ("suikaste kurban gitti" if "suikast" in why else "hastalığa yenik düştü"))])
+			WorldPeople._die(p, Lang.f("world_while", {"title": title, "suikast": "$kage_was_killed_battle$" if "öldürüldü" in why else ("$world_fell_line_duty$" if "şehit" in why else ("$world_fell_victim_assassination$" if "suikast" in why else "$world_succumbed_illness$"))}))
 		else:
-			WorldPeople.log_event(p, "%s şapkasını bıraktı" % title)
+			WorldPeople.log_event(p, Lang.f("world_gave_up_hat", {"title": title}))
 
 
 ## Seçilen gerçek kişi Kage olur
 static func kage_take(p: Dictionary, vid: String) -> void:
 	p["kage"] = vid
 	p.erase("run")
-	WorldPeople.log_event(p, "%s oldu" % Progress.kage_title(vid))
+	WorldPeople.log_event(p, Lang.f("friends_became", {"rank": Progress.kage_title(vid)}))
 	for q in WorldPeople.all().values():
 		if String(q["village"]) == vid and _free(q) and dream(q) == "kage" and q != p:
-			WorldPeople.log_event(q, "Şapka %s gitti; hayali bir kez daha ertelendi" % LazyFx.g("WorldNews").sfx(String(p["name"]), "e"))
+			WorldPeople.log_event(q, Lang.f("world_hat_went_their_dream_was", {"who": Lang.who(p)}))
 	for b in ties(p):
 		if _free(b[0]):
-			WorldPeople.log_event(b[0], "%s %s %s oldu" % [String(b[1]).capitalize(), String(p["name"]), Progress.kage_title(vid)])
+			WorldPeople.log_event(b[0], Lang.f("world_became", {"text": Lang.cap(String(b[1])), "who": Lang.who(p), "village": Progress.kage_title(vid)}))
 
 
 # ====================================================================== görevler (takımlar)
@@ -903,20 +900,20 @@ static func _what(vid: String, ri: int) -> String:
 		_what_at = Vector2(float(q["x"]), float(q["y"]))
 		match String(q.get("t", "")):
 			"camp", "bandit":
-				return "%s baskını" % nm
+				return Lang.f("world_raid", {"who": nm})
 			"ruin":
-				return "%s keşfi" % nm
+				return Lang.f("world_reconnaissance", {"who": nm})
 			"shrine", "monument":
-				return "%s nöbeti" % nm
+				return Lang.f("world_watch", {"who": nm})
 			"onsen":
-				return "%s yolunda yolcu koruma" % nm
-		return "%s çevresinde keşif" % nm
+				return Lang.f("world_escorting_travellers_road", {"who": nm})
+		return Lang.f("world_reconnaissance_around", {"who": nm})
 	if not others.is_empty():
 		var o: Dictionary = others[randi() % mini(3, others.size())]
 		var on = String(o.get("name", o["id"]))
 		_what_at = Vector2(float(o["x"]), float(o["y"]))
-		return ["%s yolunda kervan eskortu", "%s köyüne mühürlü mektup", "%s sınırında devriye", "%s yönünde kaçak takibi"][clampi(ri + randi() % 2 - 1, 0, 3)] % on
-	return "sınır devriyesi"
+		return ["$world_caravan_escort_road$", "$world_sealed_letter$", "$world_patrol_border$", "$world_pursuing_rogue_toward$"][clampi(ri + randi() % 2 - 1, 0, 3)] % on
+	return "$world_border_patrol$"
 
 
 ## Köy bir takım çıkarır: lider + yakın bağı + boşta olanlar (genin yalnız gitmez). Dönen: takım kaydı ya da boş
@@ -985,19 +982,19 @@ static func resolve(run: Dictionary) -> void:
 			continue
 		back.append(q)
 		var mates = names.filter(func(n): return n != String(q["name"]))
-		var with = (" (%s ile)" % ", ".join(mates)) if not mates.is_empty() else ""
+		var with = (Lang.f("world_with", {"mates": ", ".join(mates)})) if not mates.is_empty() else ""
 		if r < risk * 4.0 + 0.05:
 			q["hurt_t"] = Aging.clock() + randf_range(300.0, 700.0)
-			WorldPeople.log_event(q, "%s-rütbe görevden yaralı döndü: %s%s" % [String(run["rank"]), String(run["what"]), with])
+			WorldPeople.log_event(q, Lang.f("world_came_back_wounded_from_rank", {"rank": String(run["rank"]), "what": String(run["what"]), "with": with}))
 		else:
-			WorldPeople.log_event(q, "%s-rütbe görevi tamamladı: %s%s" % [String(run["rank"]), String(run["what"]), with])
+			WorldPeople.log_event(q, Lang.f("world_completed_rank_mission", {"rank": String(run["rank"]), "what": String(run["what"]), "with": with}))
 			var cap = int(WorldPeople.RANK_LV[int(q["rank"])][1]) + 25
 			q["level"] = mini(cap, int(q["level"]) + randi_range(1, 2 + ri))
 	for q in lost:
 		if not LazyFx.g("WorldNews").went_missing(q):
-			WorldPeople._die(q, "Bir görevden dönmedi (%s)" % String(run["what"]))
+			WorldPeople._die(q, Lang.f("world_didnt_come_back_from_mission", {"what": String(run["what"])}))
 			if String(run["vid"]) == Progress.home() and not back.is_empty():
-				LazyFx.g("WorldNews").headline("%s: %s takımı görevden döndü; %s aralarında yok." % [WorldPeople.vname(String(run["vid"])), LazyFx.g("WorldNews").sfx(String(team[0]["name"]), "in"), String(q["name"])], Color(1, 0.6, 0.55))
+				LazyFx.g("WorldNews").headline(Lang.f("world_team_came_back_from_their", {"village": WorldPeople.vname(String(run["vid"])), "team": Lang.who(team[0]), "who": Lang.who(q)}), Color(1, 0.6, 0.55))
 	for q in back:
 		if not q.has("mates"):
 			q["mates"] = {}
@@ -1131,13 +1128,13 @@ static func _show(run: Dictionary, leaving: bool) -> Array:
 		return []
 	var line = ""
 	if leaving:
-		line = "%s-rütbe görev: %s. Gidiyoruz." % [String(run["rank"]), String(run["what"])]
+		line = Lang.f("world_rank_mission_were_heading_out", {"rank": String(run["rank"]), "what": String(run["what"])})
 	elif people.any(func(q): return hurt(q)):
-		line = "Döndük... Önce hastaneye."
+		line = "$world_were_back_hospital_first$"
 	elif (run["team"] as Array).size() > people.size():
-		line = "Döndük. Hepimiz değil."
+		line = "$world_were_back_not_all_us$"
 	else:
-		line = "Görev tamam. Rapor verip dinleneceğiz."
+		line = "$world_mission_complete_well_report_rest$"
 	return stage_team(people, from, to, line, people.any(func(q): return hurt(q)) and not leaving)
 
 
@@ -1232,7 +1229,7 @@ static func _rogue_alarm(g: Dictionary) -> void:
 			continue
 		if first:
 			first = false
-			n.say(["Çizik alın bandı... Bu bir kaçak! Saldırın!", "Bingo Kitabı'ndaki yüz! Kaçırmayın!", "Kaçak ninja! Köy adına, dur orada!"].pick_random(), 3.0)
+			n.say(["$world_scratched_headband_this_rogue_attack$", "$world_face_from_bingo_book_dont$", "$world_rogue_ninja_name_village_stop$"].pick_random(), 3.0)
 		var a = WorldPeople.arch_of(q)
 		a["respawn"] = false
 		var at: Vector3 = n.global_position
@@ -1340,10 +1337,10 @@ static func road_meet(run: Dictionary) -> Array:
 		dir.y = 0
 		dir = dir.normalized()
 		var to2 = from + dir * 260.0
-		var line2 = ("%s-rütbe görev: %s. Yolumuz uzun." if out else "%s-rütbe görev bitti (%s). Köye dönüyoruz.") % [String(run["rank"]), String(run["what"])]
+		var line2 = Lang.f("world_rank_mission_we_have_long" if out else "world_rank_mission_done_heading_back", {"rank": String(run["rank"]), "what": String(run["what"])})
 		return stage_team(people, from, to2, line2)
 	dir.y = 0
 	dir = dir.normalized() * (-1.0 if out else 1.0)
 	var to = from + dir * 260.0
-	var line = ("%s-rütbe görev: %s. Yolumuz uzun." if out else "%s-rütbe görev bitti (%s). Köye dönüyoruz.") % [String(run["rank"]), String(run["what"])]
+	var line = Lang.f("world_rank_mission_we_have_long" if out else "world_rank_mission_done_heading_back", {"rank": String(run["rank"]), "what": String(run["what"])})
 	return stage_team(people, from, to, line)

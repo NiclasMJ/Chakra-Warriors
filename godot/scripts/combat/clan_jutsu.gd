@@ -294,7 +294,7 @@ func seal_points(t: Node3D, dur: float, col := Color(0.55, 0.8, 1.0)) -> void:
 	if not live(t):
 		return
 	st(t, "sealed", dur)
-	Combat.popup_text(t.global_position + Vector3.UP * (t.height + 1.0), "Chakra noktaları kapandı!", col)
+	Combat.popup_text(t.global_position + Vector3.UP * (t.height + 1.0), "$clans_chakra_points_sealed$", col)
 	LazyFx.g("HyugaV2").kapa(PathJutsu.get_pinst(), t, dur)   # kapanan tenketsular bedende tek tek yanar
 
 
@@ -553,7 +553,7 @@ func _palm_flash(pos: Vector3, dir: Vector3, size := 0.9) -> void:
 func _hakke(c: Node3D, t: Node3D, id: String, strikes: int, r: float, seal_dur: float, all_in_circle: bool) -> void:
 	var tt = tg(c, t, 9.0)
 	if tt == null:
-		Hud.msg("Sekiz Trigram: hedef en fazla 9 metrede olmalı", Color(0.8, 0.9, 1))
+		Hud.msg("$clans_eight_trigrams_target_must_be$", Color(0.8, 0.9, 1))
 		return
 	var center = gp((c.global_position + tt.global_position) * 0.5)
 	ground_disc(center, r * 1.4, Color(0.55, 0.8, 1.0), 0.6 + strikes * 0.012, 4, 8)
@@ -592,7 +592,7 @@ func _hakke(c: Node3D, t: Node3D, id: String, strikes: int, r: float, seal_dur: 
 				_palm_flash(v.global_position + Vector3.UP * 1.1, v.global_position - c.global_position, 2.2)
 		VFX.shockwave(center + Vector3.UP * 0.8, Color(0.7, 0.85, 1.0), r * 2.4, 0.35, false)
 		VFX.shockwave(center + Vector3.UP * 0.1, Color(0.6, 0.85, 1.0), r * 3.5, 0.5)
-		Combat.popup_text(center + Vector3.UP * 3.2, "%d AVUÇ!" % strikes, Color(0.75, 0.9, 1.0))
+		Combat.popup_text(center + Vector3.UP * 3.2, Lang.f("clans_palms", {"strikes": strikes}), Color(0.75, 0.9, 1.0))
 		shake(0.6))
 
 
@@ -785,7 +785,7 @@ func c_kagemane(c: Node3D, t: Node3D) -> void:
 	var tt = tg(c, t, Jutsu.shadow_reach())
 	if tt == null:
 		if c is Player:
-			Hud.msg("Kagemane: gölgen şu ışıkta en fazla %d metreye uzanır" % int(Jutsu.shadow_reach()), Color(0.8, 0.8, 0.9))
+			Hud.msg(Lang.f("clans_kagemane_this_light_shadow_reaches", {"shadow_reach": int(Jutsu.shadow_reach())}), Color(0.8, 0.8, 0.9))
 		return
 	load("res://scripts/combat/fx/kagemane_golge.gd").baslat(c, tt, Jutsu.shadow_reach())
 
@@ -847,7 +847,7 @@ func _mind_halo(_tt: Node3D, _dur: float, _col := Color(0.85, 0.5, 1.0)) -> void
 func c_shinranshin_no_jutsu(c: Node3D, t: Node3D) -> void:
 	var tt = tg(c, t, 20.0)
 	if tt == null or not tt is Enemy:
-		Hud.msg("Shinranshin: bir düşmanı hedefle", Color(0.8, 0.7, 1))
+		Hud.msg("$clans_shinranshin_target_enemy$", Color(0.8, 0.7, 1))
 		return
 	var old = tt.team
 	tt.team = "kargasa"   # herkese düşman
@@ -855,7 +855,7 @@ func c_shinranshin_no_jutsu(c: Node3D, t: Node3D) -> void:
 	_mind_orb(c, tt, func(): if is_instance_valid(tt): _mind_halo(tt, 6.0))
 	var halo = Node3D.new()
 	attach(tt, halo, 6.0, Vector3.UP * (tt.height + 0.4), 2)
-	Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Zihni karıştı!", Color(0.85, 0.6, 1))
+	Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$clans_their_mind_disarray$", Color(0.85, 0.6, 1))
 	Sfx.play("genjutsu", tt.global_position, 1.3)
 	var tt_kutu := [tt]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	var halo_kutu := [halo]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
@@ -885,7 +885,7 @@ func c_shindenshin_no_jutsu(c: Node3D, _t: Node3D) -> void:
 func c_shinten_kugutsu_juin_no_jutsu(c: Node3D, t: Node3D) -> void:
 	var tt = tg(c, t, 18.0)
 	if tt == null or not tt is Enemy or tt is Boss:
-		Hud.msg("Bu teknik sıradan bir düşmanı hedef almalı", Color(0.8, 0.7, 1))
+		Hud.msg("$clans_this_technique_must_target_ordinary$", Color(0.8, 0.7, 1))
 		return
 	var mark = Node3D.new()   # referans: yerde mor çember yok (yalnız mühür kâğıdı)
 	get_tree().current_scene.add_child(mark)
@@ -896,7 +896,7 @@ func c_shinten_kugutsu_juin_no_jutsu(c: Node3D, t: Node3D) -> void:
 	tt.team = c.team
 	tt.target = null
 	tt.power = float(tt.power) * 1.4
-	Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Zihin kuklası!", Color(0.8, 0.5, 1))
+	Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$clans_mind_puppet$", Color(0.8, 0.5, 1))
 	var a = null   # referans: görünür aura yok
 	after(15.0, func():
 		if is_instance_valid(a):
@@ -926,7 +926,7 @@ func c_shindenshin_no_jin(c: Node3D, _t: Node3D) -> void:
 			a.dmg = float(a.dmg) * 1.5
 	if c is Player:
 		Buffs.add("shindenshin_no_jin", 20.0, {"jutsu": 1.2, "melee": 1.2})
-	Hud.msg("Zihin ağı: %d müttefik bağlandı" % allies.size(), Color(0.85, 0.7, 1.0))
+	Hud.msg(Lang.f("clans_mind_web_allies_linked", {"allies": allies.size()}), Color(0.85, 0.7, 1.0))
 
 
 ## Algılama Aktarımı: chakra nabzı 80 m'ye yayılır, düşmanlar 10 sn işaretli kalır ve yavaşlar
@@ -1062,7 +1062,7 @@ func c_cho_baika_no_jutsu(c: Node3D, _t: Node3D) -> void:
 	if not c is Player:
 		return
 	if not Interiors.sigar(12.0):
-		Hud.msg(LazyFx.g("Lang").t("Burası çok dar: bu boya büyüyemezsin."), Color(1, 0.75, 0.5), 3.0)
+		Hud.msg(LazyFx.g("Lang").t("$clans_too_narrow_here_cannot_grow_size$"), Color(1, 0.75, 0.5), 3.0)
 		return
 	c.combat.modes.set_size(7.0, 15.0)
 	Buffs.add("cho_baika", 15.0, {"melee": 1.8, "speed": 0.8, "armor": 0.75, "reach": 3.6})
@@ -1078,7 +1078,7 @@ func c_cho_baika_no_jutsu(c: Node3D, _t: Node3D) -> void:
 			VFX.shockwave(p + Vector3.UP * 0.1, Color(0.9, 0.8, 0.6), 18.0, 0.35)
 			hit(c_can, p + Vector3.UP, 8.0, inf(c_can, "cho_baika_no_jutsu", 0.5, {"knock": 8.0, "launch": 3.0, "kind": "heavy"}))
 			shake(0.35))
-	Hud.msg("Chō Baika! (15 sn dağ gibi)", Color(1, 0.8, 0.5))
+	Hud.msg("$clans_cho_baika_15_huge_as$", Color(1, 0.8, 0.5))
 
 
 ## Kalori Kontrolü: yağ chakraya dönüşür: canın bir kısmı gider, chakra dolar, jutsuların güçlenir
@@ -1163,7 +1163,7 @@ func c_cho_modo(c: Node3D, _t: Node3D) -> void:
 			c.hp = maxf(1.0, c.hp - c.max_hp * 0.005), func():
 		MD.fx_kill([wg, a]))
 	VFX.shockwave(c.global_position + Vector3.UP, Color(1.0, 0.6, 0.8), 14.0, 0.5, false)
-	Hud.msg("Chō Mōdo! Kalorilerin yanıyor", Color(1, 0.6, 0.75))
+	Hud.msg("$clans_cho_modo_calories_burning$", Color(1, 0.6, 0.75))
 
 
 ## Süper Açık El Tokadı (anime ref): kol ve açık avuç devleşir (kemik büyümesi), avuç mavi chakrayla parlar;
@@ -1328,7 +1328,7 @@ func c_kidaichu_mushikui(c: Node3D, t: Node3D) -> void:
 	var tt = tg(c, t, 3.2)
 	if tt == null or tt.global_position.distance_to(c.global_position) > 3.2 + tt.radius:
 		if c is Player:
-			Hud.msg("Kidaichū için düşmana dokunmalısın (yakın mesafe).", Color(0.85, 0.85, 0.7))
+			Hud.msg("$clans_must_touch_enemy_for_kidaichu$", Color(0.85, 0.85, 0.7))
 		return
 	# böcekler hedefin bedeninde CANLI: kemiklere bağlı deride sürünür (hedef düşse de bedeninde), gittiği yöne döner,
 	# bacakları iki fazda yürür; yedikçe büyür (küçük başlar)
@@ -1563,8 +1563,8 @@ func c_hijutsu_mushimayu(c: Node3D, _t: Node3D) -> void:
 		FX.burst(c.global_position + Vector3.UP, {"amount": 90, "life": 1.0, "size": 0.1, "vmin": 2, "vmax": 6, "add": false, "colors": [Color(0.06, 0.06, 0.05), Color(0.06, 0.06, 0.05, 0)]})
 		if c is Player:
 			Game.profile["kikaichu"] = ClanMech.KOLONI_MAX
-			Buffs.add("mushi_buyume", 40.0, {"jutsu": 1.25, "_name": "Büyümüş Kikaichū", "_desc": "böcek teknikleri güçlü"})
-			Hud.msg("Koza açıldı: kikaichū kolonin doldu ve böceklerin güçlendi.", Color(0.75, 0.85, 0.6))
+			Buffs.add("mushi_buyume", 40.0, {"jutsu": 1.25, "_name": "$clans_grown_kikaichu$", "_desc": "$clans_insect_techniques_powerful$"})
+			Hud.msg("$clans_cocoon_opened_kikaichu_colony_full$", Color(0.75, 0.85, 0.6))
 		elif c.has_method("add_buff"):
 			c.add_buff("mushi_buyume", 40.0, {"jutsu": 1.25}))
 
@@ -1629,7 +1629,7 @@ func c_jujin_bunshin(c: Node3D, _t: Node3D) -> void:
 	var dg = ClanMech.jujin_take(c)   # yalnız kendi köpeği; yoksa klon yok
 	if dg == null:
 		if c is Player:
-			Hud.msg("Jūjin Bunshin için ninkenin yanında olmalı.", Color(0.95, 0.75, 0.6))
+			Hud.msg("$clans_ninken_must_be_with_for$", Color(0.95, 0.75, 0.6))
 		return
 	at = dg.global_position
 	FX.smoke_puff(at + Vector3.UP, 1.0, 14)
@@ -1641,7 +1641,7 @@ func c_jujin_bunshin(c: Node3D, _t: Node3D) -> void:
 	cl.global_position = gp(at)
 	ClanMech.jujin_watch(dg, cl, 20.0)
 	FX.aura(cl, Color(0.85, 0.3, 0.2), 0.8, Vector3(0, 0.9, 0), 20.0)
-	Hud.msg("Jūjin Bunshin: ninken sana dönüştü", Color(0.95, 0.75, 0.6))
+	Hud.msg("$clans_jujin_bunshin_ninken_transformed_into$", Color(0.95, 0.75, 0.6))
 
 
 ## Dört Ayak: vahşi kip: tırnaklar uzar, hız ve yakın dövüş artar
@@ -1737,7 +1737,7 @@ func c_dainamikku_makingu(c: Node3D, t: Node3D) -> void:
 			tag.mesh = VFX._sphere(0.3, 10, 6)
 			tag.material_override = glow(Color(0.95, 0.8, 0.25))
 			attach(target, tag, 20.0, Vector3.UP * (target.height + 0.7))
-			Combat.popup_text(target.global_position + Vector3.UP * 2.4, "İşaretlendi!", Color(1, 0.85, 0.3)))
+			Combat.popup_text(target.global_position + Vector3.UP * 2.4, "$clans_marked$", Color(1, 0.85, 0.3)))
 	for n in get_tree().get_nodes_in_group("ninken"):
 		n.tgt = tt
 
@@ -1859,7 +1859,7 @@ func c_karamatsu_no_mai(c: Node3D, _t: Node3D) -> void:
 		b.add_xf("cone", Transform3D(bs * Basis.from_scale(Vector3(0.1, 0.65, 0.1)), dir * 0.42 + Vector3.UP * randf_range(0.3, 1.5)), Color(0.97, 0.95, 0.88))
 	var spikes = mesh_of(b)
 	attach(c, spikes, 5.0, Vector3.ZERO)
-	Buffs.add("karamatsu", 5.0, {"_name": "Karamatsu no Mai", "_desc": "yakın dövüşle vuran kemiklere saplanır"})
+	Buffs.add("karamatsu", 5.0, {"_name": "Karamatsu no Mai", "_desc": "$clans_strikes_with_close_combat_embed$"})
 	Sfx.play("hit_heavy", c.global_position, 1.1)
 
 
@@ -1898,7 +1898,7 @@ func c_sawarabi_no_mai(c: Node3D, t: Node3D) -> void:
 			if c is Player:
 				c.combat.face_to(tt)
 			anim(c, "cross", 2.0)
-			Combat.popup_text(tt.global_position + Vector3.UP * 2.5, "Kemikten çıktı!", Color(0.97, 0.95, 0.88))
+			Combat.popup_text(tt.global_position + Vector3.UP * 2.5, "$clans_burst_out_bone$", Color(0.97, 0.95, 0.88))
 			hit(c, tt.global_position + Vector3.UP, 1.3, inf(c, "sawarabi_no_mai", 1.4, {"knock": 14.0, "launch": 3.0, "kind": "heavy", "pierce_guard": true})))
 
 
@@ -1926,7 +1926,7 @@ func c_kinbaku_kingusari_no_jutsu(c: Node3D, t: Node3D) -> void:
 		if live(tt_can):
 			hit(c, tt_can.global_position + Vector3.UP, 0.8, inf(c, "kinbaku_kingusari_no_jutsu", 0.18, {"knock": 0.0, "launch": 0.0, "kind": "light"})))   # bağlanan ayakta kalır
 	Sfx.play("clink", tt.global_position, 0.8)
-	Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Altın zincirler!", Color(1, 0.85, 0.3))
+	Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$clans_golden_chains$", Color(1, 0.85, 0.3))
 
 
 func _seal_glyph(t: Node3D, col: Color, dur: float, size := 0.9) -> void:
@@ -1975,7 +1975,7 @@ func c_fuja_hoin(c: Node3D, _t: Node3D) -> void:
 	var had = Buffs.has("juin1") or Buffs.has("juin2") if c is Player else (c.get("buffs") != null and (c.buffs.has("juin1") or c.buffs.has("juin2")))
 	if not had:
 		if c is Player:
-			Hud.msg("Fūja Hōin yalnız lanet mührünü bastırır — üstünde etkin bir lanet mührü yok.", Color(0.9, 0.6, 0.6))
+			Hud.msg("$clans_fuja_hoin_only_suppresses_curse$", Color(0.9, 0.6, 0.6))
 		return
 	if c is Player:
 		Buffs.remove("juin1")
@@ -1987,7 +1987,7 @@ func c_fuja_hoin(c: Node3D, _t: Node3D) -> void:
 	c.remove_meta("juin1_until")   # bastırılan mühür süresi dolunca yeniden açılabilsin
 	c.remove_meta("juin2_until")
 	# (bedendeki parlak halka kaldırıldı: ortak parlama malzemesi kırmızıyı beyaza patlatıyordu; formül yerde, kan kırmızısı)
-	Combat.popup_text(c.global_position + Vector3.UP * 2.4, "Lanet mührü bastırıldı", Color(0.85, 0.3, 0.3))
+	Combat.popup_text(c.global_position + Vector3.UP * 2.4, "$clans_curse_mark_suppressed$", Color(0.85, 0.3, 0.3))
 	Sfx.play("seal", c.global_position, 1.1)
 
 
@@ -2271,7 +2271,7 @@ func c_hatake_hakko(c: Node3D, t: Node3D) -> void:
 func c_hatake_ninken(c: Node3D, t: Node3D) -> void:
 	var tt = tg(c, t, 30.0)
 	if tt == null:
-		Hud.msg("Ninken sürüsü: önce bir hedef seç", Color(0.9, 0.8, 0.6))
+		Hud.msg("$clans_ninken_pack_pick_target_first$", Color(0.9, 0.8, 0.6))
 		return
 	busy(c, 0.6)
 	# kanon: başparmaktan kan, parşömen yere açılır, çağırma formülü — köpekler yeraltından kokuyu izler
@@ -2312,7 +2312,7 @@ func c_hatake_ninken(c: Node3D, t: Node3D) -> void:
 		if live(tt_can):
 			hit(c, tt_can.global_position + Vector3.UP * 0.8, 0.9, inf(c, "hatake_ninken", 0.15, {"knock": 0.0, "launch": 0.0, "kind": "crush"}))   # ısırma tiki: bağlı hedef devrilmez
 			Sfx.play("punch", tt_can.global_position, 1.6, 0.4))
-	Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "Ninkenler yakaladı!", Color(0.9, 0.8, 0.6))
+	Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "$clans_ninken_caught$", Color(0.9, 0.8, 0.6))
 
 
 ## Chakra Bıçağı: Düz Hat: bıçağın chakrayla 15 m uzar ve önündeki her şeyi tek çizgide yarar
@@ -2601,7 +2601,7 @@ func c_sofushasan_no_tachi(c: Node3D, t: Node3D) -> void:
 			s.queue_free()
 		if live(tt_can):
 			hit(c, tt_can.global_position + Vector3.UP, 1.3, inf(c, "sofushasan_no_tachi", 1.6, {"knock": 2.0, "kind": "heavy", "burn": 2.0}))
-			Combat.popup_text(tt_can.global_position + Vector3.UP * 2.4, "Teller sıkıldı!", Color(0.9, 0.9, 1)))
+			Combat.popup_text(tt_can.global_position + Vector3.UP * 2.4, "$clans_strings_tightened$", Color(0.9, 0.9, 1)))
 	Sfx.play("throw_kunai", c.global_position, 0.8)
 
 
@@ -2919,7 +2919,7 @@ func c_sabaku_suna_no_kumo(c: Node3D, _t: Node3D) -> void:
 	vis.add_child(cloud)
 	add_child(vis)
 	Projectile.trail(vis, [Color(0.92, 0.8, 0.58), Color(0.85, 0.7, 0.45), Color(0.8, 0.65, 0.4, 0)], 0.7, 40, 0.8, null, false)
-	c.start_flight("sand", {"speed": 15.0, "lift": 8.0, "drain": 2.0, "vis": vis, "name": "Kum bulutu"})
+	c.start_flight("sand", {"speed": 15.0, "lift": 8.0, "drain": 2.0, "vis": vis, "name": "$clans_sand_cloud$"})
 
 
 # ================================================================== SHİROGANE — savaş kuklaları
@@ -2939,7 +2939,7 @@ func c_akahigi_hyakki_no_soen(c: Node3D, _t: Node3D) -> void:
 	var list = ClanConstruct.spawn(c, "puppet", 6, Jutsu._jd("akahigi_hyakki_no_soen"))
 	for u in list:
 		u.global_position += Vector3(randf_range(-3, 3), 0, randf_range(-3, 3))
-	Hud.msg("Yüz Kukla Gösterisi!", Color(0.9, 0.45, 0.45))
+	Hud.msg("$clans_hundred_puppet_show$", Color(0.9, 0.45, 0.45))
 	Sfx.play("clink", c.global_position, 0.5)
 
 
@@ -3177,7 +3177,7 @@ func c_raiga_bomu(c: Node3D, t: Node3D) -> void:
 	# hedef 16 m içindeyse önce ona koşup yakalar (eskiden 6 m'den uzaktaysa hiç algılamıyordu)
 	var tt = tg(c, t, 16.0)
 	if tt == null:
-		Hud.msg("Raigā Bomu: yakında hedef yok", Color(0.8, 0.9, 1))
+		Hud.msg("$clans_raiga_bomu_no_target_nearby$", Color(0.8, 0.9, 1))
 		return
 	_lightning_limb(c, 1.6)
 	busy(c, 1.7)
@@ -3513,7 +3513,7 @@ func c_doton_keijugan_no_jutsu(c: Node3D, _t: Node3D) -> void:
 	ring.material_override = glow(Color(0.9, 0.85, 0.6), 0.6)
 	ring.position.y = 0.1
 	vis.add_child(ring)
-	c.start_flight("light", {"speed": 13.0, "lift": 9.0, "drain": 3.0, "vis": vis, "name": "Hafif Kaya"})
+	c.start_flight("light", {"speed": 13.0, "lift": 9.0, "drain": 3.0, "vis": vis, "name": "$clans_light_rock$"})
 
 
 ## Kaya Konağı Yıkımı: hedefin çevresine kayalar düşüp kubbe gibi kapanır; sonra çöküp ezer
@@ -3568,7 +3568,7 @@ func c_doton_koka_jutsu(c: Node3D, _t: Node3D) -> void:
 func c_doton_kajugan_no_jutsu(c: Node3D, t: Node3D) -> void:
 	var tt = tg(c, t, 5.0)
 	if tt == null:
-		Hud.msg("Kajūgan: hedefe dokunmalısın (5 m)", Color(0.85, 0.8, 0.7))
+		Hud.msg("$clans_kajugan_must_touch_target_5$", Color(0.85, 0.8, 0.7))
 		return
 	anim(c, "cross", 1.4)
 	st(tt, "slow", 8.0)
@@ -3588,7 +3588,7 @@ func c_doton_kajugan_no_jutsu(c: Node3D, t: Node3D) -> void:
 func c_doton_chokajugan_no_jutsu(c: Node3D, t: Node3D) -> void:
 	var tt = tg(c, t, 6.0)
 	if tt == null:
-		Hud.msg("Chōkajūgan: hedefe dokunmalısın (6 m)", Color(0.85, 0.8, 0.7))
+		Hud.msg("$clans_chokajugan_must_touch_target_6$", Color(0.85, 0.8, 0.7))
 		return
 	anim(c, "cross", 1.2)
 	st(tt, "bind", 4.0)

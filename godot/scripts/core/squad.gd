@@ -174,7 +174,7 @@ static func register_friends() -> void:
 			"village": Progress.home(), "party": false, "last_talk": 0.0, "element": String((sq["sensei"] if key == "sensei" else sq["mates"][int(key.substr(1))]).get("element", ELS[absi(hash(key)) % ELS.size()])),
 			"clan": "" if key == "sensei" else String(sq["mates"][int(key.substr(1))].get("clan", "")),
 			"eye": [0, 0] if key == "sensei" else [int(ClanWorld.EYE_KIND.get(String(sq["mates"][int(key.substr(1))].get("clan", "")), 0)), 1], "rank": rank, "family": LazyFx.g("Friends")._family("", female, rank), "status": "", "log": [], "news": "",
-			"title": "Jōnin hocan" if key == "sensei" else "Takım arkadaşın", "squad_key": key}
+			"title": "$kage_jonin_teacher$" if key == "sensei" else "$kage_teammate$", "squad_key": key}
 
 
 ## Ölen takım arkadaşı gözlü bir klandansa ve aranız iyiyse (yakınlık >= 30) yanında ölürken bir gözünü sana bırakır.
@@ -195,8 +195,8 @@ func _bequeath_eye(id: String, node) -> void:
 	f["eye_given"] = true
 	var lvl = clampi(1 + int(pr().get("level", 1)) / 25, 1, 3)
 	LazyFx.g("Gear").grant(pr(), gid, "", null, null, {"lvl": lvl, "origin": "nakil", "from": String(f.get("name", ""))})
-	Hud.dialog(String(f.get("name", "")), "Gözüm... al onu. Ben göremeyeceğim ama sen... benim yerime gör.", [])
-	Hud.msg("%s gözünü sana bıraktı — Tab > Gözler > Saklanan Gözler; nakil hastanede." % String(f.get("name", "")), Color(1, 0.55, 0.55), 7.0)
+	Hud.dialog(String(f.get("name", "")), "$kage_my_eye_take_i_wont$", [])
+	Hud.msg(Lang.f("kage_left_their_eye_tab_eyes", {"who": Lang.who(f)}), Color(1, 0.55, 0.55), 7.0)
 
 
 static func _name_of_static(key: String) -> String:
@@ -217,37 +217,37 @@ static func alive_here(key: String) -> bool:
 static func request_mission() -> void:
 	var sq = data()
 	if sq.is_empty() or not alive_here("sensei"):
-		Hud.msg("Hocan şu an köyde değil.", Color(1, 0.7, 0.4))
+		Hud.msg("$kage_teacher_isnt_village_right_now$", Color(1, 0.7, 0.4))
 		return
 	var who = String(sq["sensei"]["name"])
 	if not Missions.active().is_empty() or sq.has("pending"):
-		Hud.dialog(who, "Önce elimizdeki işi bitirelim.", [])
+		Hud.dialog(who, "$kage_lets_finish_job_at_hand$", [])
 		return
 	var done = int(sq.get("missions", 0))
 	var rank = "D" if done < 2 else "C"
 	var specs = LazyFx.g("MissionGen").specs(Progress.home(), [rank], 1)
 	if specs.is_empty():
-		Hud.dialog(who, "Bugün masada bize uygun bir iş yok. Yarın tekrar sor.", [])
+		Hud.dialog(who, "$kage_theres_no_suitable_job_for$", [])
 		return
 	var m: Dictionary = Missions._from_spec(Progress.home(), specs[0])
 	if m.is_empty():
-		Hud.dialog(who, "Bugün masada bize uygun bir iş yok. Yarın tekrar sor.", [])
+		Hud.dialog(who, "$kage_theres_no_suitable_job_for$", [])
 		return
 	m["squad"] = true
 	var meet = Exams.find_point(["training"])
-	var intro = "Görev masasından bir %s-rank aldım: \"%s\". %s" % [rank, String(m.get("title", "")), String(m.get("brief", ""))]
+	var intro = Lang.f("kage_i_took_rank_from_mission", {"rank": rank, "title": String(m.get("title", "")), "brief": String(m.get("brief", ""))})
 	if rank == "D" and done == 0:
-		intro += "\n\nİlk işlerimiz basit olacak; takım olmayı önce bunlarla öğreneceğiz."
-	intro += "\n\nAntrenman alanında buluşalım. Hazır olunca gel — gelmezsen başkasına veririz."
+		intro += "$kage_our_first_jobs_will_be$"
+	intro += "$kage_lets_meet_at_training_ground$"
 	Hud.dialog(who, intro, [
-		{"label": "Geliyorum (buluşma: antrenman alanı)", "cb": func():
+		{"label": "$kage_im_coming_meeting_point_training$", "cb": func():
 			sq["pending"] = m
 			sq["meet"] = [meet.x, meet.y, meet.z]
 			# haritanın takip sistemi (ok + ışık sütunu + harita işareti); görev işaretçisi takip tarafından eziliyordu
-			Game.profile["waypoint"] = [meet.x, meet.y, meet.z, "Takım buluşması (antrenman alanı)", "keep"]   # "keep": varınca silinmez, takım toplanınca kalkar
+			Game.profile["waypoint"] = [meet.x, meet.y, meet.z, "$kage_team_meeting_training_ground$", "keep"]   # "keep": varınca silinmez, takım toplanınca kalkar
 			Game.profile["track"] = "waypoint"
-			Hud.msg("Buluşma yeri işaretlendi: antrenman alanı.", Color(0.6, 1.0, 0.7))},
-		{"label": "Bu sefer yokum", "cb": func(): Hud.msg("%s başını salladı: \"Peki. Ama takım seni bekler, unutma.\"" % who, Color(0.85, 0.85, 0.9))}])
+			Hud.msg("$kage_meeting_point_marked_training_ground$", Color(0.6, 1.0, 0.7))},
+		{"label": "$kage_im_out_this_time$", "cb": func(): Hud.msg(Lang.f("kage_nodded_all_right_but_team", {"who": who}), Color(0.85, 0.85, 0.9))}])
 
 
 ## Buluşma yerine gelince: takım toplanır, görev başlar
@@ -260,7 +260,7 @@ func _meet_tick() -> void:
 	var pp: Vector3 = Game.player.global_position
 	if (Interiors.inst != null and Interiors.inst.inside != "") or Vector2(pp.x - at.x, pp.z - at.z).length() > 14.0:
 		if not Game.profile.get("waypoint") is Array and Missions.active().is_empty():   # işareti silinmiş eski kayıt: yeniden konur
-			Game.profile["waypoint"] = [at.x, at.y, at.z, "Takım buluşması (antrenman alanı)", "keep"]
+			Game.profile["waypoint"] = [at.x, at.y, at.z, "$kage_team_meeting_training_ground$", "keep"]
 			Game.profile["track"] = "waypoint"
 		return
 	var m: Dictionary = sq["pending"]
@@ -271,7 +271,7 @@ func _meet_tick() -> void:
 	if Game.profile.get("waypoint") is Array and "Takım buluşması" in String(Game.profile["waypoint"][3]):
 		Game.profile.erase("waypoint")
 	Game.profile["track"] = "mission"   # görev başladı: ok artık görevi gösterir
-	Hud.dialog(String(sq["sensei"]["name"]), "Hepimiz buradayız. Görev: \"%s\". Yola çıkıyoruz — birbirinizi kollayın!" % String(m.get("title", "")), [])
+	Hud.dialog(String(sq["sensei"]["name"]), Lang.f("kage_were_all_here_mission_were", {"title": String(m.get("title", ""))}), [])
 	Missions.accept(m)
 
 
@@ -287,9 +287,9 @@ func _mission_tick() -> void:
 	for key in ["m0", "m1", "sensei"]:
 		if LazyFx.g("Friends").all().has(fid(key)):
 			LazyFx.g("Friends").add_bond(fid(key), 4, true)   # birlikte görev: bağ güçlenir
-	Hud.msg("Görev bitti, takım dağıldı. %s: \"İyi iş çıkardınız. Yeni bir iş olunca size haber veririm.\"" % String(sq["sensei"]["name"]), Color(0.6, 1.0, 0.7), 5.0)
+	Hud.msg(Lang.f("kage_mission_complete_team_has_split", {"sensei": String(sq["sensei"]["name"])}), Color(0.6, 1.0, 0.7), 5.0)
 	if int(sq["missions"]) == 2:
-		Hud.msg("Hocan artık C-rank görevler alacak.", Color(1, 0.85, 0.5), 5.0)
+		Hud.msg("$kage_teacher_will_now_take_c$", Color(1, 0.85, 0.5), 5.0)
 
 
 ## Sınav/Zil Testi için takım arkadaşı arketipi (i: 0 / 1)
@@ -300,7 +300,7 @@ static func mate_arch(i: int, level: int) -> Dictionary:
 	a["no_clan"] = true
 	var mclan = String(m.get("clan", ""))
 	var hi = Progress.home_info()
-	a["name"] = "%s (takım)" % m["name"]
+	a["name"] = Lang.f("progress_team", {"who": Lang.who(m)})
 	a["respawn"] = false
 	a["hp"] = 220.0 + level * 14.0
 	a["level"] = level
@@ -341,7 +341,7 @@ static func sensei_arch(level: int) -> Dictionary:
 	var hi = Progress.home_info()
 	var a = Enemy.archetype("rogue", 0)
 	a["no_clan"] = true
-	a["name"] = "%s (hoca)" % s["name"]
+	a["name"] = Lang.f("kage_teacher", {"who": Lang.who(s)})
 	a["respawn"] = false
 	a["hp"] = 900.0 + level * 30.0
 	a["level"] = level
@@ -377,7 +377,7 @@ static func disband() -> void:
 	var s = String(sq["sensei"]["name"])
 	var a = String(sq["mates"][0]["name"])
 	var b = String(sq["mates"][1]["name"])
-	Hud.dialog(s, "Chūnin yeleğin yakışmış. Artık kendi takımını yönetecek, kendi kararlarını vereceksin. %s ve %s de kendi yollarına gidecek; ama takım bir kez kurulunca hiç bozulmaz. Bir gün yine aynı görevde buluşuruz." % [a, b], [])
+	Hud.dialog(s, Lang.f("kage_chunin_vest_suits_now_youll", {"text": a, "text2": b}), [])
 
 
 ## Köyden kaçınca takım bozulur: kaçağın peşinden gelmezler
@@ -386,7 +386,7 @@ static func on_defect() -> void:
 	if sq.is_empty() or sq.get("state", "") != "active":
 		return
 	sq["state"] = "broken"
-	Hud.msg("%s ve %s seni durdurmaya çalıştı ama yolunu seçtin. Artık bir takımın yok." % [sq["mates"][0]["name"], sq["mates"][1]["name"]], Color(1, 0.55, 0.5), 6.0)
+	Hud.msg(Lang.f("kage_tried_stop_but_chose_path", {"mates": sq["mates"][0]["name"], "mates2": sq["mates"][1]["name"]}), Color(1, 0.55, 0.5), 6.0)
 
 
 ## Affedilince hâlâ Genin'sen takımın geri döner
@@ -399,7 +399,7 @@ static func on_pardon() -> void:
 		return
 	sq["state"] = "active"
 	sq["follow"] = true
-	Hud.dialog(String(sq["sensei"]["name"]), "Köyün kapısında %s ve %s bekliyordu; senden hiç vazgeçmediler. Takımın hâlâ burada. Hadi, bir görev bizi bekliyor." % [sq["mates"][0]["name"], sq["mates"][1]["name"]], [])
+	Hud.dialog(String(sq["sensei"]["name"]), Lang.f("kage_were_waiting_at_village_gate", {"mates": sq["mates"][0]["name"], "mates2": sq["mates"][1]["name"]}), [])
 
 
 # ------------------------------------------------------------------ dünyada eşlik
@@ -510,13 +510,13 @@ func _process(dt: float) -> void:
 			if not f.is_empty() and randf() < (0.03 if m["key"] == "sensei" else 0.05):
 				# kalıcı ölüm (nadir): Friends kaydı ölür; yakın ölüm Mangekyō uyanışını tetikleyebilir
 				_bequeath_eye(fid(m["key"]), n)   # gözlü arkadaş: son nefesinde bir gözünü sana bırakır (aranız iyiyse)
-				LazyFx.g("KinDrama").slain(fid(m["key"]), n, [], Game.player.global_position, "Takım görevinde senin yanında öldü")
+				LazyFx.g("KinDrama").slain(fid(m["key"]), n, [], Game.player.global_position, "$kage_died_at_side_team_mission$")
 				m["node"] = null
 				m["down"] = 1e9
 			else:
 				m["node"] = null
 				m["down"] = RETURN_T
-				Hud.msg("%s yaralandı ve geri çekildi. Biraz sonra yanına döner." % nm, Color(1, 0.75, 0.5))
+				Hud.msg(Lang.f("misc_was_wounded_fell_back_theyll", {"id": nm}), Color(1, 0.75, 0.5))
 		elif float(m["down"]) > 0.0:
 			m["down"] = float(m["down"]) - 0.4
 		else:
@@ -550,9 +550,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 func _talk(key: String) -> void:
 	var sq: Dictionary = data()
 	var who = _name_of(key)
-	var lines = ["Bugün hangi göreve gidiyoruz?", "Seninle aynı takımda olmak iyi. Arkanı ben kollarım.", "Chūnin Sınavı'na birlikte gireceğiz, unutma!",
-		"Dün gece yeni bir mühür dizisi çalıştım; görmelisin."]
-	var txt = lines.pick_random() if key != "sensei" else "Takımın hocası olarak yanınızdayım; ama işi siz bitirin. Ben yalnız işler kötüye giderse araya girerim."
+	var lines = ["$kage_which_mission_we_going_today$", "$kage_its_good_be_same_team$", "$kage_were_taking_chunin_exam_together$",
+		"$kage_i_practised_new_seal_sequence$"]
+	var txt = lines.pick_random() if key != "sensei" else "$kage_as_teams_teacher_im_with$"
 	var extra: Array = []
 	# takımın tıbbi ninjası (eski kayıtlarda ikinci arkadaş): sahada göz nakli yapabilir (kanon: Rin -> Kakashi)
 	var mates: Array = sq.get("mates", [])
@@ -563,11 +563,11 @@ func _talk(key: String) -> void:
 		EyeSurgery.medic_lv = float(mf.get("pupil_lv", mf.get("level", maxf(5.0, float(pr().get("level", 10)) - 1.0))))
 		var eo = EyeSurgery.options("medic")
 		if not eo.is_empty():
-			extra.append({"label": "Kavanozdaki gözü bana tak (sahada nakil)", "cb": func():
-				Hud.dialog(who, "Tıbbi ninjutsum yeter... ama düşman yokken yapalım. Hangi göz, hangi yuva?", eo)})
+			extra.append({"label": "$kage_implant_eye_from_jar_me$", "cb": func():
+				Hud.dialog(who, "$kage_my_medical_ninjutsu_good_enough$", eo)})
 	if key == "sensei":
-		extra.append({"label": "Bana bir teknik öğretir misin?", "cb": func(): _lesson_menu()})
-		extra.append({"label": "Görev var mı, hocam?", "cb": func(): request_mission()})
+		extra.append({"label": "$friends_will_teach_me_technique$", "cb": func(): _lesson_menu()})
+		extra.append({"label": "$friends_any_missions_sensei$", "cb": func(): request_mission()})
 	var fd = fid(key)
 	if LazyFx.g("Friends").all().has(fd):
 		var nd = null
@@ -581,11 +581,11 @@ func _talk(key: String) -> void:
 			if not seen.has(o["label"]):
 				extra.append(o)
 	Hud.dialog(who, txt, extra + [
-		{"label": "Takım: köyde bekleyin (tek başıma gideceğim)", "cb": func():
+		{"label": "$kage_team_wait_village_ill_go$", "cb": func():
 			sq["follow"] = false
 			_despawn_all()
-			Hud.msg("Takımın köyde bekliyor. Tekrar çağırmak için: Tab > Görevler > Takımı çağır.", Color(0.7, 0.9, 1.0))},
-		{"label": "Devam edelim", "cb": func(): pass}])
+			Hud.msg("$kage_team_waiting_village_call_them$", Color(0.7, 0.9, 1.0))},
+		{"label": "$kage_lets_continue$", "cb": func(): pass}])
 
 
 ## Görevler sekmesinden takımı yeniden çağır
@@ -685,23 +685,23 @@ func _lesson_menu() -> void:
 		if why == "":
 			opts.append({"label": "%s [%s]" % [String(j["name"]), String(j.get("canon_rank", "?"))], "tip": String(j.get("desc", "")), "cb": func(): _teach(jid)})
 		else:
-			locked.append("%s — %s" % [String(j["name"]).split(" (")[0], Progress.reason_text(why)])
+			locked.append("%s — %s" % [Lang.head(String(j["name"]), " ("), Progress.reason_text(why)])
 	if opts.is_empty() and locked.is_empty():
-		Hud.dialog(who, LazyFx.g("Lang").t("Bildiğim her şeyi sana öğrettim. Gerisi senin yolun; kendi tekniğini kendin bul."), [])
+		Hud.dialog(who, LazyFx.g("Lang").t("$kage_ive_taught_everything_i_know$"), [])
 		return
 	var L = LazyFx.g("Lang")
-	var txt: String = L.t("Klanımın ya da kanımın sırları değil, kendi emeğimle edindiğim teknikler bunlar. Hangisini göstermemi istersin?")
+	var txt: String = L.t("$kage_these_arent_my_clans_or$")
 	if lessons_left() <= 0:
-		txt = L.t("Önce bir görev daha bitirelim. Sahada ne öğrendiğini görmeden yeni teknik vermem.")
+		txt = L.t("$kage_lets_finish_one_more_mission$")
 		opts.clear()
 	if not locked.is_empty():
 		txt += "
 
-" + L.t("Henüz hazır değilsin:") + "
+" + L.t("$kage_youre_not_ready_yet$") + "
 " + "
 ".join(locked.slice(0, 5)) + (("
-" + L.t("... ve %d teknik daha")) % (locked.size() - 5) if locked.size() > 5 else "")
-	opts.append({"label": L.t("Sonra"), "cb": func(): pass})
+" + Lang.tf("$kage_more_techniques$", locked.size() - 5)) if locked.size() > 5 else "")
+	opts.append({"label": L.t("$akatsuki_later$"), "cb": func(): pass})
 	Hud.dialog(who, txt, opts)
 
 
@@ -712,9 +712,9 @@ func _teach(jid: String) -> void:
 	var j: Dictionary = Data.jutsu[jid]
 	var e = _sensei_node()
 	sq["lessons"] = int(sq.get("lessons", 0)) + 1
-	var jn = String(j["name"]).split(" (")[0]
+	var jn = Lang.head(String(j["name"]), " (")
 	var seals: Array = j.get("seals", [])
-	Hud.dialog(who, "İyi izle. %s%s" % [jn, (" — mühürler: " + " - ".join(seals)) if not seals.is_empty() else ""], [])
+	Hud.dialog(who, Lang.f("kage_watch_carefully", {"text": jn, "is_empty": ("$kage_seals$" + " - ".join(seals)) if not seals.is_empty() else ""}), [])
 	if e != null and Game.player:
 		# gösteri: oyuncudan uzağa, boş tarafa doğru (kimseye zarar vermeden)
 		var away = (e.global_position - Game.player.global_position)
@@ -745,5 +745,5 @@ func _teach(jid: String) -> void:
 	else:
 		await get_tree().create_timer(0.8).timeout
 	if LazyFx.g("JutsuCalisma").ogret(jid):
-		LazyFx.g("Journal").add("%s bana %s tekniğini öğretti." % [who, jn], "milestone")
-		Hud.dialog(who, "Şimdi sen dene. İlk denemede olmazsa üzülme; ben de yüz kere yaktım ellerimi. Çalıştıkça ustalaşırsın.", [])
+		LazyFx.g("Journal").add(Lang.f("kage_taught_me_technique", {"who": who, "text": jn}), "milestone")
+		Hud.dialog(who, "$kage_now_try_dont_be_upset$", [])

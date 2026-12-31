@@ -96,7 +96,7 @@ func _ready() -> void:
 		vg.role = "kid"
 		vg.display_override = String(kid["name"])
 		vg.look_extra = KidLife.look(kid, "child")
-		vg.lines_override = ["%s! Okula mı geldin?" % KidLife.parent_word(kid), "Bak, hedefe atıyoruz!"]
+		vg.lines_override = [Lang.f("misc_did_come_school", {"kid": KidLife.parent_word(kid)}), "$misc_look_were_throwing_at_target$"]
 		vg.set_meta("school_kid", String(kid["name"]))
 		add_child(vg)
 		vg.set_physics_process(false)
@@ -141,8 +141,8 @@ func _kid(v: Node) -> Dictionary:
 ## Okuldan erken al: çocuk eve gider, orada ders verilir / oynanır
 static func _eve(v: Node, kid: Dictionary) -> void:
 	KidLife.izin_al(kid)
-	Hud.dialog(String(v.display_override), Lang.t(["Gerçekten mi?! Hocama söyleyip hemen geliyorum!", "Yaşasın! Evde bana yeni bir şey öğretecek misin?"].pick_random()), [])
-	Hud.msg(Lang.t("%s eve gitti: bugün evde ders verebilir, birlikte vakit geçirebilirsin.") % String(kid["name"]).split(" ")[-1], Color(1, 0.8, 0.88), 6.0)
+	Hud.dialog(String(v.display_override), Lang.t(["$misc_really_ill_tell_teacher_come_right$", "$misc_yay_will_teach_something_new_home$"].pick_random()), [])
+	Hud.msg(Lang.tf("misc_went_home_can_teach_spend_time", {"who": String(kid["name"]).split(" ")[-1]}), Color(1, 0.8, 0.88), 6.0)
 	if is_instance_valid(cur):
 		cur.nodes.erase(v)
 	if Interiors.inst:
@@ -154,8 +154,8 @@ static func _eve(v: Node, kid: Dictionary) -> void:
 static func sinif_opts(v: Node) -> Array:
 	for kid in pr().get("children", []):
 		if String(kid["name"]) == String(v.get_meta("school_kid", "")):
-			return [{"label": "Bugün erken çıkalım, eve gel", "cb": func(): _eve(v, kid)},
-				{"label": "Dersine dön, evde görüşürüz", "cb": func(): Hud.dialog(String(v.display_override), ["Tamam! Geç kalma ama!", "Akşam sana yeni öğrendiğimi göstereceğim!"].pick_random(), [])}]
+			return [{"label": "$misc_lets_leave_early_today_come_home$", "cb": func(): _eve(v, kid)},
+				{"label": "$misc_back_class_see_home$", "cb": func(): Hud.dialog(String(v.display_override), ["$misc_okay_dont_be_late_though$", "$misc_this_evening_ill_show_what$"].pick_random(), [])}]
 	return []
 
 
@@ -170,11 +170,11 @@ static func opts(v: Node) -> Array:
 		return []
 	var o = []
 	if KidLife.cd_left(kid, "watch") <= 0.0:
-		o.append({"label": "Talimini izle", "cb": func(): me._watch(v, kid)})
+		o.append({"label": "$misc_watch_their_training$", "cb": func(): me._watch(v, kid)})
 	if KidLife.cd_left(kid, "bento") <= 0.0:
-		o.append({"label": "Sana bento getirdim (birlikte yiyelim)", "cb": func(): me._bento(v, kid)})
-	o.append({"label": "Bugün erken çıkalım, eve gel", "cb": func(): _eve(v, kid)})
-	o.append({"label": "Akşam evde görüşürüz", "cb": func(): Hud.dialog(String(v.display_override), ["Tamam! Geç kalma ama!", "Akşam sana yeni öğrendiğimi göstereceğim!"].pick_random(), [])})
+		o.append({"label": "$misc_i_brought_bento_lets_eat$", "cb": func(): me._bento(v, kid)})
+	o.append({"label": "$misc_lets_leave_early_today_come_home$", "cb": func(): _eve(v, kid)})
+	o.append({"label": "$misc_see_at_home_this_evening$", "cb": func(): Hud.dialog(String(v.display_override), ["$misc_okay_dont_be_late_though$", "$misc_this_evening_ill_show_what$"].pick_random(), [])})
 	return o
 
 
@@ -248,7 +248,7 @@ func _watch(k: Node3D, kid: Dictionary) -> void:
 		return
 	_begin()
 	var pl = Game.player
-	_say(k, ["İzle! Bugün hoca övdü beni!", "Tam zamanında geldin, bak!"].pick_random(), 2.4)
+	_say(k, ["$misc_watch_teacher_praised_me_today$", "$misc_came_just_time_look$"].pick_random(), 2.4)
 	var dir = (post - k.global_position)
 	dir.y = 0
 	dir = dir.normalized()
@@ -271,7 +271,7 @@ func _watch(k: Node3D, kid: Dictionary) -> void:
 		_look_at(pl, k.global_position)
 		_pose(pl, "clap", {"anim": "idle"})
 		Sfx.play("click", pl.global_position, 0.4)
-		_say(k, ["Üçte üç! Gördün mü?!", "İkisi saplandı!", "Bir tane... ama en zoru oydu!", "Bugün elim titredi..."][3 - hits], 2.6)
+		_say(k, ["$misc_three_for_three_did_see$", "$misc_two_stuck$", "$misc_just_one_but_was_hardest$", "$misc_my_hand_shook_today$"][3 - hits], 2.6)
 		if hits >= 2:
 			_oyna(k, "jump", 0.1, 1.2, true)
 		await _wait(2.0)
@@ -290,7 +290,7 @@ func _bento(k: Node3D, kid: Dictionary) -> void:
 		return
 	_begin()
 	var pl = Game.player
-	_say(k, ["Bento mu?! Karnım zil çalıyordu!", "Yaşasın! Arkadaşlarım kıskanacak!"].pick_random(), 2.4)
+	_say(k, ["$misc_bento_my_stomach_was_growling$", "$misc_hooray_my_friends_will_be$"].pick_random(), 2.4)
 	var spot = _gy(c + Vector3(-2.6, 0, 2.4))
 	_go_w(k, spot + Vector3(-0.5, 0, 0), 2.4)
 	await _go_w(pl, spot + Vector3(0.5, 0, 0), 1.6)
@@ -309,10 +309,10 @@ func _bento(k: Node3D, kid: Dictionary) -> void:
 	_pose(pl, "eat", {"anim": "idle", "sit": "agura"})
 	_pose(k, "eat", {"anim": "idle", "sit": "seiza", "off": 0.9})
 	await _wait(2.6)
-	_say(k, ["Bugün Bunshin çalıştık, benimki yere yığıldı...", "Hoca beni tahtaya kaldırdı, hepsini bildim!", "Yanımdaki çocuk hedefi hiç ıskalamıyor. Onu geçeceğim."].pick_random(), 3.6)
+	_say(k, ["$misc_today_we_practiced_bunshin_mine$", "$misc_teacher_called_me_board_i$", "$misc_kid_next_me_never_misses$"].pick_random(), 3.6)
 	await _wait(4.2)
 	if is_instance_valid(k):
-		_say(k, "Çok güzeldi! Yarın da getirir misin?", 2.6)
+		_say(k, "$misc_was_great_will_bring_again$", 2.6)
 		Combat.popup_text(_bone(k, "Head") + Vector3.UP * 0.45, "♥", Color(1, 0.5, 0.65))
 	await _wait(1.6)
 	_clear_pose(pl)

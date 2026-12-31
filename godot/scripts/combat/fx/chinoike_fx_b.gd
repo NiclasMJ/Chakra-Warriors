@@ -428,7 +428,7 @@ static func _source(pj: Node, c: Node3D, frac: float) -> bool:
 		c.hp = maxf(1.0, float(c.hp) - float(c.max_hp) * frac)
 	var hp = pj.hand_pos(c) if pj.has_method("hand_pos") else _chest(c)
 	_splash(pj, hp, 10, 3.0, 0.07, Vector3.DOWN, 0.6)
-	Combat.popup_text(c.global_position + Vector3.UP * 2.4, "Kendi kanı", Color(0.95, 0.25, 0.25))
+	Combat.popup_text(c.global_position + Vector3.UP * 2.4, "$combat_own_blood$", Color(0.95, 0.25, 0.25))
 	return false
 
 
@@ -453,7 +453,7 @@ static func genjutsu_ketsuryugan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		return null if y == null else _head(y) + _fwd(y) * 0.12, Color(0.75, 0.0, 0.02, 1.0), 0.7, 0.04, 0.05, 6.0)
 	Sfx.play("genjutsu", tt.global_position)
 	if gm <= 0.0:
-		Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "Göz teması yok", Color(0.8, 0.6, 0.6))
+		Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "$combat_no_eye_contact$", Color(0.8, 0.6, 0.6))
 		return
 	# hedefin başında daralan kızıl damar halkaları
 	for k in 3:
@@ -475,7 +475,7 @@ static func genjutsu_ketsuryugan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			pj.hit(tt, others[0].global_position + Vector3.UP, 1.5, pj.inf(c, id, 1.0, {"knock": 6.0, "kind": "heavy"}))
 		else:
 			Jutsu.execute(tt, jl.pick_random(), others[0])
-		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Beyni yıkandı!", Color(1.0, 0.35, 0.35))
+		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_brainwashed$", Color(1.0, 0.35, 0.35))
 		_dream_ring(pj, tt, dur, true)
 		pj.after(dur, func():
 			var y = tw.get_ref()
@@ -487,7 +487,7 @@ static func genjutsu_ketsuryugan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.st(tt, "stun", d2)
 	pj.st(tt, "fear", d2)
 	pj.hit(c, tt.global_position + Vector3.UP, 0.8, pj.inf(c, id, 0.3, {"knock": 0.0, "dir": Vector3.ZERO}))
-	Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Rüyaya düştü", Color(1.0, 0.5, 0.5))
+	Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_fell_into_dream$", Color(1.0, 0.5, 0.5))
 	_dream_ring(pj, tt, d2, false)
 
 
@@ -684,7 +684,7 @@ static func kioku_yomi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		_floor_ring(pj, Vector3(c.global_position.x, Game.jutsu_floor_at(c.global_position).y, c.global_position.z), 0.9, Color(0.6, 0.05, 0.05, 0.6), 0.5, 1.6)
 		c.create_tween().tween_property(c, "global_position", Vector3(to.x, c.global_position.y, to.z), 0.14)
 	if tt == null:
-		Combat.popup_text(c.global_position + Vector3.UP * 2.4, "Dokunacak kadar yakın değil", Color(0.8, 0.6, 0.6))
+		Combat.popup_text(c.global_position + Vector3.UP * 2.4, "$combat_not_close_enough_touch$", Color(0.8, 0.6, 0.6))
 		return
 	pj.busy(c, 0.9)
 	pj._face(c, tt)
@@ -725,12 +725,12 @@ static func kioku_yomi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var jl: Array = tt.arch.get("jutsu", []) if tt is Enemy and tt.get("arch") else []
 	var names: Array = []
 	for j in jl.slice(0, 3):
-		names.append(String(Data.jutsu.get(j, {}).get("name", j)).split(" (")[0])
+		names.append(Lang.head(String(Data.jutsu.get(j, {}).get("name", j)), " ("))
 	pj.after(0.9, func():
 		var x = cw.get_ref()
 		if x == null or not is_instance_valid(x):
 			return
-		Combat.popup_text(x.global_position + Vector3.UP * 2.6, "Anılar okundu" + ((": " + ", ".join(names)) if not names.is_empty() else ""), Color(1.0, 0.55, 0.5)))
+		Combat.popup_text(x.global_position + Vector3.UP * 2.6, "$combat_memories_read$" + ((": " + ", ".join(names)) if not names.is_empty() else ""), Color(1.0, 0.55, 0.5)))
 	# süre boyunca gözlerde ara ara kızıl parıltı
 	for k in 8:
 		pj.after(1.5 + k * 1.3, func():
@@ -771,7 +771,7 @@ static func chakura_no_ito(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			return null if y == null else _chest(y) - o, ITO if k == 1 else Color(0.5, 0.75, 1.0, 0.7), dur, 0.03 if k == 1 else 0.016, 0.16, 10.0 + k * 3.0)
 	_wrap(pj, c, ITO, dur, 10)
 	_wrap(pj, tt, ITO, dur, 14)
-	Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Kalpler bağlandı!", Color(0.55, 0.75, 1.0))
+	Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_hearts_linked$", Color(0.55, 0.75, 1.0))
 	var last := [float(c.hp), float(tt.hp)]
 	var beat := [0.0]
 	pj.every(dur, 0.1, func(_i, _k):

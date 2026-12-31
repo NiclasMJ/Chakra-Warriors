@@ -7,7 +7,7 @@ extends Control
 
 const TESTS := ["normal", "gölge kapalı", "kişiler gizli", "kişiler durdu", "bitki örtüsü gizli", "dış çizgi kapalı", "yarı çözünürlük"]
 const FT_N := 600            # kare süresi halkası (~10 sn)
-const SCALE_MODES := ["çift doğrusal", "FSR 1", "FSR 2"]
+const SCALE_MODES := ["$menus_bilinear$", "FSR 1", "FSR 2"]
 
 var sec_fps: Array = []      # son 120 sn, saniyelik ortalama
 var min_fps: Array = []      # oturum, dakikalık ortalama
@@ -292,7 +292,7 @@ func _col_ms(ms: float) -> Color:
 
 
 func _txt(p: Vector2, s: String, size := 15, col = LazyFx.g("UI").TEXT, bold := false) -> void:
-	draw_string(LazyFx.g("UI").font(bold), p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+	draw_string(LazyFx.g("UI").font(bold), p, Lang.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
 
 
 func _graph(r: Rect2, data: Array, top: float, title: String, over: Array = []) -> void:
@@ -339,8 +339,8 @@ func _draw() -> void:
 	draw_rect(Rect2(x0, y0, w, h), Color(LazyFx.g("UI").ACCENT, 0.5), false, 1.5)
 	var x = x0 + 16.0
 	var y = y0 + 26.0
-	_txt(Vector2(x, y), "PERFORMANS", 14, LazyFx.g("UI").ACCENT, true)
-	_txt(Vector2(x0 + w - 186, y), "F3 kapat · F4 deneme · F5 sınır", 11, Color(1, 1, 1, 0.5))
+	_txt(Vector2(x, y), Lang.t("$MENUS_PERFORMANCE$"), 14, LazyFx.g("UI").ACCENT, true)
+	_txt(Vector2(x0 + w - 186, y), "$menus_f3_close_f4_test_f5$", 11, Color(1, 1, 1, 0.5))
 	y += 50.0
 	_txt(Vector2(x, y), "%d" % int(round(cur)), 46, _col(cur), true)
 	_txt(Vector2(x + 96, y - 20), "FPS", 16, Color(1, 1, 1, 0.7), true)
@@ -349,52 +349,51 @@ func _draw() -> void:
 	for f in sec_fps:
 		avg += float(f)
 	avg = avg / maxf(sec_fps.size(), 1)
-	_txt(Vector2(x + 150, y - 24), "son 2 dk ortalama  %d" % int(round(avg)), 14)
-	_txt(Vector2(x + 150, y - 5), "son 2 dk en düşük saniye  %d" % int(round(lo)), 14, _col(lo))
+	_txt(Vector2(x + 150, y - 24), Lang.f("menus_last_2_min_average", {"avg": int(round(avg))}), 14)
+	_txt(Vector2(x + 150, y - 5), Lang.f("menus_last_2_min_lowest_second", {"n": int(round(lo))}), 14, _col(lo))
 	y += 18.0
 	var vs = DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED
 	var hz := int(round(DisplayServer.screen_get_refresh_rate()))
 	var cap := _eff_cap(vs, hz)
-	_txt(Vector2(x, y), "oturum ortalaması %d FPS · süre %d dk (duraklatma hariç)" % [int(round(_all_n / maxf(_all_t, 0.001))), int(_all_t / 60.0)], 12, Color(1, 1, 1, 0.65))
+	_txt(Vector2(x, y), Lang.f("menus_session_average_fps_min_pause", {"all_t": int(round(_all_n / maxf(_all_t, 0.001))), "all_t2": int(_all_t / 60.0)}), 12, Color(1, 1, 1, 0.65))
 	y += 16.0
-	_txt(Vector2(x, y), "VSync %s · ekran %d Hz · FPS sınırı %s · fizik %d Hz%s" % ["açık" if vs else "kapalı", hz,
-		("%d" % cap) if cap > 0 else "yok", Engine.physics_ticks_per_second, "  (F5 deneme)" if Game.perf_uncap else ""], 12, Color(1, 1, 1, 0.65))
+	_txt(Vector2(x, y), Lang.f("menus_vsync_display_hz_fps_cap", {"text": "açık" if vs else "$menus_off_2$", "n": hz, "yok": ("%d" % cap) if cap > 0 else "yok", "physics_ticks_per_second": Engine.physics_ticks_per_second, "perf_uncap": "$menus_f5_test$" if Game.perf_uncap else ""}), 12, Color(1, 1, 1, 0.65))
 	y += 18.0
-	_txt(Vector2(x, y), "kare (son %d): orta %.1f · %%95 %.1f · %%99 %.1f ms" % [_ft_cnt, p50, p95, p99], 13, _col_ms(p99))
+	_txt(Vector2(x, y), Lang.f("menus_frames_last_median_p95_p99", {"ft_cnt": _ft_cnt, "p50": p50, "p95": p95, "p99": p99}), 13, _col_ms(p99))
 	y += 17.0
-	_txt(Vector2(x, y), "en kötü kare %.0f ms · >33 ms: %d · >50 ms: %d  (%d sn)" % [_ft_worst, _ft_33, _ft_50, int(_ft_t)], 13, _col_ms(_ft_worst))
+	_txt(Vector2(x, y), Lang.f("menus_worst_frame_ms_33_ms", {"ft_worst": _ft_worst, "ft_33": _ft_33, "ft_50": _ft_50, "ft_t": int(_ft_t)}), 13, _col_ms(_ft_worst))
 	y += 12.0
 	var top = 75.0 if cap > 0 and cap <= 60 else (clampf(cap * 1.25, 90.0, 300.0) if cap > 0 else 150.0)
-	_graph(Rect2(x, y, w - 32, 92), sec_fps, top, "son 2 dakika")
+	_graph(Rect2(x, y, w - 32, 92), sec_fps, top, "$menus_last_2_minutes$")
 	y += 100.0
-	_graph(Rect2(x, y, w - 32, 92), min_fps, top, "tüm oturum (dakikalık) · mavi: sahnedeki düğüm sayısı", min_nodes)
+	_graph(Rect2(x, y, w - 32, 92), min_fps, top, "$menus_entire_session_per_minute_blue$", min_nodes)
 	y += 116.0
-	_txt(Vector2(x, y), "SAHNE", 12, LazyFx.g("UI").ACCENT, true)
+	_txt(Vector2(x, y), "$menus_perf_scene$", 12, LazyFx.g("UI").ACCENT, true)
 	y += 20.0
 	var nodes = int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
 	var mem = Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0
 	var vp := _vp()
 	var sm := int(vp.scaling_3d_mode)
 	var rows = [
-		["Kişi (70 m içinde / toplam)", "%d / %d" % [people_near, people_all], ""],
-		["Animasyonu işleyen kişi", "%d" % people_anim, ""],
-		["Düğüm", "%d" % nodes, "%+d" % (nodes - maxi(base_nodes, 0))],
-		["Yetim düğüm", "%d" % int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)), ""],
-		["Bellek", "%d MB" % int(mem), "%+d MB" % int(mem - base_mem)],
-		["Ekran belleği", "%d MB" % int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0), ""],
-		["Çizilen nesne", "%d" % int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)), ""],
-		["Çizim çağrısı", "%d" % int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)), ""],
-		["Çizilen üçgen", "%.1f milyon" % (RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1e6), ""],
-		["3B çözünürlük ölçeği", "%.2f · %s" % [vp.scaling_3d_scale, SCALE_MODES[sm] if sm >= 0 and sm < SCALE_MODES.size() else str(sm)], ""],
+		["$menus_people_within_70_m_total$", "%d / %d" % [people_near, people_all], ""],
+		["$menus_people_running_animation$", "%d" % people_anim, ""],
+		["$menus_nodes$", "%d" % nodes, "%+d" % (nodes - maxi(base_nodes, 0))],
+		["$menus_orphan_nodes$", "%d" % int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)), ""],
+		["$menus_memory$", "%d MB" % int(mem), "%+d MB" % int(mem - base_mem)],
+		["$menus_video_memory$", "%d MB" % int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0), ""],
+		["$menus_objects_drawn$", "%d" % int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)), ""],
+		["$menus_draw_calls$", "%d" % int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)), ""],
+		["$menus_triangles_drawn$", Lang.f("menus_million", {"rendering_info_total_primitives_in_frame": (RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1e6)}), ""],
+		["$menus_3d_resolution_scale$", "%.2f · %s" % [vp.scaling_3d_scale, SCALE_MODES[sm] if sm >= 0 and sm < SCALE_MODES.size() else str(sm)], ""],
 	]
 	for rw in rows:
 		_txt(Vector2(x, y), rw[0], 13, Color(1, 1, 1, 0.75))
 		_txt(Vector2(x + 220, y), rw[1], 13)
 		if rw[2] != "":
-			_txt(Vector2(x + 310, y), rw[2] + "  (açılıştan beri)", 11, Color(0.45, 0.7, 1.0))
+			_txt(Vector2(x + 310, y), rw[2] + "$menus_since_launch$", 11, Color(0.45, 0.7, 1.0))
 		y += 18.0
 	y += 12.0
-	_txt(Vector2(x, y), "DENEME (F4): şunu kapatınca FPS kaç oluyor", 12, LazyFx.g("UI").ACCENT, true)
+	_txt(Vector2(x, y), "$menus_test_f4_what_fps_do$", 12, LazyFx.g("UI").ACCENT, true)
 	y += 20.0
 	var base = float(test_fps["normal"][0]) if test_fps.has("normal") else 0.0
 	for i in TESTS.size():
@@ -404,7 +403,7 @@ func _draw() -> void:
 		if test_fps.has(name):
 			var f = float(test_fps[name][0])
 			_txt(Vector2(x + 180, y), "%d FPS" % int(round(f)), 13, _col(f))
-			_txt(Vector2(x + 250, y), "en kötü %d ms" % int(round(float(test_fps[name][1]))), 11, _col_ms(float(test_fps[name][1])))
+			_txt(Vector2(x + 250, y), Lang.f("menus_worst_ms", {"test_fps": int(round(float(test_fps[name][1])))}), 11, _col_ms(float(test_fps[name][1])))
 			if i > 0 and base > 0.0:
 				_txt(Vector2(x + 370, y), "%+d" % int(round(f - base)), 13, LazyFx.g("UI").GOOD if f - base >= 3.0 else Color(1, 1, 1, 0.5))
 		y += 18.0

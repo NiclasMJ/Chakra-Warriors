@@ -658,7 +658,7 @@ static func hachibi_kuyruk_zirhi(pj, c: Node3D, _t: Node3D) -> void:
 	var B2 := {"LeftUpperArm": Vector3(0.85, -0.40, -0.10), "LeftLowerArm": Vector3(0.60, -0.70, 0.35)}
 	J.poz(pj, c, 1.2, 0.5, [J.K(0.0, 0.30, 0, 22, A, B, LG.LOW), J.K(0.34, 0.50, 0, 34, A, B, LG.LOW), J.K(0.55, 0.32, 0, -12, A2, B2, LG.LOW), J.K(0.90, 0.32, 0, -8, A2, B2, LG.LOW), J.K(1.2, 0.1, 0, 0, J.G_R, J.G_L, LG.FIGHT)])
 	if c is Player:
-		Buffs.add("kuyruk_ortusu", 20.0, {"melee": 1.4, "armor": 0.75, "speed": 1.1, "_name": "Kuyruk Örtüsü", "_desc": "kollar yakındakileri otomatik vurur"})
+		Buffs.add("kuyruk_ortusu", 20.0, {"melee": 1.4, "armor": 0.75, "speed": 1.1, "_name": "$paths_tail_cloak$", "_desc": "$paths_arms_automatically_strike_those_nearby$"})
 	var kc := [c]
 	YB._giy(pj, c, YB._golge(KOROMO_SH, "mrk_koromo", MOR), 20.0, 0.60, 0.9, func() -> bool: return pj.live(VFX.canli(kc)))
 	var S := {"k": -1, "v": -9.0, "p": Vector3.ZERO, "el": 0.0, "y": Vector3.ZERO, "o": c.global_position, "yaw": 0.0, "bit": 19.2, "say": 0}
@@ -1931,7 +1931,7 @@ static func hoki_sumi_tori(pj, c: Node3D, _t: Node3D) -> void:
 	kok.position = Vector3(0, -0.36, 0)
 	c.velocity.y = 12.0
 	if c is Player:
-		Buffs.add("sumi_tori", 8.0, {"speed": 1.5, "_name": "Mürekkep Kuşu", "_desc": "kuşun sırtında süzülürsün"})
+		Buffs.add("sumi_tori", 8.0, {"speed": 1.5, "_name": "$paths_ink_bird$", "_desc": "$paths_glide_birds_back$"})
 	var g0: Vector3 = pj.gp(c.global_position)
 	var fd: Vector3 = c.face_dir()
 	for w in [-1.0, 1.0]:                                                            # kanat eksenleri yere çizilir

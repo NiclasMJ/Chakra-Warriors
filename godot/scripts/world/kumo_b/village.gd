@@ -180,7 +180,7 @@ static func _center(b, rng: RandomNumberGenerator) -> void:
 	b.yoff = 261.5
 	RAI.build(b, 0.0, 0.0, -1.0)
 	b.yoff = yo
-	LazyFx.g("KageHall").door(b, 0, -22.0, 261.5, "kumo", "[F] Gir: Raikage Ofisi (Raikage ile görüş, görevler)", 6.0)
+	LazyFx.g("KageHall").door(b, 0, -22.0, 261.5, "kumo", "$places_f_enter_raikage_office_meet$", 6.0)
 	# kaya dibinde giriş revakı (anime: kayaya oyulmuş beyaz giriş): yarım silindir tonoz, mavi saçak, sarı perde, iki kolon, 雷影 levhası
 	KIT.sbox(b, Vector3(0, 6.5, -58.0), Vector3(18.0, 13.0, 9.0), WHITE)
 	b._mb(b.w(Vector3(0, 13.0, -58.0)), 18.0).add("halfcyl", b.w(Vector3(0, 13.0, -58.0)), Vector3(18.6, 5.0, 9.4), WHITE.darkened(0.05), Vector3.ZERO, 16)
@@ -192,7 +192,7 @@ static func _center(b, rng: RandomNumberGenerator) -> void:
 		KIT.sbox(b, Vector3(sx * 6.0, 0.4, -63.4), Vector3(2.4, 0.8, 2.4), STONE, 0.0)
 	KIT.sbox(b, Vector3(0, 10.2, -62.9), Vector3(5.0, 1.8, 0.2), Color(0.97, 0.96, 0.92), 0.0, false)
 	b.kanji(Vector3(0, 10.2, -63.05), "雷影", 1.7, Color(0.2, 0.4, 0.66), 0)
-	LazyFx.g("KageHall").door(b, 0, -64.0, 0.0, "kumo", "[F] Gir: Raikage Ofisi (Raikage ile görüş, görevler)", 6.0)
+	LazyFx.g("KageHall").door(b, 0, -64.0, 0.0, "kumo", "$places_f_enter_raikage_office_meet$", 6.0)
 	LazyFx.g("KageHall").plaza(b, {"vid": "kumo", "front": -62.4, "hw": 34.0, "depth": 30.0, "climate": "cloud", "stone": Color(0.82, 0.82, 0.8),
 		"trim": Color(0.55, 0.56, 0.6), "acc": Color(0.2, 0.42, 0.7), "gate": Color(0.92, 0.92, 0.9), "kanji": "雷", "terrace_h": 0.0})
 	await BuildSites._yield()
@@ -513,7 +513,7 @@ static func _market(b, v: Dictionary, gates: Array, site_cl: Array) -> void:
 		var hso := Builder.rot(0, -hhd * 0.5 - 0.15, hyaw)
 		b.box(Vector3(hq.x + hso.x, hgy + 3.3, hq.y + hso.y), Vector3(1.6, 0.5, 0.1), Color(0.9, 0.85, 0.7), hyaw, false)   # kapı üstü isim levhası
 		var hdoor: Vector2 = hq + hfd * (hhd * 0.5 + 1.2)
-		b.interact(Vector3(hdoor.x, hgy, hdoor.y), 2.6, "enter", "[F] Evine gir (uyu, kaydet)", {"room": "home_player", "home_of": v["id"], "vid": v["id"], "out": b.w(Vector3(hdoor.x, hgy, hdoor.y))})
+		b.interact(Vector3(hdoor.x, hgy, hdoor.y), 2.6, "enter", "$places_f_enter_home_sleep_save$", {"room": "home_player", "home_of": v["id"], "vid": v["id"], "out": b.w(Vector3(hdoor.x, hgy, hdoor.y))})
 		break
 
 

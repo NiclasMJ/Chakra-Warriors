@@ -174,7 +174,7 @@ static func magen_hanagasumi(pj, c: Node3D, t: Node3D) -> void:
 			var tw = n.create_tween().set_parallel()
 			tw.tween_property(n, "scale", Vector3(1.0, 0.7, 1.0) * s, 0.7)
 			tw.tween_property(n, "global_position", p + (yn * 0.8 + UP * 0.5) * s, 0.7).set_ease(Tween.EASE_OUT))
-	Combat.popup_text(at + UP * 3.4, "Tomurcuğa hapsoldu!", I.CICEK[2])
+	Combat.popup_text(at + UP * 3.4, "$combat_trapped_bud$", I.CICEK[2])
 	pj.after(maxf(0.1, hold - 0.18), func():   # patlamadan önce kısa sıkışma
 		if is_instance_valid(bud):
 			bud.create_tween().tween_property(bud, "scale", Vector3(0.88, 1.05, 0.88), 0.16))
@@ -293,7 +293,7 @@ static func magen_jubaku_messatsu(pj, c: Node3D, t: Node3D) -> void:
 	var yt = yz.create_tween()
 	yt.tween_interval(0.42)
 	yt.tween_property(yz, "scale", Vector3.ONE * 1.05 * s, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	Combat.popup_text(at + UP * 3.2, "Ağaca bağlandı!", KAN_IZ[1])
+	Combat.popup_text(at + UP * 3.2, "$combat_bound_tree$", KAN_IZ[1])
 	for k in 9:
 		pj.after(0.75 + k * 0.11, func():
 			if not is_instance_valid(c) or not is_instance_valid(tt) or not pj.live(c) or not pj.live(tt):
@@ -390,7 +390,7 @@ static func magen_juto(pj, c: Node3D, t: Node3D) -> void:
 			e.scale = Vector3.ONE / h * s
 			etk.append(e)
 	Sfx.play("earth", at, 0.8)
-	Combat.popup_text(at + UP * 6.6 * s, "Kuleye hapsoldu!", KAN_IZ[1])
+	Combat.popup_text(at + UP * 6.6 * s, "$combat_trapped_tower$", KAN_IZ[1])
 	for k in mini(7, etk.size()):
 		pj.after(hold - 0.65 + k * 0.08, func():
 			if is_instance_valid(etk[k]):
@@ -709,10 +709,10 @@ static func izanagi(pj, c: Node3D, _t: Node3D) -> void:
 	c.set_meta("izanagi_hp", start_hp)
 	c.set_meta("izanagi_until", Time.get_ticks_msec() + int(dur * 1000.0))
 	if c is Player:
-		Buffs.add("izanagi", dur, {"_name": "İzanagi", "_desc": "%d sn: ölüm dahil başına gelen her şey yanılsama; sonunda bir Sharingan gözün kararır" % int(dur)})
-		Hud.msg("İzanagi: gerçekle yanılsama yer değiştirdi (%d sn). Bedeli bir göz." % int(dur), Color(1, 0.45, 0.45), 5.0)
+		Buffs.add("izanagi", dur, {"_name": "$eyes_izanagi$", "_desc": Lang.f("combat_everything_that_happens_even_death", {"dur": int(dur)})})
+		Hud.msg(Lang.f("combat_izanagi_reality_illusion_swapped_places", {"dur": int(dur)}), Color(1, 0.45, 0.45), 5.0)
 	else:
-		Combat.popup_text(c.global_position + UP * 2.6, "İzanagi!", Color(0.9, 0.15, 0.2))
+		Combat.popup_text(c.global_position + UP * 2.6, "$combat_izanagi$", Color(0.9, 0.15, 0.2))
 	goz_isik(pj, c, 1.0, dur, I.KIZIL, true)   # bedelin sayacı: tek göz süre boyunca yanar, sonunda kapanır
 	soyul(pj, c, I.KIZIL, 0.85)
 	pj.after(dur, func():
@@ -729,7 +729,7 @@ static func izanagi(pj, c: Node3D, _t: Node3D) -> void:
 				c.combat.modes.eyes.izanagi_cost()
 		elif c.has_meta("eyes"):
 			Eyes.npc_izanagi_cost(c)
-			Combat.popup_text(c.global_position + UP * 2.6, "Gözü karardı", Color(0.7, 0.2, 0.25)))
+			Combat.popup_text(c.global_position + UP * 2.6, "$combat_eye_went_dark$", Color(0.7, 0.2, 0.25)))
 	Sfx.play("genjutsu", c.global_position, 0.8)
 
 
@@ -762,7 +762,7 @@ static func izanami(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 20.0)
 	if tt == null:
 		if c is Player:
-			Hud.msg("Izanami: döngüye alınacak hedef yok.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_izanami_no_target_put_into$", Color(0.8, 0.8, 0.8))
 		return
 	var gm = Eyes.genjutsu_land(c, tt, true)
 	if gm <= 0.0:
@@ -821,16 +821,16 @@ static func izanami(pj, c: Node3D, t: Node3D) -> void:
 			Missions.yola_geldi(tt)
 			if tt.get("model"):
 				tt.model.play("idle", 0.2)
-			Combat.popup_text(tt.global_position + UP * 2.6, "Kaderini kabul etti...", Color(0.95, 0.85, 0.85))
+			Combat.popup_text(tt.global_position + UP * 2.6, "$combat_samsaras_price$", Color(0.95, 0.85, 0.85))
 		else:
 			pj.st(tt, "stun", 2.5)
 			pj.st(tt, "fear", 4.0)
-			Combat.popup_text(tt.global_position + UP * 2.6, "Döngüden kurtuldu", Color(0.95, 0.85, 0.85)))
+			Combat.popup_text(tt.global_position + UP * 2.6, "$combat_escaped_loop$", Color(0.95, 0.85, 0.85)))
 	if c is Player and c.combat and c.combat.modes and c.combat.modes.eyes:
-		c.combat.modes.eyes.izanagi_cost("İzanami")
+		c.combat.modes.eyes.izanagi_cost("$combat_izanami$")
 	elif c.has_meta("eyes"):
 		c.remove_meta("eyes")
-		Combat.popup_text(c.global_position + UP * 2.6, "Gözü karardı", Color(0.7, 0.2, 0.25))
+		Combat.popup_text(c.global_position + UP * 2.6, "$combat_eye_went_dark$", Color(0.7, 0.2, 0.25))
 
 
 # ================================================================== 687 Kotoamatsukami
@@ -860,7 +860,7 @@ static func kotoamatsukami(pj, c: Node3D, t: Node3D) -> void:
 				break
 	if tt == null:
 		if c is Player:
-			Hud.msg("Kotoamatsukami: hedef yok.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_kotoamatsukami_no_target$", Color(0.8, 0.8, 0.8))
 		return
 	var gm = Eyes.genjutsu_land(c, tt, true)
 	if gm <= 0.0:
@@ -887,7 +887,7 @@ static func kotoamatsukami(pj, c: Node3D, t: Node3D) -> void:
 			return
 		if tt.has_meta("boss") or not ("team" in tt):
 			pj.st(tt, "stun", 6.0)
-			Combat.popup_text(tt.global_position + UP * 2.4, "İradesi sarsıldı", red.lightened(0.3))
+			Combat.popup_text(tt.global_position + UP * 2.4, "$combat_will_shaken$", red.lightened(0.3))
 			return
 		var old_team = String(tt.team)
 		tt.team = c.team
@@ -1181,7 +1181,7 @@ static func tsukuyomi_core(c: Node3D, t: Node3D) -> void:
 	var pj = PathJutsu.get_pinst()
 	var tg = Jutsu._tg(c, t, 20.0)
 	if tg == null:
-		if c is Player: Hud.msg("Göz göze gelecek hedef yok.", Color(0.8, 0.8, 0.8))
+		if c is Player: Hud.msg("$eyes_theres_no_target_make_eye$", Color(0.8, 0.8, 0.8))
 		return
 	goz_isik(pj, c, 1.0, 1.9, I.KAN)
 	goz_isik(pj, c, -1.0, 1.9, I.KAN)
@@ -1232,7 +1232,7 @@ static func tsukuyomi_core(c: Node3D, t: Node3D) -> void:
 				tw.tween_interval(maxf(0.05, 1.45 - k * 0.14))
 				tw.tween_method(func(v: float): sw.set_instance_shader_parameter("fade", v), 1.0, 0.0, 0.15)
 				tw.tween_callback(sw.queue_free))
-	Combat.popup_text(base + UP * 2.8, "72 saat...", Color(0.95, 0.2, 0.2))
+	Combat.popup_text(base + UP * 2.8, "$combat_72_hours$", Color(0.95, 0.2, 0.2))
 	c.get_tree().create_timer(1.75).timeout.connect(func():
 		if not is_instance_valid(tg) or tg.is_dead() or not is_instance_valid(c):
 			return
@@ -1246,7 +1246,7 @@ static func tsukuyomi_core(c: Node3D, t: Node3D) -> void:
 				tg.chakra = maxf(0.0, float(tg.chakra) - float(tg.get("max_chakra") if tg.get("max_chakra") != null else 100.0) * 0.3 * gm)
 		if tg.get("model"):
 			tg.model.play("crouch", 0.1, 0.8)
-		Combat.popup_text(tg.global_position + UP * 2.4, "Zihni çöktü", Color(0.9, 0.3, 0.35)))
+		Combat.popup_text(tg.global_position + UP * 2.4, "$combat_their_mind_collapsed$", Color(0.9, 0.3, 0.35)))
 
 
 # ================================================================== 698 Magen: Kyō Tenchi-ten
@@ -1257,7 +1257,7 @@ static func magen_kyo_tenchi_ten(pj, c: Node3D, t: Node3D) -> void:
 	goz_isik(pj, c, 1.0, DUR, I.KIZIL)
 	goz_isik(pj, c, -1.0, DUR, I.KIZIL)
 	if c is Player:
-		Buffs.add("magen_kyo", DUR, {"_name": "Kyō Tenchi-ten", "_desc": "sana yapılan genjutsu saldırana geri döner"})
+		Buffs.add("magen_kyo", DUR, {"_name": "Kyō Tenchi-ten", "_desc": "$combat_genjutsu_cast_reflected_back_caster$"})
 	else:
 		c.set_meta("kyo_until", Time.get_ticks_msec() + int(DUR * 1000.0))
 	var f = A.on(c)

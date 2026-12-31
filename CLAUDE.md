@@ -5,6 +5,7 @@ Ayrıntılı kurallar ve süren işler hafıza dizininde (`MEMORY.md` dizini); b
 
 ## Dizin
 - `godot/scripts/` oyun kodu (`core`, `actors`, `world`, `combat`…), `godot/tests/` test betikleri, `godot/data/` veri
+- `godot/data/localization/` oyunun bütün yazıları (dil başına klasör, konu başına yml; bkz. kural 21)
 - `tools/` yardımcı betikler ve Godot konsol exe'si (`tools/Godot_v4.7.2-stable_win64_console.exe`)
 - `_tmp/` tüm geçici dosyalar, ölçüm çıktıları, test görüntüleri (C: sürücüsüne yazma)
 - `refs/` referans görseller, `Ekran görüntüleri/` kullanıcıya gösterilecek kontrol görüntüleri
@@ -12,6 +13,7 @@ Ayrıntılı kurallar ve süren işler hafıza dizininde (`MEMORY.md` dizini); b
 ## Komutlar
 ```bash
 python tools/gdcheck.py                 # sözdizimi denetimi (~25 sn) — her .gd değişikliğinden sonra, koşudan ÖNCE
+python tools/loc_check.py               # yazı anahtarları: eksik / fazla / değişkeni uyuşmayan (birkaç sn)
 python build.py test                    # test exe
 python build.py main                    # ana exe (yalnız "güncelle" denince)
 
@@ -63,9 +65,18 @@ TAG=X PROFV=1 bash _tmp/run_ht.sh       # 16 / 70 / 300 m/sn; 10 dakikayı aşar
 18. Çarpışma görselin kendi şeklinden; ulaşılabilir her kaya / yapı katıdır. Görünmez duvar bırakma.
 19. Vücut değiştiren teknikler gerçek kemikleri büyütür / biçimlendirir; kutu-küre el yok. Sarkan parçalar (saç, kumaş) ikincil hareketli.
 20. Hazır model / doku eklenince exe paketine girdiğini doğrula (editör görür, exe görmeyebilir); arkadaşın kartı 4 GB — doku bütçesine dikkat.
-21. Oyun iki dilli (Türkçe + İngilizce): oyuncuya görünen her yeni / değişen yazı (pencere, konuşma, afiş, menü, ipucu) aynı işte
-   `godot/data/i18n/en.json`'a İngilizcesiyle eklenir (dosya biçimi: satır başına bir kayıt). Teslimden ve "güncelle"den önce
-   `python tools/i18n_extract.py <değişen .gd dosyaları>` ile eksik yok denetlenir; oyunu İngilizce açıp yarım çeviri ("Bu is now...") kalmadığına bakılır.
+21. Oyunun iki ana dili var (Türkçe + İngilizce); 19 dil paketi İngilizcenin üstüne biner. Oyuncuya görünen yazı koda YAZILMAZ; `godot/data/localization/{turkish,english}/<konu>_l_<dil>.yml`
+   dosyalarına anahtarıyla eklenir (` anahtar: "yazı"`, iki dile de aynı işte):
+   - Düz yazı: `"$menus_news$"`. Değişkenli cümle: `Lang.f("missions_wanted", {"alias": ad})`; ekrana elle çizilen yazıda `Lang.t` / `Lang.tf`.
+   - Cümle parçadan toplanmaz: tek anahtar, adlı değişken. `{who}`, `{n|d}`, Türkçe ek `{who|dat}` (acc/dat/gen/loc/abl), çoğul `{n#day|days}`,
+     cinsiyet `{who?he|she|they}` (kişi `Lang.who(kişi)` ile verilir; yaşam olayının kahramanı için `{me?his|her|their}`).
+   - Anahtarlı yazıya `.to_lower()`, `.capitalize()`, `.split()` uygulanmaz → `Lang.low`, `Lang.cap`, `Lang.head`; içerik karşılaştırması `Lang.src`.
+   - `value_*`: oyun mantığının karşılaştırdığı, kodda Türkçe kalan sözcükler ("öldü", "kaçak"); Türkçesi koddakiyle birebir aynı kalmalı.
+     `legacy_*`: yalnız eski kayıtlar için; yeni kodda kullanılmaz.
+   - Teslimden ve "güncelle"den önce `python tools/loc_check.py` TEMİZ olmalı; oyunu İngilizce açıp yarım çeviri kalmadığına bakılır.
+   - Öbür diller (`localization/german/` …) aynı anahtarları taşır, eksik anahtar İngilizce görünür; yeni yazı eklerken doldurmak zorunlu değil.
+     Durum / eksikler: `python tools/loc_packs.py [klasör]`. İngilizce yazının değişkeni değişirse `loc_check.py` uymayan dilleri gösterir.
+   - Yeni dil: `localization/<dil>/` klasörü + `lang.gd` başındaki dil listeleri (`FOLDER`, `DAHIL`).
 
 22. Blender'dan çıkan HER model malzeme başına tek parça (pencere/çerçeve/kiremit ayrı nesne yasak); ayrı kalan yalnız animasyonlu,
    yaprak/bitki, saydam ve çarpışma. Performansı oyun içinde parça silerek / görünme sınırıyla bina gizleyerek yamama.

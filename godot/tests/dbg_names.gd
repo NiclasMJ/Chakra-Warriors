@@ -55,6 +55,6 @@ func _ready() -> void:
 	r._duel()
 	await get_tree().create_timer(0.3).timeout
 	for e in get_tree().get_nodes_in_group("fighters"):
-		if e is Enemy and String(e.display_name).contains("Mei"):
+		if e is Enemy and Lang.src(String(e.display_name)).contains("Mei"):
 			print("DUEL resident=", r.look.get("gender"), " enemy=", e.look.get("gender"), " hair_same=", e.look.get("hair") == r.look.get("hair"))
 	get_tree().quit()

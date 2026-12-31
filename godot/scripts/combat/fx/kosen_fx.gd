@@ -149,7 +149,7 @@ static func _bind(who: Node3D, t: Node3D) -> void:
 	var fits = Kit.height_of(t) <= MAX_H
 	if fits and t.has_method("apply_status"):
 		t.apply_status("bind", BIND_T)
-		Combat.popup_text(t.global_position + Vector3.UP * (Kit.height_of(t) + 0.3), "Tele dolandı!", Color(0.8, 0.86, 0.95))
+		Combat.popup_text(t.global_position + Vector3.UP * (Kit.height_of(t) + 0.3), "$combat_tangled_wire$", Color(0.8, 0.86, 0.95))
 	Sfx.play("clink", t.global_position + Vector3.UP, 1.7, 0.7)
 	var fire = fits and _katon(who) and _pay(who, FIRE_COST)
 	var s = {"t": 0.0, "burnt": false}
@@ -260,7 +260,7 @@ static func _trap(who: Node3D, pos: Vector3, f: Vector3) -> void:
 			if x.has_method("apply_status"):
 				x.apply_status("bind", 0.8)
 			x.take_hit({"dmg": TRIP_DMG * Kit.tool_mult(who), "knock": 0.0, "kind": "heavy", "attacker": who, "dir": Vector3(v.x, 0, v.z).normalized() if v is Vector3 else f, "tool": "kosen", "melee": true})
-			Combat.popup_text(p + Vector3.UP * (Kit.height_of(x) + 0.3), "Tele takıldı!", Color(0.85, 0.88, 0.95))
+			Combat.popup_text(p + Vector3.UP * (Kit.height_of(x) + 0.3), "$combat_caught_wire$", Color(0.85, 0.88, 0.95))
 			Sfx.play("clink", p, 2.1, 0.8)
 			return true
 		return false

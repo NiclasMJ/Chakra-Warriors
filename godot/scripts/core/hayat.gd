@@ -14,23 +14,23 @@ const GOZ_AD := {"goz_sharingan": "Sharingan", "goz_byakugan": "Byakugan", "goz_
 
 ## iyi yönler / kötü yönler: b = klan bonusuyla aynı anahtarlar (Stats.clan_bonus), m = başlangıç ustalığı, ryo = başlangıç parası
 const TRAITS := {
-	"chakra_buyuk": {"iyi": true, "ad": "Geniş chakra deposu", "etki": "+40 chakra", "b": {"chakra": 40}},
-	"demir_beden": {"iyi": true, "ad": "Demir beden", "etki": "+40 can", "b": {"hp": 40}},
-	"dovuscu": {"iyi": true, "ad": "Doğuştan dövüşçü", "etki": "yakın dövüş +%10", "b": {"melee": 0.10}},
-	"jutsu_deha": {"iyi": true, "ad": "Jutsu dehası", "etki": "jutsu gücü +%8", "b": {"jutsu": 0.08}},
-	"cevik": {"iyi": true, "ad": "Rüzgâr gibi hızlı", "etki": "hız +%6", "b": {"speed": 0.06}},
-	"erken": {"iyi": true, "ad": "Erken gelişen", "etki": "Ninjutsu ve Taijutsu ustalığı 8'den başlar", "m": {"ninjutsu": 8.0, "taijutsu": 8.0}},
-	"kontrol": {"iyi": true, "ad": "Keskin chakra kontrolü", "etki": "Chakra Kontrolü ustalığı 12'den başlar", "m": {"chakra": 12.0}},
-	"zengin": {"iyi": true, "ad": "Varlıklı aile", "etki": "1.500 Ryō ile başlar", "ryo": 1500},
-	"chakra_zayif": {"iyi": false, "ad": "Zayıf chakra", "etki": "-30 chakra", "b": {"chakra": -30}},
-	"hastalikli": {"iyi": false, "ad": "Hastalıklı beden", "etki": "-30 can", "b": {"hp": -30}},
-	"cilik": {"iyi": false, "ad": "Cılız", "etki": "yakın dövüş -%10", "b": {"melee": -0.10}},
-	"daginik": {"iyi": false, "ad": "Dağınık zihin", "etki": "jutsu gücü -%8", "b": {"jutsu": -0.08}},
-	"agir": {"iyi": false, "ad": "Ağır ayaklı", "etki": "hız -%5", "b": {"speed": -0.05}},
-	"borclu": {"iyi": false, "ad": "Borçlu aile", "etki": "parasız başlar", "ryo": 0},
+	"chakra_buyuk": {"iyi": true, "ad": "$family_deep_chakra_reserves$", "etki": "+40 chakra", "b": {"chakra": 40}},
+	"demir_beden": {"iyi": true, "ad": "$family_iron_body$", "etki": "$family_40_health$", "b": {"hp": 40}},
+	"dovuscu": {"iyi": true, "ad": "$family_born_fighter$", "etki": "$family_melee_10$", "b": {"melee": 0.10}},
+	"jutsu_deha": {"iyi": true, "ad": "$family_jutsu_prodigy$", "etki": "$family_jutsu_power_8$", "b": {"jutsu": 0.08}},
+	"cevik": {"iyi": true, "ad": "$family_fast_as_wind$", "etki": "$family_speed_6$", "b": {"speed": 0.06}},
+	"erken": {"iyi": true, "ad": "$family_early_bloomer$", "etki": "$family_ninjutsu_taijutsu_mastery_start_8$", "m": {"ninjutsu": 8.0, "taijutsu": 8.0}},
+	"kontrol": {"iyi": true, "ad": "$family_sharp_chakra_control$", "etki": "$family_chakra_control_mastery_starts_12$", "m": {"chakra": 12.0}},
+	"zengin": {"iyi": true, "ad": "$family_wealthy_family$", "etki": "$family_starts_1_500_ryo$", "ryo": 1500},
+	"chakra_zayif": {"iyi": false, "ad": "$family_weak_chakra$", "etki": "-30 chakra", "b": {"chakra": -30}},
+	"hastalikli": {"iyi": false, "ad": "$family_sickly_body$", "etki": "$family_30_health$", "b": {"hp": -30}},
+	"cilik": {"iyi": false, "ad": "$family_frail$", "etki": "$family_melee_10_2$", "b": {"melee": -0.10}},
+	"daginik": {"iyi": false, "ad": "$family_scattered_mind$", "etki": "$family_jutsu_power_8_2$", "b": {"jutsu": -0.08}},
+	"agir": {"iyi": false, "ad": "$family_heavy_footed$", "etki": "$family_speed_5$", "b": {"speed": -0.05}},
+	"borclu": {"iyi": false, "ad": "$family_indebted_family$", "etki": "$family_starts_no_money$", "ryo": 0},
 }
 const KARSIT := [["chakra_buyuk", "chakra_zayif"], ["demir_beden", "hastalikli"], ["dovuscu", "cilik"], ["jutsu_deha", "daginik"], ["cevik", "agir"], ["zengin", "borclu"]]
-const UZUV_AD := {"arm_l": "Sol kolun olmadan doğdun", "arm_r": "Sağ kolun olmadan doğdun", "leg_l": "Sol bacağın olmadan doğdun", "leg_r": "Sağ bacağın olmadan doğdun"}
+const UZUV_AD := {"arm_l": "$family_born_without_left_arm$", "arm_r": "$family_born_without_right_arm$", "leg_l": "$family_born_without_left_leg$", "leg_r": "$family_born_without_right_leg$"}
 
 
 static func bonus(p: Dictionary, key: String) -> float:
@@ -120,13 +120,13 @@ static func uygula(h: Dictionary) -> void:
 
 static func aile_yazisi(f: Dictionary) -> String:
 	var L = LazyFx.g("Lang")
-	var o: Array = [L.t({"ikisi": "Annen ve baban hayatta.", "babasız": "Baban yok; seni annen büyütüyor.", "annesiz": "Annen yok; seni baban büyütüyor.", "yetim": "Yetimsin."}[String(f["ev"])])]
+	var o: Array = [L.t({"ikisi": "$family_both_parents_alive$", "babasız": "$family_have_no_father_mother_raises$", "annesiz": "$family_have_no_mother_father_raises$", "yetim": "$family_orphan$"}[String(f["ev"])])]
 	if String(f["care"]) != "":
-		o.append(L.t("Sana %s bakıyor.") % L.t(String(Kin.CARE[String(f["care"])][2])))
+		o.append(Lang.tf("family_looks_after", {"care": L.t(String(Kin.CARE[String(f["care"])][2]))}))
 	var n: int = (f["sib"] as Array).size()
-	o.append(L.t("Kardeşin yok.") if n == 0 else L.t("Bir kardeşin var.") if n == 1 else L.t("%d kardeşin var.") % n)
+	o.append(L.t("$family_have_no_siblings$") if n == 0 else L.t("$family_have_one_sibling$") if n == 1 else Lang.tf("family_have_siblings", {"n": n}))
 	var evde: int = n + (2 if f["ev"] == "ikisi" else 1 if f["ev"] != "yetim" else (1 if String(f["care"]) != "" else 0))
-	o.append(L.t("Evde sen dahil %d kişi.") % (evde + 1))
+	o.append(Lang.tf("family_people_home_included", {"n": (evde + 1)}))
 	return " ".join(PackedStringArray(o))
 
 
@@ -159,38 +159,38 @@ static func ac(main: Node, h: Dictionary = {}) -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		r.add_child(b)
 		v.add_child(r)
-	v.add_child(UI.label(L.t("HAYATIN"), 15, Color(1.0, 0.62, 0.2), HORIZONTAL_ALIGNMENT_LEFT, true))
+	v.add_child(UI.label(L.t("$family_life$"), 15, Color(1.0, 0.62, 0.2), HORIZONTAL_ALIGNMENT_LEFT, true))
 	var cn: String = ClanWorld.clan_name(h["clan"]) if h["clan"] != "none" else ""
 	v.add_child(UI.label(("%s %s" % [cn, h["name"]]).strip_edges(), 40, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, true))
-	satir.call("Cinsiyet", L.t("Kız") if h["gender"] == "f" else L.t("Erkek"), UI.CREAM)
+	satir.call("$menus_gender$", L.t("$family_girl$") if h["gender"] == "f" else L.t("$menus_male$"), UI.CREAM)
 	satir.call("Köy", L.t(String(Game.village(h["village"]).get("name", h["village"]))), UI.CREAM)
-	satir.call("Klan", cn if cn != "" else L.t("Klansız"), UI.CREAM)
+	satir.call("$menus_clan_2$", cn if cn != "" else L.t("$clans_none_name$"), UI.CREAM)
 	satir.call("Chakra doğası", String(h["element"]).capitalize().replace("Futon", "Fūton"), UI.CREAM)
-	var kg: String = L.t("Yok")
+	var kg: String = L.t("$clans_none_kg$")
 	if h["soy"] != "":
 		kg = L.t(String(LazyFx.g("KgPaths").SOY[h["soy"]]["name"]))
 	elif h["clan"] != "none":
 		var c: Dictionary = Data.clans[h["clan"]]
 		if c.has("kg_natures"):
-			kg = L.t("Klanının kanında")
-	satir.call("Kekkei genkai", kg, UI.GOLD if kg != L.t("Yok") else UI.CREAM)
+			kg = L.t("$family_clans_blood$")
+	satir.call("Kekkei genkai", kg, UI.GOLD if kg != L.t("$clans_none_kg$") else UI.CREAM)
 	var gz: String = String(h.get("goz", ""))
-	var gy: String = L.t("Sıradan")
+	var gy: String = L.t("$menus_common$")
 	if gz != "":
 		gy = String(GOZ_AD[gz])
 		if gz == "goz_sharingan":
-			gy += " " + (L.t("(üç tomoe)") if int(h["goz_lv"]) >= 3 else L.t("(bir tomoe)"))
-	satir.call("Gözlerin", gy, UI.GOLD if gz != "" else UI.CREAM)
-	satir.call("Aile", aile_yazisi(h["aile"]), UI.CREAM)
-	satir.call("Kuyruklu canavar", L.t("İçine mühürlü: %s") % String(LazyFx.g("BeastModels").INFO[h["jin"]]["name"]) if h["jin"] != "" else L.t("Yok"), UI.GOLD if h["jin"] != "" else UI.CREAM)
-	satir.call("Beden", L.t(String(UZUV_AD[h["uzuv"]])) if h["uzuv"] != "" else L.t("Sağlam"), Color(1.0, 0.45, 0.4) if h["uzuv"] != "" else UI.CREAM)
+			gy += " " + (L.t("$family_three_tomoe$") if int(h["goz_lv"]) >= 3 else L.t("$family_one_tomoe$"))
+	satir.call("$family_eyes$", gy, UI.GOLD if gz != "" else UI.CREAM)
+	satir.call("$family_family_2$", aile_yazisi(h["aile"]), UI.CREAM)
+	satir.call("$family_tailed_beast$", Lang.tf("family_sealed_inside", {"who": String(LazyFx.g("BeastModels").INFO[h["jin"]]["name"])}) if h["jin"] != "" else L.t("$clans_none_kg$"), UI.GOLD if h["jin"] != "" else UI.CREAM)
+	satir.call("Beden", L.t(String(UZUV_AD[h["uzuv"]])) if h["uzuv"] != "" else L.t("$family_healthy$"), Color(1.0, 0.45, 0.4) if h["uzuv"] != "" else UI.CREAM)
 	v.add_child(UI.spacer(0, 8, false))
 	for t in h["traits"]:
 		var d: Dictionary = TRAITS[t]
-		satir.call("İyi yönün" if d["iyi"] else "Kötü yönün", "%s  (%s)" % [L.t(String(d["ad"])), L.t(String(d["etki"]))], Color(0.55, 0.9, 0.5) if d["iyi"] else Color(1.0, 0.55, 0.45))
+		satir.call("$family_strength$" if d["iyi"] else "$family_flaw$", "%s  (%s)" % [L.t(String(d["ad"])), L.t(String(d["etki"]))], Color(0.55, 0.9, 0.5) if d["iyi"] else Color(1.0, 0.55, 0.45))
 	v.add_child(UI.spacer(0, 14, false))
 	var alt: HBoxContainer = UI.hbox(12)
 	v.add_child(alt)
-	alt.add_child(UI.button(L.t("Yeniden Doğ"), func(): ac(main), 240))
-	alt.add_child(UI.button(L.t("Bu Hayatı Yaşa"), func(): main.start_life(h), 240))
-	alt.add_child(UI.button(L.t("Geri"), func(): LazyFx.g("Menus").main_menu(main), 160))
+	alt.add_child(UI.button(L.t("$family_reroll$"), func(): ac(main), 240))
+	alt.add_child(UI.button(L.t("$family_live_life$"), func(): main.start_life(h), 240))
+	alt.add_child(UI.button(L.t("$menus_back_2$"), func(): LazyFx.g("Menus").main_menu(main), 160))

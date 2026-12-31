@@ -59,7 +59,7 @@ static func _build(b: Builder, f: Dictionary, rng: RandomNumberGenerator) -> voi
 		"teahouse":  # çay evi / mola yeri
 			var fo = Builder.rot(0, -4.6, yaw)
 			RB.put(b, "konoha:konoha_teahouse", x, n, yaw)
-			b.interact(Vector3(x + fo.x, g, n + fo.y), 5, "teahouse", "[F] Çay evi: mola ver (20 Ryō, can + chakra dolar)")
+			b.interact(Vector3(x + fo.x, g, n + fo.y), 5, "teahouse", "$places_f_tea_house_take_break$")
 		"bridge":  # nehir üstü ahşap kemer köprü
 			var wood = Color(0.55, 0.38, 0.24)
 			var L = 46.0

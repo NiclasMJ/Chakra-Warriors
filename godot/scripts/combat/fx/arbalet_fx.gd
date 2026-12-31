@@ -459,7 +459,7 @@ static func strike(who: Node3D, i: int, dmg: float) -> void:
 	if Game.now() < float(who.get_meta("arb_ready", 0.0)) or (rig != null and rig.c < 0.95):
 		Sfx.play("click", from, 0.6, 0.7)   # boş: yalnız tetik tıkırtısı
 		if who is Player:
-			Combat.popup_text(who.global_position + Vector3.UP * 2.1, "Kurulu değil", Color(0.85, 0.82, 0.7))
+			Combat.popup_text(who.global_position + Vector3.UP * 2.1, "$combat_not_set_up$", Color(0.85, 0.82, 0.7))
 		return
 	var tg = U.target_of(who)
 	var aim = U.aim_at(who, tg)

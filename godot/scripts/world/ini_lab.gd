@@ -67,14 +67,14 @@ static func tara() -> void:
 	var f := hedef()
 	if f != null and not f.has_meta("ini_yazi"):
 		f.set_meta("ini_yazi", true)
-		Combat.popup_text(f.global_position + Vector3.UP * 1.2, T("[F] Bedeni ine gönder"), RENK)
+		Combat.popup_text(f.global_position + Vector3.UP * 1.2, T("$places_send_body_den$"), RENK)
 
 
 static func al(f: Node3D) -> void:
 	if Eyes_pein(f):   # Rinnegan sahibi: iki kullanım da mümkün, seçim oyuncunun
-		Hud.dialog(T("Bu beden"), T("Bedeni Pein yolu için mi alacaksın, yoksa inin tabakhanesine mi göndereceksin?"), [
-			{"label": T("Kara alıcı sapla"), "cb": func(): LazyFx.g("SixPaths").take(f)},
-			{"label": T("İne gönder"), "cb": func(): gonder(f)}])
+		Hud.dialog(T("$places_body$"), T("$places_will_take_body_path_pain_send$"), [
+			{"label": T("$places_drive_black_receiver$"), "cb": func(): LazyFx.g("SixPaths").take(f)},
+			{"label": T("$places_send_den$"), "cb": func(): gonder(f)}])
 		return
 	gonder(f)
 
@@ -101,7 +101,7 @@ static func gonder(f: Node3D) -> void:
 	tw.tween_interval(0.35)
 	tw.tween_property(f, "scale", Vector3.ONE * 0.02, 0.4).set_ease(Tween.EASE_IN)
 	tw.tween_callback(f.queue_free)
-	Hud.msg(T("%s ine gönderildi (%d / %d). Tabakhanedeki dikiş masasında deneyebilirsin.") % [String(f.display_name), (kayit()["beden"] as Array).size(), EN_COK], RENK, 5.0)
+	Hud.msg(Lang.tf("places_sent_den_can_work_body_stitching", {"display_name": String(f.display_name), "n": (kayit()["beden"] as Array).size(), "n2": EN_COK}), RENK, 5.0)
 	Game.save_soon()
 
 
@@ -115,7 +115,7 @@ static func kur(it: Interiors) -> void:
 	it.lamp(MASA.x, 2.5, MASA.y - YilanIni.KAY, Color(0.94, 0.89, 1.0), 1.7, 5.0, false)
 	if not LegendPaths.sahip():
 		return
-	it.act(MASA.x, MASA.y - YilanIni.KAY, 2.2, "path_mentor", "[F] Dikiş masası", {"path": "yilan", "lab": true})
+	it.act(MASA.x, MASA.y - YilanIni.KAY, 2.2, "path_mentor", "$places_stitching_table$", {"path": "yilan", "lab": true})
 	_asilar(it)
 
 
@@ -144,27 +144,27 @@ static func ac() -> void:
 		return
 	var L: Array = kayit()["beden"]
 	if L.is_empty():
-		Hud.dialog(T("Dikiş Masası"), T("Kancalar boş. Dışarıda yendiğin bir ninjanın bedenine yaklaşıp [F] ile ine gönderirsen, burada bildiği tekniklerden birini çözmeyi deneyebilirsin."), [])
+		Hud.dialog(T("$places_stitching_table_2$"), T("$places_hooks_empty_defeat_ninja_outside_walk$"), [])
 		return
 	var op := []
 	for b in L:
-		op.append({"label": T("%s (Güç %d)") % [b["name"], int(b["level"])], "cb": func(): _beden(b)})
-	Hud.dialog(T("Dikiş Masası"), T("Sarılı bedenler sırasını bekliyor. Hangisini masaya yatıracaksın?"), op)
+		op.append({"label": Lang.tf("menus_power_7", {"who": b["name"], "level": int(b["level"])}), "cb": func(): _beden(b)})
+	Hud.dialog(T("$places_stitching_table_2$"), T("$places_wrapped_bodies_wait_their_turn_which$"), op)
 
 
 static func _beden(b: Dictionary) -> void:
 	var a = str_to_var(String(b["arch"]))
 	var tk: Array = teknikler(a) if a is Dictionary else []
-	var gom := {"label": T("Bedeni göm"), "cb": func():
+	var gom := {"label": T("$places_bury_body$"), "cb": func():
 		(kayit()["beden"] as Array).erase(b)
 		_asilar(Interiors.inst)
 		Game.save_soon()}
 	if tk.is_empty():
-		Hud.dialog(String(b["name"]), T("Bu bedende çözebileceğin yeni bir teknik kalmamış."), [gom])
+		Hud.dialog(String(b["name"]), T("$places_there_no_new_technique_left_unravel$"), [gom])
 		return
 	var ad := ", ".join(tk.map(func(j): return String(Data.jutsu[j]["name"]).split(" (")[0]))
-	Hud.dialog(String(b["name"]), T("Bedende izi kalan teknikler: %s\n\nChakranı dikişten geçirip birini parşömene çekeceksin. Tutma ihtimali %%%d. Tutmazsa beden kendi chakrasıyla ayaklanır ve kuyudan dışarı kaçar.") % [ad, int(round(ihtimal(b) * 100.0))], [
-		{"label": T("Dikişe başla (chakranın %%%d'ı)") % int(BEDEL * 100.0), "cb": func(): dene(b)}, gom])
+	Hud.dialog(String(b["name"]), Lang.tf("places_techniques_still_traced_body_will_thread", {"who": ad, "n": int(round(ihtimal(b) * 100.0))}), [
+		{"label": Lang.tf("places_start_stitching_chakra", {"ryo": int(BEDEL * 100.0)}), "cb": func(): dene(b)}, gom])
 
 
 ## zorla: -1 zar, 0 başarısız, 1 başarılı (yalnız test)
@@ -174,7 +174,7 @@ static func dene(b: Dictionary, zorla := -1) -> void:
 	if _mesgul or pl == null or I == null or I.inside != "snake_lab":
 		return
 	if pl.chakra < pl.max_chakra * BEDEL:
-		Hud.msg(T("Dikiş için yeterli chakran yok."), Color(1, 0.6, 0.4))
+		Hud.msg(T("$places_dont_have_enough_chakra_stitching$"), Color(1, 0.6, 0.4))
 		return
 	var a = str_to_var(String(b["arch"]))
 	if not a is Dictionary:
@@ -226,9 +226,9 @@ static func dene(b: Dictionary, zorla := -1) -> void:
 		var jid: String = tk.pick_random()
 		LazyFx.g("JutsuCalisma").parsomen_ekle(esya(jid))
 		Sfx.play("levelup", null, 0.8)
-		Hud.banner(T("DİKİŞ TUTTU"), T("%s parşömene geçti: çantandan açıp çalış") % String(Data.jutsu[jid]["name"]), RENK)
+		Hud.banner(T("$places_stitches_held$"), Lang.tf("places_now_scroll_open_bag_practice", {"who": String(Data.jutsu[jid]["name"])}), RENK)
 		return
-	Hud.banner(T("DİKİŞ ATTI"), T("Denek ipleri kopardı, kuyudan yukarı kaçıyor!"), Color(1.0, 0.55, 0.4))
+	Hud.banner(T("$places_stitches_tore$"), T("$places_subject_broke_threads_fleeing_up_well$"), Color(1.0, 0.55, 0.4))
 	var kp: Dictionary = I.door
 	var dis: Vector3 = (kp.get("out", kp["pos"]) - kp["pos"]) * Vector3(1, 0, 1)
 	await I.exit()
@@ -283,7 +283,7 @@ static func denek(a: Dictionary, b: Dictionary, dis: Vector3) -> Node3D:
 	if pl == null:
 		return null
 	a = a.duplicate(true)
-	a["name"] = T("Dikilmiş Denek")
+	a["name"] = T("$places_stitched_subject$")
 	a["respawn"] = false
 	a["no_world"] = true
 	a["xp"] = 0

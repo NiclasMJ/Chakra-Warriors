@@ -36,14 +36,14 @@ static func ac(vid: String, tur: String) -> void:
 		return
 	var a := _ac("%s — %s" % [T(String(K.TUR[tur]["ad"])), WorldPeople.vname(vid)], 760)
 	var v: VBoxContainer = a[1]
-	v.add_child(U.label(T("Devren satılık dükkân"), 19, U.GOLD, HORIZONTAL_ALIGNMENT_LEFT, true))
-	var m: Label = U.label(T("Sahibi köyden ayrılıyor, dükkânını güvendiği birine bırakmak istiyor. Tezgâhtar kalır, kazanç senin olur."), 17, U.CREAM)
+	v.add_child(U.label(T("$misc_shop_sale$"), 19, U.GOLD, HORIZONTAL_ALIGNMENT_LEFT, true))
+	var m: Label = U.label(T("$misc_owner_leaving_village_wants_pass_shop$"), 17, U.CREAM)
 	m.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	m.custom_minimum_size = Vector2(690, 0)
 	v.add_child(m)
-	v.add_child(_satir("Bedel", "%d Ryō" % K.bedel(vid, tur)))
-	v.add_child(_satir("Günlük kazanç", T("yaklaşık %d Ryō") % int(K.gelir({"vid": vid, "tur": tur}))))
-	v.add_child(_satir("Cebindeki para", "%d Ryō" % int(Game.profile.get("ryo", 0))))
+	v.add_child(_satir("$misc_price$", "%d Ryō" % K.bedel(vid, tur)))
+	v.add_child(_satir("$misc_daily_earnings$", Lang.tf("misc_about_ryo", {"n": int(K.gelir({"vid": vid, "tur": tur}))})))
+	v.add_child(_satir("$misc_money$", "%d Ryō" % int(Game.profile.get("ryo", 0))))
 	var nd: String = K.neden_alinmaz(vid, tur)
 	if nd != "":
 		var n: Label = U.label(nd, 16, Color(1, 0.65, 0.5))
@@ -52,9 +52,9 @@ static func ac(vid: String, tur: String) -> void:
 		v.add_child(n)
 	var h: HBoxContainer = U.hbox(14)
 	v.add_child(h)
-	h.add_child(U.button(T("Vazgeç"), func(): Hud.close_dialog(), 200))
+	h.add_child(U.button(T("$beasts_cancel$"), func(): Hud.close_dialog(), 200))
 	h.add_child(U.spacer())
-	var b: Button = U.primary(T("Satın al"), func():
+	var b: Button = U.primary(T("$menus_buy$"), func():
 		if K.al(vid, tur):
 			_sahip(k), 260)
 	b.disabled = nd != ""
@@ -84,25 +84,25 @@ static func _sahip(k: String) -> void:
 	var a := _ac(K.ad(r), 860)
 	var v: VBoxContainer = a[1]
 	var kp: String = K.kapali(r)
-	v.add_child(_satir("Durum", T(kp) if kp != "" else (T("Haraççılar dadanmış") if not (r["dert"] as Dictionary).is_empty() else T("Müşteri alıyor")), Color(1, 0.65, 0.5) if kp != "" or not (r["dert"] as Dictionary).is_empty() else Color(0.7, 0.95, 0.65)))
-	v.add_child(_satir("Kasadaki para", "%d Ryō" % int(r["kasa"])))
-	v.add_child(_satir("Bugüne dek kazandırdığı", "%d Ryō" % int(r["toplam"])))
-	v.add_child(M._arrow_row("Fiyatlar", K.FIYAT.map(func(x): return T(x)), int(r["fiyat"]), func(i: int):
+	v.add_child(_satir("$menus_status$", T(kp) if kp != "" else (T("$misc_preyed_extortionists$") if not (r["dert"] as Dictionary).is_empty() else T("$misc_open_business$")), Color(1, 0.65, 0.5) if kp != "" or not (r["dert"] as Dictionary).is_empty() else Color(0.7, 0.95, 0.65)))
+	v.add_child(_satir("$misc_till$", "%d Ryō" % int(r["kasa"])))
+	v.add_child(_satir("$misc_earned_so_far$", "%d Ryō" % int(r["toplam"])))
+	v.add_child(M._arrow_row("$misc_prices$", K.FIYAT.map(func(x): return T(x)), int(r["fiyat"]), func(i: int):
 		r["fiyat"] = i
 		Game.save_soon()))
-	var fn: Label = U.label(T("Ucuz: az kazanır, köyde sevilirsin. Pahalı: yalnız ünlü ve itibarlı bir sahibin dükkânı bu fiyata dolar."), 14, U.MUTED)
+	var fn: Label = U.label(T("$misc_cheap_earns_less_but_village_likes$"), 14, U.MUTED)
 	fn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fn.custom_minimum_size = Vector2(790, 0)
 	v.add_child(fn)
-	for rol in [["yon", "İşletmeci", "kazancı her gün sana yollar, dükkânı daha iyi işletir"], ["kor", "Koruma", "hırsızı ve haraççıyı kapıda karşılar"]]:
+	for rol in [["yon", "$misc_manager$", "$misc_sends_earnings_every_day_runs_shop$"], ["kor", "$misc_guard$", "$misc_meets_burglars_extortionists_door$"]]:
 		v.add_child(_eleman(k, r, rol))
-	v.add_child(U.label(T("Defter"), 15, U.GOLD, HORIZONTAL_ALIGNMENT_LEFT, true))
+	v.add_child(U.label(T("$misc_ledger$"), 15, U.GOLD, HORIZONTAL_ALIGNMENT_LEFT, true))
 	var df: Array = (r["defter"] as Array).slice(0, 5)
 	var bg := int(Aging.clock() / K.GUN)
 	for e in df:
 		var g: int = bg - int(e[0])
 		var h: HBoxContainer = U.hbox(10)
-		var z: Label = U.label(T("bugün") if g <= 0 else (T("dün") if g == 1 else T("%d gün önce") % g), 14, U.MUTED)
+		var z: Label = U.label(T("$world_today$") if g <= 0 else (T("$misc_yesterday$") if g == 1 else Lang.tf("world_d_ago", {"n": g})), 14, U.MUTED)
 		z.custom_minimum_size = Vector2(120, 0)
 		h.add_child(z)
 		var m: Label = U.label(String(e[1]), 15, U.CREAM)
@@ -114,12 +114,12 @@ static func _sahip(k: String) -> void:
 		v.add_child(h)
 	var alt: HBoxContainer = U.hbox(14)
 	v.add_child(alt)
-	alt.add_child(U.button(T("Dükkânı sat (%d Ryō)") % int(K.bedel(String(r["vid"]), String(r["tur"])) * 0.7), func():
-		Hud.dialog(K.ad(r), T("Dükkânı satmak istediğine emin misin? Elemanların işsiz kalır."), [
-			{"label": T("Sat"), "cb": func(): K.sat(k)},
-			{"label": T("Vazgeç"), "cb": func(): _sahip(k)}]), 300))
+	alt.add_child(U.button(Lang.tf("misc_sell_shop_ryo", {"ryo": int(K.bedel(String(r["vid"]), String(r["tur"])) * 0.7)}), func():
+		Hud.dialog(K.ad(r), T("$misc_sure_want_sell_shop_staff_will$"), [
+			{"label": T("$misc_sell$"), "cb": func(): K.sat(k)},
+			{"label": T("$beasts_cancel$"), "cb": func(): _sahip(k)}]), 300))
 	alt.add_child(U.spacer())
-	var b: Button = U.primary(T("Kasayı al (%d Ryō)") % int(r["kasa"]) if burada else T("Kasa dükkânda alınır"), func():
+	var b: Button = U.primary(Lang.tf("misc_empty_till_ryo", {"n": int(r["kasa"])}) if burada else T("$misc_till_collected_shop$"), func():
 		K.kasa_al(r)
 		_sahip(k), 320)
 	b.disabled = not burada or int(r["kasa"]) <= 0
@@ -148,12 +148,12 @@ static func _eleman(k: String, r: Dictionary, rol: Array) -> Control:
 		var nm: Label = U.label(String(f["name"]), 18, U.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true)
 		nm.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		y.add_child(nm)
-		y.add_child(U.label(T("Güç %d") % K.guc(fid) + "  ·  " + T("günlük %d Ryō") % K.ucret(fid, String(rol[0])) + ("" if F.available(f) else "  ·  " + T("şu an çalışamıyor")), 14, U.MUTED))
-		h.add_child(U.button(T("İşten çıkar"), func():
+		y.add_child(U.label(Lang.tf("menus_power_4", {"level": K.guc(fid)}) + "  ·  " + Lang.tf("misc_ryo_day", {"ryo": K.ucret(fid, String(rol[0]))}) + ("" if F.available(f) else "  ·  " + T("$misc_cant_work_right_now$")), 14, U.MUTED))
+		h.add_child(U.button(T("$misc_dismiss$"), func():
 			K.cikar(k, String(rol[0]))
 			F.add_bond(fid, -6)
 			_sahip(k), 180))
-	h.add_child(U.button(T("Eleman tut") if f.is_empty() else T("Değiştir"), func(): _aday(k, r, rol), 180))
+	h.add_child(U.button(T("$misc_hire$") if f.is_empty() else T("$akatsuki_change$"), func(): _aday(k, r, rol), 180))
 	return c
 
 
@@ -162,10 +162,10 @@ static func _aday(k: String, r: Dictionary, rol: Array) -> void:
 	var U = LazyFx.g("UI")
 	var F = LazyFx.g("Friends")
 	var l: Array = K.adaylar(String(r["vid"]), String(rol[0]))
-	var a := _ac(T("%s arıyorsun") % T(String(rol[1])), 760)
+	var a := _ac(Lang.tf("misc_hiring", {"rol": T(String(rol[1]))}), 760)
 	var v: VBoxContainer = a[1]
 	if l.is_empty():
-		v.add_child(U.label(T("Bu köyde şu an iş arayan yok. Tanıdıklarınla bağını 25'e çıkar ya da yarın yine bak."), 17, U.MUTED))
+		v.add_child(U.label(T("$misc_nobody_village_looking_work_right_now$"), 17, U.MUTED))
 	var sv: VBoxContainer = LazyFx.g("Menus")._scroll(v, 700, minf(520.0, l.size() * 92.0 + 8.0))
 	for o in l:
 		var ad: Dictionary = o
@@ -181,21 +181,21 @@ static func _aday(k: String, r: Dictionary, rol: Array) -> void:
 		var nm: Label = U.label(String(ad["ad"]), 18, U.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true)
 		nm.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		y.add_child(nm)
-		y.add_child(U.label("%s  ·  %s  ·  %s" % [ad["not"], T("Güç %d") % int(ad["guc"]), T("günlük %d Ryō") % int(ad["ucret"])], 14, U.MUTED))
-		h.add_child(U.primary(T("İşe al"), func():
+		y.add_child(U.label("%s  ·  %s  ·  %s" % [ad["not"], Lang.tf("menus_power_4", {"level": int(ad["guc"])}), Lang.tf("misc_ryo_day", {"ryo": int(ad["ucret"])})], 14, U.MUTED))
+		h.add_child(U.primary(T("$misc_hire_2$"), func():
 			K.ise_al(k, String(rol[0]), ad)
 			_sahip(k), 160))
-	v.add_child(U.button(T("Geri"), func(): _sahip(k), 200, "arrow"))
+	v.add_child(U.button(T("$menus_back_2$"), func(): _sahip(k), 200, "arrow"))
 
 
 ## Evdeki masa: bütün dükkânların
 static func liste() -> void:
 	var K = LazyFx.g("Mulk")
 	var U = LazyFx.g("UI")
-	var a := _ac(T("Mülklerin"), 860)
+	var a := _ac(T("$misc_properties$"), 860)
 	var v: VBoxContainer = a[1]
 	if K.hepsi().is_empty():
-		var m: Label = U.label(T("Henüz bir dükkânın yok. Köylerdeki çay evi, eczane, terzi, parşömenci, silahçı ve hanların kapı yanındaki ilan panosundan devralabilirsin."), 17, U.MUTED)
+		var m: Label = U.label(T("$misc_dont_own_shop_yet_can_take$"), 17, U.MUTED)
 		m.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		m.custom_minimum_size = Vector2(790, 0)
 		v.add_child(m)
@@ -213,12 +213,12 @@ static func liste() -> void:
 		h.add_child(y)
 		y.add_child(U.label(K.ad(r), 18, U.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
 		var dr: String = K.kapali(r)
-		y.add_child(U.label("%s  ·  %s" % [T("Kasa: %d Ryō") % int(r["kasa"]), T(dr) if dr != "" else (T("Haraççılar dadanmış") if not (r["dert"] as Dictionary).is_empty() else T("Müşteri alıyor"))], 14, U.MUTED))
-		h.add_child(U.button(T("Defterini aç"), func(): _sahip(kk), 190))
-		h.add_child(U.button(T("Haritada göster"), func():
+		y.add_child(U.label("%s  ·  %s" % [Lang.tf("misc_till_ryo", {"n": int(r["kasa"])}), T(dr) if dr != "" else (T("$misc_preyed_extortionists$") if not (r["dert"] as Dictionary).is_empty() else T("$misc_open_business$"))], 14, U.MUTED))
+		h.add_child(U.button(T("$misc_open_ledger$"), func(): _sahip(kk), 190))
+		h.add_child(U.button(T("$family_show_map$"), func():
 			var q: Vector3 = K.kapi(r)
 			if q != Vector3.INF:
 				Game.profile["waypoint"] = [q.x, q.y, q.z, K.ad(r)]
 				Game.profile["track"] = "waypoint"
-				Hud.msg(T("Haritada işaretlendi: %s") % K.ad(r), Color(1, 0.88, 0.6), 4.0)
+				Hud.msg(Lang.tf("friends_marked_map", {"who": K.ad(r)}), Color(1, 0.88, 0.6), 4.0)
 			Hud.close_dialog(), 210))

@@ -409,7 +409,7 @@ static func bakujin_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 4.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Bakujin: dokunacak kadar yakın hedef yok", Color(0.85, 0.1, 0.12))
+			Hud.msg("$combat_bakujin_no_target_close_enough$", Color(0.85, 0.1, 0.12))
 		return
 	pj.busy(c, 0.6)
 	var id = "bakujin_no_jutsu"
@@ -427,7 +427,7 @@ static func bakujin_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 		x.take_hit(pj.inf(cc, id, 0.3, {"knock": 0.0, "kind": "light", "hitstop": 0.04, "pierce_guard": true}))
 		x.set_meta("bakujin_by", cc.get_instance_id())
 		x.set_meta("bakujin_until", Time.get_ticks_msec() + 12000)
-		Combat.popup_text(x.global_position + UP * 2.6, "Zehirli chakra!", Color(0.7, 0.1, 0.25))
+		Combat.popup_text(x.global_position + UP * 2.6, "$combat_poisonous_chakra$", Color(0.7, 0.1, 0.25))
 		Sfx.play("seal", x.global_position, 1.2)
 		var h = I.boy(x)
 		var y = I.yon2(cc.global_position - x.global_position)
@@ -460,7 +460,7 @@ static func bakujin_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 		if i < 3 or not bleeding:
 			return
 		fired["v"] = true
-		Combat.popup_text(x.global_position + UP * 2.6, "Kan tetikledi!", Color(0.2, 0.0, 0.05))
+		Combat.popup_text(x.global_position + UP * 2.6, "$combat_blood_triggered$", Color(0.2, 0.0, 0.05))
 		if is_instance_valid(iz["n"]):
 			iz["n"].queue_free()
 		pj.st(x, "bind", 0.75)

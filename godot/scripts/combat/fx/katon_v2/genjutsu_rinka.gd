@@ -121,7 +121,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 		_yanilsama(pj, c, tt, v)
 	# --- oynanış (eski kayıttan birebir)
 	pj.st(tt, "stun", 3.0)
-	Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "Korku!", Color(1, 0.6, 0.2))
+	Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "$combat_fear$", Color(1, 0.6, 0.2))
 	Sfx.play("fire", tt.global_position, 0.6)
 	Sfx.play("roar", tt.global_position, 1.2)
 

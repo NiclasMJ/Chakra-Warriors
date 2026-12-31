@@ -185,7 +185,7 @@ static func baika(pj, c: Node3D, _t: Node3D) -> void:
 	if c is Player:
 		c.combat.modes.set_size(3.0, 20.0)
 		Buffs.add("baika", 20.0, {"melee": 1.45, "speed": 0.85, "armor": 0.85, "reach": 2.2})
-		Hud.msg("Baika no Jutsu! (20 sn dev)", Color(1, 0.8, 0.5))
+		Hud.msg("$combat_baika_no_jutsu_20_giant$", Color(1, 0.8, 0.5))
 		var m = c.model
 		var son: Vector3 = m.scale
 		var ov = Y._ov(c)
@@ -395,12 +395,12 @@ static func chodan_bakugeki(pj, c: Node3D, t: Node3D) -> void:
 	var in_mode = (c is Player and Buffs.has("cho_modo")) or (not (c is Player) and c.get("buffs") != null and c.buffs.has("cho_modo"))
 	if not in_mode:
 		if c is Player:
-			Hud.msg("Chōdan Bakugeki yalnız Kelebek Modu'nda (Chō Mōdo) yapılır.", Color(0.6, 0.8, 1.0))
+			Hud.msg("$combat_chodan_bakugeki_can_only_be$", Color(0.6, 0.8, 1.0))
 		return
 	if c is Player and Buffs.has("hap_togarashi"):
 		pj.after(1.4, func():
 			Buffs.remove("cho_modo")
-			Hud.msg("Kanatlardaki bütün chakra yumrukta tükendi.", Color(0.6, 0.8, 1.0)))
+			Hud.msg("$combat_all_chakra_wings_was_spent$", Color(0.6, 0.8, 1.0)))
 	var at = pj.gp(Jutsu._aim_ground(c, t, 8.0, 18.0))
 	var kn = c.get_meta("cho_kanat") if c.has_meta("cho_kanat") else null
 	if not is_instance_valid(kn):
@@ -528,7 +528,7 @@ static func cho_modo(pj, c: Node3D, _t: Node3D) -> void:
 		var s = 1.0 if randf() < 0.5 else -1.0
 		var q = I.kemik(c, "UpperChest", 0.75) + back * randf_range(0.3, 0.8) + back.cross(UP) * s * randf_range(0.7, 1.6) + UP * randf_range(0.2, 1.6)
 		I.sac(pj, I.yaprak_mesh(), chakra_renk(c), q, 2, 0.5, 1.2, 0.05, {"dus": 0.8}))
-	Hud.msg("Chō Mōdo! Kalorilerin yanıyor", Color(0.6, 0.8, 1.0))
+	Hud.msg("$clans_cho_modo_calories_burning$", Color(0.6, 0.8, 1.0))
 
 
 ## Kalori yanmış beden (kanon: Kelebek Modu'nda kullanan incelir): bel ve göğüs kesiti daralır, kol / bacak incelir; baş ve eller aynı
@@ -567,7 +567,7 @@ static func daburu_nikudan_sensha(pj, c: Node3D, t: Node3D) -> void:
 			partner = f
 	if partner == null:
 		if c is Player:
-			Hud.msg("Daburu Nikudan Sensha iki kişilik tekniktir: yakında bir ortak (takım arkadaşı, gölge klon, çağrı) olmalı.", Color(1.0, 0.7, 0.4))
+			Hud.msg("$combat_daburu_nikudan_sensha_two_person$", Color(1.0, 0.7, 0.4))
 		return
 	pj.busy(c, 1.6)
 	var tt = pj.tg(c, t, 24.0)

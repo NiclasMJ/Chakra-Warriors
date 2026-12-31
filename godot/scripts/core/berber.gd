@@ -10,21 +10,21 @@ const OTURAK := 0.50                   # oturağın üstü (m)
 const AD := {"konoha": "Sōji", "suna": "Sunao", "kiri": "Minamo", "kumo": "Haruyo", "iwa": "Gonta", "ame": "Shizuku", "kusa": "Kusabue", "taki": "Nagare",
 	"oto": "Neiro", "shimo": "Fuyuki", "yu": "Yukemura", "tani": "Sawano", "nami": "Isohiko", "tetsu": "Kanetsugu", "uzushio": "Uzuha"}
 const SELAM := {
-	"konoha": "Hoş geldin. Dün bir genin saçında kunai unutmuş; seninki daha kolay görünüyor.",
-	"suna": "Gel, otur. Önce kumu silkeleyelim, sonra saça bakarız.",
-	"kiri": "Sis saçı ağırlaştırır. Otur da hafifletelim.",
-	"kumo": "Bu yükseklikte kötü kesilmiş saç gözüne girer. Bana bırak.",
-	"iwa": "Taş ustası babamdı, ben saçı yontuyorum. Otur.",
-	"ame": "Islanmış yine. Merak etme, burada herkes ıslak gelir.",
-	"kusa": "Saç da ot gibidir; doğru yerden kesersen güzel çıkar.",
-	"taki": "Şelalenin sesinden seni duymadım. Otur, bir bakalım.",
-	"oto": "Makasın sesini dinle. İyi kesimin ritmi vardır.",
-	"shimo": "Kapıyı kapat, soğuk giriyor. Kulaklarını açıkta bırakmam, korkma.",
-	"yu": "Kaplıcadan mı geliyorsun? Saç yumuşamış, tam vakti.",
-	"tani": "Vadinin rüzgârı kaç düğüm atmış böyle... Otur.",
-	"nami": "Tuzlu su saçı yakar. Haftada bir uğra derim.",
-	"tetsu": "Burada bıçaklar kılıç, makaslar da kılıç gibi keskindir. Kıpırdama.",
-	"uzushio": "Kırmızı saç görmeyeli çok oldu. Otur, sana da bir şey düşünürüz."}
+	"konoha": "$appearance_welcome_yesterday_genin_came_kunai_still$",
+	"suna": "$appearance_come_sit_first_we_shake_sand$",
+	"kiri": "$appearance_mist_makes_hair_heavy_sit_down$",
+	"kumo": "$appearance_height_badly_cut_hair_blows_straight$",
+	"iwa": "$appearance_father_carved_stone_carve_hair_sit$",
+	"ame": "$appearance_soaked_again_dont_worry_everyone_comes$",
+	"kusa": "$appearance_hair_like_grass_cut_right_place$",
+	"taki": "$appearance_didnt_hear_over_waterfall_sit_lets$",
+	"oto": "$appearance_listen_scissors_good_cut_has_rhythm$",
+	"shimo": "$appearance_close_door_colds_getting_wont_leave$",
+	"yu": "$appearance_straight_hot_spring_hair_soft_perfect$",
+	"tani": "$appearance_how_many_knots_did_valley_wind$",
+	"nami": "$appearance_salt_water_burns_hair_id_stop$",
+	"tetsu": "$appearance_land_even_scissors_as_sharp_as$",
+	"uzushio": "$appearance_long_time_since_saw_red_hair$"}
 
 static var _i: Node
 var acik := false
@@ -64,7 +64,7 @@ static func I() -> Node:
 
 
 static func ad(vid: String) -> String:
-	return T("Berber %s") % AD.get(vid, "Sōji")
+	return Lang.tf("appearance_barber", {"who": AD.get(vid, "Sōji")})
 
 
 # ------------------------------------------------------------------ kapıdaki tabela
@@ -86,7 +86,7 @@ func konus(it: Dictionary) -> void:
 		return
 	var vid := String(it.get("vid", "konoha"))
 	Hud.dialog(ad(vid), T(SELAM.get(vid, SELAM["konoha"])), [
-		{"label": T("Koltuğa otur (%d Ryō)") % UCRET, "cb": func(): ac(it)}])
+		{"label": Lang.tf("appearance_sit_chair_ryo", {"ryo": UCRET}), "cb": func(): ac(it)}])
 
 
 func ac(it: Dictionary) -> void:
@@ -95,7 +95,7 @@ func ac(it: Dictionary) -> void:
 		return
 	kendin = bool(it.get("kendin", false))
 	if not kendin and int(Game.profile["ryo"]) < UCRET:
-		Hud.dialog(ad(String(it.get("vid", "konoha"))), T("Kesim %d Ryō. Paran olunca gel, saçın bir yere kaçmaz.") % UCRET, [])
+		Hud.dialog(ad(String(it.get("vid", "konoha"))), Lang.tf("appearance_cut_ryo_come_back_when_have", {"ryo": UCRET}), [])
 		return
 	acik = true
 	MissionWork.I().busy_run = true
@@ -186,7 +186,7 @@ func _usta_gec(y: float) -> void:
 	_face(usta, atan2(-d.x, -d.z))
 
 
-const BAKIS := ["Önden", "Sağdan", "Soldan", "Arkadan"]
+const BAKIS := ["$appearance_front$", "$appearance_right$", "$appearance_left$", "$appearance_behind$"]
 func _kamera() -> void:
 	var pl = Game.player
 	var a: float = [0.22, -1.25, 1.25, PI - 0.25][bakis]
@@ -345,7 +345,7 @@ func _ui() -> void:
 	kat.add_child(k)
 	var v: VBoxContainer = U.vbox(12)
 	k.add_child(v)
-	v.add_child(U.header(T("BERBER") if not kendin else T("AYNA"), 24))
+	v.add_child(U.header(T("$appearance_barber_2$") if not kendin else T("$appearance_mirror$"), 24))
 	var sc := ScrollContainer.new()
 	sc.custom_minimum_size = Vector2(516, 610)
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -357,7 +357,7 @@ func _ui() -> void:
 	v.add_child(h)
 	tamam = U.button("", func(): bitir(true), 250)
 	h.add_child(tamam)
-	h.add_child(U.button(T("Vazgeç [Esc]"), func(): bitir(false), 240))
+	h.add_child(U.button(T("$combat_cancel$"), func(): bitir(false), 240))
 	_liste_kur()
 
 
@@ -367,7 +367,7 @@ func _liste_kur() -> void:
 	for c in liste.get_children():
 		c.queue_free()
 	var M = LazyFx.g("Menus")
-	liste.add_child(M._arrow_row("Bakış", BAKIS.map(func(b): return T(b)), bakis, func(i):
+	liste.add_child(M._arrow_row("$appearance_view$", BAKIS.map(func(b): return T(b)), bakis, func(i):
 		bakis = i
 		_kamera()
 		_liste_kur.call_deferred()))
@@ -383,7 +383,7 @@ func _liste_kur() -> void:
 
 
 func _tamam_yaz() -> void:
-	tamam.text = (T("Böyle güzel") if kendin else T("Böyle güzel (%d Ryō)") % UCRET) if _degisti() else T("Kalk")
+	tamam.text = (T("$appearance_looks_good$") if kendin else Lang.tf("appearance_looks_good_ryo", {"ryo": UCRET})) if _degisti() else T("$appearance_get_up$")
 
 
 func _input(e: InputEvent) -> void:
@@ -450,5 +450,5 @@ func bitir(kabul: bool) -> void:
 	if kabul and oldu:
 		Game.save_soon()
 		if usta and is_instance_valid(usta) and usta.has_method("say"):
-			usta.call("say", T(["İşte bu! Aynaya bir daha bak.", "Yakıştı. Bir ay sonra yine gel.", "Şimdi bir ninjaya benzedin."].pick_random()))
+			usta.call("say", T(["$appearance_thats_take_another_look_mirror$", "$appearance_suits_come_back_month$", "$appearance_now_look_like_ninja$"].pick_random()))
 	usta = null

@@ -11,7 +11,7 @@ var kfaz := 0.0
 func _yap() -> void:
 	KOMBO = [["sap", 1], ["kamci", 1], ["cekic", 1], ["kamci", 1], ["yukari", 1]]
 	iz_renk = Color(0.55, 1.0, 0.50)
-	ZAYIF = ["wet", "Kanatlar ıslandı!"]
+	ZAYIF = ["wet", "$combat_wings_soaked$"]
 	var dr := _ortu(7, Vector3(0.020, 0.050, 0.034), Vector3(0.25, 1.0, 0.62), 0.55, Color(0.45, 1.0, 0.55), Color(0.10, 0.75, 0.45), Color(1.0, 0.42, 0.20), 0.24)
 	parca(70)
 	_kuyruklar([["nanabi_kuyruk", parca(70, true)]])

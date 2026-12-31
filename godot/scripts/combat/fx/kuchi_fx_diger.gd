@@ -13,7 +13,7 @@ static func gyaku(pj, c: Node3D, _t: Node3D) -> void:
 		return
 	var id: String = Contracts.active()
 	if id == "" or Contracts.DEFS[id]["realm"] == "":
-		Hud.msg("Ters çağırma için gizli diyarı olan bir sözleşme gerekli (kurbağa, yılan, sümüklüböcek).", Color(1, 0.7, 0.5))
+		Hud.msg("$combat_reverse_summoning_requires_contract_with$", Color(1, 0.7, 0.5))
 		return
 	if ContractRealms.realm_pos(id) == Vector3.ZERO:
 		return
@@ -31,7 +31,7 @@ static func gyaku(pj, c: Node3D, _t: Node3D) -> void:
 		Contracts.p()["realm_return"] = [c.global_position.x, c.global_position.y, c.global_position.z]
 		Sfx.play("poof", c.global_position)
 		c.respawn(rp + Vector3(0, 0.5, 0))
-		Hud.banner(Contracts.DEFS[id]["realm"], "Ters çağırma", Contracts.DEFS[id]["color"])
+		Hud.banner(Contracts.DEFS[id]["realm"], "$combat_reverse_summoning$", Contracts.DEFS[id]["color"])
 		var q: Vector3 = rp + Vector3.UP * 0.05   # diyarın zemini henüz kurulmamış olabilir: ölçmeden varış noktasının kendisi
 		K.sahne(pj, "serit", "serit", q, c.face_dir())
 		K.bulut(pj, "gyaku/duman_gel", q, c.facing, 1.0, Color(0.97, 0.985, 1.0), Color(0.6, 0.7, 0.8), false))
@@ -124,7 +124,7 @@ class Cogal extends Node:
 		var b := Basis(Vector3.UP, s.facing)
 		K.bulut(pj, "zofuku/bolun", s.global_position, s.facing, clampf(s.height / 10.0, 0.15, 2.4), Color(0.98, 0.95, 0.98), Color(0.62, 0.54, 0.72))
 		Sfx.play("poof", s.global_position, clampf(1.5 - s.height * 0.04, 0.6, 1.5))
-		Combat.popup_text(s.global_position + Vector3.UP * (s.height + 1.0), "Bölündü!", Color(0.8, 0.7, 1.0))
+		Combat.popup_text(s.global_position + Vector3.UP * (s.height + 1.0), "$beasts_split$", Color(0.8, 0.7, 1.0))
 		var sd: Dictionary = s.def.duplicate(true)
 		sd["h"] = float(sd.get("h", 2.0)) * 0.5
 		if sd.has("len"):
@@ -325,7 +325,7 @@ static func ninken(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 30.0)
 	if tt == null:
 		if c is Player:
-			Hud.msg("Ninken sürüsü: önce bir hedef seç", Color(0.9, 0.8, 0.6))
+			Hud.msg("$clans_ninken_pack_pick_target_first$", Color(0.9, 0.8, 0.6))
 		return
 	pj.busy(c, 0.8)
 	var p: Vector3 = _parsomen(pj, c, "uzun", 3.0 / FPS, 17.0 / FPS)
@@ -560,7 +560,7 @@ class Suru extends Node:
 		if yeralti:
 			e.take_hit(pj.inf(c, jid, 1.0, {"knock": 0.0, "kind": "heavy", "bleed": 3.0, "element": "doton", "attacker": c}))
 		else:
-			Combat.popup_text(e.global_position + Vector3.UP * (K.boy(e) + 0.6), "Ninkenler yakaladı!", Color(0.9, 0.8, 0.6))
+			Combat.popup_text(e.global_position + Vector3.UP * (K.boy(e) + 0.6), "$clans_ninken_caught$", Color(0.9, 0.8, 0.6))
 
 	func git(r: float) -> void:
 		gitti = true

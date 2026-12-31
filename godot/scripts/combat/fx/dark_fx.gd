@@ -1469,7 +1469,7 @@ static func hoshutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			splash(pj, co.global_position, 1, 1.5, 0.08 * (0.6 + k_pow * 0.3), Vector3.DOWN * 0.6, 0.5)
 		return true)
 	if c == Game.player:
-		Hud.msg("Salınan chakra: %d" % int(store), Color(0.7, 0.45, 0.95))
+		Hud.msg(Lang.f("combat_chakra_released", {"store": int(store)}), Color(0.7, 0.45, 0.95))
 
 
 static func _ink_burst(pj: PathJutsu, p: Vector3, k: float) -> void:
@@ -1893,7 +1893,7 @@ static func meiku_ho(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		for e in pj.enemies_near(cc, at, 3.5 + kp):
 			e.take_hit(pj.inf(cc, id, 0.5 * kp, {"knock": 14.0, "launch": 5.0, "kind": "heavy", "element": "meiton", "hitstop": 0.1, "pierce_guard": kp > 1.6, "dir": (e.global_position - at).normalized()})))
 	if c == Game.player and store > 0.0:
-		Hud.msg("Harcanan chakra: %d" % int(store), Color(0.7, 0.45, 0.95))
+		Hud.msg(Lang.f("combat_chakra_spent", {"store": int(store)}), Color(0.7, 0.45, 0.95))
 
 
 static func _void_burst(pj: PathJutsu, at: Vector3, R: float) -> void:
@@ -1997,4 +1997,4 @@ static func ankoku_kaiho(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			v.y = 0
 			e.take_hit(pj.inf(cc, id, 0.9 * kp, {"knock": 10.0 + kp * 5.0, "launch": 3.0 + kp, "kind": "heavy", "element": "meiton", "hitstop": 0.1, "pierce_guard": kp > 2.0, "dir": v.normalized() if v.length() > 0.1 else cc.face_dir()})))
 	if c == Game.player:
-		Hud.msg("Salınan chakra: %d" % int(store), Color(0.7, 0.45, 0.95))
+		Hud.msg(Lang.f("combat_chakra_released", {"store": int(store)}), Color(0.7, 0.45, 0.95))

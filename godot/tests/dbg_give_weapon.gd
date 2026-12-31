@@ -36,7 +36,7 @@ func _ready() -> void:
 	print("GW önce: düğüm=%s silah=%s" % [str(m["node"] != null), str(Gear.weapon_of(m["node"]).get("style", "?")) if m["node"] else "-"])
 	var n0 := Gear.owned_ids(Game.profile).count("katana")
 	Friends.weapon_dialog("X", Friends.all()[id], func(): Friends._rearm(id))
-	var opt = Hud.last_options.filter(func(o): return String(o["label"]).contains("atana"))
+	var opt = Hud.last_options.filter(func(o): return Lang.src(String(o["label"])).contains("atana"))
 	print("GW pencere seçenek=%d katana=%s" % [Hud.last_options.size(), str(not opt.is_empty())])
 	Hud.close_dialog()
 	opt[0]["cb"].call()

@@ -143,12 +143,12 @@ func _ready() -> void:
 	var tops = PupilSquad.options("pu_0")
 	print("PUPIL options: ", tops.map(func(o): return o["label"]))
 	for o in tops:
-		if String(o["label"]).begins_with("Sana bir teknik"):
+		if Lang.src(String(o["label"])).begins_with("Sana bir teknik"):
 			o["cb"].call()
 	await _wait(0.3)
 	print("PUPIL teach menu: '%s' opts=%s" % [Hud.last_dialog.left(60), Hud.last_options.map(func(o): return o["label"])])
 	for o in Hud.last_options:
-		if String(o["label"]).begins_with(String(Data.jutsu[given]["name"])):
+		if Lang.src(String(o["label"])).begins_with(String(Data.jutsu[given]["name"])):
 			o["cb"].call()
 			break
 	await _wait(0.3)
@@ -157,7 +157,7 @@ func _ready() -> void:
 	Hud.close_dialog()
 	# takipten çıkar: köyde kal
 	for o in PupilSquad.options("pu_0"):
-		if String(o["label"]).begins_with("Takım:"):
+		if Lang.src(String(o["label"])).begins_with("Takım:"):
 			o["cb"].call()
 	Missions.accept(cm.duplicate(true))
 	await _wait(1.5)

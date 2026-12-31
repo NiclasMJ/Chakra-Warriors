@@ -239,7 +239,7 @@ static func shikon_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 				return []
 			var p: Vector3 = I.kemik(x, EK[i], 0.6)
 			return [p, p + UP * (0.55 + 0.10 * (i % 3)) * g + Vector3(sin(el * 2.0 + i), 0, cos(el * 1.7 + i)) * 0.05, 0.0, 0.55 * g])
-		Combat.popup_text(at + UP * 2.4, "Ceset kalktı!", Color(0.6, 0.85, 0.6)))
+		Combat.popup_text(at + UP * 2.4, "$combat_corpse_rose$", Color(0.6, 0.85, 0.6)))
 
 
 # ------------------------------------------------------------------ 045 Saikan Chūshutsu
@@ -365,7 +365,7 @@ static func saikan_chushutsu_no_jutsu(pj, c: Node3D, _t: Node3D) -> void:
 				elif "statuses" in y:
 					y.statuses.erase(s)
 			pj.heal(y, y.max_hp * 0.25)
-			Combat.popup_text(y.global_position + UP * 2.6, "Zehir çekildi", YESIL[1]))
+			Combat.popup_text(y.global_position + UP * 2.6, "$combat_poison_drew_back$", YESIL[1]))
 
 
 const DAMLA_SH := """
@@ -590,7 +590,7 @@ static func chakura_no_mesu(pj, c: Node3D, _t: Node3D) -> void:
 	Sfx.play("chakra", c.global_position, 1.7, 0.5)
 	Sfx.play("blade", c.global_position, 1.8, 0.3)
 	if c is Player:
-		Buffs.add("chakura_no_mesu", 12.0, {"melee": 1.25, "_name": "Chakra Neşteri", "_desc": "vurduğun düşman yavaşlar (kas kesildi)"})
+		Buffs.add("chakura_no_mesu", 12.0, {"melee": 1.25, "_name": "$skills_scalpel_name$", "_desc": "$combat_enemy_hit_slows_muscle_cut$"})
 	pj.after(11.75, func():
 		for q in B_:
 			if is_instance_valid(q[1]):
@@ -677,7 +677,7 @@ static func in_yu_shometsu(pj, c: Node3D, _t: Node3D) -> void:
 	J.poz(pj, c, 1.0, 0.2, [J.K(0.0, 0.1, 0, 4, J.G_R, J.G_L, LG.FIGHT), J.K(0.18, 0.28, 0, 14, A, B, LG.FIGHT), J.K(0.60, 0.26, 0, 10, A, B, LG.FIGHT), J.K(0.80, 0.12, 0, -6, AVUC_R, AVUC_L, LG.FIGHT), J.K(1.0, 0.1, 0, 0, J.G_R, J.G_L, LG.FIGHT)])
 	Sfx.play("heal", c.global_position, 0.9, 0.7)
 	if c is Player:
-		Buffs.add("in_yu_shometsu", 15.0, {"_name": "Hücre Yenileme", "_desc": "her sn canın %4'ü yenilenir"})
+		Buffs.add("in_yu_shometsu", 15.0, {"_name": "$skills_med_can_name$", "_desc": "$combat_regenerate_4_health_every_second$"})
 	var kc := [c]
 	YB._giy(pj, c, YB._golge(KAFES_SH, "iryo_kafes", YESIL), 15.0, 0.35, 0.4, func() -> bool:
 		var x = VFX.canli(kc)
@@ -773,8 +773,8 @@ static func sozo_saisei(pj, c: Node3D, _t: Node3D) -> void:
 	pj.heal(c, c.max_hp)
 	if c is Player:
 		Game.profile["life"] = Aging.lifespan() - 1.0   # ömürden yer: hücrelerin bölünme sayısı sınırlı
-		Hud.msg(LazyFx.g("Lang").t("Bütün yaraların kapandı. Ömründen bir yıl gitti."), Color(0.8, 0.7, 1.0), 4.0)
-		Buffs.add("sozo_saisei", 10.0, {"armor": 0.92, "_name": "Yaradılış Yenilenmesi", "_desc": "tam iyileşme + 10 sn her sn canın %2'si yenilenir (ömürden yer)"})
+		Hud.msg(LazyFx.g("Lang").t("$combat_all_wounds_have_closed_cost_one$"), Color(0.8, 0.7, 1.0), 4.0)
+		Buffs.add("sozo_saisei", 10.0, {"armor": 0.92, "_name": "$combat_creation_rebirth$", "_desc": "$combat_full_heal_10_2_health$"})
 	var kc := [c]
 	YB._giy(pj, c, YB._golge(DESEN_SH, "iryo_desen", MOR), 9.6, 1.15, 0.75, func() -> bool:
 		var x = VFX.canli(kc)

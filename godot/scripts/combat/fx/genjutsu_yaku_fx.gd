@@ -74,7 +74,7 @@ static func feed(who: Node3D, t: Node3D) -> void:
 			t.lose_target(STUN * mul)
 		elif t is Player and t.combat != null:
 			t.combat.lock_target = null
-		Combat.popup_text(t.global_position + Vector3.UP * 2.3, "Beden tutuldu!", Color(0.75, 0.85, 0.55))
+		Combat.popup_text(t.global_position + Vector3.UP * 2.3, "$combat_body_held$", Color(0.75, 0.85, 0.55))
 		Sfx.play("genjutsu", t.global_position + Vector3.UP, 0.8, 0.6)
 		var q = Kit.quad(Kit.scene(), 1.3, Kit.shader_mat("yaku_girdap", SWIRL_SH))
 		q.global_position = Kit.eye(t) + Vector3.UP * 0.1
@@ -91,7 +91,7 @@ static func launch(who: Node3D, _start: Vector3, _dir: Vector3, _target: Node3D)
 static func player_use(p: Node3D) -> void:
 	var t = _victim(p)
 	if t == null:
-		Hud.msg("Yutturmak için rakibin dibinde olmalısın.", Color(1, 0.75, 0.5))
+		Hud.msg("$combat_must_be_right_next_opponent$", Color(1, 0.75, 0.5))
 		return
 	if T.gate(p, "genjutsu_yaku", CD, false, 0.5):
 		feed(p, t)

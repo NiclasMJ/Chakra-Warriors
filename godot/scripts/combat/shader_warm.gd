@@ -177,7 +177,7 @@ func _exit_tree() -> void:
 func _process(_dt: float) -> void:
 	_yazi.visible = not fast and Game.player == null
 	if _yazi.visible:
-		_yazi.text = "%s  %d / %d" % [LazyFx.g("Lang").t("Jutsu efektleri hazırlanıyor"), _n, _total]
+		_yazi.text = "%s  %d / %d" % [LazyFx.g("Lang").t("$misc_preparing_jutsu_effects$"), _n, _total]
 	if not fast and Game.player != null and _live.is_empty():   # oyun akarken derleme yok (takılma oyuna taşınmasın); menüde sürer
 		_last = Time.get_ticks_usec()
 		return

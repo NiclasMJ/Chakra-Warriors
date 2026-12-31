@@ -159,7 +159,7 @@ static func _kamui_pull(e: Enemy, t: Node3D) -> void:
 	var weak = t is Enemy and not t.has_meta("boss") and not t.has_meta("teammate") and float(t.size) < 2.5 and Combat.execute_ok(e, t)   # oyuncuyla aynı kural
 	if weak:
 		KS.swallow(e, t, at, 1.1, func():
-			Combat.popup_text(at + Vector3.UP, "Kamui boyutuna çekildi", Color(0.7, 0.55, 0.9))
+			Combat.popup_text(at + Vector3.UP, "$misc_pulled_into_kamui_dimension$", Color(0.7, 0.55, 0.9))
 			t.die({"execute": true, "attacker": e, "kamui": true, "dmg": 9999.0})
 			if is_instance_valid(t) and t.is_dead():
 				KS.capture(e, t))
@@ -205,7 +205,7 @@ static func _kamui_react(e: Enemy, t: Node3D, d: float) -> bool:
 
 
 static func _kamui_resist(e: Enemy, h: Node3D) -> void:
-	Combat.popup_text(h.global_position + Vector3.UP * 2.2, "Direndi!", Color(1, 0.6, 0.5))
+	Combat.popup_text(h.global_position + Vector3.UP * 2.2, "$misc_resisted$", Color(1, 0.6, 0.5))
 	var dir = h.global_position - e.global_position
 	dir.y = 0.0
 	h.take_hit({"dmg": float(h.get("max_hp")) * 0.25, "kind": "heavy", "knock": 10.0, "attacker": e, "dir": dir.normalized()})
@@ -231,7 +231,7 @@ static func _ms_strain(e: Enemy, amount: float) -> void:
 	var nb = minf(1.0, b + amount)
 	e.set_meta("ms_blind", nb)
 	if b < 1.0 and nb >= 1.0:
-		Combat.popup_text(e.global_position + Vector3.UP * 2.6, "Gözleri karardı!", Color(0.7, 0.2, 0.25))
+		Combat.popup_text(e.global_position + Vector3.UP * 2.6, "$misc_eyes_went_dark$", Color(0.7, 0.2, 0.25))
 		e.set_meta("ms_open", false)
 		Eyes.npc_eyes_show(e, false)
 		var sn = e.get_meta("ea_susanoo") if e.has_meta("ea_susanoo") else null
@@ -351,7 +351,7 @@ static func _susanoo_drain(e: Enemy, dt: float) -> void:
 	e.buffs.erase("susanoo")
 	e.arch["guard"] = e.get_meta("ea_guard0", 0.15)
 	e.set_meta("ea_sus_next", Game.now() + 30.0)
-	Combat.popup_text(e.global_position + Vector3.UP * (e.height + 0.6), "Susanoo dağıldı", Color(0.8, 0.8, 1.0))
+	Combat.popup_text(e.global_position + Vector3.UP * (e.height + 0.6), "$misc_susanoo_fell_apart$", Color(0.8, 0.8, 1.0))
 
 
 ## NPC'nin rastgele Susanoo'su (renk, kenar, zırh, yüz, silah, yoğunluk): ilk istekte zar atılır, NPC'de saklanır

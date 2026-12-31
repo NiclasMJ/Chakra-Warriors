@@ -41,7 +41,7 @@ static func player_use(p: Node3D) -> void:
 		p.stop_flight()
 		return
 	if bool(p.grounded):
-		Hud.msg("Kanatlar yerden kaldıramaz: önce havalan, havadayken aç.", Color(1, 0.8, 0.5))
+		Hud.msg("$combat_wings_cant_lift_off_ground$", Color(1, 0.8, 0.5))
 		return
 	p.start_flight(SRC, {"speed": 25.0, "lift": 7.0, "drain": 4.5, "vis": _vis(), "name": "Hikō Tsubasa", "land_stop": true})
 	Sfx.play("wind", p.global_position, 1.1, 0.7)

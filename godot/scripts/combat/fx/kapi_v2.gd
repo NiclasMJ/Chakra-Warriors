@@ -439,7 +439,7 @@ static func hachimon_tonko_no_jin(pj, c: Node3D, _t: Node3D) -> void:
 		KF._gate_buff(c, nxt, maxf(float(c.get_meta("gates_until", 0.0)), Game.now() + (14.0 if nxt == 8 else 10.0)) - Game.now())
 		c.set_meta("gates_until", maxf(float(c.get_meta("gates_until", 0.0)), Game.now() + (14.0 if nxt == 8 else 10.0)))
 		_ac(pj, c, nxt, false)
-		Combat.popup_text(c.global_position + UP * 2.6, "%d. Kapı: %s Kapısı açıldı!" % [nxt, PathJutsu.GATE_NAMES[nxt]], _pal(nxt)[1])
+		Combat.popup_text(c.global_position + UP * 2.6, Lang.f("combat_gate_gate_opened", {"n": nxt, "gate_names": PathJutsu.GATE_NAMES[nxt]}), _pal(nxt)[1])
 		if nxt >= 8:
 			var ko := [c]
 			pj.after(maxf(0.5, float(c.get_meta("gates_until", 0.0)) - Game.now()), func():
@@ -447,7 +447,7 @@ static func hachimon_tonko_no_jin(pj, c: Node3D, _t: Node3D) -> void:
 				if pj.live(x):   # Ölüm Kapısı kapanınca beden tükenir (kanon: kullanıcı ölür; oyunda can 1, uzun yavaşlık)
 					x.hp = 1.0
 					pj.st(x, "slow", 15.0)
-					Combat.popup_text(x.global_position + UP * 2.4, "Ölüm Kapısı'nın bedeli: beden tükendi", Color(1, 0.4, 0.35)))
+					Combat.popup_text(x.global_position + UP * 2.4, "$combat_cost_gate_death_body_spent$", Color(1, 0.4, 0.35)))
 		if c is Player:
 			c.combat.cooldowns["hachimon_tonko_no_jin"] = 1.5
 		elif c.get("jcd") is Dictionary:
@@ -456,7 +456,7 @@ static func hachimon_tonko_no_jin(pj, c: Node3D, _t: Node3D) -> void:
 	c.set_meta("gates", nxt)
 	c.set_meta("gates_until", Game.now() + 25.0)
 	if c is Player:
-		Combat.popup_text(c.global_position + UP * 2.6, "%d. Kapı: %s Kapısı açıldı!" % [nxt, PathJutsu.GATE_NAMES[nxt]], PathJutsu.GATE_GREEN)
+		Combat.popup_text(c.global_position + UP * 2.6, Lang.f("combat_gate_gate_opened", {"n": nxt, "gate_names": PathJutsu.GATE_NAMES[nxt]}), PathJutsu.GATE_GREEN)
 	pj.busy(c, 0.8)
 	_ac(pj, c, nxt, true)
 	# kapılar açıkken bütün ten kızarır (Modlar'daki kapılarla aynı oran: oyuncu ve NPC); her tikte yeniden uygulanır, sönmez
@@ -1205,4 +1205,4 @@ static func yagai(pj, c: Node3D, t: Node3D) -> void:
 		if c is Player:
 			c.hp = minf(c.hp, c.max_hp * 0.1)
 			pj.st(c, "slow", 12.0)
-			Hud.msg("Gece Gayı'nın bedeli: bedenin tükendi.", Color(1, 0.4, 0.4)))
+			Hud.msg("$combat_cost_night_guy_body_spent_2$", Color(1, 0.4, 0.4)))

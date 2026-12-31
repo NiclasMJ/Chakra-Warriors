@@ -596,7 +596,7 @@ static func ranjishigami_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 			var x = VFX.canli(kc)
 			if x != null and pj.live(h):
 				h.take_hit(pj.inf(x, "ranjishigami_no_jutsu", 0.25, {"knock": 0.0, "kind": "light"})), Callable())
-		Combat.popup_text(tt.global_position + UP * 2.4, "Yeleye sarıldı!", Color(0.95, 0.9, 0.8)))
+		Combat.popup_text(tt.global_position + UP * 2.4, "$combat_wrapped_mane$", Color(0.95, 0.9, 0.8)))
 
 
 # ------------------------------------------------------------------ 069 Hari Jizō
@@ -643,7 +643,7 @@ static func hari_jizo(pj, c: Node3D, _t: Node3D) -> void:
 		var uz := (0.62 + 0.16 * sin(i * 5.1)) * by / 1.8 * (1.0 + 0.25 * sek)
 		return [Transform3D(_yb(y, yn) * Basis.from_scale(Vector3(0.34, uz, 0.26) * maxf(ku, 0.0) * (1.0 - 0.85 * smoothstep(ta + 0.10, ta + 0.30, el))), p), 0.25 + 0.55 * fposmod(i * 0.61803, 1.0) + 0.25 * sek, 1.0])
 	if c is Player:
-		Buffs.add("hari_jizo", 4.0, {"armor": 0.1, "_name": "Diken Bekçisi"})
+		Buffs.add("hari_jizo", 4.0, {"armor": 0.1, "_name": "$paths_spike_guardian$"})
 	pj.every(4.0, 0.25, func(_i, _k):
 		var x: Node3D = VFX.canli(kc)
 		if not pj.live(x):
@@ -1213,7 +1213,7 @@ static func senpo_kawazu_naki(pj, c: Node3D, _t: Node3D) -> void:
 		for e in pj.enemies_near(x, x.global_position, 26.0):
 			pj.st(e, "stun", 6.0)
 			_kilit(pj, e)
-			Combat.popup_text(e.global_position + UP * 2.4, "Kurbağa şarkısı!", PathJutsu.SAGE))
+			Combat.popup_text(e.global_position + UP * 2.4, "$combat_toad_song$", PathJutsu.SAGE))
 
 
 ## Duyanın gözü önünde kilitlenen badem; 6 sn sonra son yankı ters yöne açılır
@@ -1361,7 +1361,7 @@ static func gamadaira_kageayatsuri(pj, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.6)
 	if tt == null or not tt is Enemy or tt is Boss:
 		if c is Player:
-			Hud.msg("Gamadaira: sıradan bir düşmanın gölgesine karışabilirsin (boss'lar dirençli).", Color(0.8, 0.7, 1))
+			Hud.msg("$combat_gamadaira_can_blend_into_ordinary$", Color(0.8, 0.7, 1))
 		return
 	var dur := 6.0                                                # nefes tutma süresi
 	if c.get("model"):                                              # beden ince bir yan çizgiye katlanır, sonra yere yatar
@@ -1435,7 +1435,7 @@ static func gamadaira_kageayatsuri(pj, c: Node3D, t: Node3D) -> void:
 		tt.team = c.team
 		tt.target = null
 		tt.state = "chase"
-		Combat.popup_text(tt.global_position + UP * 2.6, "Gölgesine karıştı!", Color(0.75, 0.75, 0.85)))
+		Combat.popup_text(tt.global_position + UP * 2.6, "$combat_blended_into_their_shadow$", Color(0.75, 0.75, 0.85)))
 	pj.every(dur + 0.3, 0.2, func(_i, _k):
 		var y: Node3D = VFX.canli(kc)
 		var h = VFX.canli(kt)
@@ -1456,4 +1456,4 @@ static func gamadaira_kageayatsuri(pj, c: Node3D, t: Node3D) -> void:
 			tw.tween_property(y.model, "scale", Vector3(by * 1.10, by * 0.97, by), 0.12)
 			tw.tween_property(y.model, "scale", Vector3.ONE * by, 0.08)
 			if pj.live(y):
-				Combat.popup_text(y.global_position + UP * 2.3, "Nefes bitti!", Color(0.85, 0.85, 0.95)))
+				Combat.popup_text(y.global_position + UP * 2.3, "$combat_out_breath$", Color(0.85, 0.85, 0.95)))

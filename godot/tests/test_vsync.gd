@@ -17,7 +17,7 @@ func frames(n: int) -> void:
 
 
 func find_btn(n: Node, text: String) -> Button:
-	if n is Button and (n as Button).text == text and not n.is_queued_for_deletion():
+	if n is Button and Lang.src((n as Button).text) == text and not n.is_queued_for_deletion():
 		return n
 	for c in n.get_children():
 		if c.is_queued_for_deletion():
@@ -31,7 +31,7 @@ func find_btn(n: Node, text: String) -> Button:
 ## başlık etiketinin satırındaki ◀ / ▶ düğmesi
 func arrow(title: String, right: bool) -> Button:
 	for l in Hud.dialog_layer.find_children("*", "Label", true, false):
-		if (l as Label).text == title and not l.is_queued_for_deletion():
+		if Lang.src((l as Label).text) == title and not l.is_queued_for_deletion():
 			var bs = l.get_parent().find_children("*", "Button", false, false)
 			return bs[1] if right else bs[0]
 	return null
@@ -90,7 +90,7 @@ func _ready() -> void:
 	# ana ses
 	var msl = null
 	for l in Hud.dialog_layer.find_children("*", "Label", true, false):
-		if (l as Label).text == "Ana ses" and not l.is_queued_for_deletion():
+		if Lang.src((l as Label).text) == "Ana ses" and not l.is_queued_for_deletion():
 			msl = l.get_parent().find_children("*", "HSlider", false, false)[0]
 	ok(msl != null, "Ana ses sürgüsü var")
 	msl.value = 0.25

@@ -48,18 +48,18 @@ func _ready() -> void:
 		sol.add_child(_yaz(U.label("«%s»" % _o["lakap"], 18, Color(1.0, 0.78, 0.4), HORIZONTAL_ALIGNMENT_CENTER)))
 	var kim: Array = [_o["rutbe"], _o["koy"], _o["klan"]].filter(func(x): return x != "")
 	sol.add_child(_yaz(U.label("  •  ".join(PackedStringArray(kim)), 16, U.MUTED, HORIZONTAL_ALIGNMENT_CENTER)))
-	sol.add_child(_yaz(U.label("%s %d  •  %d %s" % [Lang.t("Güç"), _o["guc"], _o["yas"], Lang.t("yaşında")], 18, U.TEXT, HORIZONTAL_ALIGNMENT_CENTER, true)))
+	sol.add_child(_yaz(U.label("%s %d  •  %d %s" % [Lang.t("Güç"), _o["guc"], _o["yas"], Lang.t("$menus_years_old$")], 18, U.TEXT, HORIZONTAL_ALIGNMENT_CENTER, true)))
 	# sağ: başlık, süre, dört bölüm, son anılar
 	var sag: VBoxContainer = U.vbox(12)
 	sag.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(sag)
 	var ust: HBoxContainer = U.hbox(20)
 	sag.add_child(ust)
-	ust.add_child(U.baslik("BİR NİNJANIN HAYATI", 26))
+	ust.add_child(U.baslik("$menus_life_ninja$", 26))
 	ust.add_child(U.spacer())
 	var sv: VBoxContainer = U.vbox(0)
 	ust.add_child(sv)
-	sv.add_child(U.label("Hayatta kaldığın süre", 14, U.MUTED, HORIZONTAL_ALIGNMENT_RIGHT))
+	sv.add_child(U.label("$menus_time_survived$", 14, U.MUTED, HORIZONTAL_ALIGNMENT_RIGHT))
 	sv.add_child(U.label(_o["sure"], 30, Color(1.0, 0.78, 0.4), HORIZONTAL_ALIGNMENT_RIGHT, true))
 	sag.add_child(_yaz(U.label(_o["olum"], 21, Color(1.0, 0.5, 0.42))))
 	var iz := GridContainer.new()
@@ -88,7 +88,7 @@ func _ready() -> void:
 	if not (_o["anilar"] as Array).is_empty():
 		var av: VBoxContainer = U.vbox(2)
 		sag.add_child(av)
-		av.add_child(U.label("SON ANILAR", 15, Color(1.0, 0.78, 0.4), HORIZONTAL_ALIGNMENT_LEFT, true))
+		av.add_child(U.label("$menus_last_memories$", 15, Color(1.0, 0.78, 0.4), HORIZONTAL_ALIGNMENT_LEFT, true))
 		for a in _o["anilar"]:
 			var al: Label = _yaz(U.label(a, 16, U.TEXT))
 			al.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -100,8 +100,8 @@ func _ready() -> void:
 	_not.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_not.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	alt.add_child(_not)
-	alt.add_child(U.button("Resmini kaydet", _resim, 200))
-	alt.add_child(U.primary("Ana menü", _kapat, 200))
+	alt.add_child(U.button("$menus_save_picture$", _resim, 200))
+	alt.add_child(U.primary("$menus_main_menu$", _kapat, 200))
 	kok.modulate.a = 0.0
 	create_tween().tween_property(kok, "modulate:a", 1.0, 0.8)
 
@@ -117,7 +117,7 @@ func _resim() -> void:
 	var ad := "Chakra Warriors %s.png" % Time.get_datetime_string_from_system().replace(":", "-").replace("T", " ")
 	var yol := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES).path_join(ad)
 	var ok := get_viewport().get_texture().get_image().save_png(yol) == OK
-	_not.text = Lang.t("Kaydedildi: %s") % yol if ok else Lang.t("Resim kaydedilemedi.")
+	_not.text = Lang.tf("menus_saved", {"yol": yol}) if ok else Lang.t("$menus_couldnt_save_picture$")
 
 
 func _kapat() -> void:

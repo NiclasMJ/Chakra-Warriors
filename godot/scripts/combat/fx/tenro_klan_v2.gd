@@ -130,7 +130,7 @@ static func kusakage_happasho(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 10.0)
 	if tt == null or not pj.live(tt):
 		if c is Player:
-			Hud.msg(LazyFx.g("Lang").t("Happa Shō: vuracak kimse yok (yakın menzil)."), Color(1.0, 0.8, 0.5))
+			Hud.msg(LazyFx.g("Lang").t("$combat_emit_destroy_palm_no_one$"), Color(1.0, 0.8, 0.5))
 		return
 	pj.busy(c, 1.4)
 	var m: float = Jutsu._mult(c)
@@ -201,7 +201,7 @@ static func kusakage_happasho(pj, c: Node3D, t: Node3D) -> void:
 				var big: bool = float(h.get("size") if h.get("size") != null else 1.0) >= 2.0
 				if pj.live(h):
 					pj.st(h, "stun", 1.2 if big else 2.6)
-					Combat.popup_text(h.global_position + UP * 2.4, LazyFx.g("Lang").t("Baskı noktası!"), Color(0.8, 0.9, 1.0))
+					Combat.popup_text(h.global_position + UP * 2.4, LazyFx.g("Lang").t("$combat_pressure_point$"), Color(0.8, 0.9, 1.0))
 					I.nokta(pj, UP * 1.42 - fw * 0.12, 0.10, PAL, 0.05, 0.6, 0.4, {"ana": h})   # boyundaki baskı noktası
 				Sfx.play("hit_heavy", neck, 1.0, 0.8)
 				Sfx.play("fire", neck, 1.8, 0.5)
@@ -237,7 +237,7 @@ static func tenro_kai(pj, c: Node3D, _t: Node3D) -> void:
 			who.append(f)
 	if who.is_empty():
 		if c is Player:
-			Hud.msg(LazyFx.g("Lang").t("Tenrō Kai: çözülecek bir mühür yok."), Color(1.0, 0.8, 0.5))
+			Hud.msg(LazyFx.g("Lang").t("$combat_heavenly_prison_release_there_no$"), Color(1.0, 0.8, 0.5))
 		return
 	for f in who:
 		var rc = (f.get_meta("tenro") if f.has_meta("tenro") else null)
@@ -249,7 +249,7 @@ static func tenro_kai(pj, c: Node3D, _t: Node3D) -> void:
 		if st is Dictionary:
 			(st as Dictionary).erase("sealed")
 			(st as Dictionary).erase("bind")
-		Combat.popup_text(f.global_position + UP * 2.3, LazyFx.g("Lang").t("Mühür çözüldü"), Color(1.0, 0.75, 0.45))
+		Combat.popup_text(f.global_position + UP * 2.3, LazyFx.g("Lang").t("$combat_seal_released$"), Color(1.0, 0.75, 0.45))
 	Sfx.play("fire", c.global_position, 1.5, 0.4)
 	Sfx.play("seal", c.global_position, 0.8, 0.6)
 
@@ -352,7 +352,7 @@ static func gokuraku_no_hako(pj, c: Node3D, t: Node3D) -> void:
 	var jin: bool = (c is Player and String(Game.profile.get("jinchuriki", "")) != "") or (c.get("arch") is Dictionary and (c.arch as Dictionary).has("beast"))
 	if not jin and mc < BOX_CHAKRA:
 		if c is Player:
-			Hud.msg(LazyFx.g("Lang").t("Kutuyu açmaya chakran yetmiyor: bir jinchūriki'nin chakrası ya da 2500 azami chakra gerekir."), Color(1.0, 0.6, 0.5))
+			Hud.msg(LazyFx.g("Lang").t("$combat_dont_have_chakra_open_box$"), Color(1.0, 0.6, 0.5))
 		return
 	pj.busy(c, 1.2)
 	const YERE_R := {"RightUpperArm": Vector3(-0.38, -0.72, 0.58), "RightLowerArm": Vector3(0.05, -0.95, 0.30)}
@@ -448,7 +448,7 @@ static func gokuraku_no_hako(pj, c: Node3D, t: Node3D) -> void:
 	sat.set_meta("busy", true)
 	pj.after(1.65, func(): _telek_yagmuru(pj, at + UP * 13.0, 7.5, 30, 3.4))
 	if c is Player:
-		Hud.banner(LazyFx.g("Lang").t("GOKURAKU NO HAKO"), LazyFx.g("Lang").t("Kutu açıldı. Satori düşmanları içine çekiyor; chakran tükenirse kutu çılgına döner!"), Color(0.75, 0.55, 0.95))
+		Hud.banner(LazyFx.g("Lang").t("GOKURAKU NO HAKO"), LazyFx.g("Lang").t("$combat_box_open_satori_dragging_enemies$"), Color(0.75, 0.55, 0.95))
 	var captured := {}
 	var grab_t := [0.6]
 	var tk := [0.0]
@@ -614,7 +614,7 @@ static func _kap_av(pj, c: Node3D, box: Node3D, sat: Node3D, prey: Node3D, at: V
 			pj.st(p, "bind", 1.2)
 			Y._toz(pj, pj.gp(p.global_position) + UP * 0.2, 1.1, 0.7, UP * 0.4, Y.YER, 0.6)
 			Sfx.play("bite", p.global_position, 0.6)
-			Combat.popup_text(p.global_position + UP * 2.4, LazyFx.g("Lang").t("Satori yakaladı!"), Color(0.75, 0.55, 0.95)))
+			Combat.popup_text(p.global_position + UP * 2.4, LazyFx.g("Lang").t("$combat_satori_caught_them$"), Color(0.75, 0.55, 0.95)))
 	var mouth: Vector3 = at + UP * 2.0 + (box.global_transform.basis.z * -3.4)
 	tw.tween_method(func(v: float):
 		var p = VFX.canli(kp)
@@ -660,7 +660,7 @@ static func _yut(pj, c: Node3D, f: Node3D, at: Vector3, convert: bool) -> void:
 	Sfx.play("absorb", keep, 0.6, 0.8)
 	f.visible = false
 	pj.st(f, "stun", 2.2)
-	Combat.popup_text(keep + UP * 2.4, LazyFx.g("Lang").t("Kutuya çekildi!"), Color(0.75, 0.55, 0.95))
+	Combat.popup_text(keep + UP * 2.4, LazyFx.g("Lang").t("$combat_dragged_into_box$"), Color(0.75, 0.55, 0.95))
 	var kf := [f]
 	var kc := [c]
 	pj.after(2.0, func():
@@ -676,7 +676,7 @@ static func _yut(pj, c: Node3D, f: Node3D, at: Vector3, convert: bool) -> void:
 			x.team = y.team
 			x.target = null
 			I.nokta(pj, UP * 1.25, 0.35, PAL, 0.1, 0.5, 0.5, {"ana": x})
-			Combat.popup_text(x.global_position + UP * 2.6, LazyFx.g("Lang").t("Kutudan müttefik olarak çıktı"), Color(0.8, 0.6, 1.0))
+			Combat.popup_text(x.global_position + UP * 2.6, LazyFx.g("Lang").t("$combat_came_out_box_as_ally$"), Color(0.8, 0.6, 1.0))
 			pj.after(30.0, func():
 				var z = VFX.canli(kf)
 				if z != null and pj.live(z):

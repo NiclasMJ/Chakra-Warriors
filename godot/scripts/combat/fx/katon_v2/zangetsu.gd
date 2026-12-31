@@ -46,7 +46,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 		else:
 			tt_l0.add_child(ball)
 			ball.position = Vector3(0, 1.2, 0.3)
-		Combat.popup_text(tt_l0.global_position + Vector3.UP * 2.4, "Arayış topu yerleşti!", Color(0.85, 0.85, 0.95))
+		Combat.popup_text(tt_l0.global_position + Vector3.UP * 2.4, "$combat_truth_seeker_orb_settled$", Color(0.85, 0.85, 0.95))
 		# nabız: büyü-küçül-büyü (her atımda ufak kıymık kopar); ışık hilali karşı tarafa geçer
 		var tw = ball.create_tween()
 		for k in 3:

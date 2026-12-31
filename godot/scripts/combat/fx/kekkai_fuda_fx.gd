@@ -160,7 +160,7 @@ static func raise(who: Node3D, pos: Vector3) -> void:
 		if Vector2(f.global_position.x - c.x, f.global_position.z - c.z).length() < R:
 			s["inside"][f.get_instance_id()] = true
 	if who is Player:
-		Hud.msg("Kekkai kuruldu: yakında kal, chakra akıyor.", Color(0.75, 0.85, 0.95))
+		Hud.msg("$combat_kekkai_raised_stay_close_chakra$", Color(0.75, 0.85, 0.95))
 
 
 static func _end(c: Vector3, s: Dictionary) -> bool:
@@ -221,7 +221,7 @@ static func _tick(who: Node3D, oid: int, c: Vector3, s: Dictionary, dt: float) -
 				s["rip_t"] = Game.now() + 0.2
 				_ripple(fp + Vector3.UP, out)
 	if (s["tags"] as Array).size() < 3:
-		Combat.popup_text(c + Vector3.UP * 1.5, "Bariyer düştü", Color(0.75, 0.85, 0.95))
+		Combat.popup_text(c + Vector3.UP * 1.5, "$combat_barrier_down$", Color(0.75, 0.85, 0.95))
 		return _end(c, s)
 	return false
 

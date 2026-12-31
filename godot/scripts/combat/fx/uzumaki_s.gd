@@ -81,7 +81,7 @@ static func kongo_fusa_haritsuke(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 26.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Kongō Fūsa: zincirlerin gereceği hedef yok", Color(1, 0.85, 0.4))
+			Hud.msg("$combat_kongo_fusa_no_target_chains$", Color(1, 0.85, 0.4))
 		return
 	var SON := 5.2
 	pj.busy(c, SON)
@@ -153,7 +153,7 @@ static func kongo_fusa_haritsuke(pj, c: Node3D, t: Node3D) -> void:
 			pj.st(x, "bind", 3.6)
 			pj.st(x, "sealed", 6.0)
 			_isik(pj, x.global_position + UP * 1.2 * bs, 5.0, 9.0 * sqrt(bs), 0.5)
-			Combat.popup_text(x.global_position + UP * 3.0 * bs, "Zincirlere gerildi!", Color(1, 0.85, 0.3))
+			Combat.popup_text(x.global_position + UP * 3.0 * bs, "$combat_stretched_chains$", Color(1, 0.85, 0.3))
 			if x == Game.player:
 				LazyFx.g("BijuModes").stop()   # zincir canavar chakrasını bastırır (Kushina - Kurama)
 			J.poz(pj, x, 3.5, 0.3, [J.K(0.0, 0.0, 0, 0, GER_R, GER_L, LG.FIGHT), J.K(0.3, 0.0, 0, -12, GER_R, GER_L, LG.FIGHT), J.K(1.2, 0.0, 6, 14, GER_R, GER_L, LG.FIGHT), J.K(2.2, 0.0, -6, 18, GER_R, GER_L, LG.FIGHT), J.K(3.5, 0.0, 0, 24, GER_R, GER_L, LG.FIGHT)]))
@@ -168,7 +168,7 @@ static func kongo_fusa_haritsuke(pj, c: Node3D, t: Node3D) -> void:
 				S["bit"] = e
 				if y != null and x != null:
 					_coz_bag(x)
-					Combat.popup_text(y.global_position + UP * 2.4, "Zincirler çözüldü", Color(1, 0.8, 0.6))
+					Combat.popup_text(y.global_position + UP * 2.4, "$combat_chains_came_undone$", Color(1, 0.8, 0.6))
 				return
 			var u: float = i * 0.0334
 			if KUC > 0.0:   # çarmıh: havada asılı kalır
@@ -296,7 +296,7 @@ static func uzushio_fuin_ouzu(pj, c: Node3D, t: Node3D) -> void:
 	pj.after(0.9, func():
 		Sfx.play("water", cen, 0.45, 1.2)
 		Sfx.play("wind", cen, 0.6, 1.0)
-		Combat.popup_text(cen + UP * 3.0, "Büyük girdap!", Color(1, 0.8, 0.35))
+		Combat.popup_text(cen + UP * 3.0, "$combat_great_maelstrom$", Color(1, 0.8, 0.35))
 		pj.every(3.6, 0.0334, func(i, _k):
 			var y: Node3D = VFX.canli(kc)
 			if y == null:

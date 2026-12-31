@@ -61,27 +61,27 @@ static func commit(points: int, what: String, at: Vector3, witness_vid := "") ->
 	var vid = witness_vid if witness_vid != "" else _village_at(at)
 	if Orgs.is_rogue():
 		Orgs.flags()["infamy"] = int(Orgs.flags().get("infamy", 0)) + points / 3
-		Hud.msg("Kötü ünün arttı: %s" % what, Color(1, 0.5, 0.45))
+		Hud.msg(Lang.f("misc_infamy_grew", {"what": what}), Color(1, 0.5, 0.45))
 		return
 	if vid == "":
 		return   # tanıksız yaban: kimse görmedi
 	Missions._rep(vid, -points / 2)
 	if vid != Progress.home():
 		Kage.change_relation(vid, -points / 4)
-		Hud.msg("%s: %s (itibar −%d)" % [Game.village(vid).get("name", vid), what, points / 2], Color(1, 0.5, 0.45))
+		Hud.msg(Lang.f("misc_reputation", {"who": Game.village(vid).get("name", vid), "what": what, "points": points / 2}), Color(1, 0.5, 0.45))
 		return
 	var fl: Dictionary = pr["flags"]
 	var before = int(fl.get("crime_heat", 0))
 	fl["crime_heat"] = mini(100, before + points)
 	var h = int(fl["crime_heat"])
-	Hud.msg("SUÇ: %s  —  aranma %d/100" % [what, h], Color(1, 0.4, 0.35), 4.0)
+	Hud.msg(Lang.f("misc_crime_wanted_level_100", {"what": what, "n": h}), Color(1, 0.4, 0.35), 4.0)
 	if h >= OUTLAW_AT:
 		fl["crime_heat"] = 0
-		Hud.banner("KAÇAK İLAN EDİLDİN", "Köy konseyi suçların yüzünden seni kaçak ilan etti!", Color(0.9, 0.15, 0.15))
+		Hud.banner("$misc_have_been_declared_fugitive$", "$misc_village_council_declared_fugitive_because$", Color(0.9, 0.15, 0.15))
 		Orgs.defect()
 		Orgs.blood_alarm(vid)   # suçu köyün ortasında ilan edildi: ninjalar hemen üstüne gelir
 	elif h >= GUARDS_AT and before < GUARDS_AT:
-		Hud.banner("MUHAFIZLAR PEŞİNDE", "Köyün seni arıyor. Teslim olmazsan kaçak ilan edileceksin.", Color(1, 0.55, 0.3))
+		Hud.banner("$misc_guards_trail$", "$misc_village_looking_for_if_dont$", Color(1, 0.55, 0.3))
 		var c = inst()
 		if c:
 			c._send_guards()
@@ -122,7 +122,7 @@ static func attack_option(v: Node) -> Array:
 	# ne alarm oluşuyordu (2026-12-30 oyuncu: "köyüme ihanet ettim, hepsi yanımdan geçip gidiyor")
 	if v.interior or v.has_meta("no_hunt") or (v.display_override != "" and not v is ClanResident and not v.has_meta("friend_id") and not v.has_meta("jinchuriki_of") and not LazyFx.g("Friends").is_ninja(v)):
 		return []
-	return [{"label": "Saldır!", "cb": func():
+	return [{"label": "$misc_attack$", "cb": func():
 		var c = inst()
 		if c:
 			c.attack(v)}] + LazyFx.g("Kidnap").option(v)
@@ -249,8 +249,8 @@ func attack(v: Node, alarm := false) -> Enemy:   # dövüşe dönen kişinin ken
 		LazyFx.g("Friends").keep_peak(f)
 		f["bond"] = -100
 		f["party"] = false
-		LazyFx.g("Friends").log_event(f, "Ona saldırdın")
-	isle(ATTACK, "%s kişisine saldırdın" % who, at, _village_at(at), who, _onem(e), not comps.is_empty())
+		LazyFx.g("Friends").log_event(f, "$misc_attacked_them$")
+	isle(ATTACK, Lang.f("misc_attacked", {"who": who}), at, _village_at(at), who, _onem(e), not comps.is_empty())
 
 
 ## Saldırılan kişiyle birlikte gezenler: sohbet eşi, takım lideri, aynı lidere bağlı takım üyeleri (yakındakiler; çocuklar hariç)
@@ -313,7 +313,7 @@ func betray(node: Node, fid: String) -> void:
 		LazyFx.g("Friends").keep_peak(f)
 		f["bond"] = -100
 		f["status"] = "ihanet"
-		LazyFx.g("Friends").log_event(f, "Ona ihanet ettin")
+		LazyFx.g("Friends").log_event(f, "$misc_betrayed_them$")
 	node.team = "enemy"
 	node.set_meta("teammate", false)
 	if node.has_meta("friend_id"):
@@ -323,7 +323,7 @@ func betray(node: Node, fid: String) -> void:
 	if node.nameplate:
 		node.nameplate.modulate = Color(1, 0.45, 0.4)
 	victims.append({"node": node, "vid": _village_at(node.global_position), "fid": fid, "civ": false, "dead": false})
-	commit(BETRAY, "Takım arkadaşına ihanet ettin", node.global_position)
+	commit(BETRAY, "$misc_betrayed_teammate$", node.global_position)
 
 
 ## Göz çalma (Eyes._steal çağırır): kurban köylüyse suç
@@ -333,10 +333,10 @@ static func on_eyes_taken(f: Node, what := "eyes") -> void:
 	var c = inst()
 	if c == null:
 		return
-	var txt: Array = {"eyes": ["Bir köy ninjasının gözlerini çaldın", "Gözlerini çaldın"],
-		"cells": ["Bir köy ninjasının bedeninden Senju hücresi aldın", "Bedeninden Senju hücresi aldın"],
-		"ini": ["Bir köy ninjasının cesedini kaçırdın", "Cesedini yılan inine götürdün"],
-		"body": ["Bir köy ninjasının cesedine kara alıcı sapladın", "Cesedini Pein bedeni yaptın"]}.get(what, ["Bir köy ninjasının gözlerini çaldın", "Gözlerini çaldın"])
+	var txt: Array = {"eyes": ["$misc_stole_eyes_village_ninja$", "$misc_stole_their_eyes$"],
+		"cells": ["$misc_took_senju_cells_from_village$", "$misc_took_senju_cells_from_their$"],
+		"ini": ["$misc_stole_body_village_ninja$", "$misc_took_their_body_snake_den$"],
+		"body": ["$misc_drove_chakra_receivers_into_village$", "$misc_made_their_corpse_path_pain$"]}.get(what, ["$misc_stole_eyes_village_ninja$", "$misc_stole_their_eyes$"])
 	for vc in c.victims:
 		if vc["node"] == f:
 			isle(EYES, String(txt[0]), f.global_position, String(vc["vid"]), String(vc.get("ad", "")), float(vc.get("agir", 0.3)))
@@ -353,7 +353,7 @@ func _send_guards() -> void:
 	var gn = Combat.foe_count(3)   # takımın kadar muhafız (yalnızsan 1, güçlü); eksik güç kalana biner
 	for i in gn:
 		var a = Enemy.archetype("genin_rival", i)
-		a["name"] = "Köy Muhafızı"
+		a["name"] = "$misc_village_guard$"
 		a["respawn"] = false
 		LazyFx.g("Stats").npc_ninja(a, lv, 1.1)   # köy muhafızı: ortak eğri
 		if gn < 3:
@@ -431,7 +431,7 @@ func _process(dt: float) -> void:
 			if fid != "" and LazyFx.g("Friends").all().has(fid):
 				var f: Dictionary = LazyFx.g("Friends").all()[fid]
 				f["status"] = "öldü"
-				LazyFx.g("Friends").log_event(f, "Onu sen öldürdün")
+				LazyFx.g("Friends").log_event(f, "$misc_killed_them_yourself$")
 				# haber yalnız ÖLENİN köyüne yayılır (2026-12-05 Discord: Hokage Suna'ya saldırınca Konoha'daki herkes "yeminli düşman" oluyordu:
 				# her tanıdık ölümünde köy farkı gözetmeden bütün dostlar -30). Başka köyden dostlar yalnız ölenin ailesiyse küser;
 				# iki köy savaştaysa düşman ninjasının ölümü kimseyi küstürmez.
@@ -453,9 +453,9 @@ func _process(dt: float) -> void:
 						LazyFx.g("Friends").add_bond(oid, -30, true)
 						hit += 1
 				if hit > 0:
-					Hud.msg("%s'in ölüm haberi %s'ye yayıldı. Oradaki tanıdıkların senden uzaklaşıyor." % [f["name"], Game.village(fvid).get("name", fvid)], Color(1, 0.5, 0.45), 5.0)
+					Hud.msg(Lang.f("misc_news_death_spread_people_know", {"who": Lang.who(f), "who2": Game.village(fvid).get("name", fvid)}), Color(1, 0.5, 0.45), 5.0)
 			var bilindi: bool = not vc.has("gizli") and not String(vc["vid"]) == ""
-			isle(KILL_CIV if vc["civ"] else KILL, "Bir köylüyü öldürdün" if vc["civ"] else "Bir köy ninjasını öldürdün", n.global_position, String(vc["vid"]), String(vc.get("ad", "")), float(vc.get("agir", 0.3)), bilindi)
+			isle(KILL_CIV if vc["civ"] else KILL, "$misc_killed_villager$" if vc["civ"] else "$misc_killed_village_ninja$", n.global_position, String(vc["vid"]), String(vc.get("ad", "")), float(vc.get("agir", 0.3)), bilindi)
 	guards = guards.filter(func(g): return is_instance_valid(g) and not g.is_dead())
 	# aranma puanı: köy dışında ve muhafızlar yokken yavaşça düşer
 	decay_t += 0.5

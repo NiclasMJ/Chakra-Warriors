@@ -140,7 +140,7 @@ static func strike(who: Node3D, i: int, dmg: float) -> void:
 		for h in hits:
 			if h.has_method("apply_status"):
 				h.apply_status("slow", 2.5)
-			Combat.popup_text(h.global_position + Vector3.UP * 2.2, "Gözüne toprak!", Color(0.8, 0.68, 0.48))
+			Combat.popup_text(h.global_position + Vector3.UP * 2.2, "$combat_dirt_eyes$", Color(0.8, 0.68, 0.48))
 	elif i == 4:
 		_furrow(who, who.global_position + f * 1.2, f, 7.0, dmg * 0.9)
 		Sfx.play("earth", g, 0.9, 0.8)

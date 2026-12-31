@@ -65,7 +65,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 			_cokus(vb, g, d)
 			SavasSuyu.bas(g, 2.0)
 			Sfx.play("water", g, 0.8))
-	var mods = {"armor": 0.55, "_name": "Suijun", "_desc": "su kalkanı önünde: gelen darbeler kesilir"}
+	var mods = {"armor": 0.55, "_name": "Suijun", "_desc": "$combat_water_shield_front_incoming_blows$"}
 	if c is Player:
 		Buffs.add(ID, DUR, mods)
 	elif c.has_method("add_buff"):

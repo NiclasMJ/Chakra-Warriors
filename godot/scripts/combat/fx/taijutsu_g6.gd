@@ -89,7 +89,7 @@ static func hien(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			if pj.live(c):
 				KA.koy(pj, KA.kur(ID, "savur", 1.0), pj.hand_pos(c, true), c.face_dir().rotated(UP, randf() * TAU)))
 	if c is Player:
-		Buffs.add("hien", 15.0, {"melee": 1.2, "reach": 1.6, "_name": "Uçan Kırlangıç", "_desc": "bıçağa rüzgâr çakrası: menzil +%30, hasar +%20"})
+		Buffs.add("hien", 15.0, {"melee": 1.2, "reach": 1.6, "_name": "$combat_flying_swallow$", "_desc": "$combat_wind_chakra_blade_range_30$"})
 	Sfx.play("wind", c.global_position, 1.6)
 
 

@@ -38,6 +38,6 @@ static func build_site(b, v: Dictionary, _a) -> void:
 		KIT.lathe(b, Vector3(-1.5 + sx * 2.6, 0.8, -7.4), [Vector2(0.3, 0.0), Vector2(0.26, 3.4)], WHITE, 10, true)
 	b.disc(Vector3(-1.5, 7.2, -5.15), 2.6, 0.3, WHITE.darkened(0.05), 0.0, 20)
 	b.kanji(Vector3(-1.5, 7.2, -5.35), "医", 1.8, RED, 0.0)
-	b.interact(Vector3(-1.5, 0, -7.0), 4, "enter", "[F] Gir: %s Hastanesi" % v["name"], {"room": "hospital", "vid": v["id"], "out": b.w(Vector3(-1.5, 0, -9.0))})
+	b.interact(Vector3(-1.5, 0, -7.0), 4, "enter", Lang.f("places_f_enter_hospital", {"village": Lang.who(v)}), {"room": "hospital", "vid": v["id"], "out": b.w(Vector3(-1.5, 0, -9.0))})
 	for i in 3:
 		b.lantern(-7.5 + i * 6.0, -10.0)

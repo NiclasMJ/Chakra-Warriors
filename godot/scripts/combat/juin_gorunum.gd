@@ -142,11 +142,11 @@ static func dost_engel(t: Node3D) -> String:
 	if f.is_empty():
 		return ""
 	if f.get("child", false):
-		return T.t("%s daha çok küçük: bedeni mührü kaldırmaz.") % f["name"]
+		return Lang.tf("combat_far_too_young_their_body_cant", {"who": f["name"]})
 	if not f.get("ninja", true):
-		return T.t("%s ninja değil: bedeni mührü kaldırmaz.") % f["name"]
+		return Lang.tf("combat_not_ninja_their_body_cant_bear", {"who": f["name"]})
 	if muhur_of(t) == "" and int(f.get("bond", 0)) < 25:
-		return T.t("%s sana boynunu açacak kadar güvenmiyor (bağ 25 gerekir).") % f["name"]
+		return Lang.tf("combat_doesnt_trust_enough_bare_their_neck", {"who": f["name"]})
 	return ""
 
 
@@ -173,7 +173,7 @@ static func dosta_ver(pj, c: Node3D, t: Node3D) -> void:
 				var x = VFX.canli(kt)
 				if x != null:
 					muhurle(x, f), ad)
-			Hud.msg(LazyFx.g("Lang").t("%s artık lanetli mührü taşıyor: dövüşte sıkışınca kendisi açar.") % ad, Color(0.8, 0.55, 0.95), 5.0))
+			Hud.msg(Lang.tf("combat_now_carries_cursed_seal_will_open", {"who": ad}), Color(0.8, 0.55, 0.95), 5.0))
 
 
 static func _bastirilmis(e: Node3D) -> bool:
@@ -328,7 +328,7 @@ class Secim extends CanvasLayer:
 		orta.add_child(kutu)
 		var v: VBoxContainer = U.vbox(10)
 		kutu.add_child(v)
-		v.add_child(U.label(T.t("Lanetli Mühür: hangi biçim?") if kim == "" else T.t("%s: mührü hangi biçimde uyansın?") % kim, 26, U.CREAM))
+		v.add_child(U.label(T.t("$combat_cursed_seal_which_form$") if kim == "" else Lang.tf("combat_which_form_should_seal_take", {"who": kim}), 26, U.CREAM))
 		var F: Dictionary = LazyFx.g("PathJutsu").JUIN_FORMS
 		var eski: String = LazyFx.g("JuinGorunum").oyuncu_bicimi()
 		for i in BICIM.size():
@@ -340,17 +340,17 @@ class Secim extends CanvasLayer:
 			a.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			a.custom_minimum_size = Vector2(700, 0)
 			v.add_child(a)
-		v.add_child(Hud._pill(T.t("Vazgeç [Esc]"), _bitir.bind(""), 720, true))
+		v.add_child(Hud._pill(T.t("$combat_cancel$"), _bitir.bind(""), 720, true))
 		(dugme[BICIM.find(eski)] as Button).grab_focus()
 
 	func _guc(m: Dictionary) -> String:
 		var T = LazyFx.g("Lang")
 		var o := PackedStringArray()
-		for q in [["melee", "yakın dövüş"], ["jutsu", "jutsu"], ["speed", "hız"], ["reach", "erim"]]:
+		for q in [["melee", "$combat_melee_2$"], ["jutsu", "jutsu"], ["speed", "$talk_speed$"], ["reach", "$combat_reach$"]]:
 			if m.has(q[0]):
 				o.append("%s +%d%%" % [T.t(q[1]), roundi((float(m[q[0]]) - 1.0) * 100.0)])
 		if m.has("armor"):
-			o.append("%s -%d%%" % [T.t("alınan hasar"), roundi((1.0 - float(m["armor"])) * 100.0)])
+			o.append("%s -%d%%" % [T.t("$combat_damage_taken$"), roundi((1.0 - float(m["armor"])) * 100.0)])
 		return ", ".join(o)
 
 	func _input(e: InputEvent) -> void:

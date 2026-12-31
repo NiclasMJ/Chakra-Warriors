@@ -90,7 +90,7 @@ static func cast(pj, c: Node3D, _t: Node3D) -> void:
 	_ten(pj, c, v)
 	O.YI.ekle(g, 1.6, O.YI.YARIK, 4.0)
 	if c is Player:
-		Buffs.add("domu", 8.0, {"armor": 0.85, "melee": 1.4, "speed": 0.85, "_name": "Domu", "_desc": "taş ten: fiziksel hasar neredeyse sıfır"})
+		Buffs.add("domu", 8.0, {"armor": 0.85, "melee": 1.4, "speed": 0.85, "_name": "Domu", "_desc": "$combat_stone_skin_physical_damage_nearly$"})
 	Sfx.play("earth", c.global_position, 1.2)
 
 

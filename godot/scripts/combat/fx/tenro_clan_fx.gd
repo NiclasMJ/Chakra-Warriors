@@ -89,7 +89,7 @@ static func kusakage_happasho(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 10.0)
 	if tt == null or not pj.live(tt):
 		if c is Player:
-			Hud.msg(LazyFx.g("Lang").t("Happa Shō: vuracak kimse yok (yakın menzil)."), Color(1.0, 0.8, 0.5))
+			Hud.msg(LazyFx.g("Lang").t("$combat_emit_destroy_palm_no_one$"), Color(1.0, 0.8, 0.5))
 		return
 	pj.busy(c, 1.4)
 	var m: float = Jutsu._mult(c)
@@ -131,7 +131,7 @@ static func kusakage_happasho(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				var big: bool = float(e.get("size") if e.get("size") != null else 1.0) >= 2.0
 				if pj.live(e):
 					pj.st(e, "stun", 1.2 if big else 2.6)   # bayılma = sersem (oyunun işlediği durum)
-					Combat.popup_text(e.global_position + Vector3.UP * 2.4, LazyFx.g("Lang").t("Baskı noktası!"), Color(0.8, 0.9, 1.0))
+					Combat.popup_text(e.global_position + Vector3.UP * 2.4, LazyFx.g("Lang").t("$combat_pressure_point$"), Color(0.8, 0.9, 1.0))
 				Sfx.play("hit_heavy", neck, 1.0, 0.8)
 				pj.shake(0.25)
 			else:
@@ -218,7 +218,7 @@ static func katon_goka_tenro(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 18.0)
 	if tt == null or not pj.live(tt):
 		if c is Player:
-			Hud.msg(LazyFx.g("Lang").t("Gōka Tenrō: damgalanacak hedef yok."), Color(1.0, 0.7, 0.4))
+			Hud.msg(LazyFx.g("Lang").t("$combat_great_fire_heavenly_prison_no$"), Color(1.0, 0.7, 0.4))
 		return
 	pj.busy(c, 1.3)
 	var host: Node = _scene(c)
@@ -314,14 +314,14 @@ static func suppress(tt: Node) -> void:
 					(bf as Dictionary).erase(b)
 					gone = true
 	if gone and is_instance_valid(tt):
-		Combat.popup_text((tt as Node3D).global_position + Vector3.UP * 2.6, LazyFx.g("Lang").t("Dönüşüm bastırıldı!"), Color(1.0, 0.55, 0.3))
+		Combat.popup_text((tt as Node3D).global_position + Vector3.UP * 2.6, LazyFx.g("Lang").t("$combat_transformation_suppressed$"), Color(1.0, 0.55, 0.3))
 
 
 # ================================================================== Kuchiyose: Sōtō Kaenken (Hōzuki Kalesi bekçi köpeği)
 ## Kanon (Narutopedia "Hōzuki Castle's Ninken"; Mui / Mujō / Benga): müdürden müdüre geçen çağrı. Dev ama çok hızlı, iki bağımsız baş,
 ## ağızlardan güçlü alev, kayayı yarıp geçer, kokudan iz sürer -> önce çağıranın Tenrō damgası vurduğu kaçağın peşine düşer.
 const HOUND_DEF := {"name": "Hōzuki no Bannin", "model": "hozuki_hound", "h": 8.0, "hp": 1100.0, "role": "giant", "dmg": 45.0, "speed": 24.0,
-	"lines": ["Kokusu burnumda. Zindandan kaçan olmaz.", "İki ağzım da aç!"]}
+	"lines": ["$combat_i_have_scent_no_one$", "$combat_both_my_mouths_hungry$"]}
 
 static func kuchiyose_sototo_kaenken(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	preload("res://scripts/combat/fx/katon_g10.gd").sototo(pj, c, t)
@@ -345,7 +345,7 @@ static func tenro_kai(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			who.append(f)
 	if who.is_empty():
 		if c is Player:
-			Hud.msg(LazyFx.g("Lang").t("Tenrō Kai: çözülecek bir mühür yok."), Color(1.0, 0.8, 0.5))
+			Hud.msg(LazyFx.g("Lang").t("$combat_heavenly_prison_release_there_no$"), Color(1.0, 0.8, 0.5))
 		return
 	for f in who:
 		var rc = (f.get_meta("tenro") if f.has_meta("tenro") else null)
@@ -374,7 +374,7 @@ static func tenro_kai(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			var e_k := [e]   # kutu: kişi ölüp silinirse motor her karede hata basmasın
 			tw.tween_method(func(v: float): if is_instance_valid(VFX.canli(e_k)): VFX.canli(e_k).set_instance_shader_parameter("i_t", v), 0.0, 1.0, 0.7)
 			tw.chain().tween_callback(e.queue_free)
-		Combat.popup_text(f.global_position + Vector3.UP * 2.3, LazyFx.g("Lang").t("Mühür çözüldü"), Color(1.0, 0.75, 0.45))
+		Combat.popup_text(f.global_position + Vector3.UP * 2.3, LazyFx.g("Lang").t("$combat_seal_released$"), Color(1.0, 0.75, 0.45))
 	Sfx.play("fire", c.global_position, 1.5, 0.4)
 
 
@@ -396,7 +396,7 @@ static func katon_tenka(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 22.0)
 	if tt == null or not pj.live(tt):
 		if c is Player:
-			Hud.msg(LazyFx.g("Lang").t("Tenka: tutuşturacak hedef yok."), Color(1.0, 0.8, 0.5))
+			Hud.msg(LazyFx.g("Lang").t("$combat_ignition_no_target_set_alight$"), Color(1.0, 0.8, 0.5))
 		return
 	pj.busy(c, 0.4)
 	if c.has_method("face_to"):
@@ -525,7 +525,7 @@ static func gokuraku_no_hako(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var jin: bool = (c is Player and String(Game.profile.get("jinchuriki", "")) != "") or (c.get("arch") is Dictionary and (c.arch as Dictionary).has("beast"))
 	if not jin and mc < BOX_CHAKRA:
 		if c is Player:
-			Hud.msg(LazyFx.g("Lang").t("Kutuyu açmaya chakran yetmiyor: bir jinchūriki'nin chakrası ya da 2500 azami chakra gerekir."), Color(1.0, 0.6, 0.5))
+			Hud.msg(LazyFx.g("Lang").t("$combat_dont_have_chakra_open_box$"), Color(1.0, 0.6, 0.5))
 		return
 	pj.busy(c, 1.2)
 	pj.anim(c, "cast_in", 1.0)
@@ -563,7 +563,7 @@ static func gokuraku_no_hako(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.shake(1.0)
 	Sfx.play("earth", at, 0.5, 1.0)
 	if c is Player:
-		Hud.banner(LazyFx.g("Lang").t("GOKURAKU NO HAKO"), LazyFx.g("Lang").t("Kutu açıldı. Satori düşmanları içine çekiyor; chakran tükenirse kutu çılgına döner!"), Color(0.75, 0.55, 0.95))
+		Hud.banner(LazyFx.g("Lang").t("GOKURAKU NO HAKO"), LazyFx.g("Lang").t("$combat_box_open_satori_dragging_enemies$"), Color(0.75, 0.55, 0.95))
 	var captured := {}
 	var grab_t := [0.6]
 	var tk := [0.0]
@@ -665,7 +665,7 @@ static func _satori_grab(pj: PathJutsu, c: Node3D, box: Node3D, sat: Node3D, pre
 	tw.tween_callback(func():
 		if pj.live(prey):
 			pj.st(prey, "bind", 1.2)
-			Combat.popup_text(prey.global_position + Vector3.UP * 2.4, LazyFx.g("Lang").t("Satori yakaladı!"), Color(0.75, 0.55, 0.95)))
+			Combat.popup_text(prey.global_position + Vector3.UP * 2.4, LazyFx.g("Lang").t("$combat_satori_caught_them$"), Color(0.75, 0.55, 0.95)))
 	var mouth: Vector3 = at + Vector3.UP * 2.0 + (box.global_transform.basis.z * -3.4)
 	var from := [Vector3.ZERO]
 	tw.tween_callback(func(): if is_instance_valid(prey): from[0] = prey.global_position)
@@ -696,7 +696,7 @@ static func _box_swallow(pj: PathJutsu, c: Node3D, f: Node3D, convert: bool) -> 
 	var keep: Vector3 = f.global_position
 	f.visible = false
 	pj.st(f, "stun", 2.2)
-	Combat.popup_text(keep + Vector3.UP * 2.4, LazyFx.g("Lang").t("Kutuya çekildi!"), Color(0.75, 0.55, 0.95))
+	Combat.popup_text(keep + Vector3.UP * 2.4, LazyFx.g("Lang").t("$combat_dragged_into_box$"), Color(0.75, 0.55, 0.95))
 	pj.after(2.0, func():
 		if not is_instance_valid(f):
 			return
@@ -706,7 +706,7 @@ static func _box_swallow(pj: PathJutsu, c: Node3D, f: Node3D, convert: bool) -> 
 		if convert and not boss and f is Enemy and not f is Player:
 			f.team = c.team
 			f.target = null
-			Combat.popup_text(f.global_position + Vector3.UP * 2.6, LazyFx.g("Lang").t("Kutudan müttefik olarak çıktı"), Color(0.8, 0.6, 1.0))
+			Combat.popup_text(f.global_position + Vector3.UP * 2.6, LazyFx.g("Lang").t("$combat_came_out_box_as_ally$"), Color(0.8, 0.6, 1.0))
 			pj.after(30.0, func():
 				if pj.live(f):
 					f.team = "enemy"

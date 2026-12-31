@@ -54,7 +54,7 @@ func _ready() -> void:
 	Game.mouse(false)
 	_can = Game.player.hp
 	Game.player.model.play("idle", 0.2)
-	_soyle("Enter tuşuyla başla", MUREKKEP)
+	_soyle("$progress_press_enter_begin$", MUREKKEP)
 
 
 func kapat() -> void:
@@ -94,7 +94,7 @@ func _basla() -> void:
 		return
 	var b := C.bedel(jid)
 	if Game.player.chakra < b:
-		_soyle("Chakran yetmiyor: çık ve dinlen", KIZIL)
+		_soyle("$progress_not_enough_chakra_leave_rest$", KIZIL)
 		return
 	Game.player.chakra -= b
 	idx = 0
@@ -164,10 +164,10 @@ func _tamam() -> void:
 	if oldu:
 		kapat()
 	elif kusursuz:
-		_soyle("Kusursuz! Sıradaki başlıyor", YESIL)
+		_soyle("$progress_perfect_next_one_starting$", YESIL)
 		oto = 0.45
 	else:
-		_soyle("Oldu ama kusursuz değil. Enter: bir daha", MUREKKEP)
+		_soyle("$progress_done_but_not_perfect_enter_again$", MUREKKEP)
 
 
 func _input(e: InputEvent) -> void:
@@ -201,14 +201,14 @@ func _affet() -> bool:
 	hata += 1
 	sure = 1.0
 	Sfx.play("poof", Game.player.global_position, 0.5, 1.2)
-	_soyle("Olmadı, bir hakkın daha var: aynı mührü yap", KIZIL)
+	_soyle("$progress_not_quite_have_one_more_try$", KIZIL)
 	return true
 
 
 func _bas(ad: String) -> void:
 	if ad != String(sira[idx]):
 		if not _affet():
-			_bozul("Yanlış mühür: chakran dağıldı")
+			_bozul("$progress_wrong_seal_chakra_scattered$")
 		return
 	yazi = ""
 	Sfx.play("hand_seal", Game.player.global_position, 1.0 + (idx % 3) * 0.03, 0.85)
@@ -235,7 +235,7 @@ func _process(dt: float) -> void:
 		kapat()
 		return
 	if pl.hp < _can - 0.5:   # savunmasızsın: darbe alınca biter
-		Hud.msg("Darbe aldın, çalışma bozuldu!", Color(1, 0.6, 0.45))
+		Hud.msg("$progress_hit_lost_focus$", Color(1, 0.6, 0.45))
 		kapat()
 		return
 	_can = pl.hp
@@ -246,7 +246,7 @@ func _process(dt: float) -> void:
 	elif faz == "muhur":
 		sure -= dt / _muhur_suresi()
 		if sure <= 0.0 and not _affet():
-			_bozul("Geç kaldın: mühür çözüldü")
+			_bozul("$progress_too_slow_seal_came_undone$")
 	elif faz == "denge":
 		zt += dt
 		var el := String(j.get("element", ""))
@@ -280,7 +280,7 @@ func _process(dt: float) -> void:
 			if disari > 1.4:
 				kusur = true
 			if disari > 5.0:
-				_bozul("Chakranın dengesi bozuldu")
+				_bozul("$progress_lost_control_chakra$")
 		if dolu >= 1.0:
 			_tamam()
 
@@ -322,7 +322,7 @@ func _draw() -> void:
 		draw_circle(Vector2(bx + ibre * 760.0, y + 135.0), 15.0, MUREKKEP)
 		draw_circle(Vector2(bx + ibre * 760.0, y + 135.0), 9.0, Color(0.45, 0.78, 1.0))
 		draw_rect(Rect2(bx, y + 162.0, 760.0 * clampf(dolu, 0.0, 1.0), 7.0), Color(0.25, 0.5, 0.8))
-		_yaz(Vector2(mx, y + 204.0), L.t("Boşluk: chakrayı bastır, yeşilde tut") if String(j.get("element", "")) == "katon" else L.t("Boşluk: chakrayı yükselt, yeşilde tut"), 19, MUREKKEP, 900.0)
+		_yaz(Vector2(mx, y + 204.0), L.t("$progress_space_hold_chakra_down_keep_green$") if String(j.get("element", "")) == "katon" else L.t("$progress_space_raise_chakra_keep_green$"), 19, MUREKKEP, 900.0)
 	else:
 		var n := sira.size()
 		var ara := minf(150.0, 1000.0 / maxf(1.0, n))
@@ -338,8 +338,8 @@ func _draw() -> void:
 			if not sak:
 				_yaz(p + Vector2(0, 58), L.t(String(CastAnim.SEALS.get(sira[i], {}).get("tr", ""))), 15, Color(MUREKKEP, 0.7), ara)
 		if n == 0:
-			_yaz(Vector2(mx, y + 138.0), L.t("Bu tekniğin mührü yok: yalnız chakra dengesi"), 20, MUREKKEP, 900.0)
-	_yaz(Vector2(mx, r.end.y - 18.0), yazi if faz != "muhur" or yazi != "" else (L.t("H: sıraya bak (tekrar sayılmaz)") if _gizli() else ""), 20, yazi_renk if faz != "muhur" or yazi != "" else Color(MUREKKEP, 0.6), 1000.0)
+			_yaz(Vector2(mx, y + 138.0), L.t("$progress_technique_has_no_seals_chakra_control$"), 20, MUREKKEP, 900.0)
+	_yaz(Vector2(mx, r.end.y - 18.0), yazi if faz != "muhur" or yazi != "" else (L.t("$progress_h_look_sequence_attempt_wont_count$") if _gizli() else ""), 20, yazi_renk if faz != "muhur" or yazi != "" else Color(MUREKKEP, 0.6), 1000.0)
 	for i in 12:
 		var k := _kutu(i)
 		draw_rect(k, Color(0.1, 0.09, 0.09, 0.86))
@@ -347,4 +347,4 @@ func _draw() -> void:
 		_yaz(Vector2(k.get_center().x, k.position.y + 32.0), "..." if tus_sec == i else C.tus_adi(i), 24, Color(1, 0.86, 0.55), k.size.x)
 		_yaz(Vector2(k.get_center().x, k.position.y + 54.0), C.MUHURLER[i], 15, KAGIT, k.size.x)
 		_yaz(Vector2(k.get_center().x, k.position.y + 73.0), L.t(String(CastAnim.SEALS[C.MUHURLER[i]]["tr"])), 13, Color(KAGIT, 0.65), k.size.x)
-	_yaz(Vector2(mx, size.y - 24.0), L.t("Esc: bırak   ·   Mühre tıkla: tuşunu değiştir"), 16, Color(1, 1, 1, 0.75), 900.0)
+	_yaz(Vector2(mx, size.y - 24.0), L.t("$progress_esc_stop_click_seal_change_key$"), 16, Color(1, 1, 1, 0.75), 900.0)

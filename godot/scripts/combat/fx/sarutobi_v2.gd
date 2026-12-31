@@ -455,7 +455,7 @@ static func kongo_fuin_enyo_fusatsu(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 18.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Kongō Fūin: kafeslenecek hedef yok", Color(1, 0.85, 0.4))
+			Hud.msg("$combat_kongo_fuin_no_target_cage$", Color(1, 0.85, 0.4))
 		return
 	pj.busy(c, 1.0)
 	var id = "kongo_fuin_enyo_fusatsu"
@@ -557,7 +557,7 @@ static func kongo_fuin_enyo_fusatsu(pj, c: Node3D, t: Node3D) -> void:
 			pj.shake(0.25))
 		pj.st(x, "bind", 4.2)
 		pj.st(x, "sealed", 4.2)
-		Combat.popup_text(x.global_position + Vector3.UP * 3.0, "Maymun eli kafesledi!", Color(1, 0.85, 0.3))
+		Combat.popup_text(x.global_position + Vector3.UP * 3.0, "$combat_caged_by_monkey_hand$", Color(1, 0.85, 0.3))
 		Sfx.play("seal", x.global_position, 0.8)
 		var s = {"open": false}
 		var open = func():
@@ -597,7 +597,7 @@ static func kongo_fuin_enyo_fusatsu(pj, c: Node3D, t: Node3D) -> void:
 						if "statuses" in x2:
 							x2.statuses.erase("bind")
 							x2.statuses.erase("sealed")
-						Combat.popup_text(x2.global_position + Vector3.UP * 2.6, "Kurtuldu!", Color(1, 0.6, 0.4))
+						Combat.popup_text(x2.global_position + Vector3.UP * 2.6, "$misc_broke_free$", Color(1, 0.6, 0.4))
 						open.call(), open)
 	pj.after(0.45, cage)
 
@@ -607,7 +607,7 @@ static func fuinjutsu_sanpo_fuin(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 10.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Sanpō Fūin: mühürlenecek hedef yok", Color(0.75, 0.9, 1.0))
+			Hud.msg("$combat_sanpo_fuin_no_target_seal$", Color(0.75, 0.9, 1.0))
 		return
 	pj.busy(c, 1.5)
 	var id = "fuinjutsu_sanpo_fuin"
@@ -986,8 +986,8 @@ static func ura_shisho_fuin(pj, c: Node3D, _t: Node3D) -> void:
 			Sfx.play("th_ink", c.global_position, 0.8, 0.8))
 	c.set_meta("ura_shisho", true)
 	if c is Player:
-		Buffs.add("ura_shisho", 600.0, {"_name": "Ura Shishō Fūin", "_desc": "ölürsen çevrendekileri bedenine mühürlersin"})
-		Hud.msg("Mühür göğsüne çizildi: ölürsen çevrendekileri de götürürsün.", Color(0.75, 0.75, 0.8), 3.0)
+		Buffs.add("ura_shisho", 600.0, {"_name": "Ura Shishō Fūin", "_desc": "$combat_if_die_seal_those_around$"})
+		Hud.msg("$combat_seal_was_drawn_chest_if$", Color(0.75, 0.75, 0.8), 3.0)
 	elif c.has_method("add_buff"):
 		c.add_buff("ura_shisho", 600.0, {})
 	Sfx.play("seal", c.global_position, 0.5)
@@ -1273,7 +1273,7 @@ static func ne_bakuso(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 20.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Ne Bakusō: köklerin yükseleceği hedef yok", Color(0.8, 0.7, 0.5))
+			Hud.msg("$combat_ne_bakuso_no_target_for$", Color(0.8, 0.7, 0.5))
 		return
 	pj.busy(c, 1.1)
 	var id = "ne_bakuso"
@@ -1363,7 +1363,7 @@ static func ne_bakuso(pj, c: Node3D, t: Node3D) -> void:
 		Sfx.play("th_wood", at, 0.7)
 		e.take_hit(pj.inf(cc, id, 1.2, {"knock": 0.0, "launch": 1.5, "kind": "heavy", "element": "mokuton", "hitstop": 0.06}))
 		pj.st(e, "bind", 2.0)
-		Combat.popup_text(at + Vector3.UP * 3.2, "Kökler gömdü!", Color(0.8, 0.65, 0.4))
+		Combat.popup_text(at + Vector3.UP * 3.2, "$combat_entombed_by_roots$", Color(0.8, 0.65, 0.4))
 		for y in pj.enemies_near(cc, at, 2.8):
 			if y != e and is_instance_valid(y) and not y.is_dead():
 				y.take_hit(pj.inf(cc, id, 0.6, {"knock": 9.0, "launch": 3.0, "kind": "heavy", "element": "mokuton"}))

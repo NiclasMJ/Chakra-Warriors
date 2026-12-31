@@ -51,7 +51,7 @@ static func cast(pj, c: Node3D, _t: Node3D) -> void:
 			if f.get("chakra") != null and f.get("max_chakra") != null:
 				f.chakra = minf(f.max_chakra, f.chakra + f.max_chakra * 0.03)
 			if i % 4 == 0:
-				Combat.popup_text(f.global_position + Vector3.UP * 2.3, LazyFx.g("Lang").t("Arınma"), _S().JADE_LIGHT)
+				Combat.popup_text(f.global_position + Vector3.UP * 2.3, LazyFx.g("Lang").t("$combat_purified$"), _S().JADE_LIGHT)
 			_nokta(v, f)
 			if kirli:
 				_kir(v, f)

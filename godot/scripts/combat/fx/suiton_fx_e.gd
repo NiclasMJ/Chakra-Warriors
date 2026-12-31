@@ -1128,7 +1128,7 @@ static func suiton_suijun(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 					p.queue_free()
 	pj.every(DUR, 0.05, wall, func():
 		_suijun_collapse(pj, disc))
-	var mods = {"armor": 0.55, "_name": "Suijun", "_desc": "su kalkanı önünde: gelen darbeler kesilir"}
+	var mods = {"armor": 0.55, "_name": "Suijun", "_desc": "$combat_water_shield_front_incoming_blows$"}
 	if c is Player:
 		Buffs.add(id, DUR, mods)
 	elif c.has_method("add_buff"):
@@ -1212,7 +1212,7 @@ static func suiton_meikyo_shisui(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			et.tween_property(mr, "scale", Vector3(1.0, 0.03, 1.0), 0.3).set_ease(Tween.EASE_IN)
 			et.parallel().tween_method(func(v: float): mr.set_instance_shader_parameter("fade", v), 1.0, 0.0, 0.3)
 			et.tween_callback(mr.queue_free))
-	var mods = {"armor": 0.4, "_name": "Meikyō Shisui", "_desc": "su aynası önünde: atılanı durdurur, darbeleri keser"}
+	var mods = {"armor": 0.4, "_name": "Meikyō Shisui", "_desc": "$combat_water_mirror_front_stops_projectiles$"}
 	if c is Player:
 		Buffs.add(id, DUR, mods)
 	elif c.has_method("add_buff"):
@@ -1416,7 +1416,7 @@ static func suiton_gosuikyaku_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> v
 	var m = c.get("model")
 	var ov = m.overlay if m and m.get("overlay") else null
 	if c is Player:
-		Buffs.add("gosuikyaku", 10.0, {"speed": 1.25, "melee": 1.2, "_name": "Gōsuikyaku", "_desc": "su pompalanmış bacak kasları"})
+		Buffs.add("gosuikyaku", 10.0, {"speed": 1.25, "melee": 1.2, "_name": "Gōsuikyaku", "_desc": "$combat_leg_muscles_pumped_with_water$"})
 	elif c.has_method("add_buff"):
 		c.add_buff("gosuikyaku", 10.0, {"speed": 1.25, "melee": 1.2})
 	if ov:
@@ -1595,7 +1595,7 @@ static func dekisui_suiho_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 12.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Dekisui Suihō: suyun saracağı hedef yok", Color(0.6, 0.85, 1.0))
+			Hud.msg("$combat_dekisui_suiho_no_target_for$", Color(0.6, 0.85, 1.0))
 		return
 	pj.busy(c, 0.7)
 	var id = "dekisui_suiho_no_jutsu"
@@ -1633,7 +1633,7 @@ static func dekisui_suiho_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		pj.attach(x, blob, 4.2, Vector3.UP * (float(x.height) * 0.9 if "height" in x else 1.6), 1)
 		var gt = blob.create_tween()
 		gt.tween_property(blob, "scale", blob.scale / 0.3, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		Combat.popup_text(x.global_position + Vector3.UP * 2.6, "Nefes alamıyor!", Color(0.6, 0.85, 1.0))
+		Combat.popup_text(x.global_position + Vector3.UP * 2.6, "$combat_cant_breathe$", Color(0.6, 0.85, 1.0))
 		pj.st(x, "slow", 4.2)
 		pj.st(x, "sealed", 4.2)   # nefessiz teknik atılamaz
 		var bw = weakref(blob)
@@ -1660,7 +1660,7 @@ static func dekisui_suiho_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			if x2 != null and pj.live(x2) and b2 != null and b2.visible:
 				pj.st(x2, "stun", 2.0)   # sonuna dek tutulursa bayılır
 				_blob_burst(pj, head_of.call(x2))
-				Combat.popup_text(x2.global_position + Vector3.UP * 2.6, "Bayıldı!", Color(0.6, 0.85, 1.0))
+				Combat.popup_text(x2.global_position + Vector3.UP * 2.6, "$combat_fainted$", Color(0.6, 0.85, 1.0))
 		pj.every(4.0, 0.1, choke, faint)
 	pj.after(0.3, wrap)
 

@@ -18,7 +18,7 @@ static func sec(c: Node3D, jd: Dictionary, buyuk: bool) -> Array:
 	Contracts.ensure()
 	var id: String = Contracts.active()
 	if id == "":
-		Hud.msg("Hiçbir hayvanla sözleşmen yok. Gizli bilgelerin yerlerini bul ya da köy sözleşme ustalarına danış.", Color(1, 0.7, 0.5))
+		Hud.msg("$combat_have_no_animal_contract_find$", Color(1, 0.7, 0.5))
 		return []
 	var tier := kademe(c, jd, id, buyuk)
 	c.chakra = maxf(0.0, c.chakra - maxf(0.0, Contracts.TIER_COST[tier] - float(jd.get("cost", 0))))
@@ -112,7 +112,7 @@ static func ninken_yoldas(pj, c: Node3D, _t: Node3D) -> void:
 			continue
 		if n.has_meta("jujin"):                         # köpek şu an senin klonun: çağrı yeni köpek doğurmaz
 			if c is Player:
-				Hud.msg("Ninkenin şu an Jūjin Bunshin klonu; klon bitince yanına döner.", Color(0.95, 0.75, 0.6))
+				Hud.msg("$combat_ninken_currently_jujin_bunshin_clone$", Color(0.95, 0.75, 0.6))
 			return
 		n.queue_free()
 	var p: Vector3 = pj.gp(c.global_position + c.global_transform.basis.x * 2.0)
@@ -124,7 +124,7 @@ static func ninken_yoldas(pj, c: Node3D, _t: Node3D) -> void:
 	c.get_tree().current_scene.add_child(d)
 	d.global_position = p
 	if c is Player:
-		Hud.msg("Ninken yanında! Düşmanlara birlikte saldırırsınız.", Color(0.9, 0.8, 0.6))
+		Hud.msg("$combat_ninken_by_side_attack_enemies$", Color(0.9, 0.8, 0.6))
 
 
 ## Sahip + ninken tek gövde olur: iki burgu kol ortada birleşir. klon: yanda üçüncü gövdenin küçük bulutu

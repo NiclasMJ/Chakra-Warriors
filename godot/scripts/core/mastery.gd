@@ -5,8 +5,8 @@ extends RefCounted
 ## eski seviye kontrolleri (jutsu şartı, düşman ölçeği) ustalıklardan türeyen GÜÇ değerini (profile["level"]) kullanır.
 
 const KEYS := ["ninjutsu", "taijutsu", "kenjutsu", "chakra", "dayaniklilik", "hiz", "genjutsu", "fuinjutsu", "iryo", "senjutsu", "kuchiyose", "shurikenjutsu", "gizlilik"]
-const NAMES := {"ninjutsu": "Ninjutsu", "taijutsu": "Taijutsu", "kenjutsu": "Kenjutsu", "chakra": "Chakra Kontrolü", "dayaniklilik": "Dayanıklılık", "hiz": "Hız",
-	"genjutsu": "Genjutsu", "fuinjutsu": "Fūinjutsu", "iryo": "Iryō Ninjutsu (Tıbbi)", "senjutsu": "Senjutsu", "kuchiyose": "Kuchiyose", "shurikenjutsu": "Shurikenjutsu", "gizlilik": "Gizlilik"}
+const NAMES := {"ninjutsu": "Ninjutsu", "taijutsu": "Taijutsu", "kenjutsu": "Kenjutsu", "chakra": "$skills_nin1_name$", "dayaniklilik": "$skills_vit1_name$", "hiz": "$combat_speed$",
+	"genjutsu": "Genjutsu", "fuinjutsu": "Fūinjutsu", "iryo": "$misc_iryo_ninjutsu_medical$", "senjutsu": "Senjutsu", "kuchiyose": "Kuchiyose", "shurikenjutsu": "Shurikenjutsu", "gizlilik": "$misc_stealth$"}
 ## Teknik kategorisi -> ustalık dalı (yapıldıkça o dal gelişir; yapabilme şartı da o dala bakar)
 const BRANCH := {"genjutsu": "genjutsu", "fuinjutsu": "fuinjutsu", "medical": "iryo", "senjutsu": "senjutsu", "summoning": "kuchiyose",
 	"kenjutsu": "kenjutsu", "taijutsu": "taijutsu"}
@@ -84,7 +84,7 @@ static func gain(p: Dictionary, key: String, amount: float) -> void:
 		Hud.float_text("%s %d" % [NAMES.get(key, key), int(nv)], Color(0.6, 0.95, 1.0))
 		Sfx.play("pickup", null, 1.3, 0.35)
 		if int(nv) % 10 == 0:
-			Hud.banner(NAMES.get(key, key).to_upper(), "Ustalık %d" % int(nv), Color(0.6, 0.95, 1.0))
+			Hud.banner(NAMES.get(key, key).to_upper(), Lang.f("misc_mastery", {"n": int(nv)}), Color(0.6, 0.95, 1.0))
 	elif int(nv * 4.0) > int(v * 4.0):   # yavaş gelişimde de artış görünsün: her çeyrek puanda küçük yazı (6 kat yavaşlatmadan sonra tam sayı çok seyrek geliyordu)
 		if Game.player and is_instance_valid(Game.player):
 			Combat.popup_text(Game.player.global_position + Vector3.UP * 2.1, "%s %.2f" % [NAMES.get(key, key), nv], Color(0.55, 0.85, 0.95))
@@ -93,7 +93,7 @@ static func gain(p: Dictionary, key: String, amount: float) -> void:
 	if key == "ninjutsu" and int(nv) > int(v) and p == Game.profile and el_bekliyor(p):
 		# dövüşün ortasında pencere açılmaz (tıklarken kapanıp hak kayboluyordu): haber verilir, seçim Ustalık sekmesinde durur
 		if Game.player and is_instance_valid(Game.player) and Game.player.in_fight():
-			Hud.msg("Yeni bir chakra doğası açıldı. Dövüşten sonra Tab > Ustalık'tan seç.", Color(0.6, 0.95, 1.0), 7.0)
+			Hud.msg("$misc_new_chakra_nature_has_opened_pick$", Color(0.6, 0.95, 1.0), 7.0)
 		else:
 			LazyFx.g("Menus")._pick_element.call_deferred(null)
 	# can/chakra/stamina sınırını doğrudan büyüten ustalıklar: artış hemen statlara yansısın (eskiden yalnız Güç atlayınca
@@ -181,7 +181,7 @@ static func zafer(p: Dictionary, kim: String, lv: float) -> void:
 	for k in ["ninjutsu", "chakra", "dayaniklilik", "kenjutsu" if get_v(p, "kenjutsu") > get_v(p, "taijutsu") else "taijutsu"]:
 		m[k] = float(m.get(k, 0.0)) + n
 	refresh_level(p)
-	Hud.banner(LazyFx.g("Lang").t("BÜYÜK ZAFER"), LazyFx.g("Lang").t("Bu dövüş seni değiştirdi. Güç %d") % power(p), Color(1.0, 0.82, 0.35))
+	Hud.banner(LazyFx.g("Lang").t("$misc_great_victory$"), Lang.tf("misc_fight_changed_power", {"n": power(p)}), Color(1.0, 0.82, 0.35))
 
 
 ## kazanım hızı: dalın değeri büyüdükçe YAVAŞLAMAZ (azalma yalnız power() eğrisinde: iki kez yavaşlatma 200'ü 37 saate çıkarıyordu).
@@ -252,11 +252,11 @@ static func sart_var(p: Dictionary, j: Dictionary) -> bool:
 ## "Güç 12" / "Taijutsu ustalığı 9"
 static func sart_ad(j: Dictionary) -> String:
 	var br := dal_sarti(j)
-	return "Güç" if br == "" else "%s ustalığı" % String(NAMES[br])
+	return "Güç" if br == "" else Lang.f("progress_branch_mastery", {"branch": NAMES[br]})
 
 
 static func sart_yazi(j: Dictionary) -> String:
-	return LazyFx.g("Lang").t(sart_ad(j) + " %d") % sart_sayi(j)
+	return Lang.tf("progress_need_short", {"what": sart_ad(j), "n": sart_sayi(j)})
 
 
 ## Ninjutsu yeterliliği: jutsunun rütbe şartına göre (j.level 1..100). "" = atabilir, "fail:x" = x olasılıkla mühür bozulur, aksi engel
@@ -278,7 +278,7 @@ static func cast_check(p: Dictionary, j: Dictionary) -> String:
 	if need <= 3.0:
 		return ""
 	if nin < need * 0.55 and br != "genjutsu":   # bu dalda bilinen teknik denenebilir (çoğu tutmaz ama öğretir)
-		return "%s ustalığın yetersiz (%d / %d) — bu tekniği yapamazsın" % [NAMES.get(br, "Ninjutsu"), int(nin), int(need)]
+		return Lang.f("misc_mastery_insufficient_cant_perform_this", {"names": NAMES.get(br, "Ninjutsu"), "nin": int(nin), "need": int(need)})
 	if nin < need:
 		return "fail:%.3f" % clampf((need - nin) / (need * 0.45), 0.05, 0.85)
 	return ""

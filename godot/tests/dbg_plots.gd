@@ -38,7 +38,7 @@ func _ready() -> void:
 		f["bond"] = 50
 		var opts = Friends._friend_opts(id, v)
 		for o in opts:
-			if String(o["label"]).begins_with("Hediye"):
+			if Lang.src(String(o["label"])).begins_with("Hediye"):
 				o["cb"].call()
 		var gd = Hud.get("_dlg_opts") if false else null
 		print("PLOT gift round ", k, " times=", (f.get("gift_times", []) as Array).size())
@@ -47,7 +47,7 @@ func _ready() -> void:
 	for k in 6:
 		f["last_flirt"] = 0.0
 		for o in Friends._romance_opts(id):
-			if String(o["label"]).begins_with("İltifat"):
+			if Lang.src(String(o["label"])).begins_with("İltifat"):
 				o["cb"].call()
 	print("PLOT dbg g=", f["look"].get("gender"), " pg=", Friends.player_gender(), " av=", Friends.available(f), " b=", f["bond"], " away=", f.get("away"), " st=", f.get("status"))
 	print("PLOT after flirts love=", f["love"], " rm=", Friends.romance_of(id), " opts=", lab.call(Friends._romance_opts(id)))

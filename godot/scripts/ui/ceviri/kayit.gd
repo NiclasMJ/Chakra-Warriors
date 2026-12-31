@@ -1,26 +1,17 @@
 extends RefCounted
 ## Oyuncunun kendi çeviri düzeltmeleri (topluluktan gelen Translation Editor V2, 2026-12-31). user:// altında, kayıtlardan ayrı durur.
-## Bizim eklememiz: yer tutucular Türkçe kaynağa YA DA oyundaki çeviriye uymalı ("[Tab > Yollar]" / "[Tab > Paths]" satırları kaydedilemiyordu).
+## Satırlar yazının ANAHTARIYLA durur ("menus_settings"). Çeviri asıl yazının değişkenlerini ({who}, {n}) kullanmalı, sırası serbest.
 
 static var taban := {}   # seçili dilin düzeltilmemiş yazıları (Lang verir)
 const ROOT := "user://cw_translation_overrides"
 const MAX_BYTES := 4194304
 const MAX_ROWS := 30000
 const MAX_TEXT := 12288
-const TOKEN_PATTERN := "%(?:NEWS|AGE|G|N|R)(?![A-Z])|%(?:%|[-+ 0#]*\\d*(?:\\.\\d+)?[sdfixXc])|\\[[^\\]\\n]+\\]|\\{[^}\\n]+\\}|%"
-var _rx := RegEx.create_from_string(TOKEN_PATTERN)
-
 func valid_locale(code: String) -> bool:
 	return code.length() <= 24 and RegEx.create_from_string("^[a-z]{2,3}(?:_[A-Za-z0-9]{2,8}){0,2}$").search(code) != null
 
 func _path(code: String) -> String:
 	return ROOT + "/" + code + ".json"
-
-func tokens(value: String) -> Array[String]:
-	var out: Array[String] = []
-	for hit in _rx.search_all(value):
-		out.append(hit.get_string())
-	return out
 
 func validate(source: String, value: String) -> Dictionary:
 	if source.is_empty() or source.length() > MAX_TEXT:
@@ -31,9 +22,8 @@ func validate(source: String, value: String) -> Dictionary:
 		var cp := value.unicode_at(i)
 		if cp < 32 and cp not in [9, 10, 13]:
 			return {"ok": false, "reason": "Unsupported control character."}
-	var tv := tokens(value)
-	if tokens(source) != tv and not (taban.has(source) and tokens(String(taban[source])) == tv):
-		return {"ok": false, "reason": "Preserve format placeholders and bracket / brace tokens in the original order."}
+	if taban.has(source) and not Lang._uyar(String(Lang._files.get("en0", taban).get(source, taban[source])), value):
+		return {"ok": false, "reason": "Use only the {placeholders} of the original text, spelled the same way."}
 	return {"ok": true, "reason": ""}
 
 func read(code: String) -> Dictionary:

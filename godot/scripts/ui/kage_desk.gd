@@ -22,7 +22,7 @@ static func open(t := "") -> void:
 	rail.custom_minimum_size = Vector2(96, 0)
 	root.add_child(rail)
 	# Kage defteri (2026-11-30): düğme yok, yalnız bilgi; işler makamdaki insanlarla yürür (KageOffice)
-	for tt in [["gorev", "mission", "Takımlar"], ["koy", "village", "Köy"], ["klan", "heart", "Klanlar"], ["diplomasi", "scroll", "Diplomasi"], ["olay", "info", "Olaylar"], ["kayit", "book", "Kayıt"]]:
+	for tt in [["gorev", "mission", "$akatsuki_teams$"], ["koy", "village", "$misc_village$"], ["klan", "heart", "$kage_clans$"], ["diplomasi", "scroll", "$kage_diplomacy$"], ["olay", "info", "$kage_events$"], ["kayit", "book", "$kage_records$"]]:
 		var b = UI.icon_button(tt[1], tt[2], func():
 			tab = tt[0]
 			open(), 88, tab == tt[0])
@@ -36,12 +36,12 @@ static func open(t := "") -> void:
 	panel.add_child(v)
 	var head = UI.hbox(18)
 	var kt = Progress.home_info()["kage"]
-	head.add_child(UI.label(Lang.t("影   %s DEFTERİ").replace("影", "長" if Progress.minor_leader(Progress.home()) else "影") % Lang.t(kt).to_upper(), 26, UI.GOLD, HORIZONTAL_ALIGNMENT_LEFT, true))
+	head.add_child(UI.label(Lang.t("$kage_ledger$").replace("影", "長" if Progress.minor_leader(Progress.home()) else "影") % Lang.t(kt).to_upper(), 26, UI.GOLD, HORIZONTAL_ALIGNMENT_LEFT, true))
 	head.add_child(UI.spacer())
 	head.add_child(UI.icon_label("coin", Lang.t("%s Ryō") % _num(int(k["funds"])), 18, UI.CREAM))
-	head.add_child(UI.icon_label("hourglass", Lang.t("Gün %d") % int(k["day"]), 18, UI.CREAM))
-	head.add_child(UI.icon_label("star", Lang.t("İtibar %d") % Missions.rep(Progress.home()), 18, UI.CREAM))
-	head.add_child(UI.icon_label("chakra", Lang.t("Gelir %s/gün") % _num(Kage.daily_income()), 16, UI.MUTED))
+	head.add_child(UI.icon_label("hourglass", Lang.tf("kage_day_2", {"day": int(k["day"])}), 18, UI.CREAM))
+	head.add_child(UI.icon_label("star", Lang.tf("kage_reputation", {"home": Missions.rep(Progress.home())}), 18, UI.CREAM))
+	head.add_child(UI.icon_label("chakra", Lang.tf("kage_income_day", {"daily_income": _num(Kage.daily_income())}), 16, UI.MUTED))
 	head.add_child(UI.spacer(70, 0, false))
 	v.add_child(head)
 	match tab:
@@ -101,7 +101,7 @@ static func _tab_jobs(v: VBoxContainer) -> void:
 	var cols = UI.hbox(18)
 	v.add_child(cols)
 	var left = Menus._scroll(cols, 560, 620)
-	left.add_child(UI.header("NİNJA TAKIMLARI", 18))
+	left.add_child(UI.header("$kage_ninja_teams$", 18))
 	var sqs: Array = k["squads"]
 	for i in sqs.size():
 		var sq: Dictionary = sqs[i]
@@ -113,9 +113,9 @@ static func _tab_jobs(v: VBoxContainer) -> void:
 		h.add_child(UI.label(String(sq["name"]), 18, UI.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
 		h.add_child(UI.spacer())
 		var stc = {"hazır": UI.GOOD, "görevde": UI.ACCENT, "yaralı": UI.BAD}.get(sq["status"], UI.MUTED)
-		var stt = String(sq["status"]).capitalize()
+		var stt = Lang.cap(String(sq["status"]))
 		if sq["status"] != "hazır":
-			stt += " (%d sn)" % int(float(sq["busy"]))
+			stt += Lang.f("kage_s", {"busy": int(float(sq["busy"]))})
 		h.add_child(UI.label(stt, 15, stc, HORIZONTAL_ALIGNMENT_RIGHT, true))
 		cv.add_child(h)
 		var mem = []
@@ -126,18 +126,18 @@ static func _tab_jobs(v: VBoxContainer) -> void:
 		ml.custom_minimum_size = Vector2(500, 0)
 		cv.add_child(ml)
 		var sh = UI.hbox(14)
-		sh.add_child(UI.icon_label("sword", "Güç %d" % int(sq["power"]), 14, UI.TEXT))
-		sh.add_child(UI.icon_label("heart", "Moral %d" % int(sq["morale"]), 14, UI.TEXT))
-		sh.add_child(UI.icon_label("check", "%d görev" % int(sq["missions"]), 14, UI.TEXT))
+		sh.add_child(UI.icon_label("sword", Lang.f("menus_power_4", {"level": int(sq["power"])}), 14, UI.TEXT))
+		sh.add_child(UI.icon_label("heart", Lang.f("kage_morale", {"morale": int(sq["morale"])}), 14, UI.TEXT))
+		sh.add_child(UI.icon_label("check", Lang.f("kage_missions", {"missions": int(sq["missions"])}), 14, UI.TEXT))
 		if not (sq["job"] as Dictionary).is_empty():
 			sh.add_child(UI.label("→ %s" % sq["job"].get("title", ""), 14, UI.ACCENT))
 		cv.add_child(sh)
 		if sq["status"] == "hazır":
-			cv.add_child(UI.label(Lang.t("Lider makamda emrini bekliyor."), 13, UI.GOOD))
+			cv.add_child(UI.label(Lang.t("$kage_leader_awaits_orders_office$"), 13, UI.GOOD))
 		left.add_child(card)
 	var right = Menus._scroll(cols, 560, 620)
-	right.add_child(UI.header("GÖREV TALEPLERİ", 18))
-	right.add_child(UI.label("Görevi, makamın sol duvarında bekleyen takım liderine kendin verirsin. Başarı şansı takım gücüne, moraline ve istihbarat yatırımına bağlıdır.", 13, UI.MUTED))
+	right.add_child(UI.header("$kage_mission_requests$", 18))
+	right.add_child(UI.label("$kage_give_mission_person_team_leader$", 13, UI.MUTED))
 	for rq in k["requests"]:
 		var card = UI.card(_rank_col(rq["rank"]))
 		var cv = UI.vbox(4)
@@ -146,12 +146,12 @@ static func _tab_jobs(v: VBoxContainer) -> void:
 		h.add_child(Menus._rank_stamp(String(rq["rank"]), 44))
 		var tv = UI.vbox(2)
 		tv.add_child(UI.label(String(rq["title"]), 17, UI.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
-		tv.add_child(UI.label("%s  •  %d gün  •  Zorluk %d" % [rq["client"], int(rq["days"]), int(rq["diff"])], 13, UI.MUTED))
+		tv.add_child(UI.label(Lang.f("kage_days_difficulty", {"client": rq["client"], "days": int(rq["days"]), "diff": int(rq["diff"])}), 13, UI.MUTED))
 		h.add_child(tv)
 		h.add_child(UI.spacer())
 		var pv = UI.vbox(2)   # ücret + müşterinin kaç gün daha bekleyeceği
 		pv.add_child(UI.icon_label("coin", _num(int(rq["pay"])), 16, UI.GOLD))
-		pv.add_child(UI.label(Lang.t("Kalan gün: %d") % maxi(1, int(rq.get("son", k["day"])) - int(k["day"]) + 1), 13, UI.MUTED))
+		pv.add_child(UI.label(Lang.tf("kage_days_left", {"days": maxi(1, int(rq.get("son", k["day"])) - int(k["day"]) + 1)}), 13, UI.MUTED))
 		h.add_child(pv)
 		cv.add_child(h)
 		right.add_child(card)
@@ -159,15 +159,15 @@ static func _tab_jobs(v: VBoxContainer) -> void:
 
 static func _tab_village(v: VBoxContainer) -> void:
 	var k = Kage.st()
-	v.add_child(UI.header("KÖY YATIRIMLARI", 18))
-	v.add_child(UI.label("Her yatırım köyde görünür bir değişiklik yapar (gözcü kuleleri, sancaklar, hastane kanadı, pazar tezgâhları, gözlem direği).", 14, UI.MUTED))
+	v.add_child(UI.header("$kage_village_investments$", 18))
+	v.add_child(UI.label("$kage_every_investment_makes_visible_change$", 14, UI.MUTED))
 	var kinc := int(k.get("clan_inc", 0))
-	v.add_child(UI.label(Lang.t("Günlük gelir: %s Ryō (temel 3.000, pazar +%s, klanların köy payı +%s, ticaret ve himaye +%s, klan kararları %+d, yatırımlar +%s; takım ve bina giderleri düşülmüş).") % [_num(Kage.daily_income()), _num(int(k["upg"].get("pazar", 0)) * 2500), _num(LazyFx.g("ClanPolitics").paylar(Progress.home())), _num(Kage.ticaret_geliri()), kinc, _num(LazyFx.g("KageInvest").income(Progress.home()))], 14, UI.CREAM))
+	v.add_child(UI.label(Lang.tf("kage_daily_income_ryo_base_3_000", {"x": _num(Kage.daily_income()), "pazar": _num(int(k["upg"].get("pazar", 0)) * 2500), "clan": _num(LazyFx.g("ClanPolitics").paylar(Progress.home())), "x2": _num(Kage.ticaret_geliri()), "n": kinc, "x3": _num(LazyFx.g("KageInvest").income(Progress.home()))}), 14, UI.CREAM))
 	var WH = LazyFx.g("WarHome")
 	var hv := Progress.home()
 	if WH.weary(hv) > 0.5 or WH.orphans(hv) > 0:   # savaşın köydeki bedeli (WarHome)
-		v.add_child(UI.label(Lang.t("Savaş yorgunluğu %d/100 (45: protesto, 65: güven oyu, 70: göç) · yetim %d (günlük bakım −%d Ryō) · göç eden %d") % [int(WH.weary(hv)), WH.orphans(hv), WH.orphans(hv) * WH.ORPHAN_COST, int(WH.rec(hv)["mig"])], 14, UI.BAD if WH.weary(hv) >= 45.0 else UI.MUTED))
-	v.add_child(UI.button(Lang.t("Yeni yatırım (İmar Sorumlusu)"), func():
+		v.add_child(UI.label(Lang.tf("kage_war_weariness_100_45_protests", {"weary": int(WH.weary(hv)), "orphans": WH.orphans(hv), "orphan_cost": WH.orphans(hv) * WH.ORPHAN_COST, "mig": int(WH.rec(hv)["mig"])}), 14, UI.BAD if WH.weary(hv) >= 45.0 else UI.MUTED))
+	v.add_child(UI.button(Lang.t("$kage_new_investment_head_public_works$"), func():
 		Menus.clear()
 		ExamUI._resume()
 		LazyFx.g("KageInvest").talk(), 320))
@@ -190,16 +190,16 @@ static func _tab_village(v: VBoxContainer) -> void:
 		cv.add_child(h)
 		cv.add_child(UI.label(String(u[1]), 14, UI.MUTED))
 		if lv < 3:
-			cv.add_child(UI.label(Lang.t("Sonraki seviye: %s Ryō — sorumlusu makamın sağ duvarında, onunla konuş.") % _num(Kage.upgrade_cost(id)), 14, UI.ACCENT))
+			cv.add_child(UI.label(Lang.tf("kage_next_level_ryo_its_head", {"upgrade_cost": _num(Kage.upgrade_cost(id))}), 14, UI.ACCENT))
 		else:
-			cv.add_child(UI.label("En üst seviye", 14, UI.GOOD, HORIZONTAL_ALIGNMENT_LEFT, true))
+			cv.add_child(UI.label("$kage_max_level$", 14, UI.GOOD, HORIZONTAL_ALIGNMENT_LEFT, true))
 		grid.add_child(card)
 
 
 static func _tab_diplo(v: VBoxContainer) -> void:
 	var k = Kage.st()
-	v.add_child(UI.header("DİPLOMASİ", 18))
-	v.add_child(UI.label("Diplomasi masadan yürümez: ağır işler (ateşkes, saldırmazlık, ittifak) öbür Kage'nin kulesinde yüz yüze ya da dönen Kage Zirvesi'nde konuşulur; sıradan işler makamındaki elçiyle gider. Savaş ilanı ANBU komutanından. İlişki −40'ın altında sınır muhafızları düşmanlaşır.", 14, UI.MUTED))
+	v.add_child(UI.header("$kage_diplomacy_2$", 18))
+	v.add_child(UI.label("$kage_diplomacy_not_run_from_desk$", 14, UI.MUTED))
 	for vid in Array((k["rel"] as Dictionary).keys()) + WorldRelations.MINOR:
 		if Game.village(vid).is_empty():
 			continue
@@ -213,18 +213,18 @@ static func _tab_diplo(v: VBoxContainer) -> void:
 		h.add_child(UI.spacer())
 		var tags = []
 		match WorldRelations.pact(Progress.home(), vid):   # yürürlükteki antlaşma (savaşla / bozulan ilişkiyle düşer)
-			"ticaret": tags.append(Lang.t("Ticaret (+%s Ryō/gün)") % _num(Kage.TICARET))
+			"ticaret": tags.append(Lang.tf("kage_trade_ryo_day", {"x": _num(Kage.TICARET)}))
 			"ittifak": tags.append(Lang.t("İttifak"))
 		if WorldRelations.at_war(Progress.home(), vid):
 			var w: Dictionary = WorldRelations.D()["war"][WorldRelations.key(Progress.home(), vid)]
-			tags.append(Lang.t("SAVAŞ (cephe: %s, kayıp %d / %d)") % [WorldRelations.vn(String(w.get("front", ""))), int(w["dead"].get(Progress.home(), 0)), int(w["dead"].get(vid, 0))])
+			tags.append(Lang.tf("kage_war_front_losses", {"village": WorldRelations.vn(String(w.get("front", ""))), "dead": int(w["dead"].get(Progress.home(), 0)), "village2": int(w["dead"].get(vid, 0))}))
 		elif rel <= -40:
-			tags.append("GERGİN")
+			tags.append("$kage_tense$")
 		if vid in WorldRelations.MINOR:
 			var sw = WorldRelations.sway_of(vid)
-			tags.append(Lang.t("Küçük köy") if sw == "" else (Lang.t("Himayemizde (+%s Ryō/gün)") % _num(Kage.HIMAYE) if sw == Progress.home() else Lang.t("%s hakimiyetinde") % WorldRelations.vn(sw)))
+			tags.append(Lang.t("$kage_minor_village$") if sw == "" else (Lang.tf("kage_under_our_protection_ryo_day", {"x": _num(Kage.HIMAYE)}) if sw == Progress.home() else Lang.tf("kage_under_control", {"village": WorldRelations.vn(sw)})))
 		var la = WorldRelations.leader(vid)
-		tags.append(Lang.t("Atılgan" if la.x > 0.2 else ("Temkinli" if la.x < -0.2 else "Ölçülü")) + ", " + Lang.t("sıcak" if la.y > 0.2 else ("soğuk" if la.y < -0.2 else "mesafeli")))
+		tags.append(Lang.t("$kage_bold$" if la.x > 0.2 else ("$kage_cautious$" if la.x < -0.2 else "$kage_measured$")) + ", " + Lang.t("$kage_warm$" if la.y > 0.2 else ("$kage_cold$" if la.y < -0.2 else "mesafeli")))
 		h.add_child(UI.label(" • ".join(tags), 14, UI.ACCENT))
 		cv.add_child(h)
 		var bar = UI.bar(UI.GOOD if rel >= 0 else UI.BAD, 700, 12)
@@ -237,13 +237,13 @@ static func _tab_diplo(v: VBoxContainer) -> void:
 		cv.add_child(bh)
 		var tr_t: String = WorldRelations.treaty(Progress.home(), vid)
 		if tr_t != "":
-			cv.add_child(UI.label(Lang.t("Antlaşma: %s") % Lang.t("Ateşkes" if tr_t == "ateskes" else "Saldırmazlık"), 14, UI.GOOD))
+			cv.add_child(UI.label(Lang.tf("kage_treaty", {"ateskes": Lang.t("$kage_ceasefire$" if tr_t == "ateskes" else "$kage_non_aggression$")}), 14, UI.GOOD))
 		v.add_child(card)
 	# dünyada olanlar: öbür köylerin kendi arası
 	var wc = UI.card(UI.LINE)
 	var wv = UI.vbox(4)
 	wc.add_child(wv)
-	wv.add_child(UI.label("DÜNYADA", 16, UI.GOLD))
+	wv.add_child(UI.label("$kage_world$", 16, UI.GOLD))
 	var G: Array = WorldRelations.GREAT
 	for i in G.size():
 		for j in range(i + 1, G.size()):
@@ -257,7 +257,7 @@ static func _tab_diplo(v: VBoxContainer) -> void:
 	for m in WorldRelations.D()["sway"]:
 		sw_l.append(Lang.t("%s → %s") % [WorldRelations.vn(String(m)), WorldRelations.vn(WorldRelations.sway_of(String(m)))])
 	if not sw_l.is_empty():
-		wv.add_child(UI.label(Lang.t("Hakimiyet: ") + ", ".join(sw_l), 14, UI.ACCENT))
+		wv.add_child(UI.label(Lang.t("$kage_control$") + ", ".join(sw_l), 14, UI.ACCENT))
 	for hx in WorldRelations.recent().slice(0, 6):
 		var hl = UI.label("• " + Lang.t(String(hx)), 13, UI.MUTED)
 		hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -267,20 +267,20 @@ static func _tab_diplo(v: VBoxContainer) -> void:
 
 static func _tab_events(v: VBoxContainer) -> void:
 	var k = Kage.st()
-	v.add_child(UI.header("KÖY OLAYLARI", 18))
+	v.add_child(UI.header("$kage_village_events$", 18))
 	if Kage.summit_ready():
 		var c = UI.card(UI.GOLD)
 		var cv = UI.vbox(6)
 		c.add_child(cv)
-		cv.add_child(UI.icon_label("village", "Demir Ülkesi'nden davet: BEŞ KAGE ZİRVESİ", 19, UI.CREAM))
+		cv.add_child(UI.icon_label("village", "$kage_invitation_from_land_iron_five_2$", 19, UI.CREAM))
 		var uye: bool = LazyFx.g("KageSummit")._player_kage()   # masada yalnız beş büyük köyün Kage'si oturur
-		cv.add_child(UI.label("Akatsuki'ye karşı birleşik bir ordu kurulup kurulmayacağı konuşulacak. Bizzat katılmalısın." if uye else "Beş büyük köyün Kage'leri Akatsuki'ye karşı birleşik bir ordu kurulup kurulmayacağını konuşacak. Köyün masada oturmuyor; elçin kararı getirir.", 14, UI.MUTED))
-		cv.add_child(UI.primary("Zirveye git" if uye else "Elçi gönder", func():
+		cv.add_child(UI.label("$kage_whether_form_united_army_against$" if uye else "$kage_kage_five_great_villages_will_discuss$", 14, UI.MUTED))
+		cv.add_child(UI.primary("$kage_go_summit$" if uye else "$kage_send_envoy$", func():
 			ExamUI._resume()
 			Kage.start_summit(), 220))
 		v.add_child(c)
 	if (k["events"] as Array).is_empty() and not Kage.summit_ready():
-		v.add_child(UI.label("Şu an karar bekleyen bir olay yok. Günler geçtikçe mektuplar, afetler ve baskınlar gelecek.", 15, UI.MUTED))
+		v.add_child(UI.label("$kage_no_events_awaiting_decision_right$", 15, UI.MUTED))
 	for ev in k["events"]:
 		var card = UI.card(UI.ACCENT)
 		var cv = UI.vbox(6)
@@ -288,10 +288,10 @@ static func _tab_events(v: VBoxContainer) -> void:
 		cv.add_child(UI.label(String(ev["title"]), 19, UI.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
 		cv.add_child(UI.label(String(ev["text"]), 15, UI.MUTED))
 		var rp: Dictionary = LazyFx.g("KageOffice").reporter(ev)
-		cv.add_child(UI.label(Lang.t("%s makamında, masanın önünde seni bekliyor.") % String(rp["who"]), 14, UI.ACCENT))
+		cv.add_child(UI.label(Lang.tf("kage_waiting_for_office_front_desk", {"who": String(rp["who"])}), 14, UI.ACCENT))
 		if String(ev["type"]) != "darbe" and ev.has("son"):
 			var kalan := int(ev["son"]) - int(k["day"])
-			cv.add_child(UI.label(Lang.t("Karar için bugün son gün.") if kalan <= 0 else Lang.t("Karar için %d günün var.") % (kalan + 1), 14, UI.BAD if kalan <= 0 else UI.MUTED))
+			cv.add_child(UI.label(Lang.t("$kage_today_last_day_decide$") if kalan <= 0 else Lang.tf("kage_have_days_decide", {"n": (kalan + 1)}), 14, UI.BAD if kalan <= 0 else UI.MUTED))
 		v.add_child(card)
 
 
@@ -299,17 +299,17 @@ static func _tab_events(v: VBoxContainer) -> void:
 static func _tab_clans(v: VBoxContainer) -> void:
 	var CP = LazyFx.g("ClanPolitics")
 	var vid := Progress.home()
-	v.add_child(UI.header("KLANLAR VE İÇ İŞLERİ", 18))
-	v.add_child(UI.label("Klanların sana bağlılığı. Bağlılığı çok düşen klan gizlice darbe hazırlar; yalnız ANBU gözetimindeki klanın planını önceden öğrenirsin. Konseyde en çok altı klan oturur. Ödenek, konsey daveti ve istekler klan başıyla mahallesinde; gözetim ANBU komutanıyla.", 14, UI.MUTED))
+	v.add_child(UI.header("$kage_clans_internal_affairs$", 18))
+	v.add_child(UI.label("$kage_how_loyal_clans_clan_whose_loyalty$", 14, UI.MUTED))
 	var sc = Menus._scroll(v, 1100, 560)
 	var cs: Array = CP.clans_of(vid)
 	var vp: Dictionary = LazyFx.g("ClanFolk").village_pop(vid)   # köy nüfusu: klanlar + sıradan aileler
-	var nt: String = Lang.t("Köy nüfusu %d  •  klanlar %d  •  %d aile %d kişi") % [int(vp["total"]), int(vp["clan_pop"]), int(vp["families"]), int(vp["family_pop"])]
+	var nt: String = Lang.tf("kage_village_population_clans_families_people", {"total": int(vp["total"]), "clan_pop": int(vp["clan_pop"]), "families": int(vp["families"]), "family_pop": int(vp["family_pop"])})
 	if int(vp["families"]) == 0:   # Konoha: herkes bir klandan
-		nt = Lang.t("Köy nüfusu %d  •  %d klan") % [int(vp["total"]), cs.size()]
+		nt = Lang.tf("kage_village_population_clans", {"n": int(vp["total"]), "n2": cs.size()})
 	sc.add_child(UI.label(nt, 16, UI.GOLD))
 	if cs.is_empty():
-		sc.add_child(UI.label("Köyünde klan yok.", 15, UI.MUTED))
+		sc.add_child(UI.label("$kage_there_no_clans_village$", 15, UI.MUTED))
 	for c in cs:
 		var r: Dictionary = CP.rec(vid, c)
 		var rel := int(r["rel"])
@@ -319,18 +319,18 @@ static func _tab_clans(v: VBoxContainer) -> void:
 		card.add_child(cv)
 		var tags := []
 		if c == Kage.kage_clan(vid):
-			tags.append("senin klanın")
+			tags.append("$kage_clan$")
 		if r.get("seat", false):
 			tags.append("konseyde")
 		if r.get("watch", false):
-			tags.append("ANBU gözetiminde")
+			tags.append("$kage_under_anbu_watch$")
 		if r.get("watch", false) and int(r.get("plot", 0)) == 1:
-			tags.append("DARBE HAZIRLIĞINDA")
+			tags.append("$kage_preparing_coup$")
 		var CF = LazyFx.g("ClanFolk")
 		var hd: Dictionary = CF.head(vid, c)
-		cv.add_child(UI.label(Lang.t("%s klanı  •  Bağlılık %d  •  Nüfus %d (%d ninja)  •  Güç %d%s") % [CP.cn(c), rel, CP.pop(vid, c), CF.ninjas(vid, c).size() + CP.members(vid, c).size(), int(CP.power(vid, c)), ("  •  " + ", ".join(PackedStringArray(tags.map(func(x): return Lang.t(String(x)))))) if not tags.is_empty() else ""], 17, col, HORIZONTAL_ALIGNMENT_LEFT, true))
+		cv.add_child(UI.label(Lang.tf("kage_clan_loyalty_population_ninja_power", {"clan": CP.cn(c), "rel": rel, "village": CP.pop(vid, c), "village2": CF.ninjas(vid, c).size() + CP.members(vid, c).size(), "village3": int(CP.power(vid, c)), "is_empty": ("  •  " + ", ".join(PackedStringArray(tags.map(func(x): return Lang.t(String(x)))))) if not tags.is_empty() else ""}), 17, col, HORIZONTAL_ALIGNMENT_LEFT, true))
 		if not hd.is_empty():
-			cv.add_child(UI.label(Lang.t("Klan başı: %s (%d yaşında)") % [CF.pname(hd, c), int(CF.years(hd))], 14, UI.MUTED))
+			cv.add_child(UI.label(Lang.tf("kage_clan_head_age", {"pname": CF.pname(hd, c), "years": int(CF.years(hd))}), 14, UI.MUTED))
 		_klan_ayrinti(cv, CP, vid, c, r)
 		sc.add_child(card)
 
@@ -342,13 +342,13 @@ static func _klan_ayrinti(cv: VBoxContainer, CP, vid: String, c: String, r: Dict
 	var ned := []
 	for s in hd[1]:
 		ned.append("%s %+d" % [s[0], int(s[1])])
-	var yon: String = Lang.t("Bağlılık %d'e doğru gidiyor") % int(hd[0])
+	var yon: String = Lang.tf("kage_loyalty_drifting_toward", {"n": int(hd[0])})
 	cv.add_child(UI.label(yon + ("" if ned.is_empty() else "  (" + ", ".join(PackedStringArray(ned)) + ")"), 14, UI.GOOD if int(hd[0]) >= rel else UI.ACCENT))
 	var pay: int = CP.pay(vid, c)
 	if CP.kuskun(vid, c):
-		cv.add_child(UI.label(Lang.t("KÜSKÜN: takımlara ve köy savunmasına ninja vermiyor, hazineye pay ödemiyor."), 14, UI.BAD))
+		cv.add_child(UI.label(Lang.t("$kage_turned_away_gives_no_ninja_squads$"), 14, UI.BAD))
 	else:
-		cv.add_child(UI.label(Lang.t("Hazineye günlük payı: %s Ryō") % _num(pay) if pay > 0 else Lang.t("Kırgın olduğu için hazineye pay ödemiyor."), 14, UI.TEXT if pay > 0 else UI.ACCENT))
+		cv.add_child(UI.label(Lang.tf("kage_daily_dues_treasury_ryo", {"pay": _num(pay)}) if pay > 0 else Lang.t("$kage_pays_no_dues_treasury_because_resentful$"), 14, UI.TEXT if pay > 0 else UI.ACCENT))
 	var dost := []
 	var hasim := []
 	for c2 in CP.clans_of(vid):
@@ -362,16 +362,16 @@ static func _klan_ayrinti(cv: VBoxContainer, CP, vid: String, c: String, r: Dict
 	if not dost.is_empty() or not hasim.is_empty():
 		var p := []
 		if not dost.is_empty():
-			p.append(Lang.t("Dostları: %s") % ", ".join(PackedStringArray(dost)))
+			p.append(Lang.tf("kage_friends", {"dost": ", ".join(PackedStringArray(dost))}))
 		if not hasim.is_empty():
-			p.append(Lang.t("Hasımları: %s") % ", ".join(PackedStringArray(hasim)))
+			p.append(Lang.tf("kage_rivals", {"hasim": ", ".join(PackedStringArray(hasim))}))
 		cv.add_child(UI.label("  •  ".join(PackedStringArray(p)), 14, UI.MUTED))
 	for s in r.get("son", []):
-		cv.add_child(UI.label(Lang.t("%d. gün  %+d  %s") % [int(s[0]), int(s[1]), String(s[2])], 13, UI.GOOD if int(s[1]) > 0 else UI.BAD))
+		cv.add_child(UI.label(Lang.tf("kage_day_3", {"n": int(s[0]), "n2": int(s[1]), "x": String(s[2])}), 13, UI.GOOD if int(s[1]) > 0 else UI.BAD))
 
 
 static func _tab_log(v: VBoxContainer) -> void:
-	v.add_child(UI.header("KAYIT DEFTERİ", 18))
+	v.add_child(UI.header("$kage_record_book$", 18))
 	var sc = Menus._scroll(v, 1100, 600)
 	for line in Kage.st()["log"]:
 		sc.add_child(UI.label(String(line), 15, UI.TEXT))

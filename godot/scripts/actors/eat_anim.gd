@@ -168,7 +168,7 @@ func _process(dt: float) -> void:
 		if i != _bite_idx and k > 0.55:
 			_bite_idx = i
 			Sfx.play("whoosh", f.global_position + Vector3.UP * 1.2, 2.2, 0.25)
-			Combat.popup_text(_mouth() + Vector3.UP * 0.25, ["Hüüp!", "Mmm!", "Hüüüp!", "Nefis!", "Hüüp!"][i % 5], Color(1, 0.9, 0.6))
+			Combat.popup_text(_mouth() + Vector3.UP * 0.25, ["$misc_hup$", "Mmm!", "$misc_huuup$", "$misc_delicious$", "$misc_hup$"][i % 5], Color(1, 0.9, 0.6))
 		pose = _p_counter(lift, 0.0) if on_counter else _p_eat(lift)
 	elif t < T_START + BITES * T_BITE + T_DRINK:
 		drink = smoothstep(0.0, 0.35, (t - T_START - BITES * T_BITE) / T_DRINK)
@@ -193,7 +193,7 @@ func _process(dt: float) -> void:
 	_msg_t -= dt
 	if _msg_t <= 0.0:
 		_msg_t = 1.0
-		Hud.msg(Lang.t(String(f.get_meta("eat_text", "Ramen yiyorsun... (%d sn)"))) % ceili(total - t), Color(1.0, 0.8, 0.45), 1.1)
+		Hud.msg(Lang.fmt(String(f.get_meta("eat_text", "$value_youre_eating_ramen$")), ceili(total - t)), Color(1.0, 0.8, 0.45), 1.1)
 
 
 ## kase sol avuçta (içerken iki elin arasında, ağza eğik); çubuklar sağ elden kaseye ya da ağza

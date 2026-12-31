@@ -73,7 +73,7 @@ func _ready() -> void:
 			await _w(0.3)
 			print("CI görüşme: ", Hud.last_dialog.substr(0, 160), " | seçenekler=", Hud.last_options.map(func(o): return String(o["label"])))
 			for o in Hud.last_options:
-				if String(o["label"]).contains("genişlet") or String(o["label"]).contains("Expand"):
+				if Lang.src(String(o["label"])).contains("genişlet") or Lang.src(String(o["label"])).contains("Expand"):
 					o["cb"].call()
 					break
 			await _w(0.3)

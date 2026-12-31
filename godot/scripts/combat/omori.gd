@@ -238,7 +238,7 @@ static func release(who: Node3D) -> void:
 		_drop_one(who, "LeftFoot", 1.0, 0)
 		_drop_one(who, "RightFoot", -1.0, 1)
 		if _is_player(who):
-			Hud.msg("Omori çıktı: beden hafifledi", Color(0.75, 1.0, 0.65), 2.5)
+			Hud.msg("$combat_omori_off_body_feels_light$", Color(0.75, 1.0, 0.65), 2.5)
 		else:
 			var a = who.get("arch")
 			if a is Dictionary:
@@ -251,20 +251,20 @@ static func wear(who: Node3D) -> void:
 	for n in live:
 		if (n as Node3D).global_position.distance_to(who.global_position) > REACH:
 			if _is_player(who):
-				Hud.msg("Ağırlıklar uzakta kaldı", Color(1, 0.8, 0.5), 2.0)
+				Hud.msg("$combat_weights_too_far_away$", Color(1, 0.8, 0.5), 2.0)
 			return
 	_set_off(who, false)
 	_clear_drops(who)
 	_play_pose(who)
 	if _is_player(who):
 		who.input_locked = maxf(float(who.input_locked), POSE_LEN)
-		Hud.msg("Omori takıldı", Color(0.9, 0.85, 0.7), 2.0)
+		Hud.msg("$combat_omori$", Color(0.9, 0.85, 0.7), 2.0)
 
 
 ## Oyuncu tuşu
 static func toggle(p: Node3D) -> void:
 	if not has_set(p):
-		Hud.msg("Ağırlıklı kıyafet giymiyorsun", Color(1, 0.8, 0.5), 2.0)
+		Hud.msg("$combat_youre_not_wearing_weighted_outfit$", Color(1, 0.8, 0.5), 2.0)
 		return
 	if is_off(p):
 		wear(p)

@@ -36,7 +36,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 	Sfx.play("genjutsu", c.global_position, 0.7)
 	var zirh := _zirh(v, c, sn)
 	if c is Player:
-		Buffs.add("entenka", DUR, {"_name": "Amaterasu: Entenka", "_desc": "Susanoo kara alevle kaplı: ek kalkan, yaklaşan tutuşur"})
+		Buffs.add("entenka", DUR, {"_name": "Amaterasu: Entenka", "_desc": "$combat_susanoo_wrapped_black_flame_extra$"})
 	elif c.has_method("add_buff"):
 		c.add_buff("entenka", DUR, {})
 	Combat.set_shield(c, "entenka", float(c.get("max_hp")) * 0.3)

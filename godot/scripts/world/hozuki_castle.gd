@@ -40,7 +40,7 @@ static func shore_pos() -> Vector3:
 
 
 static func site() -> Dictionary:
-	return {"id": "hozuki", "name": "Hōzuki-jō", "x": MAP.x, "y": MAP.y, "r": 6.0}
+	return {"id": "hozuki", "name": "$misc_hozuki_castle_2$", "x": MAP.x, "y": MAP.y, "r": 6.0}
 
 
 static func tick(dt: float) -> void:
@@ -305,7 +305,7 @@ static func _build() -> void:
 		for s in [-1.0, 1.0]:
 			b.cyl(Vector3(s * 3.3, yq2 + 1.6, nq), 0.3, 2.0, WOOD, false, 6)
 			b.sphere(Vector3(s * 3.3, yq2 + 2.8, nq), Vector3(0.7, 0.9, 0.7), LANT, 10)
-	b.interact(Vector3(0, TOP + 0.4, gz - 6.0), 7.0, "hozuki_gate", LazyFx.g("Lang").t("[F] Hōzuki-jō kapısı"))
+	b.interact(Vector3(0, TOP + 0.4, gz - 6.0), 7.0, "hozuki_gate", LazyFx.g("Lang").t("$places_f_hozuki_castle_gate$"))
 	b.finish()
 
 

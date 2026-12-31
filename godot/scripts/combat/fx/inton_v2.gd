@@ -207,7 +207,7 @@ static func mateki_mugen_onsa(pj, c: Node3D, _t: Node3D) -> void:
 				tw.tween_property(d, "scale", Vector3.ONE * r * 2.1, 0.12).set_ease(Tween.EASE_OUT)
 				tw.parallel().tween_method(func(v: float): d.set_instance_shader_parameter("fade", v), 1.0, 0.0, 0.12)
 				tw.tween_callback(d.queue_free)
-			Combat.popup_text(e.global_position + UP * 2.4, "Ses zinciri!", Color(0.78, 0.62, 0.98)))
+			Combat.popup_text(e.global_position + UP * 2.4, "$combat_sound_chain$", Color(0.78, 0.62, 0.98)))
 	Sfx.play("genjutsu", c.global_position, 1.6)
 
 
@@ -572,7 +572,7 @@ static func genjutsu_tsushin(pj, c: Node3D, t: Node3D) -> void:
 					_sakak_yaylari(pj, yeri(al, goz(al).y - al.global_position.y), kd, 0.62, 0.9)))
 	Buffs.add(String(d.get("id", "buff")), dur, {"speed": 1.1})
 	if c is Player:
-		Hud.msg("%s: %d sn" % [String(d.get("name", "")).split(" (")[0], int(dur)], Color(0.55, 0.75, 1.0))
+		Hud.msg(Lang.f("combat_s", {"who": String(d.get("name", "")).split(" (")[0], "dur": int(dur)}), Color(0.55, 0.75, 1.0))
 	Sfx.play("seal", c.global_position, 0.8)
 
 
@@ -585,7 +585,7 @@ static func genjutsu_sharingan(pj, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.5)
 	I.nokta(pj, goz(c) + on(c) * 0.1, 0.20, I.KIZIL, 0.04, 0.3, 0.25, {"yildiz": 0.8})
 	if Game.now() < float(tt.get_meta("sharingan_kacin", 0.0)):
-		Combat.popup_text(tt.global_position + UP * 2.3, "Gözlerine bakmıyor", Color(0.8, 0.8, 0.8))
+		Combat.popup_text(tt.global_position + UP * 2.3, "$combat_avoiding_eyes$", Color(0.8, 0.8, 0.8))
 		return
 	var gm = pj._gen_power(c) * Eyes.genjutsu_land(c, tt, true)
 	if gm <= 0.0:
@@ -641,7 +641,7 @@ static func uchi_naru_sakura(pj, c: Node3D, _t: Node3D) -> void:
 		for k in ["stun", "bind", "slow"]:
 			c.status.erase(k)
 	if c is Player:
-		Buffs.add("uchi_naru", 6.0, {"_name": "İç Ses", "_desc": "genjutsu kırıldı; kısa süre etkilenmezsin"})
+		Buffs.add("uchi_naru", 6.0, {"_name": "$combat_inner_voice$", "_desc": "$combat_genjutsu_broken_unaffected_for_short$"})
 	var f = on(c)
 	var sg = f.cross(UP)
 	var ky = I.kopya(pj, c, IC_SES, {"govde": 0.94, "kenar": 0.9, "alt": 0.35})
@@ -776,7 +776,7 @@ static func magen_jigoku_koka_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 	pj.st(tt, "stun", 3.5)
 	if tt is Player:
 		perde(pj, renk(I.KABUS[1], 0.7), 3.0, 0.8)
-	Combat.popup_text(tt.global_position + UP * 2.4, "Kâbus!", Color(1, 0.5, 0.2))
+	Combat.popup_text(tt.global_position + UP * 2.4, "$combat_nightmare$", Color(1, 0.5, 0.2))
 	Sfx.play("genjutsu", tt.global_position, 0.6)
 
 
@@ -864,7 +864,7 @@ static func genjutsu_suzune_bunshin(pj, c: Node3D, t: Node3D) -> void:
 		tw.tween_callback(dc.queue_free)
 	ana.queue_free()
 	pj.st(tt, "stun", 2.2)
-	Combat.popup_text(tt.global_position + UP * 2.4, "Çın çın...", Color(1, 0.88, 0.45))
+	Combat.popup_text(tt.global_position + UP * 2.4, "$combat_clang_clang$", Color(1, 0.88, 0.45))
 
 
 # ================================================================== 705 Sōsai no Ne
@@ -959,7 +959,7 @@ static func jigyaku_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 	pj.st(tt, "stun", 4.0)
 	if tt is Player:
 		perde(pj, renk(I.ANI[1], 0.6), 3.4, 0.7)
-	Combat.popup_text(tt.global_position + UP * 2.6, "Anılarda kayboldu...", Color(0.94, 0.88, 0.72))
+	Combat.popup_text(tt.global_position + UP * 2.6, "$combat_lost_memories$", Color(0.94, 0.88, 0.72))
 	Sfx.play("genjutsu", tt.global_position, 0.9)
 
 
@@ -1169,7 +1169,7 @@ static func kagemane_shuriken_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 			gidis(pj, c, target, 3.0, 0.5)
 			pj.st(target, "bind", 3.0)
 			Sfx.play("seal", g, 1.6, 0.5)
-			Combat.popup_text(target.global_position + UP * 2.4, "Gölge bağlandı!", Color(0.65, 0.6, 0.85)))
+			Combat.popup_text(target.global_position + UP * 2.4, "$combat_shadow_bound$", Color(0.65, 0.6, 0.85)))
 	pr.spin = Vector3(0, 25.0, 0)
 	pr.on_tick = func(p: Node3D, _dt: float) -> void:
 		var z = VFX.canli(ik)
@@ -1187,7 +1187,7 @@ static func kage_nui_no_jutsu(pj, c: Node3D, _t: Node3D) -> void:
 	var list = pj.enemies_near(c, c.global_position, minf(18.0, Jutsu.shadow_reach())).slice(0, 4)
 	if list.is_empty():
 		if c is Player:
-			Hud.msg("Kage Nui: yakında hedef yok", Color(0.8, 0.8, 0.9))
+			Hud.msg("$clans_kage_nui_no_target_nearby$", Color(0.8, 0.8, 0.9))
 		return
 	for e in list:
 		gidis(pj, c, e, 3.0, 0.5)
@@ -1289,7 +1289,7 @@ static func kage_zashi_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 					if last and pj.live(h):
 						pj.st(h, "stun", 1.2)
 						I.leke(pj, pj.gp(h.global_position), 1.2, I.GOLGE, 0.12, 1.2)
-						Combat.popup_text(h.global_position + UP * 2.4, "Gölge sapladı!", Color(0.65, 0.6, 0.85)))
+						Combat.popup_text(h.global_position + UP * 2.4, "$paths_shadow_stabbed$", Color(0.65, 0.6, 0.85)))
 			if pr:
 				pr.homing_turn = 6.0
 		Sfx.play("throw_kunai", c.global_position, 0.8))
@@ -1300,7 +1300,7 @@ static func kage_onishibari_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, minf(24.0, Jutsu.shadow_reach()))
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Kage Onishibari: gölgenin uzanacağı hedef yok", Color(0.8, 0.8, 0.9))
+			Hud.msg("$combat_kage_onishibari_no_target_for$", Color(0.8, 0.8, 0.9))
 		return
 	pj.busy(c, 2.1)
 	var d = pj._face(c, tt)
@@ -1377,7 +1377,7 @@ static func kage_onishibari_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 			tw.tween_method(func(v: float):
 				h.basis = son * Basis.from_scale(Vector3.ONE * maxf(0.01, v))
 				I.el_kapa(h, v * 0.6), 0.0, 1.0, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		Combat.popup_text(tt.global_position + UP * 2.6, "Gölge elleri sardı!", Color(0.65, 0.6, 0.85)))
+		Combat.popup_text(tt.global_position + UP * 2.6, "$combat_shadow_hands_took_hold$", Color(0.65, 0.6, 0.85)))
 	pj.after(1.75, func():
 		if not pj.live(c) or not pj.live(tt):
 			for p in par:
@@ -1411,7 +1411,7 @@ static func kagemane_kage_shibari_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 			L.append(e)
 	if L.is_empty():
 		if c is Player:
-			Hud.msg("Kage Shibari: önünde gölgenin uzanacağı hedef yok", Color(0.8, 0.8, 0.9))
+			Hud.msg("$clans_kage_shibari_no_target_front$", Color(0.8, 0.8, 0.9))
 	else:
 		var yk = 99.0
 		for e in L:

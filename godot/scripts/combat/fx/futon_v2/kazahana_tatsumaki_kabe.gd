@@ -21,7 +21,7 @@ static func cast(pj, c: Node3D, _t: Node3D) -> void:
 	var h := {"c": c}   # döngü düğümü doğrudan tutmaz (silinirse hata yağmuru)
 	pj.every(SURE, 0.1, func(i, _k): _adim(pj, v, h, i), Callable())
 	if c is Player:
-		Buffs.add("tatsumaki_kabe", SURE, {"armor": 0.5, "_name": "Hortum Duvarı", "_desc": "mermiler savrulur"})
+		Buffs.add("tatsumaki_kabe", SURE, {"armor": 0.5, "_name": "$combat_tornado_wall$", "_desc": "$combat_projectiles_deflected$"})
 	elif c.has_method("add_buff"):
 		c.add_buff("tatsumaki_kabe", SURE, {"armor": 0.5})
 	Sfx.play("wind", c.global_position, 0.8)

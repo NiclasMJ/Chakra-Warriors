@@ -1035,7 +1035,7 @@ static func kekkaifu_gansoko(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	tw.tween_callback(holder.queue_free)
 	_tp(holder, "alpha", 1.0, 0.0, 0.5, 8.2)
 	if c is Player:
-		Buffs.add("gansoko", 8.0, {"armor": 0.4, "_name": "Zırhlı Göz", "_desc": "tılsım plakaları gelen hasarı emiyor"})
+		Buffs.add("gansoko", 8.0, {"armor": 0.4, "_name": "$combat_armored_eye$", "_desc": "$combat_talisman_plates_absorb_incoming_damage$"})
 	Sfx.play("seal", c.global_position, 1.2)
 
 
@@ -1216,7 +1216,7 @@ static func keiyaku_fuin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			"spread": 70.0, "s0": 0.04, "s1": 0.09, "grav": 12.0, "life": 0.6})
 		pj.st(tt, "stun", 2.0)
 		pj.st(tt, "slow", 4.0)
-		Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "Sözleşme mühürlendi!", Color(0.9, 0.85, 0.7)))
+		Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "$combat_contract_sealed$", Color(0.9, 0.85, 0.7)))
 	Sfx.play("seal", c.global_position, 1.1)
 
 
@@ -1280,7 +1280,7 @@ static func zekka_konzetsu_no_in(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	_fade_free(root, 2.25, 0.25)
 	pj.st(tt, "stun", 2.5)
 	pj.st(tt, "slow", 4.0)
-	Combat.popup_text(tt.global_position + Vector3.UP * 2.8, "Sustu!", Color(0.95, 0.55, 0.6))
+	Combat.popup_text(tt.global_position + Vector3.UP * 2.8, "$combat_silenced$", Color(0.95, 0.55, 0.6))
 	Sfx.play("seal", tt.global_position, 1.0)
 
 
@@ -1355,7 +1355,7 @@ static func fukoku_hoin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		"edge": Color(0.45, 0.25, 0.6, 0.35), "reveal": 0.0, "nf": 2.0, "seed": randf() * 40.0})
 	_tp(gs, "reveal", 0.0, 1.0, 0.3)
 	_fade_free(gs, 0.6, 1.2)
-	Combat.popup_text(at + Vector3.UP * 2.6, "Karanlık Mühür!", Color(0.7, 0.5, 0.9))
+	Combat.popup_text(at + Vector3.UP * 2.6, "$combat_dark_seal$", Color(0.7, 0.5, 0.9))
 	Sfx.play("seal", at, 0.7)
 
 
@@ -1369,7 +1369,7 @@ static func shiki_fujin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 2.4)
 	if c is Player:
 		c.input_locked = 2.2
-		Hud.msg("KİNJUTSU — Shiki Fūjin: Ölüm Tanrısı ruhunu da yutacak.", Color(0.85, 0.75, 1.0), 4.0)
+		Hud.msg("$combat_kinjutsu_shiki_fujin_shinigami_will$", Color(0.85, 0.75, 1.0), 4.0)
 	var d = pj.fwd(c, t)
 	var sg = Shinigami.spawn(pj.get_tree().current_scene, c.global_position - d * 1.4, atan2(-d.x, -d.z))
 	sg.fade(0.72, 0.6)
@@ -1399,7 +1399,7 @@ static func shiki_fujin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		if not (pj.live(c) and pj.live(tt)):
 			return
 		if c.global_position.distance_to(tt.global_position) > 9.0:   # mühür bitmeden uzaklaştı: kol boşa uzandı
-			Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "Kaçtı!", Color(0.8, 0.75, 1.0))
+			Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "$combat_escaped$", Color(0.8, 0.75, 1.0))
 			tt.set_meta("shiki_escaped", true)
 			return
 		var fingers = func(am, a, b, _tm):   # kavrayan parmaklar
@@ -1420,7 +1420,7 @@ static func shiki_fujin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		_tp(arm, "reveal", 0.0, 1.0, 0.25)
 		pj.st(tt, "bind", 2.0)
 		pj.st(tt, "sealed", 2.0)   # ruhu tutulurken jutsu yapamaz (kanon)
-		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Ruhu yakalandı!", Color(0.8, 0.75, 1.0)))
+		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_soul_caught$", Color(0.8, 0.75, 1.0)))
 	pj.after(2.0, func():
 		if not (pj.live(c) and pj.live(tt)) or tt.has_meta("shiki_escaped"):
 			if is_instance_valid(tt) and tt.has_meta("shiki_escaped"):
@@ -1439,19 +1439,19 @@ static func shiki_fujin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		tw2.tween_property(soul, "scale", Vector3.ONE * 0.05, 0.25)
 		tw2.tween_callback(soul.queue_free)
 		if full:
-			Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Ruhu mühürlendi", Color(0.85, 0.85, 1.0))
+			Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_soul_sealed$", Color(0.85, 0.85, 1.0))
 			pj._shiki_kill(tt, c)
 		else:   # gücü yetmedi: yalnız ruhunun kolları kesilip mühürlenir (Orochimaru) — kolları felç, mühür yapamaz
 			pj.st(tt, "sealed", 25.0)
 			tt.take_hit(pj.inf(c, "shiki_fujin", 2.0, {"knock": 0.0, "kind": "heavy", "chakra_drain": 60.0, "hitstop": 0.2}))
-			Combat.popup_text(tt.global_position + Vector3.UP * 2.8, "Kolları mühürlendi — mühür yapamaz!", Color(0.85, 0.75, 1.0))
+			Combat.popup_text(tt.global_position + Vector3.UP * 2.8, "$combat_arms_sealed_cannot_form_seals$", Color(0.85, 0.75, 1.0))
 		# bedel: Ölüm Tanrısı çağıranın ruhunu da yutar — 12 sn sonra ölür (kanon)
 		if c is Player:
-			Hud.banner("ÖLÜM TANRISININ MİDESİ", "Ruhun mühürle birlikte yutuluyor. Son işlerini bitirmek için birkaç saniyen var.", Color(0.7, 0.6, 0.85))
-			Buffs.add("rinne_bedel", 12.0, {"speed": 0.7, "no_heal": 1.0, "_name": "Ölüm Tanrısının Midesi", "_desc": "ruhun yutuluyor: 12 sn sonra öleceksin"})
+			Hud.banner("$combat_stomach_death_god$", "$combat_soul_being_devoured_along_with$", Color(0.7, 0.6, 0.85))
+			Buffs.add("rinne_bedel", 12.0, {"speed": 0.7, "no_heal": 1.0, "_name": "$combat_stomach_death_god_2$", "_desc": "$combat_soul_being_devoured_will_die$"})
 		pj.after(12.0, func():
 			if pj.live(c):
-				Combat.popup_text(c.global_position + Vector3.UP * 2.4, "Ruhu yutuldu", Color(0.7, 0.6, 0.85))
+				Combat.popup_text(c.global_position + Vector3.UP * 2.4, "$combat_sage_mode$", Color(0.7, 0.6, 0.85))
 				pj._shiki_kill(c, null)))
 	pj.after(3.2, func():
 		if is_instance_valid(sg):
@@ -1538,7 +1538,7 @@ static func funyu_no_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	var dur = 8.0 + tier * 2.0
 	Buffs.add(String(d.get("id", "buff")), dur, {"speed": 1.1})
 	if c is Player:
-		Hud.msg("%s: %d sn" % [String(d.get("name", "")).split(" (")[0], int(dur)], Color(0.95, 0.92, 0.84))
+		Hud.msg(Lang.f("combat_s", {"who": Lang.head(String(d.get("name", "")), " ("), "dur": int(dur)}), Color(0.95, 0.92, 0.84))
 	Sfx.play("seal", c.global_position, 0.8)
 
 
@@ -1590,7 +1590,7 @@ static func gogyo_kaiin(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		if c.get("status") is Dictionary:
 			for k in ["stun", "bind", "slow", "poison"]:
 				c.status.erase(k)
-		Combat.popup_text(c.global_position + Vector3.UP * 2.4, "Mühür çözüldü!", BLUEFIRE))
+		Combat.popup_text(c.global_position + Vector3.UP * 2.4, "$combat_seal_broken$", BLUEFIRE))
 	Sfx.play("seal", c.global_position, 1.2)
 
 
@@ -1789,7 +1789,7 @@ static func fuinjutsu_shishi_heiko(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			if is_instance_valid(body):
 				body.visible = true)
 	pj.st(tt, "bind", 4.3)
-	Combat.popup_text(at + Vector3.UP * 3.4, "Mühürlendi!", Color(0.95, 0.9, 0.8))
+	Combat.popup_text(at + Vector3.UP * 3.4, "$combat_sealed$", Color(0.95, 0.9, 0.8))
 	Sfx.play("seal", at, 0.8)
 
 
@@ -1937,7 +1937,7 @@ static func fuinjutsu_koshi_tandan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			pj.get_tree().create_timer(4.0).timeout.connect(func():
 				if is_instance_valid(lbl):
 					lbl.queue_free())
-			Combat.popup_text(h.global_position + Vector3.UP * 2.6, "Mühürlendi!", Color(0.95, 0.93, 0.85)))
+			Combat.popup_text(h.global_position + Vector3.UP * 2.6, "$combat_sealed$", Color(0.95, 0.93, 0.85)))
 	pr.homing_turn = 4.0
 	pr.radius = 0.9
 	_spray(pj, Vector3.ZERO, {"parent": pr, "off": Vector3(0, 0.7, 0.6), "one_shot": false, "n": 30, "life": 0.5, "col": ink, "v0": 0.0, "v1": 0.6,
@@ -2032,5 +2032,5 @@ static func jigo_jubaku_no_in(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	_tp(vines, "reveal", 0.0, 1.0, 0.5, 0.35)
 	_fade_free(root, 3.7, 0.3)
 	pj.st(tt, "stun", 4.0)
-	Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "Lanet mühür!", Color(0.6, 0.5, 0.7))
+	Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "$combat_curse_seal$", Color(0.6, 0.5, 0.7))
 	Sfx.play("seal", tt.global_position, 0.7)

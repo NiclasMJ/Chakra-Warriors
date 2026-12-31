@@ -226,7 +226,7 @@ void fragment() {
 			_surface_ripple(Vector3(hit_at.x, Game.ground_height(hit_at.x, hit_at.z) + 1.2, hit_at.z), (f.global_position - center).normalized())
 			if c is Player:
 				_core(f, Color(0.55, 0.75, 1.0), maxf(1.0, dur - 1.0), 1.0)
-				Combat.popup_text(f.global_position + Vector3.UP * 2.4, "Bariyere girdi", Color(0.7, 0.85, 1.0)))
+				Combat.popup_text(f.global_position + Vector3.UP * 2.4, "$combat_entered_barrier$", Color(0.7, 0.85, 1.0)))
 	tick.autostart = true
 
 

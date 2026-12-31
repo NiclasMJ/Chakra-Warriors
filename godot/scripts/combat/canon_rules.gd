@@ -86,15 +86,15 @@ static func block(c: Node3D, jid: String) -> String:
 		var ws = weapon_ids(c)
 		var need: Array = WEAPON_ONLY.get(jid, FAN_IDS)
 		if not ws.any(func(w): return w in need):
-			return "Elinde %s yok — bu teknik onunla savrulur." % ("Temari no Ōōgi" if need == ["temari_ogi"] else ("Bashōsen" if need == ["bashosen"] else "savaş yelpazesi"))
+			return Lang.f("combat_dont_have_hand_this_technique", {"bashosen": ("Temari no Ōōgi" if need == ["temari_ogi"] else ("Bashōsen" if need == ["bashosen"] else "$combat_war_fan$"))})
 	if jid == "samidare_kekka" and not weapon_ids(c).any(func(w): return Gear.base_id(String(w)) == "amagasa"):
-		return "Elinde Amagasa yok — iğneler şemsiyenin altından yağar."
+		return "$combat_no_amagasa_hand_needles_rain$"
 	if jid == "shisho_tenketsu" and c != null and float(c.get("hp")) < float(c.get("max_hp")) * 0.25:
-		return "Yaşam gücün yetmiyor — bu tenketsuları açarsan ölürsün."
+		return "$combat_life_force_isnt_enough_open$"
 	if jid == "rensha" and not weapon_ids(c).any(func(w): return Gear.base_id(String(w)) == "tsurukame"):
-		return "Elinde Tsurukame yok — iğneler kabuğun ağızlarından çıkar."
+		return "$combat_no_tsurukame_hand_needles_come$"
 	if jid in HIRA_TP and not hira_mark_ok(c, PathJutsu.HIRA_R if jid == "hiraishin_no_jutsu" and c is Player else 60.0):
-		return "Işınlanacak işaret yok — önce Hiraishin kunaisi at ya da hedefe vurup işaretle."
+		return "$combat_no_mark_teleport_throw_hiraishin$"
 	if jid == "chibitama_rasengan":
 		var p7_msg: String = load("res://scripts/combat/fx/jutsu_p7_fx.gd").block(c, jid)
 		if p7_msg != "":
@@ -104,7 +104,7 @@ static func block(c: Node3D, jid: String) -> String:
 		if p2_msg != "":
 			return p2_msg
 	if jid == "iwa_nadare" and uphill(c) < 4.0:   # kanon: yalnız bir yamacın altında işe yarar (yamaçtan kaya çığı indirir)
-		return "Yakında yukarı yamaç yok — Iwa Nadare bir dağın eteğinde yapılır."
+		return "$combat_no_slope_above_iwa_nadare$"
 	if jid in ["chikatsu_saisei", "saisei_kekkai", "biju_soshingeki", "tenpenchii"]:
 		var p1_msg = load("res://scripts/combat/fx/jutsu_p1_fx.gd").gate(c, jid)
 		if p1_msg != "":
@@ -113,9 +113,9 @@ static func block(c: Node3D, jid: String) -> String:
 		var gp: Vector3 = c.global_position
 		var wl: float = Game.water_level(gp.x, gp.z)
 		if wl > Game.terrain_height(gp.x, gp.z) + 0.6 and gp.y > wl - 0.5:
-			return "Suyun üstündesin — Doton için altında toprak olmalı."
+			return "$combat_youre_standing_water_doton_needs_earth$"
 	if jid in STORM and not storm_ok(c):
-		return "Gökte fırtına bulutu yok — önce Katon ile göğü ısıt ya da fırtınayı bekle."
+		return "$combat_there_no_storm_clouds_sky$"
 	return ""
 
 

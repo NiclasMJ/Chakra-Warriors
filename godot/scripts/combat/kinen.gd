@@ -15,7 +15,7 @@ func alev_boya(kuy: bool) -> ShaderMaterial:
 func _yap() -> void:
 	KOMBO = [["kamci", 1], ["kamci", 2], ["sap", 2], ["yukari", 3], ["kamci", 3], ["sap", 4], ["supur", 9], ["sap", 9]]
 	iz_renk = Color(1.0, 0.66, 0.16)
-	ZAYIF = ["sealed", "Mühür alevi kıstı!"]
+	ZAYIF = ["sealed", "$family_sealing_choked_flame$"]
 	_isik_guc = 0.9
 	var dr := _ortu(9, Vector3(0.90, 0.33, 0.012), Vector3(1.0, 0.62, 0.10), 1.3, Color(1.0, 0.66, 0.18), Color(1.0, 0.34, 0.03), Color(1.0, 0.30, 0.08), 0.42)
 	parca(91)

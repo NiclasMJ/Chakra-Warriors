@@ -92,7 +92,7 @@ func take_hit(inf: Dictionary) -> void:
 		for w in rig.weak_points:
 			if is_instance_valid(w) and atk_node.global_position.distance_to(w.global_position) < maxf(6.0, height * 0.12):
 				dmg *= 2.0
-				Combat.popup_text(w.global_position + Vector3.UP * 2.0, "ZAYIF NOKTA!", Color(1, 0.85, 0.3))
+				Combat.popup_text(w.global_position + Vector3.UP * 2.0, "$misc_weak_point$", Color(1, 0.85, 0.3))
 				LazyFx.g("BeastFX").weak_hit(w.global_position)
 				break
 	if subdued:
@@ -137,7 +137,7 @@ func hit_test(point: Vector3, extra: float) -> bool:
 func _start_fight() -> void:
 	aggro = true
 	Hud.boss_bar(self)
-	Hud.banner(display_name, "Kuyruklu Canavar uyandı! Zayıf noktalara (altın mühürler) tırman ve vur.", info["chakra"])
+	Hud.banner(display_name, "$misc_tailed_beast_has_awoken_climb$", info["chakra"])
 	Sfx.play("roar", global_position, 0.6)
 	_begin("roar", 1.8)
 	if Game.player and not cam_set:
@@ -255,7 +255,7 @@ func make_ally(owner_n: Node3D, life: float) -> void:
 	team = owner_n.team
 	set_meta("faction", "")
 	aggro = true
-	display_name = display_name.split(" — ")[0] + " (Sharingan'ın kontrolünde)"
+	display_name = Lang.head(display_name, " — ") + "$misc_under_sharingan_control$"
 	if rig:
 		rig.set_sharingan(true)   # kanon: Sharingan'la yönetilen canavarın gözleri Sharingan olur
 
@@ -270,7 +270,7 @@ func _physics_process(dt: float) -> void:
 		if ch <= 0.0:
 			set_form(1)
 			if ally_owner == Game.player:
-				Hud.msg("Chakran tükendi: On Kuyruk eksik formuna döndü.", Color(1.0, 0.6, 0.5))
+				Hud.msg("$misc_chakra_ran_out_ten_tails$", Color(1.0, 0.6, 0.5))
 	if ally_owner != null:
 		ally_life -= dt
 		if jin_host != null and is_instance_valid(jin_host) and (hp < max_hp * 0.15 or ally_life <= 0.0):
@@ -343,27 +343,27 @@ func _physics_process(dt: float) -> void:
 	if phase == 1 and hpf < PHASE2:
 		phase = 2
 		if id == "jubi":   # kanon evreleri: eksik form → ikinci form → son form (Tanrı Ağacı'na dönüşme)
-			Hud.banner(display_name, "İKİNCİ FORM — On Kuyruk büyüdü: Kuyruklu Canavar Topu yağmuru, küçük kopyaları saldırıyor!", Color(0.85, 0.6, 1.0))
+			Hud.banner(display_name, "$misc_second_form_ten_tails_grows$", Color(0.85, 0.6, 1.0))
 			_swap_model(2)
 			_jubi_grow(1.18)
 		else:
-			Hud.banner(display_name, "ÖFKELENDİ — Kuyruklu Canavar Topu!", Color(1, 0.35, 0.25))
+			Hud.banner(display_name, "$misc_enraged_tailed_beast_ball$", Color(1, 0.35, 0.25))
 		_begin("roar", 1.6)
 	elif phase == 2 and hpf < PHASE3:
 		phase = 3
 		if id == "jubi":
-			Hud.banner(display_name, "SON FORM — On Kuyruk Tanrı Ağacı'na dönüşmeye başlıyor!", Color(0.95, 0.3, 0.3))
+			Hud.banner(display_name, "$misc_final_form_ten_tails_begins$", Color(0.95, 0.3, 0.3))
 			_swap_model(3)
 			_jubi_grow(1.35)
 			WorldJubi._tint(0.25)   # gök kızarır (Tanrı Ağacı / ay)
 			get_tree().create_timer(20.0).timeout.connect(func(): WorldJubi._tint(0.0))
 		else:
-			Hud.banner(display_name, "ÇILGINLIK — chakra taşıyor!", Color(1, 0.2, 0.2))
+			Hud.banner(display_name, "$misc_frenzy_chakra_overflowing$", Color(1, 0.2, 0.2))
 		_begin("roar", 1.6)
 	elif phase == 3 and hpf < PHASE4 and id == "jubi":
 		# kanon: On Kuyruk Shinju'ya (Tanrı Ağacı) dönüşür; kök salar, kökleri savaş alanındakileri sarıp chakralarını emer
 		phase = 4
-		Hud.banner(display_name, "TANRI AĞACI — On Kuyruk Shinju'ya dönüştü: kökleri çevredeki herkesi sarıp chakrasını emiyor!", Color(0.75, 0.35, 0.85))
+		Hud.banner(display_name, "$misc_god_tree_ten_tails_has$", Color(0.75, 0.35, 0.85))
 		_swap_model(4)
 		WorldJubi._tint(0.35)
 		get_tree().create_timer(30.0).timeout.connect(func(): WorldJubi._tint(0.0))
@@ -407,7 +407,7 @@ func set_form(n: int) -> void:
 	var tw := rig.create_tween()
 	tw.tween_property(rig, "scale", Vector3.ONE * k, 1.4).set_trans(Tween.TRANS_ELASTIC if n > 1 else Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	if n > 1:
-		Hud.banner(LazyFx.g("Lang").t(["", "İKİNCİ FORM", "SON FORM"][n - 1]), LazyFx.g("Lang").t("Emrindeki On Kuyruk büyüdü. Büyük form chakranı emiyor."), Color(0.85, 0.6, 1.0))
+		Hud.banner(LazyFx.g("Lang").t(["", "$misc_second_form$", "$misc_final_form$"][n - 1]), LazyFx.g("Lang").t("$misc_ten_tails_under_command_grew$"), Color(0.85, 0.6, 1.0))
 		_begin("roar", 1.6)
 		if Game.world and Game.world.env:
 			Game.world.env.add_shake(1.5)
@@ -857,7 +857,7 @@ func _minions() -> void:
 	for i in 2 + phase:
 		var e = Enemy.new()
 		var a = Enemy.archetype("rogue", i)
-		a["name"] = "%s Chakra Klonu" % display_name.split(" — ")[0]
+		a["name"] = Lang.f("misc_chakra_clone", {"display_name": Lang.head(display_name, " — ")})
 		a["hp"] = 160.0 + num * 30.0
 		a["power"] = 2.0
 		a["xp"] = 60
@@ -884,12 +884,12 @@ func _subdue() -> void:
 		ball.queue_free()
 	rig.play_action("kneel", 999.0)
 	rig.move_speed = 0.0
-	Hud.banner("%s DİZ ÇÖKTÜ" % display_name.split(" — ")[0].to_upper(), "30 saniye içinde yanına git ve [F] ile mühürle!", Color(1, 0.85, 0.4))
+	Hud.banner(Lang.f("misc_knelt_down", {"display_name": Lang.head(display_name, " — ").to_upper()}), "$misc_get_next_within_30_seconds$", Color(1, 0.85, 0.4))
 	if has_meta("hit_by"):   # onu oyuncu devirdiyse: ilk büyük zafer (Güç sıçraması)
 		var yenen = (get_meta("hit_by") as WeakRef).get_ref()
 		if yenen is Player:
 			LazyFx.g("Mastery").zafer(Game.profile, "biju:%s" % id, float(level))
-	seal_item = {"pos": global_position, "radius": height * 0.75, "kind": "beast_seal", "label": "Mühürle: %s" % display_name.split(" — ")[0], "beast": self}
+	seal_item = {"pos": global_position, "radius": height * 0.75, "kind": "beast_seal", "label": Lang.f("misc_seal", {"display_name": Lang.head(display_name, " — ")}), "beast": self}
 	Interact.add(seal_item)
 
 
@@ -902,7 +902,7 @@ func _recover() -> void:
 	hp = max_hp * 0.35
 	phase = 3
 	rig.play_action("roar", 1.8)
-	Hud.banner(display_name, "Mühürlenmeden toparlandı!", Color(1, 0.3, 0.2))
+	Hud.banner(display_name, "$misc_recovered_before_could_be_sealed$", Color(1, 0.3, 0.2))
 	Hud.boss_bar(self)
 
 

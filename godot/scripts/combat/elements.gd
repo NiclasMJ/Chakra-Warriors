@@ -26,9 +26,9 @@ const PARTS := {
 }
 
 const NAMES := {
-	"katon": "Ateş", "fuuton": "Rüzgar", "raiton": "Yıldırım", "doton": "Toprak", "suiton": "Su",
-	"mokuton": "Ağaç", "hyoton": "Buz", "yoton": "Lav", "futton": "Buhar", "ranton": "Fırtına",
-	"shakuton": "Kavurma", "bakuton": "Patlama", "jiton": "Mıknatıs", "shoton": "Kristal", "jinton": "Toz", "koton": "Çelik", "taiton": "Tayfun", "meiton": "Karanlık", "jinton_swift": "Hız", "deiton": "Çamur",
+	"katon": "$combat_fire$", "fuuton": "$combat_wind$", "raiton": "$combat_lightning$", "doton": "$combat_earth$", "suiton": "$combat_water$",
+	"mokuton": "$combat_wood$", "hyoton": "$combat_ice$", "yoton": "$combat_lava$", "futton": "$combat_steam$", "ranton": "$combat_storm$",
+	"shakuton": "$combat_scorch$", "bakuton": "$combat_explosion$", "jiton": "$combat_magnet$", "shoton": "$combat_crystal$", "jinton": "$combat_dust$", "koton": "$combat_steel$", "taiton": "$combat_typhoon$", "meiton": "$combat_dark$", "jinton_swift": "$combat_speed$", "deiton": "$combat_mud$",
 }
 
 ## Özel durumlar (saldıran, savunan) -> çarpan. Genel formülü ezer.
@@ -180,9 +180,9 @@ static func _rule(ea: String, eb: String, pa: float, pb: float) -> Dictionary:
 
 
 const EFFECT_TEXT := {
-	"steam": "Su ateşi söndürdü!", "feed": "Rüzgar alevi büyüttü!", "shatter": "Yıldırım toprağı parçaladı!",
-	"block": "Toprak suyu durdurdu!", "disperse": "Rüzgar yıldırımı dağıttı!", "melt": "Eridi!", "freeze": "Su dondu!",
-	"absorb": "Ağaç emdi!", "cancel": "Jutsular birbirini yok etti!", "overpower": "Daha güçlü jutsu kazandı!",
+	"steam": "$combat_water_put_out_fire$", "feed": "$combat_wind_fanned_flames$", "shatter": "$combat_lightning_shattered_earth$",
+	"block": "$combat_earth_stopped_water$", "disperse": "$combat_wind_scattered_lightning$", "melt": "$combat_melted$", "freeze": "$combat_water_froze$",
+	"absorb": "$combat_wood_absorbed$", "cancel": "$combat_jutsu_cancelled_each_other_out$", "overpower": "$combat_gained_stronger_jutsu$",
 }
 
 
@@ -266,16 +266,16 @@ static func tip(key: String, text: String) -> void:
 		return
 	_tips[key] = true
 	var extra = {
-		"steam": "Su jutsuları ateşi söndürür.", "feed": "Rüzgar ateşi besler: ateş jutsusu büyür.",
-		"shatter": "Yıldırım toprak duvarları deler.", "block": "Toprak duvar su jutsularını durdurur.",
-		"disperse": "Rüzgar yıldırımı dağıtır.", "wet_shock": "Islak hedefe yıldırım ekstra hasar verir ve yayılır.",
-		"extinguish": "Su, yanan hedefi söndürür.", "wet_fire": "Islak hedefe ateş zayıf işler.",
-		"thaw": "Ateş donmuş hedefi eritir: ekstra hasar.", "freeze_wet": "Buz ıslak hedefi dondurur.",
-		"oil_fire": "Yağa bulanan hedef ateş jutsusuyla alev alır: ekstra hasar.",
-		"spread": "Rüzgar yanan hedeften alevi çevreye yayar.", "mud": "Toprak çamuru hedefi yavaşlatır.",
-		"rain": "Yağmurda herkes ıslanır: ateş zayıflar, su ve yıldırım güçlenir.",
+		"steam": "$combat_water_jutsu_extinguish_fire$", "feed": "$combat_wind_feeds_fire_fire_jutsu$",
+		"shatter": "$combat_lightning_pierces_earth_walls$", "block": "$combat_earth_wall_stops_water_jutsu$",
+		"disperse": "$combat_wind_scatters_lightning$", "wet_shock": "$combat_lightning_deals_extra_damage_wet$",
+		"extinguish": "$combat_water_extinguishes_burning_target$", "wet_fire": "$combat_fire_works_poorly_wet_target$",
+		"thaw": "$combat_fire_melts_frozen_target_extra$", "freeze_wet": "$combat_ice_freezes_wet_target$",
+		"oil_fire": "$combat_target_covered_oil_catches_fire$",
+		"spread": "$combat_wind_spreads_flames_burning_target$", "mud": "$combat_earth_turns_mud_slows_target$",
+		"rain": "$combat_rain_everyone_gets_wet_fire$",
 	}.get(key, "")
-	Hud.msg("İPUCU — %s %s" % [text, extra], Color(0.85, 0.95, 1.0), 5.0)
+	Hud.msg(Lang.f("combat_hint", {"text": text, "extra": extra}), Color(0.85, 0.95, 1.0), 5.0)
 
 
 # ------------------------------------------------------------------ hedefte durum etkileşimleri
@@ -294,16 +294,16 @@ static func on_hit(target: Node, info: Dictionary) -> float:
 			target.statuses.erase("burn")
 			FX.burst(pos, {"amount": 20, "life": 1.2, "tex": FX.tex_smoke, "add": false, "size": 1.6, "vmin": 1, "vmax": 3,
 				"gravity": Vector3(0, 2, 0), "colors": [Color(1, 1, 1, 0), Color(0.95, 0.97, 1, 0.7), Color(1, 1, 1, 0)]})
-			Combat.popup_text(pos, "Söndü!", Color(0.7, 0.9, 1))
-			tip("extinguish", "Söndü!")
+			Combat.popup_text(pos, "$combat_extinguished$", Color(0.7, 0.9, 1))
+			tip("extinguish", "$combat_extinguished$")
 		target.apply_status("wet", 8.0)
 	if el == "hyoton":
 		if wet:
 			target.apply_status("frozen", 2.5)
 			target.apply_status("stun", 2.5)
 			target.statuses.erase("wet")
-			Combat.popup_text(pos, "Dondu!", Color(0.85, 0.97, 1))
-			tip("freeze_wet", "Dondu!")
+			Combat.popup_text(pos, "$combat_frozen$", Color(0.85, 0.97, 1))
+			tip("freeze_wet", "$combat_frozen$")
 		else:
 			target.apply_status("chill", 3.0)
 			target.apply_status("slow", 3.0)
@@ -312,20 +312,20 @@ static func on_hit(target: Node, info: Dictionary) -> float:
 			target.statuses.erase("frozen")
 			target.statuses.erase("stun")
 			m *= 1.5
-			Combat.popup_text(pos, "Eridi!", Color(1, 0.7, 0.4))
-			tip("thaw", "Eridi!")
+			Combat.popup_text(pos, "$combat_melted$", Color(1, 0.7, 0.4))
+			tip("thaw", "$combat_melted$")
 		elif wet:
 			m *= 0.7
 			info["burn"] = 0.0  # ıslak hedef tutuşmaz
 			target.statuses.erase("wet")
-			Combat.popup_text(pos, "Islak...", Color(0.7, 0.8, 0.9))
-			tip("wet_fire", "Islak...")
+			Combat.popup_text(pos, "$combat_wet$", Color(0.7, 0.8, 0.9))
+			tip("wet_fire", "$combat_wet$")
 		elif target.has_status("oil"):   # kurbağa yağına bulanmış hedef (Gamayudan): tutuşur
 			m *= 1.5
 			target.statuses.erase("oil")
 			target.apply_status("burn", 5.0)
-			Combat.popup_text(pos, "Yağ tutuştu!", Color(1, 0.7, 0.25))
-			tip("oil_fire", "Yağ tutuştu!")
+			Combat.popup_text(pos, "$combat_oil_ignited$", Color(1, 0.7, 0.25))
+			tip("oil_fire", "$combat_oil_ignited$")
 		elif not info.has("burn"):
 			target.apply_status("burn", 2.0)
 	if has_part(el, "raiton"):
@@ -333,8 +333,8 @@ static func on_hit(target: Node, info: Dictionary) -> float:
 			m *= 1.5
 			target.apply_status("stun", 1.2)
 			target.apply_status("shock", 1.2)
-			Combat.popup_text(pos, "Elektrik çarptı!", Color(0.7, 0.85, 1))
-			tip("wet_shock", "Elektrik!")
+			Combat.popup_text(pos, "$combat_electrocuted$", Color(0.7, 0.85, 1))
+			tip("wet_shock", "$combat_electric$")
 			_chain_shock(target, info)
 			if GroundFX.kind_at(target.global_position) == "wet":   # ıslak zemin: tüm birikinti elektriklenir
 				GroundFX.shock(target.global_position, info.get("attacker"), float(info.get("dmg", 10.0)))
@@ -342,8 +342,8 @@ static func on_hit(target: Node, info: Dictionary) -> float:
 			target.apply_status("shock", 0.4)
 	if el == "fuuton" and target.has_status("burn"):
 		m *= 1.25
-		Combat.popup_text(pos, "Alevler yayıldı!", Color(1, 0.6, 0.2))
-		tip("spread", "Alevler yayıldı!")
+		Combat.popup_text(pos, "$combat_flames_spread$", Color(1, 0.6, 0.2))
+		tip("spread", "$combat_flames_spread$")
 		var atk = info.get("attacker")
 		for f in target.get_tree().get_nodes_in_group("fighters"):
 			if f == target or f.is_dead() or not f.has_method("apply_status"):
@@ -361,7 +361,7 @@ static func on_hit(target: Node, info: Dictionary) -> float:
 		target.apply_status("mud", 2.0)
 		target.apply_status("slow", 2.0)
 		if randf() < 0.3:
-			tip("mud", "Çamur!")
+			tip("mud", "$combat_mud_2$")
 	return m
 
 
@@ -409,7 +409,7 @@ static func env_tick(f: Node, dt: float) -> void:
 		if f.has_status("burn") and not _black_flame(f):
 			f.statuses.erase("burn")
 		if raining and f.has_method("is_dead") and f.global_position.distance_to(Game.player.global_position if Game.player else p) < 30.0:
-			tip("rain", "Yağmur!")
+			tip("rain", "$combat_rain$")
 
 
 ## Yanık izi (yere düşen ateş jutsuları): koyu yarıçaplı çıkartma, yavaşça kaybolur

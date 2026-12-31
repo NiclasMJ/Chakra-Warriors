@@ -11,7 +11,7 @@ const DUR := 24.0
 
 static func cast(pj, c: Node3D, _t: Node3D) -> void:
 	if c == Game.player and not (bool(Game.profile.get("jubi_jinchuriki", false)) and Progress.has_eye("rinnegan")):
-		Hud.msg("Mugen Tsukuyomi için On Kuyruk jinchūrikisi ve Rinnegan gerekli.", Color(1.0, 0.6, 0.5))
+		Hud.msg("$combat_infinite_tsukuyomi_requires_being_ten$", Color(1.0, 0.6, 0.5))
 		return
 	pj.busy(c, 2.0)
 	var B = LazyFx.g("IntonV2B")
@@ -45,6 +45,6 @@ static func cast(pj, c: Node3D, _t: Node3D) -> void:
 						x.remove_meta("mugen_hold"))
 			if e.get("chakra") != null:
 				e.set("chakra", maxf(0.0, float(e.get("chakra")) - 40.0))   # saf genjutsu: hasar yok, rüyada chakrası emilir
-			Combat.popup_text(e.global_position + Vector3.UP * 2.6, "Sonsuz rüya!", Color(1.0, 0.45, 0.4))
+			Combat.popup_text(e.global_position + Vector3.UP * 2.6, "$combat_endless_dream$", Color(1.0, 0.45, 0.4))
 			B.koza(pj, e, DUR)
-		Hud.banner("MUGEN TSUKUYOMI", "Ay kızıl bir gözle parladı: çevrendeki %d kişi sonsuz rüyaya düştü." % n, Color(0.95, 0.35, 0.3)))
+		Hud.banner("MUGEN TSUKUYOMI", Lang.f("combat_moon_shone_with_red_eye", {"n": n}), Color(0.95, 0.35, 0.3)))

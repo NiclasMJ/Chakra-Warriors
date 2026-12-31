@@ -1499,7 +1499,7 @@ static func ketsueki_henge_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void
 			c.hp = maxf(1.0, c.hp - c.max_hp * 0.08)
 		var hc: Vector3 = pj.hand_pos(c, false)
 		_drops(hc, 10, 2.5, c.face_dir() + Vector3.UP * 0.3, 30.0)
-		var mods = {"armor": 0.7, "melee": 1.25, "speed": 0.9, "_name": "Ketsueki Henge", "_desc": "kan şişirilmiş iri beden: darbeler hafifler, yumruk ağırlaşır"}
+		var mods = {"armor": 0.7, "melee": 1.25, "speed": 0.9, "_name": "Ketsueki Henge", "_desc": "$combat_blood_swollen_large_body_blows$"}
 		if c is Player:
 			Buffs.add(id, DUR, mods)
 		elif c.has_method("add_buff"):
@@ -1508,7 +1508,7 @@ static func ketsueki_henge_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void
 	var cw = weakref(c)
 	var xw = weakref(x)
 	pj.st(x, "slow", DUR)
-	Combat.popup_text(x.global_position + Vector3.UP * 2.8, "Kanı şişti!", Color(0.85, 0.1, 0.12))
+	Combat.popup_text(x.global_position + Vector3.UP * 2.8, "$combat_blood_swollen$", Color(0.85, 0.1, 0.12))
 	pj.every(DUR, 0.5, func(_i, _k):
 		var cc = cw.get_ref()
 		var xx = xw.get_ref()
@@ -1547,7 +1547,7 @@ static func bakujin_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 4.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Bakujin: dokunacak kadar yakın hedef yok", Color(0.85, 0.1, 0.12))
+			Hud.msg("$combat_bakujin_no_target_close_enough$", Color(0.85, 0.1, 0.12))
 		return
 	pj.busy(c, 0.6)
 	var id = "bakujin_no_jutsu"
@@ -1565,7 +1565,7 @@ static func bakujin_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		x.take_hit(pj.inf(cc, id, 0.3, {"knock": 0.0, "kind": "light", "hitstop": 0.04, "pierce_guard": true}))
 		x.set_meta("bakujin_by", cc.get_instance_id())
 		x.set_meta("bakujin_until", Time.get_ticks_msec() + 12000)
-		Combat.popup_text(x.global_position + Vector3.UP * 2.6, "Zehirli chakra!", Color(0.7, 0.1, 0.25))
+		Combat.popup_text(x.global_position + Vector3.UP * 2.6, "$combat_poisonous_chakra$", Color(0.7, 0.1, 0.25))
 		Sfx.play("seal", x.global_position, 1.2)
 		var cp: Vector3 = x.global_position + Vector3.UP * 1.1 + (cc.global_position - x.global_position).normalized() * 0.35
 		_nick(cp, Color(0.6, 0.15, 0.7), 0.7, 6)
@@ -1589,7 +1589,7 @@ static func bakujin_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		if i < 3 or not bleeding:
 			return
 		fired["v"] = true
-		Combat.popup_text(x.global_position + Vector3.UP * 2.6, "Kan tetikledi!", Color(0.2, 0.0, 0.05))
+		Combat.popup_text(x.global_position + Vector3.UP * 2.6, "$combat_blood_triggered$", Color(0.2, 0.0, 0.05))
 		var au = aura["n"]
 		if au != null and is_instance_valid(au):
 			au.queue_free()
@@ -2130,7 +2130,7 @@ static func hiraishin_ren_no_dan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 8.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Hiraishin: Ren no Dan: işaret konacak hedef yok", Color(1.0, 0.9, 0.35))
+			Hud.msg("$combat_hiraishin_ren_no_dan_no$", Color(1.0, 0.9, 0.35))
 		return
 	pj.busy(c, 1.6)
 	var id = "hiraishin_ren_no_dan"

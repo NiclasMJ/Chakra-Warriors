@@ -1014,7 +1014,7 @@ static func tenseigan_chakura_modo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void
 	spin.tween_property(orbit, "rotation:y", TAU, 1.0).as_relative()
 	var fxn: Array = MD.fx_new(c, snap)
 	if c is Player:
-		Buffs.add("tenseigan_modo", D, {"melee": 1.3, "speed": 1.15, "armor": 0.75, "jutsu": 1.1, "_name": "Tenseigan Chakra Modu", "_desc": "altın örtü, toplar mermileri siler"})
+		Buffs.add("tenseigan_modo", D, {"melee": 1.3, "speed": 1.15, "armor": 0.75, "jutsu": 1.1, "_name": "$combat_tenseigan_chakra_mode$", "_desc": "$combat_golden_cloak_orbs_erase_projectiles$"})
 	elif c.has_method("add_buff"):
 		c.add_buff("tenseigan_modo", D, {"melee": 1.3, "speed": 1.15, "armor": 0.75, "jutsu": 1.1})
 	MD.watch(c, "tenseigan_modo", D, 0.1, func(_i):
@@ -1720,7 +1720,7 @@ static func totsuka_no_tsurugi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			if sealable:
 				_totsuka_seal(host, c, sn, h, gourd, col)
 			else:
-				Combat.popup_text(MsArts._chest(h) + Vector3.UP, "Mühüre direniyor!", Color(1, 0.65, 0.55))
+				Combat.popup_text(MsArts._chest(h) + Vector3.UP, "$combat_resisting_seal$", Color(1, 0.65, 0.55))
 				# ruh testiye doğru çekiştirilir (iz), ama beden kopmaz
 				_soul_drops(host, h, gourd, col, 8))
 	# 3) kılıç geri akar, testi kaybolur
@@ -1844,7 +1844,7 @@ static func _soul_drops(host: Node, h: Node3D, gourd: Node3D, col: Color, n: int
 
 
 static func _totsuka_seal(host: Node, c: Node3D, sn: Susanoo, h: Node3D, gourd: Node3D, col: Color) -> void:
-	Combat.popup_text(MsArts._chest(h) + Vector3.UP, "Totsuka: mühürlendi", col.lightened(0.4))
+	Combat.popup_text(MsArts._chest(h) + Vector3.UP, "$combat_totsuka_sealed$", col.lightened(0.4))
 	Sfx.play("genjutsu", h.global_position, 0.5)
 	_soul_drops(host, h, gourd, col, 18)
 	var sh = sn.h()
@@ -1921,7 +1921,7 @@ static func yata_no_kagami(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	_mirror_ripple(face, 0.6)
 	Sfx.play("chakra", c.global_position, 0.6)
 	if c is Player:
-		Buffs.add("yata", DUR, {"armor": 0.05, "_name": "Yata no Kagami", "_desc": "ayna kalkan: gelen hasar %95 azalır"})
+		Buffs.add("yata", DUR, {"armor": 0.05, "_name": "Yata no Kagami", "_desc": "$combat_mirror_shield_incoming_damage_reduced$"})
 	else:
 		c.set_meta("yata_until", Time.get_ticks_msec() + int(DUR * 1000.0))
 	var inf = Jutsu._inf(c, "yata_no_kagami", 0.3, {"knock": 20.0, "launch": 4.0, "kind": "heavy", "hitstop": 0.04})
@@ -2092,7 +2092,7 @@ static func susanoo_kai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tg = Jutsu._tg(c, t, 6.0 + H * 1.2)
 	if tg == null:
 		if c is Player:
-			Hud.msg("Hedef yok.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_no_target$", Color(0.8, 0.8, 0.8))
 		return
 	var aim = MsArts._aim_fn(c, tg, 4.0 + H * 0.45)
 	var d = MsArts._turn(c, aim.call())

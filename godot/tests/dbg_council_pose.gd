@@ -40,7 +40,7 @@ func _ready() -> void:
 	await _w(6.0)
 	_dump("makam", Interiors.inst.origin)
 	for n in get_tree().get_nodes_in_group("talkers"):
-		if n is Villager and n.interior and String(n.display).begins_with("Hyū"):
+		if n is Villager and n.interior and Lang.src(String(n.display)).begins_with("Hyū"):
 			print("CP look set=", n.model.look.get("set", ""), " bottom_style=", n.model.look.get("bottom_style", ""), " age=", n.model.look.get("age", ""))
 			await _w(3.0)
 			var all: Array = n.find_children("*", "", true, false)

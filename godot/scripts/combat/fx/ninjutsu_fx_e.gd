@@ -1362,7 +1362,7 @@ static func tailed_beast_telepathy(pj: PathJutsu, c: Node3D, _t: Node3D) -> void
 	put(pj, h, c.global_position + Vector3.UP * 1.9)
 	fade_out(h, hm, 1.2, 0.5)
 	if c is Player:
-		Hud.msg("%s: %d sn" % [String(d.get("name", "")).split(" (")[0], int(dur)], TELE.lightened(0.3))
+		Hud.msg(Lang.f("combat_s", {"who": Lang.head(String(d.get("name", "")), " ("), "dur": int(dur)}), TELE.lightened(0.3))
 	Sfx.play("seal", c.global_position, 0.8)
 
 
@@ -1428,7 +1428,7 @@ static func kanashibari_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	put(pj, disk, pj.gp(tt.global_position) + Vector3.UP * 0.04)
 	fade_out(disk, gm, 2.1, 0.4)
 	pj.st(tt, "stun", 2.5)
-	Combat.popup_text(tt.global_position + Vector3.UP * 2.3, "Felç!", col)
+	Combat.popup_text(tt.global_position + Vector3.UP * 2.3, "$combat_paralysis$", col)
 	Sfx.play("genjutsu", tt.global_position, 1.2)
 
 
@@ -1632,7 +1632,7 @@ static func kaeru_kaeru_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		if body:
 			body.visible = false
 		pj.st(tt, "stun", 4.0)
-		Combat.popup_text(tt.global_position + Vector3.UP * 1.5, "Vrak!", col)
+		Combat.popup_text(tt.global_position + Vector3.UP * 1.5, "$combat_croak$", col)
 		pj.after(3.8, func():
 			if is_instance_valid(inner):
 				var rt := inner.create_tween()
@@ -1829,7 +1829,7 @@ static func abusobu_sufia(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 				ct.tween_property(o, "scale", Vector3.ONE * 0.02, 0.16).set_ease(Tween.EASE_IN)
 				ct.tween_callback(o.queue_free))
 	if c is Player:
-		Buffs.add("abusobu", 8.0, {"armor": 0.5, "_name": "Emici Küre", "_desc": "gelen ninjutsu emilip chakraya döner"})
+		Buffs.add("abusobu", 8.0, {"armor": 0.5, "_name": "$combat_absorbing_sphere$", "_desc": "$combat_incoming_ninjutsu_absorbed_turned_into$"})
 	Sfx.play("seal", c.global_position, 0.8)
 
 
@@ -1899,7 +1899,7 @@ static func gentoshin_no_jutsu(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		e.global_position = c.global_position + Vector3.UP * 1.66 + fd * 0.2 + side * sx * 0.075
 		fade_out(e, em, 2.2, 0.4)
 	if c is Player:
-		Hud.msg("%s: %d sn" % [String(d.get("name", "")).split(" (")[0], int(dur)], HOLO.lightened(0.3))
+		Hud.msg(Lang.f("combat_s", {"who": Lang.head(String(d.get("name", "")), " ("), "dur": int(dur)}), HOLO.lightened(0.3))
 	Sfx.play("seal", c.global_position, 0.8)
 
 

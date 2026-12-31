@@ -2,8 +2,8 @@ extends RefCounted
 ## Eski karakterlerin izi (2026-12-30 oyuncu önerisi fkr4.png): bütün kayıtlardaki ve silinen / soyu biten karakterlerin özeti yeni oyunun
 ## dünyasında hatırlanır: köylüler anlatır. Yaratma ekranında akraba seçilirse insanlar seni onun yakını olarak tanır.
 const BAG := ["", "cocuk", "kardes", "torun", "yegen"]
-const BAG_AD := {"": "Akraba değilim", "cocuk": "Çocuğu", "kardes": "Kardeşi", "torun": "Torunu", "yegen": "Yeğeni"}
-const BAG_SOZ := {"cocuk": "çocuğusun", "kardes": "kardeşisin", "torun": "torunusun", "yegen": "yeğenisin"}
+const BAG_AD := {"": "$misc_not_related$", "cocuk": "$misc_their_child$", "kardes": "Kardeşi", "torun": "$misc_grandchild$", "yegen": "$misc_nephew_niece$"}
+const BAG_SOZ := {"cocuk": "$misc_child$", "kardes": "$misc_sibling$", "torun": "$misc_grandchild_2$", "yegen": "$misc_niece_nephew$"}
 const EN_COK := 24
 
 
@@ -74,7 +74,7 @@ static func basla(haric: int, ata: String, bag: String) -> void:
 
 
 static func _is(a: Dictionary) -> String:
-	return L().t("Bu köyün Kage'siydi." if a["kage"] else "Bingo Kitabı'ndaydı; adını fısıldayarak söylerlerdi." if a["kacak"] else "Çok güçlü bir ninjaydı." if int(a["guc"]) >= 150 else "Köyün gururuydu.")
+	return L().t("$misc_they_kage_village$" if a["kage"] else "$misc_they_bingo_book_people_whispered_name$" if a["kacak"] else "$misc_they_very_powerful_ninja$" if int(a["guc"]) >= 150 else "$misc_they_pride_village$")
 
 
 ## Köylünün sözü: vid'de yaşamış eski karakter ("" = yok)
@@ -84,5 +84,5 @@ static func soz(vid: String) -> String:
 		return ""
 	var a: Dictionary = l.pick_random()
 	if a.has("bag"):
-		return L().t("%s: %s'nin %s. Bunu bilmeyen yok burada.") % [String(Game.profile.get("name", "")), String(a["ad"]), L().t(String(BAG_SOZ[a["bag"]]))]
-	return L().t("%s adını duydun mu? %s") % [String(a["ad"]), _is(a)]
+		return Lang.tf("misc_s_everyone_here_knows", {"who": String(Game.profile.get("name", "")), "who2": String(a["ad"]), "bag": L().t(String(BAG_SOZ[a["bag"]]))})
+	return Lang.tf("misc_have_heard", {"who": String(a["ad"]), "x": _is(a)})

@@ -100,7 +100,7 @@ static func sen_ei_jashu(pj, c: Node3D, t: Node3D) -> void:
 		if tt and pj.live(tt):
 			_zehir(pj, c, tt, "sen_ei_jashu", 0.45, 4.0)
 			pj.st(tt, "bind", 2.4)
-			Combat.popup_text(tt.global_position + UP * (tt.height + 0.8), "Yılanlar sardı!", Color(0.7, 0.75, 0.5))
+			Combat.popup_text(tt.global_position + UP * (tt.height + 0.8), "$combat_snakes_wrapped_around$", Color(0.7, 0.75, 0.5))
 			for k in 4:
 				pj.after(0.03 * k, func():
 					if pj.live(tt):
@@ -129,7 +129,7 @@ static func jagei_jubaku(pj, c: Node3D, t: Node3D) -> void:
 	for e in L:
 		pj.st(e, "stun", 3.5)
 		pj.st(e, "fear", 3.5)
-		Combat.popup_text(e.global_position + UP * (e.height + 0.8), "Dehşet!", Color(0.85, 0.6, 1.0))
+		Combat.popup_text(e.global_position + UP * (e.height + 0.8), "$combat_terror$", Color(0.85, 0.6, 1.0))
 		pj.hit(c, e.global_position + UP, e.radius + 0.4, pj.inf(c, "jagei_jubaku", 0.2, {"knock": 0.0, "kind": "light"}))
 		n += 1
 		if n <= 3:   # yakındaki üç kurbanın arkasında tam hayal, ötekiler yalnız donar
@@ -310,7 +310,7 @@ static func sen_ei_tajashu(pj, c: Node3D, t: Node3D) -> void:
 		var C2 := son
 		return [P0, orgu.lerp(h + UP * 2.6, ge), h.lerp(son, 0.62) + UP * lerpf(0.5, 3.4, ge) + yn * sin(k * 2.0) * 0.8, C2, kal, 0.0, u * (1.0 - ge), smoothstep(0.5, 0.8, u) * (1.0 - 0.6 * ge), 0.20 * (1.0 - 0.5 * u), el * 15.0 + k * PI, 0.05 * (k % 3 - 1)], {"m": {"dal": 2.2}})
 	for e in vic:
-		Combat.popup_text(e.global_position + UP * (e.height + 0.8), "Yılan ağı!", Color(0.7, 0.75, 0.5))
+		Combat.popup_text(e.global_position + UP * (e.height + 0.8), "$paths_snake_web$", Color(0.7, 0.75, 0.5))
 
 
 # ------------------------------------------------------------------ 006 Kusanagi no Tsurugi: Kuchiyose
@@ -728,7 +728,7 @@ static func yamata_no_jutsu(pj, c: Node3D, _t: Node3D) -> void:
 static func sojasosai_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 14.0)
 	if tt == null:
-		Hud.msg("Sōjasōsai: hedef en fazla 14 metrede olmalı", Color(0.85, 0.7, 1.0))
+		Hud.msg("$combat_sojasosai_target_must_be_within$", Color(0.85, 0.7, 1.0))
 		return
 	pj.busy(c, 1.6)
 	if c is Player:
@@ -797,7 +797,7 @@ static func sojasosai_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 			_isir(pj, p + UP * 0.4 - yd * 0.15, yd, 1.8)
 			_isir(pj, c.global_position + UP * 1.4 + yd * 0.15, -yd, 1.4)
 			c.hp = maxf(1.0, c.hp * 0.5)
-			Combat.popup_text(c.global_position + UP * 2.4, "Bedel: canının yarısı", Color(0.85, 0.55, 0.9)))
+			Combat.popup_text(c.global_position + UP * 2.4, "$combat_cost_half_health$", Color(0.85, 0.55, 0.9)))
 
 
 # ------------------------------------------------------------------ 018 Ribāshiburu
@@ -907,7 +907,7 @@ static func hakuja_shintai(pj, c: Node3D, _t: Node3D) -> void:
 	var al := {"LeftUpperArm": Vector3(0.55, -0.75, 0.30), "LeftLowerArm": Vector3(0.20, -0.70, 0.68)}
 	J.poz(pj, c, 1.4, 0.4, [J.K(0.0, 0.1, 0, 0, J.G_R, J.G_L, LG.FIGHT), J.K(0.35, 0.62, 0, 26, ar, al, LG.LOW), J.K(0.9, 0.50, 0, 6, ar, al, LG.LOW), J.K(1.4, 0.1, 0, 0, J.G_R, J.G_L, LG.FIGHT)])
 	if c is Player:
-		Buffs.add("hakuja_shintai", 12.0, {"melee": 1.4, "armor": 0.75, "_name": "Gerçek Form", "_desc": "binlerce yılandan dev beyaz yılan"})
+		Buffs.add("hakuja_shintai", 12.0, {"melee": 1.4, "armor": 0.75, "_name": "$paths_true_form$", "_desc": "$paths_giant_white_snake_thousand_snakes$"})
 	var D := {"hp": float(c.get("hp")) if c.get("hp") != null else 0.0, "dr": 0.0, "vur": 0.0, "mt": 0.0}
 	var kn := []
 	kn.append(YS.suru(pj, 1, 12.9, YS.AK, func(_i: int, el: float) -> Array:
@@ -983,7 +983,7 @@ static func makitsuki(pj, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.8)
 	if tt == null:
 		if c is Player:
-			Hud.msg("Hedef yok.", Color(0.8, 0.8, 0.8))
+			Hud.msg("$combat_no_target$", Color(0.8, 0.8, 0.8))
 		return
 	var fit: float = pj._tgt_fit(tt)
 	var g: Vector3 = pj.gp(tt.global_position)

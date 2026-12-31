@@ -16,10 +16,10 @@ func _ready() -> void:
 	var pl = main.player
 	var targets := []
 	for l in Game.world_info.get("landmarks", []):
-		if "zuki" in String(l["name"]):
+		if "zuki" in Lang.src(String(l["name"])):
 			targets.append([float(l["x"]), float(l["y"]), String(l["name"])])
 	for c in Game.world_info.get("countries", []):
-		if "Demir" in String(c["name"]) or "Tetsu" in String(c["name"]) or "Iron" in String(c["name"]):
+		if "Demir" in Lang.src(String(c["name"])) or "Tetsu" in Lang.src(String(c["name"])) or "Iron" in Lang.src(String(c["name"])):
 			targets.append([float(c["x"]), float(c["y"]), String(c["name"])])
 	if targets.is_empty() or not targets.any(func(t): return "zuki" in String(t[2])):
 		var HZ = preload("res://scripts/world/hozuki_castle.gd")

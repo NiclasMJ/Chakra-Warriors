@@ -35,7 +35,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 			pj.st(e, "slow", 4.0)
 			if not v.is_empty():
 				_damar(v, e, "sert_titre", "slow", 4.0))
-		Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "Sinirler karıştı!", Color(0.6, 1, 0.7))
+		Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "$combat_nerves_scrambled$", Color(0.6, 1, 0.7))
 
 
 ## Açık elde parmak uçları sırayla (0.25 sn), eli izler

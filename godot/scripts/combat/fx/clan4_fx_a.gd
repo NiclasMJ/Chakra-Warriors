@@ -968,7 +968,7 @@ static func magen_hanagasumi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		var p = at + Vector3(cos(a) * r, (0.3 + 2.4 * _r(i, 2.0)) * bs + sin(u * 9.0 + i) * 0.15, sin(a) * r)
 		var b = Basis.from_euler(Vector3(u * 12.0 + i, a, 0.4)).scaled(Vector3.ONE * 0.17 * bs)
 		return [Transform3D(b, p), Color(1, 1, 1, minf(1.0, u * 8.0))])
-	Combat.popup_text(at + Vector3.UP * 3.4, "Tomurcuğa hapsoldu!", SAKURA)
+	Combat.popup_text(at + Vector3.UP * 3.4, "$combat_trapped_bud$", SAKURA)
 	var bw = weakref(bud)
 	pj.after(hold, func():
 		var b = bw.get_ref()
@@ -1046,7 +1046,7 @@ static func magen_jubaku_messatsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		var p0 = back * 0.75 * bs + Vector3.UP * (4.6 + k * 0.4) * bs
 		var bp = [p0, p0 + Vector3(cos(a), 0.8, sin(a)) * 1.2 * bs, p0 + Vector3(cos(a + 0.6), 1.0, sin(a + 0.6)) * 2.0 * bs]
 		_grow_tube(root, bp, [0.09 * bs, 0.05 * bs, 0.01], BARK, BARK.lightened(0.2), 0.3, 0.45, toon, ink, 5)
-	Combat.popup_text(at + Vector3.UP * 3.2, "Ağaca bağlandı!", YUHI_RED)
+	Combat.popup_text(at + Vector3.UP * 3.2, "$combat_bound_tree$", YUHI_RED)
 	for k in 9:   # kunailer dört bir yandan saplanır
 		pj.after(0.75 + k * 0.11, func():
 			var cc = cw.get_ref()
@@ -1166,7 +1166,7 @@ static func magen_juto(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	_dust_ring(pj, at, 3.6 * bs, EARTH_C, 22, 0.8, 1.0)
 	_chunks(pj, at + Vector3.UP * 0.2, 10, 5.0, Color(0.55, 0.5, 0.45), 0.22 * bs, 0.9, 2.0)
 	Sfx.play("earth", at, 0.8)
-	Combat.popup_text(at + Vector3.UP * 6.6 * bs, "Kuleye hapsoldu!", YUHI_RED)
+	Combat.popup_text(at + Vector3.UP * 6.6 * bs, "$combat_trapped_tower$", YUHI_RED)
 	var wr = weakref(tower)
 	for k in mini(6, tags.size()):   # etiketler sırayla tutuşur: kızıl kıvılcım + ışık
 		var tp: Vector3 = tags[k]
@@ -1554,7 +1554,7 @@ static func kongo_fuin_enyo_fusatsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void
 	var tt = pj.tg(c, t, 18.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Kongō Fūin: kafeslenecek hedef yok", Color(1, 0.85, 0.4))
+			Hud.msg("$combat_kongo_fuin_no_target_cage$", Color(1, 0.85, 0.4))
 		return
 	pj.busy(c, 1.0)
 	var id = "kongo_fuin_enyo_fusatsu"
@@ -1613,7 +1613,7 @@ static func kongo_fuin_enyo_fusatsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void
 		_dust_ring(pj, pj.gp(x.global_position), 2.6 * sc * 0.6, Color(0.55, 0.42, 0.36), 18, 0.6, 32.0)
 		pj.st(x, "bind", 4.2)
 		pj.st(x, "sealed", 4.2)
-		Combat.popup_text(x.global_position + Vector3.UP * 3.0, "Maymun eli kafesledi!", Color(1, 0.85, 0.3))
+		Combat.popup_text(x.global_position + Vector3.UP * 3.0, "$combat_caged_by_monkey_hand$", Color(1, 0.85, 0.3))
 		Sfx.play("seal", x.global_position, 0.8)
 		var s = {"open": false}
 		var open = func():
@@ -1648,7 +1648,7 @@ static func kongo_fuin_enyo_fusatsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void
 						if "statuses" in x2:
 							x2.statuses.erase("bind")
 							x2.statuses.erase("sealed")
-						Combat.popup_text(x2.global_position + Vector3.UP * 2.6, "Kurtuldu!", Color(1, 0.6, 0.4))
+						Combat.popup_text(x2.global_position + Vector3.UP * 2.6, "$misc_broke_free$", Color(1, 0.6, 0.4))
 						open.call()
 		pj.every(4.0, 0.1, hold, open)
 	pj.after(0.45, cage)
@@ -1680,7 +1680,7 @@ static func fuinjutsu_sanpo_fuin(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 10.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Sanpō Fūin: mühürlenecek hedef yok", Color(0.75, 0.9, 1.0))
+			Hud.msg("$combat_sanpo_fuin_no_target_seal$", Color(0.75, 0.9, 1.0))
 		return
 	pj.busy(c, 1.5)
 	var id = "fuinjutsu_sanpo_fuin"
@@ -2017,7 +2017,7 @@ static func hagoromo_hane_goromo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	var id = "hagoromo_hane_goromo"
 	pj._yama_seal(c)
 	var DUR = 4.0
-	var mods = {"armor": 0.6, "_name": "Hane Goromo", "_desc": "tüy pelerin: atışlar takılıp düşer, darbeler yumuşar"}
+	var mods = {"armor": 0.6, "_name": "Hane Goromo", "_desc": "$combat_feather_robe_projectiles_catch_drop$"}
 	if c is Player:
 		Buffs.add(id, DUR, mods)
 	elif c.has_method("add_buff"):
@@ -2182,7 +2182,7 @@ static func hagoromo_senjo_hoko(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	pj.busy(c, 0.8)
 	var id = "hagoromo_senjo_hoko"
 	pj.anim(c, "power", 1.2)
-	var mods = {"melee": 1.3, "_name": "Senjō Hōkō", "_desc": "savaş narası: yakın dövüş darbelerin daha sert"}
+	var mods = {"melee": 1.3, "_name": "Senjō Hōkō", "_desc": "$combat_battle_roar_close_combat_blows$"}
 	if c is Player:
 		Buffs.add(id, 8.0, mods)
 	elif c.has_method("add_buff"):
@@ -2549,7 +2549,7 @@ static func jujin_bunshin(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	var dg = ClanMech.jujin_take(c)   # yalnız kendi köpeği; yoksa klon yok
 	if dg == null:
 		if c is Player:
-			Hud.msg("Jūjin Bunshin için ninkenin yanında olmalı.", Color(0.95, 0.75, 0.6))
+			Hud.msg("$clans_ninken_must_be_with_for$", Color(0.95, 0.75, 0.6))
 		return
 	at = dg.global_position
 	# dönüşüm: beyaz-kahve kürk tutamları sarmal yükselir, sonra dışa kabarıp dağılır
@@ -2577,7 +2577,7 @@ static func jujin_bunshin(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 			return
 		_claws(pj, k2, 19.8, 0.08)
 		_feral_tongues(pj, k2, ["LeftHand", "RightHand", "Chest"], 19.8, 0.9))
-	Hud.msg("Jūjin Bunshin: ninken sana dönüştü", Color(0.95, 0.75, 0.6))
+	Hud.msg("$clans_jujin_bunshin_ninken_transformed_into$", Color(0.95, 0.75, 0.6))
 
 
 ## Dört Ayak: yere çöküş (pençe sıyrıkları + toz), parmak uçlarında uzayan pençeler, ağızda dişler, el / ayakta vahşi chakra
@@ -2653,7 +2653,7 @@ static func dainamikku_makingu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				pj.attach(target, tag, 20.0, Vector3.UP * (target.height + 0.7))
 				for k in 3:
 					_stink_line(pj, tag, Vector3((k - 1) * 0.16, 0, 0), 0.0, float(k) * 2.0, 0.0)
-				Combat.popup_text(target.global_position + Vector3.UP * 2.4, "İşaretlendi!", Color(1, 0.85, 0.3)))
+				Combat.popup_text(target.global_position + Vector3.UP * 2.4, "$clans_marked$", Color(1, 0.85, 0.3)))
 		_proj_trail(pj, pr, 0.6, 0.05, Color(1.0, 0.88, 0.3, 0.85), 10)   # ince sarı yay
 		for n in pj.get_tree().get_nodes_in_group("ninken"):
 			n.tgt = tt

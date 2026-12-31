@@ -196,7 +196,7 @@ static func tsuchigumo_tenchi_kaibyaku(pj, c: Node3D, _t: Node3D) -> void:
 		if float(x.get("hp")) < hp0 - 1.0:
 			bitir.call(false, 4.0)
 			if x is Player:
-				Hud.msg("Toplama bozuldu — vuruldun.", Color(1, 0.6, 0.45))
+				Hud.msg("$combat_gathering_broken_were_hit$", Color(1, 0.6, 0.45))
 			return
 		bitir.call(true, 4.0)
 		x.set_meta("dohatsuten_until", Time.get_ticks_msec() / 1000.0 + 60.0)
@@ -215,7 +215,7 @@ static func tsuchigumo_tenchi_kaibyaku(pj, c: Node3D, _t: Node3D) -> void:
 		I.nokta(pj, UP * 1.0, 0.75, DOGA, 0.10, 0.10, 0.45, {"ana": x})
 		_ses(at, 1.3)
 		if x is Player:
-			Hud.msg("Doğa enerjisi toplandı: Dohatsuten 60 sn hazır.", Color(1.0, 0.85, 0.5), 5.0)
+			Hud.msg("$combat_natural_energy_gathered_dohatsuten_ready$", Color(1.0, 0.85, 0.5), 5.0)
 	pj.every(4.0, 0.12, tick, done)
 	Sfx.play("wind", c.global_position, 0.6, 0.6)
 

@@ -2,6 +2,8 @@
 import json
 import os
 
+import loc   # yazılar data/localization/*.yml içinde; veride anahtarı durur
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 R = json.load(open(os.path.join(ROOT, 'research', 'jutsu.json'), encoding='utf8'))
 A2J = {'Rat': 'Ne', 'Ox': 'Ushi', 'Tiger': 'Tora', 'Rabbit': 'U', 'Hare': 'U', 'Hare/Rabbit': 'U', 'Dragon': 'Tatsu',
@@ -432,6 +434,8 @@ print(new_count, 'yeni jutsu araştırmadan eklendi;', len(covered), 'mevcut jut
 
 out['_seals'] = [s['name_jp'] for s in R['hand_seals'][:12]]
 os.makedirs(os.path.join(ROOT, 'godot', 'data'), exist_ok=True)
+_eski = lambda n: json.load(open(os.path.join(ROOT, 'godot', 'data', n + '.json'), encoding='utf-8'))
+loc.keep(out, _eski('jutsu'), 'jutsu', ['desc', 'meaning'])
 json.dump(out, open(os.path.join(ROOT, 'godot', 'data', 'jutsu.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)
 
 items = {
@@ -459,6 +463,7 @@ for jid, j in out.items():
     short = j['name'].split(' (')[0]
     items['scroll_' + jid] = dict(name='Parşömen: ' + short, price=SCROLL_PRICE[j.get('tier', 2)], kind='scroll', jutsu=jid,
                                   desc=('%s — %s' % (j.get('canon_rank', '?'), j.get('desc', '')))[:160])
+loc.keep(items, _eski('items'), 'items', ['name', 'desc'])
 json.dump(items, open(os.path.join(ROOT, 'godot', 'data', 'items.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)
 
 C = json.load(open(os.path.join(ROOT, 'research', 'clans_factions.json'), encoding='utf8'))
@@ -534,6 +539,7 @@ for cid, c in clans.items():
         c['dojutsu'] = DOJUTSU[cid]
     c['bonus'] = BONUS.get(cid, {})
     c['villages'] = CLAN_VILLAGE.get(cid, ['konoha'])
+loc.keep(clans, _eski('clans'), 'clans', ['name', 'desc', 'kg'])
 json.dump(clans, open(os.path.join(ROOT, 'godot', 'data', 'clans.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)
 print(len(out) - 1, 'jutsu,', len(items), 'items,', len(clans), 'clans')
 print(out['katon_goukakyuu']['seals'], out['raiton_chidori']['seals'])

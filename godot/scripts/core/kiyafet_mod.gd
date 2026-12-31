@@ -5,7 +5,7 @@ static var KOK := "user://mods/outfits"
 const MeshArr = preload("res://scripts/core/mesh_arr.gd")
 const EN_COK_KOSE := 200000
 const EN_COK_BAYT := 60 * 1024 * 1024
-const YOK := {"slot": "set", "name": "Kayıp mod kıyafeti", "price": 0, "rank": 0, "sex": "", "desc": "Bu kıyafetin mod klasörü bulunamadı; yerine temel kıyafet görünür."}
+const YOK := {"slot": "set", "name": "$misc_missing_mod_outfit$", "price": 0, "rank": 0, "sex": "", "desc": "$misc_outfits_mod_folder_not_found_basic$"}
 static var SETS := {}
 static var hatalar := []
 static var _okundu := false
@@ -71,7 +71,7 @@ static func model(sid: String, cins: String, skin: Skin, skel: Skeleton3D) -> Ar
 	if am == null:
 		hatalar.append("%s: %s" % [yol.trim_prefix(KOK + "/"), s[0]])
 		push_warning("KIYAFET MOD %s" % hatalar[-1])
-		Hud.msg(LazyFx.g("Lang").t("Mod kıyafeti yüklenemedi: %s") % String(hatalar[-1]), Color(1.0, 0.55, 0.4), 9.0)
+		Hud.msg(Lang.tf("misc_mod_outfit_could_not_loaded", {"hatalar": String(hatalar[-1])}), Color(1.0, 0.55, 0.4), 9.0)
 		return null
 	am.set_meta("skin0", Color(0.9, 0.72, 0.58))
 	am.set_meta("dg", [])

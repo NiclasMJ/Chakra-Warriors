@@ -54,7 +54,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 			for e in pj.enemies_near(c2, p, 6.5):
 				pj.st(e, "slow", 4.0)
 				pj.st(e, "fear", 1.5)   # mürekkep gözü kapatır: kısa panik
-				Combat.popup_text(e.global_position + Vector3.UP * 2.3, "Mürekkep!", Color(0.6, 0.6, 0.7)))
+				Combat.popup_text(e.global_position + Vector3.UP * 2.3, "$combat_ink$", Color(0.6, 0.6, 0.7)))
 		var yas := [0.55, 0.0]
 		pr.on_tick = func(p, dt: float) -> void:
 			var bd = bh["b"]

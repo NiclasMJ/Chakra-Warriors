@@ -43,9 +43,9 @@ const MAP := {
 	"sehit.toren": ["toren", "cenaze"], "bas.tani": ["toren", "bas"], "polis.ver": ["devriye", "polis"], "muhur.kaldir": ["toren", "muhur"],
 	"kan_avi.koru": ["devriye", "anbu"], "cekisme.arabul": ["toren", "baris"], "yer.genislet": ["insaat", "ev"], "goz.anbu": ["devriye", "anbu"],
 }
-const TITLES := {"dugun": "%s düğünü", "cenaze": "%s cenaze töreni", "festival": "%s festivali", "bagis": "%s bağış töreni",
-	"baris": "%s barışma töreni", "ziyaret": "%s mahallesi ziyareti", "onur": "%s onur töreni", "ilan": "Saygı ilanı (%s)",
-	"bas": "%s klan başı töreni", "muhur": "Kafes mührünün kaldırılışı (%s)"}
+const TITLES := {"dugun": "$clans_wedding$", "cenaze": "$clans_funeral$", "festival": "$clans_festival$", "bagis": "$clans_donation_ceremony$",
+	"baris": "$clans_reconciliation_ceremony$", "ziyaret": "$clans_visit_district$", "onur": "$clans_honor_ceremony$", "ilan": "$clans_proclamation_respect$",
+	"bas": "$clans_clan_head_ceremony$", "muhur": "$clans_lifting_caged_bird_seal$"}
 const WAIT := {"toren": 200.0, "takim": 90.0, "devriye": 110.0, "teslim": 90.0, "egitim": 110.0, "kutlama": 70.0, "protesto": 80.0}
 
 static var cur: Node = null
@@ -141,10 +141,10 @@ static func add(vid: String, c0: String, kind: String, sub: String) -> void:
 	var r := {"id": randi(), "vid": vid, "c": c0, "kind": kind, "sub": sub, "mp": [mp.x, mp.y], "until": Aging.clock() + float(WAIT.get(kind, 90.0)), "done": false}
 	D().append(r)
 	if kind == "toren":
-		var tt: String = L().t(String(TITLES.get(sub, "%s töreni"))) % CP().cn(c0)
+		var tt: String = Lang.t(Lang.fmt(String(TITLES.get(sub, "$clans_ceremony$")), CP().cn(c0)))
 		Game.profile["waypoint"] = [p.x, Game.ground_height(p.x, p.z), p.z, tt]
 		Game.profile["track"] = "waypoint"
-		Hud.msg(L().t("%s haritada işaretlendi; klan seni bekliyor.") % tt, Color(1, 0.85, 0.55), 6.0)
+		Hud.msg(Lang.tf("clans_marked_map_clan_waiting_for", {"text": tt}), Color(1, 0.85, 0.55), 6.0)
 
 
 ## Köy çapında karar (Kage masası: festival, afet yardımı, iptale tepki): köyün en kalabalık klanının gerçek insanları meydanda
@@ -162,10 +162,10 @@ static func add_village(vid: String, kind: String, sub: String) -> void:
 	var r := {"id": randi(), "vid": vid, "c": String(cs[0]), "kind": kind, "sub": sub, "mp": [mp.x, mp.y], "until": Aging.clock() + float(WAIT.get(kind, 90.0)) * 1.5, "done": false, "koy": true}
 	D().append(r)
 	if kind == "toren":
-		var tt: String = L().t("%s Bahar Festivali") % String(v.get("name", vid))
+		var tt: String = Lang.tf("clans_spring_festival", {"who": String(v.get("name", vid))})
 		Game.profile["waypoint"] = [p.x, Game.ground_height(p.x, p.z), p.z, tt]
 		Game.profile["track"] = "waypoint"
-		Hud.msg(L().t("%s haritada işaretlendi; halk seni bekliyor.") % tt, Color(1, 0.85, 0.55), 6.0)
+		Hud.msg(Lang.tf("clans_marked_map_people_waiting_for", {"text": tt}), Color(1, 0.85, 0.55), 6.0)
 
 
 static func pos_of(r: Dictionary) -> Vector3:
@@ -184,7 +184,7 @@ static func tick(dt: float) -> void:
 		if Aging.clock() > float(r["until"]) and not (cur != null and is_instance_valid(cur) and cur.rec == r):
 			if String(r["kind"]) == "toren" and not bool(r["done"]) and not r.get("koy", false):
 				CP().change(String(r["vid"]), String(r["c"]), -4)
-				Kage.add_log(L().t("%s klanının törenine gitmedin; klan kırgın.") % CP().cn(String(r["c"])))
+				Kage.add_log(Lang.tf("clans_didnt_attend_clans_ceremony_clan", {"clan": CP().cn(String(r["c"]))}))
 			D().erase(r)
 	if cur != null and is_instance_valid(cur):
 		return
@@ -457,9 +457,9 @@ func _process(dt: float) -> void:
 				_say_t = 3.2
 				var n = people.pick_random()
 				if String(rec["kind"]) == "kutlama":
-					_shout(n, ["Kage-sama'ya şükran!", "Teşekkürler, Kage-sama!", "Kage-sama bizi unutmadı!", "Yaşasın!"].pick_random(), Color(0.7, 1.0, 0.7))
+					_shout(n, ["$clans_thanks_kage_sama$", "$clans_thank_kage_sama$", "$clans_kage_sama_didnt_forget_us$", "$misc_hooray$"].pick_random(), Color(0.7, 1.0, 0.7))
 				else:
-					_shout(n, ["Sözümüzü dinlemediniz!", "Klanımıza haksızlık bu!", "Bunu unutmayacağız, Kage-sama!", "Konsey hep aynı!"].pick_random(), Color(1.0, 0.55, 0.45))
+					_shout(n, ["$clans_didnt_listen_us$", "$clans_this_unjust_our_clan$", "$clans_we_wont_forget_this_kage$", "$clans_council_never_changes$"].pick_random(), Color(1.0, 0.55, 0.45))
 				if not done and String(rec["kind"]) == "kutlama":
 					done = true
 					rec["done"] = true
@@ -478,7 +478,7 @@ func _run_toren() -> void:
 	var pl = Game.player
 	var head = people[0] if not people.is_empty() else null
 	var t: String = Progress.kage_title(Progress.home())
-	_shout(head, "%s-sama geldi!" % t)
+	_shout(head, Lang.f("clans_sama_has_come", {"text": t}))
 	for n in people:
 		if is_instance_valid(n):
 			_look_at(n, pl.global_position)
@@ -494,7 +494,7 @@ func _run_toren() -> void:
 		"dugun":
 			var a = people[1] if people.size() > 1 else null
 			var b = people[2] if people.size() > 2 else null
-			_shout(head, "Kage-sama'nın huzurunda bu iki genci evlendiriyoruz.")
+			_shout(head, "$clans_before_kage_sama_we_join$")
 			if a != null and b != null:
 				_look_at(a, b.global_position)
 				_look_at(b, a.global_position)
@@ -504,22 +504,22 @@ func _run_toren() -> void:
 				await get_tree().create_timer(2.0).timeout
 			for n in people.slice(3):
 				_pose(n, "clap")
-			_shout(head, "Artık bir ailesiniz!")
+			_shout(head, "$clans_family_now$")
 			await get_tree().create_timer(2.6).timeout
 			for n in people.slice(3):
 				_pose(n, "cheer")
 		"cenaze":
-			_shout(head, "Kage-sama'nın gelişi ona son bir onur oldu.")
+			_shout(head, "$clans_kage_samas_presence_final_honor$")
 			for n in people:
 				if is_instance_valid(n):
 					_look_at(n, P(0, -5.0))
 			await get_tree().create_timer(1.2).timeout
 			_all("bow", {"len": 4.5})
 			await get_tree().create_timer(4.8).timeout
-			_shout(head, "Ruhu köyü korusun.")
+			_shout(head, "$clans_may_their_spirit_protect_village$")
 		"festival":
 			drum_on = true
-			_shout(head, "Davullar çalsın! Kage-sama aramızda!")
+			_shout(head, "$clans_let_drums_play_kage_sama$")
 			for k in people.size():
 				var n = people[k]
 				if not is_instance_valid(n) or k == 0:
@@ -531,7 +531,7 @@ func _run_toren() -> void:
 			await get_tree().create_timer(7.0).timeout
 			drum_on = false
 		"bagis":
-			_shout(head, "Klanımızın köye bağışı, Kage-sama. Adımız anılırsa onur duyarız.")
+			_shout(head, "$clans_our_clans_gift_village_kage$")
 			if head != null:
 				_pose(head, "bow", {"len": 1.8})
 			await get_tree().create_timer(2.4).timeout
@@ -540,7 +540,7 @@ func _run_toren() -> void:
 		"baris":
 			var a2 = people[1] if people.size() > 2 else null
 			var b2 = people[2] if people.size() > 2 else null
-			_shout(head, "Kage-sama'nın önünde barışın.")
+			_shout(head, "$clans_make_peace_before_kage_sama$")
 			if a2 != null and b2 != null:
 				_look_at(a2, b2.global_position)
 				_look_at(b2, a2.global_position)
@@ -551,17 +551,17 @@ func _run_toren() -> void:
 			for n in people.slice(3):
 				_pose(n, "clap")
 		"muhur":
-			_shout(head, "Yan kolun alnındaki kafes mührü bugün çözülüyor.")
+			_shout(head, "$clans_today_caged_bird_seal_lifted$")
 			for n in people.slice(1, 5):
 				_pose(n, "seal")
 			await get_tree().create_timer(3.0).timeout
 			for n in people.slice(1):
 				_clear_pose(n)
 				_pose(n, "cheer")
-			_shout(people[1] if people.size() > 1 else head, "Özgürüz!", Color(0.7, 1.0, 0.7))
+			_shout(people[1] if people.size() > 1 else head, "$clans_were_free$", Color(0.7, 1.0, 0.7))
 		_:
-			_shout(head, {"ziyaret": "Mahallemize hoş geldiniz, Kage-sama!", "onur": "Klanımız bu onuru unutmayacak.", "ilan": "Kage-sama'nın sözü herkese duyuruldu.",
-				"bas": "Klanın yeni başı Kage-sama'nın huzurunda tanındı."}.get(sub, "Kage-sama'ya şükranlarımızla."))
+			_shout(head, {"ziyaret": "$clans_welcome_our_district_kage_sama$", "onur": "$clans_our_clan_will_never_forget$", "ilan": "$clans_kage_samas_word_has_been$",
+				"bas": "$clans_clans_new_head_has_been$"}.get(sub, "$clans_with_our_gratitude_kage_sama$"))
 			await get_tree().create_timer(1.8).timeout
 			for n in people.slice(1):
 				_pose(n, "clap")
@@ -576,8 +576,8 @@ func _run_toren() -> void:
 	var c0 := String(rec["c"])
 	CP().change(vid, c0, 6)
 	Missions._rep(vid, 2)
-	Hud.banner(L().t("TÖRENE KATILDIN"), L().t("%s klanı onurlandı (bağlılık +6).") % CP().cn(c0), Color(1, 0.85, 0.5))
-	Kage.add_log(L().t("%s'ne katıldın.") % (L().t(String(TITLES.get(sub, "%s töreni"))) % CP().cn(c0)))
+	Hud.banner(L().t("$clans_attended_ceremony$"), Lang.tf("clans_clan_honored_loyalty_6", {"clan": CP().cn(c0)}), Color(1, 0.85, 0.5))
+	Kage.add_log(Lang.tf("clans_attended", {"clan": (Lang.t(Lang.fmt(String(TITLES.get(sub, "$clans_ceremony$")), CP().cn(c0))))}))
 	rec["done"] = true
 	done = true
 	var wp = Game.profile.get("waypoint")
@@ -611,9 +611,9 @@ func _run_takim() -> void:
 	var lead = people[0]
 	var t: String = Progress.kage_title(Progress.home())
 	_look_at(lead, Game.player.global_position)
-	_shout(lead, {"kurtarma": "Kurtarma takımı hazır, %s-sama. Onları geri getireceğiz!", "arama": "İzleri bulduk, %s-sama. Hemen arıyoruz!",
-		"eskort": "Kervan yolunu temizlemeye gidiyoruz, %s-sama.", "cephe": "Gönüllüler cepheye hazır, %s-sama!", "sinir": "Sınır görevine çıkıyoruz, %s-sama.",
-		"fidye": "Fidyeyi götürüyoruz, %s-sama. Rehine sağ dönecek."}.get(String(rec["sub"]), "Emredersiniz, %s-sama! Yola çıkıyoruz.") % t)
+	_shout(lead, Lang.fmt({"kurtarma": "$clans_rescue_team_ready_sama_well$", "arama": "$clans_we_found_trail_sama_were$",
+		"eskort": "$clans_were_off_clear_caravan_road$", "cephe": "$clans_volunteers_ready_for_front_sama$", "sinir": "$clans_were_heading_out_border_duty$",
+		"fidye": "$clans_were_delivering_ransom_sama_hostage$"}.get(String(rec["sub"]), "$clans_at_command_sama_were_setting$"), t))
 	_all("bow", {"len": 1.4})
 	await get_tree().create_timer(1.8).timeout
 	if not is_instance_valid(self):
@@ -646,7 +646,7 @@ func _build_devriye() -> void:
 		var kisi := {}
 		if sub == "anbu":
 			lk = Interiors.anbu_look(["anbu_kedi", "anbu_kurt", "anbu_kus"][k], absi(int(rec["id"])) + k, vid)
-			nm = L().t("ANBU Muhafız")
+			nm = L().t("$clans_anbu_guard$")
 		elif sub == "polis":
 			lk = ClanWorld.clan_look("uchiha", "chunin", vid, k == 1, "adult")
 			lk = lk.duplicate()
@@ -658,7 +658,7 @@ func _build_devriye() -> void:
 			nm = CF().pname(f[k % f.size()], String(rec["c"])) if not f.is_empty() else L().t("Muhafız")
 			kisi = f[k % f.size()] if not f.is_empty() else {}
 		var v := _person(nm, lk, P(-6.0 + k * 6.0, 0.0), P(0, 5.0), kisi)
-		v.lines_override = [L().t("Mahalle Kage-sama'nın emriyle korunuyor."), L().t("Her şey yolunda.")]
+		v.lines_override = [L().t("$clans_district_guarded_by_kage_samas$"), L().t("$misc_all_clear$")]
 
 
 func _patrol(dt: float) -> void:
@@ -715,7 +715,7 @@ func _build_teslim() -> void:
 	for k in range(1, folk.size()):
 		_folk_person(folk[k], P(-3.0 + k * 1.3, -4.6), P(0, -2.0))
 	# hazinenin taşıyıcısı: sandığı kucağında tutar
-	var porter := _person(L().t("Hazine Taşıyıcısı"), Interiors.envoy_look(String(rec["vid"])), P(2.2, -0.6), P(0, -2.0))
+	var porter := _person(L().t("$clans_treasury_porter$"), Interiors.envoy_look(String(rec["vid"])), P(2.2, -0.6), P(0, -2.0))
 	var b2 = MB.new()
 	b2.add("box", Vector3.ZERO, Vector3(0.55, 0.4, 0.4), Color(0.55, 0.35, 0.2))
 	crate_m = _pm(b2, P(2.2, -0.6, 1.0))
@@ -726,11 +726,11 @@ func _build_teslim() -> void:
 func _run_teslim() -> void:
 	var head = people[0] if not people.is_empty() else null
 	var t: String = Progress.kage_title(Progress.home())
-	_shout(head, {"pirinc": "Pirinç çuvalları geldi! Kış çıkacak, %s-sama.", "ilac": "İlaçlar ve şifacılar geldi, %s-sama. Sağ olun.", "silah": "Sipariş edilen silahlar teslim edildi, %s-sama.",
-		"cicek": "Çiçekleriniz ve taziyeniz ulaştı, %s-sama.", "su": "Su fıçıları geldi! Çocuklar susuz kalmayacak, %s-sama.",
-		"sandik": "Hazinenin yardımı ulaştı, %s-sama. Klan size minnettar."}.get(String(rec["sub"]), "Yardımınız ulaştı, %s-sama.") % t)
+	_shout(head, Lang.fmt({"pirinc": "$clans_rice_sacks_have_arrived_well$", "ilac": "$clans_medicine_healers_have_arrived_sama$", "silah": "$clans_ordered_weapons_have_been_delivered$",
+		"cicek": "$clans_flowers_condolences_have_arrived_sama$", "su": "$clans_water_barrels_here_children_wont$",
+		"sandik": "$clans_treasurys_aid_has_arrived_sama$"}.get(String(rec["sub"]), "$clans_aid_has_arrived_sama$"), t))
 	for n in people.slice(1):
-		if is_instance_valid(n) and n.display != L().t("Hazine Taşıyıcısı"):
+		if is_instance_valid(n) and n.display != L().t("$clans_treasury_porter$"):
 			_pose(n, "bow", {"len": 1.6})
 	await get_tree().create_timer(2.4).timeout
 	if not is_instance_valid(self):
@@ -751,7 +751,7 @@ func _build_egitim() -> void:
 	if folk.is_empty():
 		return
 	var master := _folk_person(folk[0], P(0, -4.5), P(0, 0.0), "jonin")
-	master.lines_override = [L().t("Gardını al! Bir daha.")]
+	master.lines_override = [L().t("$clans_guard_up_again$")]
 	var b = MB.new()   # eğitim kazıkları + hedef tahtası
 	for k in 3:
 		b.add("cyl", Vector3(-3.0 + k * 3.0, 0.75, -7.0), Vector3(0.3, 1.5, 0.3), Color(0.45, 0.32, 0.2), Vector3.ZERO, 8)

@@ -440,7 +440,7 @@ static func senninka(pj, c: Node3D, _t: Node3D) -> void:
 		c.add_buff("senninka", dur, nmods)
 	if c is Player:
 		Buffs.add("senninka", dur, nmods)
-		Hud.msg("%s: %d sn" % [String(d.get("name", "Senninka")).split(" (")[0], int(dur)], Color("98583E").lightened(0.3))
+		Hud.msg(Lang.f("combat_s", {"who": String(d.get("name", "Senninka")).split(" (")[0], "dur": int(dur)}), Color("98583E").lightened(0.3))
 	LazyFx.g("ModlarV3").izle(pj, c, "senninka", "jug", "jug", dur)   # görünüş 2026-12-31: Blender modu
 	Sfx.play("seal", c.global_position, 0.8)
 

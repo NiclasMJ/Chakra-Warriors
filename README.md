@@ -1,3 +1,18 @@
+*This is a fork of [Chakra Warriors](https://github.com/Sokucushindo/Chakra-Warriors) with a reworked translation system.*
+
+*In the original, the Turkish text is written directly in the code, and the English translation comes from a list of Turkish → English text pairs. The game builds the Turkish sentence first, then looks for a matching pair. When there is no exact match, it falls back on sentence patterns and piece-by-piece translation, which could lead to wrong or half-translated English.*
+
+*Here I used keys instead of full sentences. The text for each key is stored in `godot/data/localization/`, with one subfolder per language (`english/`, `turkish/` and the 19 community language packs). Names, numbers and other changing values are passed as variables, so each language can use its own word order and grammar:*
+
+    Key:      world_started_rivalry_with
+    English:  "Started a rivalry with {who}"
+    Turkish:  "{who} ile rekabeti başladı"
+
+*To add a language, create a new subfolder with the translated files and register it in `godot/scripts/core/lang.gd`. Texts a language does not have yet are shown in English; `python tools/loc_packs.py` lists what is missing.*
+
+
+
+
 # Chakra Warriors
 
 An open-world ninja action RPG made with Godot 4.7, set in the Naruto universe. Five great villages, clans, chakra natures, tailed beasts, rank exams (Academy → Genin → Chūnin → Jōnin → ANBU → Kage), missions, the Bingo Book, friendships, marriage and family, and training your own genin team.

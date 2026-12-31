@@ -52,10 +52,10 @@ static func _feed(t: Node3D, eater_count: int) -> void:
 	Sfx.play("fire", t.global_position + Vector3.UP * 1.5, 1.7, 0.3)
 	if randf() < maxf(0.04, 0.34 - eater_count * 0.05):   # kanon: acıya dayanamayan bayılır
 		t.apply_status("stun", 1.8)
-		Combat.popup_text(t.global_position + Vector3.UP * 2.2, "Çok acı!", Color(1.0, 0.4, 0.3))
+		Combat.popup_text(t.global_position + Vector3.UP * 2.2, "$combat_so_spicy$", Color(1.0, 0.4, 0.3))
 	var low = float(t.hp) < float(t.max_hp) * LOW
 	t.hp = minf(float(t.max_hp), float(t.hp) + float(t.max_hp) * (0.65 if low else 0.25))
-	Combat.popup_text(t.global_position + Vector3.UP * 2.0, "Hayata döndü!" if low else "Acı ama iyi geldi", Color(1.0, 0.7, 0.45))
+	Combat.popup_text(t.global_position + Vector3.UP * 2.0, "$combat_back_life$" if low else "$combat_spicy_but_helped$", Color(1.0, 0.7, 0.45))
 	var mods = {"melee": 1.0 + minf(0.2, 0.06 + eater_count * 0.02)}
 	if t is Player:
 		Buffs.add("inochi_kare", 25.0, mods)

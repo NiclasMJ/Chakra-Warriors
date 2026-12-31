@@ -159,7 +159,7 @@ static func sennen_goroshi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 10.0)
 	if tt == null:
 		if c is Player:
-			Hud.msg("Arkasına geçecek hedef yok", Color(1, 0.7, 0.5))
+			Hud.msg("$combat_no_target_get_behind$", Color(1, 0.7, 0.5))
 		return
 	pj.busy(c, 1.05)
 	KA.koy(pj, KA.kur(ID, "pof", 1.0), c.global_position + UP)
@@ -170,7 +170,7 @@ static func sennen_goroshi(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		c.combat.face_to(tt)
 	pj.anim(c, "idle", 1.0)
 	LazyFx.g("TaijutsuFXB")._sg_anim(c, 0.45)   # kenetli parmak duruşu (poz)
-	Combat.popup_text(c.global_position + UP * 2.2, "Bin Yıllık Ölüm!!", Color(1, 0.6, 0.7))
+	Combat.popup_text(c.global_position + UP * 2.2, "$combat_thousand_years_death$", Color(1, 0.6, 0.7))
 	KA.koy(pj, KA.kur(ID, "pof", 0.75), c.global_position + UP * 0.9)
 	KA.koy(pj, KA.kur(ID, "cizgi", 1.0), c.global_position + UP * 0.85 + c.face_dir() * 0.45)
 	pj.after(0.5, func():

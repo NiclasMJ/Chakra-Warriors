@@ -22,7 +22,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 	var m = c.get("model")
 	var ov = m.overlay if m and m.get("overlay") else null
 	if c is Player:
-		Buffs.add("gosuikyaku", 10.0, {"speed": 1.25, "melee": 1.2, "_name": "Gōsuikyaku", "_desc": "su pompalanmış bacak kasları"})
+		Buffs.add("gosuikyaku", 10.0, {"speed": 1.25, "melee": 1.2, "_name": "Gōsuikyaku", "_desc": "$combat_leg_muscles_pumped_with_water$"})
 	elif c.has_method("add_buff"):
 		c.add_buff("gosuikyaku", 10.0, {"speed": 1.25, "melee": 1.2})
 	if ov:

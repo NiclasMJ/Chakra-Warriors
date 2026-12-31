@@ -277,9 +277,7 @@ static func desc_sync() -> void:
 	var txt := ""
 	if known and LazyFx.g("PathJutsu").JUIN_FORMS.has(String(pr.get("juin_form", ""))):
 		var F: Dictionary = LazyFx.g("PathJutsu").JUIN_FORMS[String(pr["juin_form"])]
-		txt = T.t("Ten rengin değişir ve mührün kendi biçiminde uyanır — %s. %s. Güç ve hız patlar; can her saniye hızla erir.") % [T.t(String(F["name"])), T.t(String(F["desc"]))]
+		txt = Lang.f("combat_skin_changes_colour_seal_awakens", {"who": T.t(String(F["name"])), "desc": T.t(String(F["desc"]))})
 	else:
-		txt = T.t("Ten rengin değişir ve mührün kendi biçiminde uyanır: kanat, boynuz, dev gövde, ek kollar ya da kemik (biçimini ilk açışta seçersin, Tab > Modlar'dan değiştirirsin). Güç ve hız patlar; can her saniye hızla erir.")
+		txt = T.t("$combat_skin_changes_color_seal_awakens_own$")
 	e["desc"] = txt
-	if e.get("_tr") is Dictionary:
-		e["_tr"].erase("desc")   # dil değişiminde eski kanatlı yazı geri gelmesin; apply_lang sonunda bu işlev yeniden çağrılır

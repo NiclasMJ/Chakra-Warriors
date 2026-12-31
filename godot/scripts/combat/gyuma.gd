@@ -5,7 +5,7 @@ const KM := preload("res://scripts/combat/kuyruk_mod.gd")
 func _yap() -> void:
 	KOMBO = [["kamci", 2], ["sap", 3], ["kamci", 3], ["cekic", 4], ["supur", 8]]
 	iz_renk = Color(1.0, 0.34, 0.44)
-	ZAYIF = ["burn", "Kollar yandı!"]
+	ZAYIF = ["burn", "$combat_tentacles_burned$"]
 	var dr := _ortu(8, Vector3(0.070, 0.024, 0.042), Vector3(1.0, 0.22, 0.30), 0.55, Color(1.0, 0.30, 0.38), Color(0.62, 0.05, 0.14), Color(1.0, 0.90, 0.95), 0.24)
 	parca(80)
 	_kuyruklar([["hachibi_kol", parca(80, true)], ["hachibi_vantuz", parca(82, true)]])

@@ -3,13 +3,13 @@ extends RefCounted
 ## Dost takımı (Friends), genin takımı (Squad) ve öğrenciler (PupilSquad) aynı kuralı kullanır. "serbest" eski davranışın aynısı.
 
 const SIRA := ["serbest", "savunma", "hucum", "yakin", "taklit"]
-const AD := {"serbest": "Serbest", "savunma": "Savunma", "hucum": "Hücum", "yakin": "Yanımda kal", "taklit": "Beni izle"}
+const AD := {"serbest": "$friends_free$", "savunma": "$gear_defense$", "hucum": "$friends_attack$", "yakin": "$friends_stay_close$", "taklit": "$friends_mirror$"}
 const NOT := {
-	"serbest": "Çevrende dururlar, gördükleri düşmana kendi kararlarıyla saldırırlar.",
-	"savunma": "Önüne geçip sıra olurlar. Yalnız sana yaklaşan düşmanla dövüşür, kaçanı kovalamazlar.",
-	"hucum": "Uzağa açılıp düşmanları aralarında paylaşırlar, senden uzaktakilere de saldırırlar.",
-	"yakin": "Dibinden ayrılmazlar. Yalnız çok yakına gelen düşmanla dövüşürler.",
-	"taklit": "Ne yaparsan onu yaparlar: sinersen sessizce sinerler, Henge yaparsan onlar da kılık değiştirir, ağaca atlarsan yanına atlarlar, sen saldırana dek saldırmazlar."}
+	"serbest": "$friends_they_stand_around_attack_enemies_they$",
+	"savunma": "$friends_they_form_line_front_they_only$",
+	"hucum": "$friends_they_spread_out_split_enemies_between$",
+	"yakin": "$friends_they_never_leave_side_they_only$",
+	"taklit": "$friends_they_do_what_do_they_sneak$"}
 
 
 static func duzen() -> String:
@@ -171,7 +171,7 @@ static func secici() -> Control:
 	var v = U.vbox(4)
 	var h = U.hbox(10)
 	v.add_child(h)
-	h.add_child(U.label(L.t("Takım düzeni"), 18, U.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
+	h.add_child(U.label(L.t("$friends_team_formation$"), 18, U.CREAM, HORIZONTAL_ALIGNMENT_LEFT, true))
 	var ad = U.label("", 18, U.GOLD, HORIZONTAL_ALIGNMENT_CENTER, true)
 	ad.custom_minimum_size = Vector2(190, 0)
 	var nt = U.label("", 15, U.MUTED)

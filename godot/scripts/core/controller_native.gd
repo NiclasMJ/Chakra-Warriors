@@ -75,9 +75,9 @@ class Radial extends Control:
 			draw_string(font, pt + Vector2(-38, -25), str(i+1), HORIZONTAL_ALIGNMENT_LEFT, 30, 13, Color.WHITE)
 			draw_string(font, pt + Vector2(-63, 28), String(names[i]).left(18), HORIZONTAL_ALIGNMENT_CENTER, 126, 12, Color.WHITE)
 		var L = LazyFx.g("Lang")
-		var selected_name: String = L.t("Atmak için sağ çubuğu it") if owner_pad.selection < 0 else String(names[owner_pad.selection])
+		var selected_name: String = L.t("$misc_flick_right_stick_cast$") if owner_pad.selection < 0 else String(names[owner_pad.selection])
 		draw_string(font, center + Vector2(-170, -8), selected_name.left(34), HORIZONTAL_ALIGNMENT_CENTER, 340, 19, Color.WHITE)
-		draw_string(font, center + Vector2(-230, 19), LazyFx.g("Lang").t("RT: Bak | Sağ çubuk: At (basılı tut: büyüt) | RS: Sayfa | RB: Kapat"), HORIZONTAL_ALIGNMENT_CENTER, 460, 12, Color(0.85,0.88,0.93))
+		draw_string(font, center + Vector2(-230, 19), LazyFx.g("Lang").t("$misc_rt_look_right_stick_cast_hold$"), HORIZONTAL_ALIGNMENT_CENTER, 460, 12, Color(0.85,0.88,0.93))
 		draw_string(font, center + Vector2(-150, 43), owner_pad.wheel_page_label(), HORIZONTAL_ALIGNMENT_CENTER, 300, 15, Color(0.85,0.88,0.93))
 
 class FocusRing extends Control:
@@ -109,8 +109,8 @@ class PadKeyboard extends Control:
 		var edit = pad.keyboard_edit
 		var preview := String(edit.text).right(48)
 		if edit is LineEdit and edit.secret: preview = "*".repeat(mini(preview.length(),48))
-		draw_string(font, panel.position+Vector2(20,28), LazyFx.g("Lang").t("EKRAN KLAVYESİ"), HORIZONTAL_ALIGNMENT_LEFT,-1,20,Color.WHITE)
-		draw_string(font, panel.position+Vector2(20,58), preview if preview != "" else LazyFx.g("Lang").t("Yazı yaz"), HORIZONTAL_ALIGNMENT_LEFT,-1,22,Color(1,0.9,0.35))
+		draw_string(font, panel.position+Vector2(20,28), LazyFx.g("Lang").t("$misc_screen_keyboard$"), HORIZONTAL_ALIGNMENT_LEFT,-1,20,Color.WHITE)
+		draw_string(font, panel.position+Vector2(20,58), preview if preview != "" else LazyFx.g("Lang").t("$misc_enter_text$"), HORIZONTAL_ALIGNMENT_LEFT,-1,22,Color(1,0.9,0.35))
 		for ri in pad.KEYBOARD_ROWS.size():
 			var row: Array = pad.KEYBOARD_ROWS[ri]
 			var cell := minf(75.0,(width-24.0)/float(row.size()))
@@ -123,7 +123,7 @@ class PadKeyboard extends Control:
 				var key := String(row[ci])
 				var label := key.to_upper() if pad.keyboard_caps and key.length()==1 else key
 				draw_string(font,box.position+Vector2(0,30),label,HORIZONTAL_ALIGNMENT_CENTER,box.size.x,16,Color.WHITE)
-		draw_string(font,panel.position+Vector2(20,398),LazyFx.g("Lang").t("Yön: Gez   A: Yaz   LB: Sil   RB: Büyük harf   B: Bitti"),HORIZONTAL_ALIGNMENT_CENTER,width-40,16,Color.WHITE)
+		draw_string(font,panel.position+Vector2(20,398),LazyFx.g("Lang").t("$misc_d_pad_move_type_lb_delete$"),HORIZONTAL_ALIGNMENT_CENTER,width-40,16,Color.WHITE)
 
 func _open_keyboard(edit: Control) -> void:
 	keyboard_edit = edit
@@ -306,7 +306,7 @@ func _close_wheel(_cast: bool) -> void:
 	wheel_cancelled = false
 
 func wheel_page_label() -> String:
-	return LazyFx.g("Lang").t("Sayfa %d / %d") % [clampi(int(Game.profile.get("build_i", 0)), 0, preload("res://scripts/core/builds.gd").N - 1)+1, preload("res://scripts/core/builds.gd").N]
+	return Lang.tf("misc_page", {"n": clampi(int(Game.profile.get("build_i", 0)), 0, preload("res://scripts/core/builds.gd").N - 1)+1, "n2": preload("res://scripts/core/builds.gd").N})
 
 func _wheel_page_input(down: bool) -> void:
 	if down == wheel_page_down: return
@@ -344,7 +344,7 @@ func slot_names() -> Array:
 	for i in 9:
 		var jid := String(slots[i]) if i < slots.size() and slots[i] != null else ""
 		if jid == "":
-			names.append(LazyFx.g("Lang").t("Boş"))
+			names.append(LazyFx.g("Lang").t("$menus_empty$"))
 		else:
 			var data = Data.jutsu.get(jid, {})
 			names.append(LazyFx.g("Lang").t(String(data.get("name", jid)).split(" (")[0]))

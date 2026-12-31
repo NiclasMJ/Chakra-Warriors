@@ -73,9 +73,9 @@ static func has_access(pr: Dictionary) -> bool:
 
 static func _blocked() -> String:
 	if Interiors.inst and Interiors.inst.inside != "":
-		return "Kapalı bir yerdesin: Kamui girdabı burada açılmaz."
+		return "$places_youre_enclosed_place_kamui_vortex$"
 	if TailedBeasts.mind != null:
-		return "Zihin dünyasındasın."
+		return "$places_youre_inside_mindscape$"
 	return ""
 
 
@@ -309,10 +309,10 @@ func enter_player(how_: String) -> void:
 	await Interiors.inst._fade(0.0, 0.35)
 	LazyFx.g("MsArts").kamui_vortex(eye_point(pl), 1.9, 0.8, {"pull": -0.5})
 	if how == "self":
-		Hud.banner("KAMUI KŪKAN", "Boyuttasın. Çıkmak için Kamui'yi yeniden kullan ya da girdaba gir [F] — bıraktığın yere dönersin.", Color(0.7, 0.8, 0.95))
+		Hud.banner("KAMUI KŪKAN", "$places_youre_dimension_leave_use_kamui$", Color(0.7, 0.8, 0.95))
 	else:
 		var own = has_access(Game.profile)
-		Hud.banner("KAMUI KŪKAN", "Kamui boyutuna çekildin! Kendi Kamui'n varsa hemen çıkabilirsin." if own else "Kamui boyutuna çekildin! Boyut yırtılınca (%d sn) çıkış girdabını bul [F]." % int(RIFT_DELAY), Color(0.75, 0.6, 0.95))
+		Hud.banner("KAMUI KŪKAN", "$places_youve_been_pulled_into_kamui_2$" if own else Lang.f("places_youve_been_pulled_into_kamui", {"rift_delay": int(RIFT_DELAY)}), Color(0.75, 0.6, 0.95))
 	busy = false
 
 
@@ -358,7 +358,7 @@ func _close_inside() -> void:
 func _open_rift(at: Vector3) -> void:
 	_close_rift()
 	rift = LazyFx.g("MsArts").kamui_vortex(at, 1.5, 1e6)
-	exit_item = {"pos": at, "radius": 3.5, "kind": "kamui_exit", "label": "Kamui: boyuttan çık"}
+	exit_item = {"pos": at, "radius": 3.5, "kind": "kamui_exit", "label": "$places_kamui_leave_dimension$"}
 	Interact.add(exit_item)
 
 
@@ -538,7 +538,7 @@ static func release(e: Node3D) -> void:
 	var p: Vector3 = Interiors.inst._exit_floor(to) if Interiors.inst else to
 	var w = _emerge(rec, p, float(rec.get("yaw", 0.0)))
 	if w and Game.player:
-		Combat.popup_text(Game.player.global_position + Vector3.UP * 2.4, LazyFx.g("Lang").t("%s boyuttan salındı") % String(w.display_name), Color(0.75, 0.6, 0.95))
+		Combat.popup_text(Game.player.global_position + Vector3.UP * 2.4, Lang.tf("places_released_from_dimension", {"display_name": String(w.display_name)}), Color(0.75, 0.6, 0.95))
 
 
 ## Boyuttan çıkan tutsağın içerideki düğümü: hemen gizlenir / dövüş dışı kalır, birkaç sn sonra silinir (havadaki aletlerinin
@@ -632,7 +632,7 @@ static func absorb_projectile(c: Node3D, r := 8.0) -> bool:
 			var old = st.pop_front()
 			if is_instance_valid(old):
 				old.queue_free())
-	Combat.popup_text(at + Vector3.UP * 0.6, "Kamui'ye yutuldu", Color(0.75, 0.6, 0.95))
+	Combat.popup_text(at + Vector3.UP * 0.6, "$places_swallowed_by_kamui$", Color(0.75, 0.6, 0.95))
 	return true
 
 
@@ -705,7 +705,7 @@ static func release_out(c: Node3D, t: Node3D) -> bool:
 	w.target = near if near else c
 	if near:
 		w.state = "chase"
-	Combat.popup_text(to + Vector3.UP * 2.4, LazyFx.g("Lang").t("%s boyuttan salındı") % String(w.display_name), Color(0.75, 0.6, 0.95))
+	Combat.popup_text(to + Vector3.UP * 2.4, Lang.tf("places_released_from_dimension", {"display_name": String(w.display_name)}), Color(0.75, 0.6, 0.95))
 	return true
 
 
@@ -813,7 +813,7 @@ func _process(dt: float) -> void:
 			rng.randomize()
 			var cell = _cell_at(26.0, 48.0, 0.0, 7.5, rng)
 			_open_rift(_top(cell) + Vector3.UP * 1.2)
-			Hud.msg("Boyut yırtıldı: çıkış girdabı açıldı — bul ve [F].", Color(0.75, 0.6, 0.95), 5.0)
+			Hud.msg("$places_dimension_has_torn_exit_vortex$", Color(0.75, 0.6, 0.95), 5.0)
 	if busy:
 		return
 	# sonsuz boyut: kenarı geçen karşı kenardan girer; dibin altına düşen varışa döner

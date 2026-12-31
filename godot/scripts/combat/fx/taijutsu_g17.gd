@@ -70,7 +70,7 @@ static func garoga(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var d = pj.fwd(c, t)
 	var scented = tt != null and tt.has_meta("inu_scent") and float(tt.get_meta("inu_scent")) > Time.get_ticks_msec() / 1000.0
 	if c is Player and tt and not scented:
-		Hud.msg("Hedef kokuyla işaretli değil — dönerken göremezsiniz, düz gidiyor.", Color(1, 0.85, 0.4))
+		Hud.msg("$paths_target_not_scent_marked_cant$", Color(1, 0.85, 0.4))
 	var side = d.cross(UP).normalized()
 	var prs = []
 	for k in 2:
@@ -102,7 +102,7 @@ static func gatenga(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	const ID := "gatenga"
 	var partner: Node3D = ClanMech.dog() if c is Player else null
 	if c is Player and (partner == null or partner.global_position.distance_to(c.global_position) > 20.0):
-		Hud.msg("Gatenga ninkenle birlikte yapılır — ninkenin yakında olmalı.", Color(0.9, 0.9, 0.95))
+		Hud.msg("$paths_gatenga_done_together_with_ninken$", Color(0.9, 0.9, 0.95))
 		return
 	var tt = pj.tg(c, t, 12.0)
 	pj.busy(c, 1.2)

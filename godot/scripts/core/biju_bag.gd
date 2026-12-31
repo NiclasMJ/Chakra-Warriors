@@ -11,14 +11,14 @@ extends RefCounted
 const LINK := 60.0
 const DOST := 80.0
 const TAM := 100.0
-const KADEME := [[0.0, "Nefret"], [20.0, "Tahammül"], [40.0, "Saygı"], [60.0, "Ortak"], [80.0, "Dost"], [100.0, "Tek yürek"]]
+const KADEME := [[0.0, "$beasts_hatred_4$"], [20.0, "$beasts_tolerance$"], [40.0, "$beasts_respect$"], [60.0, "$akatsuki_partner_5$"], [80.0, "$beasts_friend$"], [100.0, "$beasts_one_heart$"]]
 ## O kademede açılan şey
 const ACILAN := {
-	20: "Kontrolsüzken bile üç kuyruk güvenli: öfke krizi olmaz.",
-	40: "Dördüncü kuyruğu isteyerek çekebilirsin; gücünü istediğinde gönülden verir.",
-	60: "Bağ Modu açıldı. Sürüm 2 bedenini yakmaz; ağır yaralanınca sana chakrasını verir.",
-	80: "Kusursuz jinchūriki: kısmi dönüşüm ve doğrudan tam dönüşüm. Kafesini kendi isteğiyle açar.",
-	100: "Baryon Modu'nun yolu açıldı.",
+	20: "$beasts_even_without_control_three_tails_safe$",
+	40: "$beasts_can_draw_fourth_tail_will_gives$",
+	60: "$beasts_link_mode_unlocked_version_2_no$",
+	80: "$beasts_perfect_jinchuriki_partial_transformation_direct$",
+	100: "$beasts_way_baryon_mode_open$",
 }
 ## Yeni taşıyıcıyla başlangıç (kanon: Gyūki, Saiken, Chōmei insana yakın; Kurama ve Shukaku nefretle başlar)
 const BAS := {"kurama": 0.0, "shukaku": 0.0, "matatabi": 12.0, "isobu": 8.0, "son_goku": 8.0, "kokuo": 8.0, "saiken": 15.0, "chomei": 15.0, "gyuki": 15.0}
@@ -37,29 +37,29 @@ const HUY := {
 	"gyuki":    {"dovus": 1.0, "donus": 1.0, "gorev": 0.9, "avci": 1.0, "masum": 1.0},
 }
 const HUY_YAZI := {
-	"kurama": "Sever: zor dövüşten birlikte dönmeyi, onu avlayanların yenilmesini. Sharingan'dan nefret eder, lafa kanmaz.",
-	"shukaku": "Sever: yıkımı ve kanı. Görev, düzen, köy umurunda değil.",
-	"matatabi": "Sever: ay ışığını, sessizliği, sözünde duranı. Sivillerin ölmesine katlanamaz.",
-	"isobu": "Sever: suyu ve sakinliği. Güvenini ağır ağır verir ama geri almaz.",
-	"son_goku": "Sever: adıyla anılmayı, yiğitçe dövüşü, zirveleri. Aşağılanmayı affetmez.",
-	"kokuo": "Sever: onurlu işi, açık kırları. Boş yere kan dökülmesinden iğrenir.",
-	"saiken": "Sever: yağmuru, suyu, barışı. Dövüşten pek hoşlanmaz.",
-	"chomei": "Sever: gökyüzünü, uğuru, neşeyi.",
-	"gyuki": "Sever: ritmi, dostluğu, öbür canavarlardan haber almayı.",
+	"kurama": "$beasts_likes_surviving_hard_fights_together_seeing$",
+	"shukaku": "$beasts_likes_destruction_blood_doesnt_care_about$",
+	"matatabi": "$beasts_likes_moonlight_silence_people_who_keep$",
+	"isobu": "$beasts_likes_water_calm_trusts_slowly_but$",
+	"son_goku": "$beasts_likes_being_called_name_brave_fights$",
+	"kokuo": "$beasts_likes_honourable_work_open_fields_disgusted$",
+	"saiken": "$beasts_likes_rain_water_peace_not_fond$",
+	"chomei": "$beasts_likes_sky_good_luck_joy$",
+	"gyuki": "$beasts_likes_rhythm_friendship_news_other_beasts$",
 }
 ## Yaşanan: taban puan, aynı dönemde (10 dk) en çok kaç puan, günlükteki adı
 const OLAY := {
-	"dovus": [0.5, 3.0, "Birlikte dövüştünüz"],
-	"donus": [3.0, 6.0, "Onun chakrasıyla ölümden döndün"],
-	"gorev": [0.6, 1.8, "Görev tamamladın"],
-	"avci": [6.0, 12.0, "Onu avlayan birini yendin"],
-	"masum": [-4.0, 12.0, "Bir sivili öldürdün"],
-	"kriz": [-1.0, 3.0, "Öfke krizi"],
-	"zorla": [-3.0, 9.0, "Gücünü zorla aldın"],
-	"yendi": [5.0, 99.0, "Onu dürüstçe yendin"],
-	"yenildi": [-3.0, 99.0, "Zihninde ona yenildin"],
-	"dilek": [9.0, 99.0, "Dileğini yerine getirdin"],
-	"dilek_ret": [-2.0, 99.0, "Dileğini geri çevirdin"],
+	"dovus": [0.5, 3.0, "$beasts_fought_together$"],
+	"donus": [3.0, 6.0, "$beasts_chakra_brought_back_brink$"],
+	"gorev": [0.6, 1.8, "$beasts_completed_mission$"],
+	"avci": [6.0, 12.0, "$beasts_beat_one_hunters$"],
+	"masum": [-4.0, 12.0, "$beasts_killed_civilian$"],
+	"kriz": [-1.0, 3.0, "$beasts_fit_rage$"],
+	"zorla": [-3.0, 9.0, "$beasts_took_power_force$"],
+	"yendi": [5.0, 99.0, "$beasts_beat_fairly$"],
+	"yenildi": [-3.0, 99.0, "$beasts_beat_mind$"],
+	"dilek": [9.0, 99.0, "$beasts_granted_wish$"],
+	"dilek_ret": [-2.0, 99.0, "$beasts_turned_wish_down$"],
 }
 const DONEM := 600.0       # yaşanan sınırlarının dönemi (oyun saati sn)
 const DILEK_ARA := 700.0   # bir dilek bitince sonrakine kadar
@@ -67,58 +67,58 @@ const DILEK_ILK := 150.0
 
 ## Dilekler: [tür, hedef, canavarın sözü]
 const DILEK := {
-	"kurama": [["sharingan", 1, "O kırmızı gözlerden birini yere ser. Bana onlarla bakanı hiç unutmadım."],
-		["cenk", 5, "Chakramı sakınma. Onlara kimin karşısında durduklarını göster."],
-		["zirve", 1, "Şu insan kokusundan uzaklaş. Yüksek bir yere çık, dünyaya tepeden bakayım."]],
-	"shukaku": [["cenk", 8, "Kan istiyorum! Kum susadı, duymuyor musun?"],
-		["ev", 1, "Eski yuvama götür beni. Hapsedilmeden önceki yerime."],
-		["cenk", 6, "Sıkıldım! Eğlendir beni, birilerini kır geçir!"]],
-	"matatabi": [["gece", 60, "Ay yükselince köylerden uzak bir yerde dur. Gecenin sesini özledim."],
-		["kansiz", 480, "Bir süre kimsenin canını alma. Elindeki kokuyu duyuyorum."],
-		["kardes", 1, "Kardeşlerimden birinin yanına git. İyi olduklarını bilmek istiyorum."]],
-	"isobu": [["su", 60, "Suyun üstünde dur biraz... Dalgaların sesini çok uzun zamandır duymadım."],
-		["kansiz", 480, "Gürültü yeter. Bir süre kimseyle ölümüne dövüşme."],
-		["ev", 1, "Eskiden yaşadığım yeri görmek istiyorum. Beni oraya götürür müsün?"]],
-	"son_goku": [["ad", 1, "Bana 'Dört Kuyruk' diyenlerden bıktım. Zihnime gel, adımı bilip bilmediğini görelim."],
-		["zirve", 1, "Dağların zirvesine çık! Su Bilgesi'nin yeri yükseklerdir."],
-		["cenk", 5, "Yiğitçe dövüş! Lavımın hakkını ver, geri adım atma."]],
-	"kokuo": [["kosu", 1500, "Durup dururken koş. Köylerden uzakta, rüzgâr yüzüne vuracak kadar."],
-		["kansiz", 600, "Bir süre kan dökme. Gücün varken elini tutabiliyor musun, göreyim."],
-		["ev", 1, "Eskiden otladığım kırları görmek isterim."]],
-	"saiken": [["yagmur", 60, "Yağmur yağınca dışarı çık, olur mu? Islanmak ne güzeldi."],
-		["kansiz", 480, "Kavga etmeyelim biraz. Lütfen."],
-		["su", 45, "Suyun üstünde yürüyelim! Ayaklarını ben de hissediyorum."]],
-	"chomei": [["ucus", 25, "Havalan! Zıpla, atla, süzül... ayakların yere değmesin!"],
-		["zirve", 1, "Yüksek bir yer bul. Kanatlarım rüzgârı özledi!"],
-		["kardes", 1, "Kardeşlerimden birini görmek uğur getirir. Birinin yanına gidelim!"]],
-	"gyuki": [["ritim", 3, "Yo! Ritmi kaçırma: art arda üç kişiyi indir, ara verme!"],
-		["kardes", 1, "Kardeşlerimden birine uğrayalım. Ne âlemdeler, merak ediyorum."],
-		["su", 45, "Denizi özledim, yo. Suyun üstünde biraz takılalım."]],
+	"kurama": [["sharingan", 1, "$beasts_bring_down_one_those_red_eyes$"],
+		["cenk", 5, "$beasts_dont_hold_chakra_back_show_them$"],
+		["zirve", 1, "$beasts_get_away_human_stench_climb_somewhere$"]],
+	"shukaku": [["cenk", 8, "$beasts_want_blood_sand_thirsty_cant_hear$"],
+		["ev", 1, "$beasts_take_old_den_where_lived_before$"],
+		["cenk", 6, "$beasts_im_bored_entertain_go_crush_someone$"]],
+	"matatabi": [["gece", 60, "$beasts_when_moon_rises_stand_somewhere_far$"],
+		["kansiz", 480, "$beasts_take_no_life_while_can_smell$"],
+		["kardes", 1, "$beasts_go_one_siblings_want_know_they$"]],
+	"isobu": [["su", 60, "$beasts_stand_water_while_havent_heard_waves$"],
+		["kansiz", 480, "$beasts_enough_noise_dont_fight_anyone_death$"],
+		["ev", 1, "$beasts_want_see_place_where_used_live$"]],
+	"son_goku": [["ad", 1, "$beasts_im_tired_being_called_four_tails$"],
+		["zirve", 1, "$beasts_climb_mountain_top_water_sage_belongs$"],
+		["cenk", 5, "$beasts_fight_bravely_do_lava_justice_dont$"]],
+	"kokuo": [["kosu", 1500, "$beasts_just_run_far_villages_until_wind$"],
+		["kansiz", 600, "$beasts_shed_no_blood_while_let_see$"],
+		["ev", 1, "$beasts_would_like_see_fields_where_used$"]],
+	"saiken": [["yagmur", 60, "$beasts_go_outside_when_rains_will_getting$"],
+		["kansiz", 480, "$beasts_lets_not_fight_while_please$"],
+		["su", 45, "$beasts_lets_walk_water_can_feel_feet$"]],
+	"chomei": [["ucus", 25, "$beasts_take_air_jump_leap_glide_dont$"],
+		["zirve", 1, "$beasts_find_somewhere_high_wings_miss_wind$"],
+		["kardes", 1, "$beasts_seeing_one_siblings_brings_luck_lets$"]],
+	"gyuki": [["ritim", 3, "$beasts_yo_dont_lose_rhythm_take_down$"],
+		["kardes", 1, "$beasts_lets_drop_one_siblings_wonder_how$"],
+		["su", 45, "$beasts_miss_sea_yo_lets_hang_out$"]],
 }
 ## Türün oyuncuya açıklaması
 const TARIF := {
-	"sharingan": "Chakrası açıkken bir Sharingan sahibini yen (%d/%d)",
-	"cenk": "Pelerin ya da chakra modu açıkken düşman yen (%d/%d)",
-	"zirve": "İşaretlenen zirveye çık (%d/%d)",
-	"ev": "Eski yuvasına git: haritada işaretli (%d/%d)",
-	"gece": "Gece, köylerden uzakta, dövüşmeden dur (%d/%d sn)",
-	"kansiz": "Kimseyi öldürmeden zaman geçir (%d/%d sn)",
-	"kardes": "Başka bir canavarın ya da jinchūriki'sinin yanına git (%d/%d)",
-	"su": "Dövüşmeden suyun üstünde dur (%d/%d sn)",
-	"yagmur": "Yağmurda açık havada dur (%d/%d sn)",
-	"ucus": "Havada kal (%d/%d sn)",
-	"kosu": "Köylerin dışında koş (%d/%d m)",
-	"ritim": "Pelerin ya da mod açıkken 20 saniye içinde art arda düşman yen (%d/%d)",
-	"ad": "Zihin dünyasında ona adıyla seslen (%d/%d)",
+	"sharingan": "$beasts_beat_sharingan_user_while_chakra_active$",
+	"cenk": "$beasts_beat_enemies_cloak_chakra_mode_active$",
+	"zirve": "$beasts_climb_marked_peak$",
+	"ev": "$beasts_go_old_den_marked_map$",
+	"gece": "$beasts_stay_far_villages_night_without_fighting$",
+	"kansiz": "$beasts_spend_time_without_killing_anyone_s$",
+	"kardes": "$beasts_visit_another_beast_jinchuriki$",
+	"su": "$beasts_stay_water_without_fighting_s$",
+	"yagmur": "$beasts_stay_outside_rain_s$",
+	"ucus": "$beasts_stay_air_s$",
+	"kosu": "$beasts_run_outside_villages_m$",
+	"ritim": "$beasts_beat_enemies_row_within_20_seconds$",
+	"ad": "$beasts_call_name_mind_world$",
 }
 ## Kademeye göre konuşma (konuşmak güven vermez; ne düşündüğünü öğrenirsin)
 const SOZ := {
-	0: ["Beni kafese kapatan insanlardan ne farkın var?", "Sesin kulağımı tırmalıyor. Çekil."],
-	20: ["Ölürsen ben de ölürüm. O yüzden dikkatli ol, hepsi bu.", "Seni izliyorum. Karar vermedim."],
-	40: ["Fena değilsin... bir insana göre.", "Chakramı isterken gözünü kaçırmıyorsun. Bunu gördüm."],
-	60: ["Arkanı kolluyorum. Sen de benimkini kolla.", "İkimiz bir olunca karşımızda durmaları zor."],
-	80: ["Bu kafes artık bana dar gelmiyor. Çünkü kapısı açık.", "Uzun ömrümde seni gibi az kişi gördüm."],
-	100: ["Son nefesine kadar buradayım, ortak.", "Yumruğunu uzat. Söze gerek yok."],
+	0: ["$beasts_how_any_different_humans_who_caged$", "$beasts_voice_grates_ears_go_away$"],
+	20: ["$beasts_if_die_die_too_so_careful$", "$beasts_im_watching_havent_decided_yet$"],
+	40: ["$beasts_youre_not_bad_human$", "$beasts_dont_look_away_when_ask_chakra$"],
+	60: ["$beasts_ive_got_back_watch_mine$", "$beasts_when_we_one_hard_stand_against$"],
+	80: ["$beasts_cage_doesnt_feel_small_anymore_because$", "$beasts_long_life_have_seen_few_like$"],
+	100: ["$beasts_im_here_until_last_breath_partner$", "$beasts_hold_out_fist_no_words_needed$"],
 }
 
 static var _kosu := Vector3.INF
@@ -135,7 +135,7 @@ static func T(s: String) -> String:
 
 
 static func ad(id: String) -> String:
-	return String(LazyFx.g("BeastModels").INFO.get(id, {}).get("name", id)).split(" — ")[0]
+	return Lang.head(LazyFx.g("BeastModels").INFO.get(id, {}).get("name", id), " — ")
 
 
 static func renk(id: String) -> Color:
@@ -201,7 +201,7 @@ static func ekle(n: float, id := "") -> void:
 		Hud.banner(T("%s: %s") % [ad(id).to_upper(), T(kademe_adi(float(b["trust"])))], T(String(ACILAN.get(k1, ""))), renk(id))
 		Sfx.play("roar", Game.player.global_position, 0.8, 0.35)
 	else:
-		Hud.msg(T("%s sana güvenini yitiriyor: %s") % [ad(id), T(kademe_adi(float(b["trust"])))], Color(1, 0.5, 0.4), 4.0)
+		Hud.msg(Lang.tf("beasts_losing_trust", {"who": ad(id), "trust": T(kademe_adi(float(b["trust"])))}), Color(1, 0.5, 0.4), 4.0)
 	Game.save_soon()
 
 
@@ -285,7 +285,7 @@ static func dilek_yazi(id: String) -> String:
 	var d := dilek(id)
 	if d.is_empty():
 		return ""
-	return T(String(TARIF[d["tur"]])) % [int(d["n"]), int(d["hedef"])]
+	return Lang.t(Lang.fmt(TARIF[d["tur"]], [int(d["n"]), int(d["hedef"])]))
 
 
 static func dilek_soz(id: String) -> String:
@@ -305,7 +305,7 @@ static func ilerle(id: String, n: float) -> void:
 	b.erase("dilek")
 	b["dilek_t"] = Aging.clock() + DILEK_ARA
 	b["iste_t"] = Aging.clock() + DILEK_ARA * 0.5
-	Hud.msg(T("%s dileğini yerine getirdiğini gördü.") % ad(id), renk(id), 5.0)
+	Hud.msg(Lang.tf("beasts_saw_granted_wish", {"who": ad(id)}), renk(id), 5.0)
 	olay("dilek", 1.0, id)
 
 
@@ -342,7 +342,7 @@ static func yeni_dilek(id: String) -> bool:
 		b["dilek"] = d
 		b["dilek_son"] = i
 		Hud.msg("«" + dilek_soz(id) + "»", renk(id).lightened(0.35), 7.0)
-		Hud.msg(T("%s bir şey istiyor: %s") % [ad(id), dilek_yazi(id)], renk(id), 7.0)
+		Hud.msg(Lang.tf("beasts_wants_something", {"who": ad(id), "x": dilek_yazi(id)}), renk(id), 7.0)
 		if d.has("yer"):
 			isaretle(id)
 		Sfx.play("roar", Game.player.global_position, 0.5, 0.15)
@@ -360,8 +360,8 @@ static func _yerim() -> Vector3:
 ## Boş dönüş = dilek verildi; doluysa canavarın cevabı (2026-12-27 oyuncu: "tek görev verdi, daha fazlasını isteyemiyorum")
 static func sor(id: String) -> String:
 	if bekleme_dk(id) > 0:
-		return T("Daha yeni istedim. Sabırsızlanma, insan.") + "\n\n" + dilek_durumu(id)
-	return "" if yeni_dilek(id) else T("Şu an senden isteyeceğim bir şey yok.")
+		return T("$beasts_only_just_asked_something_dont_impatient$") + "\n\n" + dilek_durumu(id)
+	return "" if yeni_dilek(id) else T("$beasts_there_nothing_want_right_now$")
 
 
 ## Yeni dilek sorulabilene kadar kalan dakika (0: şimdi sorulabilir)
@@ -371,7 +371,7 @@ static func bekleme_dk(id: String) -> int:
 
 static func dilek_durumu(id: String) -> String:
 	var dk := bekleme_dk(id)
-	return T("Yeni bir dileği yaklaşık %d dakika sonra olur.") % dk if dk > 0 else T("Şu an bir dileği yok: zihin dünyasında ne istediğini sorabilirsin.")
+	return Lang.tf("beasts_will_have_new_wish_about_minutes", {"n": dk}) if dk > 0 else T("$beasts_has_no_wish_right_now_ask$")
 
 
 static func reddet(id: String) -> void:
@@ -390,7 +390,7 @@ static func isaretle(id: String) -> void:
 	if not d.has("yer"):
 		return
 	var y: Array = d["yer"]
-	Game.profile["waypoint"] = [y[0], y[1], y[2], T("%s'in dileği") % ad(id)]
+	Game.profile["waypoint"] = [y[0], y[1], y[2], Lang.tf("beasts_wish", {"who": ad(id)})]
 	Game.profile["track"] = "waypoint"
 
 
@@ -558,12 +558,12 @@ static func guc_iste(id: String) -> String:
 	if deger(id) >= 40.0 and int(b["guc_n"]) == 1:
 		pl.chakra = pl.max_chakra
 		pl.hp = pl.max_hp
-		return T("Al bakalım... ama bunu boşa harcama.")
+		return T("$beasts_here_take_but_dont_waste$")
 	if int(b["guc_n"]) > 2:
-		return T("Yeter! Bir damla daha yok.")
+		return T("$beasts_enough_not_one_more_drop$")
 	pl.chakra = pl.max_chakra
 	olay("zorla", 1.0, id)
-	return T("İstemiyorsun, koparıp alıyorsun. Bunu unutmam.")
+	return T("$beasts_dont_ask_tear_out_wont_forget$")
 
 
 static func konusma(id: String) -> String:
@@ -571,5 +571,5 @@ static func konusma(id: String) -> String:
 	var s := T(String((SOZ[kademe(deger(id))] as Array).pick_random()))
 	var g: Array = b.get("gunluk", [])
 	if not g.is_empty():
-		s += "\n\n" + (T("Aklında kalan: %s.") if float(g[0][1]) >= 0.0 else T("Hâlâ kızgın: %s.")) % T(String(OLAY[g[0][0]][2]))
+		s += "\n\n" + Lang.t(Lang.fmt(("$beasts_what_remembers$" if float(g[0][1]) >= 0.0 else "$beasts_still_angry$"), T(String(OLAY[g[0][0]][2]))))
 	return s

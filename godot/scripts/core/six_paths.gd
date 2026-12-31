@@ -11,12 +11,12 @@ extends Node
 const PATHS := ["tendo", "shurado", "ningendo", "chikushodo", "gakido", "jigokudo"]
 const NAMES := {"tendo": "Tendō", "shurado": "Shuradō", "ningendo": "Ningendō", "chikushodo": "Chikushōdō", "gakido": "Gakidō", "jigokudo": "Jigokudō"}
 const INFO := {
-	"tendo": "İtme ve çekme: Shinra Tensei, Banshō Ten'in",
-	"shurado": "Mekanik beden: ek kollar, füzeler, çakra topu",
-	"ningendo": "Ruhu bedenden söker",
-	"chikushodo": "Dev hayvanlar çağırır; uzakta kalan bedenleri yanına çağırır",
-	"gakido": "Ninjutsuyu ve chakrayı emer",
-	"jigokudo": "Cehennem Kralı: düşen bedenleri diriltir",
+	"tendo": "$misc_push_pull_shinra_tensei_bansho$",
+	"shurado": "$misc_mechanical_body_extra_arms_missiles$",
+	"ningendo": "$misc_rips_soul_out_body$",
+	"chikushodo": "$misc_summons_giant_animals_summons_bodies$",
+	"gakido": "$misc_absorbs_ninjutsu_chakra$",
+	"jigokudo": "$misc_king_hell_revives_fallen_bodies$",
 }
 ## Yolun teknikleri (Tendō'nun itme / çekmesi EnemyArts'ta: oyuncuyla aynı 5 sn dolum)
 const PATH_JUTSU := {
@@ -184,9 +184,9 @@ static func take(f: Node3D) -> void:
 	tw.tween_property(f, "global_position:y", at.y - 1.2, 0.7).set_ease(Tween.EASE_IN)
 	tw.tween_callback(f.queue_free)
 	if got != "":
-		Hud.banner("PEIN RIKUDŌ", LazyFx.g("Lang").t("%s bedeni alındı: %s yoluna atandı") % [rec["name"], NAMES[got]], LAV)
+		Hud.banner("PEIN RIKUDŌ", Lang.tf("misc_body_taken_assigned_path", {"who": Lang.who(rec), "got": NAMES[got]}), LAV)
 	else:
-		Hud.banner("PEIN RIKUDŌ", LazyFx.g("Lang").t("%s bedeni arşive alındı (%d / %d)") % [rec["name"], bodies.size(), ARCHIVE_MAX], LAV)
+		Hud.banner("PEIN RIKUDŌ", Lang.tf("misc_body_archived", {"who": Lang.who(rec), "bodies": bodies.size(), "archive_max": ARCHIVE_MAX}), LAV)
 
 
 ## Yola beden ata (0 = boş). Beden başka yoldaysa oradan alınır; sahadaki eski beden geri çekilir.
@@ -316,7 +316,7 @@ static func player_cast(pj, c: Node3D) -> void:
 		if not body(slot_id(p)).is_empty():
 			assigned.append(p)
 	if assigned.is_empty():
-		Hud.msg("Pein Rikudō: yola atanmış beden yok. Öldürdüğün birinin cesedine [F] ile kara alıcı sapla.", LAV, 6.0)
+		Hud.msg("$misc_pein_rikudo_no_body_assigned$", LAV, 6.0)
 		return
 	var missing := []
 	var waiting := 0
@@ -337,10 +337,10 @@ static func player_cast(pj, c: Node3D) -> void:
 	Sfx.play("seal", c.global_position, 0.7)
 	if missing.is_empty() and not far:
 		if count_out() == 0:
-			Hud.msg("Pein Rikudō: bedenlerin onarılıyor (Jigokudō ayaktaysa diriltir).", LAV, 4.0)
+			Hud.msg("$misc_pein_rikudo_bodies_being_repaired$", LAV, 4.0)
 			return
 		recall_all()
-		Hud.msg("Bedenler geri gönderildi.", LAV)
+		Hud.msg("$misc_bodies_were_sent_back$", LAV)
 		return
 	# uzakta kalanlar yanına çekilir
 	for p in assigned:
@@ -363,7 +363,7 @@ static func player_cast(pj, c: Node3D) -> void:
 					Combat.popup_text(q2 + Vector3.UP * 2.6, NAMES[p], LAV))
 		i += 1
 	if waiting > 0:
-		Hud.msg(LazyFx.g("Lang").t("%d beden henüz onarılmadı.") % waiting, LAV, 4.0)
+		Hud.msg(Lang.tf("misc_bodies_not_repaired_yet", {"waiting": waiting}), LAV, 4.0)
 
 
 func _process(dt: float) -> void:
@@ -386,8 +386,8 @@ func _process(dt: float) -> void:
 			if e0 != null and is_instance_valid(e0) and e0.has_meta("pain_destroyed") and not e0.has_meta("pain_gone"):
 				# 2026-12-10 kullanıcı: "Pein 6 path'e beden yok etme": ağır yıkımla düşen beden parçalandı — arşivden silinir, Jigokudō da geri getiremez
 				var bid := slot_id(p)
-				Combat.popup_text((e0 as Node3D).global_position + Vector3.UP * 2.6, LazyFx.g("Lang").t("%s bedeni yok edildi!") % NAMES[p], Color(1, 0.45, 0.4))
-				Hud.msg(LazyFx.g("Lang").t("%s bedeni parçalandı: arşivden silindi. Yerine yeni bir ceset bağlamalısın.") % NAMES[p], Color(1, 0.55, 0.45), 6.0)
+				Combat.popup_text((e0 as Node3D).global_position + Vector3.UP * 2.6, Lang.tf("misc_body_destroyed", {"names": NAMES[p]}), Color(1, 0.45, 0.4))
+				Hud.msg(Lang.tf("misc_body_was_torn_apart_removed", {"names": NAMES[p]}), Color(1, 0.55, 0.45), 6.0)
 				lost.erase(p)
 				down.erase(p)
 				if bid != 0:
@@ -403,7 +403,7 @@ func _process(dt: float) -> void:
 		pl.chakra -= (pl.max_chakra * DRAIN + DRAIN_FLAT) * n * dt
 		if pl.chakra <= 0.0:
 			pl.chakra = 0.0
-			_collapse("Chakra bitti: bedenler yığıldı.")
+			_collapse("$misc_out_chakra_bodies_collapsed$")
 			return
 	_slow -= dt
 	if _slow > 0.0:
@@ -418,7 +418,7 @@ func _process(dt: float) -> void:
 					lost.erase(p)
 		return
 	if not has_rinnegan():
-		_collapse("Rinnegan olmadan bedenler hareket edemez.")
+		_collapse("$misc_bodies_cannot_move_without_rinnegan$")
 		return
 	# ortak görüş: bir bedenin gördüğünü hepsi görür
 	var seen: Node3D = null
@@ -496,7 +496,7 @@ static func _corpse_scan(pl: Node3D) -> void:
 			corpse_target = f
 			if not f.has_meta("pain_prompt"):
 				f.set_meta("pain_prompt", true)
-				Combat.popup_text(f.global_position + Vector3.UP * 1.2, "[F] Kara alıcı sapla (bedeni al)", LAV)
+				Combat.popup_text(f.global_position + Vector3.UP * 1.2, "$misc_f_impale_black_receiver_take$", LAV)
 			break
 
 

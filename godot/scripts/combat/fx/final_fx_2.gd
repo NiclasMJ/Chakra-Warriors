@@ -1271,7 +1271,7 @@ static func tesso_kusari(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		if tt and pj.live(tt):
 			pj.hit(c, to, tt.radius + 0.5, pj.inf(c, "tesso_kusari", 0.7, {"knock": 0.0, "kind": "heavy", "hitstop": 0.06}))
 			pj.st(tt, "bind", 0.6)
-			Combat.popup_text(to + Vector3.UP, "Zincirlendi!", Color(0.85, 0.85, 0.9))
+			Combat.popup_text(to + Vector3.UP, "$combat_chained$", Color(0.85, 0.85, 0.9))
 			if is_instance_valid(claw):   # kancalar kapanır
 				var ct = claw.create_tween()
 				ct.tween_property(claw, "scale", Vector3(0.7, 0.7, 1.15), 0.08)
@@ -1529,7 +1529,7 @@ static func gamadaira_kageayatsuri(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.6)
 	if tt == null or not tt is Enemy or tt is Boss:
 		if c is Player:
-			Hud.msg("Gamadaira: sıradan bir düşmanın gölgesine karışabilirsin (boss'lar dirençli).", Color(0.8, 0.7, 1))
+			Hud.msg("$combat_gamadaira_can_blend_into_ordinary$", Color(0.8, 0.7, 1))
 		return
 	var dur = 6.0   # nefes tutma süresi
 	if c.get("model"):
@@ -1563,7 +1563,7 @@ static func gamadaira_kageayatsuri(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		tt.target = null
 		tt.state = "chase"
 		_ripple(pj, g + Vector3.UP * 0.08, Vector3.UP, 0.4, 2.2, 0.4, INK, Color(0.2, 0.16, 0.24), 0.8, false, 2.0)
-		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "Gölgesine karıştı!", Color(0.75, 0.75, 0.85)))
+		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_blended_into_their_shadow$", Color(0.75, 0.75, 0.85)))
 	var c_kutu := [c]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	var tt_kutu := [tt]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	var shadow_kutu := [shadow]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
@@ -1585,7 +1585,7 @@ static func gamadaira_kageayatsuri(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			c_can.model.visible = true
 			c_can.model.scale = Vector3.ONE * (float(c_can.model.age_scale) if "age_scale" in c_can.model else 1.0)
 			_peel_up(pj, c_can)
-			Combat.popup_text(c_can.global_position + Vector3.UP * 2.3, "Nefes bitti!", Color(0.85, 0.85, 0.95)))
+			Combat.popup_text(c_can.global_position + Vector3.UP * 2.3, "$combat_out_breath$", Color(0.85, 0.85, 0.95)))
 
 
 ## Yere yapışık mürekkep sürtmesi: a'dan b'ye uzayan şerit, sonra söner
@@ -1629,13 +1629,13 @@ static func _peel_up(pj: PathJutsu, c: Node3D) -> void:
 static func ten_no_juin(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	if c.has_meta("fuja_until") and Time.get_ticks_msec() < int(c.get_meta("fuja_until")):   # Fūja Hōin bastırdı
 		if c is Player:
-			Hud.msg("Lanet mührü Fūja Hōin ile bastırılmış — şimdilik uyanmıyor.", Color(0.85, 0.3, 0.3))
+			Hud.msg("$combat_curse_mark_suppressed_with_fuja$", Color(0.85, 0.3, 0.3))
 		return
 	# 2026-12-14 Discord: açıkken el mühürleriyle yeniden açınca desen / alev / süre üst üste biniyordu (oyuncu + NPC)
 	for st in ["juin1_until", "juin2_until"]:
 		if c.has_meta(st) and Game.now() < float(c.get_meta(st)):
 			if c is Player:
-				Hud.msg("Lanetli mühür zaten uyanık.", Color(0.8, 0.55, 0.95))
+				Hud.msg("$combat_curse_mark_already_awake$", Color(0.8, 0.55, 0.95))
 			return
 	var dur: float = LazyFx.g("Modes").mode_s("juin1")
 	c.set_meta("juin1_until", Game.now() + dur)
@@ -1646,8 +1646,8 @@ static func ten_no_juin(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	_ripple(pj, c.global_position + Vector3.UP * 0.08, Vector3.UP, 0.4, 4.5, 0.5, CURSE, Color(0.08, 0.02, 0.1), 0.7, false, 2.0)
 	Sfx.play("genjutsu", c.global_position, 0.5)
 	if c is Player:
-		Buffs.add("juin1", dur, {"melee": 1.15, "jutsu": 1.12, "speed": 1.07, "_desc": "her sn canın %0.2'si erir"})
-		Hud.msg("Lanetli mühür uyandı: güç akıyor... ama bedel ağır.", Color(0.8, 0.55, 0.95))
+		Buffs.add("juin1", dur, {"melee": 1.15, "jutsu": 1.12, "speed": 1.07, "_desc": "$combat_lose_0_2_health_every$"})
+		Hud.msg("$combat_cursed_seal_awoke_power_flows$", Color(0.8, 0.55, 0.95))
 	LazyFx.g("Modes").watch(c, "juin1", dur, 1.0, func(_i):
 		if is_instance_valid(c) and c.hp > c.max_hp * 0.15 and (not c is Player or Buffs.has("juin1")):
 			c.hp -= c.max_hp * 0.002
@@ -1748,7 +1748,7 @@ static func senpo_kawazu_naki(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		for e in pj.enemies_near(c, c.global_position, 26.0):
 			pj.st(e, "stun", 6.0)
 			_song_trap(pj, e)
-			Combat.popup_text(e.global_position + Vector3.UP * 2.4, "Kurbağa şarkısı!", PathJutsu.SAGE))
+			Combat.popup_text(e.global_position + Vector3.UP * 2.4, "$combat_toad_song$", PathJutsu.SAGE))
 	pj.after(6.0, func():
 		for ba in elders:
 			if is_instance_valid(ba):
@@ -2077,7 +2077,7 @@ static func hakuja_sennin_modo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	var hmods := {"melee": 1.45, "speed": 1.15, "armor": 0.92, "jutsu": 1.3}
 	if c is Player:
 		var pm := hmods.duplicate()
-		pm["_desc"] = "canın %30'un altına inince bir kez Muki Tensei ile yenilenirsin"
+		pm["_desc"] = "$combat_once_when_health_drops_below$"
 		Buffs.add("hakuja", dur, pm)
 	elif c.has_method("add_buff"):
 		c.add_buff("hakuja", dur, hmods)
@@ -2095,7 +2095,7 @@ static func hakuja_sennin_modo(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 	for e in pj.enemies_near(c, c.global_position, 34.0):
 		pj.st(e, "marked", dur)
 		_ripple(pj, e.global_position + Vector3.UP * 0.1, Vector3.UP, 0.3, 1.4, 0.6, Color(0.92, 0.92, 1.0), Color.WHITE, 0.8, true, 2.0)
-		Combat.popup_text(e.global_position + Vector3.UP * (e.height + 0.8), "Sezildi", Color(0.9, 0.9, 1.0))
+		Combat.popup_text(e.global_position + Vector3.UP * (e.height + 0.8), "$combat_noticed$", Color(0.9, 0.9, 1.0))
 	# süre 5 dk (kanon: Kabuto dövüş boyu): iyileşme ve yılan sıklığı süreye göre seyreltildi
 	LazyFx.g("Modes").watch(c, "hakuja", dur, 1.4, func(i):
 		if not is_instance_valid(c) or (c is Player and not Buffs.has("hakuja")):
@@ -2239,8 +2239,8 @@ static func ura_shisho_fuin(pj: PathJutsu, c: Node3D, _t: Node3D) -> void:
 		pj.free_after(1.4, ch)
 	c.set_meta("ura_shisho", true)
 	if c is Player:
-		Buffs.add("ura_shisho", 600.0, {"_name": "Ura Shishō Fūin", "_desc": "ölürsen çevrendekileri bedenine mühürlersin"})
-		Hud.msg("Mühür göğsüne çizildi: ölürsen çevrendekileri de götürürsün.", Color(0.75, 0.75, 0.8), 3.0)
+		Buffs.add("ura_shisho", 600.0, {"_name": "Ura Shishō Fūin", "_desc": "$combat_if_die_seal_those_around$"})
+		Hud.msg("$combat_seal_was_drawn_chest_if$", Color(0.75, 0.75, 0.8), 3.0)
 	elif c.has_method("add_buff"):
 		c.add_buff("ura_shisho", 600.0, {})
 	Sfx.play("seal", c.global_position, 0.5)
@@ -2397,7 +2397,7 @@ static func ne_bakuso(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 20.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Ne Bakusō: köklerin yükseleceği hedef yok", Color(0.8, 0.7, 0.5))
+			Hud.msg("$combat_ne_bakuso_no_target_for$", Color(0.8, 0.7, 0.5))
 		return
 	pj.busy(c, 1.1)
 	var id = "ne_bakuso"
@@ -2469,7 +2469,7 @@ static func ne_bakuso(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		Sfx.play("boom", at, 0.9)
 		x.take_hit(pj.inf(cc, id, 1.2, {"knock": 0.0, "launch": 1.5, "kind": "heavy", "element": "mokuton", "hitstop": 0.06}))
 		pj.st(x, "bind", 2.0)
-		Combat.popup_text(at + Vector3.UP * 3.2, "Kökler gömdü!", Color(0.8, 0.65, 0.4))
+		Combat.popup_text(at + Vector3.UP * 3.2, "$combat_entombed_by_roots$", Color(0.8, 0.65, 0.4))
 		for e in pj.enemies_near(cc, at, 2.8):
 			if e != x and is_instance_valid(e) and not e.is_dead():
 				e.take_hit(pj.inf(cc, id, 0.6, {"knock": 9.0, "launch": 3.0, "kind": "heavy", "element": "mokuton"}))

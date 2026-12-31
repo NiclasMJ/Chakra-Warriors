@@ -109,7 +109,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 							var u = i / 23.0
 							o.append(a.lerp(b, u) + Vector3.UP * sin(u * PI) * 0.25 + Vector3(randf_range(-0.06, 0.06), randf_range(-0.06, 0.06), randf_range(-0.06, 0.06)) * sin(u * PI))
 						return o, {"dalga": 0.0, "akis": 9.0, "kopuk": 2.0, "sonum": 0.45})
-				Combat.popup_text(t5.global_position + Vector3.UP * 2.4, "Kırbaçtan şimşek!", Color(0.8, 0.9, 1.0))
+				Combat.popup_text(t5.global_position + Vector3.UP * 2.4, "$combat_lightning_from_whip$", Color(0.8, 0.9, 1.0))
 				Sfx.play("zap", t5.global_position, 1.0)
 				t5.take_hit(pj.inf(c5, ID, 0.9, {"knock": 0.0, "kind": "heavy", "element": "raiton", "stun": 1.0})))
 		Sfx.play("water", t2.global_position, 1.0, 0.6))   # ıslak halat gerilimi

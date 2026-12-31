@@ -128,7 +128,7 @@ static func _wire(who: Node3D, tg, aim: Vector3) -> void:
 			if U.alive(tg) and a.distance_to(c) <= REACH + 1.0:
 				if tg.has_method("apply_status"):
 					tg.apply_status("bind", 1.0)
-				Combat.popup_text(tg.global_position + Vector3.UP * 2.2, "Tele sarıldı!", Color(0.8, 0.84, 0.9))
+				Combat.popup_text(tg.global_position + Vector3.UP * 2.2, "$combat_wrapped_wire$", Color(0.8, 0.84, 0.9))
 				Sfx.play("clink", c, 1.6, 0.6)
 		return false
 	var root = Kit.ticker(who.global_position, fn)

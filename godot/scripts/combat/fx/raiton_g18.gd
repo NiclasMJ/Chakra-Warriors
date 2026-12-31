@@ -83,8 +83,8 @@ static func raikiri(pj, c: Node3D, t: Node3D) -> void:
 	if not has_sh:
 		m *= 0.75
 		if c is Player:
-			Hud.msg("Sharingan olmadan Raikiri: tünel görüşü — karşı saldırıya açıksın!", Color(1, 0.7, 0.4), 2.0)
-			Buffs.add("tunel_gorus", 2.5, {"armor": 1.4, "_name": "Tünel Görüşü"})
+			Hud.msg("$combat_raikiri_without_sharingan_tunnel_vision$", Color(1, 0.7, 0.4), 2.0)
+			Buffs.add("tunel_gorus", 2.5, {"armor": 1.4, "_name": "$combat_tunnel_vision$"})
 	var info := {"dmg": 40.0 * m, "element": "raiton", "knock": 16.0, "launch": 3.0, "kind": "heavy", "hitstop": 0.14, "stun": 1.2}
 	var hand := Node3D.new()
 	Jutsu._palm(c, hand)
@@ -172,7 +172,7 @@ static func raikiri_soraishin(pj, c: Node3D, t: Node3D) -> void:
 	var tt = pj.tg(c, t, 14.0)
 	if tt == null:
 		if c == Game.player:
-			Hud.msg("Raikiri: Sōraishin: hedef yok", Color(0.8, 0.9, 1.0))
+			Hud.msg("$combat_raikiri_soraishin_no_target$", Color(0.8, 0.9, 1.0))
 		return
 	pj.busy(c, 2.5)
 	var cw: WeakRef = weakref(c)

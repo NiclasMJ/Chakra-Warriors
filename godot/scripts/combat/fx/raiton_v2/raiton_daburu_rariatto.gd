@@ -24,7 +24,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 			partner = f
 	if partner == null:
 		if c is Player:
-			Hud.msg("Daburu Rariatto iki kişilik tekniktir: yakında bir ortak (takım arkadaşı, gölge klon ya da çağrı) olmalı.", Color(0.75, 0.88, 1.0))
+			Hud.msg("$combat_daburu_rariatto_two_person_technique$", Color(0.75, 0.88, 1.0))
 		return
 	if tt == null:
 		return

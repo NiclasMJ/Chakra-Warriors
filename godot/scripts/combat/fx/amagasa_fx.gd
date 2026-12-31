@@ -461,11 +461,11 @@ static func parry(who: Node3D, info: Dictionary) -> bool:
 	if str(info.get("kind", "light")) in ["heavy", "launch"]:
 		who.set_meta("kasa_tok", int(who.get_meta("kasa_tok", 0)) + 1)
 		_shape(who, "")
-		Combat.popup_text(who.global_position + Vector3.UP * 2.3, "Kasa Yırtıldı!", Color(1.0, 0.7, 0.4))
+		Combat.popup_text(who.global_position + Vector3.UP * 2.3, "$combat_casing_torn$", Color(1.0, 0.7, 0.4))
 		Sfx.play("hit_fan", c, 0.7, 0.8)
 		return false
 	Sfx.play("block", c, 1.25, 0.8)
-	Combat.popup_text(who.global_position + Vector3.UP * 2.3, "Karşılandı!", Color(0.75, 0.95, 0.9))
+	Combat.popup_text(who.global_position + Vector3.UP * 2.3, "$combat_parried$", Color(0.75, 0.95, 0.9))
 	# kaburgalar titrer: kenardan dışa kısa iğne parıltıları
 	var side = Vector3.UP.cross(f).normalized()
 	var list = []

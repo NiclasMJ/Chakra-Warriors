@@ -89,9 +89,9 @@ static func mark() -> void:
 	var p = site()
 	if p == Vector3.INF:
 		return
-	Game.profile["waypoint"] = [p.x, p.y, p.z, "Düğün töreni"]
+	Game.profile["waypoint"] = [p.x, p.y, p.z, "$family_wedding_ceremony$"]
 	Game.profile["track"] = "waypoint"
-	Hud.msg("Tören alanı haritada işaretlendi. Konuklar seni bekliyor.", Color(1, 0.75, 0.85))
+	Hud.msg("$family_ceremony_site_marked_map_guests$", Color(1, 0.75, 0.85))
 
 
 static func tick(_dt: float) -> void:
@@ -369,18 +369,18 @@ func _person(nm: String, lk: Dictionary, at: Vector3, face_to: Vector3) -> Villa
 func _spawn_people() -> void:
 	var f: Dictionary = LazyFx.g("Friends").all()[sid]
 	var clan = String(f.get("clan", ""))
-	var vname = String(Game.village(vid).get("name", "Köy"))
+	var vname = String(Game.village(vid).get("name", "$misc_village$"))
 	# nikâhı kıyan
 	if clan != "" and clan != String(pr().get("clan", "")):
 		var el = ClanWorld.clan_look(clan, "jonin", vid, false, "adult")
 		el["top_style"] = "kimono"
 		el["hair"] = Color(0.82, 0.82, 0.84)
-		officiant = _person("%s Klan Büyüğü" % ClanWorld.person_name(clan, false).split(" ")[0], el, P(0, -6.6), P(0, 0))
+		officiant = _person(Lang.f("family_clan_elder", {"clan": ClanWorld.person_name(clan, false).split(" ")[0]}), el, P(0, -6.6), P(0, 0))
 	elif LazyFx.g("ClanPolitics").player_kage_of(vid):   # köyün Kage'si evlenen oyuncu: nikâhı köyün yaşlı danışmanı kıyar
 		var dl = ClanWorld.clan_look("", "jonin", vid, false, "adult")
 		dl["top_style"] = "kimono"
 		dl["hair"] = Color(0.82, 0.82, 0.84)
-		officiant = _person(LazyFx.g("Lang").t("Köy Danışmanı"), dl, P(0, -6.6), P(0, 0))
+		officiant = _person(LazyFx.g("Lang").t("$kage_village_advisor$"), dl, P(0, -6.6), P(0, 0))
 	else:
 		var kl = LazyFx.g("KageAttire").look(vid)
 		kl["village"] = vid
@@ -427,7 +427,7 @@ func _spawn_people() -> void:
 		var gl = LazyFx.g("Outfits").uniform(["chunin", "chunin", "jonin", "genin"].pick_random(), vid)
 		gl["gender"] = ["m", "f"].pick_random()
 		gl["age"] = "adult"
-		list.append(["%s ninjası" % vname, gl])
+		list.append([Lang.f("friends_ninja", {"who": vname}), gl])
 	for i in list.size():
 		var sx = -1.0 if i % 2 == 0 else 1.0
 		var row = int(i / 4)
@@ -454,8 +454,8 @@ func _spawn_people() -> void:
 	hl2["top"] = Color(0.2, 0.22, 0.3)
 	hl2["top2"] = Color(0.9, 0.9, 0.88)
 	hl2["pants"] = Color(0.3, 0.3, 0.34)
-	holder = _person("Tapınak görevlisi", hl2, P(0.8, 16.0), P(0, 0))
-	drummer = _person("Davulcu", hl2.duplicate(), P(-3.6, -3.3), P(-3.6, -4.2))
+	holder = _person("$family_temple_attendant$", hl2, P(0.8, 16.0), P(0, 0))
+	drummer = _person("$family_drummer$", hl2.duplicate(), P(-3.6, -3.3), P(-3.6, -4.2))
 	for n in [miko, holder, drummer]:
 		n.set_physics_process(false)
 		_oyna(n, "idle", 0.0)
@@ -603,7 +603,7 @@ func _run() -> void:
 	busy = true
 	var pl = Game.player
 	var f: Dictionary = LazyFx.g("Friends").all()[sid]
-	var vname = String(Game.village(vid).get("name", "Köy"))
+	var vname = String(Game.village(vid).get("name", "$misc_village$"))
 	_lock(200.0)
 	Game.profile.erase("waypoint")
 	_freeze(officiant)
@@ -611,7 +611,7 @@ func _run() -> void:
 	pl = Game.player
 	drum_on = true
 	_pose(drummer, "drum", {"anim": "idle"})
-	_say(officiant, "Herkes yerini alsın. Tören başlıyor.", 3.5)
+	_say(officiant, "$family_everyone_take_places_ceremony_begins$", 3.5)
 	# Shinto töreni sessiz başlar: yalnız davul (eskiden kalabalık sesi yarı hızda çalıyordu = böğürme, 2026-12-07 kullanıcı)
 	focus = pl
 	await _go_w(pl, P(0, 12.5), 1.6)
@@ -625,7 +625,7 @@ func _run() -> void:
 	focus = bride
 	escort = true
 	if guests.size() > 2:
-		_say(guests[1], ["Ne kadar yakışmış...", "Şuna bak, ışıl ışıl.", "Ağlayacağım galiba."].pick_random(), 3.5)
+		_say(guests[1], ["$family_how_well_suits_her$", "$family_look_at_them_glowing$", "$family_i_think_im_going_cry$"].pick_random(), 3.5)
 	await _go_w(bride, P(0, -1.6), 1.05)
 	# sahnenin önünde miko ve şemsiye kenara çekilir, gelin tek başına çıkar
 	escort = false
@@ -638,12 +638,12 @@ func _run() -> void:
 	_look_at(pl, officiant.global_position)
 	pl.model.rotation.y = pl.facing
 	_pose(officiant, "offer", {"anim": "idle"})
-	_say(officiant, "Bugün %s ile %s'in yolları tek yol oluyor. %s buna tanıktır." % [pr().get("name", "Sen"), f["name"], vname], 5.0)
+	_say(officiant, Lang.f("family_today_paths_become_one_witness", {"who": pr().get("name", "$combat_you$"), "who2": Lang.who(f), "village": vname}), 5.0)
 	await _wait(5.2)
 	if is_instance_valid(objector):
 		await _objection()
 	# san-san-kudo
-	_say(officiant, "Üç kupa, üçer yudum. Önce sen.", 3.5)
+	_say(officiant, "$family_three_cups_three_sips_each$", 3.5)
 	await _wait(1.6)
 	_clear_pose(officiant)
 	_pose(pl, "sip", {"anim": "idle"})
@@ -653,12 +653,12 @@ func _run() -> void:
 	await _wait(3.4)
 	_clear_pose(bride)
 	# yemin + karşılıklı eğilme
-	_say(officiant, "Şimdi birbirinize dönün ve sözünüzü verin.", 3.5)
+	_say(officiant, "$family_now_turn_each_other_give$", 3.5)
 	await _wait(1.8)
 	await _face_each(pl, bride)
-	Combat.popup_text(_bone(pl, "Head") + Vector3.UP * 0.45, "Seni ve yuvamızı koruyacağıma söz veriyorum.", Color(1, 0.92, 0.75))
+	Combat.popup_text(_bone(pl, "Head") + Vector3.UP * 0.45, "$family_i_promise_protect_our_home$", Color(1, 0.92, 0.75))
 	await _wait(3.0)
-	_say(bride, "Ben de nereye gidersen git, dönüşünü bekleyeceğime.", 3.5)
+	_say(bride, "$family_i_promise_wait_for_return$", 3.5)
 	await _wait(3.2)
 	_pose(pl, "bow", {"anim": "idle", "len": 2.2})
 	_pose(bride, "bow", {"anim": "idle", "len": 2.2})
@@ -666,7 +666,7 @@ func _run() -> void:
 	_clear_pose(pl)
 	_clear_pose(bride)
 	_pose(officiant, "cheer", {"anim": "idle"})
-	_say(officiant, "%s adına sizi evli ilan ediyorum!" % vname, 4.0)
+	_say(officiant, Lang.f("family_name_i_declare_married", {"village": vname}), 4.0)
 	# kutlama: sarılma, alkış, yaprak sağanağı
 	petals.amount = 260
 	Sfx.play("applause", c, 1.0, 1.3)   # konukların alkışı (normal hızda; yarım hız böğürme gibi duyuluyordu)
@@ -677,17 +677,17 @@ func _run() -> void:
 			guests[i].model.position.y = 0.0   # sıradan kalkıp alkışlarlar
 			_pose(guests[i], "cheer" if i % 3 == 0 else "applaud", {"anim": "idle", "off": i * 0.7})
 			if i % 4 == 1:
-				_say(guests[i], ["Omedetō!", "Mutluluklar!", "Bir yastıkta kocayın!", "Yaşasın!"][int(i / 4) % 4], 4.0)
+				_say(guests[i], ["Omedetō!", "$family_best_wishes_both$", "$family_may_grow_old_one_pillow$", "$misc_hooray$"][int(i / 4) % 4], 4.0)
 	await _embrace(pl, bride)
 	LazyFx.g("Friends").wed_done(sid)
-	Hud.banner("DÜĞÜN", "%s ile evlendiniz ♥" % f["name"], Color(1, 0.6, 0.75))
+	Hud.banner("$friends_wedding$", Lang.f("friends_married", {"who": Lang.who(f)}), Color(1, 0.6, 0.75))
 	await _wait(1.5)
 	_clear_pose(officiant)
 	_release_player()
 	_dress_player(false)
 	drum_on = false
 	_clear_pose(drummer)
-	_say(bride, "Hadi, evimize gidelim. Seni orada bekliyorum.", 4.5)
+	_say(bride, "$family_come_lets_go_home_ill$", 4.5)
 	done = true
 	_life = 0.0
 	busy = false
@@ -798,27 +798,27 @@ func _objection() -> void:
 	_freeze(objector)
 	focus = objector
 	_guest_turn(objector)
-	_say(objector, "Durun! Bu nikâh kıyılamaz!", 3.0)
+	_say(objector, "$family_stop_this_marriage_cannot_be$", 3.0)
 	await _go_w(objector, P(0.3, 2.0), 2.4)
 	_look_at(Game.player, objector.global_position)
 	Game.player.model.rotation.y = Game.player.facing
 	_look_at(bride, objector.global_position)
 	_pose(objector, "point", {"anim": "idle"})
-	_say(objector, "Bir %s, bir %s ile mi? Atalarımızın kanı kurumadı daha!" % [String(f.get("clan", "")).capitalize(), String(pr().get("clan", "")).capitalize()], 4.5)
+	_say(objector, Lang.f("family_with_blood_our_ancestors_hasnt", {"clan": String(f.get("clan", "")).capitalize(), "clan2": String(pr().get("clan", "")).capitalize()}), 4.5)
 	if guests.size() > 3:
-		_say(guests[3], "Yine mi eski kavga...", 3.0)
+		_say(guests[3], "$family_old_quarrel_again$", 3.0)
 	await _wait(4.4)
 	_pose(officiant, "halt", {"anim": "idle"})
-	_say(officiant, "Yeter! Bu yolda kin değil, iki insanın sözü yürür. Yerine geç ya da çık.", 5.0)
+	_say(officiant, "$family_enough_this_path_word_two$", 5.0)
 	await _wait(4.6)
-	_say(bride, "...Ben seçimimi yaptım, amca.", 3.5)
+	_say(bride, "$family_i_have_made_my_choice$", 3.5)
 	await _wait(3.2)
 	_clear_pose(objector)
-	_say(objector, "Tch. Bunu klan unutmayacak.", 3.0)
+	_say(objector, "$family_tch_clan_wont_forget_this$", 3.0)
 	await _go_w(objector, P(6.0, 16.0), 2.2)
 	if is_instance_valid(objector):
 		objector.vanish()
-	LazyFx.g("Friends").log_event(f, "Düğününüzde klanından biri itiraz etti; nikâhı kıyan susturdu")
+	LazyFx.g("Friends").log_event(f, "$family_at_wedding_someone_from_clan$")
 	_clear_pose(officiant)
 	_look_at(Game.player, officiant.global_position)
 	Game.player.model.rotation.y = Game.player.facing

@@ -13,12 +13,13 @@ func _ready() -> void:
 		print("SO de duzeltmesi zaten var, dokunulmadi")
 		get_tree().quit()
 		return
-	var k := "Kendi dilini ekle"
-	var kb := "Konuş: %s"
+	var k := "menus_add_own_language"
+	var kt := "$menus_add_own_language$"
+	var kb := "menus_talk"
 	L.apply("tr")
 	print("SO tr pencere=%s" % L.duzelt_ac(get_tree().root))
 	L.apply("de")
-	var ilk: String = L.t(k)
+	var ilk: String = L.t(kt)
 	Game.settings["lang"] = "de"
 	LazyFx.g("Menus")._set_tab = "general"
 	LazyFx.g("Menus").settings(func(): pass)
@@ -35,21 +36,21 @@ func _ready() -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_jpg("../_tmp/liste30/ceviri.jpg", 0.9)
 	w._save_current()
-	print("SO kayit=%s | ekranda=%s" % [w._status.text, L.t(k)])
+	print("SO kayit=%s | ekranda=%s" % [w._status.text, L.t(kt)])
 	w._load_selected(kb)
 	w._entry.text = "Rede jetzt"
 	w._changed()
 	print("SO isaret silinince kaydedilemez=%s" % w._save.disabled)
-	w._entry.text = "Rede: %s"
+	w._entry.text = "Rede: {display}"
 	w._changed()
 	w._save_current()
 	print("SO kalip=%s" % L.t("Konuş: Hana"))
 	L.apply("en")
-	print("SO en=%s / %s" % [L.t(k), L.t("Konuş: Hana")])
+	print("SO en=%s / %s" % [L.t(kt), L.t("Konuş: Hana")])
 	L.apply("de")
-	print("SO de tekrar=%s" % L.t(k))
+	print("SO de tekrar=%s" % L.t(kt))
 	w._apply_result(w.store.reset_all("de"), "x")
-	print("SO sifirlaninca=%s" % L.t(k))
+	print("SO sifirlaninca=%s" % L.t(kt))
 	w.queue_free()
 	for e in ["", ".bak", ".tmp"]:
 		if FileAccess.file_exists(ana + e): DirAccess.remove_absolute(ProjectSettings.globalize_path(ana + e))

@@ -31,7 +31,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 		tw.tween_interval(0.07)
 		tw.tween_property(m, "position:y", -2.0, 0.21).set_trans(Tween.TRANS_SINE)
 	if c is Player:
-		Buffs.add("stealth_senpuku", 3.0, {"stealth": 1.0, "armor": 0.0, "_desc": "Yerin altındasın: görünmez, hasar almazsın"})
+		Buffs.add("stealth_senpuku", 3.0, {"stealth": 1.0, "armor": 0.0, "_desc": "$combat_underground_invisible_take_no_damage$"})
 	pj.after(3.0, func():
 		if not pj.live(c):
 			return

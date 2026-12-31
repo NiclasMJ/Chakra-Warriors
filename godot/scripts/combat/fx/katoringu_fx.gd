@@ -153,7 +153,7 @@ static func _add_heat(who: Node3D, v: float) -> void:
 	if h >= 1.0:
 		who.set_meta("kt_jam", Game.now() + JAM_T)
 		who.set_meta("kt_heat", 1.0)
-		Combat.popup_text(who.global_position + Vector3.UP * 2.2, "Namlu Kızdı!", Color(1.0, 0.55, 0.25))
+		Combat.popup_text(who.global_position + Vector3.UP * 2.2, "$combat_barrel_overheated$", Color(1.0, 0.55, 0.25))
 		Sfx.play("th_steam", who.global_position + Vector3.UP * 1.2, 1.0, 0.8)
 
 

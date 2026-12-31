@@ -26,19 +26,19 @@ static func members() -> Array:
 	var o: Array = []
 	var pr = Game.profile
 	var fs: Dictionary = _F().all()
-	o.append({"key": "me", "kind": "me", "rel": "Sen", "gen": 1})
+	o.append({"key": "me", "kind": "me", "rel": "$combat_you$", "gen": 1})
 	var seen := {}
 	for id in fs:
 		var f: Dictionary = fs[id]
 		var kin = String(f.get("kin", ""))
 		if kin in ["baba", "anne"]:
-			o.append({"key": id, "kind": "friend", "id": id, "rel": "Baban" if kin == "baba" else "Annen", "gen": 0, "ord": 0 if kin == "baba" else 1})
+			o.append({"key": id, "kind": "friend", "id": id, "rel": "$misc_father$" if kin == "baba" else "$family_mother$", "gen": 0, "ord": 0 if kin == "baba" else 1})
 			seen[id] = true
 		elif kin == "bakıcı":
-			o.append({"key": id, "kind": "friend", "id": id, "rel": String(f.get("title", "Akraban")), "gen": 0, "ord": 2})
+			o.append({"key": id, "kind": "friend", "id": id, "rel": String(f.get("title", "$friends_relative$")), "gen": 0, "ord": 2})
 			seen[id] = true
 		elif kin == "kardeş":
-			o.append({"key": id, "kind": "friend", "id": id, "rel": "Kardeşin", "gen": 1, "ord": -1})
+			o.append({"key": id, "kind": "friend", "id": id, "rel": LazyFx.g("Kin").sib_word(String(f.get("look", {}).get("gender", "m")) == "f", bool(f.get("elder", false))), "gen": 1, "ord": -1})
 			seen[id] = true
 	var sid = String(_F().spouse_id())
 	if sid != "" and fs.has(sid):
@@ -51,9 +51,9 @@ static func members() -> Array:
 		var g = LazyFx.g("Lineage").gen_of(f)
 		var tt = String(f.get("title", ""))
 		if f.get("adopted", false):
-			o.append({"key": id, "kind": "friend", "id": id, "rel": "Evlatlığın", "gen": 2})
+			o.append({"key": id, "kind": "friend", "id": id, "rel": "$family_adopted_child$", "gen": 2})
 		elif g >= 1:
-			o.append({"key": id, "kind": "friend", "id": id, "rel": LazyFx.g("Lineage").title(g, LazyFx.g("Lineage").fem(f)).replace("Senin ", "").capitalize() if g <= 1 else LazyFx.g("Lineage").title(g, LazyFx.g("Lineage").fem(f)), "gen": g + 1})
+			o.append({"key": id, "kind": "friend", "id": id, "rel": Lang.cap("$friends_daughter_2$" if LazyFx.g("Lineage").fem(f) else "$friends_son_3$") if g <= 1 else LazyFx.g("Lineage").title(g, LazyFx.g("Lineage").fem(f)), "gen": g + 1})
 		elif tt == "Yeğenin":
 			o.append({"key": id, "kind": "friend", "id": id, "rel": "Yeğenin", "gen": -1})
 	var ki := 0
@@ -61,7 +61,7 @@ static func members() -> Array:
 		ki += 1
 		if k.get("grad", false) and _grad_fid(k) != "":
 			continue
-		o.append({"key": "kid%d" % ki, "kind": "kid", "kid": k, "rel": ("Evlatlığın" if k.get("adopted", false) else ("Kızın" if String(k.get("gender", "m")) == "f" else "Oğlun")), "gen": 2})
+		o.append({"key": "kid%d" % ki, "kind": "kid", "kid": k, "rel": ("$family_adopted_child$" if k.get("adopted", false) else ("$family_daughter$" if String(k.get("gender", "m")) == "f" else "$family_son$")), "gen": 2})
 	return o
 
 
@@ -99,16 +99,16 @@ static func _dead(m: Dictionary) -> bool:
 static func _status(m: Dictionary) -> Array:
 	match String(m["kind"]):
 		"me":
-			return [Lang.t("Yolun sahibi"), _U().GOLD]
+			return [Lang.t("$family_head_line$"), _U().GOLD]
 		"friend":
 			var f: Dictionary = _F().all()[m["id"]]
-			var w = String(_F().where_text(m["id"])).split("  (")[0]
+			var w = Lang.head(_F().where_text(m["id"]), "  (")
 			var st = String(f.get("status", ""))
 			var col = _U().BAD if st in ["öldü", "ölü", "kaçak", "hapiste"] or f.get("abducted", false) else (Color(1, 0.72, 0.4) if _F().in_hospital(f) else _U().GOOD)
 			return [w, col]
 		_:
 			var s = LazyFx.g("KidLife").stage(m["kid"])
-			var t = {"bebek": "Bebek (beşikte)", "çocuk": "Evde", "akademi": "Akademide (öğleden sonra evde)" if LazyFx.g("KidLife").at_school(m["kid"]) else "Evde (akademi öğrencisi)", "mezun": "Mezun"}.get(s, s)
+			var t = {"bebek": "$family_baby_cradle_2$", "çocuk": "$friends_at_home$", "akademi": "$family_academy_home_afternoon$" if LazyFx.g("KidLife").at_school(m["kid"]) else "$family_home_academy_student$", "mezun": "$family_graduate$"}.get(s, s)
 			return [Lang.t(t), _U().GOOD]
 
 
@@ -143,9 +143,9 @@ static func _details(m: Dictionary) -> String:
 			clan = String(cl[0]) if not cl.is_empty() else ""
 			el = Lang.t(String(Elements.NAMES.get(String(k.get("element", "")), "")))
 	if clan != "" and clan != "none":
-		parts.push_front(Lang.t("%s klanı") % ClanWorld.clan_name(clan))
+		parts.push_front(Lang.tf("friends_clan", {"clan": ClanWorld.clan_name(clan)}))
 	if el != "":
-		parts.append(Lang.t("doğası %s") % el)
+		parts.append(Lang.tf("family_nature", {"text": el}))
 	return "  •  ".join(parts)
 
 
@@ -172,7 +172,7 @@ static func build(main: Node, body: Control) -> void:
 			gens[g] = []
 		gens[g].append(m)
 	# kuşak başlıkları
-	var titles = {0: "EBEVEYNLERİN", 1: "SEN, EŞİN VE KARDEŞLERİN", 2: "ÇOCUKLARIN", 3: "TORUNLARIN", -1: "YEĞENLERİN"}
+	var titles = {0: "$family_parents_2$", 1: "$family_spouse_siblings$", 2: "$family_children$", 3: "$family_grandchildren$", -1: "$family_nieces_nephews$"}
 	var order: Array = gens.keys().filter(func(g): return g >= 0)
 	order.sort()
 	var prev_n := 0
@@ -196,7 +196,7 @@ static func build(main: Node, body: Control) -> void:
 			row.sort_custom(func(a, b): return int(a.get("ord", 0)) < int(b.get("ord", 0)))
 		if prev_n > 0:
 			tree.add_child(_connector(prev_n, row.size()) if links.is_empty() else _connector_links(prev_n, row.size(), links))
-		tree.add_child(_U().label(titles.get(g, "%d. KUŞAK" % (g - 1)) if g <= 3 else Lang.t("%d. KUŞAK TORUNLARIN") % (g - 2), 13, PINK, HORIZONTAL_ALIGNMENT_CENTER, true))
+		tree.add_child(_U().label(titles.get(g, Lang.f("family_generation", {"n": (g - 1)})) if g <= 3 else Lang.tf("family_generation_descendants", {"n": (g - 2)}), 13, PINK, HORIZONTAL_ALIGNMENT_CENTER, true))
 		var hr = _U().hbox(12)
 		hr.alignment = BoxContainer.ALIGNMENT_CENTER
 		tree.add_child(hr)
@@ -218,9 +218,9 @@ static func build(main: Node, body: Control) -> void:
 		for m in gens[-1]:
 			hr2.add_child(_card(main, m))
 	if float(Game.profile.get("baby_due", 0.0)) > 0.0:
-		tree.add_child(_U().label("Bir bebek yolda ♥", 14, PINK, HORIZONTAL_ALIGNMENT_CENTER))
+		tree.add_child(_U().label("$family_baby_way$", 14, PINK, HORIZONTAL_ALIGNMENT_CENTER))
 	if not gens.has(2):
-		var hint = _U().label("Henüz çocuğun yok. Evlenince çocuğun olabilir; köydeki yetimlerle bağ kurup evlat da edinebilirsin.", 13, _U().MUTED, HORIZONTAL_ALIGNMENT_CENTER)
+		var hint = _U().label("$family_have_no_children_yet_once$", 13, _U().MUTED, HORIZONTAL_ALIGNMENT_CENTER)
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		tree.add_child(hint)
 	# sağ: seçilenin ayrıntısı
@@ -293,7 +293,7 @@ static func _kin_line(m: Dictionary) -> String:
 		var p: Dictionary = _F().all()[pf]
 		var ps: Dictionary = L.spouse_entry(p)
 		var pn = String(p.get("name", "")).split(" ")[-1]
-		out.append(Lang.t("Ebeveynleri: %s") % (pn + (" & " + String(ps["name"]).split(" ")[-1] if not ps.is_empty() else "")))
+		out.append(Lang.tf("family_parents", {"who": (pn + (" & " + String(ps["name"]).split(" ")[-1] if not ps.is_empty() else ""))}))
 	if L.gen_of(f) >= 1 and String(m["id"]) != String(_F().spouse_id()):
 		var sp: Dictionary = L.spouse_entry(f)
 		if not sp.is_empty():
@@ -327,7 +327,7 @@ static func _card(main: Node, m: Dictionary) -> Control:
 	v.add_child(nl)
 	var y = _years(m)
 	var st = _status(m)
-	var sl = _U().label(("%s  •  " % (Lang.t("%d yaş") % y) if y >= 0 else "") + String(st[0]), 12, st[1], HORIZONTAL_ALIGNMENT_CENTER)
+	var sl = _U().label(("%s  •  " % (Lang.tf("family_age", {"n": y})) if y >= 0 else "") + String(st[0]), 12, st[1], HORIZONTAL_ALIGNMENT_CENTER)
 	sl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	sl.custom_minimum_size = Vector2(CARD_W - 28, 0)
 	v.add_child(sl)
@@ -359,7 +359,7 @@ static func _detail(main: Node, m: Dictionary) -> Control:
 	var y = _years(m)
 	var st = _status(m)
 	if y >= 0:
-		v.add_child(_U().label(Lang.t("%d yaşında") % y, 14, _U().TEXT, HORIZONTAL_ALIGNMENT_CENTER))
+		v.add_child(_U().label(Lang.tf("family_age_2", {"n": y}), 14, _U().TEXT, HORIZONTAL_ALIGNMENT_CENTER))
 	var sl = _U().label(String(st[0]), 14, st[1], HORIZONTAL_ALIGNMENT_CENTER)
 	sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(sl)
@@ -372,19 +372,19 @@ static func _detail(main: Node, m: Dictionary) -> Control:
 			var id = String(m["id"])
 			var f: Dictionary = _F().all()[id]
 			var b = int(f.get("bond", 0))
-			v.add_child(_U().label(Lang.t("Bağınız: %s (%d)") % [Lang.t(_F().bond_label(f)), b], 14, _F().level_color(b), HORIZONTAL_ALIGNMENT_CENTER))
+			v.add_child(_U().label(Lang.tf("family_bond", {"bond_label": Lang.t(_F().bond_label(f)), "n": b}), 14, _F().level_color(b), HORIZONTAL_ALIGNMENT_CENTER))
 			var bar = _U().bar(_F().level_color(b), 360, 8)
 			bar.value = clampf(float(b), 0.0, 100.0)
 			bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			v.add_child(bar)
 			var sp: Dictionary = LazyFx.g("Lineage").spouse_entry(f)
 			if not sp.is_empty() and id != String(_F().spouse_id()):
-				v.add_child(_U().label(Lang.t("Eşi: %s") % String(sp.get("name", "")), 13, _U().MUTED, HORIZONTAL_ALIGNMENT_CENTER))
+				v.add_child(_U().label(Lang.tf("family_spouse_2", {"who": Lang.who(sp)}), 13, _U().MUTED, HORIZONTAL_ALIGNMENT_CENTER))
 			if not dead:
-				v.add_child(_U().button("Haritada göster", func():
+				v.add_child(_U().button("$family_show_map$", func():
 					_F().show_on_map(id)
 					main.resume(), 300, "map"))
-			v.add_child(_U().button("İlişkiler sekmesinde aç", func():
+			v.add_child(_U().button("$family_open_relationships$", func():
 				Menus._friend_i = _F().listed().keys().find(id)
 				Menus.ninja_menu(main, "relations"), 300, "heart"))
 		"kid":
@@ -393,18 +393,18 @@ static func _detail(main: Node, m: Dictionary) -> Control:
 			tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			v.add_child(tx)
 			if LazyFx.g("KidLife").at_school(k) and LazyFx.g("SchoolVisit").yard() != Vector3.INF:
-				v.add_child(_U().button("Akademiyi işaretle", func():
+				v.add_child(_U().button("$family_mark_academy$", func():
 					var yp = LazyFx.g("SchoolVisit").yard()
-					Game.profile["waypoint"] = [yp.x, yp.y, yp.z, "Akademi (%s)" % String(k["name"]).split(" ")[-1]]
+					Game.profile["waypoint"] = [yp.x, yp.y, yp.z, Lang.f("family_academy", {"who": Lang.who(k, true)})]
 					Game.profile["track"] = "waypoint"
 					main.resume(), 300, "map"))
 			else:
-				v.add_child(_U().button("Evini işaretle", func():
+				v.add_child(_U().button("$family_mark_home$", func():
 					Menus._mark_home()
 					main.resume(), 300, "map"))
 		"me":
 			var n = members().size() - 1
-			v.add_child(_U().label(Lang.t("Ailende %d kişi var.") % n, 14, _U().MUTED, HORIZONTAL_ALIGNMENT_CENTER))
+			v.add_child(_U().label(Lang.tf("family_family_has_members", {"n": n}), 14, _U().MUTED, HORIZONTAL_ALIGNMENT_CENTER))
 	return dc
 
 
@@ -424,7 +424,7 @@ static func _soyad_satiri(main: Node, v: Control, m: Dictionary) -> void:
 	if L.size() < 2:
 		return
 	var i := maxi(0, L.find(ad.get_slice(" ", 0)))
-	v.add_child(Menus._arrow_row("Soyadı", L, i, func(n: int):
+	v.add_child(Menus._arrow_row("$family_surname$", L, i, func(n: int):
 		LazyFx.g("KidLife").soyad_ver(ad, String(L[n]))
 		Menus.ninja_menu(main, "family")))
 

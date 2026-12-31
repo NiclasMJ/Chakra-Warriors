@@ -1090,7 +1090,7 @@ func _suc_yaz(n: int, p: Vector3, kim: Node3D) -> void:
 		return
 	var seri: int = int(_suc["n"]) + 1 if saat - float(_suc["t"]) < 240.0 and _suc["vid"] == vid else 1
 	_suc = {"t": saat, "n": seri, "vid": vid}
-	C.commit(15 if seri == 1 else 30, "Bir köylüyü öldürdün", p)
+	C.commit(15 if seri == 1 else 30, "$misc_killed_villager$", p)
 	var ci = C.inst()
 	if ci != null and (Orgs.is_rogue() or seri > 1):
 		ci._pend.append({"vid": vid, "t0": Game.now()})

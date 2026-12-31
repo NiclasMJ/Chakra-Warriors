@@ -13,7 +13,7 @@ func _ready() -> void:
 	Game.profile["rank"] = 2
 	Game.profile["level"] = 60
 	var opts: Array = Progress.village_trainer_options("kusa")
-	print("OL Kusagakure eğitmeni: ", opts.filter(func(o): return "Onid" in String(o["label"])).map(func(o): return String(o["label"])), " / toplam ", opts.size())
+	print("OL Kusagakure eğitmeni: ", opts.filter(func(o): return "Onid" in Lang.src(String(o["label"]))).map(func(o): return String(o["label"])), " / toplam ", opts.size())
 	print("OL öğrenme şartı: '", Progress.can_learn("katon_onidoro"), "'")
 	var n := 0
 	var k := 0

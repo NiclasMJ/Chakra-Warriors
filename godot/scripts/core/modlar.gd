@@ -92,7 +92,7 @@ static func silah(id: String) -> Dictionary:
 	if SILAH.has(id):
 		return SILAH[id]
 	var y: Dictionary = LazyFx.g("Gear").ITEMS["tanto"].duplicate(true)
-	y.merge({"name": "Kayıp mod silahı", "desc": "Bu silahın mod klasörü bulunamadı; yerine tantō görünür.", "base": "tanto", "price": 0}, true)
+	y.merge({"name": "$menus_missing_mod_weapon$", "desc": "$menus_weapons_mod_folder_not_found_tanto$", "base": "tanto", "price": 0}, true)
 	return y
 
 
@@ -182,7 +182,7 @@ static func eksik_doldur(kayit: Dictionary) -> void:
 	for m in rx.search_all(yazi):
 		var id := m.get_string()
 		if not Data.jutsu.has(id):
-			Data.jutsu[id] = {"id": id, "name": id.trim_prefix("modj_").capitalize(), "name_en": "", "desc": "Bu jutsunun mod klasörü bulunamadı.", "cost": 15.0, "cd": 8.0, "element": "", "elements": [], "clan": "", "level": 1, "rank": 0,
+			Data.jutsu[id] = {"id": id, "name": id.trim_prefix("modj_").capitalize(), "name_en": "", "desc": "$menus_jutsus_mod_folder_not_found$", "cost": 15.0, "cd": 8.0, "element": "", "elements": [], "clan": "", "level": 1, "rank": 0,
 				"learn": "locked:mod", "seals": [], "canon_rank": "D", "category": "ninjutsu", "shape": "projectile", "tier": 1, "dmg_k": 1.0, "requires": {}}
 
 

@@ -154,10 +154,10 @@ static func _breathe(base: Vector3, s: Dictionary) -> void:
 		if freed:
 			if f is Player and not (f.has_status("bind") or f.has_status("frozen")):
 				f.input_locked = 0.0
-			Combat.popup_text(fp + Vector3.UP * (Kit.height_of(f) + 0.4), "Genjutsu çözüldü!", Color(1.0, 0.55, 0.3))
+			Combat.popup_text(fp + Vector3.UP * (Kit.height_of(f) + 0.4), "$combat_genjutsu_dispelled_2$", Color(1.0, 0.55, 0.3))
 		elif not s["pop"].has(f.get_instance_id()):
 			s["pop"][f.get_instance_id()] = true
-			Combat.popup_text(fp + Vector3.UP * (Kit.height_of(f) + 0.4), "Öksürük!", Color(0.95, 0.5, 0.3))
+			Combat.popup_text(fp + Vector3.UP * (Kit.height_of(f) + 0.4), "$combat_cough$", Color(0.95, 0.5, 0.3))
 
 
 static func _eye_tick(dt: float, inside: bool) -> void:

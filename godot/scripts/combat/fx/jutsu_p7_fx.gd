@@ -210,11 +210,11 @@ static func block(c: Node3D, jid: String) -> String:
 	if jid != "chibitama_rasengan" or c == null:
 		return ""
 	if c is Player and not "rasengan" in Game.profile.get("learned", []):
-		return "Rasengan'ı bilmeden küçültemezsin."
+		return "$combat_cant_shrink_rasengan_without_knowing$"
 	var mx = c.get("max_chakra")
 	var ch = c.get("chakra")
 	if mx != null and ch != null and float(ch) > float(mx) * 0.4:
-		return "Chakran hâlâ bol — bu küre ancak elde avuç içi kadar chakra kalınca yapılır."
+		return "$combat_still_have_plenty_chakra_this$"
 	return ""
 
 

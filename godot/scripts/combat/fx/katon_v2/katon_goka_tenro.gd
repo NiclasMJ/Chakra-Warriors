@@ -28,7 +28,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 	var __ttw = O.zb(tt)   # gecikmeli geri çağrı silinen düğümü doğrudan yakalamasın
 	if tt == null or not pj.live(tt):
 		if c is Player:
-			Hud.msg(LazyFx.g("Lang").t("Gōka Tenrō: damgalanacak hedef yok."), Color(1.0, 0.7, 0.4))
+			Hud.msg(LazyFx.g("Lang").t("$combat_great_fire_heavenly_prison_no$"), Color(1.0, 0.7, 0.4))
 		return
 	pj.busy(c, 1.3)
 	var tr: float = float(tt.get("radius") if tt.get("radius") != null else 0.5)

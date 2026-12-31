@@ -695,7 +695,7 @@ static func chakura_no_ito(pj, c: Node3D, t: Node3D) -> void:
 				var kb = 0.07 * sin(PI * s) + 0.16 * exp(-pow((s - nq) / 0.07, 2.0))
 				o.append(a + v * s + (sg * cos(f) + UP * sin(f)) * kb - UP * sin(PI * s) * 0.10 * (1.0 - nb["dar"]))
 			return o, {"incel": 0.25})
-	Combat.popup_text(tt.global_position + UP * 2.6, "Kalpler bağlandı!", Color(0.55, 0.75, 1.0))
+	Combat.popup_text(tt.global_position + UP * 2.6, "$combat_hearts_linked$", Color(0.55, 0.75, 1.0))
 	for z in [c, tt]:
 		I.nokta(pj, gog.call(z), 0.6, PAL, 0.04, 0.06, 0.25, {"yildiz": 0.7})
 	var last := [float(c.hp), float(tt.hp)]

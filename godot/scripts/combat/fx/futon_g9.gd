@@ -128,7 +128,7 @@ static func kazahana_tatsumaki_kabe(pj: PathJutsu, c: Node3D, _t: Node3D) -> voi
 				if pj.live(e):
 					e.take_hit(pj.inf(c_can, ID, 0.2, {"knock": 8.0, "kind": "light", "element": "fuuton", "bleed": 1.0})), Callable())
 	if c is Player:
-		Buffs.add("tatsumaki_kabe", 6.0, {"armor": 0.5, "_name": "Hortum Duvarı", "_desc": "mermiler savrulur"})
+		Buffs.add("tatsumaki_kabe", 6.0, {"armor": 0.5, "_name": "$combat_tornado_wall$", "_desc": "$combat_projectiles_deflected$"})
 	elif c.has_method("add_buff"):
 		c.add_buff("tatsumaki_kabe", 6.0, {"armor": 0.5})
 	Sfx.play("wind", c.global_position, 0.8)

@@ -2,9 +2,9 @@ extends Node
 ## Rasengan eğitimi (autoload "RasenganTraining"): 3 aşama, chakra'yı [C] ile kesintisiz dönüştür, kımıldama.
 
 const STAGES := [
-	["1. Aşama: Su Balonu", "Chakrayı döndürerek balonu patlat. [C] basılı tut, kıpırdama.", 5.0, Color(0.4, 0.7, 1.0)],
-	["2. Aşama: Lastik Top", "Gücü artır: lastik topu patlat. [C] basılı tut.", 7.0, Color(0.9, 0.5, 0.3)],
-	["3. Aşama: Balon", "Şimdi şekli koru: balon patlamadan içinde dönen küre oluştur!", 9.0, Color(1, 1, 1)],
+	["$misc_stage_1_water_balloon$", "$misc_pop_balloon_by_spinning_chakra$", 5.0, Color(0.4, 0.7, 1.0)],
+	["$misc_stage_2_rubber_ball$", "$misc_increase_power_pop_rubber_ball$", 7.0, Color(0.9, 0.5, 0.3)],
+	["$misc_stage_3_balloon$", "$misc_now_hold_shape_form_spinning$", 9.0, Color(1, 1, 1)],
 ]
 
 var stage = -1
@@ -52,6 +52,6 @@ func _process(dt: float) -> void:
 			ball.queue_free()
 			ball = null
 			Progress.learn("rasengan")
-			Hud.dialog("Yaşlı Kurbağa Bilge", "Dönüş, güç ve şekil... Üçünü birleştirdin. Rasengan artık senin!", [])
+			Hud.dialog("$progress_elder_toad_sage$", "$misc_rotation_power_shape_combined_all$", [])
 		else:
 			_begin()
