@@ -29,7 +29,7 @@ static func _mat() -> ShaderMaterial:
 		var kod: String = O.SU_SH.replace("varying vec4 vc;", "varying vec4 vc;\n" + EK_UNI)
 		kod = kod.replace("\tVERTEX += NORMAL * n * dalga * (0.3 + vc.r);", "\tVERTEX += NORMAL * n * dalga * (0.3 + vc.r);\n" + EK_VTX)
 		var sh := Shader.new()
-		sh.code = kod
+		sh.code = Game.sh(kod)
 		_m = ShaderMaterial.new()
 		_m.shader = sh
 		for k in O.UNI:

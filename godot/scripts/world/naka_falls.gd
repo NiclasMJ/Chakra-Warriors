@@ -195,7 +195,7 @@ static func _falls() -> ShaderMaterial:
 	if _falls_mat == null:
 		_falls_mat = ShaderMaterial.new()
 		var sh = Shader.new()
-		sh.code = """
+		sh.code = Game.sh("""
 shader_type spatial;
 render_mode cull_disabled, specular_schlick_ggx;
 // şelale perdesi: UV.x enine (0..1), UV.y aşağı doğru metre/4; COLOR.g = 0 ağız, 1 dip
@@ -235,7 +235,7 @@ void fragment() {
 	ALPHA = smoothstep(0.0, 0.05, edge - (s2 - 0.5) * 0.07 - (s3 - 0.5) * 0.04);
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 }
-"""
+""")
 		_falls_mat.shader = sh
 	return _falls_mat
 
@@ -244,7 +244,7 @@ static func _pool() -> ShaderMaterial:
 	if _pool_mat == null:
 		_pool_mat = ShaderMaterial.new()
 		var sh = Shader.new()
-		sh.code = """
+		sh.code = Game.sh("""
 shader_type spatial;
 render_mode cull_disabled, specular_schlick_ggx;
 // dip göleti: UV = çarpma noktasından normalize uzaklık (r = 0 merkez, 1 kenar); köpük halkaları dışa yayılır,
@@ -283,6 +283,6 @@ void fragment() {
 	SPECULAR = 0.5;
 	ALPHA = mix(0.88, 1.0, churn) * smoothstep(1.0, 0.86, r);
 }
-"""
+""")
 		_pool_mat.shader = sh
 	return _pool_mat

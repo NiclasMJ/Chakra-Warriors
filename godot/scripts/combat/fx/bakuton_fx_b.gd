@@ -304,7 +304,7 @@ static func _rays_mat() -> ShaderMaterial:
 	if _cache.has("rays"):
 		return _cache["rays"]
 	var sh = Shader.new()
-	sh.code = RAYS_SHADER
+	sh.code = Game.sh(RAYS_SHADER)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache["rays"] = m

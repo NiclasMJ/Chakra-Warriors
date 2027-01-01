@@ -110,7 +110,7 @@ func _init() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if _shader == null:
 		_shader = Shader.new()
-		_shader.code = BG_SHADER
+		_shader.code = Game.sh(BG_SHADER)
 	# 2026-12-15: siyah-kırmızı mürekkep dağ (samuray) arka planı kaldırıldı (kullanıcı: "hiçbir yerde görmek istemiyorum");
 	# taban sıcak akşam rengi, üstüne Konoha çekimi
 	var bg = ColorRect.new()

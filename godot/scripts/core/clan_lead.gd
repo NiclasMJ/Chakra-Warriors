@@ -13,12 +13,15 @@ const SAY_HEAD := 40
 const DUES := [0, 20, 40, 80]
 const JOBS := {"D": {"n": 2, "need": 30.0, "t": 150.0, "pay": 600, "risk": 0.0}, "C": {"n": 3, "need": 90.0, "t": 240.0, "pay": 1600, "risk": 0.04},
 	"B": {"n": 3, "need": 240.0, "t": 360.0, "pay": 4200, "risk": 0.12}}
-const CRESTS := ["$clans_three_leaves$", "$clans_mountain_moon$", "$clans_twin_waves$", "$clans_bell$", "$clans_broken_ring$", "$clans_seed$", "$clans_ladder$", "$clans_wing$"]
+const CRESTS := ["$clans_three_leaves$", "$clans_mountain_moon$", "$clans_twin_waves$", "$clans_bell$", "$clans_broken_ring$", "$clans_seed$", "$clans_ladder$", "$clans_wing$",
+	"$clans_moon_talon$", "$clans_thorn_bloom$", "$clans_reed_gate$", "$clans_twin_currents$", "$clans_ember_moth$", "$clans_broken_flint$", "$clans_rain_lily$", "$clans_gale_hook$", "$clans_night_watch$", "$clans_frost_pass$", "$clans_twin_barbs$", "$clans_iron_knot$", "$clans_sunken_sun$", "$clans_split_quill$", "$clans_heartfire$", "$clans_stone_bell$", "$clans_briar_crown$", "$clans_rift_fang$", "$clans_needle_rain$", "$clans_forktail$", "$clans_dragon$", "$clans_phoenix$", "$clans_griffon$",
+	"$clans_dawn_heron$", "$clans_reef_crab$", "$clans_tide_ray$", "$clans_dusk_bat$", "$clans_viper$", "$clans_wind_bamboo$", "$clans_winter_pine$", "$clans_foam_break$", "$clans_storm_bolt$", "$clans_ice_shelf$", "$clans_star_kunai$", "$clans_iron_link$", "$clans_gale_bow$", "$clans_hook_blade$", "$clans_war_helm$", "$clans_ink_scroll$", "$clans_paper_lantern$", "$clans_sun_shard$", "$clans_mist_iris$", "$clans_echo_drum$", "$clans_river_turtle$", "$clans_red_thorns$", "$clans_rain_parasol$", "$clans_sky_carp$", "Oni", "Kraken", "Pegasus"]   # son 50 arma: oyuncu XenoGilly çizdi
 const COLS := [["$clans_brick$", Color(0.72, 0.3, 0.2)], ["$clans_indigo$", Color(0.22, 0.32, 0.58)], ["$clans_pine$", Color(0.2, 0.44, 0.32)], ["$clans_mustard$", Color(0.8, 0.62, 0.22)],
 	["$clans_plum$", Color(0.45, 0.24, 0.42)], ["$akatsuki_ash$", Color(0.5, 0.5, 0.52)], ["$clans_turquoise$", Color(0.2, 0.58, 0.58)], ["$menus_snow$", Color(0.9, 0.9, 0.88)]]
 static var form := false     # Kage izin verdi: Tab > Klan'da kuruluş sayfası açık
 static var _f := {"name": "", "crest": 0, "col": 0}
 static var _rank := 0
+static var _yetis := ""   # klan ekranında yetiştirilmek üzere seçili üye
 static var _t := 3.0
 static var _pt := 60.0
 
@@ -358,21 +361,57 @@ static func send(vid: String, c: String, rank: String) -> String:
 	return Lang.tf("clans_set_out", {"return": ", ".join(tm.map(func(p): return String(p["g"])))})
 
 
-static func raise(vid: String, c: String) -> String:
+## "Üye yetiştir"in şu anki hâli: kim yetişir, kaça; olmuyorsa neden ve ne zaman (düğmenin altında durur)
+static func raise_state(vid: String, c: String) -> String:
+	var l := lead()
+	var gun := Aging.YEAR / 365.0
+	if Aging.clock() < float(l.get("raise_at", 0.0)):
+		return Lang.tf("clans_training_already_trained_someone_season_can", {"days": maxi(1, int(ceil((float(l["raise_at"]) - Aging.clock()) / gun)))})
+	var yakin := {}
+	var kalan := INF
+	for q in [[1, 14.0, 1500], [2, 19.0, 6000]]:
+		for p in ninjas_free(vid, c):
+			if int(p["r"]) != int(q[0]):
+				continue
+			var eksik: float = float(q[1]) - CF().years(p)
+			if eksik <= 0.0:
+				var ne: String = T("chūnin") if int(q[0]) == 1 else T("jōnin")
+				if int(l["cash"]) < int(q[2]):
+					return Lang.tf("clans_training_ready_become_treasury_needs_ryo", {"x": CF().pname(p, c), "x2": ne, "n": int(q[2])})
+				return Lang.tf("clans_training_ready_become_ryo", {"x": CF().pname(p, c), "x2": ne, "n": int(q[2])})
+			if eksik < kalan:
+				kalan = eksik
+				yakin = p
+	if yakin.is_empty():
+		return T("$clans_training_no_free_genin_chunin_jonin$")
+	return Lang.tf("clans_training_nobody_ready_genin_can_trained", {"yakin": CF().pname(yakin, c), "n": int(CF().years(yakin))})
+
+
+## Şu an yetişebilecek üyeler: [kişi, yeni rütbe, ücret]
+static func raisable(vid: String, c: String) -> Array:
+	var out := []
+	for q in [[1, 14.0, 1500], [2, 19.0, 6000]]:
+		for p in ninjas_free(vid, c):
+			if int(p["r"]) == int(q[0]) and CF().years(p) >= float(q[1]):
+				out.append([p, int(q[0]) + 1, int(q[2])])
+	return out
+
+
+## Seçilen üyeyi (kayıt numarası) bir rütbe yükseltir
+static func raise(vid: String, c: String, id: String) -> String:
 	var l := lead()
 	if Aging.clock() < float(l.get("raise_at", 0.0)):
 		return T("$clans_have_already_trained_member_season$")
-	for q in [[1, 14.0, 1500], [2, 19.0, 6000]]:
-		var cs: Array = ninjas_free(vid, c).filter(func(p): return int(p["r"]) == int(q[0]) and CF().years(p) >= float(q[1]))
-		if cs.is_empty():
+	for x in raisable(vid, c):
+		if String(x[0]["id"]) != id:
 			continue
-		if int(l["cash"]) < int(q[2]):
-			return Lang.tf("clans_treasury_needs_ryo", {"n": int(q[2])})
-		l["cash"] = int(l["cash"]) - int(q[2])
+		if int(l["cash"]) < int(x[2]):
+			return Lang.tf("clans_treasury_needs_ryo", {"n": int(x[2])})
+		l["cash"] = int(l["cash"]) - int(x[2])
 		l["raise_at"] = Aging.clock() + SEASON
-		cs[0]["r"] = int(q[0]) + 1
+		x[0]["r"] = int(x[1])
 		say_add(c, 3)
-		return Lang.tf("clans_now", {"x": CF().pname(cs[0], c), "x2": T("chūnin") if int(q[0]) == 1 else T("jōnin")})
+		return Lang.tf("clans_now", {"x": CF().pname(x[0], c), "x2": T("chūnin") if int(x[1]) == 2 else T("jōnin")})
 	return T("$clans_there_no_member_train_right_now$")
 
 
@@ -751,8 +790,22 @@ static func lead_card(main: Node, vid: String, c: String) -> Control:
 	var a = U.hbox(10)
 	v.add_child(a)
 	a.add_child(U.button(T("$clans_send_ninja$"), func(): act.call(send(vid, c, ks[_rank])), 190))
-	a.add_child(U.button(T("$clans_train_member$"), func(): act.call(raise(vid, c)), 190))
 	a.add_child(U.button(T("$clans_take_household_3_000$"), func(): act.call(household(vid, c)), 230))
+	var ad: Array = raisable(vid, c)
+	if ad.is_empty() or Aging.clock() < float(l.get("raise_at", 0.0)):
+		v.add_child(U.label(raise_state(vid, c), 14, U.MUTED))
+	else:
+		var sec := 0
+		for k in ad.size():
+			if String(ad[k][0]["id"]) == _yetis:
+				sec = k
+		var kim := String(ad[sec][0]["id"])
+		v.add_child(Menus._arrow_row("$clans_train$", ad.map(func(x): return Lang.tf("clans_age_ryo", {"x": CF().pname(x[0], c), "n": int(CF().years(x[0])), "x2": T("chūnin") if int(x[1]) == 2 else T("jōnin"), "n2": int(x[2])})), sec, func(i):
+			_yetis = String(ad[i][0]["id"])
+			Menus.ninja_menu(main, "clan")))
+		var yb = U.button(T("$clans_train_member$"), func(): act.call(raise(vid, c, kim)), 190)
+		yb.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		v.add_child(yb)
 	var b = U.hbox(10)
 	v.add_child(b)
 	b.add_child(U.button(T("$clans_hold_gathering_1_000$"), func(): act.call(gather(vid, c)), 230))

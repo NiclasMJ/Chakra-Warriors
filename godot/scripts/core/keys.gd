@@ -1,10 +1,10 @@
 class_name Keys
 extends RefCounted
-## Tuş atamaları: varsayılanlar, oyuncunun değiştirdikleri (user://tuslar.cfg), InputMap'e uygulama, tuş adları.
+## Tuş atamaları: varsayılanlar, oyuncunun değiştirdikleri (user://keybinds.cfg), InputMap'e uygulama, tuş adları.
 ## Kod > 0: fiziksel tuş (klavye düzeninden bağımsız yer); kod < 0: fare düğmesi (-1 sol, -2 sağ, -3 orta, -8 / -9 yan düğmeler).
 ## Esc (duraklat) ve F3-F9 (teşhis) sabittir.
 
-const PATH := "user://tuslar.cfg"
+const PATH := "user://keybinds.cfg"
 const GROUPS := [
 	["Hareket", [["forward", "$menus_forward$", [KEY_W]], ["back", "$menus_back_2$", [KEY_S]], ["left", "$menus_left$", [KEY_A]], ["right", "$menus_right$", [KEY_D]],
 		["jump", "$menus_jump_double_jump$", [KEY_SPACE]], ["leap", "$menus_super_jump_wall_leap$", [KEY_CTRL]],
@@ -18,7 +18,7 @@ const GROUPS := [
 	["Eşya ve etkileşim", [["interact", "$menus_interact_talk$", [KEY_F]], ["salve", "$misc_salve$", [KEY_H]], ["pill", "$menus_pill$", [KEY_Y]],
 		["pill_next", "$menus_switch_pill$", [KEY_O]]]],
 	["Menüler", [["menu", "$menus_ninja_menu$", [KEY_TAB]], ["inventory", "$menus_inventory$", [KEY_I]], ["skills", "$menus_jutsu$", [KEY_K]],
-		["map", "$menus_map$", [KEY_M]], ["track_next", "$menus_switch_map_marker$", [KEY_L]], ["notify_log", "$menus_notification_box_expand_scroll_filter$", [KEY_X]], ["hide_ui", "$menus_capture_hide_show_whole_interface$", [KEY_F11]]]],
+		["map", "$menus_map$", [KEY_M]], ["mm_zoom", "$menus_zoom_minimap_out$", [KEY_EQUAL]], ["track_next", "$menus_switch_map_marker$", [KEY_L]], ["notify_log", "$menus_notification_box_expand_scroll_filter$", [KEY_X]], ["hide_ui", "$menus_capture_hide_show_whole_interface$", [KEY_F11]]]],
 	["Jutsu yuvaları", [["slot1", "$menus_slot_1$", [KEY_1]], ["slot2", "$menus_slot_2_2$", [KEY_2]], ["slot3", "$menus_slot_3$", [KEY_3]], ["slot4", "$menus_slot_4$", [KEY_4]],
 		["slot5", "$menus_slot_5$", [KEY_5]], ["slot6", "$menus_slot_6$", [KEY_6]], ["slot7", "$menus_slot_7$", [KEY_7]], ["slot8", "$menus_slot_8$", [KEY_8]], ["slot9", "$menus_slot_9$", [KEY_9]],
 		["build_prev", "$menus_previous_build_jutsu_bar$", [KEY_QUOTELEFT]], ["build_next", "$menus_next_build_jutsu_bar$", [KEY_0]]]],
@@ -58,7 +58,7 @@ static func setup() -> void:
 	var cf := ConfigFile.new()
 	if cf.load(PATH) == OK:
 		for a in _defs:
-			var v = cf.get_value("tuslar", a) if cf.has_section_key("tuslar", a) else null
+			var v = cf.get_value("keys", a, cf.get_value("tuslar", a, null))   # "tuslar": eski sürümün başlığı
 			if v is Array and v.size() == _defs[a].size():
 				var ok := true
 				for c in v:
@@ -144,7 +144,7 @@ static func save() -> void:
 	var cf := ConfigFile.new()
 	for a in binds:
 		if binds[a] != _defs[a]:
-			cf.set_value("tuslar", a, binds[a])
+			cf.set_value("keys", a, binds[a])
 	cf.save(PATH)
 
 

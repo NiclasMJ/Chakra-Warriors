@@ -502,7 +502,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(k):
 		return _cache[k]
 	var sh = Shader.new()
-	sh.code = code.replace("BB_VERTEX", BB_VERTEX).replace("COMMON", COMMON)
+	sh.code = Game.sh(code.replace("BB_VERTEX", BB_VERTEX).replace("COMMON", COMMON))
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[k] = m

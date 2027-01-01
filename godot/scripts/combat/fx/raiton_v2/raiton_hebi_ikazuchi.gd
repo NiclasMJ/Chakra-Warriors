@@ -65,7 +65,7 @@ static var _canli: ShaderMaterial
 static func canli() -> ShaderMaterial:
 	if _canli == null:
 		var sh := Shader.new()
-		sh.code = CANLI_SH
+		sh.code = Game.sh(CANLI_SH)
 		_canli = ShaderMaterial.new()
 		_canli.shader = sh
 		var r: Array = O.AILE["D"]

@@ -73,7 +73,7 @@ func _ready() -> void:
 	r.set_anchors_preset(Control.PRESET_FULL_RECT)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sh := Shader.new()
-	sh.code = SHADER
+	sh.code = Game.sh(SHADER)
 	mat = ShaderMaterial.new()
 	mat.shader = sh
 	r.material = mat

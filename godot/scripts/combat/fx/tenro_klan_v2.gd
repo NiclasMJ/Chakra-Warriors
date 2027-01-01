@@ -305,7 +305,7 @@ static func _model(ad: String) -> Dictionary:
 	for g in n.find_children("*", "MeshInstance3D", true, false):
 		g.material_override = I.cached("kutu_mat", func():
 			var s := Shader.new()
-			s.code = KUTU_SH
+			s.code = Game.sh(KUTU_SH)
 			var m := ShaderMaterial.new()
 			m.shader = s
 			return m)
@@ -377,7 +377,7 @@ static func gokuraku_no_hako(pj, c: Node3D, t: Node3D) -> void:
 		qm.size = Vector2(AGIZ[k][1], AGIZ[k][2]) * 2.0
 		var q = I.mi(qm, I.cached("kutu_girdap", func():
 			var s := Shader.new()
-			s.code = GIRDAP_SH
+			s.code = Game.sh(GIRDAP_SH)
 			var m := ShaderMaterial.new()
 			m.shader = s
 			return m))
@@ -673,16 +673,12 @@ static func _yut(pj, c: Node3D, f: Node3D, at: Vector3, convert: bool) -> void:
 			return
 		Y._toz(pj, pj.gp(x.global_position) + UP * 0.4, 1.0, 0.7, UP * 0.4, Y.MUR, 0.6)
 		if convert and not boss and y != null and x is Enemy and not x is Player:
-			x.team = y.team
-			x.target = null
-			I.nokta(pj, UP * 1.25, 0.35, PAL, 0.1, 0.5, 0.5, {"ana": x})
-			Combat.popup_text(x.global_position + UP * 2.6, LazyFx.g("Lang").t("$combat_came_out_box_as_ally$"), Color(0.8, 0.6, 1.0))
-			pj.after(30.0, func():
+			Combat.sway(x, String(y.team), 30.0, func():
 				var z = VFX.canli(kf)
-				if z != null and pj.live(z):
-					z.team = "enemy"
-					z.target = null
-					pj.st(z, "stun", 2.0)))
+				if z != null:
+					pj.st(z, "stun", 2.0))
+			I.nokta(pj, UP * 1.25, 0.35, PAL, 0.1, 0.5, 0.5, {"ana": x})
+			Combat.popup_text(x.global_position + UP * 2.6, LazyFx.g("Lang").t("$combat_came_out_box_as_ally$"), Color(0.8, 0.6, 1.0)))
 
 
 ## Satori'nin telekleri: kanattan sırayla kopar, sapı önde dalar, delip geçer

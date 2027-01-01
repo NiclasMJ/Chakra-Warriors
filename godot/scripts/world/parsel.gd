@@ -75,6 +75,7 @@ static func kur(_g) -> void:
 	tex_h.create_from_images(hi)
 	tex_m = Texture2DArray.new()
 	tex_m.create_from_images(mi)
+	su_y(0.0, 0.0)   # göl / dere dizini yüklemede kurulsun, oyunda takılmasın
 
 
 ## C++ arazi kurulunca: karelerin yeri + o ana dek açılmış yükseklikler
@@ -118,6 +119,53 @@ static func golde(x: float, z: float) -> bool:
 		if u * u + v * v < 1.0 and Game.terrain_height(x, z) < float(g[2]) + 0.3:
 			return true
 	return false
+
+
+static var _dere_izg := {}   # Vector2i (64 m) -> dere parçaları [x0, z0, y0, yarı en, x1, z1, y1, yarı en]
+
+
+## Haritadaki göl / dere yüzeyinin yüksekliği, kare yüklü olmasa da (yoksa -INF): görev yeri uzaktan seçilirken su görünmüyor,
+## kamp gölün dibine kuruluyordu (2026-12-31)
+static func su_y(x: float, z: float) -> float:
+	if info.is_empty():
+		return -INF
+	if _dere_izg.is_empty():
+		var d := {}
+		for k in info.get("kare", []):
+			for s in k["dere"]:
+				for i in range(1, s.size()):
+					var a: Array = s[i - 1]
+					var b: Array = s[i]
+					var g := maxf(a[3], b[3]) + 1.0
+					var e := [a[0], a[1], a[2], a[3], b[0], b[1], b[2], b[3]]
+					for u in range(floori((minf(a[0], b[0]) - g) / 64.0), floori((maxf(a[0], b[0]) + g) / 64.0) + 1):
+						for v in range(floori((minf(a[1], b[1]) - g) / 64.0), floori((maxf(a[1], b[1]) + g) / 64.0) + 1):
+							var h := Vector2i(u, v)
+							if not d.has(h):
+								d[h] = []
+							d[h].append(e)
+		d[Vector2i(1 << 30, 0)] = []   # hiç dere yoksa yeniden kurulmasın
+		_dere_izg = d
+	golde(x, z)   # göl dizini hazır olsun
+	var out := -INF
+	for g in _gol_izg.get(Vector2i(floori(x / 1120.0), floori(z / 1120.0)), []):
+		var u := (x - float(g[0])) / float(g[3])
+		var v := (z - float(g[1])) / float(g[4])
+		var r := 1.0
+		if g.size() > 5 and not (g[5] as Array).is_empty():
+			var n: int = g[5].size()
+			var t := fposmod(atan2(z - float(g[1]), x - float(g[0])) / TAU, 1.0) * n
+			r = lerpf(float(g[5][int(t) % n]), float(g[5][(int(t) + 1) % n]), t - floorf(t))
+		if u * u + v * v < r * r:
+			out = maxf(out, float(g[2]) - 0.03)
+	var p := Vector2(x, z)
+	for e in _dere_izg.get(Vector2i(floori(x / 64.0), floori(z / 64.0)), []):
+		var a := Vector2(e[0], e[1])
+		var ab := Vector2(e[4], e[5]) - a
+		var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.01), 0.0, 1.0)
+		if p.distance_to(a + ab * t) < lerpf(e[3], e[7], t):
+			out = maxf(out, lerpf(e[2], e[6], t))
+	return out
 
 
 static func _hucre(i: int) -> int:

@@ -507,11 +507,13 @@ static func doryudan(js, c: Node3D, t: Node3D) -> void:
 		var t_g: Node3D = VFX.canli(t_k)
 		var p = (base - Vector3.UP * 3.0).lerp(top, k) + fd.cross(Vector3.UP) * sin(k * PI) * 0.8
 		head.global_position = p
-		var aim = (t_g.global_position if t_g and is_instance_valid(t_g) else c.global_position + fd * 15.0) - p
+		var aim = (t_g.global_position if t_g and is_instance_valid(t_g) else (c.global_position if is_instance_valid(c) else base) + fd * 15.0) - p
 		if aim.length() > 0.1:
 			head.look_at(p + aim, Vector3.UP), 0.0, 1.0, 0.7).set_ease(Tween.EASE_OUT)
 	for i in 5:
 		tw.tween_callback(func():
+			if not is_instance_valid(c):   # atan silindi: tükürme durur, baş yine yere çekilir
+				return
 			var aimp = (t.global_position + Vector3.UP if t and is_instance_valid(t) else c.global_position + fd * 18.0)
 			var dd = (aimp - head.global_position).normalized()
 			_spit(js, c, head, jaw, dd, mud))

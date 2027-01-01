@@ -60,7 +60,7 @@ static var _sarmal: ShaderMaterial
 static func sarmal() -> ShaderMaterial:
 	if _sarmal == null:
 		var sh := Shader.new()
-		sh.code = SARMAL_SH
+		sh.code = Game.sh(SARMAL_SH)
 		_sarmal = ShaderMaterial.new()
 		_sarmal.shader = sh
 		var r: Array = O.AILE["F"]

@@ -219,7 +219,7 @@ static func tas(aile = "T", firca := {}) -> ShaderMaterial:
 	if not _mat.has(key):
 		if not _mat.has("_tas"):
 			var sh := Shader.new()
-			sh.code = TAS_SH
+			sh.code = Game.sh(TAS_SH)
 			_mat["_tas"] = sh
 		var m := ShaderMaterial.new()
 		m.shader = _mat["_tas"]
@@ -239,7 +239,7 @@ static func camur(aile = "M", islak := 1.0, firca := {}) -> ShaderMaterial:
 	if not _mat.has(key):
 		if not _mat.has("_camur"):
 			var sh := Shader.new()
-			sh.code = CAMUR_SH
+			sh.code = Game.sh(CAMUR_SH)
 			_mat["_camur"] = sh
 		var m := ShaderMaterial.new()
 		m.shader = _mat["_camur"]

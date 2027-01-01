@@ -227,7 +227,7 @@ static func _flatm(key: String, col: Color, add := false) -> StandardMaterial3D:
 static func _smat(key: String, code: String) -> ShaderMaterial:
 	return _c("s_" + key, func():
 		var sh = Shader.new()
-		sh.code = code
+		sh.code = Game.sh(code)
 		var m = ShaderMaterial.new()
 		m.shader = sh
 		return m)

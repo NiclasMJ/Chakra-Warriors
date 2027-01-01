@@ -259,9 +259,9 @@ static func campfire(id: String) -> void:
 	lines.append("$talk_arent_stars_beautiful_village_i$" if night else "$talk_when_night_falls_i_have$")
 	for i in lines.size():
 		var txt = lines[i]
-		me.get_tree().create_timer(0.8 + i * 3.0).timeout.connect(func():
+		me.get_tree().create_timer(0.8 + i * 3.0).timeout.connect(Combat.if_alive([n], func():
 			if is_instance_valid(n):
-				n.say(txt, 3.0))
+				n.say(txt, 3.0)))
 	me.get_tree().create_timer(12.5).timeout.connect(func():
 		Friends.add_bond(id, 4 + (2 if night else 0))
 		Friends.log_event(f, "$talk_talked_by_campfire$")

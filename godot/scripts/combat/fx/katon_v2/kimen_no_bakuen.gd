@@ -45,7 +45,7 @@ static func _boya(ad: String) -> ShaderMaterial:
 static func _maske_mat() -> ShaderMaterial:
 	if _mm == null:
 		var sh := Shader.new()
-		sh.code = MASKE_SH
+		sh.code = Game.sh(MASKE_SH)
 		_mm = ShaderMaterial.new()
 		_mm.shader = sh
 	return _mm

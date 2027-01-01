@@ -1784,14 +1784,14 @@ void light() {
 	code = code.replace("CULLM", "cull_disabled" if two else "cull_back")
 	if OS.get_environment("PB_DBG") == "1":
 		code = code.replace("DIFFUSE_LIGHT += lc", "DIFFUSE_LIGHT += 0.0 * lc")
-	sh.code = code
+	sh.code = Game.sh(code)
 	var m := ShaderMaterial.new()
 	m.shader = sh
 	m.set_shader_parameter("HB", HB)
 	m.set_shader_parameter("FACE_T", -0.5 if face else 0.0)
 	m.set_shader_parameter("MALE", 1.0 if M else 0.0)
 	var ol := Shader.new()
-	ol.code = """
+	ol.code = Game.sh("""
 shader_type spatial;
 render_mode unshaded, cull_front;
 uniform float w = 0.0022;
@@ -1832,7 +1832,7 @@ void fragment() {
 	if (hide_box.x > -50.0 && lp.y < hide_box.x && lp.y > hide_box.y && !kp && !(armw > 0.5 && lp.y < hide_box.z)) discard;
 	ALBEDO = pow(vec3(0.16, 0.1, 0.1), vec3(2.2));
 }
-"""
+""")
 	var om := ShaderMaterial.new()
 	om.shader = ol
 	om.set_shader_parameter("w", 0.0 if OS.get_environment("PB_NOOL") == ("f" if face else "b") else outline)

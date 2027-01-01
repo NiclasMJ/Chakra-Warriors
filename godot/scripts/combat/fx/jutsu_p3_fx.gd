@@ -130,7 +130,7 @@ void fragment() {
 static func _mat(key: String, code: String) -> ShaderMaterial:
 	if not _mats.has(key):
 		var s = Shader.new()
-		s.code = code
+		s.code = Game.sh(code)
 		var m = ShaderMaterial.new()
 		m.shader = s
 		_mats[key] = m

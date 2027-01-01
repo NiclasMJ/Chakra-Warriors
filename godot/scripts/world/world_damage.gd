@@ -5,6 +5,7 @@ extends Node
 ## Evler HouseKit.Placer MultiMesh örnekleridir: kayıtla bulunur, yanar (renk kararır), yıkılınca moloz yığını + çarpışma kalır.
 ## Her şey REGEN saniye sonra (oyuncu uzaktayken) eski hâline döner; dünya kalıcı olarak harabeye dönmez.
 
+const MmSleep = preload("res://scripts/world/mm_sleep.gd")
 const FIRE := ["katon", "yoton"]   # Shakuton kavurur, Bakuton patlar (duman): ortamı tutuşturmazlar
 const WATER := ["suiton"]                      # Futton buhar/asit, Hyōton buz: su değil
 const WIND := ["fuuton"]                       # Jinton toza ayrıştırır, savurmaz
@@ -636,12 +637,14 @@ func _part_col(rec: Dictionary, part: String) -> Color:
 func _house_char(rec: Dictionary, f: float) -> void:
 	for e in rec["mm"]:
 		var c: Color = _part_col(rec, e[2])
+		MmSleep.wake(e[0], true)
 		e[0].set_instance_color(e[1], c.lerp(CHARCOAL if e[2] != "roof" else Color(0.1, 0.09, 0.09), f))
 
 
 func _house_hidden(rec: Dictionary, hidden: bool) -> void:
 	for e in rec["mm"]:
 		var xf: Transform3D = e[3]
+		MmSleep.wake(e[0], true)
 		e[0].set_instance_transform(e[1], Transform3D(xf.basis.scaled(Vector3.ONE * 0.001), xf.origin) if hidden else xf)
 	for sh in rec["shapes"]:
 		if is_instance_valid(sh):

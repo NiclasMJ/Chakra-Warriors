@@ -718,7 +718,7 @@ static var _iz_sh: Shader
 func _iz_ac(yan: int, t0: float, t1: float) -> void:
 	if _iz_sh == null:
 		_iz_sh = Shader.new()
-		_iz_sh.code = """shader_type spatial;
+		_iz_sh.code = Game.sh("""shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never, fog_disabled;
 uniform vec4 renk : source_color = vec4(1.0);
 float hd_ken(float hd_d) { float hd_w = fwidth(hd_d); return hd_w < 0.000001 ? step(0.0, hd_d) : clamp(hd_d / hd_w + 0.5, 0.0, 1.0); }
@@ -730,7 +730,7 @@ void fragment() {
 	ALBEDO = mix(renk.rgb * 1.5, vec3(1.7), clamp(ag * g * 1.4, 0.0, 1.0));
 	ALPHA = clamp(ic * ic * 0.5 * g * g + ag * g, 0.0, 1.0) * (1.0 - hd_sm(0.95, 1.0, UV.y));
 }
-"""
+""")
 	var m := ShaderMaterial.new()
 	m.shader = _iz_sh
 	m.set_shader_parameter("renk", sn.color())
@@ -801,7 +801,7 @@ static var _dl_mesh: ArrayMesh
 func _dalga(a: String, o: Vector3, f: Vector3, h: float) -> void:
 	if _dl_sh == null:
 		_dl_sh = Shader.new()
-		_dl_sh.code = """shader_type spatial;
+		_dl_sh.code = Game.sh("""shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never, fog_disabled;
 uniform vec4 renk : source_color = vec4(1.0);
 uniform float t = 0.0;
@@ -816,7 +816,7 @@ void fragment() {
 	ALBEDO = mix(renk.rgb * 1.6, vec3(1.9), clamp(ag * 1.3, 0.0, 1.0));
 	ALPHA = clamp((ag + ic * 0.75 * tel) * uc * ac * son, 0.0, 1.0);
 }
-"""
+""")
 		# kama kesitli hilal: iki kanat ağızda birleşir, geriye doğru açılır (düz halka olunca oyuncunun kamerasından çizgi kalıyordu)
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -865,7 +865,7 @@ static var _cp_mesh: ArrayMesh
 func _carpma(p: Vector3, yon: Vector3, boy: float, egim: float) -> void:
 	if _cp_sh == null:
 		_cp_sh = Shader.new()
-		_cp_sh.code = """shader_type spatial;
+		_cp_sh.code = Game.sh("""shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never, fog_disabled;
 uniform vec4 renk : source_color = vec4(1.0);
 uniform float t = 0.0;
@@ -906,7 +906,7 @@ void fragment() {
 		ALPHA = (1.0 - y) * (1.0 - t);
 	}
 }
-"""
+""")
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var rng := RandomNumberGenerator.new()

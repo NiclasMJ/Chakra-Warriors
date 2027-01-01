@@ -422,7 +422,7 @@ static func mat(tur: String, pal: Array, kw := {}) -> ShaderMaterial:
 		var m = ShaderMaterial.new()
 		m.shader = cached("sh_" + tur, func():
 			var s = Shader.new()
-			s.code = kod
+			s.code = Game.sh(kod)
 			return s)
 		for i in 3:
 			m.set_shader_parameter("c%d" % i, pal[i])

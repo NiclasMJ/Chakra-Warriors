@@ -16,7 +16,7 @@ func _ready() -> void:
 			if f.ends_with(".gltf") or f.ends_with(".glb") or f.ends_with(".png") or f.ends_with(".tres"):
 				if ResourceLoader.load_threaded_request(path, "", true) == OK:
 					_loading.append(path)
-	for path in ["res://shaders/toon.gdshader"]:
+	for path in (["res://shaders/toon.gdshader", "res://shaders/toon_palette.gdshader"] if Game.dx11 else ["res://shaders/toon.gdshader"]):
 		if ResourceLoader.load_threaded_request(path) == OK:
 			_loading.append(path)
 

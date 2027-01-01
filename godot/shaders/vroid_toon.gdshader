@@ -3,6 +3,7 @@ shader_type spatial;
 render_mode cull_back, diffuse_toon, specular_disabled;
 #include "res://shaders/hair_mask.gdshaderinc"
 #include "res://shaders/yuz_sekil.gdshaderinc"
+#include "res://shaders/yara.gdshaderinc"
 
 global uniform float g_night;
 global uniform float g_dark_night;
@@ -226,6 +227,7 @@ void fragment() {
 			if (abs(w2) < 0.2) c = mix(c, vec3(0.08, 0.04, 0.1), 0.85 * seal_marks);
 		}
 	}
+	if (yr_n > 0) c = yara_ten(c, lp);
 	ALBEDO = mix(c, vec3(1.0), hit_flash);
 	ROUGHNESS = 1.0;
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);

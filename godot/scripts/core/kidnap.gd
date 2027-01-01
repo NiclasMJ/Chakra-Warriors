@@ -267,7 +267,7 @@ static func _captive(i: int) -> void:
 		opts.append({"label": L().t("$family_interrogate$"), "cb": func(): _interrogate(r)})
 	if bool(r["ninja"]):
 		opts.append({"label": L().t("$family_persuade_them_join$"), "cb": func(): _persuade(r)})
-	opts.append({"label": L().t("$family_release$"), "cb": func(): _release(r, true)})
+	opts.append({"label": L().t("$family_set_hostage_free$"), "cb": func(): _release(r, true)})
 	var st: String = L().t("$family_ransom_letter_its_way_waiting$") if r.has("ransom") else L().t("$family_tied_up_with_rope_glaring$")
 	Hud.dialog(Lang.tf("family_hostage", {"who": nm}), st, opts)
 
@@ -472,7 +472,7 @@ static func _trackers(rec: Dictionary) -> void:
 static func _team_tick() -> void:
 	if team.is_empty():
 		return
-	var alive: Array = team.filter(func(e): return is_instance_valid(e) and not e.is_dead())
+	var alive: Array = team.filter(func(e): return not Combat.out(e))
 	if alive.is_empty():
 		team.clear()
 		Hud.msg(Lang.tf("family_stopped_team_still_yours", {"who": Lang.who(team_rec)}), Color(0.9, 0.7, 0.4), 5.0)
@@ -562,6 +562,29 @@ static func _persuade(r: Dictionary) -> void:
 		var id: String = LazyFx.g("Friends").add_person(nm, lk, int(r.get("rank", 2)), "patrol", vid, Game.player.global_position, L().t("$family_former_hostage$"))
 		LazyFx.g("Friends").all()[id]["bond"] = 30
 	Hud.dialog(nm, L().t("$family_my_village_didnt_even_come$"), [])
+
+
+## Yoldaki rehineyle konuşma: sığınağa varmadan da bırakılabilir (2026-12-31 bagz.png: kurtulmanın yolu yoktu)
+static func yolda(v: Node3D) -> void:
+	var r: Dictionary = D()["carry"]
+	if r.is_empty():
+		return
+	Hud.dialog(Lang.tf("family_hostage", {"who": String(r["name"])}), L().t("$family_let_me_go_my_village$"), [
+		{"label": L().t("$family_set_hostage_free$"), "cb": func():
+			D()["carry"] = {}
+			node = null
+			var wp = Game.profile.get("waypoint")
+			if wp is Array and wp.size() > 3 and String(wp[3]) == L().t("$family_take_hostage$"):
+				Game.profile.erase("waypoint")
+				Game.profile["track"] = ""
+			_release(r, true)
+			Game.save_soon()
+			if is_instance_valid(v):
+				v.remove_meta("captive")
+				await MissionWork.I().walk_off(v)
+				if is_instance_valid(v):
+					v.queue_free()},
+		{"label": L().t("$family_take_hostage$"), "cb": func(): _mark_home()}])
 
 
 static func _release(r: Dictionary, by_hand: bool) -> void:

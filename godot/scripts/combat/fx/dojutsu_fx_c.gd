@@ -429,7 +429,7 @@ static func _sh(key: String, code: String) -> Shader:
 	var k = "sh:" + key
 	if not _cache.has(k):
 		var s = Shader.new()
-		s.code = code.replace("NOISE", NOISE).replace("BILL", BILL)
+		s.code = Game.sh(code.replace("NOISE", NOISE).replace("BILL", BILL))
 		_cache[k] = s
 	return _cache[k]
 
@@ -2404,7 +2404,7 @@ static func kotoamatsukami_kobo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	for k in 5:
 		MsArts._later(0.45 + k * 0.28, func():
 			var n = wr.get_ref()
-			if n == null or n.is_dead() or not is_instance_valid(eye):
+			if n == null or n.is_dead() or eye == null:
 				return
 			var off = Vector3(cos(k * 2.4), 0, sin(k * 2.4)) * (1.6 if k < 4 else 0.0)
 			var hitp: Vector3 = n.global_position + off
@@ -2434,10 +2434,10 @@ static func kotoamatsukami_kobo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			_motes(hitp + Vector3.UP * 0.5, 4 + k, Color(1, 1, 1), GOLD, 0.8 + wide, 1.6, 0.6, 0.09, Color(0.45, 0.25, 0.05), 0.95)
 			_light(hitp + Vector3.UP, GOLD, 4.0 + wide * 4.0, 8.0, 0.3)
 			Sfx.play("chakra", hitp, 1.5, 0.6)
-			if MsArts._alive(c):
+			if c != null and MsArts._alive(c):
 				n.take_hit(inf.merged({"dir": Vector3.DOWN, "attacker": c}, true)))
 	MsArts._later(2.1, func():
-		if is_instance_valid(eye):
+		if eye != null:
 			var ft = eye.create_tween()
 			ft.tween_method(func(x: float): em.set_shader_parameter("fade", x), 1.0, 0.0, 0.3)
 			ft.tween_callback(eye.queue_free))

@@ -123,9 +123,18 @@ static func attack_option(v: Node) -> Array:
 	if v.interior or v.has_meta("no_hunt") or (v.display_override != "" and not v is ClanResident and not v.has_meta("friend_id") and not v.has_meta("jinchuriki_of") and not LazyFx.g("Friends").is_ninja(v)):
 		return []
 	return [{"label": "$misc_attack$", "cb": func():
-		var c = inst()
-		if c:
-			c.attack(v)}] + LazyFx.g("Kidnap").option(v)
+		if not is_instance_valid(v):
+			return
+		var f: Dictionary = LazyFx.g("Friends").all().get(String(v.get_meta("friend_id", "")), {})
+		var go := func():
+			var c = inst()
+			if c and is_instance_valid(v):
+				c.attack(v)
+		if int(f.get("bond", 0)) > 0:   # dostun: bağ kalıcı kopar, önce sor
+			var nm := String(f["name"])
+			Hud.confirm(nm, Lang.tf("misc_trusts_if_attack_they_will_become", {"x": nm}), "$misc_yes_attack$", go)
+		else:
+			go.call()}] + LazyFx.g("Kidnap").option(v)
 
 
 ## Oyuncunun vuruşu (yumruk/silah/jutsu) bir köylüye değdi: konuşmadaki "Saldır!" ile aynı suç (eskiden vuruşlar köylünün
@@ -152,7 +161,7 @@ func attack(v: Node, alarm := false) -> Enemy:   # dövüşe dönen kişinin ken
 	# köyün jinchūriki'si (kaçak alarmı, saldırı): sıradan köy ninjası olarak değil, canavarıyla gerçek jinchūriki olarak dövüşür
 	# (2026-12-09 kullanıcı: "kaçakken jinchūriki'lere saldıramıyorsun"; alarm onu canavarsız düşmana çeviriyordu)
 	if v.has_meta("jinchuriki_of"):
-		return TailedBeasts.attack_host(v)
+		return TailedBeasts.attack_host(v, alarm)
 	var at: Vector3 = v.global_position
 	var comps: Array = [] if alarm else _companions(v)   # birlikte gezenler (sohbet eşi, takım lideri / üyeleri) savaşa katılır
 	if not alarm and _village_at(at) != "":
@@ -431,6 +440,7 @@ func _process(dt: float) -> void:
 			if fid != "" and LazyFx.g("Friends").all().has(fid):
 				var f: Dictionary = LazyFx.g("Friends").all()[fid]
 				f["status"] = "öldü"
+				f["slain_by_player"] = true
 				LazyFx.g("Friends").log_event(f, "$misc_killed_them_yourself$")
 				# haber yalnız ÖLENİN köyüne yayılır (2026-12-05 Discord: Hokage Suna'ya saldırınca Konoha'daki herkes "yeminli düşman" oluyordu:
 				# her tanıdık ölümünde köy farkı gözetmeden bütün dostlar -30). Başka köyden dostlar yalnız ölenin ailesiyse küser;
@@ -456,7 +466,7 @@ func _process(dt: float) -> void:
 					Hud.msg(Lang.f("misc_news_death_spread_people_know", {"who": Lang.who(f), "who2": Game.village(fvid).get("name", fvid)}), Color(1, 0.5, 0.45), 5.0)
 			var bilindi: bool = not vc.has("gizli") and not String(vc["vid"]) == ""
 			isle(KILL_CIV if vc["civ"] else KILL, "$misc_killed_villager$" if vc["civ"] else "$misc_killed_village_ninja$", n.global_position, String(vc["vid"]), String(vc.get("ad", "")), float(vc.get("agir", 0.3)), bilindi)
-	guards = guards.filter(func(g): return is_instance_valid(g) and not g.is_dead())
+	guards = guards.filter(func(g): return not Combat.out(g))
 	# aranma puanı: köy dışında ve muhafızlar yokken yavaşça düşer
 	decay_t += 0.5
 	if decay_t >= 20.0:

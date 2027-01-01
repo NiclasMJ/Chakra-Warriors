@@ -110,7 +110,7 @@ static func _m(kod: String, ad: String, pal: Array, kw := {}, ortak := true) -> 
 		var m = ShaderMaterial.new()
 		m.shader = I.cached("chi_sh_" + ad, func():
 			var s = Shader.new()
-			s.code = kod
+			s.code = Game.sh(kod)
 			return s)
 		for i in 3:
 			m.set_shader_parameter("c%d" % i, pal[i])

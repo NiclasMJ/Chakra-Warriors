@@ -73,11 +73,12 @@ static func _merge(items: Array, part: String) -> ArrayMesh:
 	return out
 
 
+const MainWait := preload("res://scripts/core/main_wait.gd")
 static var _mx := Mutex.new()
 static func ensure(count := 70) -> void:
 	if not templates.is_empty():
 		return
-	_mx.lock()
+	MainWait.lock(_mx)
 	if templates.is_empty():
 		templates = _all(count)   # liste bitince tek seferde görünür (arka çekirdekte kurulurken yarım liste okunmasın)
 	_mx.unlock()

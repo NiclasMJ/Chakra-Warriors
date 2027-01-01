@@ -230,7 +230,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	if _c.has(key):
 		return _c[key]
 	var sh = Shader.new()
-	sh.code = code.replace("FNOISE", FutonLib.FNOISE)
+	sh.code = Game.sh(code.replace("FNOISE", FutonLib.FNOISE))
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_c[key] = m

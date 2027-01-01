@@ -136,7 +136,7 @@ static var _sh := {}
 static func _shader(tur: String) -> Shader:
 	if not _sh.has(tur):
 		var s := Shader.new()
-		s.code = (GOVDE_SH if tur == "g" else DAMAR_SH).replace("//EGRI", EGRI)
+		s.code = Game.sh((GOVDE_SH if tur == "g" else DAMAR_SH).replace("//EGRI", EGRI))
 		_sh[tur] = s
 	return _sh[tur]
 

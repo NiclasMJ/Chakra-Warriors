@@ -148,7 +148,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = code.replace("KNOISE", KatonLib.KNOISE)
+	sh.code = Game.sh(code.replace("KNOISE", KatonLib.KNOISE))
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[key] = m
@@ -972,7 +972,7 @@ static func susanoo_kaien(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			dr_can.rotate_object_local(Vector3(0, 0, 1), 0.55), 0.0, 1.0, 1.7)
 	Sfx.play("fire", c.global_position, 0.8)
 	MsArts._later(0.5, func():
-		if not is_instance_valid(sn) or not MsArts._alive(c):
+		if sn == null or c == null or not MsArts._alive(c):
 			return
 		sn.pose({"arms": Susanoo.arm(true, d * 0.95 + Vector3.UP * 0.05, d), "spine": 16.0}, 1.1, true)   # saplama
 		var rt = MsArts._tw()
@@ -981,7 +981,7 @@ static func susanoo_kaien(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var inf = MsArts._inf(c, "susanoo_kaien", 0.14, {"knock": 0.6, "kind": "heavy", "element": "katon", "burn": 3.0, "hitstop": 0.02})
 	for k in 7:
 		MsArts._later(0.62 + k * 0.12, func():
-			if not is_instance_valid(dr) or not MsArts._alive(c):
+			if dr == null or c == null or not MsArts._alive(c):
 				return
 			var ax: Vector3 = (aim.call() - dr.global_position).normalized()
 			var tip: Vector3 = dr.global_position + ax * L
@@ -999,5 +999,5 @@ static func susanoo_kaien(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				KatonLib.glow(pj, tip, 2.0 + S, FIRE_L, 0.25)
 				Sfx.play("fire", tip, 1.4, 0.5))
 	MsArts._later(1.75, func():
-		if is_instance_valid(dr):
+		if dr != null:
 			dr.queue_free())

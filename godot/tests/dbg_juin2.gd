@@ -77,7 +77,19 @@ func _ready() -> void:
 			await main.shot("ju_%d_a2" % g)
 			await _w(1.6)
 			if g == 0:
-				await main.shot("ju_%d_ucus" % g)
+				pl.global_position.y += 6.0
+				pl.start_flight("juin", {"drain": 0.0, "speed": 18.0, "dur": 20.0, "name": "Lanetli Mühür kanatları"})
+				for uu in 3:
+					await _w(0.35)
+					print("KP ucuyor %s klip %s" % [pl.is_flying(), pl.get_meta("juin_par")[0].klip])
+					await main.shot("ju_%d_ucus%d" % [g, uu])
+				pl.stop_flight()
+				await _w(1.5)
+				pl.combat.action = "guard"
+				await get_tree().create_timer(0.12).timeout
+				print("KP siper klip %s" % pl.get_meta("juin_par")[0].klip)
+				await main.shot("ju_%d_siper" % g)
+				pl.combat.action = ""
 				pl.stop_flight()
 				await _w(1.0)
 				pl.global_position = Vector3(yer.x, Game.ground_height(yer.x, yer.z) + 0.05, yer.z)

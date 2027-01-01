@@ -55,7 +55,7 @@ static func mat(ad: String) -> Material:
 			_m[ad] = k
 		else:
 			var s := Shader.new()
-			s.code = SES if ad == "ses" else KUM
+			s.code = Game.sh(SES if ad == "ses" else KUM)
 			var m := ShaderMaterial.new()
 			m.shader = s
 			_m[ad] = m

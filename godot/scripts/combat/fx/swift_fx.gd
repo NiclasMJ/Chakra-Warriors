@@ -132,7 +132,7 @@ static var _gcache := {}
 # ================================================================== malzemeler / parçacık şekilleri (kendi)
 static func _shader_mat(code: String) -> ShaderMaterial:
 	var sh = Shader.new()
-	sh.code = code
+	sh.code = Game.sh(code)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	return m
@@ -1181,7 +1181,7 @@ static func _koni_mesh() -> ArrayMesh:
 static func _koni_mat() -> ShaderMaterial:
 	if _koni_ma == null:
 		var sh = Shader.new()
-		sh.code = """
+		sh.code = Game.sh("""
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_mix, depth_draw_never, shadows_disabled;
 void fragment() {
@@ -1190,7 +1190,7 @@ void fragment() {
 	ALBEDO = mix(vec3(0.24, 0.41, 0.49), vec3(0.75, 0.92, 1.0), smoothstep(0.55, 0.0, UV.y) * 0.6 + lif * 0.4);
 	ALPHA = a * 0.85;
 }
-"""
+""")
 		_koni_ma = ShaderMaterial.new()
 		_koni_ma.shader = sh
 	return _koni_ma

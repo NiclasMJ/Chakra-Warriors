@@ -383,27 +383,27 @@ static func _sh(key: String) -> Shader:
 	var s = Shader.new()
 	match key:
 		"sweep":
-			s.code = SWEEP_SH
+			s.code = Game.sh(SWEEP_SH)
 		"sweep_add":
-			s.code = SWEEP_SH.replace("blend_mix", "blend_add")
+			s.code = Game.sh(SWEEP_SH.replace("blend_mix", "blend_add"))
 		"orb":
-			s.code = ORB_SH
+			s.code = Game.sh(ORB_SH)
 		"blood":
-			s.code = BLOOD_SH
+			s.code = Game.sh(BLOOD_SH)
 		"hull":
-			s.code = HULL_SH
+			s.code = Game.sh(HULL_SH)
 		"bloat":
-			s.code = BLOAT_SH
+			s.code = Game.sh(BLOAT_SH)
 		"seal":
-			s.code = SEAL_SH
+			s.code = Game.sh(SEAL_SH)
 		"ring":
-			s.code = RING_SH
+			s.code = Game.sh(RING_SH)
 		"pool":
-			s.code = POOL_SH
+			s.code = Game.sh(POOL_SH)
 		"mist":
-			s.code = MIST_SH
+			s.code = Game.sh(MIST_SH)
 		"vein":
-			s.code = VEIN_SH
+			s.code = Game.sh(VEIN_SH)
 	_shs[key] = s
 	return s
 

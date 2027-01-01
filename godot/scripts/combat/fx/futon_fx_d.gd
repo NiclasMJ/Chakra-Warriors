@@ -234,7 +234,7 @@ static func _smat(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = code.replace("FNOISE", FutonLib.FNOISE).replace("BILL_VERTEX", BILL_VERTEX)
+	sh.code = Game.sh(code.replace("FNOISE", FutonLib.FNOISE).replace("BILL_VERTEX", BILL_VERTEX))
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[key] = m

@@ -6,7 +6,7 @@ extends RefCounted
 
 const FIRST_M := ["Takeshi", "Jiro", "Kenji", "Haruto", "Daisuke", "Ryo", "Shota", "Yuto", "Kaito", "Isamu", "Tetsuo", "Goro", "Hideo", "Masaru", "Noboru", "Akio", "Benji", "Shin", "Toru", "Yasu"]
 const FIRST_F := ["Aiko", "Emi", "Haruka", "Kaori", "Mika", "Nanami", "Rina", "Sakiko", "Tomoe", "Yumi", "Chiyo", "Fumiko", "Hoshi", "Kiku", "Natsu", "Ume", "Midori", "Sachi", "Akane", "Rei"]
-const JOBS := ["$misc_farmer$", "$misc_fisher$", "$missions_merchant$", "$missions_blacksmith$", "$missions_potter$", "$missions_innkeeper$", "$missions_miller$", "$missions_forester$", "$friends_priest$", "$missions_healer$", "Terzi", "$missions_cook$", "$missions_old_sage$", "$missions_clerk$", "$missions_carpenter$", "$missions_beekeeper$", "$missions_tea_master$", "$missions_bridge_keeper$", "$missions_peddler$", "$missions_headman$"]
+const JOBS := ["$misc_farmer$", "$misc_fisher$", "$missions_merchant$", "$missions_blacksmith$", "$missions_potter$", "$missions_innkeeper$", "$missions_miller$", "$missions_forester$", "$friends_priest$", "$missions_healer$", "$value_tailor$", "$missions_cook$", "$missions_old_sage$", "$missions_clerk$", "$missions_carpenter$", "$missions_beekeeper$", "$missions_tea_master$", "$missions_bridge_keeper$", "$missions_peddler$", "$missions_headman$"]
 const BANDITS := ["$missions_red_rag_gang$", "$missions_black_fox_raiders$", "$missions_iron_tooth_bandits$", "$missions_broken_sword_gang$", "$missions_night_crows$", "$missions_salt_road_bandits$", "$missions_yellow_dust_gang$", "$missions_bone_masks$", "$missions_mountain_wolves$", "$missions_rusty_chain_gang$"]
 const ROGUES := ["$missions_rogue_chunin$", "$missions_ninja_for_hire$", "$missions_false_priest$", "$missions_poison_master$", "$missions_marauder_ninja$", "$missions_mercenary_swordsman$", "$missions_seal_thief$", "$missions_shadow_merchant$"]
 const BOSS_T := ["$missions_one_eye$", "$missions_red_claw$", "$missions_old_wolf$", "$skills_tai1_name$", "$missions_silent$", "$missions_snake_tongue$", "$missions_black_raven$", "$missions_gold_tooth$", "$missions_broken_nose$", "$combat_storm$"]
@@ -189,7 +189,7 @@ static func _one(here: String, r: String, rng: RandomNumberGenerator) -> Diction
 			sp.merge({"t": cp[0], "b": Lang.fmt(cp[1], gang), "n": {"C": 4, "B": 5, "A": 6, "S": 7}.get(r, 4),
 				"s1": Lang.f("missions_their_camp_must_be_near", {"rng": _rand(PLACES, rng)}), "s2": "$missions_they_wont_dare_come_around$"})
 			if r in ["B", "A", "S"]:
-				sp["boss"] = "%s %s" % [_rand(BOSS_T, rng), Lang.head(foe[1], " ")]
+				sp["boss"] = _rand(BOSS_T, rng)   # yalnız lakap: "Tek Göz Mühür" gibi yarım çete adı iki dilde de anlamsızdı
 		"escort":
 			var es: Array = _rand(ESCORT, rng)
 			var who = _name(rng)

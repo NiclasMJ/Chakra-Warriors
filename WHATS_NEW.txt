@@ -1,3 +1,81 @@
+CHAKRA WARRIORS 0.706.0 (1 January 2027)
+Changes since 0.703.0
+
+NEW
+  - Scars: losing a fight can leave a permanent scar that matches the blow (cut, burn, lightning or stitched wound). At most 5 per person. People you know can get them too. The hospital removes them for 1,500 Ryo each.
+  - Torn clothes: heavy hits tear or burn outfits. It only changes the look. Sleep at home or visit a tailor to mend them.
+  - Both can be turned off in Settings, Graphics.
+  - New Ten-Tails model.
+  - New look for wings.
+  - New open training ground in Konoha.
+  - 58 clan crests to choose from.
+  - New jutsu: Oboro Bunshin.
+  - Super jump settings and minimap zoom.
+
+FIXED
+  - Rogue ninja wear a scratched headband again, and the scratch is easier to see.
+  - The super jump message no longer keeps popping up.
+  - On the clan page you now choose which member to train, and it says why when nobody can be trained yet.
+  - Furniture and family seating inside houses.
+  - Small villages also send envoys.
+  - The door of the summit building in Tetsu.
+  - Hiraishin damage numbers.
+  - When several actions share the F key, you can choose which one you want.
+  - Aging speed, Kumogakure, rivers and terrain fixes.
+
+
+CHAKRA WARRIORS 0.703.0 (1 January 2027)
+Changes since 0.702.0
+
+FASTER TRAVEL
+  - Fast travel waits only for the area around you. Villagers and distant places settle in after the screen opens.
+  - If the place you travel to is already loaded, there is no loading screen.
+  - Villages are built faster and in smaller steps, so there is less stutter when a village appears nearby.
+  - Street lanterns are set up area by area instead of all at once, which removes a stutter near villages.
+  - Roads no longer look like grass for a moment when you arrive.
+
+GRAPHICS
+  - DirectX 11 was added for old graphics cards (Settings, "Graphics driver", restart needed). The first start can take a few minutes. MSAA and FSR are not available with it.
+  - If Vulkan and DirectX 12 both fail to start, the game tries DirectX 11 by itself.
+  - Village parts far away no longer fill graphics memory. This mostly helps 4 GB cards on DirectX 12.
+  - People too far away to be seen are no longer drawn.
+  - Brightness (50-180%) and Night brightness (50-200%) are now sliders, and you see the result while dragging. Your old choice is kept.
+  - Village parts that appeared without textures in 0.702 are fixed.
+  - Missing Shukaku and Son Goku textures were added.
+
+MISSIONS
+  - Escorts and suspects you follow walk around mountains, rocks and walls instead of through them.
+  - Footprint trails also go around obstacles.
+  - Camps, mission places and battle fronts are placed on open ground, not inside rocks.
+  - Chūnin Exam: the start point and the scroll camps are no longer placed inside a mountain.
+  - If a save was made inside a mountain, loading it moves you to open ground.
+  - An enemy who gives up the fight (for example through Izanami) counts as defeated, so missions, raids and village attacks no longer stay open forever.
+  - Talking again to someone who already rewarded you no longer gives the reward again.
+
+PEOPLE
+  - Talking to a jinchūriki in your village no longer makes them disappear.
+  - The same person no longer appears twice, for example a sensei who walks with you and also waits at the mission meeting point.
+  - When someone you know dies, they are dead everywhere: no more walking around the village with a gravestone. Their spouse and family mourn them.
+  - Betraying or attacking a friend asks for confirmation first.
+
+COMBAT
+  - Mind and body control ends properly. The target always returns to its own side, even if the user dies or two techniques overlap.
+  - Guards no longer crowd around a raider who is under mind control.
+  - A summoned tailed beast no longer stays behind after its owner is gone.
+  - Mangekyō techniques that don't match your eyes can no longer be learned and then lost.
+
+OTHER
+  - Discord: your profile can show the game, your character's name, rank and location. Turn it off with "Show on Discord" in Settings.
+  - Only one copy of the game can run at a time. A second start shows a message instead of disturbing the first one.
+  - Starting a new game in Iwagakure no longer freezes on the loading screen.
+  - Returning to the main menu during loading stops that loading properly.
+  - The save folder now has the game's current name. Old saves and settings are moved automatically.
+  - Many half-translated texts were fixed in the English version.
+  - The launcher downloads over 8 connections at once.
+
+
+========================================================================
+
 CHAKRA WARRIORS: EVERYTHING NEW SINCE THE HOTFIX VERSION
 From 0.633 (19 December 2026; 0.634 and 0.635 were launcher fixes)
 To   0.702.0 (31 December 2026)

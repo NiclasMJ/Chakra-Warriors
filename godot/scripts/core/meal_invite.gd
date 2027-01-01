@@ -41,6 +41,8 @@ static func zorluk() -> int:
 static func aclik() -> float:
 	if zorluk() == 0 or pr().is_empty():
 		return 0.0
+	if Buffs.has("tok"):   # "Tok karın" sürerken acıkılmaz (2026-12-31 oyuncu OwObi: zor ayarda / kaçakta sayaç etkiden önce doluyordu)
+		return 0.0
 	hungry()
 	var h := (Aging.clock() - float(pr()["ate_t"])) / HUNGRY * (1.6 if zorluk() == 2 else 1.0) * (1.25 if Orgs.is_rogue() else 1.0)
 	return clampf((h * (1.8 if LazyFx.g("Limbs").organ_p(pr(), "stomach") else 1.0) - 1.0) / 1.6, 0.0, 1.0)
@@ -79,6 +81,8 @@ static func _durum() -> void:
 static func hungry() -> bool:
 	if not pr().has("ate_t"):
 		pr()["ate_t"] = Aging.clock()
+	if Buffs.has("tok"):
+		return false
 	return Aging.clock() - float(pr()["ate_t"]) > HUNGRY
 
 

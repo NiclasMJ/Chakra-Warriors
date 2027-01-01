@@ -101,7 +101,7 @@ static var _sh: Shader = null
 static func yol_govde(v: Dictionary, ad: String, aile = "W", uz := 1.0, kopuk_esik := 0.6, prm := {}) -> MeshInstance3D:
 	if _sh == null:
 		_sh = Shader.new()
-		_sh.code = O.boyali(YOL_SH, true)
+		_sh.code = Game.sh(O.boyali(YOL_SH, true))
 	var m := ShaderMaterial.new()
 	m.shader = _sh
 	var r: Array = O.AILE.get(aile, O.AILE["W"]) if aile is String else aile

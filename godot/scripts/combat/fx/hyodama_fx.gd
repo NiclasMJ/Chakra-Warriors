@@ -166,7 +166,7 @@ static func erupt(who: Node3D, at: Vector3) -> void:
 	frost.mesh = qm
 	var fm := ShaderMaterial.new()
 	var fsh := Shader.new()
-	fsh.code = FROST_SH
+	fsh.code = Game.sh(FROST_SH)
 	fm.shader = fsh
 	frost.material_override = fm
 	frost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

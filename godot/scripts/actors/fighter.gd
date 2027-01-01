@@ -173,6 +173,8 @@ func take_hit(info: Dictionary) -> void:
 			apply_status("stun", 6.0)
 			Combat.popup_text(global_position + Vector3.UP * (height + 0.6), "$misc_knocked_down$", Color(1.0, 0.7, 0.5))
 	hp -= dmg
+	if self != Game.player:   # oyuncununki player_combat'ta
+		LazyFx.g("Yara").vuruldu(self, info, dmg)
 	Combat.note_jutsu_dmg(atk, info, minf(dmg, maxf(0.0, hp + dmg)))   # hasara göre bekleme (oyuncu ve AI)
 	# Shintenshin: ele geçirilmiş bedene gelen acı, bedenin dışındaki Yamanaka ruhuna da yansır (anime)
 	if has_meta("possessed_by"):

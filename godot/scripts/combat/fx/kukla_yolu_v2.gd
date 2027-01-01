@@ -469,7 +469,7 @@ static func kaen_hosha(pj, c: Node3D, t: Node3D) -> void:
 		var hm: Material = I.cached("kyl_hortum_m", func():
 			var m := ShaderMaterial.new()
 			m.shader = Shader.new()
-			m.shader.code = HORTUM_SH
+			m.shader.code = Game.sh(HORTUM_SH)
 			return m)
 		var eR := _el(pj, c, true)
 		var eL := _el(pj, c, false)

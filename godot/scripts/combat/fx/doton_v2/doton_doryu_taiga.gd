@@ -133,7 +133,7 @@ static func _zone(pos: Vector3, size: float, dur := 6.0) -> void:
 static func _nehir_mat() -> ShaderMaterial:
 	if _nmat == null:
 		var sh := Shader.new()
-		sh.code = NEHIR_SH
+		sh.code = Game.sh(NEHIR_SH)
 		_nmat = ShaderMaterial.new()
 		_nmat.shader = sh
 		var pal: Array = O.AILE["M"]

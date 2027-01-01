@@ -1279,7 +1279,7 @@ void fragment() {
 static func _isik_ipi(pj: PathJutsu, o: Vector3, end: Vector3) -> void:
 	if not _c.has("ip_mat"):
 		var sh = Shader.new()
-		sh.code = IP_SHADER
+		sh.code = Game.sh(IP_SHADER)
 		var m = ShaderMaterial.new()
 		m.shader = sh
 		_c["ip_mat"] = m

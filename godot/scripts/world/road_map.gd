@@ -44,12 +44,12 @@ func _ready() -> void:
 	_lane_mesh = MeshInstance3D.new()
 	var lm = ShaderMaterial.new()
 	lm.shader = Shader.new()
-	lm.shader.code = """shader_type spatial;
+	lm.shader.code = Game.sh("""shader_type spatial;
 render_mode unshaded, cull_disabled, blend_add, depth_draw_never, depth_test_disabled;
 void fragment() {
 	float e = 1.0 - smoothstep(0.36, 0.5, abs(UV.x - 0.5));
 	ALBEDO = vec3(COLOR.r * e, e, 0.0);   // R: toprak sokak (arazi boyar), G: çimen maskesi
-}"""
+}""")
 	_lane_mesh.material_override = lm
 	_sv.add_child(_lane_mesh)
 	# küçük harita
@@ -105,21 +105,21 @@ func _ortho_cam(sv: SubViewport, size: float) -> Camera3D:
 func _ribbon_shader(colored: bool) -> Shader:
 	var s = Shader.new()
 	if colored:
-		s.code = """shader_type spatial;
+		s.code = Game.sh("""shader_type spatial;
 render_mode unshaded, cull_disabled, blend_mix, depth_draw_never, depth_test_disabled;
 void fragment() {
 	float e = 1.0 - smoothstep(0.3, 0.5, abs(UV.x - 0.5));
 	ALBEDO = COLOR.rgb;
 	ALPHA = e * COLOR.a;
-}"""
+}""")
 	else:
-		s.code = """shader_type spatial;
+		s.code = Game.sh("""shader_type spatial;
 render_mode unshaded, cull_disabled, blend_mix, depth_draw_never, depth_test_disabled;
 void fragment() {
 	float e = 1.0 - smoothstep(0.32, 0.5, abs(UV.x - 0.5));
 	ALBEDO = vec3(1.0);
 	ALPHA = e;
-}"""
+}""")
 	return s
 
 
@@ -127,6 +127,11 @@ void fragment() {
 static func add_lane(a: Vector2, e: Vector2, half := 2.4, dirt := false) -> void:
 	lanes.append([a, e, half, dirt])
 	lanes_dirty = true
+
+
+## Bu yerin yol / çimen dokusu çizilmiş mi (değilse arazi hâlâ önceki yerin yollarını gösterir)
+func hazir(p: Vector3) -> bool:
+	return _pending == 0 and texture != null and Vector2(p.x, p.z).distance_to(center) < RECENTER + 100.0
 
 
 func _process(dt: float) -> void:

@@ -22,7 +22,7 @@ static func _tuzak_mat() -> ShaderMaterial:
 		code = code.replace("ALBEDO = col * mix(1.0, parlak, smoothstep(0.58 - w, 0.58 + w, ton));",
 			"float fr = 1.0 - abs(dot(normalize(NORMAL), normalize(VIEW)));\n\tfloat nf = 0.5 + 0.5 * sin(TIME * 2.6 + evre);\n\tif (aktif > 0.5 && fr > 0.86 - 0.1 * nf) { col = kenar * (0.8 + 0.5 * nf); }\n\tALBEDO = col;")
 		var sh := Shader.new()
-		sh.code = code
+		sh.code = Game.sh(code)
 		_tm = ShaderMaterial.new()
 		_tm.shader = sh
 		for k in 6:

@@ -1327,6 +1327,7 @@ func _awaken_mangekyo() -> bool:
 		Hud.banner("MANGEKYŌ SHARINGAN", "$eyes_pain_has_changed_eyes_forever$", Color(0.8, 0.05, 0.1))
 		Sfx.play("roar", p.global_position, 0.7, 0.5)
 		start_hatred()
+		Game.save_soon()   # uyanış hemen yazılır: dostun ölümü kayda geçip gözün geçmemesi olmasın
 	return ok
 
 
@@ -1612,10 +1613,18 @@ func _blind_tick(dt: float) -> void:
 		# 2026-12-07 körlük hızı dörtte bire indi: eski hızla biriken körlük de aynı oranda çevrilir
 		pr["ms_blind_v2"] = true
 		pr["ms_blind"] = float(pr.get("ms_blind", 0.0)) * 0.25
-	if _ems() and not Susanoo.bound(pr) and not pr.is_empty():
+	# gözsüz de Susanoo hakkı: İKİ gözle (en az biri Ebedi) tam bedene ulaşınca. Tek Mangekyō'ya nakille gelen tek Ebedi göz bu hakkı vermez
+	# (2026-12-31 oyuncu Nid: tek nakil gözle Susanoo açılıyordu). Eski kayıtta tek gözle yazılmış hak da silinir.
+	if Susanoo.bound(pr) and not pr["flags"].get("ems_susanoo_cift", false):
+		if Susanoo.goz_kademe(pr) >= 4:
+			pr["flags"]["ems_susanoo_cift"] = true
+		elif Susanoo.goz_kademe(pr) == 0 and Susanoo.tek_ms(pr):
+			pr["flags"].erase("ems_susanoo")
+	if Susanoo.goz_kademe(pr) >= 4 and not Susanoo.bound(pr) and not pr.is_empty():
 		if not pr.has("flags"):   # yeni karakterde bu bölüm henüz yok: hak hiç yazılmıyordu
 			pr["flags"] = {}
 		pr["flags"]["ems_susanoo"] = true
+		pr["flags"]["ems_susanoo_cift"] = true
 	# Ebedi Mangekyō: körlük iyileşir
 	if _ems() and blind() > 0.0:
 		pr["ms_blind"] = 0.0

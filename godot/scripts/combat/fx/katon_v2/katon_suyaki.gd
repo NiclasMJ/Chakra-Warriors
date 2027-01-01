@@ -156,7 +156,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 static func _kil_mat() -> ShaderMaterial:
 	if _kil == null:
 		var sh := Shader.new()
-		sh.code = KIL_SH
+		sh.code = Game.sh(KIL_SH)
 		_kil = ShaderMaterial.new()
 		_kil.shader = sh
 	return _kil
@@ -181,7 +181,7 @@ static func _zemin(v: Dictionary, at: Vector3, uzak: float) -> void:
 	kil.set_shader_parameter("zg", iz[1])
 	if _derz_sh == null:
 		_derz_sh = Shader.new()
-		_derz_sh.code = DERZ_SH
+		_derz_sh.code = Game.sh(DERZ_SH)
 	var dm := ShaderMaterial.new()
 	dm.shader = _derz_sh
 	dm.set_shader_parameter("zh", iz[0])

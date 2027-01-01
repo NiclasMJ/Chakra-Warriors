@@ -539,7 +539,7 @@ static func _mat(key: String, code: String, prio := 0) -> ShaderMaterial:
 	if _cache.has(k):
 		return _cache[k]
 	var sh = Shader.new()
-	sh.code = code
+	sh.code = Game.sh(code)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	m.render_priority = prio
@@ -1356,6 +1356,8 @@ static func tenseigan_gudodama_ame(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				return
 			var e = targets[k % targets.size()] if not targets.is_empty() else null
 			var from = c.global_position + Vector3.UP * 1.8 + offs[k]
+			if not is_instance_valid(e):
+				e = null   # bekleme sırasında silindi
 			var ball = _seeker_shot()
 			pj.shot(c, from, pj.aim_at(c, e, from), 30.0, ball, pj.inf(c, "tenseigan_gudodama_ame", 0.6, {"knock": 6.0, "kind": "heavy"}), e, false, 1.4, func(p, _h):
 				_seeker_impact(pj, host, p)))

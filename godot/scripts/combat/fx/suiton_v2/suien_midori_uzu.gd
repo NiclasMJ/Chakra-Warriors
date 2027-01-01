@@ -146,7 +146,7 @@ static func _gorsel(v: Dictionary, root: Node3D, R: float, dur: float, durum: Di
 	var hm: Material = I.cached("sln_huni_m", func():
 		var m := ShaderMaterial.new()
 		m.shader = Shader.new()
-		m.shader.code = HUNI_SH
+		m.shader.code = Game.sh(HUNI_SH)
 		return m)
 	var hn: MeshInstance3D = I.mi(_huni(), hm)
 	hn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

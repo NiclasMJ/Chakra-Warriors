@@ -1177,7 +1177,7 @@ static func yagai(pj, c: Node3D, t: Node3D) -> void:
 			var ms := ShaderMaterial.new()
 			ms.shader = I.cached("kapi_buk", func():
 				var s := Shader.new()
-				s.code = BUK_SH
+				s.code = Game.sh(BUK_SH)
 				return s)
 			var b := I.mi(sm, ms)
 			pj.scene_add(b, p)

@@ -1027,10 +1027,6 @@ static func creator(main: Node, state: Dictionary, on_change: Callable, on_start
 				state["ironman"] = false
 			var irc: VBoxContainer = carousel.call("Oyun Modu", "ironman", [false, true], ["Normal", "Ironman"])
 			note.call(irc, "Ironman: ölüm kalıcıdır. Karakterin ölünce kayıt silinir; yalnız yolunu devralacak bir çocuğun varsa oyun onunla sürer." if state["ironman"] else "Normal: yenilince hastanede uyanırsın.", LazyFx.g("UI").ACCENT if state["ironman"] else LazyFx.g("UI").CREAM)
-			if not state.get("yil_dk") in Aging.YIL_DK:
-				state["yil_dk"] = 80
-			var yc: VBoxContainer = carousel.call("$menus_lifespan$", "yil_dk", Aging.YIL_DK, ["$menus_1_year_per_40_minutes$", "$menus_1_year_per_60_minutes$", "$menus_1_year_per_80_minutes$"])
-			note.call(yc, {40: "$menus_fast_aging_full_life_takes_about$", 60: "$menus_medium_speed_full_life_takes_about$", 80: "$menus_slow_aging_full_life_takes_about$"}[int(state["yil_dk"])])
 			var vids = Progress.HOME_VILLAGES.keys()
 			var vc: VBoxContainer = carousel.call("Köy", "village", vids, vids.map(func(x): return Game.village(x).get("name", x)))
 			var vinfo = Progress.HOME_VILLAGES.get(state.get("village", "konoha"), {})
@@ -1288,7 +1284,7 @@ static func _tab_relations(main: Node, body: Control) -> void:
 		for k in kids:
 			var cl: Array = k.get("clans", [])
 			var mix = (Lang.f("menus_hybrid", {"clan": " × ".join(cl.map(func(c): return ClanWorld.clan_name(c)))})) if cl.size() >= 2 and cl[0] != cl[1] else ""
-			var rel = "$family_daughter$" if k["gender"] == "f" else "$family_son$"
+			var rel = LazyFx.g("FamilyTab").cocuk_yakinlik(k)   # yol çocuğa geçince evde kalan küçükler kardeş / teyze / amca
 			var kname = String(k["name"])
 			var kfid = ""
 			if k.get("grad", false):
@@ -1417,6 +1413,8 @@ static func _friends_card(main: Node, left: Control) -> void:
 		st_txt = "  •  " + LazyFx.g("Lang").t(String(LazyFx.g("Friends").JOB_NAMES.get(LazyFx.g("Friends").job_of(f), "$friends_at_home$")))
 	if LazyFx.g("BeastTransfer").holds(f, String(id)):
 		st_txt += "  •  " + LazyFx.g("Lang").t("Jinchūriki: %s") % TailedBeasts._bname(String(f["beast"]))
+	if LazyFx.g("Friends").dahi(f):
+		st_txt += "  •  " + LazyFx.g("Lang").t("$menus_prodigy$")
 	var rm = LazyFx.g("Friends").romance_of(id)
 	if rm != "":
 		st_txt += "  •  %s ♥" % LazyFx.g("Lang").t(String({"eş": "Eşin", "sevgili": "$menus_partner$", "flört": "$menus_dating$"}.get(rm, rm)))
@@ -2119,6 +2117,7 @@ const SET_DESC := {
 	"Otomatik kayıt": "$menus_saves_at_set_interval_while$",
 	"Kamera sarsıntısı": "$menus_camera_shake_hits_explosions_lower$",
 	"Kan efekti": "$menus_blood_splashes_hits$",
+	"Discord'da göster": "$menus_shows_game_characters_name_rank_location$",
 	"Ekran modu": "$menus_borderless_fullscreen_quick_switching_desktop$",
 	"Çözünürlük": "$menus_window_window_size_fullscreen_resolution$",
 	"Arayüz ölçeği": "$menus_size_menus_text_lower_small$",
@@ -2131,6 +2130,8 @@ const SET_DESC := {
 	"Yükseltme kipi": "$menus_internal_resolution_quality_67_balanced$",
 	"Anime çizgileri": "$menus_dark_outline_around_characters_objects$",
 	"Yumuşak filtre": "$menus_light_glow_soft_colour_filter$",
+	"Parlaklık": "$menus_brightness_whole_picture_day_night_indoors$",
+	"Gece aydınlığı": "$menus_how_bright_only_nights_daytime_does$",
 	"Görüş mesafesi": "$menus_how_far_away_buildings_trees$",
 	"Çimen yoğunluğu": "$menus_amount_reach_grass_around$",
 	"Kalabalık yoğunluğu": "$menus_number_people_villages_applies_immediately$",
@@ -2522,6 +2523,13 @@ static func settings(back: Callable) -> void:
 		mark.call(sl, bsb)
 		dirty.call(h, [key])
 		var hl: Label = h.get_child(h.get_child_count() - 2) if h.get_child(0) is Panel else h.get_child(0)
+		if key in ["brightness", "night_light"] and Game.world:   # sürüklerken menü saydamlaşır: arkadaki dünya görünsün
+			var see = func(on: bool) -> void:
+				bg.modulate.a = 0.35 if on else 1.0
+				bg.material.set_shader_parameter("dim", 0.0 if on else 0.42)
+				bg.material.set_shader_parameter("blur", 0.0 if on else 2.2)
+			sl.drag_started.connect(see.bind(true))
+			sl.drag_ended.connect(func(_ch): see.call(false))
 		sl.value_changed.connect(func(x):
 			s[key] = x
 			vl.text = fmt.call(x)
@@ -2530,6 +2538,8 @@ static func settings(back: Callable) -> void:
 			if key in ["master", "music"]:
 				Game.apply_audio()
 				Sfx.music_a.volume_db = linear_to_db(maxf(0.001, float(s["music"]) * 0.6))
+			if key in ["brightness", "night_light"] and Game.world and is_instance_valid(Game.world.env):
+				Game.world.env.refresh_look()   # kaydırırken hemen görünsün
 			if key == "view":   # kaydırma durunca dünyaya uygula (her adımda tüm dünyayı taramasın)
 				sl.get_tree().create_timer(0.3).timeout.connect(func():
 					if is_equal_approx(float(s["view"]), x):
@@ -2677,6 +2687,18 @@ static func settings(back: Callable) -> void:
 					Hud.msg(LazyFx.g("Lang").t("$menus_cant_write_this_location_save$"), Color(1.0, 0.45, 0.35)), true, Vector2i(sdi, sdo.size()))
 			note.call(g, "Kayıt yeri: diskin doluysa ya da kayıtların silinmesin istiyorsan başka bir sürücü seç. Mevcut kayıtların oraya kopyalanır.")
 			toggle.call(g, "Kan efekti", "blood", true)
+			choose.call(g, "$menus_minimap$", "mm_zoom", [0, 1, 2], ["Geniş", "Yakın", "$menus_very_close$"], 0)
+			if Game.player != null:   # yaşlanma hızı karaktere ait: kayıtla saklanır, istediğin an değişir (2026-12-31)
+				var yi := maxi(0, Aging.YIL_DK.find(int(Game.profile.get("yil_dk", 80))))
+				pick.call(g, "$menus_aging_speed$", ["$menus_1_year_per_40_minutes$", "$menus_1_year_per_60_minutes$", "$menus_1_year_per_80_minutes$"][yi], func(d):
+					Game.profile["yil_dk"] = Aging.YIL_DK[clampi(yi + d, 0, 2)], false, Vector2i(yi, 3))
+				note.call(g, "$menus_aging_speed_family_everyone_world_age$")
+			toggle.call(g, "$menus_super_jump_ctrl$", "super_zipla", true)
+			note.call(g, "$menus_if_turn_off_holding_ctrl_no$")
+			toggle.call(g, "$menus_leap_branches_roofs_ctrl$", "dal_atlama", true)
+			note.call(g, "$menus_if_turn_off_wont_leap_trees$")
+			if LazyFx.g("DiscordPresence").enabled():
+				toggle.call(g, "Discord'da göster", "discord", true)
 			choose.call(g, "$menus_leap_marker$", "leap_mark", [0, 1, 2], ["$menus_ring_key$", "$menus_ring_only$", "$kage_hidden$"], 0)
 			note.call(g, "$menus_leap_marker_ring_shows_where_will$")
 		"graphics":
@@ -2708,33 +2730,41 @@ static func settings(back: Callable) -> void:
 				s["ui_scale"] = scales[posmod(si + d, scales.size())]
 				Game.apply_settings(), false, Vector2i(si, scales.size()))
 			dirty.call(ur, ["ui_scale"])
+			slider.call(e, "Parlaklık", "brightness", 0.5, 1.8, 0.05, true)
+			slider.call(e, "Gece aydınlığı", "night_light", 0.5, 2.0, 0.05, true)
 			var g = _set_section(body, "monitor", "Grafik")
 			var q = int(s.get("quality", 2))
 			var q4: int = Game.quality4()
 			dirty.call(pick.call(g, "Grafik kalitesi", Game.QUALITY4_NAMES[q4], func(d): Game.set_quality4(posmod(q4 + d, 4)), false, Vector2i(q4, 4)), ["quality", "potato"])
 			toggle.call(g, "Gölgeler", "shadows", true)
-			choose.call(g, "Kenar yumuşatma", "aa", [0, 1, 2, 3], ["$menus_off$", "FXAA", "MSAA 2x", "MSAA 4x"], 2)
+			if Game.dx11:   # DirectX 11: MSAA ve FSR yok
+				var on := int(s.get("aa", 2)) > 0
+				dirty.call(pick.call(g, "Kenar yumuşatma", "FXAA" if on else "Kapalı", func(d): s["aa"] = 1 if d > 0 else 0, false, Vector2i(1 if on else 0, 2)), ["aa"])
+			else:
+				choose.call(g, "Kenar yumuşatma", "aa", [0, 1, 2, 3], ["$menus_off$", "FXAA", "MSAA 2x", "MSAA 4x"], 2)
 			toggle.call(g, "Ortam gölgesi (SSAO)", "ssao", true)
-			var upon := int(s.get("upscale", 0)) > 0
+			var upon := int(s.get("upscale", 0)) > 0 and not Game.dx11
 			var rs := [0.5, 0.6, 0.7, 0.75, 0.8, 0.9, 1.0]
 			var ri = rs.find(snappedf(float(s.get("res_scale", 1.0)), 0.05))
 			ri = rs.size() - 1 if ri < 0 else ri
 			if not upon:   # yükseltme açıkken iç çözünürlüğü yükseltme kipi belirler
 				dirty.call(pick.call(g, "Çözünürlük ölçeği", "%d%%" % roundi(rs[ri] * 100.0), func(d): s["res_scale"] = rs[clampi(ri + d, 0, rs.size() - 1)], false, Vector2i(ri, rs.size())), ["res_scale"])
-			choose.call(g, "Görüntü yükseltme", "upscale", [0, 1, 2], ["$menus_off$", "FSR 1.0", "FSR 2.2"], 0)   # çözünürlük ölçeği %100'ün altındayken keskin büyütme; FSR 2.2 kendi kenar yumuşatmasını yapar
+			if not Game.dx11:
+				choose.call(g, "Görüntü yükseltme", "upscale", [0, 1, 2], ["$menus_off$", "FSR 1.0", "FSR 2.2"], 0)   # çözünürlük ölçeği %100'ün altındayken keskin büyütme; FSR 2.2 kendi kenar yumuşatmasını yapar
 			if upon:
 				choose.call(g, "Yükseltme kipi", "up_mode", [0, 1, 2, 3, 4, 5], Game.UPSCALE_MODE_NAMES, 2)
 			toggle.call(g, "Anime çizgileri", "outline", true)
 			choose.call(g, "Saç / kumaş fiziği", "dangle_phys", [true, false], ["$menus_on_2$", "$menus_off_static$"], true)
 			note.call(g, "Saç, kıyafet eteği, alın bandı kuyruğu, pelerin gibi sarkan parçaların sallanması. Kapalıyken sabit durur; kalabalıkta işlemci yükü azalır.")
+			toggle.call(g, "$menus_scars$", "yara_izi", true)
+			note.call(g, "$menus_show_permanent_scars_left_defeats_when$")
+			toggle.call(g, "$menus_torn_clothes$", "yirtilma", true)
+			note.call(g, "$menus_hits_taken_fight_tear_burn_clothes$")
 			toggle.call(g, "Yumuşak filtre", "dreamy", false)
 			choose.call(g, "Atmosfer", "atmosphere_quality", [0, 1, 2], ["$menus_classic$", "$menus_cinematic$", "$menus_volumetric_lighting$"], 1)
 			note.call(g, "Sinematik: güneş ve uzak pus. Hacimsel ışık: gerçek ışık huzmeleri (Forward+, daha yüksek GPU yükü).")
-			choose.call(g, "$menus_brightness$", "parlaklik", [0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4], ["%80", "%90", "%100", "%110", "%120", "%130", "%140"], 1.0)
 			choose.call(g, "Gece karanlığı", "dark_night", [false, true], ["Normal", "$menus_pitch_black$"], false)
 			note.call(g, "Zifiri: gece ışık kaynaklarından uzakta neredeyse hiçbir şey görünmez.")
-			choose.call(g, "$menus_night_brightness$", "gece_isik", [0.0, 0.5, 1.0, 1.7], ["Normal", "$menus_slightly_bright$", "$menus_bright$", "$menus_very_bright$"], 0.0)
-			note.call(g, "$menus_night_brightness_raise_if_nights_too$")
 			choose.call(g, "$menus_night_lights$", "night_lights", [0, 1, 2, 3], ["Kapalı", "$menus_low$", "$beasts_medium$", "$menus_high$"], clampi(Game.quality4(), 1, 3))
 			note.call(g, "$menus_how_far_lanterns_lit_windows_light$")
 			var w = _set_section(body, "tree", "Dünya")
@@ -2753,9 +2783,9 @@ static func settings(back: Callable) -> void:
 			note.call(f, "Ekran kartı ısınıyorsa sınırı 60 ya da 45 yap: kart daha az çalışır, daha serin kalır. Menüde ve duraklatmada oyun kendiliğinden 30'a, arka plandayken 10'a iner.")
 			toggle.call(f, "FPS göster", "show_fps", false)
 			if OS.get_name() == "Windows":
-				choose.call(f, "Çizim sürücüsü", "render_driver", ["vulkan", "d3d12"], ["Vulkan", "DirectX 12"], "vulkan")
-				note.call(f, "Oyunu yeniden başlatınca geçerli olur. Oyun açılışta çöküyorsa ya da görüntü bozuluyorsa öbürünü dene (eski AMD sürücülerinde DirectX 12).")
-			if not OS.has_feature("mobile") and Game.gpu_tier() > 0:   # tümleşik kartta sürücüyü çökertiyor
+				choose.call(f, "Çizim sürücüsü", "render_driver", ["vulkan", "d3d12", "d3d11"], ["Vulkan", "DirectX 12", "DirectX 11"], "vulkan")
+				note.call(f, "$menus_takes_effect_after_restarting_game_if$")
+			if not OS.has_feature("mobile") and not Game.dx11 and Game.gpu_tier() > 0:   # tümleşik kartta sürücüyü çökertiyor
 				toggle.call(f, "Çok çekirdekli çizim (deneysel)", "render_thread", false)
 				note.call(f, "Çizimi ayrı işlemci çekirdeğinde yapar; kalabalık savaşlarda FPS artar. Oyunu yeniden başlatınca geçerli olur. Çökme ya da görüntü bozulması olursa kapat.")
 			if bool(s.get("vsync", true)):
@@ -3060,7 +3090,7 @@ static func _tab_inventory(main: Node, body: Control) -> void:
 		for nj in JC.notlar():
 			if JC.parsomen(nj) == "":
 				entries.append({"type": "item", "id": "not_" + nj, "jutsu": nj, "name": String(Data.jutsu[nj]["name"]), "count": 1, "kind": "scroll", "desc": String(Data.jutsu[nj].get("desc", ""))})
-	var sirala := ["scroll", "throw", "use", "clan", "senju", "misc", "gear"]
+	var sirala := ["scroll", "throw", "wear", "use", "clan", "senju", "misc", "gear"]
 	entries.sort_custom(func(a, b):
 		var ka := sirala.find(a["kind"]) if a["kind"] in sirala else 5
 		var kb := sirala.find(b["kind"]) if b["kind"] in sirala else 5
@@ -3070,7 +3100,7 @@ static func _tab_inventory(main: Node, body: Control) -> void:
 	var sel = {}
 	var son_bolum := ""
 	for e in entries:
-		var bad: String = {"scroll": "$menus_scrolls_practice$", "throw": "$menus_tools$", "use": "$menus_medicine$", "gear": "$menus_equipment$"}.get(e["kind"], "$menus_other$")
+		var bad: String = {"scroll": "$menus_scrolls_practice$", "throw": "$menus_tools$", "use": "$menus_medicine$", "wear": "$menus_tools$", "gear": "$menus_equipment$"}.get(e["kind"], "$menus_other$")
 		if bad != son_bolum and _inv_filter == "all":   # her bölüm kendi başlığıyla yeni satırdan başlar
 			son_bolum = bad
 			var bh = LazyFx.g("UI").label(bad, 18, LazyFx.g("UI").GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
@@ -3170,6 +3200,14 @@ static func _tab_inventory(main: Node, body: Control) -> void:
 				ninja_menu(main, "inv"), 380, "swap"))
 		elif sel["kind"] == "senju":
 			dv.add_child(LazyFx.g("UI").primary("$menus_transplant_eyes_tab$", func(): ninja_menu(main, "eyes"), 380, "eye"))
+		elif sel["kind"] == "wear":
+			var OM = load("res://scripts/combat/omori.gd")
+			var tk: bool = OM.takili(pr)
+			dv.add_child(LazyFx.g("UI").primary("$menus_unequip$" if tk else "$menus_strap$", func():
+				OM.kusan(not tk)
+				ninja_menu(main, "inv"), 380, "swap" if tk else "check"))
+			if tk:
+				dv.add_child(LazyFx.g("UI").label(Lang.tf("menus_strapped_game_drops_them_same_key", {"who": Keys.name("omori")}), 14, LazyFx.g("UI").GOOD))
 		elif sel["kind"] == "use":
 			dv.add_child(LazyFx.g("UI").primary("$menus_use$", func():
 				main.use_item(sel["id"])
@@ -3362,10 +3400,6 @@ static func _tab_wardrobe(main: Node, body: Control) -> void:
 			pr["band_wear"] = wears[i]
 			LazyFx.g("Gear").apply_look(pr)
 			refresh.call()))
-		if pr.get("flags", {}).get("rogue", false) and not pr["flags"].get("band_cizik", true):
-			dv.add_child(LazyFx.g("UI").primary("$menus_cross_out_villages_symbol$", func():
-				main.resume()
-				Orgs.band_ciz(), 380, "scroll"))
 	var list = LazyFx.g("Gear").owned_for(pr, _eq_slot)
 	if list.is_empty():
 		dv.add_child(LazyFx.g("UI").label("$menus_have_no_item_for_this$", 15, LazyFx.g("UI").MUTED))
@@ -4454,7 +4488,7 @@ static func _tab_skills(_main: Node, body: Control) -> void:
 	var how = {"ninjutsu": "$menus_by_casting_jutsu_little_even$",
 		"taijutsu": "$menus_by_landing_punches_training_dummies$", "kenjutsu": "$menus_by_landing_weapon_hits_training$",
 		"chakra": Lang.tf("menus_casting_jutsu_meditating_climbing_walls_trees", {"who": Keys.name("charge")}),
-		"dayaniklilik": "$menus_by_taking_damage_using_taijutsu$",
+		"dayaniklilik": "$menus_taking_damage_blocking_hits_using_taijutsu$",
 		"hiz": Lang.tf("menus_by_sprinting_ninja_run_evading", {"dash": Keys.name("dash")}),
 		"genjutsu": "$menus_by_casting_genjutsu_genjutsu_power$", "fuinjutsu": "$menus_by_using_sealing_techniques_fuinjutsu$", "iryo": "$menus_by_using_medical_techniques_shosen$",
 		"senjutsu": "$menus_by_using_senjutsu_techniques_senjutsu$", "kuchiyose": "$menus_by_using_summoning_techniques_summons$", "shurikenjutsu": "$menus_grows_by_throwing_kunai_shuriken$", "gizlilik": "$menus_grows_by_slipping_past_unnoticed$"}
@@ -4556,7 +4590,7 @@ static func _tab_missions(main: Node, body: Control) -> void:
 		if sqd.get("on_mission", false):
 			tv.add_child(LazyFx.g("UI").label("$menus_team_mission_with_split_up$", 13, LazyFx.g("UI").MUTED))
 		elif sqd.has("meet"):
-			tv.add_child(LazyFx.g("UI").label("$menus_meeting_point_training_ground_mission$", 13, LazyFx.g("UI").GOLD))
+			tv.add_child(LazyFx.g("UI").label("$menus_team_waiting_meeting_point_marked_map$", 13, LazyFx.g("UI").GOLD))
 		else:
 			tv.add_child(LazyFx.g("UI").button("$menus_message_teacher_ask_for_mission$", func():
 				main.resume()

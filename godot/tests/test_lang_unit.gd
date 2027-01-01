@@ -63,6 +63,11 @@ func _ready() -> void:
 	for w in ["Ten", "At", "Kazan", "Fūma Kazan", "Skin Thousand Ice Petals", "Had a daughter named Hana"]:
 		eq(Lang.t(w), w, "İngilizce / özel ad yeniden çevrilmiyor: " + w)
 	eq(Lang.t("Ayarlar\nGörevler").contains("ö"), false, "eski kayıt: çok satır")
+	# takım işi paylaşınca adım yazısındaki sayı da değişiyor (TakimIsi.num)
+	var adim := Lang.f("missions_gather", {"item": "Kunai", "n": 5})
+	eq(Lang.t(load("res://scripts/core/takim_isi.gd").num(adim, 5, 8)).contains("(8)"), true, "anahtarlı adım yazısında sayı")
+	eq(load("res://scripts/core/takim_isi.gd").num("Ot topla (5).", 5, 8), "Ot topla (8).", "düz adım yazısında sayı")
+	eq(load("res://scripts/core/one_copy.gd")._tr("misc_game_already_running").length() > 30, true, "açılış uyarısı yazı dosyasından")
 	# kayda yazılıp okunan cümle bozulmuyor
 	eq(Lang.t(String(JSON.parse_string(JSON.stringify({"a": nested}))["a"])), Lang.t(nested), "kayıttan okunan cümle")
 	# bütün anahtarlar iki dilde de temiz çözülüyor

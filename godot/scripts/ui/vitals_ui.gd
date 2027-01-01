@@ -62,7 +62,7 @@ func _init() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if _fill_shader == null:
 		_fill_shader = Shader.new()
-		_fill_shader.code = FILL_SHADER
+		_fill_shader.code = Game.sh(FILL_SHADER)
 	for kv in [["hp", HP_R], ["ck", CK_R], ["st", ST_R], ["xp", XP_R], ["kr", KR_R]]:
 		var cr := ColorRect.new()
 		var rr: Rect2 = kv[1]

@@ -596,7 +596,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(mk):
 		return _cache[mk]
 	var sh = Shader.new()
-	sh.code = code.replace("COMMON", COMMON)
+	sh.code = Game.sh(code.replace("COMMON", COMMON))
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[mk] = m

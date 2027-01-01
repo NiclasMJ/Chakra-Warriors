@@ -77,7 +77,7 @@ static func _skin(size: float) -> MeshInstance3D:
 static func _glint_mat() -> ShaderMaterial:
 	return _c("glint", func():
 		var sh = Shader.new()
-		sh.code = GLINT_SHADER
+		sh.code = Game.sh(GLINT_SHADER)
 		var m = ShaderMaterial.new()
 		m.shader = sh
 		return m)

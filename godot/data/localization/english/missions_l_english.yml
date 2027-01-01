@@ -1313,3 +1313,5 @@ l_english:
  missions_arrived_2: "ARRIVED"
  missions_talk_complete_delivery: "Talk to {display} to complete the delivery [F]"
  missions_lost_sight_child_waiting_10_s: "You lost sight of the child: {display} is waiting for you! (-10 s)"
+ missions_current_mission_hold_continues_where_left: "Your current mission is on hold: {title}. It continues where you left off once this job is done."
+ missions_where_left_off: "Where you left off"

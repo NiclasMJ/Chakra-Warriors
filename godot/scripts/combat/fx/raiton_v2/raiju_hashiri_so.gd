@@ -59,7 +59,7 @@ static var _tm: ShaderMaterial
 static func tazi_mat() -> ShaderMaterial:
 	if _tm == null:
 		var sh := Shader.new()
-		sh.code = TAZI_SH
+		sh.code = Game.sh(TAZI_SH)
 		_tm = ShaderMaterial.new()
 		_tm.shader = sh
 		var r: Array = O.AILE["D"]

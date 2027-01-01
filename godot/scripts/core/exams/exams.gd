@@ -129,8 +129,7 @@ func spawn_teammates(at: Vector3, n := 2, level := 8) -> Array:
 		get_tree().current_scene.add_child(e)
 		if e.nameplate:
 			e.nameplate.modulate = Color(0.55, 1.0, 0.6)
-		var q = at + Vector3(randf_range(-4, 4), 0, randf_range(-4, 4))
-		q.y = Game.ground_height(q.x, q.z)
+		var q = _mate_spot(at, Vector3(randf_range(-4, 4), 0, randf_range(-4, 4)))
 		e.global_position = q
 		e.home = q
 		out.append(e)
@@ -145,6 +144,15 @@ func _mate_genin(i: int) -> bool:
 	if f.is_empty():
 		return true
 	return int(f.get("rank", 0)) <= 0 and String(f.get("status", "")) == ""
+
+
+## Arkadaşın duracağı yer: açık havada kaya / ağaç / yapı içine düşmez (kaya dibinde başlayınca arkadaş kayanın içinde doğuyordu)
+func _mate_spot(at: Vector3, off: Vector3) -> Vector3:
+	var q := at + off
+	q.y = Game.ground_height(q.x, q.z)
+	if (Interiors.inst and Interiors.inst.inside != "") or absf(at.y - Game.ground_height(at.x, at.z)) > 4.0:
+		return q
+	return Missions.open_ground(q, 4.0)
 
 
 ## Takım arkadaşlarını oyuncunun yanında tut

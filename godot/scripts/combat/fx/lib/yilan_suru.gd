@@ -209,7 +209,7 @@ static func mal(pal: Array, kw := {}, ozel := false) -> ShaderMaterial:
 		var m := ShaderMaterial.new()
 		m.shader = I.cached("ysr_sh", func():
 			var s := Shader.new()
-			s.code = SH
+			s.code = Game.sh(SH)
 			return s)
 		for i in 3:
 			m.set_shader_parameter("c%d" % i, pal[i])

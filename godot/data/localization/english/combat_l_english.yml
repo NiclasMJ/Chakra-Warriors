@@ -1231,3 +1231,4 @@ l_english:
  combat_no_poisoned_enemy_nearby: "No poisoned enemy nearby"
  combat_melee_2: "melee"
  combat_reach: "reach"
+ combat_have_no_weights_ninja_tool_merchant: "You have no weights on. The ninja tool merchant sells them; put them on from Tab > Inventory."

@@ -225,7 +225,7 @@ static func _ejder_mat(taraf: int) -> ShaderMaterial:
 		return _emat[taraf]
 	if not _emat.has("_sh"):
 		var sh := Shader.new()
-		sh.code = O.boyali(EJDER_SH)
+		sh.code = Game.sh(O.boyali(EJDER_SH))
 		_emat["_sh"] = sh
 	var y := _yol(taraf)
 	var mt := ShaderMaterial.new()

@@ -103,7 +103,7 @@ static func _kaya(pj, v: Dictionary, d: Node3D, ileri: Vector3) -> void:
 	# 1) beden kaplaması (gerçek ağ, kabuk yok): ayaktan yukarı taş, sonra yalnız kıvrım gölgeleri
 	if _sh == null:
 		_sh = Shader.new()
-		_sh.code = KAPLA_SH
+		_sh.code = Game.sh(KAPLA_SH)
 	var m := ShaderMaterial.new()
 	m.shader = _sh
 	var pal: Array = O.AILE["D"]

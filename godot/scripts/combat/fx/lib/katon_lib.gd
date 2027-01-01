@@ -635,9 +635,9 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = code.replace("KNOISE", KNOISE).replace("KPAL", KPAL)
+	sh.code = Game.sh(code.replace("KNOISE", KNOISE).replace("KPAL", KPAL))
 	if STYLE >= 2:
-		sh.code = sh.code.replace("shader_type spatial;", "shader_type spatial;" + char(10) + "#define KV2" + (char(10) + "#define KV3" if STYLE == 3 else "") + (char(10) + "#define KV4" if STYLE == 4 else ""))
+		sh.code = Game.sh(sh.code.replace("shader_type spatial;", "shader_type spatial;" + char(10) + "#define KV2" + (char(10) + "#define KV3" if STYLE == 3 else "") + (char(10) + "#define KV4" if STYLE == 4 else "")))
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[key] = m
@@ -650,7 +650,7 @@ static func _mat_opq(key: String, code: String) -> ShaderMaterial:
 		return _cache[key]
 	var m: ShaderMaterial = _mat(key + "_src", code).duplicate()
 	var sh = Shader.new()
-	sh.code = m.shader.code.replace("depth_draw_never", "depth_draw_opaque").replace("shader_type spatial;", "shader_type spatial;" + char(10) + "#define KOPQ")
+	sh.code = Game.sh(m.shader.code.replace("depth_draw_never", "depth_draw_opaque").replace("shader_type spatial;", "shader_type spatial;" + char(10) + "#define KOPQ"))
 	m.shader = sh
 	_cache[key] = m
 	return m

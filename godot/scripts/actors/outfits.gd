@@ -148,7 +148,7 @@ static func roll(arch: String, village := "") -> Dictionary:
 			L["top_style"] = _p(["uzun", "yakali", "yakali_uzun", "kolsuz", "tek_kol", "ceket"])
 			L["top_pattern"] = _p([0, 0, 1, 4])
 			L["pants_style"] = _p(["ninja", "sargi", "bol", "ninja"])
-			L["band"] = V["band"].darkened(0.2); L["band_style"] = _p(["slashed", "slashed", "slashed", "neck"])
+			L["band"] = V["band"].darkened(0.2); L["band_style"] = "slashed"   # kaçağın bandı her zaman çizik
 			L["wear"] = randf_range(0.35, 0.65)
 			# eski köy yeleği, yıpranmış
 			if _ch(0.35) and V["vest"] != null:
@@ -656,7 +656,7 @@ const ROGUE_HAND := ["ss_ao_choshan", "ss_kon_osode", "ss_murasaki_kaji", "ss_fu
 	"ss_kon_kosode", "ss_kanazuchi_maedare", "ss_shima_haori", "ss_shiro_daikoto", "ss_midori_hanten",
 	"ss_akanawa_munaate", "ss_naname_munaate", "ss_uzu_haori", "ss_hai_jaketto", "ss_fuji_hansode", "ss_murasaki_tare", "ss_kon_hakama", "ss_tabi_manto"]
 ## Görünüşün kimlik kısmı (set giyilince korunur)
-const LOOK_SELF := ["gender", "hair", "hair_style", "skin", "eye", "face", "face_id", "face_cut", "face_v", "eye_art", "beard", "face_mark", "face_paint", "face_paint_col", "sac2", "sac2_c", "sac2_n", "sac2_k",
+const LOOK_SELF := ["yaralar", "gender", "hair", "hair_style", "skin", "eye", "face", "face_id", "face_cut", "face_v", "eye_art", "beard", "face_mark", "face_paint", "face_paint_col", "sac2", "sac2_c", "sac2_n", "sac2_k",
 	"keep_hair", "own_hair", "age", "years", "age_seed", "fat", "mus", "band", "band_style", "band_wear", "village", "eye_l", "eye_r", "size"]
 
 

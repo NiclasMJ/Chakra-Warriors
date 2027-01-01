@@ -104,7 +104,7 @@ static func cast(pj, c: Node3D, _t: Node3D) -> void:
 static func _perde_mat() -> ShaderMaterial:
 	if _mat == null:
 		var sh := Shader.new()
-		sh.code = PERDE_SH
+		sh.code = Game.sh(PERDE_SH)
 		_mat = ShaderMaterial.new()
 		_mat.shader = sh
 	return _mat

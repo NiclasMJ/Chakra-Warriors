@@ -55,7 +55,7 @@ static var _lm: ShaderMaterial = null
 static func _lazer() -> ShaderMaterial:
 	if _lm == null:
 		var sh := Shader.new()
-		sh.code = LAZER_SH
+		sh.code = Game.sh(LAZER_SH)
 		_lm = ShaderMaterial.new()
 		_lm.shader = sh
 	return _lm

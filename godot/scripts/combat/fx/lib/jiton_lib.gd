@@ -423,7 +423,7 @@ static func _shader(key: String, code: String) -> Shader:
 	if _cache.has(k):
 		return _cache[k]
 	var sh = Shader.new()
-	sh.code = code.replace("JNOISE", JNOISE)
+	sh.code = Game.sh(code.replace("JNOISE", JNOISE))
 	_cache[k] = sh
 	return sh
 

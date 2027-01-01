@@ -257,7 +257,7 @@ static func _flame_mat() -> ShaderMaterial:
 	if _cache.has("flame"):
 		return _cache["flame"]
 	var sh = Shader.new()
-	sh.code = FLAME_SHADER
+	sh.code = Game.sh(FLAME_SHADER)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache["flame"] = m
@@ -572,7 +572,8 @@ static func mokuton_mokujin_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> voi
 			_mokujin_hit(pj, goal, mj, right)
 			_crack_zone(goal, 3.5 * 4.0)   # eski isabet çatlağı
 			_crack_zone(goal, 14.0)
-			pj.hit(c, goal + Vector3.UP, 9.0, pj.inf(c, "mokuton_mokujin_no_jutsu", 1.4, {"knock": 20.0, "launch": 6.0, "kind": "heavy", "element": "mokuton", "hitstop": 0.12}))
+			if is_instance_valid(c):
+				pj.hit(c, goal + Vector3.UP, 9.0, pj.inf(c, "mokuton_mokujin_no_jutsu", 1.4, {"knock": 20.0, "launch": 6.0, "kind": "heavy", "element": "mokuton", "hitstop": 0.12}))
 			pj.shake(1.4))
 	tw.tween_interval(0.8)
 	tw.tween_callback(func(): mj.set_pose("stand", 0.4))
@@ -899,7 +900,7 @@ static func mokuton_mokuryu_no_jutsu(J, c: Node3D, t: Node3D) -> void:
 	var tg_k := [tg]   # kutu: kişi ölüp silinirse motor her karede hata basmasın
 	tw.tween_method(func(k: float):   # dalış
 		var tg_g = VFX.canli(tg_k)
-		var goal = (tg_g.global_position + Vector3.UP * 1.5 if tg_g and is_instance_valid(tg_g) else c.global_position + fd * 26.0)
+		var goal = tg_g.global_position + Vector3.UP * 1.5 if is_instance_valid(tg_g) else ((c.global_position if is_instance_valid(c) else base) + fd * 26.0)
 		var p = top.lerp(goal, k * k)
 		if p.distance_to(head.global_position) > 0.01:
 			head.look_at(p, Vector3.UP)
@@ -910,8 +911,9 @@ static func mokuton_mokuryu_no_jutsu(J, c: Node3D, t: Node3D) -> void:
 		ML.splinters(J, p, 6, 0.9, 10.0, {"col": DRAGON})
 		ML.chips(J, p, 18, 12.0, {"col": ML.soil_col(gq), "size": 0.5})
 		ML.dust_ring(J, gq, 2.0, 8, 1.3, 1.1)
-		Combat.hit_sphere(c, p, 4.5, J._inf(c, "mokuton_mokuryu_no_jutsu", 0.6, {"knock": 0.0}))
-		if tg and is_instance_valid(tg):
+		if is_instance_valid(c):
+			Combat.hit_sphere(c, p, 4.5, J._inf(c, "mokuton_mokuryu_no_jutsu", 0.6, {"knock": 0.0}))
+		if is_instance_valid(tg):
 			tg.apply_status("bind", 3.6)
 			Combat.popup_text(tg.global_position + Vector3.UP * 2.6, "$combat_mokuryu_wrapped_around$", Color(0.8, 0.75, 0.5))
 		if Game.world: Game.world.env.add_shake(0.8))
@@ -940,7 +942,7 @@ static func mokuton_mokuryu_no_jutsu(J, c: Node3D, t: Node3D) -> void:
 	var drain = func():
 		for k in 6:
 			J.get_tree().create_timer(k * 0.35).timeout.connect(func():
-				if not (tg and is_instance_valid(tg)) or tg.is_dead():
+				if not is_instance_valid(tg) or not is_instance_valid(c) or tg.is_dead():
 					return
 				if tg.has_method("has_status") and not tg.has_status("bind"):
 					return   # kurtuldu: ejderin dişleri boşa kapandı

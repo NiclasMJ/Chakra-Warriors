@@ -57,7 +57,7 @@ static var _sahne := {}
 static func mat() -> ShaderMaterial:
 	return I.cached("kukla_mat", func():
 		var s := Shader.new()
-		s.code = SH
+		s.code = Game.sh(SH)
 		var m := ShaderMaterial.new()
 		m.shader = s
 		return m)

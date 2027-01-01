@@ -64,7 +64,7 @@ static func _mat(light := false, alpha := 1.0, hot := false) -> ShaderMaterial:
 	if hot:
 		# derinlik yazan kopya: ekran çizgisi (outline) içindeki kaya/kaktüs kenarlarını beyaz ışığın üstüne çizmesin
 		var sh = Shader.new()
-		sh.code = m.shader.code.replace("depth_draw_opaque", "depth_draw_always")
+		sh.code = Game.sh(m.shader.code.replace("depth_draw_opaque", "depth_draw_always"))
 		m.shader = sh
 		m.set_shader_parameter("deep", Color(1.0, 0.98, 0.9))
 		m.set_shader_parameter("swirl_col", Color(1.0, 1.0, 0.95))
@@ -166,7 +166,7 @@ void fragment() {
 static func _smat(code: String, key: String) -> ShaderMaterial:
 	if not _cache.has(key):
 		var sh := Shader.new()
-		sh.code = code
+		sh.code = Game.sh(code)
 		_cache[key] = sh
 	var m := ShaderMaterial.new()
 	m.shader = _cache[key]

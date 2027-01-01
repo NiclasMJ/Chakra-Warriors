@@ -866,7 +866,7 @@ void fragment() {
 static func _sh(key: String, code: String) -> Shader:
 	if not _shaders.has(key):
 		var s = Shader.new()
-		s.code = code
+		s.code = Game.sh(code)
 		_shaders[key] = s
 	return _shaders[key]
 

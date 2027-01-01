@@ -28,6 +28,7 @@ static func members() -> Array:
 	var fs: Dictionary = _F().all()
 	o.append({"key": "me", "kind": "me", "rel": "$combat_you$", "gen": 1})
 	var seen := {}
+	var ana_baba: bool = fs.values().any(func(q): return String(q.get("kin", "")) in ["baba", "anne"])
 	for id in fs:
 		var f: Dictionary = fs[id]
 		var kin = String(f.get("kin", ""))
@@ -35,7 +36,7 @@ static func members() -> Array:
 			o.append({"key": id, "kind": "friend", "id": id, "rel": "$misc_father$" if kin == "baba" else "$family_mother$", "gen": 0, "ord": 0 if kin == "baba" else 1})
 			seen[id] = true
 		elif kin == "bakıcı":
-			o.append({"key": id, "kind": "friend", "id": id, "rel": String(f.get("title", "$friends_relative$")), "gen": 0, "ord": 2})
+			o.append({"key": id, "kind": "friend", "id": id, "rel": String(f.get("title", "$friends_relative$")), "gen": -2 if ana_baba else 0, "ord": 2})   # anne baban varken yanlarında üçüncü ebeveyn gibi durmasın
 			seen[id] = true
 		elif kin == "kardeş":
 			o.append({"key": id, "kind": "friend", "id": id, "rel": LazyFx.g("Kin").sib_word(String(f.get("look", {}).get("gender", "m")) == "f", bool(f.get("elder", false))), "gen": 1, "ord": -1})
@@ -56,19 +57,29 @@ static func members() -> Array:
 			o.append({"key": id, "kind": "friend", "id": id, "rel": Lang.cap("$friends_daughter_2$" if LazyFx.g("Lineage").fem(f) else "$friends_son_3$") if g <= 1 else LazyFx.g("Lineage").title(g, LazyFx.g("Lineage").fem(f)), "gen": g + 1})
 		elif tt == "Yeğenin":
 			o.append({"key": id, "kind": "friend", "id": id, "rel": "Yeğenin", "gen": -1})
+		elif f.get("elder_kin", false) or Lang.src(tt) in ["Kuzenin", "Akraban"]:   # büyükanne / dede, teyze, amca, kuzen
+			o.append({"key": id, "kind": "friend", "id": id, "rel": tt if tt != "" else "$friends_relative$", "gen": -2})
 	var ki := 0
 	for k in pr.get("children", []):
 		ki += 1
 		if k.get("grad", false) and _grad_fid(k) != "":
 			continue
-		o.append({"key": "kid%d" % ki, "kind": "kid", "kid": k, "rel": ("$family_adopted_child$" if k.get("adopted", false) else ("$family_daughter$" if String(k.get("gender", "m")) == "f" else "$family_son$")), "gen": 2})
+		# yol çocuğa geçince eski küçükler bu listede kalır: kardeşin senin satırında, teyze / amca uzakta (2026-12-31 duzeltsunuamk.png)
+		var kg := 1 if k.get("sib", false) else (-2 if k.has("aunt") else 2)
+		o.append({"key": "kid%d" % ki, "kind": "kid", "kid": k, "rel": cocuk_yakinlik(k), "gen": kg, "ord": -1 if kg == 1 else 0})
 	return o
 
 
 static func _grad_fid(k: Dictionary) -> String:
 	var fs: Dictionary = _F().all()
+	var no := String(k.get("kid_id", ""))
+	for id in fs:   # doğum kimliği tutuyorsa odur (yakınlığı değişse de); kimliksiz eski kayıtta ad + soydan olması
+		if no != "" and String(fs[id].get("kid_id", "")) == no:
+			return String(id)
 	for id in fs:
-		if String(fs[id].get("name", "")) == String(k.get("name", "")) and (fs[id].get("child", false) or fs[id].get("adopted", false)):
+		var f: Dictionary = fs[id]
+		if String(f.get("name", "")) == String(k.get("name", "")) and (f.get("child", false) or f.get("adopted", false) or f.get("elder_kin", false) \
+				or String(f.get("kin", "")) == "kardeş" or Lang.src(String(f.get("title", ""))) in ["Yeğenin", "Kuzenin", "Akraban"]):
 			return String(id)
 	return ""
 
@@ -149,6 +160,37 @@ static func _details(m: Dictionary) -> String:
 	return "  •  ".join(parts)
 
 
+static func _ebeveyn(m: Dictionary) -> String:
+	return String((_F().all().get(String(m.get("id", "")), {}) as Dictionary).get("parent_fid", "")) if m["kind"] == "friend" else ""
+
+
+## Çizgi grupları: anne babandan yalnız sana ve kardeşlerine (eşine değil); çocukların seninle eşinin arasından; torunlar kendi ebeveyninden
+static func _baglar(g: int, row: Array, kart: Dictionary, ust: Array) -> Array:
+	if g >= 3:
+		var gr := {}
+		for m in row:
+			var e := _ebeveyn(m)
+			if not gr.has(e):
+				gr[e] = [[kart[e]] if ust.any(func(u): return u[0] == e) else [], []]
+			gr[e][1].append(kart[String(m["key"])])
+		return gr.values()
+	var up: Array = []
+	if g == 2:
+		up.append(kart["me"])
+		var sid := String(_F().spouse_id())
+		if kart.has(sid):
+			up.append(kart[sid])
+	else:
+		var ana: Array = gens_ana(ust)
+		up = ana if not ana.is_empty() else ust.map(func(u): return u[1])
+	return [[up, row.filter(func(m): return m["rel"] != "Eşin").map(func(m): return kart[String(m["key"])])]]
+
+
+## Üst satırdaki anne ve baba kartları (yanlarındaki bakıcı akraba ortayı kaydırmasın)
+static func gens_ana(ust: Array) -> Array:
+	return ust.filter(func(u): return String((_F().all().get(u[0], {}) as Dictionary).get("kin", "")) in ["anne", "baba"]).map(func(u): return u[1])
+
+
 # ------------------------------------------------------------------ sekme
 static func build(main: Node, body: Control) -> void:
 	LazyFx.g("Lineage").repair_ages()   # torun ebeveyninden yaşlı / ebeveyniyle yaşıt görünmesin
@@ -172,50 +214,61 @@ static func build(main: Node, body: Control) -> void:
 			gens[g] = []
 		gens[g].append(m)
 	# kuşak başlıkları
-	var titles = {0: "$family_parents_2$", 1: "$family_spouse_siblings$", 2: "$family_children$", 3: "$family_grandchildren$", -1: "$family_nieces_nephews$"}
+	var titles = {0: "$family_parents_2$", 1: "$family_spouse_siblings$", 2: "$family_children$", 3: "$family_grandchildren$", -1: "$family_nieces_nephews$", -2: "$family_distant_relatives$"}
 	var order: Array = gens.keys().filter(func(g): return g >= 0)
 	order.sort()
-	var prev_n := 0
-	var prev_row: Array = []
+	var kart := {}       # kişi anahtarı -> kart
+	var ust_kart: Array = []
 	for g in order:
 		var row: Array = gens[g]
-		var links: Array = []
-		if g >= 3:
-			# 2026-12-14 kullanıcı (kocalar.png): torunlar tüm çocukların ortasından tek çizgiyle iniyordu, iki kız kardeşin ortak
-			# çocukları gibi görünüyordu: her torun gerçek ebeveyninin altına dizilir, çizgi o kartın kendisinden iner
+		if g >= 3:   # her torun gerçek ebeveyninin altına dizilir (2026-12-14 kocalar.png)
 			var pidx := {}
-			for i in prev_row.size():
-				pidx[String(prev_row[i]["key"])] = i
+			for i in ust_kart.size():
+				pidx[ust_kart[i][0]] = i
 			for m in row:
-				var pf = String((_F().all().get(String(m.get("id", "")), {}) as Dictionary).get("parent_fid", "")) if m["kind"] == "friend" else ""
-				m["pi"] = int(pidx.get(pf, -1))
+				m["pi"] = int(pidx.get(_ebeveyn(m), -1))
 			row.sort_custom(func(a, b): return int(a["pi"]) < int(b["pi"]) if int(a["pi"]) != int(b["pi"]) else String(a["key"]) < String(b["key"]))
-			for i in row.size():
-				links.append([int(row[i]["pi"]), i])
 		else:
 			row.sort_custom(func(a, b): return int(a.get("ord", 0)) < int(b.get("ord", 0)))
-		if prev_n > 0:
-			tree.add_child(_connector(prev_n, row.size()) if links.is_empty() else _connector_links(prev_n, row.size(), links))
-		tree.add_child(_U().label(titles.get(g, Lang.f("family_generation", {"n": (g - 1)})) if g <= 3 else Lang.tf("family_generation_descendants", {"n": (g - 2)}), 13, PINK, HORIZONTAL_ALIGNMENT_CENTER, true))
 		var hr = _U().hbox(12)
 		hr.alignment = BoxContainer.ALIGNMENT_CENTER
-		tree.add_child(hr)
+		var bu: Array = []
+		var es_gecti := false
 		for i in row.size():
 			var m: Dictionary = row[i]
 			if g == 1 and m["kind"] == "friend" and m["rel"] == "Eşin":
 				var heart = _U().label("♥", 30, PINK, HORIZONTAL_ALIGNMENT_CENTER)
 				heart.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 				hr.add_child(heart)
-			hr.add_child(_card(main, m))
-		prev_n = row.size()
-		prev_row = row
-	if gens.has(-1):
-		tree.add_child(_U().spacer(0, 14, false))
-		tree.add_child(_U().label(titles[-1], 13, PINK, HORIZONTAL_ALIGNMENT_CENTER, true))
-		var hr2 = _U().hbox(12)
-		hr2.alignment = BoxContainer.ALIGNMENT_CENTER
+				es_gecti = true
+			elif g == 1 and m["kind"] == "me" and i > 0:
+				hr.add_child(_U().spacer(56, 0, false))   # kardeşlerin senden ayrı durur: eş gibi görünmesin
+			var kc := _card(main, m)
+			hr.add_child(kc)
+			kart[String(m["key"])] = kc
+			bu.append([String(m["key"]), kc])
+		if not ust_kart.is_empty():
+			tree.add_child(_cizgi(_baglar(g, row, kart, ust_kart)))
+		var bas: String = titles.get(g, Lang.f("family_generation", {"n": (g - 1)})) if g <= 3 else Lang.tf("family_generation_descendants", {"n": (g - 2)})
+		if g == 1:
+			var kar := row.any(func(x): return Lang.src(String(x["rel"])) == "Kardeşin")
+			bas = titles[1] if kar and es_gecti else ("$family_siblings$" if kar else ("$family_spouse_4$" if es_gecti else "$family_you$"))
+		tree.add_child(_U().label(bas, 13, PINK, HORIZONTAL_ALIGNMENT_CENTER, true))
+		tree.add_child(hr)
+		ust_kart = bu
+	# yan kollar ağacın dışında, altta ayrı: çizgiyle bağlanmaz
+	for yk in [-1, -2]:
+		if not gens.has(yk):
+			continue
+		tree.add_child(_U().spacer(0, 46, false))
+		tree.add_child(_U().label(titles[yk], 13, _U().MUTED, HORIZONTAL_ALIGNMENT_CENTER, true))
+		var hr2 = HFlowContainer.new()
+		hr2.alignment = FlowContainer.ALIGNMENT_CENTER
+		hr2.add_theme_constant_override("h_separation", 12)
+		hr2.add_theme_constant_override("v_separation", 12)
+		hr2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tree.add_child(hr2)
-		for m in gens[-1]:
+		for m in gens[yk]:
 			hr2.add_child(_card(main, m))
 	if float(Game.profile.get("baby_due", 0.0)) > 0.0:
 		tree.add_child(_U().label("$family_baby_way$", 14, PINK, HORIZONTAL_ALIGNMENT_CENTER))
@@ -228,56 +281,47 @@ static func build(main: Node, body: Control) -> void:
 	h.add_child(_detail(main, sel))
 
 
-## İki kuşak arası çizgi: üst kuşağın ortasından aşağı, alt kuşağın kartlarına yayılan yatay kol
-static func _connector(n_up: int, n_down: int) -> Control:
-	var c = Control.new()
-	c.custom_minimum_size = Vector2(0, 26)
-	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	c.draw.connect(func():
-		var cx = c.size.x * 0.5
-		var col = Color(PINK, 0.55)
-		var span = maxf(0.0, (n_down - 1) * (CARD_W + 12.0) * 0.5)
-		c.draw_line(Vector2(cx, 0), Vector2(cx, 13), col, 2.0)
-		c.draw_line(Vector2(cx - span, 13), Vector2(cx + span, 13), col, 2.0)
-		for i in n_down:
-			var x = cx - span + i * (CARD_W + 12.0) if n_down > 1 else cx
-			c.draw_line(Vector2(x, 13), Vector2(x, 26), col, 2.0))
-	return c
+## Çocuk listesindeki kişinin sana gerçek yakınlığı. Yol çocuğa geçince evde kalan küçükler aynı listede durur:
+## onlar artık kardeşin ya da teyzen / amcandır, çocuğun değil
+static func cocuk_yakinlik(k: Dictionary) -> String:
+	var fem := String(k.get("gender", "m")) == "f"
+	if k.get("sib", false):
+		return "$friends_your_sister$" if fem else "$friends_your_brother$"
+	if k.has("aunt"):
+		match String(k["aunt"]):
+			"anne": return "$friends_aunt$" if fem else "$friends_uncle$"
+			"baba": return "$friends_aunt_2$" if fem else "$friends_uncle_2$"
+		return "$friends_relative$"
+	if k.get("adopted", false):
+		return "$family_adopted_child$"
+	return "$family_daughter$" if fem else "$family_son$"
 
 
-## Ebeveyn → çocuk çizgileri: her ebeveyn kartının altından kendi çocuklarının kartlarına (ebeveyni bilinmeyen: ortadan)
-static func _connector_links(n_up: int, n_down: int, links: Array) -> Control:
+## İki kuşak arası çizgiler. gruplar: [[ebeveyn kartları], [çocuk kartları]] — her grup kendi ebeveynlerinin ortasından iner.
+## Yerler kartların kendisinden okunur: çizgi yanlış kişinin altından çıkmaz
+static func _cizgi(gruplar: Array) -> Control:
 	var c = Control.new()
 	c.custom_minimum_size = Vector2(0, 30)
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	c.draw.connect(func():
-		var cx = c.size.x * 0.5
 		var col = Color(PINK, 0.55)
-		var step = CARD_W + 12.0
-		var up0 = cx - (n_up - 1) * step * 0.5
-		var dn0 = cx - (n_down - 1) * step * 0.5
-		var groups := {}
-		for l in links:
-			var pi = int(l[0])
-			if not groups.has(pi):
-				groups[pi] = []
-			groups[pi].append(up0 + pi * step if pi >= 0 else cx)
-			groups[pi].append(dn0 + int(l[1]) * step)
 		var lane := 0
-		for pi in groups:
-			var xs: Array = groups[pi]
-			var px: float = xs[0]
-			var kids: Array = []
-			for q in range(1, xs.size(), 2):
-				kids.append(xs[q])
-			var y = 10.0 + (lane % 3) * 4.0   # yan yana ailelerin yatay kolları üst üste binmesin
+		for g in gruplar:
+			var orta = func(k: Control) -> float: return (c.get_global_transform().affine_inverse() * (k.get_global_transform() * (k.size * 0.5))).x   # arayüz ölçeği karışmasın
+			var ust: Array = (g[0] as Array).filter(func(k): return is_instance_valid(k)).map(orta)
+			var alt: Array = (g[1] as Array).filter(func(k): return is_instance_valid(k)).map(orta)
+			if alt.is_empty():
+				continue
+			var px: float = c.size.x * 0.5 if ust.is_empty() else (float(ust.min()) + float(ust.max())) * 0.5
+			var y = 10.0 + (lane % 3) * 5.0   # yan yana ailelerin yatay kolları üst üste binmesin
 			lane += 1
-			var lo = minf(px, kids.min())
-			var hi = maxf(px, kids.max())
 			c.draw_line(Vector2(px, 0), Vector2(px, y), col, 2.0)
-			c.draw_line(Vector2(lo, y), Vector2(hi, y), col, 2.0)
-			for kx in kids:
+			c.draw_line(Vector2(minf(px, alt.min()), y), Vector2(maxf(px, alt.max()), y), col, 2.0)
+			for kx in alt:
 				c.draw_line(Vector2(kx, y), Vector2(kx, 30), col, 2.0))
+	for g in gruplar:
+		for k in g[0] + g[1]:
+			(k as Control).item_rect_changed.connect(c.queue_redraw)
 	return c
 
 

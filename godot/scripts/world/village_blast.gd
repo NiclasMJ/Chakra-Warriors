@@ -4,6 +4,7 @@ extends RefCounted
 ## karolarından MeshCut ile çıkarılır. strip() örnekli evlerin uzak kabuğunu ve üstündeki süsleri de aynı yolla kaldırır.
 
 const MC = preload("res://scripts/world/mesh_cut.gd")
+const MmSleep = preload("res://scripts/world/mm_sleep.gd")
 const SAN = preload("res://scripts/world/santiye.gd")
 const COKUS = preload("res://scripts/world/cokus.gd")
 const CELL := 64.0
@@ -178,6 +179,7 @@ static func strip(root: Node, feet: Array, skip_mm: Dictionary) -> Dictionary:
 			var mm: MultiMesh = mn.multimesh
 			if mm.transform_format != MultiMesh.TRANSFORM_3D or mm.mesh == null:
 				continue
+			MmSleep.wake(mm, true)
 			var xs: Array = _xforms(mm)
 			var gt: Transform3D = mn.global_transform
 			for i in mini(xs.size(), mm.instance_count):

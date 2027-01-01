@@ -163,6 +163,8 @@ static func _player_in(vid: String, k := 1.15) -> bool:
 static func tick(dt: float) -> void:
 	if Game.profile.is_empty() or Game.player == null:
 		return
+	if not live.is_empty() and not is_same(live.get("prof"), Game.profile):
+		live = {}   # menüye dönülüp kayıt açıldı: eski sahnenin olayı yeni kayda taşınmaz (silinmiş saldıran "öldürüldü" sayılıyordu)
 	if not live.is_empty():
 		_live_tick(dt)
 		return
@@ -330,7 +332,7 @@ static func _live(p: Dictionary, pl: Dictionary) -> void:
 	inward = inward.normalized() if inward.length() > 1.0 else Vector3.FORWARD
 	var zone = _add_ruin(vid, at + inward * 45.0, 42.0, String(p["name"]), true)
 	zone["r_max"] = clampf(power(p) * 0.36, 70.0, 150.0)
-	live = {"who": String(p["id"]), "vid": vid, "plan": pl.duplicate(), "e": null, "allies": [], "t": 0.0, "zone": zone, "grow_t": 22.0, "max_r": float(zone["r_max"]), "in": inward, "at": at, "on": false}
+	live = {"prof": Game.profile, "who": String(p["id"]), "vid": vid, "plan": pl.duplicate(), "e": null, "allies": [], "t": 0.0, "zone": zone, "grow_t": 22.0, "max_r": float(zone["r_max"]), "in": inward, "at": at, "on": false}
 	Game.profile["waypoint"] = [at.x, at.y, at.z, "Olay: Köy Saldırısı"]
 	Game.profile["track"] = "waypoint"
 	if Game.world and Game.world.env:
@@ -389,7 +391,10 @@ static func _enter() -> void:
 static func _live_tick(dt: float) -> void:
 	live["t"] = float(live["t"]) + dt
 	# yıkım saldıranla birlikte büyür (oyuncu görse de görmese de)
-	live["grow_t"] = float(live["grow_t"]) - dt
+	var e = live["e"]
+	var swayed: bool = bool(live["on"]) and not Combat.out(e) and String(e.team) != "enemy"   # zihni ele geçirildi: saldırı durur
+	if not swayed:
+		live["grow_t"] = float(live["grow_t"]) - dt
 	if float(live["grow_t"]) <= 0.0:
 		live["grow_t"] = 22.0
 		var z: Dictionary = live["zone"]
@@ -404,7 +409,7 @@ static func _live_tick(dt: float) -> void:
 		elif float(live["t"]) > FAR_MAX or not _player_in(String(live["vid"]), 1.6):
 			_live_end("away")
 		return
-	var e = live["e"]
+	_kage_watch()
 	if not is_instance_valid(e) or e.is_dead():
 		_live_end("dead")
 		return
@@ -412,6 +417,15 @@ static func _live_tick(dt: float) -> void:
 		_live_end("away")
 		return
 	var allies: Array = (live["allies"] as Array).filter(func(d): return is_instance_valid(d) and not d.is_dead())
+	if swayed:
+		# savunanlar ele geçirilmiş saldıranın başına yığılmaz: süre bitene dek kendi yerlerinde bekler
+		for d in allies:
+			if d.target != null and is_instance_valid(d.target) and d.target == e:
+				d.target = null
+				d.state = "idle"
+			d.home = d.global_position
+			d.wander_to = d.global_position
+		return
 	# savunanlar boşta beklemez; saldıran da en yakın savunana / oyuncuya döner
 	for d in allies:
 		if d.target != null and is_instance_valid(d.target) and not d.target.is_dead():
@@ -476,7 +490,7 @@ static func _bomb_hideout(e: Node3D, at: Vector3) -> void:
 	Hud.banner(Lang.t("$world_building_collapsing$"), Lang.tf("world_hurled_tailed_beast_ball_at" if bijuu else "world_brought_down_building_were_hiding", {"who": nm}), Color(1.0, 0.3, 0.25))
 	Interiors.inst.exit()
 	var pl = Game.player
-	pl.get_tree().create_timer(1.15).timeout.connect(func():
+	pl.get_tree().create_timer(1.15).timeout.connect(Combat.if_alive([pl], func():
 		if pl == null or not is_instance_valid(pl) or pl.is_dead():
 			return
 		if bijuu:
@@ -487,7 +501,7 @@ static func _bomb_hideout(e: Node3D, at: Vector3) -> void:
 		pl.take_hit({"dmg": pl.max_hp * (0.45 if bijuu else 0.25), "attacker": e if is_instance_valid(e) else null, "kind": "heavy", "knock": 26.0, "launch": 10.0})
 		if is_instance_valid(e):
 			e.target = pl
-			e.state = "chase")
+			e.state = "chase"))
 
 
 ## Saldıran kapıda kalmaz (2026-12-06 Discord iyifiqirovic.png): dövüşmediği anlarda köyün merkezine doğru yürür, yıkım izi
@@ -521,12 +535,6 @@ static func _march(dt: float, e: Node3D) -> void:
 		tr.append(nz)
 		if Game.world and Game.world.env and e.global_position.distance_to(Game.player.global_position) < 250.0:
 			Game.world.env.add_shake(0.5)
-	# Kage savunmada düştü mü
-	var kg = live.get("kage")
-	if not bool(live.get("kage_dead", false)) and live.has("kage") and (not is_instance_valid(kg) or kg.is_dead()):   # silinmiş nesne null'a eşit görünür
-		live["kage_dead"] = true
-		Kage.kage_killed(vid, false)
-		Hud.banner(Lang.t("$world_kage_has_fallen$"), Lang.t("$world_villages_kage_died_its_defense$"), Color(1.0, 0.35, 0.3))
 	if to.length() < vr * 0.18:
 		live["center_t"] = float(live.get("center_t", 0.0)) + dt
 		if bool(live.get("kage_dead", false)) and float(live["center_t"]) > CENTER_HOLD and not (Kage.is_kage() and vid == Progress.home()) and not VF.down(vid):
@@ -551,6 +559,24 @@ static func _march(dt: float, e: Node3D) -> void:
 			if vid != Progress.home():
 				_announce(vid, Lang.f("world_has_fallen_2", {"village": WorldPeople.vname(vid).to_upper()}), Lang.f("world_reached_square_razed_village", {"who": nm, "village": WorldPeople.vname(vid)}))
 			D()["next"] = Aging.clock() + GAP * randf_range(0.8, 1.4)
+
+
+## Kage savunmada düştü mü (saldıran aynı anda ölse / savaşı bıraksa da kayda geçer)
+static func _kage_watch() -> void:
+	var vid := String(live["vid"])
+	var kg = live.get("kage")
+	if not bool(live.get("kage_dead", false)) and live.has("kage") and (not is_instance_valid(kg) or kg.is_dead()):   # silinmiş nesne null'a eşit görünür
+		live["kage_dead"] = true
+		Kage.kage_killed(vid, false)
+		Hud.banner(Lang.t("$world_kage_has_fallen$"), Lang.t("$world_villages_kage_died_its_defense$"), Color(1.0, 0.35, 0.3))
+
+
+## Saldıran savaşı kalıcı bıraktı (Izanami): ölmez, köy yıkılmaz; hırsından vazgeçer, bir daha köylere yürümez
+static func on_give_up(e: Node) -> void:
+	if live.is_empty() or not is_same(live.get("e"), e):
+		return
+	_kage_watch()
+	_live_end("yield")
 
 
 ## Oyuncu canlı sahnede yenildi: saldırı onsuz sürer ve güçlere göre biter
@@ -584,6 +610,17 @@ static func _live_end(kind: String) -> void:
 			be["status"] = "dead"
 		Missions._rep(vid, 40)
 		_announce(vid, "$world_village_saved$", Lang.f("world_was_killed_while_attacking_destroyed", {"who": String(p.get("name", "$world_attacker$")), "village": WorldPeople.vname(vid)}))
+		D()["next"] = Aging.clock() + GAP * randf_range(0.8, 1.4)
+		return
+	if kind == "yield":   # kişi birazdan kendisi çekilir (Combat.give_up)
+		if not p.is_empty() and WorldPeople.alive(p):
+			for id in WorldAmbition.ctrl_of(p):
+				WorldAmbition._bs()[id].erase("ctrl_by")
+			p.erase("amb")
+			p["at_peace"] = true
+			WorldPeople.log_event(p, Lang.f("world_accepted_their_fate_gave_up_fight", {"village": WorldPeople.vname(vid)}))
+		Missions._rep(vid, 40)
+		_announce(vid, "$world_village_saved$", Lang.f("world_gave_up_fight_while_attacking_destroyed", {"who": String(p.get("name", "$world_attacker$")), "village": WorldPeople.vname(vid)}))
 		D()["next"] = Aging.clock() + GAP * randf_range(0.8, 1.4)
 		return
 	if e != null and is_instance_valid(e):

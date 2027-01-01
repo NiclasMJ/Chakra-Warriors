@@ -1,6 +1,6 @@
 extends RefCounted
 ## KAYITLAR (2026-12-25 kullanıcı: "3 taneye zorlama milleti, adam gibi bişey yap"): istediğin kadar karakter. Her karakterin kaydı
-## kayit_<no>.json; yanında küçük özet (liste büyük kaydı okumadan açılsın), yüz portresi ve son 5 geri dönüş noktası.
+## save_<no>.json; yanında küçük özet (liste büyük kaydı okumadan açılsın), yüz portresi ve son 5 geri dönüş noktası.
 ## Kayıt dosyasının biçimi ve yeri değişmedi: eski kayıtlar aynen listeye gelir.
 const YEDEK_SAYI := 5
 const YEDEK_ARA := 600   # sn: iki geri dönüş noktası arası en az
@@ -20,9 +20,9 @@ static func numaralar(dizin := "") -> Array:
 		return []
 	var out: Array = []
 	for f in d.get_files():
-		if not f.begins_with("kayit_") or not (f.ends_with(".json") or f.ends_with(".json.bak")):
+		if not f.begins_with("save_") or not (f.ends_with(".json") or f.ends_with(".json.bak")):
 			continue
-		var n := f.trim_prefix("kayit_").trim_suffix(".bak").trim_suffix(".json")
+		var n := f.trim_prefix("save_").trim_suffix(".bak").trim_suffix(".json")
 		if n.is_valid_int() and not int(n) in out:
 			out.append(int(n))
 	out.sort()
@@ -55,11 +55,11 @@ static func son_oynanan() -> Dictionary:
 
 
 static func _yan(no: int, uz: String) -> String:
-	return "%s/kayit_%d.%s" % [_dizin(), no, uz]
+	return "%s/save_%d.%s" % [_dizin(), no, uz]
 
 
 static func _yedek_dizin(no: int, dizin := "") -> String:
-	return "%s/yedek/kayit_%d" % [dizin if dizin != "" else _dizin(), no]
+	return "%s/yedek/save_%d" % [dizin if dizin != "" else _dizin(), no]
 
 
 static func _ozetle(d: Dictionary) -> Dictionary:
@@ -234,7 +234,7 @@ static func yan_sil(no: int) -> void:
 ## Kayıt yeri değişince yan dosyalar da gider (eskiler yerinde kalır)
 static func yan_tasi(no: int, eski: String, yeni: String) -> void:
 	for u in ["ozet", "png"]:
-		var fn := "kayit_%d.%s" % [no, u]
+		var fn := "save_%d.%s" % [no, u]
 		if FileAccess.file_exists(eski.path_join(fn)):
 			DirAccess.copy_absolute(eski.path_join(fn), yeni.path_join(fn))
 	var a := _yedek_dizin(no, eski)

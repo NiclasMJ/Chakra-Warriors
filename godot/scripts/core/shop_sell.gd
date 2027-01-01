@@ -35,7 +35,7 @@ static func _gear_cat(id: String) -> String:
 
 
 static func _item_cat(it: Dictionary) -> String:
-	return {"throw": "weapon", "use": "general", "scroll": "scroll"}.get(String(it.get("kind", "")), "misc")
+	return {"throw": "weapon", "wear": "weapon", "use": "general", "scroll": "scroll"}.get(String(it.get("kind", "")), "misc")
 
 
 ## Ekipmanın satılamama nedeni (kopya sayısından bağımsız); satılabilirse ""
@@ -58,6 +58,8 @@ static func item_block(id: String, buyer: String) -> String:
 	var k = String(it.get("kind", ""))
 	if k == "quest":
 		return "$misc_quest_item_cant_be_sold$"
+	if id == "omori" and bool(Game.profile.get("omori_takili", false)):
+		return "$misc_youre_wearing_take_off_inventory_first$"
 	if k == "clan":
 		return "$misc_clan_secret_never_sold_outsiders$"
 	if LazyFx.g("Stats").unlimited(id):

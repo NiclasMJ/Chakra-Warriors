@@ -378,7 +378,7 @@ void fragment() {
 static func _shader(key: String, code: String) -> Shader:
 	if not _sh.has(key):
 		var s := Shader.new()
-		s.code = code
+		s.code = Game.sh(code)
 		_sh[key] = s
 	return _sh[key]
 
@@ -1226,7 +1226,7 @@ static func _materialize(pj: PathJutsu, _sm: Node3D, g: Vector3) -> void:
 ## taşır, ardında burgu iz bırakır; çarpınca 6 kat büyür, yerde dairesel oyuk ve teğetsel savrulan taşlar.
 static func rasengan_uzuhiko(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 0.8)
-	var tt: Node3D = pj.tg(c, t, 26.0)
+	var tt_w = Combat.weak(pj.tg(c, t, 26.0))
 	var ba: Node3D = pj.bone_attach(c, "RightHand")
 	if ba:
 		var hb := _ras_ball(0.25, false)
@@ -1239,6 +1239,7 @@ static func rasengan_uzuhiko(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.after(0.4, func() -> void:
 		if not pj.live(c):
 			return
+		var tt: Node3D = tt_w.get_ref()
 		var from: Vector3 = pj.hand_pos(c, true)
 		var r := _ras_ball(0.25, true)
 		var pr: Projectile = pj.shot(c, from, pj.aim_at(c, tt, from), 34.0, r, pj.inf(c, "rasengan_uzuhiko", 1.8, {"knock": 18.0, "launch": 4.0, "kind": "heavy"}), tt, false, 1.4, func(p: Vector3, _h) -> void:

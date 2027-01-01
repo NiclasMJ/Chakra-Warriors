@@ -313,7 +313,7 @@ static func _shader(key0: String, code: String) -> Shader:
 	if _cache.has(key):
 		return _cache[key]
 	var s = Shader.new()
-	s.code = code.replace("//LV", LION_V).replace("NOISE", NOISE).replace("//BB", BBV)
+	s.code = Game.sh(code.replace("//LV", LION_V).replace("NOISE", NOISE).replace("//BB", BBV))
 	_cache[key] = s
 	return s
 
@@ -1726,11 +1726,13 @@ static func _lion(pj: PathJutsu, c: Node3D, bone: String, dur: float) -> void:
 	m.skel.add_child(ba_e)
 	var root = Node3D.new()
 	_put(pj, root, c.global_position)
+	var ba_h_w = weakref(ba_h)
+	var ba_e_w = weakref(ba_e)
 	root.tree_exiting.connect(func():
-		if is_instance_valid(ba_h):
-			ba_h.queue_free()
-		if is_instance_valid(ba_e):
-			ba_e.queue_free())
+		for w in [ba_h_w, ba_e_w]:
+			var ba = w.get_ref()
+			if is_instance_valid(ba):
+				ba.queue_free())
 	var mat = _cache.get("mat:lion2")
 	if mat == null:
 		mat = ShaderMaterial.new()

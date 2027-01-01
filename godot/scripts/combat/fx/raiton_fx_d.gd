@@ -104,7 +104,7 @@ void fragment() {
 static func _shader(key: String, mode: String, body: String) -> Shader:
 	if not _shc.has(key):
 		var s = Shader.new()
-		s.code = "shader_type spatial;\n" + mode + "\n" + L.SH_NOISE + "\n" + body
+		s.code = Game.sh("shader_type spatial;\n" + mode + "\n" + L.SH_NOISE + "\n" + body)
 		_shc[key] = s
 	return _shc[key]
 

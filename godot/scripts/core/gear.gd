@@ -288,7 +288,7 @@ const SETS := {
 	"set_kiri_kunoichi": {"feet": "yalin", "name": "Kiri Kunoichi Shōzoku", "slot": "set", "price": 1200, "rank": 2, "village": "kiri", "sex": "f", "desc": "$gear_vertically_striped_olive_tunic_kiri$",
 		"stats": {"def": 9, "speed": 0.04, "melee": 0.04}, "c1": Color(0.42, 0.38, 0.22), "c2": Color(0.42, 0.38, 0.22),
 		"parts": [["sandalet", Color(0.1, 0.1, 0.12), Color(0.92, 0.92, 0.9)]]},
-	"set_kiri_atki": {"feet": "yalin", "name": "Kiri Atki Shōzoku", "slot": "set", "price": 1500, "rank": 3, "village": "kiri", "desc": "$gear_plain_light_top_thick_scarf$",
+	"set_kiri_atki": {"feet": "yalin", "name": "Kiri Erimaki Shōzoku", "slot": "set", "price": 1500, "rank": 3, "village": "kiri", "desc": "$gear_plain_light_top_thick_scarf$",
 		"stats": {"def": 11, "chakra": 35, "hp": 20}, "c1": Color(0.5, 0.54, 0.6), "c2": Color(0.5, 0.54, 0.6),
 		"parts": [["sandalet", Color(0.1, 0.1, 0.12), Color(0.92, 0.92, 0.9)]]},
 	"set_suna_rojo": {"feet": "yalin", "name": "Suna Rōjo Shōzoku", "slot": "set", "price": 1500, "rank": 3, "village": "suna", "sex": "f", "desc": "$gear_long_grey_clothes_sunas_elder$",
@@ -333,7 +333,7 @@ const SETS := {
 	"set_matsuri": {"feet": "yalin", "name": "Matsuri Yukata", "slot": "set", "price": 150, "rank": 0, "desc": "$gear_striped_yukata_straw_zori_for$",
 		"stats": {"def": 2, "chakra": 10, "speed": 0.02}, "c1": Color(0.28, 0.36, 0.62), "c2": Color(0.9, 0.86, 0.78),
 		"parts": [["zori", Color(0.7, 0.6, 0.42), null]]},
-	"set_goken": {"feet": "yalin", "name": "Gōken Shōzoku", "slot": "set", "price": 50, "rank": 0, "agirlik": true, "desc": "$gear_green_sleeveless_jumpsuit_wrapped_forearms$",
+	"set_goken": {"feet": "yalin", "name": "Gōken Shōzoku", "slot": "set", "price": 50, "rank": 0, "agirlik": true, "desc": "$gear_green_sleeveless_jumpsuit_wrapped_forearms_orang$",
 		"stats": {"def": 3, "melee": 0.03}, "c1": Color(0.16, 0.36, 0.2), "c2": Color(0.16, 0.36, 0.2),
 		"parts": [["sandalet", Color(0.18, 0.2, 0.3), Color(0.92, 0.92, 0.9)]]},
 	"set_kurenai_kenpo": {"feet": "yalin", "name": "Akai Kenpō Shōzoku", "slot": "set", "price": 380, "rank": 1, "desc": "$gear_crimson_fighting_jacket_black_tactical$",
@@ -2403,10 +2403,9 @@ static func apply_look(p: Dictionary) -> void:
 	if set_hd != "":
 		set_head(L, set_hd)   # setin kendi başlığı / yalınayak
 	# kaçak ninja: alın bandının sembolü çizik
-	# köyden bant takılı değilken / kaçarken ayrıldıysa bandı henüz çizilmemiştir: Ekipman > kafa > "Sembolü çiz" (Discord 2026-12-29)
-	if p.get("flags", {}).get("rogue", false) and p["flags"].get("band_cizik", true) and L.get("band") != null and String(L.get("band_style", "none")) != "none":
+	if p.get("flags", {}).get("rogue", false) and L.get("band") != null and String(L.get("band_style", "none")) != "none":
 		L["band_style"] = "slashed"
-	L["plaka_cizik"] = bool(p.get("flags", {}).get("rogue", false)) and bool(p["flags"].get("band_cizik", true))   # kıyafetteki plaka da (kural 29)
+	L["plaka_cizik"] = bool(p.get("flags", {}).get("rogue", false))   # kıyafetteki plaka da (kural 29)
 
 
 ## Takılı parçaların toplam istatistiği

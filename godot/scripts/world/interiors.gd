@@ -32,6 +32,7 @@ var body: StaticBody3D
 const SEAT_LAYER := 16
 var seat_body: StaticBody3D
 var busy := false
+var _gen := 0   # abort() artırır: kararma beklenirken oda bırakıldıysa (menüye dönüş, ölüm) süren geçiş yarıda kesilir
 var spawn_q: Array = []
 var entry_yaw := 0.0
 var rng := RandomNumberGenerator.new()
@@ -118,6 +119,22 @@ func _room_for_cam() -> void:
 	var hf = space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, eye + f * 12.0, 1, [pl.get_rid()]))
 	var front = eye.distance_to(hf["position"]) if not hf.is_empty() else 12.0
 	var move = clampf(4.5 - back, 0.0, maxf(0.0, front - 2.0))
+	# önündeki alçak eşya (sofra, minder yığını) göz hizasındaki ışına görünmez: evde yeni oyuncu masanın üstünde başlıyordu
+	var kap := PhysicsShapeQueryParameters3D.new()
+	var kaps := CapsuleShape3D.new()
+	kaps.radius = 0.4
+	kaps.height = 1.3
+	kap.shape = kaps
+	kap.collision_mask = 1
+	kap.exclude = [pl.get_rid()]
+	var git := 0.0
+	while git < move:
+		var son := minf(move, git + 0.15)
+		kap.transform = Transform3D(Basis.IDENTITY, pl.global_position + f * son + Vector3.UP * 0.85)
+		if not space.intersect_shape(kap, 1).is_empty():
+			break
+		git = son
+	move = git
 	if move > 0.1:
 		var to = pl.global_position + f * move
 		pl.global_position = to
@@ -160,11 +177,18 @@ func enter(it: Dictionary) -> void:
 	entry_yaw = Game.player.yaw
 	_giris_bekcisi()
 	Sfx.play("step", Game.player.global_position, 0.8)
+	var g := _gen
 	await _fade(1.0)
+	if g != _gen:
+		_fade(0.0)
+		return
 	# oda kapının tam üstünde kurulur (görev masası vb. hangi köyde olduğunu konumdan anlar)
 	var op: Vector3 = it.get("out", it["pos"])
 	origin = Vector3(op.x, Game.terrain_height(op.x, op.z) + ALT, op.z)
 	var kind: String = it.get("room", "home")
+	# Demir Ülkesi'nin büyük salonu: zirve oradayken aynı kapı zirve salonuna açılır (planlı köyde ayrı zirve kapısı kalmamıştı)
+	if kind == "kage" and LazyFx.g("KageSummit").tetsu_salonu(it):
+		kind = "summit"
 	# köy alarmdayken (kan döküldü / kuşatma) ya da kaçak olarak girilen köy binasında içeride kimse olmaz: Kage masasında
 	# oturup adamlarıyla beklemez, dükkâncı tezgâhta durmaz (2026-11-28). Kendi evin ve sığınaklar hariç.
 	var dvid = String(LazyFx.g("VillageFall").vid_at(op, 1.08))
@@ -197,7 +221,12 @@ func enter(it: Dictionary) -> void:
 	await LazyFx.g("Mulk").oda(self, kind)   # dükkânsa kapı yanına ilan / defter panosu
 	await _view_build()   # pencere manzarası (varsa): ekran kararıkken çekilir
 	await _drain_spawns()   # kişiler ekran kararıkken kurulsun (girişten sonra kare kare takılma: 2026-12-02 kule)
+	if g != _gen:
+		_fade(0.0)
+		return
 	await _fade(0.0)
+	if g != _gen:
+		return
 	var tw = create_tween()
 	tw.tween_property(title_lbl, "modulate:a", 1.0, 0.3)
 	tw.tween_interval(1.4)
@@ -212,7 +241,11 @@ func exit() -> void:
 		Hud.msg(Lang.t("$interiors_summit_session_cant_leave_hall$"), Color(1, 0.8, 0.5), 3.0)
 		return   # 2026-12-01 Discord: toplantı bitmeden çıkınca oyun çöküyordu
 	busy = true
+	var g := _gen
 	await _fade(1.0)
+	if g != _gen:
+		_fade(0.0)
+		return
 	_clear()
 	var was = inside
 	inside = ""
@@ -227,6 +260,8 @@ func exit() -> void:
 	if was == "gamble":
 		LazyFx.g("Gamble").outside(p)   # kaybeden kumarbaz kapıda bekliyorsa
 	await _fade(0.0)
+	if g != _gen:
+		return
 	busy = false
 
 
@@ -236,7 +271,11 @@ func switch_room(kind: String, vid: String) -> void:
 		return
 	busy = true
 	Sfx.play("step", Game.player.global_position, 0.8)
+	var g := _gen
 	await _fade(1.0)
+	if g != _gen:
+		_fade(0.0)
+		return
 	_clear()
 	var d2: Dictionary = door.duplicate()
 	d2["vid"] = vid
@@ -259,7 +298,12 @@ func switch_room(kind: String, vid: String) -> void:
 	title_lbl.text = Lang.t(TITLES[kind]) if kind == "home_player" else {"konsey": Lang.t("$interiors_council_hall$"), "zirve": Lang.t("$interiors_kage_summit_hall$")}.get(kind, ((Lang.tf("interiors_village_council_leaders_office", {"who": String(Game.village(vid).get("name", ""))})) if Progress.minor_leader(vid) else Lang.tf("interiors_tower_kages_office", {"title": Progress.kage_title(vid)})))
 	await _view_build()   # pencere manzarası (varsa): ekran kararıkken çekilir
 	await _drain_spawns()   # kişiler ekran kararıkken kurulsun (girişten sonra kare kare takılma: 2026-12-02 kule)
+	if g != _gen:
+		_fade(0.0)
+		return
 	await _fade(0.0)
+	if g != _gen:
+		return
 	var tw = create_tween()
 	tw.tween_property(title_lbl, "modulate:a", 1.0, 0.3)
 	tw.tween_interval(1.4)
@@ -269,6 +313,7 @@ func switch_room(kind: String, vid: String) -> void:
 
 ## Işınlamadan odayı kapat (oyuncu öldü / başka yere taşındı)
 func abort() -> void:
+	_gen += 1
 	var was = inside
 	_clear()
 	inside = ""
@@ -584,11 +629,16 @@ func lamp(x: float, y: float, d: float, col := Color(1.0, 0.78, 0.5), energy := 
 	l.light_energy = energy
 	l.omni_range = rng_
 	l.omni_attenuation = 1.2
+	if shadow and Game.dx11:   # DirectX 11: her gölgeli lamba bütün odayı bir kez daha çizdirir (4 lamba: 36 FPS) -> odada tek gölgeli lamba
+		shadow = not room.has_meta("dx_lamp")
+		room.set_meta("dx_lamp", true)
 	# her gölgeli lamba bütün odayı ve kişileri yeniden çizdirir: evde altısı da gölgeliydi, kartın yarısı oraya gidiyordu (2026-12-27).
 	# Odada ana ışık + ilk iki lamba gölge düşürür, gerisi yalnız aydınlatır
 	if shadow and room.get_children().filter(func(c): return c is OmniLight3D and c.shadow_enabled).size() >= 2:
 		shadow = false
 	l.shadow_enabled = shadow   # iç mekânda eşya / karakter gölgesi (oda başına birkaç lamba: ucuz; büyük salonda yalnız biri)
+	if shadow and Game.dx11:
+		l.light_specular = Game.Dx11Fix.LAMP_MARK
 	l.shadow_blur = 0.8   # 1.5: lamba gölgesinin kenarı noktalı desene dönüşüyordu
 	l.shadow_bias = 0.06
 	room.add_child(l)
@@ -7411,6 +7461,8 @@ func _hospital() -> void:
 
 func _home(player_home: bool) -> void:
 	var W = 8.0 + rng.randf_range(-1.0, 1.0); var D = 8.0 + rng.randf_range(-1.0, 1.5); var H = 3.0
+	if _bl_room_ad("home_player" if player_home else "home") != "":   # Blender evleri 8 x 8 m kurulu (plan/blender/assets/_vint.py); rastgele boy sofrayı, yatağı
+		W = 8.0; D = 8.0                                             # ve oturanları modelin masasından kaydırıyordu (2026-12-31 twqre.png)
 	if player_home and _k2_ev():   # Konoha ve Suna'daki oyuncu evi: Blender odasının ölçüsü (plan/blender/konoha2/ic_ev.py)
 		W = 11.0; D = 11.0; H = 3.6
 	var walls = [Color(0.94, 0.9, 0.8), Color(0.9, 0.86, 0.74), Color(0.96, 0.93, 0.86)]
@@ -7482,11 +7534,18 @@ func _home_rest(player_home: bool, W: float, D: float, H: float) -> void:
 				continue   # bebek beşikte; akademi öğrencisi ders saatinde okulda (dönünce HomeLife._donenler getirir)
 			var fem = String(kid.get("gender", "m")) == "f"
 			person("kid", -1.4 + ki * 1.1, 3.2 + (ki % 2) * 0.8, 0.0, String(kid["name"]),
-				[Lang.f("interiors_what_did_do_today_teach", {"gender": ("$family_mom$" if String(Game.profile.get("gender", "m")) == "f" else "$family_dad$")}),
+				[Lang.f("interiors_what_did_do_today_teach", {"gender": LazyFx.g("KidLife").parent_word(kid)}),
 				"$interiors_when_i_grow_up_im$", "$interiors_when_do_i_start_at$" if not fem else "$interiors_will_do_my_hair_like$"], {"wander_r": 1.2, "look_extra": LazyFx.g("KidLife").look(kid, "child")})
 			ki += 1
 	else:
 		var fam = rng.randi_range(1, 3)
+		if _bl_room_ad("home") == "int_home":   # odalı ev (plan/blender/assets/int_home.py): sofra sol ön odada, banyo ve yatak arkada; kişiler sofranın iki minderinde
+			person("sitter", -2.51, 2.84, 0.0, "$world_homeowner$", ["$interiors_welcome_would_like_some_tea$", "$interiors_we_live_peace_because_ninja$", "$interiors_my_son_goes_academy_too$"], {"floor_sit": true})
+			if fam > 1:
+				person("sitter", -2.51, 0.86, 180.0, "", [], {"floor_sit": true})
+			if fam > 2:
+				person("kid", 0.2, 3.4, 0.0, "", [], {"wander_r": 0.7})
+			return
 		person("sitter", 0.95, D * 0.5 + 0.5, 90.0, "$world_homeowner$", ["$interiors_welcome_would_like_some_tea$", "$interiors_we_live_peace_because_ninja$", "$interiors_my_son_goes_academy_too$"], {"floor_sit": true})
 		if fam > 1:
 			person("sitter", -0.95, D * 0.5 + 0.5, -90.0, "", [], {"floor_sit": true})
@@ -7499,11 +7558,17 @@ func goto_local(x: float, d: float, yaw_deg: float, title := "") -> void:
 	if busy or inside == "":
 		return
 	busy = true
+	var g := _gen
 	await _fade(1.0)
+	if g != _gen:
+		_fade(0.0)
+		return
 	_teleport(L(x, 0.05, d), yaw_deg)
 	_safe.clear()
 	_room_for_cam.call_deferred()
 	await _fade(0.0)
+	if g != _gen:
+		return
 	if title != "":
 		title_lbl.text = title
 		var tw = create_tween()
@@ -7731,10 +7796,11 @@ func _teahouse() -> void:
 		cushion(-3.7, d)
 		cushion(-1.9, d)
 		bench(2.8, d, 1.8)
+		var tabure := _bl_room_ad("teahouse") == "int_teahouse"   # modelde bank değil iki ayrı tabure var: ortası boşluk
 		if rng.randf() < 0.6 and (k < 2 or not pair_seats.is_empty()):   # son bank: hiç boş bank kalmadıysa boş kalır (arkadaşla yemekte oturacak yer hep olsun)
-			person("customer", 2.8, d - 0.35, 0.0, "", [], {"eat_mode": true})
+			person("customer", 2.4 if tabure else 2.8, d - (0.1 if tabure else 0.35), 0.0, "", [], {"eat_mode": true})
 		else:   # boş bank: yan yana iki yer (arkadaşla çay)
-			pair_seats.append({"a": L(2.4, 0.05, d - 0.35), "fa": PI, "b": L(3.2, 0.05, d - 0.35), "fb": PI})
+			pair_seats.append({"a": L(2.4, 0.05, d - (0.1 if tabure else 0.35)), "fa": PI, "b": L(3.2, 0.05, d - (0.1 if tabure else 0.35)), "fb": PI})
 	paper_lantern(-2.8, H - 0.6, 3.0, Color(1.0, 0.75, 0.5))
 	paper_lantern(2.8, H - 0.6, 5.0, Color(1.0, 0.75, 0.5))
 	scroll(-3.5, 1.8, D - 0.05, 0.0, Color(0.95, 0.9, 0.8))
@@ -7771,7 +7837,7 @@ func _inn() -> void:
 		paper_lantern(-4.5 + k * 4.5, H - 0.6, D * 0.5)
 	lamp(-2, H - 0.6, 4.0, Color(1.0, 0.82, 0.58), 1.3, 11.0)
 	lamp(3, H - 0.6, 7.0, Color(1.0, 0.82, 0.58), 1.1, 10.0)
-	person("keeper", -3.0, 3.8, 0.0, "$missions_innkeeper$", ["$interiors_warm_room_for_weary_traveller$", "$interiors_we_dont_have_hot_spring$", "$interiors_one_night_30_ryo$"])
+	person("keeper", -3.0, 3.61, 0.0, "$missions_innkeeper$", ["$interiors_warm_room_for_weary_traveller$", "$interiors_we_dont_have_hot_spring$", "$interiors_one_night_30_ryo$"])
 	person("sitter", -3.9, 7.5, 90.0, "$interiors_traveller$", ["$interiors_i_came_from_suna_was$", "$interiors_food_this_village_wonderful$"], {"floor_sit": true})
 	act(-3.0, 2.1, 2.2, "inn_sleep", "$interiors_f_talk_innkeeper_food_room$")
 

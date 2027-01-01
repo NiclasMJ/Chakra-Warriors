@@ -54,7 +54,7 @@ static var _emat: ShaderMaterial = null
 static func _enerji() -> ShaderMaterial:
 	if _emat == null:
 		var sh := Shader.new()
-		sh.code = ENERJI_SH
+		sh.code = Game.sh(ENERJI_SH)
 		_emat = ShaderMaterial.new()
 		_emat.shader = sh
 	return _emat

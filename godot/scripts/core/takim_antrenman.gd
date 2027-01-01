@@ -40,6 +40,7 @@ var nokta: Dictionary = {}
 var aktif := ""
 var _t := 0.0
 var _yer := Vector3.INF
+var _kim := ""
 
 
 static func I() -> Node:
@@ -101,6 +102,11 @@ func _process(dt: float) -> void:
 	if _t > 0.0 or Game.paused or Game.player == null or Game.world == null:
 		return
 	_t = 0.7
+	var kim := "%s|%s|%s" % [Game.profile.get("slot", 0), Game.profile.get("name", ""), Progress.home()]
+	if kim != _kim:   # başka karaktere geçildi / köy değişti: önceki köyün talim yeri kalmasın (2026-12-31: Konohalı Senju Kumo'ya gönderiliyordu)
+		if _kim != "":
+			_dagil()
+		_kim = kim
 	var k := kayit()
 	var tod: float = Game.world.env.time_of_day
 	if tod < float(k["tod"]) - 0.25:   # gece yarısı geçti ya da sabaha kadar uyundu
@@ -115,8 +121,13 @@ func _process(dt: float) -> void:
 		if nokta.size() > 0 and Game.player.global_position.distance_to(_yer) > 25.0:
 			_dagil()
 		return
-	if _yer == Vector3.INF:
-		_yer = Exams.find_point(["academy"] if konu() == "ders" else ["training"])
+	if nokta.is_empty():   # köy sonradan kurulup noktalar taşınabiliyor (Kumo): bir kez okunan yer eski alanda, bulutun altında kalıyordu
+		var y1: Vector3 = Exams.find_point(["academy"] if konu() == "ders" else ["training"])
+		if y1 != Vector3.INF and y1 != _yer:
+			_yer = y1
+			var w1 = Game.profile.get("waypoint")
+			if w1 is Array and w1.size() > 3 and String(w1[3]) == T("$friends_morning_training$"):
+				Game.profile["waypoint"] = [_yer.x, _yer.y, _yer.z, w1[3]]
 	if int(k["soy"]) != int(k["gun"]) and not Hud.dialog_open():
 		k["soy"] = k["gun"]
 		var yn := T("akademi") if konu() == "ders" else T("$friends_training_ground_2$")
@@ -147,6 +158,7 @@ func _kisi(ad: String, bak: Dictionary, at: Vector3, fid := "") -> Node3D:
 	v.home = at
 	v.goal = at
 	v.stay = true
+	v.set_meta("talimde", true)   # genin takımı bu kişiyi göreve / ziyarete çekip antrenmanı bozmasın
 	return v
 
 

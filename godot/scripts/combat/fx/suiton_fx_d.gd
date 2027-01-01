@@ -853,7 +853,7 @@ void fragment() {
 static func _drill_mat() -> ShaderMaterial:
 	return _c("drill_mat", func():
 		var sh = Shader.new()
-		sh.code = DRILL_SHADER
+		sh.code = Game.sh(DRILL_SHADER)
 		var m = ShaderMaterial.new()
 		m.shader = sh
 		return m)

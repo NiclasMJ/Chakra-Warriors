@@ -77,7 +77,7 @@ static func yap_yol(yol: String, olcek := 1.0, klip := "fly") -> Node3D:
 		if not _mat.has(yol):
 			if _sh == null:
 				_sh = Shader.new()
-				_sh.code = SH
+				_sh.code = Game.sh(SH)
 			var m := ShaderMaterial.new()
 			m.shader = _sh
 			var sm = mi.mesh.surface_get_material(0)

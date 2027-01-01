@@ -86,7 +86,7 @@ static func hmat(pal := AY) -> ShaderMaterial:
 		var m = ShaderMaterial.new()
 		m.shader = I.cached("hilal_sh", func():
 			var s = Shader.new()
-			s.code = HILAL_SH
+			s.code = Game.sh(HILAL_SH)
 			return s)
 		for i in 3:
 			m.set_shader_parameter("c%d" % i, pal[i])

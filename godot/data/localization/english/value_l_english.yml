@@ -746,3 +746,6 @@ l_english:
  value_gray: "gray"
  value_heart: "heart"
  value_shop_job: "shop"
+ value_show_on_discord: "Show on Discord"
+ value_brightness: "Brightness"
+ value_night_brightness: "Night brightness"

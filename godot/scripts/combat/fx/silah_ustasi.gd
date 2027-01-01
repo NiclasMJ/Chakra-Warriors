@@ -765,7 +765,7 @@ static func kuchiyose_tetsuzan(pj, c: Node3D, t: Node3D) -> void:
 	var top: MeshInstance3D = K.parca("silah_ek", "topuz")
 	top.material_override = I.cached("su_topuz", func() -> ShaderMaterial:
 		var s := Shader.new()
-		s.code = TOPUZ_SH
+		s.code = Game.sh(TOPUZ_SH)
 		var m := ShaderMaterial.new()
 		m.shader = s
 		return m)

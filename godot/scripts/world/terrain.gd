@@ -85,10 +85,12 @@ func _ready() -> void:
 			if not hr.is_empty():
 				mat.set_shader_parameter("hokage_rock", Vector4(float(hr["x0"]), float(hr["x1"]), -float(hr["y"]), float(hr["top"])))
 		mat.set_shader_parameter("level_eps", k * 0.12)
-		mat.set_shader_parameter("tex_cobble", load("res://assets/tex/cobble.png"))
-		mat.set_shader_parameter("tex_stone", load("res://assets/tex/stone.png"))
-		for tn in ["rock", "sand", "forest", "dirt", "grass", "snow"]:
-			mat.set_shader_parameter("tex_" + tn, load("res://assets/tex/%s.png" % tn))
+		if Game.dx11:
+			mat.set_shader_parameter("tex_pack0", _ground_pack(0))
+			mat.set_shader_parameter("tex_pack1", _ground_pack(1))
+		else:
+			for tn in GROUND_TEX:
+				mat.set_shader_parameter("tex_" + tn, load("res://assets/tex/%s.png" % tn))
 		mat.set_shader_parameter("zem", zemin_dizi())
 		mat.set_shader_parameter("ulke_map", load("res://data/world/ulke.png"))
 		var zt := []
@@ -112,6 +114,37 @@ func _ready() -> void:
 		meshes.append(mi)
 		spacings.append(s)
 		mats.append(mat)
+
+
+const GROUND_TEX := ["cobble", "stone", "rock", "sand", "forest", "dirt", "grass", "snow"]
+static var _packs := {}
+## DirectX 11: gölgelendirici başına 16 doku yuvası var; dört gri zemin dokusu tek dokunun R / G / B / A kanallarına konur
+## (terrain.gdshader tex_pack0 / tex_pack1, sıra GROUND_TEX).
+static func _ground_pack(i: int) -> ImageTexture:
+	if not _packs.has(i):
+		var src: Array[PackedByteArray] = []
+		var sz := Vector2i.ZERO
+		for k in 4:
+			var im: Image = (load("res://assets/tex/%s.png" % GROUND_TEX[i * 4 + k]) as Texture2D).get_image()
+			if im.is_compressed():
+				im.decompress()
+			im.clear_mipmaps()
+			im.convert(Image.FORMAT_R8)
+			if k == 0:
+				sz = im.get_size()
+			elif im.get_size() != sz:
+				im.resize(sz.x, sz.y, Image.INTERPOLATE_LANCZOS)
+			src.append(im.get_data())
+		var out := PackedByteArray()
+		out.resize(sz.x * sz.y * 4)
+		for k in 4:
+			var s := src[k]
+			var o := k
+			for b in s:
+				out[o] = b
+				o += 4
+		_packs[i] = ImageTexture.create_from_image(Image.create_from_data(sz.x, sz.y, false, Image.FORMAT_RGBA8, out))
+	return _packs[i]
 
 
 func _ring_mesh(s: float, hole: bool) -> ArrayMesh:

@@ -150,7 +150,7 @@ static var _g_chakra: Gradient
 # ================================================================== malzemeler / hazır parçalar (kendi)
 static func _shader_mat(code: String) -> ShaderMaterial:
 	var sh = Shader.new()
-	sh.code = code
+	sh.code = Game.sh(code)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	return m

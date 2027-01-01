@@ -219,7 +219,7 @@ static func nenkin_no_yoroi(pj, c: Node3D, _t: Node3D) -> void:
 	var ms := ShaderMaterial.new()
 	ms.shader = I.cached("kid_zirh_sh", func():
 		var s := Shader.new()
-		s.code = ZIRH_SH
+		s.code = Game.sh(ZIRH_SH)
 		return s)
 	for i in 3:
 		ms.set_shader_parameter("c%d" % i, ALTIN[i])

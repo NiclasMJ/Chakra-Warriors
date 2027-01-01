@@ -1313,3 +1313,5 @@ l_turkish:
  missions_arrived_2: "VARDINIZ"
  missions_talk_complete_delivery: "{display} ile konuşup teslimi tamamla [F]"
  missions_lost_sight_child_waiting_10_s: "Çocuğu gözden kaçırdın: {display} seni bekliyor! (-10 sn)"
+ missions_current_mission_hold_continues_where_left: "Elindeki görev beklemeye alındı: {title}. Bu iş bitince kaldığın yerden sürer."
+ missions_where_left_off: "Kaldığın yerden"

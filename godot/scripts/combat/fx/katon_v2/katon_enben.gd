@@ -164,7 +164,7 @@ static func _kirbac(pj, c: Node3D, v: Dictionary, egri: Callable, fw: Vector3, w
 	var __cw = O.zb(c)   # gecikmeli geri çağrı silinen düğümü doğrudan yakalamasın
 	if _sh == null:
 		_sh = Shader.new()
-		_sh.code = KIRBAC_SH
+		_sh.code = Game.sh(KIRBAC_SH)
 	var mat := ShaderMaterial.new()
 	mat.shader = _sh
 	mat.set_shader_parameter("evre", randf() * 10.0)

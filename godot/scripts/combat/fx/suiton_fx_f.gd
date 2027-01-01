@@ -284,7 +284,7 @@ static func _cmat(key: String, col: Color, add := false, toon := false) -> Stand
 static func _smat(key: String, code: String) -> ShaderMaterial:
 	return _c("shd:" + key, func():
 		var sh = Shader.new()
-		sh.code = code
+		sh.code = Game.sh(code)
 		var m = ShaderMaterial.new()
 		m.shader = sh
 		return m)
@@ -293,7 +293,7 @@ static func _smat(key: String, code: String) -> ShaderMaterial:
 static func _skinw_mat(strength: float) -> ShaderMaterial:
 	return _c("shd:skinw_%d" % int(strength * 100.0), func():
 		var sh = Shader.new()
-		sh.code = SKINW_SHADER
+		sh.code = Game.sh(SKINW_SHADER)
 		var m = ShaderMaterial.new()
 		m.shader = sh
 		m.set_shader_parameter("strength", strength)

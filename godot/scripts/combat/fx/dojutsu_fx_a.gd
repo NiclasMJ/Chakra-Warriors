@@ -1388,7 +1388,7 @@ static func kotoamatsukami(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	if not (c is Player):
 		# düşman: oyuncunun yanındaki müttefiki çevirir
 		for f in pj.get_tree().get_nodes_in_group("fighters"):
-			if f != Game.player and f.get("team") == "player" and pj.live(f) and f.global_position.distance_to(c.global_position) < 22.0:
+			if f != Game.player and Combat.hostile(c, f) and pj.live(f) and f.global_position.distance_to(c.global_position) < 22.0:
 				tt = f
 				break
 	if tt == null:
@@ -1434,10 +1434,6 @@ static func kotoamatsukami(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			Combat.popup_text(tt.global_position + Vector3.UP * 2.4, "$combat_will_shaken$", red.lightened(0.3))
 			return
 		# irade değişti: yeni tarafının dostu olur, eski dostlarına saldırır; süre bitince eski hâline döner
-		var old_team = String(tt.team)
-		tt.team = c.team
-		tt.set("target", null)
-		tt.set_meta("koto_mark", true)
 		var mark = Node3D.new()
 		var mq = QuadMesh.new()
 		mq.size = Vector2.ONE * 0.36
@@ -1446,10 +1442,6 @@ static func kotoamatsukami(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		ClanJutsu.fit_body(tt, mark)   # hedef boyunda (kuyruklu/dev hedefte küçük kalmasın)
 		mark.position = Vector3.UP * (float(tt.get("height")) + 0.5 if tt.get("height") != null else 2.3)
 		var dur = 45.0 * gm
-		pj.after(dur, func():
-			if is_instance_valid(mark):
-				mark.queue_free()
-			if pj.live(tt) and tt.has_meta("koto_mark"):
-				tt.remove_meta("koto_mark")
-				tt.team = old_team
-				tt.set("target", null)))
+		Combat.sway(tt, String(c.team), dur, func():
+			if mark != null:
+				mark.queue_free()))

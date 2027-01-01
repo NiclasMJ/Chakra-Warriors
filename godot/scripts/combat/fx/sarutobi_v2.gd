@@ -740,7 +740,7 @@ static func tumsek(pj, p: Vector3, r: float, kal: float, kab_sn: float, cok_sn: 
 	var n = I.mi(I.cached("srt_alan", _alan_mesh), I.cached("srt_tumsek", func():
 		var m = ShaderMaterial.new()
 		var s = Shader.new()
-		s.code = TUMSEK_SH
+		s.code = Game.sh(TUMSEK_SH)
 		m.shader = s
 		return m))
 	I.koy(pj, n, pj.gp(p) + UP * 0.05)

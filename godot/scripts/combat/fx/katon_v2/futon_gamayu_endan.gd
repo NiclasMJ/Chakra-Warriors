@@ -92,7 +92,7 @@ static func yag(sivi := true) -> ShaderMaterial:
 	if not _mats.has(k):
 		if not _mats.has("_sh"):
 			var sh := Shader.new()
-			sh.code = YAG_SH
+			sh.code = Game.sh(YAG_SH)
 			_mats["_sh"] = sh
 		var m := ShaderMaterial.new()
 		m.shader = _mats["_sh"]

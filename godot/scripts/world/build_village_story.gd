@@ -487,6 +487,15 @@ static func _bounty_board(parent: Node3D, v: Dictionary) -> void:
 		at = c + Vector2(12, -20)
 	else:
 		at = Game.to_map(best["pos"]) + Vector2(16, -13)  # Kage meydanında merdivenin yanı
+	# pano + önünde okuyacak yer: binaya, yola, kapı / tezgâh önüne denk gelirse en yakın boş yere
+	var near := []
+	for it in Interact.items:
+		var im: Vector2 = Game.to_map(it["pos"])
+		if not it.get("interior", false) and im.distance_to(at) < 80.0:
+			near.append([im, 4.0])
+	var fit := preload("res://scripts/world/site_fit.gd")
+	var spot: Vector3 = fit.place(Game.from_map(at), Rect2(-2.3, -0.9, 4.6, 4.0), 0.0, 60.0, {"village": true, "road": 0.3, "dh": 0.6, "step": 2.0, "avoid": near})
+	at = Game.to_map(spot)
 	var base = Game.terrain_height(at.x, -at.y)
 	var b = Builder.new(parent, at.x, at.y, base, "Bounty_%s" % v["id"])
 	b.cyl(Vector3(-1.4, 1.4, 0), 0.22, 2.8 + 1.0, Color(0.35, 0.25, 0.15), true, 6)
@@ -504,6 +513,7 @@ static func _bounty_board(parent: Node3D, v: Dictionary) -> void:
 class BoardWatcher extends Node:
 	var parent3d: Node3D
 	var done := {}
+	var seen := {}   # köy -> kurulduğu görülen tur sayısı (çarpışmalar otursun)
 	var t := 0.0
 
 	func _process(dt: float) -> void:
@@ -517,6 +527,11 @@ class BoardWatcher extends Node:
 			var v = Game.village(vid)
 			if v.is_empty():
 				done[vid] = true
+				continue
+			if LazyFx.g("KageInvest")._village_node(vid) == null:
+				continue   # köy daha kuruluyor: binalar yokken seçilen yer bir evin içine düşüyordu
+			seen[vid] = int(seen.get(vid, 0)) + 1
+			if int(seen[vid]) < 3:
 				continue
 			var c = Vector2(float(v["x"]), float(v["y"]))
 			for it in Interact.items:

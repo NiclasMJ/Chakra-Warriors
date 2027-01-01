@@ -355,6 +355,9 @@ void fragment() {
 	float vz = -VERTEX.z;
 	a *= smoothstep(near_d * 0.3, near_d, vz);
 	float zd = texture(depth_tex, SCREEN_UV).r;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	zd = zd * 2.0 - 1.0;
+#endif
 	vec4 vp = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, zd, 1.0);
 	float sz = -vp.z / vp.w;
 	a *= clamp((sz - vz) / 1.0, 0.0, 1.0);
@@ -413,7 +416,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = code
+	sh.code = Game.sh(code)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[key] = m

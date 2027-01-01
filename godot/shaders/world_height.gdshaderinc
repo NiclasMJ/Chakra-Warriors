@@ -7,16 +7,22 @@ uniform vec4 world_rect;            // x0, z0 (min z), genişlik, derinlik (m)
 uniform vec2 macro_size;            // piksel: W, H
 uniform float macro_res = 32.0;
 uniform float detail_max = 26.0;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+// DirectX 11: gölgelendirici başına 16 doku yuvası var (sonları motorun gölge / gökyüzü dokuları): yamalar alt alta tek dokuda,
+// patch_info.z = yamanın ilk satırı (Game.setup_height_material)
+uniform sampler2D patch_atlas : filter_nearest, repeat_disable;
+#else
 uniform sampler2D patch0 : filter_nearest, repeat_disable;
 uniform sampler2D patch1 : filter_nearest, repeat_disable;
 uniform sampler2D patch2 : filter_nearest, repeat_disable;
 uniform sampler2D patch3 : filter_nearest, repeat_disable;   // Hōzuki-jō göl yatağı (Game._hozuki_patch)
+#endif
 // planlı köylerin arazisi (Game._koy_arazi): hepsi aynı boy, tek dizi
 uniform sampler2DArray koy_h : filter_nearest, repeat_disable;
 uniform vec4 koy_rect[16];   // x0, z0, boyut (0 = yok), kenar geçişi
 uniform sampler2DArray koy_kiyi_m : filter_linear, repeat_disable;   // köy suyunun kıyı haritası (1 = su çizgisi, 0 = çayır): plan/arazi.py kiyi_yaz
 uniform vec4 patch_rect[8];         // x0, z0 (min z), boyut (m), kenar geçişi (m); boyut 0 = yok
-uniform vec3 patch_info[8];         // n (piksel), çözünürlük, -
+uniform vec3 patch_info[8];         // n (piksel), çözünürlük, atlas satırı
 
 // bütün tasarlanmış bölgeler (scripts/world/manzara.gd): yükseklik + zemin maskesi (orman, toprak, tarla, ot)
 uniform sampler2DArray man_h : filter_nearest, repeat_disable;
@@ -144,6 +150,9 @@ float wh_patch(sampler2D t, vec4 r, vec3 info, vec2 xz, float h) {
 	vec2 i = floor(f);
 	vec2 t2 = clamp(f - i, 0.0, 1.0);
 	ivec2 a = clamp(ivec2(i), ivec2(0), ivec2(int(info.x) - 2));
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	a.y += int(info.z);
+#endif
 	float v = mix(mix(texelFetch(t, a, 0).r, texelFetch(t, a + ivec2(1, 0), 0).r, t2.x),
 		mix(texelFetch(t, a + ivec2(0, 1), 0).r, texelFetch(t, a + ivec2(1, 1), 0).r, t2.x), t2.y);
 	float e = min(min(l.x, l.y), min(r.z - l.x, r.z - l.y));
@@ -204,10 +213,17 @@ float world_height(vec2 xz) {
 		float dune = shp.b * gate;
 		if (dune > 0.004) h += dune * pow(abs(sin((p.x * 0.9 - p.y * 0.4) / 38.0 + wh_vn(p / 300.0, 7u) * 6.0)), 1.5) * 12.0;
 	}
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	int pn = 8 + min(int(macro_size.x), 0);   // sayısı derlemede bilinmeyen döngü: derleyici 8 kopya açmaz
+	for (int k = 0; k < pn; k++) {
+		h = wh_patch(patch_atlas, patch_rect[k], patch_info[k], xz, h);
+	}
+#else
 	h = wh_patch(patch0, patch_rect[0], patch_info[0], xz, h);
 	h = wh_patch(patch1, patch_rect[1], patch_info[1], xz, h);
 	h = wh_patch(patch2, patch_rect[2], patch_info[2], xz, h);
 	h = wh_patch(patch3, patch_rect[3], patch_info[3], xz, h);
+#endif
 	h = koy_height(xz, h);
 	return man_height(xz, h);
 }

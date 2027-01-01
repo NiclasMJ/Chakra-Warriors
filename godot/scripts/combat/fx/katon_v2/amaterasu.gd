@@ -24,7 +24,7 @@ static func kara() -> ShaderMaterial:
 	if _m.has("m"):
 		return _m["m"]
 	var sh := Shader.new()
-	sh.code = O.ALEV_SH.replace("float ton = vc.b", "float ton = vc.b + pow(1.0 - abs(dot(NORMAL, VIEW)), 2.5) * 0.75")
+	sh.code = Game.sh(O.ALEV_SH.replace("float ton = vc.b", "float ton = vc.b + pow(1.0 - abs(dot(NORMAL, VIEW)), 2.5) * 0.75"))
 	var m := ShaderMaterial.new()
 	m.shader = sh
 	for k in 6:

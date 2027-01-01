@@ -64,7 +64,7 @@ static func _streaks(list: Array, life: float) -> void:
 		b.size = Vector3(0.02, 0.008, 1.0)
 		_c["mesh"] = b
 		var s = Shader.new()
-		s.code = STREAK_SH
+		s.code = Game.sh(STREAK_SH)
 		var m = ShaderMaterial.new()
 		m.shader = s
 		_c["mat"] = m

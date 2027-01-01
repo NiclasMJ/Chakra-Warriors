@@ -44,9 +44,9 @@ static func _mat() -> ShaderMaterial:
 	if _m.has("m"):
 		return _m["m"]
 	var sh := Shader.new()
-	sh.code = O.ALEV_SH.replace("varying vec3 vc;", "varying vec3 vc;\nvarying float va;\ninstance uniform float yuru = 2.0;") \
+	sh.code = Game.sh(O.ALEV_SH.replace("varying vec3 vc;", "varying vec3 vc;\nvarying float va;\ninstance uniform float yuru = 2.0;") \
 		.replace("vc = COLOR.rgb;", "vc = COLOR.rgb;\n\tva = COLOR.a;") \
-		.replace("float yirt = n3", "if (va > yuru + (n3(vec3(UV * 9.0, 1.0)) - 0.5) * 0.06) { discard; }\n\tfloat yirt = n3")
+		.replace("float yirt = n3", "if (va > yuru + (n3(vec3(UV * 9.0, 1.0)) - 0.5) * 0.06) { discard; }\n\tfloat yirt = n3"))
 	var m := ShaderMaterial.new()
 	m.shader = sh
 	for k in 6:

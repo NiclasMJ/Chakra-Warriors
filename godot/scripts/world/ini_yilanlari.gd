@@ -24,7 +24,7 @@ var _y: Array = []
 func kur(orta: Vector3) -> void:
 	global_position = orta
 	var sh := Shader.new()
-	sh.code = KIVRIM
+	sh.code = Game.sh(KIVRIM)
 	var mt := ShaderMaterial.new()
 	mt.shader = sh
 	for i in SAYI:

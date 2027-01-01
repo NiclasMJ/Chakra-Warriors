@@ -88,7 +88,7 @@ static func mat(aile = "E", cekirdek := 0.55, parlak := 1.6) -> ShaderMaterial:
 	if not _m.has(key):
 		if not _m.has("_sh"):
 			var sh := Shader.new()
-			sh.code = SH
+			sh.code = Game.sh(SH)
 			_m["_sh"] = sh
 		var m := ShaderMaterial.new()
 		m.shader = _m["_sh"]

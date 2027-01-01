@@ -26,7 +26,7 @@ static func _ag_mat() -> ShaderMaterial:
 	col = mix(col, c2 * parlak * 1.3, clamp(nb * (0.4 + m), 0.0, 1.0));
 	ALBEDO = col;""")
 	var sh := Shader.new()
-	sh.code = src
+	sh.code = Game.sh(src)
 	var r: Array = O.AILE["G"]
 	_mat = ShaderMaterial.new()
 	_mat.shader = sh

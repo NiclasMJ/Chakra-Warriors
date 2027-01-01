@@ -50,6 +50,7 @@ static func build_all(parent: Node3D) -> void:
 ## Akışla köy kuran düğüm: yaklaşınca kur (eşzamansız, kare kare), uzaklaşınca sil
 class VillageStream extends Node3D:
 	var built := {}   # id -> {node, inter, done}
+	var hold_until := 0   # bu ana dek (msn) uzak köy silinmez: yükleme ekranında beklenen köy, oyuncu inmeden "uzak" diye siliniyordu
 	var _t := 0.0
 
 	func _build(node: Node3D, v: Dictionary, rec: Dictionary) -> void:
@@ -64,14 +65,14 @@ class VillageStream extends Node3D:
 						var be: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/world/sehir/kumo.json"))["oda"]["berber"]
 						LazyFx.g("Berber").tabela(node, id, it["pos"], float(be[3]))
 			load("res://scripts/world/koy_uyku.gd").tak(node, false)
-			rec["done"] = true
+			_ready_village(rec)
 			return
 		var cached = await LazyFx.g("VillageBake").load_async(node, id, rec)
 		if not is_instance_valid(node):
 			return
 		if cached != null:
 			await load("res://scripts/world/villages_bl.gd").reskin(node, v)   # yeni dünya: eski görünüş yerine Blender köy kiti
-			rec["done"] = true
+			_ready_village(rec)
 			return
 		var snap = LazyFx.g("VillageBake").snapshot(id)
 		await BuildSites.build_village(node, v, rec)
@@ -87,7 +88,18 @@ class VillageStream extends Node3D:
 			LazyFx.g("VillageBake").split_bodies(bake_root)
 			LazyFx.g("VillageBake").save(bake_root, id, snap)
 			await load("res://scripts/world/villages_bl.gd").reskin(node, v)   # yeni dünya: eski görünüş yerine Blender köy kiti
+		_ready_village(rec)
+
+	## Köy tamam. Oyuncu kurulum bitmeden buraya geldiyse kaya dağı üstüne kurulmuş olabilir: içeride kaldıysa dışarı alınır
+	func _ready_village(rec: Dictionary) -> void:
 		rec["done"] = true
+		for i in 2:   # yeni çarpışmalar aramaya görünsün
+			await get_tree().physics_frame
+			if not is_inside_tree():
+				return
+		var main = get_tree().current_scene
+		if main != null and main.has_method("free_from_rock"):
+			main.free_from_rock()
 
 	## Hızlı seyahat: hedef köyü hemen kurmaya başla (yükleme ekranı bunu bekler)
 	func request(id: String) -> Dictionary:
@@ -113,18 +125,26 @@ class VillageStream extends Node3D:
 		var cam = get_viewport().get_camera_3d()
 		var p: Vector3 = Game.player.global_position if Game.player else (cam.global_position if cam else Vector3.ZERO)
 		var m = Vector2(p.x, -p.z)
-		for v in Game.world_info["villages"]:
+		# Yolculukta yalnız gidilen köy kurulur, komşusu varıştan sonra. Oyun sürerken köyler sırayla (önce en yakını) kurulur:
+		# ikisi birden kurulunca her kareden iki dilim yiyordu.
+		var ana = get_tree().current_scene
+		var yukl: bool = ana != null and ana.get("loading") != null
+		var bekle: bool = Time.get_ticks_msec() < BuildSites.yol_son or (not yukl and built.values().any(func(r): return not r["done"]))
+		var sirali: Array = Game.world_info["villages"].duplicate()
+		sirali.sort_custom(func(a, b): return m.distance_squared_to(Vector2(a["x"], a["y"])) < m.distance_squared_to(Vector2(b["x"], b["y"])))
+		for v in sirali:
 			var id: String = v["id"]
 			if id == "konoha" or not Game.KURULU.has(id):
 				continue
 			var d = m.distance_to(Vector2(v["x"], v["y"])) - float(v["r"])
-			if d < VILLAGE_BUILD_R and not built.has(id):
+			if d < VILLAGE_BUILD_R and not built.has(id) and not bekle:
+				bekle = not yukl
 				var node = Node3D.new()
 				node.name = "Koy_" + id
 				add_child(node)
 				built[id] = {"node": node, "inter": [], "before": Interact.items.size(), "done": false}
 				_build(node, v, built[id])
-			elif d > VILLAGE_FREE_R and built.has(id) and built[id]["done"]:
+			elif d > VILLAGE_FREE_R and built.has(id) and built[id]["done"] and Time.get_ticks_msec() > hold_until:
 				unload(id)
 
 	## Köyü sil (noktaları dahil)
@@ -141,7 +161,7 @@ class VillageStream extends Node3D:
 		Interact.items = Interact.items.filter(func(it):
 			if String(it.get("_koy", "")) == id:
 				return false
-			if it.has("_koy") or it.get("interior", false) or it.get("relocate", false):
+			if it.has("_koy") or it.get("interior", false):
 				return true
 			return not (mine.has(it) and Game.to_map(it["pos"]).distance_to(vc) < vr))
 		built[id]["node"].queue_free()
@@ -306,6 +326,18 @@ static var _ylast := 0
 ## Oyun sırasında kareye yayılan tüm kurulumların (bölge yapıları, peyzaj) ORTAK bütçesi: her iş kendi payını ayrı alınca
 ## 12 bölge aynı anda kurulurken kare ~140 ms'ye çıkıyordu (yükleme sonrası 2 dk FPS 7)
 const FRAME_BUDGET_MS := 2.5   # 8 ms'de çizimle birlikte kare 16 ms'yi aşıyor, FPS 35'e iniyordu
+## Yolculuğun hedef köyü ve yolculuğun en geç bitişi (msn; kendiliğinden geçer): o sürede başka köy kurulmaya başlamaz,
+## yarım kalmış olan da yükleme ekranının geniş payını almaz
+static var yol_koyu := ""
+static var yol_son := 0
+## köy kurucusunun bir karede kullanabileceği süre (msn)
+static func dilim(vid: String, oyunda := 9) -> int:
+	var m = Engine.get_main_loop().current_scene
+	if m == null or m.get("loading") == null:
+		return oyunda
+	return oyunda if vid != yol_koyu and Time.get_ticks_msec() < yol_son else 70
+
+
 static var boost := false   # yükleme ekranı: bütçe büyük (oyun akmıyor)
 static var _bf := -1
 static var _bf_t := 0
@@ -317,7 +349,7 @@ static func frame_busy() -> bool:
 		return false
 	return Time.get_ticks_usec() - _bf_t > int((100.0 if boost else minf(budget_ms, FRAME_BUDGET_MS)) * 1000.0)
 static func _yield() -> void:
-	if Time.get_ticks_msec() - _ylast < budget_ms:
+	if Time.get_ticks_msec() - _ylast < (maxf(budget_ms, 100.0) if boost else budget_ms):
 		return   # bütçe dolmadı: aynı karede devam (her 12 evde bir kare beklemek binlerce evde dakikalar sürüyordu)
 	await Engine.get_main_loop().process_frame
 	_ylast = Time.get_ticks_msec()

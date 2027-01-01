@@ -561,7 +561,7 @@ static func _shader(key: String, code: String) -> Shader:
 	var k = "shd:" + key
 	if not _cache.has(k):
 		var s = Shader.new()
-		s.code = code
+		s.code = Game.sh(code)
 		_cache[k] = s
 	return _cache[k]
 
@@ -2079,6 +2079,8 @@ static func hachi_bakudan_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			if cc == null or not pj.live(cc):
 				return
 			var target = tt if (k % 2 == 0 or list.is_empty()) else list[k % list.size()]
+			if not is_instance_valid(target):
+				target = null   # bekleme sırasında silindi
 			var dk = (pj.aim_at(cc, target, origin) + Vector3(randf_range(-0.5, 0.5), randf_range(0.15, 0.6), randf_range(-0.5, 0.5))).normalized()
 			var bee = _tag_bee(0.42)
 			var hitf = func(pp, _h):
@@ -2381,14 +2383,14 @@ static func kamizuru_hari(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	sw.speed = 18.0
 	_drive(pj, sw, 1.3, Callable(), fl)
 	for k in 12:
-		var target = list[k % list.size()] if not list.is_empty() else null
+		var target_w = Combat.weak(list[k % list.size()] if not list.is_empty() else null)
 		var dk = (Jutsu._aim(c, t) + Vector3(randf_range(-0.6, 0.6), randf_range(0.1, 0.6), randf_range(-0.6, 0.6))).normalized()
 		pj.after(k * 0.04, func():
 			if sw.alive():
 				sw.kick(k, -dk * 7.0)
 			var nd = Node3D.new()
 			nd.add_child(_mi(_needle_mesh(true), _toon(), {"ow": 0.01, "near_d": 1.0}))
-			pj.shot(c, origin, dk, 30.0, nd, pj.inf(c, "kamizuru_hari", 0.12, {"knock": 0.5, "kind": "light", "burn": 2.5}), target, false, 1.6, func(hp, tgt):
+			pj.shot(c, origin, dk, 30.0, nd, pj.inf(c, "kamizuru_hari", 0.12, {"knock": 0.5, "kind": "light", "burn": 2.5}), target_w.get_ref(), false, 1.6, func(hp, tgt):
 				pj.st(tgt, "slow", 2.0)
 				_needle_stick(pj, hp, tgt, dk)))
 	Sfx.play("throw_kunai", c.global_position, 1.6)
@@ -2936,13 +2938,18 @@ static func shirogane_doku_kiri(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 1.0)
 	var d = pj.fwd(c, t)
 	var pup = _hang(pj, c, pj.gp(c.global_position + d * 1.8), d, 2.2, 1.0, false)
+	var at0: Vector3 = c.global_position
 	pj.after(0.3, func():
+		if not pj.live(c):
+			return
 		for k in 6:
 			pj.after(k * 0.08, func():
-				var base: Vector3 = (pup.global_position + Vector3.UP * 1.6 + d * (1.0 + k * 1.5)) if is_instance_valid(pup) else c.global_position
+				var base: Vector3 = (pup.global_position + Vector3.UP * 1.6 + d * (1.0 + k * 1.5)) if is_instance_valid(pup) else at0
 				_mist_wave(pj, base, d, k))
 		_haze(pj, c.global_position + d * 6.0)
 		pj.every(3.0, 0.5, func(_i, _k):
+			if not pj.live(c):
+				return
 			for e in pj.enemies_near(c, c.global_position + d * 6.0, 5.0):
 				if is_instance_valid(e) and not e.is_dead():
 					e.take_hit(pj.inf(c, "shirogane_doku_kiri", 0.2, {"knock": 0.0, "kind": "light", "poison": 3.0})), Callable()))

@@ -105,7 +105,7 @@ static func _deri(c: Node3D, dur: float) -> void:
 	if m == null:
 		if _sh == null:
 			_sh = Shader.new()
-			_sh.code = DERI_SH
+			_sh.code = Game.sh(DERI_SH)
 		m = ShaderMaterial.new()
 		m.shader = _sh
 		m.set_shader_parameter("on", -0.15)

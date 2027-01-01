@@ -91,7 +91,7 @@ static func _kutle(v: Dictionary, at: Vector3, fd: Vector3) -> void:
 static func _kapla(v: Dictionary, d: Node3D) -> void:
 	if _sh == null:
 		_sh = Shader.new()
-		_sh.code = KAPLAMA_SH
+		_sh.code = Game.sh(KAPLAMA_SH)
 	var ov := ShaderMaterial.new()
 	ov.shader = _sh
 	var y0: float = d.global_position.y

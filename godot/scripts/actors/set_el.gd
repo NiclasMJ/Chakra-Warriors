@@ -823,7 +823,7 @@ static func _el_dir() -> String:
 
 ## Eski sürümlerden kalan kıyafet klasörlerini siler (her biri yüzlerce MB olabiliyordu)
 static func _prune_old(keep: String) -> void:
-	var root := "user://el_kiyafet"
+	var root := "user://outfits"
 	var da := DirAccess.open(root)
 	if da == null:
 		return
@@ -1171,10 +1171,10 @@ static func _hide_hands(m) -> void:
 
 static func _disk_path(sid: String, gender: String) -> String:
 	if OS.get_environment("EL_PREBAKE") != "":   # derleme öncesi pişirme (tests/el_prebake.gd): build.py buradan data/el'e kopyalar
-		return "user://el_prebake/t9_%s_%s.res" % [sid, gender]
+		return "user://outfits_prebake/t9_%s_%s.res" % [sid, gender]
 	if not (OS.has_feature("template") or OS.get_environment("EL_CACHE") != ""):
 		return ""
-	return "user://el_kiyafet/%s/t9_%s_%s.res" % [_el_dir(), sid, gender]   # t2: sabit tenle kurulmuş kayıt (eski kayıtlar ilk kuranın tenini taşır)
+	return "user://outfits/%s/t9_%s_%s.res" % [_el_dir(), sid, gender]   # t2: sabit tenle kurulmuş kayıt (eski kayıtlar ilk kuranın tenini taşır)
 
 
 ## Kıyafetin hazır dosyası: Blender'da iyileştirilmiş hâli (data/el_bl, 2026-12-24 kullanıcı: "tüm kıyafetleri Blender ile yapıp oyuna

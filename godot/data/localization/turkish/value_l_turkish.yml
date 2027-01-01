@@ -746,3 +746,6 @@ l_turkish:
  value_gray: "gri"
  value_heart: "kalp"
  value_shop_job: "dükkân"
+ value_show_on_discord: "Discord'da göster"
+ value_brightness: "Parlaklık"
+ value_night_brightness: "Gece aydınlığı"

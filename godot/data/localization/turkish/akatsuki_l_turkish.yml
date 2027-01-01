@@ -1155,3 +1155,8 @@ l_turkish:
  akatsuki_cells_taking_root: "HÜCRELER KÖK SALIYOR"
  akatsuki_hold_out_against_root_agents_storming: "Laboratuvarı basan Kök ajanlarına dayan."
  akatsuki_roots_laboratory_first_hokages_cells_took: "Kök'ün laboratuvarında Shodai'nin hücreleri bedenime kök saldı. Mokuton uyandı."
+ akatsuki_challenger_isnt_here_theyre_waiting_front: "Rakibin içeride değil, sığınağın önünde seni bekliyor. Dışarı çık."
+ akatsuki_finish_fight_here_first_challenger_will: "Önce buradaki dövüşü bitir, rakibin sonra çıkacak."
+ akatsuki_challenger_out_expedition_will_face_when: "Rakibin şu an seferde. Dönünce karşına çıkacak."
+ akatsuki_challenger_wont_fight_someone_who_wounded: "Rakibin yaralı biriyle dövüşmez. Canını en az %60'a çıkar, karşına çıkacak."
+ akatsuki_defeated_leader_akatsuki_took_command_organizati: "{who}, Akatsuki'nin liderini yenip örgütün başına geçti."

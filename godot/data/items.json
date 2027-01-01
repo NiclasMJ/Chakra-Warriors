@@ -233,6 +233,7 @@
   "kind": "throw",
   "desc": "$items_bijugan_desc$"
  },
+ "omori": {"name": "Omori", "price": 300, "kind": "wear", "desc": "$items_omori_desc$"},
  "kamp_takimi": {
   "name": "$items_kamp_takimi_name$",
   "price": 180,

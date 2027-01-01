@@ -76,6 +76,8 @@ static func terumi_futton_komu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			var tn = FuttonLib.ACID_THICK.lerp(FuttonLib.ACID, rr / 5.0)
 			FuttonLib.puff(pj, q, 1.0, randf_range(1.9, 2.5), 2.4, Vector3(-sin(a), 0, cos(a)) * 0.8, {"tint": tn, "rise": 0.2, "erode_at": 0.5}), Callable())
 	pj.every(5.0, 0.5, func(_i, _k):
+		if c == null:
+			return
 		for e in pj.enemies_near(c, at, 6.5):
 			pj.st(e, "slow", 0.6)
 			e.take_hit(pj.inf(c, "terumi_futton_komu", 0.3, {"knock": 0.0, "kind": "light", "poison": 2.0, "armor_break": 0.2}))

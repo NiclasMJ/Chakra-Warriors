@@ -36,7 +36,7 @@ static func open(t := "") -> void:
 	panel.add_child(v)
 	var head = UI.hbox(18)
 	var kt = Progress.home_info()["kage"]
-	head.add_child(UI.label(Lang.t("$kage_ledger$").replace("影", "長" if Progress.minor_leader(Progress.home()) else "影") % Lang.t(kt).to_upper(), 26, UI.GOLD, HORIZONTAL_ALIGNMENT_LEFT, true))
+	head.add_child(UI.label(Lang.tf("kage_ledger", Lang.t(kt).to_upper()).replace("影", "長" if Progress.minor_leader(Progress.home()) else "影"), 26, UI.GOLD, HORIZONTAL_ALIGNMENT_LEFT, true))
 	head.add_child(UI.spacer())
 	head.add_child(UI.icon_label("coin", Lang.t("%s Ryō") % _num(int(k["funds"])), 18, UI.CREAM))
 	head.add_child(UI.icon_label("hourglass", Lang.tf("kage_day_2", {"day": int(k["day"])}), 18, UI.CREAM))

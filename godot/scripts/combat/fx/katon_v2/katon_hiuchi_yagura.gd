@@ -79,7 +79,7 @@ static var _mat: ShaderMaterial
 static func _m() -> ShaderMaterial:
 	if _mat == null:
 		var sh := Shader.new()
-		sh.code = SH
+		sh.code = Game.sh(SH)
 		_mat = ShaderMaterial.new()
 		_mat.shader = sh
 	return _mat

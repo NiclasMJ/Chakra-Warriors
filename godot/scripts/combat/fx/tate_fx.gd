@@ -111,7 +111,7 @@ static func _splinters(p: Vector3, d: Vector3, n: int) -> void:
 		b.size = Vector3(0.03, 0.012, 0.12)
 		_c["chip"] = b
 		var s = Shader.new()
-		s.code = SPARK_SH
+		s.code = Game.sh(SPARK_SH)
 		var m = ShaderMaterial.new()
 		m.shader = s
 		_c["chipm"] = m

@@ -63,7 +63,7 @@ static var _m := {}
 static func _kure_mat() -> ShaderMaterial:
 	if not _m.has("kure"):
 		var sh := Shader.new()
-		sh.code = KURE_SH
+		sh.code = Game.sh(KURE_SH)
 		var m := ShaderMaterial.new()
 		m.shader = sh
 		m.set_shader_parameter("c_koyu", PAL[0])
@@ -78,7 +78,7 @@ static func _duz(col: Color) -> ShaderMaterial:
 	if not _m.has(k):
 		if not _m.has("_dsh"):
 			var sh := Shader.new()
-			sh.code = DUZ_SH
+			sh.code = Game.sh(DUZ_SH)
 			_m["_dsh"] = sh
 		var m := ShaderMaterial.new()
 		m.shader = _m["_dsh"]

@@ -1354,7 +1354,7 @@ static func kurama_hakuchumu(pj, c: Node3D, t: Node3D) -> void:
 		var m = ShaderMaterial.new()
 		m.shader = I.cached("krm_don_sh", func():
 			var s = Shader.new()
-			s.code = DON_SH
+			s.code = Game.sh(DON_SH)
 			return s)
 		for i in 3:
 			m.set_shader_parameter("c%d" % i, PAL[i])
@@ -1555,7 +1555,7 @@ static func shujin_juin(pj, c: Node3D, t: Node3D) -> void:
 		var n = I.mi(_gogus(), I.cached("krm_muhur_m", func():
 			var m = ShaderMaterial.new()
 			var s = Shader.new()
-			s.code = MUHUR_SH
+			s.code = Game.sh(MUHUR_SH)
 			m.shader = s
 			return m))
 		var kx := [x]

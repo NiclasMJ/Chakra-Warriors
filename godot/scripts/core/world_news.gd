@@ -172,11 +172,12 @@ static func _resolve(inc: Dictionary) -> void:
 		"robbed", "fire":
 			if p.is_empty() or not WorldPeople.alive(p):
 				return
-			var what = "$world_recovered_goods_robbed_caravan$" if String(inc["kind"]) == "robbed" else "$world_put_out_fire$"
+			# olay cümlenin içinde sabit: "%s %s" yan yana iki yer tutucu olunca çeviride ad ile olay ayrılamıyordu
+			var what = "world_recovered_caravan_shook_off" if String(inc["kind"]) == "robbed" else "world_put_out_fire_shook_off"
 			if team.is_empty() or randf() < 0.7:
 				for t in team:
 					WorldPeople.log_event(t, Lang.f("world_went_after_rogue_called_near", {"village": vn, "who": String(p.get("alias", p["name"]))}))
-				headline(Lang.f("world_shook_them_off", {"village": vn, "team": _team_text(team), "what": what, "who": String(p.get("alias", p["name"]))}))
+				headline(Lang.f(what, {"village": vn, "team": _team_text(team), "who": String(p.get("alias", p["name"]))}))
 			else:
 				var lost: Dictionary = team[team.size() - 1]
 				WorldPeople._die(lost, Lang.f("world_died_ambush_by_rogue_called", {"who": String(p.get("alias", p["name"]))}))
@@ -558,7 +559,7 @@ static func _rel_mission(inc: Dictionary, p: Dictionary, vid: String, vn: String
 		"envoy":
 			if p.is_empty() or not WorldPeople.alive(p):
 				return {}
-			var start = M._spot(vid, 10, 40)
+			var start = M._start_spot(vid, 10, 40)
 			var dest = M._poi(["inn", "hamlet", "town", "settlement"], start, 2500.0)
 			if dest == null or Vector2(dest[0], dest[1]).distance_to(Vector2(start[0], start[1])) < 300:
 				dest = M._near_spot(start, 700, 1200, true)

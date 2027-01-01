@@ -849,9 +849,7 @@ func c_shinranshin_no_jutsu(c: Node3D, t: Node3D) -> void:
 	if tt == null or not tt is Enemy:
 		Hud.msg("$clans_shinranshin_target_enemy$", Color(0.8, 0.7, 1))
 		return
-	var old = tt.team
-	tt.team = "kargasa"   # herkese düşman
-	tt.target = null
+	var sid = Combat.sway(tt, "kargasa", 6.5)   # herkese düşman
 	_mind_orb(c, tt, func(): if is_instance_valid(tt): _mind_halo(tt, 6.0))
 	var halo = Node3D.new()
 	attach(tt, halo, 6.0, Vector3.UP * (tt.height + 0.4), 2)
@@ -872,8 +870,7 @@ func c_shinranshin_no_jutsu(c: Node3D, t: Node3D) -> void:
 			tt_can.target = best, func():
 		var tt_can = VFX.canli(tt_kutu)
 		if is_instance_valid(tt_can):
-			tt_can.team = old
-			tt_can.target = null)
+			Combat.unsway(tt_can, sid))
 
 
 ## Zihin Aktarımı: 60 m içindeki tüm düşmanların yeri ışık sütunlarıyla belli olur, saklanamazlar
@@ -893,20 +890,12 @@ func c_shinten_kugutsu_juin_no_jutsu(c: Node3D, t: Node3D) -> void:
 	_mind_orb(c, tt, func(): if is_instance_valid(tt): _mind_halo(tt, 15.0, Color(0.7, 0.25, 1.0)))
 	for k in 3:
 		pass   # referans: görünür halka/ışın/aura yok
-	tt.team = c.team
-	tt.target = null
 	tt.power = float(tt.power) * 1.4
 	Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$clans_mind_puppet$", Color(0.8, 0.5, 1))
-	var a = null   # referans: görünür aura yok
-	after(15.0, func():
-		if is_instance_valid(a):
-			a.emitting = false
-		if live(tt):
-			tt.team = "enemy"
-			tt.power = float(tt.power) / 1.4
-			tt.target = null
-			st(tt, "stun", 3.0)
-			seal_points(tt, 6.0, Color(0.75, 0.4, 1.0)))
+	Combat.sway(tt, String(c.team), 15.0, func():
+		tt.power = float(tt.power) / 1.4
+		st(tt, "stun", 3.0)
+		seal_points(tt, 6.0, Color(0.75, 0.4, 1.0)))
 
 
 ## Zihin Klon Değişimi: hedefin zihnine kısa süre gir ve kendi jutsusunu kendi müttefiklerine attır

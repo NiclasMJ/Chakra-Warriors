@@ -195,7 +195,7 @@ static func _mat(key: String) -> ShaderMaterial:
 	if _mats.has(key):
 		return _mats[key]
 	var sh := Shader.new()
-	sh.code = {"water": WATER, "ring": RING, "pulse": PULSE, "rainpool": RAINPOOL, "streak": STREAK, "drop": DROP}[key]
+	sh.code = Game.sh({"water": WATER, "ring": RING, "pulse": PULSE, "rainpool": RAINPOOL, "streak": STREAK, "drop": DROP}[key])
 	var m := ShaderMaterial.new()
 	m.shader = sh
 	_mats[key] = m
@@ -930,7 +930,7 @@ static func ryokuu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			var sm := ShaderMaterial.new()
 			var sh := Shader.new()
-			sh.code = VEIL
+			sh.code = Game.sh(VEIL)
 			sm.shader = sh
 			rect.material = sm
 			cl.add_child(rect)

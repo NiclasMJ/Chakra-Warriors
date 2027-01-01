@@ -48,8 +48,8 @@ static func liste(haric := -1) -> Array:
 	var gor := {}
 	var ham := []
 	for f in DirAccess.get_files_at(Game.save_dir()):
-		var n := f.trim_prefix("kayit_").trim_suffix(".json")
-		if f.begins_with("kayit_") and f.ends_with(".json") and n.is_valid_int() and int(n) != haric:
+		var n := f.trim_prefix("save_").trim_suffix(".json")
+		if f.begins_with("save_") and f.ends_with(".json") and n.is_valid_int() and int(n) != haric:
 			var d = Game._slot_data(int(n))
 			if d is Dictionary:
 				ham.append(ozet(d))

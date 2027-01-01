@@ -314,7 +314,6 @@ func _process(dt: float) -> void:
 			if dn > 150.0:
 				far.append(n)
 			_shadow_lod(n, dn)
-	_relocate(v)
 	_update_sites(v, p)
 	_update_crowd(v, p)
 	if v.is_empty():
@@ -456,42 +455,6 @@ func _recycle(n: Node3D, streets: Array, roofs: Array, p: Vector3, prefiltered :
 				n.buddy = null
 	n.reset_physics_interpolation()
 	return true
-
-
-## Kurulumda (fizik yokken) konan tezgâhlar: oyuncu köydeyken bir kez açık zemine taşınır
-var _relocated := {}
-
-
-func _relocate(v: Dictionary) -> void:
-	if v.is_empty() or _relocated.get(v["id"], 0.0) < 0.0:
-		return
-	# köye girdikten ~3 sn sonra (binaların çarpışma gövdeleri yüklenmiş olsun)
-	_relocated[v["id"]] = float(_relocated.get(v["id"], 0.0)) + 0.8
-	if float(_relocated[v["id"]]) < 3.0:
-		return
-	_relocated[v["id"]] = -1.0
-	for it in Interact.items:
-		if not it.get("relocate", false) or String(it.get("village", "")) != String(v["id"]):
-			continue
-		var off: Vector3 = it.get("node_off", Vector3.ZERO)
-		var base: Vector3 = it["pos"] + off
-		# 2026-12-04: arena / akademi gibi köy yapılarının boş alanına düşmesin (Iwa'da sınav sahasının ortasındaydı): dışına it
-		var sts: Dictionary = BuildVillageStory._sites(v)
-		var avoid := []
-		for sk in sts:
-			var sp: Vector2 = sts[sk]
-			var rr := float(BuildVillageStory.CLEAR.get(sk, 40.0)) + 12.0
-			avoid.append([sp, rr + 10.0])   # salon ~10 m: merkezi sınırda olunca kenarı alana taşmasın
-			var dv := Vector2(base.x, -base.z) - sp
-			if dv.length() < rr:
-				var dn := dv.normalized() if dv.length() > 0.5 else Vector2(1, 0)
-				var np := sp + dn * rr
-				base = Vector3(np.x, Game.terrain_height(np.x, -np.y), -np.y)
-		var q = Missions.open_ground(base, 40.0, avoid)   # 2026-12-05: itilse de en düz boş yer arena sahasıydı, geri dönüyordu
-		it["pos"] = q - off
-		var n = it.get("node")
-		if n and is_instance_valid(n):
-			n.global_position = q
 
 
 func _stalls(v: Dictionary) -> Array:

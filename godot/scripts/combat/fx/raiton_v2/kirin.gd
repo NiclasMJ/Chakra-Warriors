@@ -63,7 +63,7 @@ static var _gm: ShaderMaterial = null
 static func _govde_mat() -> ShaderMaterial:
 	if _gm == null:
 		var sh := Shader.new()
-		sh.code = GOVDE_SH
+		sh.code = Game.sh(GOVDE_SH)
 		_gm = ShaderMaterial.new()
 		_gm.shader = sh
 	return _gm

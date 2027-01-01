@@ -58,7 +58,7 @@ static func _mats() -> void:
 		return
 	var mk := func(code: String) -> ShaderMaterial:
 		var sh := Shader.new()
-		sh.code = code
+		sh.code = Game.sh(code)
 		var m := ShaderMaterial.new()
 		m.shader = sh
 		return m
@@ -518,7 +518,7 @@ static func gokuraku_no_hako(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	_mats()
 	if _void_mat == null:
 		var sh := Shader.new()
-		sh.code = VOID_SH
+		sh.code = Game.sh(VOID_SH)
 		_void_mat = ShaderMaterial.new()
 		_void_mat.shader = sh
 	var mc: float = float(c.get("max_chakra")) if c.get("max_chakra") != null else 0.0
@@ -694,6 +694,7 @@ static func _box_swallow(pj: PathJutsu, c: Node3D, f: Node3D, convert: bool) -> 
 	if not pj.live(f):
 		return
 	var keep: Vector3 = f.global_position
+	var side := String(c.team)   # kutuyu açan bu arada ölse / silinse de içindeki onun safında çıkar
 	f.visible = false
 	pj.st(f, "stun", 2.2)
 	Combat.popup_text(keep + Vector3.UP * 2.4, LazyFx.g("Lang").t("$combat_dragged_into_box$"), Color(0.75, 0.55, 0.95))
@@ -704,21 +705,15 @@ static func _box_swallow(pj: PathJutsu, c: Node3D, f: Node3D, convert: bool) -> 
 		if not pj.live(f):
 			return
 		if convert and not boss and f is Enemy and not f is Player:
-			f.team = c.team
-			f.target = null
-			Combat.popup_text(f.global_position + Vector3.UP * 2.6, LazyFx.g("Lang").t("$combat_came_out_box_as_ally$"), Color(0.8, 0.6, 1.0))
-			pj.after(30.0, func():
-				if pj.live(f):
-					f.team = "enemy"
-					f.target = null
-					pj.st(f, "stun", 2.0)))
+			Combat.sway(f, side, 30.0, func(): pj.st(f, "stun", 2.0))
+			Combat.popup_text(f.global_position + Vector3.UP * 2.6, LazyFx.g("Lang").t("$combat_came_out_box_as_ally$"), Color(0.8, 0.6, 1.0)))
 
 
 ## Satori'nin tüyleri: hedefe doğru uçan kara tüyler; delip geçer
 static func _feathers(pj: PathJutsu, c: Node3D, from: Vector3, tt: Node3D) -> void:
 	if _feather_mat == null:
 		var fsh := Shader.new()
-		fsh.code = FEATHER_SH
+		fsh.code = Game.sh(FEATHER_SH)
 		_feather_mat = ShaderMaterial.new()
 		_feather_mat.shader = fsh
 	for k in 6:

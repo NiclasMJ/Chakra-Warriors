@@ -81,7 +81,7 @@ static var _ym: ShaderMaterial = null
 static func _yilan_mat() -> ShaderMaterial:
 	if _ym == null:
 		var sh := Shader.new()
-		sh.code = YILAN_SH
+		sh.code = Game.sh(YILAN_SH)
 		_ym = ShaderMaterial.new()
 		_ym.shader = sh
 	return _ym

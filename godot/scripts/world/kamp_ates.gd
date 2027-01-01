@@ -56,7 +56,7 @@ var _kt := 0.0
 static func _mat(ad: String) -> ShaderMaterial:
 	if not _m.has(ad):
 		var s := Shader.new()
-		s.code = ALEV if ad == "alev" else KOR
+		s.code = Game.sh(ALEV if ad == "alev" else KOR)
 		var m := ShaderMaterial.new()
 		m.shader = s
 		_m[ad] = m

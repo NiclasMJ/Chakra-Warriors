@@ -8,12 +8,9 @@ static var _c := {}
 
 class Ticker extends Node3D:
 	var fn: Callable
-	var site := ""
 	func _physics_process(dt: float) -> void:
 		if Game.paused or not fn.is_valid():
 			return
-		if site != "":
-			Engine.set_meta("lam_cur", site)   # GEÇİCİ teşhis (LAMDBG): hata dinleyicisi o anki yeri sayar
 		if bool(fn.call(dt)):
 			queue_free()
 
@@ -34,9 +31,6 @@ static func fighters() -> Array:
 static func ticker(at: Vector3, fn: Callable) -> Node3D:
 	var n = Ticker.new()
 	n.fn = fn
-	if OS.has_environment("LAMDBG"):
-		var st = get_stack()
-		n.site = "%s:%d" % [String(st[1]["source"]).get_file(), st[1]["line"]] if st.size() > 1 else "?"
 	scene().add_child(n)
 	n.global_position = at
 	return n
@@ -46,7 +40,7 @@ static func shader_mat(key: String, code: String) -> ShaderMaterial:
 	var k = "mat:" + key
 	if not _c.has(k):
 		var s = Shader.new()
-		s.code = code
+		s.code = Game.sh(code)
 		var m = ShaderMaterial.new()
 		m.shader = s
 		_c[k] = m

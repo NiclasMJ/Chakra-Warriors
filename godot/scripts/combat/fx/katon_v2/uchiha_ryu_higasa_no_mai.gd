@@ -29,7 +29,7 @@ static func _hale_mat() -> ShaderMaterial:
 		code = code.replace("\tvc = COLOR.rgb;\n\tfloat t = TIME + vc.g * 7.0 + evre;\n\tfloat r = vc.r;\n\t// akan",
 			"\tvc = COLOR.rgb;\n\tfloat L = length(VERTEX.xy);\n\tif (L > 0.01) { VERTEX.xy *= (4.0 + (L - 4.0) * (1.0 - incel)) / L; VERTEX.z *= 1.0 - 0.5 * incel; }\n\tfloat t = TIME + vc.g * 7.0 + evre;\n\tfloat r = vc.r;\n\t// akan")
 		var sh := Shader.new()
-		sh.code = code
+		sh.code = Game.sh(code)
 		_hm = ShaderMaterial.new()
 		_hm.shader = sh
 		var renk: Array = O.AILE["F"]

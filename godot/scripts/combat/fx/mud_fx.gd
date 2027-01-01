@@ -203,7 +203,7 @@ static func mud_mat() -> ShaderMaterial:
 	if _cache.has("mat"):
 		return _cache["mat"]
 	var sh = Shader.new()
-	sh.code = MUD_SHADER
+	sh.code = Game.sh(MUD_SHADER)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache["mat"] = m
@@ -213,7 +213,7 @@ static func mud_mat() -> ShaderMaterial:
 static func _zirh_sh() -> Shader:
 	if not _cache.has("zirh"):
 		var sh = Shader.new()
-		sh.code = ZIRH_SHADER
+		sh.code = Game.sh(ZIRH_SHADER)
 		_cache["zirh"] = sh
 	return _cache["zirh"]
 
@@ -222,7 +222,7 @@ static func skin_mat() -> ShaderMaterial:
 	if _cache.has("skin"):
 		return _cache["skin"]
 	var sh = Shader.new()
-	sh.code = SKIN_SHADER
+	sh.code = Game.sh(SKIN_SHADER)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache["skin"] = m

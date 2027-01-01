@@ -282,7 +282,7 @@ static func shader(key: String) -> Shader:
 		"dark":
 			body = SH_DARK
 	var s = Shader.new()
-	s.code = "shader_type spatial;\n" + String(RENDER[key]) + "\n" + SH_NOISE + "\n" + body
+	s.code = Game.sh("shader_type spatial;\n" + String(RENDER[key]) + "\n" + SH_NOISE + "\n" + body)
 	_sh[key] = s
 	return s
 

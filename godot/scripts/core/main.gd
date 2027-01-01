@@ -141,6 +141,10 @@ func _ready() -> void:
 	upd.name = "Updater"
 	add_child(upd)
 	upd.check()
+	if LazyFx.g("DiscordPresence").enabled():   # Discord'da "Oynuyor: Chakra Warriors" (Ayarlar > Genel'den kapanır)
+		var dc = LazyFx.g("DiscordPresence").new()
+		dc.name = "DiscordPresence"
+		add_child(dc)
 
 
 func _parse_args() -> void:
@@ -205,7 +209,26 @@ func _loading_progress(v: float, label: String, ek := "") -> void:
 
 
 # ------------------------------------------------------------------ menü
+## Oyun oturumu sayacı: menüye dönünce / yeni oyun başlayınca artar. Yükleme beklerken değiştiyse o yükleme bırakılır
+## (eskiden arkada sürüyordu: olmayan oyuncuya hata, menüde kalan yükleme ekranı, sonra açılan oyuna karışma)
+var _session := 0
+
+
+func _end_loading() -> void:
+	BuildSites.boost = false
+	CharacterModel.hizli = false
+	ShaderWarm.fast = false
+	_perde_arkasi(false)
+	if loading != null and is_instance_valid(loading):
+		loading.queue_free()
+	loading = null
+	_yukleme(false)
+
+
 func to_main_menu() -> void:
+	if mode == "game":
+		_session += 1
+		_end_loading()
 	if player:
 		if LazyFx.g("BijuModes").tier > 0:
 			LazyFx.g("BijuModes").stop()   # açık canavar modu bu karakterde kapanır (Baryon bedeli bu kayda yazılır, sonraki yuvaya değil)
@@ -221,6 +244,7 @@ func to_main_menu() -> void:
 	# oturumun düşmanlığı sonraki oyuna taşınmaz: köy alarmı, saldırılan kişiler, peşindeki düşmanlar temizlenir
 	LazyFx.g("Crime").inst().clear_session()
 	Orgs.clear_session()
+	TailedBeasts.clear_session()
 	Missions.bb_session_end()   # Bingo canlı av tablosu: düğümleri aşağıda silinir, yeni oturumda aynı kimlikle yeniden doğsun (#79)
 	for f in get_tree().get_nodes_in_group("fighters"):
 		if is_instance_valid(f) and f is Enemy and not f.is_dead() and (f.has_meta("village_guard") or f.has_meta("hunter_nin")):
@@ -254,6 +278,8 @@ func to_main_menu() -> void:
 	if _menu_resim == null:
 		_menu_resim_kur()
 	if Interiors.inst:
+		if Interiors.inst.inside != "" or Interiors.inst.busy:
+			Interiors.inst.abort()   # odadan / kapıdan geçerken çıkıldı: süren geçiş sonraki oyuna kalmasın
 		Interiors.inst.hide_room()
 	menu_cam.fov = 75.0
 	menu_cam.h_offset = 0.0
@@ -308,6 +334,7 @@ func _menu_view(on: bool) -> void:
 				g.visibility_range_end *= MENU_VIEW
 				g.visibility_range_begin *= MENU_VIEW
 				_menu_boost.append(g.get_instance_id())
+		preload("res://scripts/world/mm_sleep.gd").rev += 1
 	else:
 		for id in _menu_boost:
 			var g = instance_from_id(id)
@@ -315,6 +342,7 @@ func _menu_view(on: bool) -> void:
 				g.visibility_range_end /= MENU_VIEW
 				g.visibility_range_begin /= MENU_VIEW
 		_menu_boost.clear()
+		preload("res://scripts/world/mm_sleep.gd").rev += 1
 
 
 func back_to_menu() -> void:
@@ -509,7 +537,8 @@ func _start_new_game(from_creator := false) -> void:
 	if String(s.get("origin", "")) == "orphan" and String(s.get("village", "")) == "ame":
 		Progress.orphan_setup()   # Ame savaş yetimi: Rinnegan, ailesiz, yetim takımı
 	Progress.refresh_story()
-	await _begin_game(Progress.home_spawn())
+	if not await _begin_game(Progress.home_spawn()):
+		return
 	# 2026-12-04 (kullanıcı: "oyuna evde başlayalım, rastgele sokak yerine"): kendi evinin içinde uyanırsın (ailen evde);
 	# yetim kökeninin evi yok, o kendi başlangıcında kalır
 	if not Game.profile.get("orphan_start", false):
@@ -518,7 +547,10 @@ func _start_new_game(from_creator := false) -> void:
 			for it in Interact.items:
 				if String(it.get("room", "")) == "home_player" and not it.get("interior", false) and String(it.get("home_of", Progress.home())) == Progress.home():
 					Game.player.global_position = it.get("out", it["pos"]) + Vector3(0, 0.5, 0)
+					var ses := _session
 					await Interiors.inst.enter(it)
+					if ses != _session:
+						return
 					break
 	var vname = String(Game.village(Progress.home()).get("name", "Konoha"))
 	if Game.profile.get("orphan_start", false):
@@ -564,7 +596,7 @@ func load_slot(slot: int) -> void:
 	LazyFx.g("Journal").migrate(Game.profile)   # eski kayıtlardaki Naruto hikâye adımları -> serbest oyun
 	var pos = Game.profile.get("pos")
 	var p: Vector3
-	if pos != null and float(pos[1]) < 3000.0:   # eski kayıt zihin dünyasında (y 7000) kalmışsa evde başla
+	if Game.yer_saglam(pos) and float(pos[1]) < 3000.0:   # eski kayıt zihin dünyasında (y 7000) kalmışsa evde başla
 		p = Vector3(pos[0], pos[1], pos[2])
 	else:
 		p = Progress.home_spawn()
@@ -599,7 +631,10 @@ func _make_perf_panel() -> void:
 	cl.add_child(perf_panel)
 
 
-func _begin_game(pos: Vector3) -> void:
+## false: yükleme bitmeden menüye dönüldü / başka oyun açıldı (çağıran devam etmez)
+func _begin_game(pos: Vector3) -> bool:
+	_session += 1
+	var ses := _session
 	get_tree().create_timer(2.5).timeout.connect(_prewarm_player_look)
 	get_tree().create_timer(4.0).timeout.connect(func(): LazyFx.g("Contracts").prewarm())
 	if perf_panel == null:
@@ -680,7 +715,11 @@ func _begin_game(pos: Vector3) -> void:
 		if m.get("type", "") != "story":
 			Missions._setup(m)
 	await _settle_world()
+	if ses != _session:
+		return false
+	free_from_rock()   # eski sürümde kaya dağının içinde kaydedilmiş oyun: dışarı al
 	player.global_position = player.floor_lift(player.global_position)   # köy kurulunca doğma noktasının üstüne kaide / sahne gelmiş olabilir
+	return true
 
 
 ## Kayıt yüklenince / yeni oyunda çevredeki dünya bölgeleri (yerleşimler, tarlalar, peyzaj) yükleme ekranında, tam hızla kurulur.
@@ -739,33 +778,70 @@ func _ilk_kullanim() -> void:
 	print("AÇILIŞ ilk kullanım hazırlığı %d ms" % (Time.get_ticks_msec() - t0))
 
 
-func _settle_world(en_cok := 25000) -> void:
+## Işınlanmada ekran yalnız yakın çevreyi bekler: zemin, yapılar, ağaçlar. Köylüler, klan üyeleri ve uzak bölgeler ekran kapanınca yerleşir
+const YOL_YAKIN := 350.0
+func _yol_mesgul(gecen: int, en_cok: int) -> bool:
+	if world.stream.yakin_mesgul(YOL_YAKIN) or Builder.dressing > 0 or Builder.resting > 0:
+		return true
+	if gecen > en_cok:
+		return false
+	var rm = world.get("road_map")   # hızlı bilgisayarda ekran yol dokusundan önce kalkıyor, köyün yolu bir an çimen görünüyordu (2026-12-31)
+	if rm != null and not rm.hazir(player.global_position):
+		return true
+	var pr = world.get_node_or_null("Parsel")
+	return pr != null and not pr.hazir(YOL_YAKIN)
+
+
+## yolculuk: ışınlanma. Çevre zaten kuruluysa ekran hiç açılmaz; jutsu efektleri beklenmez, en az bekleme süresi yok
+## (oyuncu 2026-12-31: "why are the loadings here now, tping to konoha was instant")
+func _settle_world(en_cok := 25000, yolculuk := false) -> void:
 	var ws = world.stream if world and "stream" in world else null
 	if ws == null:
 		return
+	if yolculuk and loading == null:
+		ws._t = 0.0   # yeni yerin eksik bölgeleri hemen sıraya girsin: hazır mı sorusu yarım saniyelik taramayı beklemesin
+		for i in 2:
+			await get_tree().process_frame
+		if not _yol_mesgul(0, en_cok):
+			return
 	if loading == null:
 		_show_loading()
 	player.set_physics_process(false)
 	BuildSites.boost = true
 	CharacterModel.hizli = true
-	ShaderWarm.fast = true   # menüde bitmediyse efekt gölgelendiricileri burada tam hızla biter (oyunda derlenmez)
+	ShaderWarm.fast = not yolculuk   # menüde bitmediyse efekt gölgelendiricileri burada tam hızla biter (oyunda derlenmez)
+	# oyuncunun içinde bulunduğu köy de beklenir: beklenmeyince ev kapısı henüz yokken oyun başlıyor, yeni oyuncu evinde değil
+	# yarım kurulmuş köyün sokağında uyanıyordu (Konoha dışındaki bütün köyler)
+	var vrec := {}
+	var vs = world.find_child("VillageStream", true, false)
+	var pm := Game.to_map(player.global_position)
+	for v in Game.world_info["villages"]:
+		if vs != null and String(v["id"]) != "konoha" and pm.distance_to(Vector2(v["x"], v["y"])) < float(v["r"]):
+			vrec = vs.request(String(v["id"]))
+	var ses := _session
 	load("res://scripts/combat/fx/katon_alev.gd").cubuk_boya(Game.profile.get("slots", []))   # çubuktaki su / ateş tekniklerinin boyası burada derlensin (oyunda ilk yüklemede 50-80 ms kare)
 	var t0 := Time.get_ticks_msec()
 	var quiet := 0
+	var alive := {}
 	var son := t0
 	var isin_t0 := 0
 	_mesgul.clear()
 	Game.yukleme_suruyor()
-	while Time.get_ticks_msec() - t0 < 120000:
+	while Time.get_ticks_msec() - t0 < 120000 or (not vrec.get("done", true) and _village_alive(vrec, alive)):
 		await get_tree().process_frame
-		var busy: bool = _cevre_mesgul(Time.get_ticks_msec() - t0, en_cok)
+		if ses != _session:
+			return   # yükleme sürerken menüye dönüldü: ekranı to_main_menu kaldırdı
+		var gecen := Time.get_ticks_msec() - t0
+		var busy: bool = (_yol_mesgul(gecen, en_cok) if yolculuk else _cevre_mesgul(gecen, en_cok)) or not bool(vrec.get("done", true))
 		quiet = 0 if busy else quiet + 1
 		_mesgul_say(son)
 		son = Time.get_ticks_msec()
 		_perde_arkasi(busy)   # iş bitince son kareler yeniden çizilir: ilk görüntünün gölgelendiricileri perde arkasında hazırlanır
+		if yolculuk and quiet > 4:
+			break
 		if quiet > 20 and Time.get_ticks_msec() - t0 > 1500 and not ShaderWarm.busy():
 			break
-		if busy or not ShaderWarm.busy():
+		if yolculuk or busy or not ShaderWarm.busy():
 			_loading_progress(clampf((Time.get_ticks_msec() - t0) / 20000.0, 0.05, 0.97), "$misc_preparing_surroundings$")
 		else:
 			if isin_t0 == 0:
@@ -775,15 +851,14 @@ func _settle_world(en_cok := 25000) -> void:
 			_loading_progress(clampf(ShaderWarm.progress(), 0.05, 0.97), "$misc_preparing_jutsu_effects$", "  %d / %d" % [ShaderWarm.inst._n, ShaderWarm.inst._total])
 	_perde_arkasi(false)
 	await _ilk_kullanim()
+	if ses != _session:
+		return
 	BuildSites.boost = false
 	CharacterModel.hizli = false
 	ShaderWarm.fast = false
 	print("AÇILIŞ çevre kurulumu: %.1f sn, meşgul (ms): %s" % [(Time.get_ticks_msec() - t0) / 1000.0, _mesgul])
 	player.set_physics_process(true)
-	if loading:
-		loading.queue_free()
-		loading = null
-		_yukleme(false)
+	_end_loading()
 	Game.yukleme_bitti()
 
 
@@ -857,6 +932,9 @@ func _route(e: InputEvent) -> void:
 		return
 	if Game.ui_open and not Game.paused:
 		return
+	if e.is_action_pressed("mm_zoom") and not e.is_echo() and player != null and not Game.paused:
+		Hud.mm_yakinlastir()
+		return
 	if e.is_action_pressed("menu"):   # son açık bırakılan sekmeden devam
 		_toggle_panel(func(): LazyFx.g("Menus").ninja_menu(self, LazyFx.g("Menus").last_tab()))
 	elif e.is_action_pressed("inventory"):
@@ -876,12 +954,9 @@ func _route(e: InputEvent) -> void:
 	elif e.is_action_pressed("interact") and LazyFx.g("GedoWalker").ride_toggle(player):
 		pass   # çağırdığın Gedō Mazō'nun kafasına bin / in
 	elif e.is_action_pressed("interact"):
-		var it = Interact.nearest(player.global_position)
+		var sec: Dictionary = Hud.f_hedef(player)   # ekrandaki yazıyla aynı seçim: baktığın şey
 		# önce yerdeki dōjutsu sahibinin gözleri (yakındaki etkileşimler F'yi yutuyordu)
 		var ey = player.combat.modes.eyes if player.combat and player.combat.modes else null
-		# görevin konuşulacak kişisi yakındaysa önce o (kapı/görev masası alanının içinde duruyorsa F onu yutuyordu)
-		var qn = Missions.talk_target_near(player.global_position, 4.0)
-		var corpse = Hud._near_catchable(player)   # ekranda "Üstünü ara" yazıyorsa F önce cesedi arar (yakındaki NPC'yle konuşmaz)
 		var tdk = LazyFx.g("Awareness").td_target
 		if tdk != null and is_instance_valid(tdk) and not tdk.is_dead():
 			LazyFx.g("Awareness").takedown(player, tdk)   # fark etmemiş düşmanın arkasında: sessiz suikast
@@ -889,17 +964,16 @@ func _route(e: InputEvent) -> void:
 			ey._steal(ey.steal_target)
 		elif ey and ey.cell_target != null and is_instance_valid(ey.cell_target):
 			ey._take_cells(ey.cell_target)
-		elif corpse:
-			corpse.catch()
+		elif sec["tur"] == "al":
+			sec["n"].catch()
 		elif LazyFx.g("IniLab").hedef() != null:
 			LazyFx.g("IniLab").al(LazyFx.g("IniLab").hedef())   # yılan ininin sahibi: bedeni tabakhaneye gönder
 		elif LazyFx.g("SixPaths").corpse_target != null and is_instance_valid(LazyFx.g("SixPaths").corpse_target):
 			LazyFx.g("SixPaths").take(LazyFx.g("SixPaths").corpse_target)   # Rinnegan: cesede kara alıcı sapla (Pein bedeni)
-		elif qn != null:
-			Hud.konus(qn)
-		elif it.get("back", false) and Hud._near_talker(player):
-			Hud.konus(Hud._near_talker(player))   # sığınak kurma yazısı peşindeyken de yanındaki kişiyle konuşulur
-		elif not it.is_empty():
+		elif sec["tur"] == "konus":
+			Hud.konus(sec["n"])
+		elif sec["tur"] == "is":
+			var it: Dictionary = sec["it"]
 			# hizmet bir kişiye bağlıysa: o kişi sana döner ve konuşur (masayla konuşmak yok)
 			var who = it.get("npc")
 			if who != null and is_instance_valid(who):
@@ -914,14 +988,6 @@ func _route(e: InputEvent) -> void:
 				var back: Vector3 = who.global_position - player.global_position
 				player.facing = atan2(-back.x, -back.z)
 			Progress.interact(it)
-		else:
-			var c = Hud._near_catchable(player)
-			if c:
-				c.catch()
-			else:
-				var tk = Hud._near_talker(player)
-				if tk:
-					Hud.konus(tk)
 	elif e.is_action_pressed("tool_next"):
 		PlayerCombat.next_tool()   # liste eşya verisinden (Bijūgan dahil her "throw" türü)
 	elif e.is_action_pressed("salve"):
@@ -1063,6 +1129,8 @@ func travel_to_map(mx: float, my: float, name: String) -> void:
 	resume()
 	_leave_interior()
 	FX.smoke_puff(player.global_position + Vector3.UP, 1.0, 14)
+	if not await wait_villages(Vector2(mx, my)):
+		return
 	var q = Missions.open_ground(Game.from_map(Vector2(mx, my)), 80.0)
 	var HZ = preload("res://scripts/world/hozuki_castle.gd")
 	if Vector2(mx, my).distance_to(HZ.MAP) < HZ.LAKE_R + 60.0:
@@ -1089,24 +1157,113 @@ func _dry_land(q: Vector3) -> Vector3:
 	return q
 
 
+## Köyün kurulumu sürüyor mu: düğüm sayısı 90 sn hiç değişmediyse kurulum ölmüştür (bekleyen bırakır). w: çağıranın sayacı
+var village_stall_ms := 90000
+func _village_alive(rec: Dictionary, w: Dictionary) -> bool:
+	var now := Time.get_ticks_msec()
+	if now >= int(w.get("next", 0)):
+		w["next"] = now + 1000
+		var n: int = Builder.dressing + Builder.resting
+		var todo: Array = [rec["node"]] if is_instance_valid(rec.get("node")) else []
+		while not todo.is_empty():
+			var kids: Array = todo.pop_back().get_children()
+			n += kids.size()
+			todo.append_array(kids)
+		if n != int(w.get("n", -1)):
+			w["n"] = n
+			w["t"] = now
+	return now - int(w["t"]) < village_stall_ms
+
+
+## Oyuncu (ve sınav takımı) kaya dağının içinde kaldıysa en yakın açık yere al. Köy sonradan kurulunca da çağrılır (VillageStream)
+func free_from_rock() -> void:
+	if mode != "game" or player == null or not is_instance_valid(player):
+		return
+	if Missions.sealed_in_rock(player.global_position):
+		var from := player.global_position
+		player.global_position = Missions.open_ground(from, 120.0) + Vector3.UP * 0.5
+		player.velocity = Vector3.ZERO
+		print("Kaya içinden çıkarıldı: ", from.round(), " -> ", player.global_position.round())
+	for e in ChuninExam.team:
+		if is_instance_valid(e) and Missions.sealed_in_rock(e.global_position):
+			e.global_position = Exams._mate_spot(player.global_position, Vector3(randf_range(-4, 4), 0, randf_range(-4, 4)))
+
+
+## Köy kurulana dek yükleme ekranında bekle. false = beklerken menüye dönüldü (çağıran bırakır). Köy zaten kuruluysa hemen döner.
+func _wait_village(vid: String) -> bool:
+	var vs = world.find_child("VillageStream", true, false) if world else null
+	var rec: Dictionary = vs.request(vid) if vs and vid != "konoha" else {"done": true}
+	BuildSites.yol_koyu = vid
+	BuildSites.yol_son = Time.get_ticks_msec() + 9000   # varıştaki çevre beklemesi en çok 8 sn
+	if vs:
+		vs.hold_until = Time.get_ticks_msec() + 30000   # oyuncu inene dek köy silinmesin (yer seçimi dağları görmeli)
+	if rec.get("done", true):
+		return true
+	var ses := _session
+	_show_loading()
+	get_tree().paused = false
+	player.set_physics_process(false)
+	BuildSites.budget_ms = 120.0
+	var was_boost := BuildSites.boost
+	BuildSites.boost = true   # peyzaj da tam hızla: yoksa kare başına 2,5 ms ile yavaş bilgisayarda dakikalar sürüyordu
+	var t0 = Time.get_ticks_msec()
+	var alive := {}
+	# süre sınırı yok: kurulum ilerledikçe beklenir (90 sn'de bırakınca oyuncu kurulmamış köye iniyor, dağ üstüne kuruluyordu)
+	while not rec.get("done", false) and _village_alive(rec, alive):
+		_loading_progress(clampf((Time.get_ticks_msec() - t0) / 15000.0, 0.05, 0.95), Lang.tf("misc_being_built_2", {"who": Game.village(vid)["name"]}))
+		vs.hold_until = Time.get_ticks_msec() + 30000
+		BuildSites.yol_son = Time.get_ticks_msec() + 9000
+		await get_tree().process_frame
+		if ses != _session:
+			BuildSites.budget_ms = 8.0
+			return false
+	for i in 2:   # yeni çarpışmalar zemin aramasına görünsün
+		await get_tree().physics_frame
+	BuildSites.budget_ms = 8.0
+	if ses != _session:
+		return false
+	BuildSites.boost = was_boost
+	player.set_physics_process(true)
+	if loading != null and is_instance_valid(loading):
+		loading.queue_free()
+	loading = null
+	_yukleme(false)
+	return true
+
+
+## Haritadaki noktanın çevresindeki köyleri bekle: köylerin kaya dağları surun 1 km kadar dışına taşar, yüklenmeden
+## seçilen iniş noktası kayanın içinde kalabiliyordu
+func wait_villages(m: Vector2) -> bool:
+	for v in Game.world_info.get("villages", []):
+		if String(v["id"]) != "konoha" and m.distance_to(Vector2(float(v["x"]), float(v["y"]))) < float(v["r"]) + 1200.0:
+			if not await _wait_village(String(v["id"])):
+				return false
+	return true
+
+
 ## Uzaktaki Hiraishin işaretine: yakınındaki köy ve arazi kurulur, oyuncu kunainin yanına iner (can / chakra dolmaz)
 func hira_git(p: Vector3) -> void:
 	_leave_interior()
 	var m := Game.to_map(p)
 	for v in Game.world_info.get("villages", []):
 		if m.distance_to(Vector2(float(v["x"]), float(v["y"]))) < float(v["r"]) + 300.0:
-			await _koy_kur(String(v["id"]))
+			if not await _wait_village(String(v["id"])):
+				return
 			break
 	player.velocity = Vector3.ZERO
 	player.global_position = p
 	player.reset_physics_interpolation()
-	await _settle_world(8000)
+	await _settle_world(8000, true)
+	BuildSites.yol_son = 0
 
 
 ## Bilinen bir noktaya (sığınak, gizli yer) ışınlanma: içinde olunan oda önce kapanır
 func isinlan(p: Vector3, r := 8.0) -> void:
 	resume()
 	_leave_interior()
+	if not await wait_villages(Game.to_map(p)):   # hedefin köyü kurulmadan inilirse zemin boş çıkıyordu
+		return
+	BuildSites.yol_son = 0
 	player.respawn(Missions.open_ground(p, r))
 
 
@@ -1115,38 +1272,15 @@ func fast_travel(vid: String, sub := "$misc_fast_travel$", title := "") -> void:
 	resume()
 	_leave_interior()
 	FX.smoke_puff(player.global_position + Vector3.UP, 1.0, 14)
-	await _koy_kur(vid)
+	if not await _wait_village(vid):
+		return
 	var dest: Vector3 = Missions.open_ground(Game.from_map(Vector2(v["x"], v["y"] - float(v["r"]) * 0.5)), 60.0)
 	if vid == "kumo" and Game.kumo_bl != null:
 		dest = Game.kumo_bl.arrival()   # yeni Kumo: köy kaya iğnelerinin tepesinde, varış pazar caddesi (güney yarı çapı vadi tabanı)
 	player.respawn(dest + Vector3.UP * 0.5)   # binaların arasına sıkışmasın
-	await _settle_world(8000)   # arazi, ağaç ve köylüler yükleme ekranında kurulur (varınca bir dakika kasıyordu)
+	await _settle_world(8000, true)   # yakın arazi, yapı ve ağaçlar yükleme ekranında kurulur
+	BuildSites.yol_son = 0
 	Hud.banner(title if title != "" else v["name"], sub, Color(0.8, 0.95, 1.0))
-
-
-func _koy_kur(vid: String) -> void:
-	var v = Game.village(vid)
-	# yükleme ekranı: köy kurulurken büyük kare bütçesi (oyun dururken hızlı kurulur), bitince oyuncu yerleşir
-	var vs = world.get_node_or_null("VillageStream") if world else null
-	if vs == null:
-		for ch in world.find_children("VillageStream", "", true, false):
-			vs = ch
-	var rec: Dictionary = vs.request(vid) if vs and vid != "konoha" else {"done": true}
-	if not rec.get("done", true):
-		_show_loading()
-		(loading.find_child("L", true, false) as Label).text = Lang.f("misc_loading", {"who": Lang.who(v)})
-		get_tree().paused = false
-		player.set_physics_process(false)
-		BuildSites.budget_ms = 120.0
-		var t0 = Time.get_ticks_msec()
-		while not rec.get("done", false) and Time.get_ticks_msec() - t0 < 90000:
-			_loading_progress(clampf((Time.get_ticks_msec() - t0) / 15000.0, 0.05, 0.95), Lang.tf("misc_being_built", {"who": Lang.who(v)}))
-			await get_tree().process_frame
-		BuildSites.budget_ms = 8.0
-		player.set_physics_process(true)
-		loading.queue_free()
-		loading = null
-		_yukleme(false)
 
 
 ## Binanın içinden ışınlanma: oda kapanmazsa oda koruması oyuncuyu son güvenli noktaya (aynı binaya) geri çekiyordu
@@ -1373,6 +1507,8 @@ var _ts_dir := ""
 var _ts_node: Node = null
 var _ts_id := ""
 var _ts_idle := 0.0
+var _ts_warm := false   # test "ts_sicak" işaretini koydu: oyun açık ve duraklatılmış bekler, sonraki aynı tür test baştan başlatmaz
+var _ts_fast := false   # sabit kare adımı (--fixed-fps): kare sınırı işlemez, boşta bekleme elle verilir
 const TS_IDLE_QUIT := 1800.0
 
 
@@ -1381,7 +1517,8 @@ func _ts_start() -> void:
 	DirAccess.make_dir_recursive_absolute(_ts_dir)
 	Engine.max_fps = 5
 	var tm := Timer.new()
-	tm.wait_time = 0.25
+	_ts_fast = "--ts-hizli" in OS.get_cmdline_user_args()
+	tm.wait_time = 0.01 if _ts_fast else 0.25   # hızlı saatte her karede bakılır
 	tm.process_mode = Node.PROCESS_MODE_ALWAYS
 	tm.timeout.connect(_ts_poll.bind(tm))
 	add_child(tm)
@@ -1399,7 +1536,9 @@ func _ts_poll(tm: Timer) -> void:
 		return
 	var req := _ts_dir.path_join("req.txt")
 	if not FileAccess.file_exists(req):
-		_ts_idle += tm.wait_time
+		if _ts_fast:
+			OS.delay_msec(60)
+		_ts_idle += 0.06 if _ts_fast else tm.wait_time
 		if _ts_idle > TS_IDLE_QUIT:
 			print("TS_IDLE_QUIT")
 			get_tree().quit()
@@ -1418,6 +1557,12 @@ func _ts_poll(tm: Timer) -> void:
 	if src == "" or not src.contains("var main") or src.contains("extends \"") or src.contains("extends SceneTree"):
 		print("TS_END %s NOTSUP" % _ts_id)   # başka test betiğinden türeyen / ana düğümsüz test: istemci ayrı koşar
 		return
+	if _ts_warm and not src.contains("ts_sicak"):
+		_ts_warm = false
+		Game.profile = {}
+		to_main_menu()
+		for _k in 3:
+			await get_tree().process_frame
 	var sc := GDScript.new()
 	sc.source_code = src.replace("get_tree().quit()", "main._ts_done()")
 	if sc.reload() != OK:
@@ -1444,8 +1589,15 @@ func _ts_done() -> void:
 func _ts_reset(n: Node) -> void:
 	if is_instance_valid(n):
 		n.queue_free()
-	get_tree().paused = false
 	Engine.time_scale = 1.0
+	if get_tree().has_meta("ts_sicak"):
+		get_tree().remove_meta("ts_sicak")
+		_ts_warm = true
+		get_tree().paused = true
+		Engine.max_fps = 5
+		return
+	_ts_warm = false
+	get_tree().paused = false
 	Game.profile = {}   # menüye dönüş kaydetmesin
 	to_main_menu()
 	Engine.max_fps = 5

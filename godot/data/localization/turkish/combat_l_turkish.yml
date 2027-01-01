@@ -1231,3 +1231,4 @@ l_turkish:
  combat_no_poisoned_enemy_nearby: "Yakında zehirli rakip yok"
  combat_melee_2: "yakın dövüş"
  combat_reach: "erim"
+ combat_have_no_weights_ninja_tool_merchant: "Ayağında ağırlık yok. Ninja aletleri satıcısında bulunur, Tab > Envanter'den takılır."

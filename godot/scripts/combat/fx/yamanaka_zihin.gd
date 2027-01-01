@@ -120,7 +120,7 @@ class Ruh extends Node3D:   # dev ruh: kullananın kendi modeli (kemikli, canlı
 static func _mal(ad: String, kod: String) -> ShaderMaterial:
 	return I.cached("ymz_" + ad, func():
 		var s := Shader.new()
-		s.code = kod
+		s.code = Game.sh(kod)
 		var m := ShaderMaterial.new()
 		m.shader = s
 		return m)

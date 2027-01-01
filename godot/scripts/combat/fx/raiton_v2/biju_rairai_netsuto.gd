@@ -61,7 +61,7 @@ static var _kilif_mat: ShaderMaterial = null
 static func _kilif() -> ShaderMaterial:
 	if _kilif_mat == null:
 		var sh := Shader.new()
-		sh.code = KILIF_SH
+		sh.code = Game.sh(KILIF_SH)
 		_kilif_mat = ShaderMaterial.new()
 		_kilif_mat.shader = sh
 	return _kilif_mat

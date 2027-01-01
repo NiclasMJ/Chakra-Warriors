@@ -302,7 +302,7 @@ static func blast(who: Node3D, p: Vector3, dmg: float) -> void:
 		_c["mesh:quad"] = q
 	if not _c.has("mat:blast"):
 		var s = Shader.new()
-		s.code = BLAST_SH
+		s.code = Game.sh(BLAST_SH)
 		var m = ShaderMaterial.new()
 		m.shader = s
 		_c["mat:blast"] = m

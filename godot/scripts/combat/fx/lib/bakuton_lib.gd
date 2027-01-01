@@ -582,7 +582,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = code.replace("CLAY_INST", CLAY_INST).replace("BNOISE", BNOISE).replace("BPAL", BPAL).replace("BILL_VERTEX", BILL_VERTEX)
+	sh.code = Game.sh(code.replace("CLAY_INST", CLAY_INST).replace("BNOISE", BNOISE).replace("BPAL", BPAL).replace("BILL_VERTEX", BILL_VERTEX))
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[key] = m
@@ -624,7 +624,7 @@ static func flake_mat(ember := false) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = FLAKE_SHADER.replace("BNOISE", BNOISE)
+	sh.code = Game.sh(FLAKE_SHADER.replace("BNOISE", BNOISE))
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	m.set_shader_parameter("ember", 1.0 if ember else 0.0)

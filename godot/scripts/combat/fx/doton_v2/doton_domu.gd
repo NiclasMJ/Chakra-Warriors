@@ -111,7 +111,7 @@ static func _ten(pj, c: Node3D, v: Dictionary) -> void:
 		return
 	if _sh == null:
 		_sh = Shader.new()
-		_sh.code = TEN_SH
+		_sh.code = Game.sh(TEN_SH)
 	var m := ShaderMaterial.new()
 	m.shader = _sh
 	var liste: Array = []

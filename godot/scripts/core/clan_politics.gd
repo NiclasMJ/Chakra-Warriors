@@ -597,7 +597,7 @@ static func _live_tick(dt: float) -> void:
 	live["t"] = float(live["t"]) + dt
 	var alive_n := 0
 	for e in live["nodes"]:
-		if is_instance_valid(e) and not e.is_dead():
+		if not Combat.out(e):
 			alive_n += 1
 	var vid := String(live["vid"])
 	var c := String(live["clan"])

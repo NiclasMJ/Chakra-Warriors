@@ -182,10 +182,9 @@ static func _snip(pj, c: Node3D, tt: Node3D) -> void:
 static func _take(pj, c: Node3D, tt: Node3D) -> void:
 	var enemy_like = tt is Enemy and not (tt is Boss)
 	var dur = 7.0 if enemy_like else 1.8
-	var old = tt.get("team")
+	var sid := 0
 	if enemy_like:
-		tt.team = c.team
-		tt.target = null
+		sid = Combat.sway(tt, String(c.team), dur + 0.5)
 	else:
 		pj.st(tt, "bind", dur)
 	pj.st(tt, "stun", 0.3)
@@ -213,8 +212,7 @@ static func _take(pj, c: Node3D, tt: Node3D) -> void:
 			if is_instance_valid(l):
 				l.queue_free()
 		if enemy_like and pj.live(tt):
-			tt.team = old
-			tt.target = null
+			Combat.unsway(tt, sid)
 			pj.st(tt, "stun", 0.8)
 	var c_kutu := [c]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 	var tt_kutu := [tt]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)

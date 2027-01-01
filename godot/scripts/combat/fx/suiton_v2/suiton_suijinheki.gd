@@ -59,7 +59,7 @@ static func _sed_mat() -> ShaderMaterial:
 		kod = kod.replace("void vertex() {\n\tvc = COLOR;", "void vertex() {\n\tvc = COLOR;\n" + EK_VTX)
 		kod = kod.replace("void fragment() {", "void fragment() {\n" + EK_FRG)
 		var sh := Shader.new()
-		sh.code = kod
+		sh.code = Game.sh(kod)
 		_mat = ShaderMaterial.new()
 		_mat.shader = sh
 		for k in O.UNI:

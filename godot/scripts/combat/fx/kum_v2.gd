@@ -926,7 +926,7 @@ static func _dilim_mat() -> ShaderMaterial:   # dilim: örtü gibi alttan açıl
 	return I.cached("km_dilim", func():
 		var m: ShaderMaterial = K.mat("yuz").duplicate()
 		var s = Shader.new()
-		s.code = K.YUZ_SH.replace("es = min(es, min(e.x * 5.0, e.y * 6.0) + 0.12);", "es = min(es, e.x * 40.0 + 0.7);").replace("if (dk > 0.78 - UV.y * 0.36)", "if (dk > 9.0)")
+		s.code = Game.sh(K.YUZ_SH.replace("es = min(es, min(e.x * 5.0, e.y * 6.0) + 0.12);", "es = min(es, e.x * 40.0 + 0.7);").replace("if (dk > 0.78 - UV.y * 0.36)", "if (dk > 9.0)"))
 		m.shader = s
 		m.set_shader_parameter("tabaka", 1.0)
 		m.set_shader_parameter("akis", 0.3)

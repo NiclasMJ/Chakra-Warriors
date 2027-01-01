@@ -845,7 +845,7 @@ func _cine_on() -> void:
 	r.set_anchors_preset(Control.PRESET_FULL_RECT)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sh := Shader.new()
-	sh.code = DeathScene.SHADER
+	sh.code = Game.sh(DeathScene.SHADER)
 	_cine_mat = ShaderMaterial.new()
 	_cine_mat.shader = sh
 	r.material = _cine_mat

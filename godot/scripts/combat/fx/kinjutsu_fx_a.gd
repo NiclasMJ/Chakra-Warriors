@@ -703,7 +703,7 @@ static func _shd(key: String, code: String, bb := false) -> Shader:
 	if _cache.has(k):
 		return _cache[k]
 	var s = Shader.new()
-	s.code = code.replace("NOISE", NOISE).replace("//BB", BBV if bb else "")
+	s.code = Game.sh(code.replace("NOISE", NOISE).replace("//BB", BBV if bb else ""))
 	_cache[k] = s
 	return s
 

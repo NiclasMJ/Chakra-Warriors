@@ -1155,3 +1155,8 @@ l_english:
  akatsuki_cells_taking_root: "THE CELLS ARE TAKING ROOT"
  akatsuki_hold_out_against_root_agents_storming: "Hold out against the Root agents storming the laboratory."
  akatsuki_roots_laboratory_first_hokages_cells_took: "In Root's laboratory, the First Hokage's cells took root in my body. Mokuton awakened."
+ akatsuki_challenger_isnt_here_theyre_waiting_front: "Your challenger isn't in here. They're waiting in front of the hideout. Go outside."
+ akatsuki_finish_fight_here_first_challenger_will: "Finish the fight here first. Your challenger will step up afterwards."
+ akatsuki_challenger_out_expedition_will_face_when: "Your challenger is out on an expedition and will face you when they return."
+ akatsuki_challenger_wont_fight_someone_who_wounded: "Your challenger won't fight someone who is wounded. Heal to at least 60% health and they will step up."
+ akatsuki_defeated_leader_akatsuki_took_command_organizati: "{who} defeated the leader of the Akatsuki and took command of the organization."

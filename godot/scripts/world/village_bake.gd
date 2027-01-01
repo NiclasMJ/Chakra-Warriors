@@ -1,6 +1,7 @@
 class_name VillageBake
 extends RefCounted
 const OccGuard = preload("res://scripts/world/occ_guard.gd")
+const MmSleep = preload("res://scripts/world/mm_sleep.gd")
 ## Köyleri önceden pişirme: köy ilk kurulduğunda sahne ağacı (.scn) + köyün dünyaya kaydettiği veriler (.dat) diske yazılır;
 ## sonraki açılışlarda saniyede yüklenir (Konoha ~15 sn -> ~1-2 sn, hızlı seyahat anında).
 ## Anahtar: dünya kodu + dünya verisinin içerik özeti (dev) ya da build.json "world" alanı (exe). Kod değişirse önbellek yenilenir.
@@ -122,10 +123,15 @@ static func save(root: Node3D, vid: String, snap: Dictionary) -> void:
 			n.set_script(null)
 		n.owner = root
 	var ps = PackedScene.new()
-	if ps.pack(root) != OK:
+	var slept := MmSleep.pack(root)   # yakından görünen gruplar uyur kaydedilir
+	var perr := ps.pack(root)
+	var serr := ResourceSaver.save(ps, _path(vid, "scn"), ResourceSaver.FLAG_COMPRESS) if perr == OK else OK
+	for mm in slept:
+		MmSleep.wake(mm, true)
+	if perr != OK:
 		push_warning("VillageBake: paketlenemedi " + vid)
 		return
-	if ResourceSaver.save(ps, _path(vid, "scn"), ResourceSaver.FLAG_COMPRESS) != OK:
+	if serr != OK:
 		push_warning("VillageBake: kaydedilemedi " + vid)
 		return
 	var f = FileAccess.open(_path(vid, "dat"), FileAccess.WRITE)
@@ -188,7 +194,7 @@ static func _untag_houses(root: Node3D, base: Array) -> void:
 			var mm: MultiMesh = mi.multimesh
 			for e in mi.get_meta("wd_i"):
 				var i := int(e[1])
-				if i >= 0 and i < recs.size() and int(e[0]) < mm.instance_count:
+				if i >= 0 and i < recs.size() and int(e[0]) < MmSleep.count(mm):
 					recs[i]["mm"].append([mm, int(e[0]), String(e[2]), e[3] if e.size() > 3 else mm.get_instance_transform(int(e[0]))])
 	var WD = Engine.get_main_loop().root.get_node_or_null("WorldDamage")
 	if WD != null:
@@ -253,12 +259,18 @@ static func split_bodies(root: Node, into: Node = null) -> int:
 	return made
 
 
+## Şekli boş (yüzeysiz) örnek grubu: kutusu zaten sıfırdır, bozuk önbellek belirtisi DEĞİLDİR. Yakın gruplar uyur kaydedildiğinden
+## denetime neredeyse yalnız bunlar kalıyor, Iwa / Kumo / Suna / Kusa her girişte "bozuk" sayılıp silinerek baştan kuruluyordu.
+static func _no_shape(mm: MultiMesh) -> bool:
+	return mm.mesh == null or mm.mesh.get_surface_count() == 0
+
+
 ## Köydeki örnekli (MultiMesh) geometrinin tamponu dolu mu? İlk 40 MultiMesh'in çoğu sıfır sınır kutusuysa bozuk.
 static func _mm_ok(root: Node) -> bool:
 	var n = 0
 	var bad = 0
 	for m in root.find_children("*", "MultiMeshInstance3D", true, false):
-		if m.multimesh == null or m.multimesh.instance_count == 0:
+		if m.multimesh == null or m.multimesh.instance_count == 0 or _no_shape(m.multimesh):
 			continue
 		n += 1
 		if m.multimesh.get_aabb().size.length() < 0.001:
@@ -293,6 +305,7 @@ static func try_load(parent: Node3D, vid: String) -> Node3D:
 	split_bodies(root)   # çarpışma: tek gövdede binlerce şekil Jolt'ta kurulamıyordu ("Compound hierarchy is too deep") -> duvarlardan geçiliyordu
 	parent.add_child(root)
 	_register(root, vid, data)
+	MmSleep.attach(root)
 	print("Önbellekten yüklendi %s: %d ms" % [vid, Time.get_ticks_msec() - t0])
 	return root
 
@@ -335,10 +348,16 @@ static func load_async(parent: Node3D, vid: String, rec: Dictionary) -> Node3D:
 		_drop(root, parts, 0)
 		return null
 	var bad := 0
+	var seen := 0
 	for mm in box["mm"]:
+		if _no_shape(mm):
+			continue
+		seen += 1
 		if mm.get_aabb().size.length() < 0.001:
 			bad += 1
-	if bad > 0 and bad * 2 >= (box["mm"] as Array).size():
+		if seen >= 40:
+			break
+	if bad > 0 and bad * 2 >= seen:
 		push_warning("VillageBake: %s önbelleği bozuk, yeniden kurulacak" % vid)
 		_drop(root, parts, 0)
 		DirAccess.remove_absolute(fp[0])
@@ -350,9 +369,9 @@ static func load_async(parent: Node3D, vid: String, rec: Dictionary) -> Node3D:
 		var mm: MultiMesh = mi.multimesh
 		for e in mi.get_meta("wd_i"):
 			var i := int(e[1])
-			if i >= 0 and i < recs.size() and int(e[0]) < mm.instance_count:
+			if i >= 0 and i < recs.size() and int(e[0]) < MmSleep.count(mm):
 				recs[i]["mm"].append([mm, int(e[0]), String(e[2]), e[3] if e.size() > 3 else mm.get_instance_transform(int(e[0]))])
-		if Time.get_ticks_usec() - ft > (60000 if BuildSites.budget_ms > 50.0 else 3000):
+		if Time.get_ticks_usec() - ft > (60000 if BuildSites.boost or BuildSites.budget_ms > 50.0 else 3000):
 			await Engine.get_main_loop().process_frame
 			ft = Time.get_ticks_usec()
 			if not is_instance_valid(parent):
@@ -362,7 +381,7 @@ static func load_async(parent: Node3D, vid: String, rec: Dictionary) -> Node3D:
 	var worst := 0
 	var worst_n := ""
 	for k in parts.size():
-		if Time.get_ticks_usec() - ft > (60000 if BuildSites.budget_ms > 50.0 else 3000):
+		if Time.get_ticks_usec() - ft > (60000 if BuildSites.boost or BuildSites.budget_ms > 50.0 else 3000):
 			await Engine.get_main_loop().process_frame
 			ft = Time.get_ticks_usec()
 			if not is_instance_valid(root):   # beklerken köy boşaltıldı: eklenmemiş parçalar sızmasın
@@ -375,7 +394,7 @@ static func load_async(parent: Node3D, vid: String, rec: Dictionary) -> Node3D:
 			worst = u
 			worst_n = "%s/%s" % [parts[k][0].get_class(), parts[k][0].name]
 	for e in box["vis"]:   # uzak / yakın görünüm eşleri: ikisi de sahnedeyken bağlanır
-		if Time.get_ticks_usec() - ft > (60000 if BuildSites.budget_ms > 50.0 else 3000):
+		if Time.get_ticks_usec() - ft > (60000 if BuildSites.boost or BuildSites.budget_ms > 50.0 else 3000):
 			await Engine.get_main_loop().process_frame
 			ft = Time.get_ticks_usec()
 			if not is_instance_valid(root):
@@ -390,6 +409,7 @@ static func load_async(parent: Node3D, vid: String, rec: Dictionary) -> Node3D:
 	var before := Interact.items.size()
 	_register(root, vid, box["data"])
 	rec["inter"] = Interact.items.slice(before)
+	MmSleep.attach(root)
 	print("Önbellekten yüklendi %s: arka plan %d ms + ekleme %d ms, %d parça, en uzun %.1f ms (%s)" % [vid, t1 - t0, Time.get_ticks_msec() - t1, parts.size(), worst / 1000.0, worst_n])
 	return root
 
@@ -426,7 +446,7 @@ static func _read_job(sp: String, dp: String, box: Dictionary) -> void:
 			continue
 		if not recs.is_empty() and mi.has_meta("wd_i"):
 			wd_mm.append(mi)
-		if mm.size() < 40 and mi.multimesh.instance_count > 0:
+		if mm.size() < 400 and mi.multimesh.instance_count > 0:
 			mm.append(mi.multimesh)
 	var parts: Array = []
 	var occ: Array = root.find_children("*", "OccluderInstance3D", true, false)
