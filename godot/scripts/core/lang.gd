@@ -847,6 +847,8 @@ static func _legacy(s: String, lc: String) -> String:
 	if _raw_low.has(s):   # "annemi" (tabloda "Annemi"): karşılığı da küçük harfle başlar
 		var rl := _text(_raw_low[s], lc)
 		return rl.substr(0, 1).to_lower() + rl.substr(1)
+	if s.begins_with("[F] ") and _src.has(s):   # hazır köy verisindeki (konoha_points.dat) anahtarsız kapı yazısı: "[F] Gir: Eczane"
+		return _text(_src[s], lc)
 	if not _is_tr(s):
 		return s
 	if _src.has(s):
