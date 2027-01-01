@@ -1080,3 +1080,4 @@ l_russian:
  world_independence: "НЕЗАВИСИМОСТЬ"
  world_no_longer_part_two_villages_can: "Деревня {x} больше не входит в состав {x2}. Между деревнями снова может начаться война."
  world_broke_away: "Деревня {x} отделилась от {x2}."
+ world_history_taki_su_title: "Вода героя"

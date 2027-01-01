@@ -332,14 +332,14 @@
   "price": 800,
   "kind": "scroll",
   "jutsu": "kongo_roheki",
-  "desc": "B — Dev maymun asasının dönüştüğü kafes; hedefi içine hapseder ya da kalkan olur. Maymun kontratı gerekir."
+  "desc": "B — $jutsu_kongo_roheki_desc$"
  },
  "scroll_kekkai_hojin": {
   "name": "Parşömen: Kekkai Hōjin",
   "price": 800,
   "kind": "scroll",
   "jutsu": "kekkai_hojin",
-  "desc": "B — Dört kişilik ekibin kurduğu, içeri ve dışarı geçişi engelleyen kutu bariyer."
+  "desc": "B — $jutsu_kekkai_hojin_desc$"
  },
  "scroll_bubitorappu": {
   "name": "Parşömen: Būbītorappu",
@@ -353,14 +353,14 @@
   "price": 400,
   "kind": "scroll",
   "jutsu": "chakura_kontororu_baku",
-  "desc": "C — Çakra ile hedefin hareketini kısıtlayan basit bağlama."
+  "desc": "C — $jutsu_chakura_kontororu_baku_desc$"
  },
  "scroll_nunoshibari_no_jutsu": {
   "name": "Parşömen: Nunoshibari no Jutsu",
   "price": 800,
   "kind": "scroll",
   "jutsu": "nunoshibari_no_jutsu",
-  "desc": "B — Çakralı kumaş hedefi sarar ve sıkar."
+  "desc": "B — $jutsu_nunoshibari_no_jutsu_desc$"
  },
  "scroll_kumo_ryu_mikazukigiri": {
   "name": "Parşömen: Kumo-Ryū Mikazukigiri",
@@ -374,7 +374,7 @@
   "price": 800,
   "kind": "scroll",
   "jutsu": "kumo_ryu_kaengiri",
-  "desc": "B — Ateş çakralı kılıç darbesi."
+  "desc": "B — $jutsu_kumo_ryu_kaengiri_desc$"
  },
  "scroll_kumo_ryu_omotegiri": {
   "name": "Parşömen: Kumo-Ryū Omotegiri",
@@ -416,28 +416,28 @@
   "price": 800,
   "kind": "scroll",
   "jutsu": "sabaku_hando",
-  "desc": "B — Kumdan el hedefi yakalar."
+  "desc": "B — $jutsu_sabaku_hando_desc$"
  },
  "scroll_mujin_meisai": {
   "name": "Parşömen: Mujin Meisai",
   "price": 800,
   "kind": "scroll",
   "jutsu": "mujin_meisai",
-  "desc": "B — Varlığını ve çakrasını tamamen gizler."
+  "desc": "B — $jutsu_mujin_meisai_desc$"
  },
  "scroll_doton_kekkai_doro_domu": {
   "name": "Parşömen: Doton Kekkai: Dorō Dōmu",
   "price": 800,
   "kind": "scroll",
   "jutsu": "doton_kekkai_doro_domu",
-  "desc": "B — İçindekilerin çakrasını emen toprak kubbe."
+  "desc": "B — $jutsu_doton_kekkai_doro_domu_desc$"
  },
  "scroll_doton_kajugan_no_jutsu": {
   "name": "Parşömen: Doton: Kajūgan no Jutsu",
   "price": 800,
   "kind": "scroll",
   "jutsu": "doton_kajugan_no_jutsu",
-  "desc": "B — Dokunduğun hedefi ağırlaştır: yere çakılır, ağır ağır hareket eder."
+  "desc": "B — $jutsu_doton_kajugan_no_jutsu_desc$"
  },
  "scroll_doton_shinju_zanshu_no_jutsu": {
   "name": "Parşömen: Doton: Shinjū Zanshu no Jutsu",
@@ -549,7 +549,7 @@
   "price": 800,
   "kind": "scroll",
   "jutsu": "raisen",
-  "desc": "B — Şimşek yüklü şurikenler."
+  "desc": "B — $jutsu_raisen_desc$"
  },
  "scroll_raiton_raiju_tsuiga": {
   "name": "Parşömen: Raiton: Raijū Tsuiga",
@@ -682,7 +682,7 @@
   "price": 400,
   "kind": "scroll",
   "jutsu": "suiton_teppodama",
-  "desc": "C — Dev su mermisi."
+  "desc": "C — $jutsu_suiton_teppodama_desc$"
  },
  "scroll_suiton_mizuame_nabara": {
   "name": "Parşömen: Suiton: Mizuame Nabara",
@@ -745,7 +745,7 @@
   "price": 800,
   "kind": "scroll",
   "jutsu": "tenkyu",
-  "desc": "B — Ağızdan tükürülen tek, iğne gibi su damlası; delici ve sessiz."
+  "desc": "B — $jutsu_tenkyu_desc$"
  },
  "scroll_raiton_ikazuchi_unagi": {
   "name": "Parşömen: Raiton: Ikazuchi Unagi",
@@ -899,7 +899,7 @@
   "price": 400,
   "kind": "scroll",
   "jutsu": "shimogakure_no_jutsu",
-  "desc": "C — Buz kristalleriyle saklanma."
+  "desc": "C — $jutsu_shimogakure_no_jutsu_desc$"
  },
  "scroll_raikyu": {
   "name": "Parşömen: Raikyū",
@@ -941,7 +941,7 @@
   "price": 400,
   "kind": "scroll",
   "jutsu": "suiton_mizu_shuriken",
-  "desc": "C — Sudan şurikenler."
+  "desc": "C — $jutsu_suiton_mizu_shuriken_desc$"
  },
  "scroll_suiton_suiben": {
   "name": "Parşömen: Suiton: Suiben",
@@ -976,7 +976,7 @@
   "price": 400,
   "kind": "scroll",
   "jutsu": "suiton_mizu_shibari",
-  "desc": "C — Suyla hedefi sarma."
+  "desc": "C — $jutsu_suiton_mizu_shibari_desc$"
  },
  "scroll_suiton_abare_kurage": {
   "name": "Parşömen: Suiton: Abare Kurage",
@@ -997,7 +997,7 @@
   "price": 800,
   "kind": "scroll",
   "jutsu": "katon_tenro",
-  "desc": "B — Alev kafes ile hapsetme."
+  "desc": "B — $jutsu_katon_tenro_desc$"
  },
  "scroll_earth_release_rock_shelter": {
   "name": "Parşömen: Earth Release: Rock Shelter",

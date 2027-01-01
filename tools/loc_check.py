@@ -3,12 +3,14 @@
   python tools/loc_check.py -v       -> kodda kalan çıplak Türkçe yazıları ve kullanılmayan anahtarları da listeler
 Bakılanlar: her anahtar iki dilde de var mı, kodun kullandığı her anahtar tanımlı mı, şablondaki değişkenler çağrıda
 veriliyor mu, iki dil aynı değişkenleri mi kullanıyor, satır biçimi bozuk mu, eski biçim (%s, %d) kalmış mı,
-kodda Türkçe harfi olmayan Türkçe yazı ("Klan") duruyor mu (yml'de hiç geçmeyen sözcüğü tanıyamaz)."""
+kodda Türkçe harfi olmayan Türkçe yazı ("Klan") duruyor mu (yml'de hiç geçmeyen sözcüğü tanıyamaz),
+veri dosyalarında (jutsu, eşya, klan, beceri, tarih olayları, yer adları) İngilizcesi bulunamayan Türkçe yazı kalmış mı."""
 import json
 import os
 import re
 import sys
 
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # Windows konsolu (cp1252) Türkçe harfte çöküyordu
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOC = os.path.join(ROOT, "godot", "data", "localization")
 SCR = os.path.join(ROOT, "godot", "scripts")
@@ -162,7 +164,7 @@ raw = ""
 # Aranan: yml'deki bir Türkçe yazının birebir aynısı ya da yalnız Türkçede geçen bir sözcük taşıyan yazı.
 WORD = re.compile("[a-zçğıöşüâāēīōū]{3,}")
 wset = lambda t: set(WORD.findall(" ".join(VAR.sub(" ", v) for v in t.values()).lower()))
-ROMAJI = set("uchi ura omote kame shippo shodai doku garuda okarina kazan gudōdama kanon emi hōseki kozō pāka jaketto kunoichi".split())   # Japonca adlar
+ROMAJI = set("uchi ura omote kame shippo shodai doku garuda okarina kazan gudōdama kanon emi hōseki kozō pāka jaketto kunoichi chunin jonin hyuga".split())   # Japonca adlar
 TR_ONLY = wset(tr) - wset(en) - ROMAJI
 SURNAMES = {"Omote Renge", "Ura Renge", "Hai Pāka", "Hai Jaketto", "Hai Kunoichi", "Baba", "Hata", "Oda", "Seki", "Kazan", "Kin", "Emi", "Kanon", "Alt", "Doku", "Garuda", "Okarina"}   # ad / tuş, yazı değil
 # oyuncuya gösterilmeyen aranan sözcükler: "dosya sonu": sözcükler
@@ -253,7 +255,7 @@ for d, _, fs in os.walk(SCR):
                 bare.append("%s:%d %s" % (rel, ln(i), v[:110].replace("\n", "\\n")))
             if ascii_turkish(s, i, v) and not any(rel.endswith(f) and v in w for f, w in SEARCHED.items()):
                 warn.append("%s:%d kodda Türkçe yazı, İngilizcede çevrilmez: %s" % (rel, ln(i), v[:90]))
-for fn in ("jutsu", "items", "clans", "skills"):
+for fn in ("jutsu", "items", "clans", "skills", "tarih"):
     s = open(os.path.join(ROOT, "godot", "data", fn + ".json"), encoding="utf-8").read()
     for m in TOK.finditer(s):
         used.add(m.group(1).lower())
@@ -261,6 +263,43 @@ for fn in ("jutsu", "items", "clans", "skills"):
             err.append("data/%s.json tanımsız anahtar: %s" % (fn, m.group(1)))
     json.loads(s)
     raw += s
+# verideki anahtarsız yazı: oyun onu İngilizcede yalnız parçaları yml'deki Türkçesiyle birebir aynıysa bulur (Lang._legacy)
+TRCH = re.compile("[çğıöşüÇĞİÖŞÜ]")
+SPLIT = re.compile(r'(?<=[.!?…])\s+|\s*(?:•|—|: |, |\(|\)|\||«|»|"|→)\s*')   # lang.gd _split_rx ile aynı
+fold = lambda t: t.lower().replace("i\u0307", "i").replace("ı", "i")
+PLAIN = {fold(v) for v in tr.values() if v and "{" not in v}
+
+
+def untranslated(s, sentence):
+    if "$" in s or s in VALUES or TRCH.search(s) and fold(s) in PLAIN:
+        return False
+    for part in SPLIT.split(s):
+        if TRCH.search(part):
+            if fold(part.strip()) not in PLAIN:
+                return True
+        elif sentence and part not in VALUES and set(WORD.findall(part.lower())) & TR_ONLY:   # Türkçe harfi yok: oyun tanıyamaz
+            return True
+    return False
+
+
+def texts(o, fields):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if isinstance(v, str):
+                if k in fields:
+                    yield k, v
+            else:
+                yield from texts(v, fields)
+    elif isinstance(o, list):
+        for v in o:
+            yield from texts(v, fields)
+
+
+for fn, fields in (("jutsu", ("name", "desc", "meaning")), ("items", ("name", "desc")), ("clans", ("name", "desc", "kg")), ("skills", ("name", "desc")),
+        ("tarih", ("t", "b", "l", "s")), ("world/pois", ("name",)), ("world/world", ("name",))):
+    for k, v in texts(json.load(open(os.path.join(ROOT, "godot", "data", fn + ".json"), encoding="utf-8")), fields):
+        if untranslated(v, k != "name") or fn == "tarih" and "$" not in v:
+            err.append("data/%s.json İngilizcesi yok: %s" % (fn, v[:110]))
 # value_*: kodda Türkçe duran sözcük birebir aranır; yml'deki Türkçesi değişirse İngilizcesi bulunamaz
 for d in ("", "world"):   # yer adları dünya verisinde
     dd = os.path.join(ROOT, "godot", "data", d)
