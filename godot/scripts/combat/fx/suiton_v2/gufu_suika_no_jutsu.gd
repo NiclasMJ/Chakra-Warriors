@@ -84,7 +84,7 @@ static var _bm: ShaderMaterial = null
 static func _buhar() -> ShaderMaterial:
 	if _bm == null:
 		var sh := Shader.new()
-		sh.code = BUHAR_SH
+		sh.code = Game.sh(BUHAR_SH)
 		_bm = ShaderMaterial.new()
 		_bm.shader = sh
 	return _bm

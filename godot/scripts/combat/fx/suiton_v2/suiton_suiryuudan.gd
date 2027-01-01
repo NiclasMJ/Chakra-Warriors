@@ -53,7 +53,7 @@ static func _govde_mat(vs: float) -> ShaderMaterial:
 		var kod: String = m.shader.code.replace("varying vec3 dn;", "varying vec3 dn;\n" + EK_UNI)
 		kod = kod.replace("void vertex() {", "void vertex() {\n" + EK_VTX).replace("void fragment() {", "void fragment() {\n" + EK_FRG)
 		_sh = Shader.new()
-		_sh.code = kod
+		_sh.code = Game.sh(kod)
 	m.shader = _sh   # her ejderin kendi yolu var: malzeme ejder başına
 	m.set_shader_parameter("uz", UZ)
 	m.set_shader_parameter("olcek", vs)

@@ -6,10 +6,27 @@ extends RefCounted
 ##   düello: sana denk / senden güçlü olan ve ateşli olan sığınağının önünde seni sınar; yenersen baş eğer
 ##   peşin: alaycı olan kasadan peşin ister  •  iş: sakin olan önce iki başarılı sefer görmek ister
 ## İçerideki güçlü üye de baş eğmediyse her gün soğur, sonunda başa geçmek için meydan okur.
-const SURE := 900.0        # meydan okuyanın sığınak önünde bekleyeceği süre (dünya saati sn)
+const SURE := 2400.0        # meydan okuyanın sığınak önünde bekleyeceği süre (dünya saati sn)
 const PAY_DUS := 3         # baş eğmemiş, senden epey güçlü üyenin günlük bağlılık kaybı
 
 static var _e: Enemy = null
+static var _soz_t := 0.0     # neden gelmediği en son ne zaman söylendi
+
+
+## Sığınağın önündesin ama rakip çıkmıyor: nedeni (2026-12-31 oyuncular: "çağırdıklarım hiç gelmiyor"; açık görev, düşük can ya da
+## sığınağın içinde beklemek sessizce engelliyordu). Açık görev artık engel değil: düelloyu oyuncu kendisi istedi
+static func _engel(pid: String) -> String:
+	if Game.has_meta("arena") or Game.has_meta("kamui_space") or Game.has_meta("etkinlik_suruyor") or int(ChuninExam.stage) != 0 or Exams.cur != "":
+		return "-"
+	if OS_()._icerde():
+		return "$akatsuki_challenger_isnt_here_theyre_waiting_front$"
+	if is_instance_valid(Hud.boss) or not LazyFx.g("OrgHayat")._baskin.is_empty():
+		return "$akatsuki_finish_fight_here_first_challenger_will$"
+	if OS_()._ekip.has(pid):
+		return "$akatsuki_challenger_out_expedition_will_face_when$"
+	if Game.player.hp < Game.player.max_hp * 0.6:
+		return "$akatsuki_challenger_wont_fight_someone_who_wounded$"
+	return ""
 
 
 static func PO():
@@ -153,12 +170,15 @@ static func tick() -> void:
 		if Aging.clock() > float(d["t"]):
 			_bitti(p, bool(d["lider"]), false, true)
 			return
-		if OS_()._icerde() or Missions.quiet() or not LazyFx.g("OrgHayat")._baskin.is_empty() or OS_()._ekip.has(String(d["pid"])):
-			return
 		var hp: Vector3 = Orgs.hideout_pos()
-		if Game.player.is_dead() or Game.player.global_position.distance_to(hp) > 70.0:
+		if Game.player.is_dead() or not (Game.player.global_position.distance_to(hp) <= 70.0 or (OS_()._icerde() and Interiors.inst.inside == "rogue_hideout")):
 			return
-		if Game.player.hp < Game.player.max_hp * 0.6:   # yaralıya meydan okunmaz: canı toparlanınca gelir (yoksa düello başlar başlamaz kaybediliyordu)
+		var neden := _engel(String(d["pid"]))
+		if neden != "":   # kapıdasın: süre işlemez, neden gelmediği söylenir
+			d["t"] = maxf(float(d["t"]), Aging.clock() + 300.0)
+			if neden != "-" and Game.now() - _soz_t > 20.0:
+				_soz_t = Game.now()
+				Hud.msg("%s: %s" % [String(p["name"]), T(neden)], Color(0.95, 0.8, 0.5), 6.0)
 			return
 		if Orgs._on_stage(String(d["pid"])):   # aynı kişi dünyada başka yerde geziyor: oradan ayrılıp düelloya gelir
 			var w = WorldPeople._active.get(String(d["pid"]))
@@ -189,6 +209,11 @@ static func tick() -> void:
 
 
 static func _temizle() -> void:
+	var wp = Game.profile.get("waypoint")   # düello bitti: işareti haritada kalmasın
+	if D().has("duello") and wp is Array and wp.size() > 3 and String(wp[3]) == Lang.tf("akatsuki_duel", {"who": String(WorldPeople.get_p(String(D()["duello"]["pid"])).get("name", "?"))}):
+		Game.profile.erase("waypoint")
+		if String(Game.profile.get("track", "")) == "waypoint":
+			Game.profile["track"] = ""
 	D().erase("duello")
 	if is_instance_valid(_e):
 		WorldPeople._active.erase(String(_e.arch.get("world_person", "")))

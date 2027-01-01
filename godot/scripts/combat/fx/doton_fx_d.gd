@@ -55,7 +55,7 @@ static func _shader(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = code.replace("DNOISE", DL.DNOISE)
+	sh.code = Game.sh(code.replace("DNOISE", DL.DNOISE))
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[key] = m
@@ -230,7 +230,7 @@ static func yomi(js, c: Node3D, t: Node3D) -> void:
 				bt.tween_method(DL.pf(b, "melt"), 0.0, 1.0, 0.35)
 				bt.tween_callback(b.queue_free)
 			for f in js.get_tree().get_nodes_in_group("fighters"):
-				if Combat.hostile(c, f) and f.global_position.distance_to(pos) < 6.0 and f.has_method("apply_status"):
+				if is_instance_valid(c) and Combat.hostile(c, f) and f.global_position.distance_to(pos) < 6.0 and f.has_method("apply_status"):
 					f.apply_status("slow", 0.6)
 					if i % 2 == 1:
 						var fp = DL.floor_at(f.global_position)
@@ -603,12 +603,14 @@ static func chokeijugan(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		bt.tween_property(m, "position:y", y0, 0.5).set_trans(Tween.TRANS_SINE)
 	if c is Player:
 		Buffs.add("doton_chokeijugan", 8.0, {"speed": 1.4})
-	var tt = pj.tg(c, t, 34.0)
+	var tt_w = Combat.weak(pj.tg(c, t, 34.0))
+	var ahead = c.global_position + c.face_dir() * 18.0
 	var tw = boulder.create_tween()
 	tw.tween_property(boulder, "global_position", at + Vector3.UP * 8.0, 0.8).set_trans(Tween.TRANS_SINE)
 	tw.parallel().tween_property(boulder, "rotation:y", boulder.rotation.y + 0.6, 0.8)
 	tw.tween_callback(func():
-		var dest = pj.gp(tt.global_position if tt else c.global_position + c.face_dir() * 18.0)
+		var tt = tt_w.get_ref()
+		var dest = pj.gp(tt.global_position if tt else (c.global_position + c.face_dir() * 18.0 if c else ahead))
 		var tw2 = boulder.create_tween()
 		tw2.tween_property(boulder, "global_position", dest + Vector3.UP * 1.8, 0.45).set_ease(Tween.EASE_IN)
 		tw2.parallel().tween_property(boulder, "rotation:x", boulder.rotation.x + 1.1, 0.45)

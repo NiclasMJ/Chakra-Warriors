@@ -63,7 +63,7 @@ static func kil() -> ShaderMaterial:
 static func patlama() -> ShaderMaterial:
 	if not _m.has("patlama"):
 		var sh := Shader.new()
-		sh.code = PATLA_SH
+		sh.code = Game.sh(PATLA_SH)
 		var m := ShaderMaterial.new()
 		m.shader = sh
 		_m["patlama"] = m

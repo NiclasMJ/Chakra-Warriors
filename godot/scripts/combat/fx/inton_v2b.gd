@@ -815,10 +815,8 @@ static func izanami(pj, c: Node3D, t: Node3D) -> void:
 			I.sil(son, 0.65)
 		if not is_instance_valid(tt) or not pj.live(tt):
 			return
-		if not (tt is Player) and not tt.has_meta("boss") and "team" in tt:
-			tt.team = "neutral"
-			tt.set("target", null)
-			Missions.yola_geldi(tt)
+		if Combat.can_give_up(tt):
+			Combat.give_up(tt, c if is_instance_valid(c) else null)   # görev ve olaylar yenilmiş sayar
 			if tt.get("model"):
 				tt.model.play("idle", 0.2)
 			Combat.popup_text(tt.global_position + UP * 2.6, "$combat_samsaras_price$", Color(0.95, 0.85, 0.85))
@@ -889,17 +887,13 @@ static func kotoamatsukami(pj, c: Node3D, t: Node3D) -> void:
 			pj.st(tt, "stun", 6.0)
 			Combat.popup_text(tt.global_position + UP * 2.4, "$combat_will_shaken$", red.lightened(0.3))
 			return
-		var old_team = String(tt.team)
-		tt.team = c.team
-		tt.set("target", null)
 		tt.set_meta("koto_mark", true)
 		var dur = 45.0 * gm
+		Combat.sway(tt, String(c.team), dur)
 		goz_isik(pj, tt, 1.0, dur, I.KAN)   # iradesi çevrilenin gözündeki tek küçük nokta: süre boyunca okunur
 		pj.after(dur, func():
 			if pj.live(tt) and tt.has_meta("koto_mark"):
-				tt.remove_meta("koto_mark")
-				tt.team = old_team
-				tt.set("target", null)))
+				tt.remove_meta("koto_mark")))
 
 
 # ================================================================== 688 Kasumi Jūsha
@@ -1135,7 +1129,7 @@ static func dunya(pj, merkez: Vector3, yr: float, ters: float, sn: float, ac := 
 	var m = ShaderMaterial.new()
 	m.shader = I.cached("sh_dunya", func():
 		var s = Shader.new()
-		s.code = DUNYA_SH
+		s.code = Game.sh(DUNYA_SH)
 		return s)
 	m.render_priority = -20
 	for i in 3:
@@ -1415,7 +1409,7 @@ static func ay(pj, at: Vector3, dur: float) -> Node3D:
 	var m = ShaderMaterial.new()
 	m.shader = I.cached("sh_ay", func():
 		var s = Shader.new()
-		s.code = AY_SH
+		s.code = Game.sh(AY_SH)
 		return s)
 	var P = [Color("2A0E16"), Color("C22B3A"), Color("FFB9A6")]
 	for i in 3:

@@ -51,7 +51,7 @@ static var _dm: ShaderMaterial
 static func _damar_mat() -> ShaderMaterial:
 	if _dm == null:
 		var sh := Shader.new()
-		sh.code = DAMAR_SH
+		sh.code = Game.sh(DAMAR_SH)
 		_dm = ShaderMaterial.new()
 		_dm.shader = sh
 	return _dm

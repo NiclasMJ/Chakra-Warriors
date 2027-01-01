@@ -982,9 +982,9 @@ func special(dmg: float, force := "") -> bool:
 					if fx != null:
 						fx.global_position = Game.jutsu_floor_at(t.global_position)
 						for q in [10, 16, 22]:
-							get_tree().create_timer(q / FPS).timeout.connect(func():
+							get_tree().create_timer(q / FPS).timeout.connect(Combat.if_alive([t], func():
 								if not s.dead and is_instance_valid(t):
-									Combat.hit_sphere(s, t.global_position + Vector3.UP, 1.5, _info(dmg * 0.7, {"knock": 0.0, "kind": "light", "bleed": 1.0})))], [22, func():
+									Combat.hit_sphere(s, t.global_position + Vector3.UP, 1.5, _info(dmg * 0.7, {"knock": 0.0, "kind": "light", "bleed": 1.0}))))], [22, func():
 				Combat.hit_sphere(s, s.global_position + s.face_dir() * 0.5, 1.2, _info(dmg * 0.6, {"knock": 1.0, "kind": "light"}))]])
 		"karga_dagil":
 			# Karasu Bunshin: darbe yiyen çağıran kargalara dağılır, vuran boşa savurur ve yanılsamaya düşer
@@ -1397,9 +1397,9 @@ func _tail_flame(bone: String) -> void:
 		return
 	var sk: Skeleton3D = s.parts["root"].find_children("*", "Skeleton3D", true, false)[0]
 	var b := sk.find_bone(bone)
-	n.create_tween().tween_method(func(_x: float):
+	n.create_tween().tween_method(Combat.if_alive([sk], func(_x: float):
 		if is_instance_valid(sk):
-			n.global_position = sk.global_transform * (sk.get_bone_global_pose(b) * Vector3(0.0, 1.5, 0.0)), 0.0, 1.0, 40.0 / FPS)
+			n.global_position = sk.global_transform * (sk.get_bone_global_pose(b) * Vector3(0.0, 1.5, 0.0))), 0.0, 1.0, 40.0 / FPS)
 
 
 ## Alev direkleri [yana, öne, yarıçap, kare] (efekt modelinden); orta direk hedefin durduğu yere getirilir
@@ -1724,13 +1724,13 @@ func _hold(fx: Node3D, frame: float, sec: float) -> void:
 	if fx == null:
 		return
 	var fa: AnimationPlayer = fx.find_children("*", "AnimationPlayer", true, false)[0]
-	fx.get_tree().create_timer(maxf(0.0, frame / FPS - fa.current_animation_position)).timeout.connect(func():
+	fx.get_tree().create_timer(maxf(0.0, frame / FPS - fa.current_animation_position)).timeout.connect(Combat.if_alive([fa], func():
 		if not is_instance_valid(fa):
 			return
 		fa.pause()
-		fa.get_tree().create_timer(sec).timeout.connect(func():
+		fa.get_tree().create_timer(sec).timeout.connect(Combat.if_alive([fa], func():
 			if is_instance_valid(fa):
-				fa.play()))
+				fa.play()))))
 
 
 func _brood(fx: Node3D, dmg: float) -> void:
@@ -1751,9 +1751,9 @@ func _cocoon(dmg: float) -> void:
 	if fx != null:
 		fx.global_position += (v.global_position - fx.global_transform * Vector3(0.0, 0.0, -5.2)) * Vector3(1, 0, 1)
 	Sfx.play("whoosh", s.global_position, 1.4)
-	get_tree().create_timer(48.0 / FPS).timeout.connect(func():   # koza kapanınca sıkar
+	get_tree().create_timer(48.0 / FPS).timeout.connect(Combat.if_alive([v], func():   # koza kapanınca sıkar
 		if not s.dead and is_instance_valid(v) and not v.is_dead():
-			v.take_hit(_info(dmg * 1.1, {"knock": 0.0, "poison": 3.0, "attacker": s})))
+			v.take_hit(_info(dmg * 1.1, {"knock": 0.0, "poison": 3.0, "attacker": s}))))
 
 
 ## Yenilince ipe dönüşüp dağılır (kanon: Kyodaigumo); dağılma hareketi olmayan hayvan duman olur
@@ -1963,7 +1963,7 @@ const FADE := {"dokugiri": [78, 108], "pusu": [88, 109]}
 
 
 static func _fade(n: Node3D, a: float, b: float) -> void:
-	n.get_tree().create_timer(a / FPS).timeout.connect(func():
+	n.get_tree().create_timer(a / FPS).timeout.connect(Combat.if_alive([n], func():
 		if not is_instance_valid(n):
 			return
 		var ms: Array = []
@@ -1978,7 +1978,7 @@ static func _fade(n: Node3D, a: float, b: float) -> void:
 					ms.append([m, m.albedo_color.a])
 		n.create_tween().tween_method(func(x: float):
 			for e in ms:
-				e[0].albedo_color.a = float(e[1]) * x, 1.0, 0.0, (b - a) / FPS))
+				e[0].albedo_color.a = float(e[1]) * x, 1.0, 0.0, (b - a) / FPS)))
 
 
 func solid() -> bool:
@@ -2049,7 +2049,7 @@ func _cover_move(far := 6.5, frames := 22.0) -> void:
 	var o: Node3D = s.owner_f
 	if not is_instance_valid(o):
 		return
-	create_tween().tween_method(func(x: float):
+	create_tween().tween_method(Combat.if_alive([o], func(x: float):
 		if s.dead or not is_instance_valid(o):
 			return
 		var v: Vector3 = o.global_position - s.global_position
@@ -2058,7 +2058,7 @@ func _cover_move(far := 6.5, frames := 22.0) -> void:
 			s.facing = lerp_angle(s.facing, atan2(-v.x, -v.z), 0.25)
 		var to: Vector3 = o.global_position - s.face_dir() * far * _u
 		to.y = Game.jutsu_floor_at(to).y
-		s.global_position = s.global_position.move_toward(to, 0.6 + 0.9 * x), 0.0, 1.0, frames / FPS)
+		s.global_position = s.global_position.move_toward(to, 0.6 + 0.9 * x)), 0.0, 1.0, frames / FPS)
 
 
 func _ward(f: Node3D, dur: float, ad := "Katsuyu Kabai", ne := "$misc_katsuyu_closed_over_blows_land$", arm := 0.0) -> void:
@@ -2165,11 +2165,11 @@ func _swallow(at: Vector3, r: float, dmg: float, hold: float) -> void:
 		s.tree_exiting.connect(func():
 			if is_instance_valid(f):
 				f.visible = true)
-		get_tree().create_timer(hold / FPS).timeout.connect(func():
+		get_tree().create_timer(hold / FPS).timeout.connect(Combat.if_alive([f], func():
 			if is_instance_valid(f) and not f.visible:
 				f.visible = true
 				if is_instance_valid(s) and not s.dead and not f.is_dead():
-					f.take_hit(_info(dmg * 0.6, {"knock": 12.0, "launch": 6.0, "poison": 2.0, "attacker": s})))
+					f.take_hit(_info(dmg * 0.6, {"knock": 12.0, "launch": 6.0, "poison": 2.0, "attacker": s}))))
 
 
 func _mouth_at() -> Vector3:
@@ -2270,9 +2270,9 @@ func _fx_follow(f: String, frames: float) -> void:
 	var fx := _fx(f)
 	if fx == null:
 		return
-	create_tween().tween_method(func(_x: float):
+	create_tween().tween_method(Combat.if_alive([fx], func(_x: float):
 		if is_instance_valid(fx) and not s.dead:
-			fx.global_transform = Transform3D(Basis(Vector3.UP, s.facing).scaled(Vector3.ONE * _k), s.global_position + Vector3.UP * 0.05), 0.0, 1.0, frames / FPS)
+			fx.global_transform = Transform3D(Basis(Vector3.UP, s.facing).scaled(Vector3.ONE * _k), s.global_position + Vector3.UP * 0.05)), 0.0, 1.0, frames / FPS)
 
 
 var _catch_cd := 0
@@ -2294,7 +2294,7 @@ func catch_owner() -> bool:
 			s._mount(o)]])
 	ap.seek(8.0 / FPS, true)
 	_fx_follow("kurtar", 26.0)
-	create_tween().tween_method(func(x: float):
+	create_tween().tween_method(Combat.if_alive([o], func(x: float):
 		if s.dead or s.mounted or not is_instance_valid(o):
 			return
 		var to: Vector3 = o.global_position - Vector3.UP * float(_d.get("back", 6.5)) * _k
@@ -2303,7 +2303,7 @@ func catch_owner() -> bool:
 		v.y = 0.0
 		if v.length() > 2.0:
 			s.facing = atan2(-v.x, -v.z)
-		s.global_position = from.lerp(to, x * x * (3.0 - 2.0 * x)), 0.0, 1.0, 26.0 / FPS)
+		s.global_position = from.lerp(to, x * x * (3.0 - 2.0 * x))), 0.0, 1.0, 26.0 / FPS)
 	return true
 
 

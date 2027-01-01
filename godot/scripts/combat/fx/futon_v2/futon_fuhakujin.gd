@@ -48,7 +48,7 @@ static var _kir: ShaderMaterial = null
 static func _kir_mat() -> ShaderMaterial:
 	if _kir == null:
 		var sh := Shader.new()
-		sh.code = KIR_SH
+		sh.code = Game.sh(KIR_SH)
 		_kir = ShaderMaterial.new()
 		_kir.shader = sh
 	return _kir

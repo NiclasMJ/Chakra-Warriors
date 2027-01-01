@@ -1537,7 +1537,7 @@ static func _raid_tick() -> void:
 	if raid.is_empty() or _inside() != "akatsuki_cave":
 		raid = []
 		return
-	raid = raid.filter(func(e): return is_instance_valid(e) and not e.is_dead())
+	raid = raid.filter(func(e): return not Combat.out(e))
 	if raid.is_empty():
 		sok_ok = true
 		if mazo_n() > 0:
@@ -1658,7 +1658,7 @@ static func _sok(id: String, bedel: float) -> void:
 	rig.scale = Vector3.ONE * 0.12
 	var m := ShaderMaterial.new()
 	var sh := Shader.new()
-	sh.code = RUH_SH
+	sh.code = Game.sh(RUH_SH)
 	m.shader = sh
 	m.set_shader_parameter("renk", rk)
 	m.set_shader_parameter("acik", 0.0)
@@ -2021,7 +2021,7 @@ static func ritual() -> void:
 ## Oyuncu jinchūriki ise (ya da hainse) bir takım onun için yola çıkar: önce haber, sonra gerçek üyeler gelir
 static func _come_tick() -> void:
 	var d = D()
-	hunters = hunters.filter(func(e): return is_instance_valid(e) and not e.is_dead())
+	hunters = hunters.filter(func(e): return not Combat.out(e))
 	var want = d.get("traitor", false) or d.get("soygun", false) or (String(d["phase"]) == "biju" and not player_in() and not TailedBeasts.held().is_empty())
 	if not want:
 		d.erase("come")
@@ -2141,18 +2141,19 @@ static func _duel_tick() -> void:
 	if Game.player != null and Game.player.is_dead():
 		_end_duel()
 		return
-	if not duel.is_dead():
+	if not Combat.out(duel):
 		_duel_cekis()
-	if duel.is_dead():
+	if Combat.out(duel):
+		var slain: bool = duel.is_dead()
 		duel = null
 		var ctx := _duel_ctx
 		_duel_ctx = {}
 		# sonuç ancak bağlam aynıysa: aynı kayıt, oyuncunun yüzüğü değişmemiş (ya da baştan yok), lider hâlâ düellodaki rakip
 		if not ctx.is_empty() and is_same(Game.profile, ctx["pr"]) and slot_of("player") == int(ctx["slot"]) and String(D()["leader"]) == String(ctx["lid"]):
 			if Orgs.is_rogue() and Progress.has_eye("rinnegan"):
-				_take_lead(String(ctx["lid"]), int(ctx["slot"]) < 0)
+				_take_lead(String(ctx["lid"]), int(ctx["slot"]) < 0, slain)
 			else:
-				_lider_dustu(String(ctx["lid"]))
+				_lider_dustu(String(ctx["lid"]), slain)
 
 
 ## Süren liderlik düellosunu sonuçsuz bitirir (ayrılınca / kovulunca)
@@ -2164,9 +2165,9 @@ static func _end_duel() -> void:
 
 
 ## Lider öldü ama oyuncu yüzükleri tutamıyor (Rinnegan yok ya da köyüne bağlı): örgüt dağılır
-static func _lider_dustu(lid: String) -> void:
+static func _lider_dustu(lid: String, slain := true) -> void:
 	var l := WorldPeople.get_p(lid)
-	if not l.is_empty() and WorldPeople.alive(l):
+	if slain and not l.is_empty() and WorldPeople.alive(l):
 		WorldPeople._die(l, Lang.f("akatsuki_died_fighting_akatsuki_cave", {"who": String(Game.profile.get("name", ""))}), true)
 	_cleanup()
 	if Orgs.is_rogue():
@@ -2198,10 +2199,10 @@ static func _zorla_al(sl: Array) -> void:
 		_news(Lang.tf("akatsuki_those_who_rejected_new_leader_gave", {"giden": ", ".join(PackedStringArray(giden))}))
 
 
-static func _take_lead(lid: String, zorla := false) -> void:
+static func _take_lead(lid: String, zorla := false, slain := true) -> void:
 	var d = D()
 	var l = WorldPeople.get_p(lid)   # düellodaki rakip (o arada başa geçen yeni lider değil)
-	if not l.is_empty() and WorldPeople.alive(l):
+	if slain and not l.is_empty() and WorldPeople.alive(l):
 		WorldPeople._die(l, Lang.f("akatsuki_died_duel_with_for_leadership", {"who": String(Game.profile.get("name", ""))}), true)
 	var sl: Array = d["slots"]
 	var i := slot_of("player")
@@ -2218,7 +2219,7 @@ static func _take_lead(lid: String, zorla := false) -> void:
 		LazyFx.g("WorldJubi").D()["by"] = "player"
 		Hud.msg(Lang.tf("akatsuki_gedo_mazo_yours_now_beasts_still", {"n": mz}), Color(0.8, 0.65, 0.95), 9.0)
 	Hud.banner("$akatsuki_leader_akatsuki_2$", "$akatsuki_rei_ring_yours_now_lead$", Color(0.85, 0.15, 0.18))
-	_news(Lang.f("akatsuki_killed_leader_akatsuki_took_command", {"who": String(Game.profile.get("name", ""))}), true)
+	_news(Lang.fmt(("$akatsuki_killed_leader_akatsuki_took_command$" if slain else "$akatsuki_defeated_leader_akatsuki_took_command_organizati$"), String(Game.profile.get("name", ""))), true)
 	Game.save_soon()
 
 

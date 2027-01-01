@@ -1056,10 +1056,9 @@ static func _sac_ger(pj, c: Node3D, x: Node3D) -> void:
 static func _devral(pj, c: Node3D, tt: Node3D) -> void:
 	var dusman = tt is Enemy and not (tt is Boss)
 	var dur := 7.0 if dusman else 1.8
-	var old = tt.get("team")
+	var sid := 0
 	if dusman:
-		tt.team = c.team
-		tt.target = null
+		sid = Combat.sway(tt, String(c.team), dur + 0.5)
 	else:
 		pj.st(tt, "bind", dur)
 	pj.st(tt, "stun", 0.3)
@@ -1091,8 +1090,7 @@ static func _devral(pj, c: Node3D, tt: Node3D) -> void:
 		over["v"] = true
 		var b = VFX.canli(kt2)
 		if dusman and pj.live(b):
-			b.team = old
-			b.target = null
+			Combat.unsway(b, sid)
 			pj.st(b, "stun", 0.8)
 	pj.every(dur, 0.1, func(_i: int, _u: float) -> void:
 		var a = VFX.canli(kc)

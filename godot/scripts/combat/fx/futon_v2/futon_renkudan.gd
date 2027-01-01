@@ -31,7 +31,7 @@ static var _mm: ShaderMaterial
 static func _mercek() -> ShaderMaterial:
 	if _mm == null:
 		var sh := Shader.new()
-		sh.code = MERCEK_SH
+		sh.code = Game.sh(MERCEK_SH)
 		_mm = ShaderMaterial.new()
 		_mm.shader = sh
 	return _mm

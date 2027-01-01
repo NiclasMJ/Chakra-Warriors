@@ -46,7 +46,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 static func _goz() -> ShaderMaterial:
 	if _goz_mat == null:
 		var sh := Shader.new()
-		sh.code = GOZ_SH
+		sh.code = Game.sh(GOZ_SH)
 		_goz_mat = ShaderMaterial.new()
 		_goz_mat.shader = sh
 	return _goz_mat

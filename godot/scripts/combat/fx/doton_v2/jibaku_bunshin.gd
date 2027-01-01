@@ -108,7 +108,7 @@ static func _dokul(pj, v: Dictionary, at: Vector3) -> void:
 static func _catlak(d: Node3D) -> void:
 	if _cmat == null:
 		var sh := Shader.new()
-		sh.code = CATLAK_SH
+		sh.code = Game.sh(CATLAK_SH)
 		_cmat = ShaderMaterial.new()
 		_cmat.shader = sh
 	var w: WeakRef = weakref(d)

@@ -60,7 +60,7 @@ static func _boya(ad: String) -> ShaderMaterial:
 static func _perde_mat() -> ShaderMaterial:
 	if _pm == null:
 		var sh := Shader.new()
-		sh.code = PERDE_SH
+		sh.code = Game.sh(PERDE_SH)
 		_pm = ShaderMaterial.new()
 		_pm.shader = sh
 	return _pm

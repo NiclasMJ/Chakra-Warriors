@@ -80,6 +80,7 @@ static func _person(p: Dictionary) -> void:
 static func _friend(id: String, f: Dictionary) -> void:
 	var bid := String(f.get("beast", ""))
 	f.erase("beast")
+	f["natural"] = true
 	LazyFx.g("KinDrama").died_far(id, WHY)
 	if bid != "" and String((TailedBeasts.host_of(bid) as Dictionary).get("friend", "")) == id:
 		LazyFx.g("BeastTransfer")._mark_dead_name(TailedBeasts.host_of(bid))

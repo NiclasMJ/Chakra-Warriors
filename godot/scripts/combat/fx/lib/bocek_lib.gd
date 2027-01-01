@@ -181,7 +181,7 @@ static func yeni(tur: String, pal := ABU, kw := {}) -> ShaderMaterial:
 	var m = ShaderMaterial.new()
 	m.shader = I.cached("bsh_" + tur, func():
 		var s = Shader.new()
-		s.code = {"bocek": BOC_SH, "akis": AKIS_SH, "beden": BEDEN_SH}[tur]
+		s.code = Game.sh({"bocek": BOC_SH, "akis": AKIS_SH, "beden": BEDEN_SH}[tur])
 		return s)
 	for i in 3:
 		m.set_shader_parameter("c%d" % i, pal[i])

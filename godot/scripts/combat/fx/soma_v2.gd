@@ -291,7 +291,7 @@ static func kisei_kikai_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 	var ms := ShaderMaterial.new()
 	ms.shader = I.cached("soma_yuz_sh", func():
 		var s := Shader.new()
-		s.code = YUZ_SH
+		s.code = Game.sh(YUZ_SH)
 		return s)
 	for i in 3:
 		ms.set_shader_parameter("c%d" % i, PAL[i])

@@ -7,30 +7,69 @@ extends RefCounted
 const YOL := "res://assets/fx_bl/juin/%s.res"
 
 
-## Kanat: yerde ağır ağır salınır, havada kuvvetle çırpar; parmaklar içten dışa açılır (boyada), vuruşta öne savrulur
-class Flap extends Node3D:
-	var sx := 1.0
+## El kanat (2026-12-31 kullanıcının modeli): iki dev perdeli el sırttan çıkar. Yerde bekleme, siperde kapanma, uçuşta çırpma
+## hareketi modelin kendi kemiklerinde; açılışta parmaklar yelpaze gibi açılır, vuruşta eller öne savrulur
+class ElKanat extends Node3D:
 	var who: Node3D
-	var mat: ShaderMaterial
-	var t := 0.0
-	var amp := 0.05
-	var mid := 0.0
+	var ap: AnimationPlayer
+	var sk: Skeleton3D
+	var isin: Array = []    # [kemik, dinlenme dönüşü, orta parmağın dönüşü]
+	var kok: Array = []     # [kemik, yön]
+	var cengel: Array = []
+	var klip := ""
 	var acik := 0.0         # 0 kapalı, 1 açık
 	var hedef := 1.0
 	var sav := 0.0          # vuruş savuruşu
+	func kur(m: Node3D) -> void:
+		add_child(m)
+		ap = m.find_children("*", "AnimationPlayer", true, false)[0]
+		sk = m.find_children("*", "Skeleton3D", true, false)[0]
+		ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+		for a in ap.get_animation_list():
+			ap.get_animation(a).loop_mode = Animation.LOOP_LINEAR
+		for y in ["Left", "Right"]:
+			kok.append([sk.find_bone(y + "RootWing"), 1.0 if y == "Left" else -1.0])
+			for i in range(1, 6):
+				isin.append([sk.find_bone(y + "Ray%d" % i), sk.find_bone(y + "Ray3")])
+				cengel.append(sk.find_bone(y + "Hook%d" % i))
+		_process(0.0)
+	func _ad(k: String) -> String:
+		for a in ap.get_animation_list():
+			if String(a).begins_with(k):
+				return a
+		return ""
 	func vur(son: bool) -> void:
 		sav = 1.0 if son else 0.7
 	func _process(dt: float) -> void:
-		var fly: bool = is_instance_valid(who) and who is Player and (who as Player).is_flying()
-		t += dt * (8.5 if fly else 1.7)
-		amp = lerpf(amp, 0.42 if fly else 0.05, minf(1.0, dt * 5.0))
-		mid = lerpf(mid, 0.12 if fly else 0.0, minf(1.0, dt * 5.0))
+		if not is_instance_valid(sk):
+			return
+		var k := "Idle"
+		if is_instance_valid(who):
+			if who is Player and (who as Player).is_flying():
+				k = "Flight"
+			elif (who is Player and (who as Player).combat != null and (who as Player).combat.action == "guard") or who.get("guarding") == true:
+				k = "Guard"
+		if k != klip:
+			klip = k
+			ap.play(_ad(k), 0.3)
+		ap.advance(dt)
 		sav = move_toward(sav, 0.0, dt * 3.2)
+		acik = move_toward(acik, hedef, dt / (0.6 if hedef > 0.5 else 0.45))
 		var u := sin(PI * sqrt(sav)) if sav > 0.0 else 0.0
-		basis = Basis(Vector3.UP, -sx * 0.95 * u) * Basis(Vector3(0, 0, 1), sx * (mid + sin(t) * amp))
-		acik = move_toward(acik, hedef, dt / (0.75 if hedef > 0.5 else 0.5))
-		mat.set_shader_parameter("acik", acik)
-		mat.set_shader_parameter("cirp", cos(t) * amp - u * 0.8)
+		var ac := smoothstep(0.0, 1.0, acik)
+		for q in kok:
+			var r: Quaternion = sk.get_bone_pose_rotation(q[0])
+			sk.set_bone_pose_rotation(q[0], Quaternion(Vector3.UP, -float(q[1]) * 0.95 * u) * r)
+			sk.set_bone_pose_scale(q[0], Vector3.ONE * lerpf(0.12, 1.0, ac))
+		if ac < 1.0:
+			for q in isin:
+				var orta: Quaternion = sk.get_bone_pose_rotation(q[1])
+				sk.set_bone_pose_rotation(q[0], orta.slerp(sk.get_bone_pose_rotation(q[0]), ac))
+			for h in cengel:
+				sk.set_bone_pose_scale(h, Vector3.ONE * lerpf(0.55, 1.0, ac))
+		elif cengel.size() > 0 and sk.get_bone_pose_scale(cengel[0]).x < 0.999:
+			for h in cengel:
+				sk.set_bone_pose_scale(h, Vector3.ONE)
 
 
 ## Ek kol: kendi duruşunda bekler (dışa-öne açık, dirsek bükük); gerçek kol savrulunca onunla birlikte savrulur, vuruşta öne yumruklar
@@ -153,28 +192,23 @@ static func build(c: Node3D, form: String, skin: Color) -> Dictionary:
 		"kanat":
 			var p_ch: Vector3 = m._grest(sk.find_bone(chest_b)).origin
 			res["kapa"] = []
-			for sx in [1.0, -1.0]:   # model uzayı: +X karakterin solu, -Z sırt
-				var ba = m._attach(chest_b, Transform3D.IDENTITY)
-				var fl = Flap.new()
-				fl.sx = sx
-				fl.who = c
-				fl.mat = mat.call(1.0, tone)
-				fl.mat.set_shader_parameter("yon", sx)
-				fl.mat.set_shader_parameter("acik", 0.0)
-				var kok0 := Vector3(sx * 0.085, 0.05, -0.085)
-				fl.position = p_ch + kok0
-				ba.get_child(0).add_child(fl)
-				var kok = Node3D.new()
-				fl.add_child(kok)
-				kok.scale = Vector3.ONE * 0.05
-				var mi: MeshInstance3D = mk.call("kanat_L" if sx > 0.0 else "kanat_R", fl.mat)
-				mi.position = -kok0
+			var ba = m._attach(chest_b, Transform3D.IDENTITY)   # model uzayı: +X karakterin solu, -Z sırt
+			var ek := ElKanat.new()
+			ek.who = c
+			ek.position = p_ch + Vector3(0, 0.05, -0.085)
+			ba.get_child(0).add_child(ek)
+			ek.kur((load("res://assets/fx_bl/juin/el_kanat.glb") as PackedScene).instantiate())
+			var em := ShaderMaterial.new()
+			em.shader = load("res://shaders/juin_elkanat.gdshader")
+			em.set_shader_parameter("ten", tone)
+			em.set_shader_parameter("kor", 1.0)
+			kor.append(em)
+			for mi in ek.find_children("*", "MeshInstance3D", true, false):
+				mi.material_override = em
 				mi.extra_cull_margin = 1.0
-				kok.add_child(mi)
-				kok.create_tween().tween_property(kok, "scale", Vector3.ONE, 0.34).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-				res["kapa"].append([fl, kok])
-				res["nodes"].append(ba)
-				par.append(fl)
+			res["kapa"].append([ek, ek])
+			res["nodes"].append(ba)
+			par.append(ek)
 		"boynuz":
 			tak.call("boynuz", "Head", mat.call(2.0, Color(0.93, 0.89, 0.78)), 0.5, Vector3(0, -0.025, 0))
 		"kaya":

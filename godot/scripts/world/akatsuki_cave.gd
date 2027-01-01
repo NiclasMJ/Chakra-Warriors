@@ -312,7 +312,7 @@ class CopyWatch extends Node:
 	var tag_at := Vector3.ZERO
 	var foe: Enemy
 	func _process(_dt: float) -> void:
-		if not is_instance_valid(foe) or foe.dead or foe.hp <= 0.0 or foe.is_queued_for_deletion():
+		if Combat.out(foe) or foe.hp <= 0.0 or foe.is_queued_for_deletion():
 			AkatsukiCave._copy_down(k)
 			queue_free()
 			return
@@ -387,7 +387,7 @@ static var _yuzuk_s: Shader
 static func _shade(parent: Node3D, at: Vector3, idx: int, p: Dictionary) -> Node3D:
 	if _golge_s == null:
 		_golge_s = Shader.new()
-		_golge_s.code = GOLGE_SH
+		_golge_s.code = Game.sh(GOLGE_SH)
 	var n := Node3D.new()
 	parent.add_child(n)
 	n.global_position = at
@@ -495,11 +495,11 @@ static func summon(I: Interiors) -> void:
 	WorldAkatsuki.found_by_player()
 	_statue(I, true)
 	# heykel yükselip yerine oturunca: parmak uçlarındaki yüzükler, lider panosu
-	I.get_tree().create_timer(6.3).timeout.connect(func():
+	I.get_tree().create_timer(6.3).timeout.connect(Combat.if_alive([I], func():
 		if is_instance_valid(I) and I.inside == "akatsuki_cave":
 			_dress(I)
 			WorldAkatsuki.inside_built(I)
-			Hud.banner(LazyFx.g("Lang").t("AKATSUKI"), LazyFx.g("Lang").t("$akatsuki_gedo_statue_has_awakened_red$"), Color(0.85, 0.15, 0.18)))
+			Hud.banner(LazyFx.g("Lang").t("AKATSUKI"), LazyFx.g("Lang").t("$akatsuki_gedo_statue_has_awakened_red$"), Color(0.85, 0.15, 0.18))))
 
 
 ## Yüzükler + üyeler: sahipli her yüzüğün parmağında yeşil kanji yanar. Oyuncu örgüttense yaşayan bütün üyeler sırayla kendi parmağında
@@ -517,7 +517,7 @@ static func _dress(I: Interiors) -> void:
 	font.font_weight = 900
 	if _yuzuk_s == null:
 		_yuzuk_s = Shader.new()
-		_yuzuk_s.code = YUZUK_SH
+		_yuzuk_s.code = Game.sh(YUZUK_SH)
 	var el := [0, 0]
 	for i in mini(10, tips.size()):
 		if i >= sl.size() or String(sl[i]) == "":
@@ -596,9 +596,9 @@ static func seal_fx(I: Interiors) -> void:
 	statue.open_mouth(1.0)
 	if _ejder_s == null:
 		_ejder_s = Shader.new()
-		_ejder_s.code = EJDER_SH
+		_ejder_s.code = Game.sh(EJDER_SH)
 		_kure_s = Shader.new()
-		_kure_s.code = KURE_SH
+		_kure_s.code = Game.sh(KURE_SH)
 	dragons = (load("res://assets/world_bl/akatsuki2/ak_ejder.glb") as PackedScene).instantiate()
 	I.room.add_child(dragons)
 	dragons.global_position = I.origin

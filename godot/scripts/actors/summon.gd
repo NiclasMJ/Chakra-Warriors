@@ -880,10 +880,10 @@ func _special() -> void:
 		"cat_small":
 			if tgt:   # üç pençe izi
 				for k in 3:
-					get_tree().create_timer(k * 0.12).timeout.connect(func():
+					get_tree().create_timer(k * 0.12).timeout.connect(Combat.if_alive([tgt], func():
 						if is_instance_valid(tgt) and is_instance_valid(self):
 							Combat.hit_sphere(self, tgt.global_position + Vector3.UP, 1.2, {"dmg": dmg * 0.45, "knock": 2.0, "kind": "light"})
-							FX.hit_spark(tgt.global_position + Vector3.UP, Color(1, 0.9, 0.7), 0.8))
+							FX.hit_spark(tgt.global_position + Vector3.UP, Color(1, 0.9, 0.7), 0.8)))
 		"cat_giant":
 			if tgt:
 				Combat.hit_sphere(self, tgt.global_position + Vector3.UP, 4.0, {"dmg": dmg * 0.8, "knock": 10.0, "kind": "heavy", "element": "katon"})

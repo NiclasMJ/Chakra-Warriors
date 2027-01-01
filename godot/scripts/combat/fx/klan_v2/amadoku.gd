@@ -101,7 +101,7 @@ void fragment() {
 static func mat(ad: String) -> ShaderMaterial:
 	if not _m.has(ad):
 		var s := Shader.new()
-		s.code = {"gaz": GAZ, "sivi": SIVI, "damar": DAMAR, "deri": DERI}[ad]
+		s.code = Game.sh({"gaz": GAZ, "sivi": SIVI, "damar": DAMAR, "deri": DERI}[ad])
 		var m := ShaderMaterial.new()
 		m.shader = s
 		_m[ad] = m

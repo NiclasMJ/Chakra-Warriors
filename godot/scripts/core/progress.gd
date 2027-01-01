@@ -319,6 +319,18 @@ func has_eye(kind: String) -> bool:
 	return false
 
 
+## Mangekyō tarzı şartı ("" = sorun yok). _prune_ms'in sileceği her teknik burada da engellenir: öğretilip sonra silinen teknik olmaz
+func ms_block(jid: String) -> String:
+	if not Eyes.ms_tracked(jid) or Eyes.ms_allowed(p(), jid):
+		return ""
+	for st in Eyes.MS_STYLES:
+		if jid in Eyes.MS_STYLES[st]["eyes"]:
+			return Lang.f("progress_eye_technique_right_left_eye", {"ms_styles": Eyes.MS_STYLES[st]["name"]})
+		if jid in Eyes.MS_STYLES[st]["jutsu"]:
+			return Lang.f("progress_requires_mangekyo", {"ms_styles": Eyes.MS_STYLES[st]["name"]})
+	return ""
+
+
 ## Bir jutsuyu şu an öğrenebilir mi? "" = evet, değilse sebep
 ## Göz kimliğinin oyuncuya görünen adı (jutsu şartlarında)
 func eye_name(id: String) -> String:
@@ -338,12 +350,9 @@ func can_learn(jid: String) -> String:
 	var creq = LegendPaths.canon_req(jid)   # kanon şartı (jinchūriki vb.) — hocalar da öğretemez
 	if creq != "":
 		return creq.left(1).to_upper() + creq.substr(1)
-	if Eyes.ms_tracked(jid) and not Eyes.ms_allowed(pr, jid):
-		for st in Eyes.MS_STYLES:
-			if jid in Eyes.MS_STYLES[st]["eyes"]:
-				return Lang.f("progress_eye_technique_right_left_eye", {"ms_styles": Eyes.MS_STYLES[st]["name"]})
-			if jid in Eyes.MS_STYLES[st]["jutsu"]:
-				return Lang.f("progress_requires_mangekyo", {"ms_styles": Eyes.MS_STYLES[st]["name"]})
+	var mb = ms_block(jid)
+	if mb != "":
+		return mb
 	if Eyes.ketsu_gozden(pr, jid):
 		var ku := Eyes.ketsu_ustalik(pr)
 		if ku < int(Eyes.KETSU_USTALIK[jid]):
@@ -517,7 +526,7 @@ func add_ryo(amount: int) -> void:
 func _prune_ms(pr: Dictionary) -> void:
 	var rm = []
 	for jid in pr.get("learned", []):
-		if Eyes.ms_tracked(jid) and not Eyes.ms_allowed(pr, jid):
+		if ms_block(jid) != "":
 			rm.append(jid)
 		elif jid in pr.get("ketsu_goz", []) and Eyes.ketsu_ustalik(pr) < int(Eyes.KETSU_USTALIK.get(jid, 1)):
 			rm.append(jid)
@@ -535,6 +544,8 @@ func learn(jid: String, announce := true) -> bool:
 	if jid in pr["learned"]:
 		return false
 	var eb = element_block(jid)
+	if eb == "":
+		eb = ms_block(jid)
 	if eb != "":
 		if announce:
 			Hud.msg(eb, Color(1, 0.6, 0.4))
@@ -721,12 +732,16 @@ func promote(rank: int) -> void:
 
 
 # ------------------------------------------------------------------ olay kancaları
-func on_enemy_killed(e: Node) -> void:
+## yielded: ölmedi, savaşı kalıcı bıraktı (Combat.give_up): yenilgi sayılır, öldürme sayılmaz
+func on_enemy_killed(e: Node, yielded := false) -> void:
+	if e.has_meta("gave_up") and not yielded:
+		return   # savaşı bıraktığında sayılmıştı (süren yanma sonradan öldürdüyse ikinci kez sayılmaz)
 	add_xp(kill_xp(e))
 	if not e.has_meta("loot"):
 		add_ryo(int(e.ryo))   # cesedi aranabilen düşmanın parası cesette (F: üstünü ara)
-	p()["stats"]["kills"] = int(p()["stats"].get("kills", 0)) + 1
-	LazyFx.g("Istatistik").oldurdu(e)
+	if not yielded:
+		p()["stats"]["kills"] = int(p()["stats"].get("kills", 0)) + 1
+		LazyFx.g("Istatistik").oldurdu(e)
 	Missions.on_kill(e)
 	Orgs.on_enemy_killed(e)
 	LazyFx.g("Friends").on_kill()
@@ -740,7 +755,8 @@ func on_enemy_killed(e: Node) -> void:
 	if big != "":
 		LazyFx.g("Mastery").zafer(p(), big, Combat.power_of(e))
 	LazyFx.g("Journal").on_enemy_killed(e)
-	TailedBeasts.on_kill(e)
+	if not yielded:
+		TailedBeasts.on_kill(e)
 
 
 ## Öldürme XP'si: düşmanın seviyesiyle büyür ama oyuncunun seviyesine göre sınırlıdır.
@@ -893,6 +909,8 @@ func on_player_died() -> void:
 	Orgs.on_player_defeated()
 	var rogue = Orgs.is_rogue()
 	var pr = p()
+	if not sinavda:
+		LazyFx.g("Yara").oyuncu_dustu()
 	var lost = int(int(pr["ryo"]) * 0.1)
 	if lost > 0:
 		add_ryo(-lost)
@@ -1239,6 +1257,7 @@ func interact(it: Dictionary) -> void:
 		"gizli":
 			LazyFx.g("AnbuGizli").I().f(it)
 		"tailor":
+			LazyFx.g("Yara").onar()   # terzi, üstündeki yırtıkları konuşurken diker
 			Hud.gear_shop("Terzi", LazyFx.g("Gear").shop_stock("c", String(it.get("village", home()))))
 		"kg_site":
 			LazyFx.g("KgPaths").interact_site(it)
@@ -1257,6 +1276,7 @@ func interact(it: Dictionary) -> void:
 			var opts = []
 			if int(pr["level"]) >= 4 and not "shousen" in pr["learned"]:
 				opts.append({"label": "$progress_learn_medical_ninjutsu_200_ryo$", "cb": func(): _buy_learn("shousen", 200)})
+			LazyFx.g("Yara").hastane(opts)
 			opts.append_array(LazyFx.g("Limbs").hospital_options(String(it.get("vid", home()))))   # uzuv: kırık sarılır, protez / yenileme
 			opts.append_array(trainer_options(["hospital"], 5))
 			# kanon: köy hastanesi başkasının dōjutsusunu takmaz (klan gözü klanın malıdır; nakiller sahada ya da gizlice yapılır)
@@ -1294,12 +1314,12 @@ func interact(it: Dictionary) -> void:
 				Hud.dialog("$talk_gate_guard$", LazyFx.g("Talk").keeper("gate"), gopts)
 		"shop_weapons":
 			Hud.dialog("Silah Dükkânı", LazyFx.g("Talk").keeper("weapon"), [
-				{"label": "$akatsuki_ninja_tools$", "cb": func(): Hud.shop("Silah Dükkânı", ["kunai", "shuriken", "kamp_takimi", "mushu_dokugiri", "kosho_mimikazari", "hiko_tsubasa", "yuki_ita", "toge_dama", "kemuri_fuda", "chusha_bari", "senbon", "tag", "makibishi", "smoke", "kemuri_senkodan", "okarina", "agiz_kozu", "aobiko", "inochi_kare", "hikaridama", "togarashi_dama", "doku", "gedokuyaku", "kibaku_dama", "hyodama", "raizutsu", "suzu", "boenkyo", "bakusaidama", "kibaku_fuda", "kosen", "sode_kunai", "nuno_maki", "fuin_fuda", "kekkai_fuda"])},
+				{"label": "$akatsuki_ninja_tools$", "cb": func(): Hud.shop("Silah Dükkânı", ["kunai", "shuriken", "omori", "kamp_takimi", "mushu_dokugiri", "kosho_mimikazari", "hiko_tsubasa", "yuki_ita", "toge_dama", "kemuri_fuda", "chusha_bari", "senbon", "tag", "makibishi", "smoke", "kemuri_senkodan", "okarina", "agiz_kozu", "aobiko", "inochi_kare", "hikaridama", "togarashi_dama", "doku", "gedokuyaku", "kibaku_dama", "hyodama", "raizutsu", "suzu", "boenkyo", "bakusaidama", "kibaku_fuda", "kosen", "sode_kunai", "nuno_maki", "fuin_fuda", "kekkai_fuda"])},
 				{"label": "$progress_weapons_basic_blades_always_stock_rest$", "cb": func(): Hud.gear_shop("Silahçı", LazyFx.g("Gear").shop_stock("w", String(it.get("village", home()))))},
 				{"label": "$progress_outfit_sets$", "cb": func(): Hud.gear_shop("Terzi", LazyFx.g("Gear").shop_stock("c", String(it.get("village", home()))))},
 			])
 		"shop_weapons_old":
-			Hud.shop("Silah Dükkânı", ["kunai", "shuriken", "kamp_takimi", "tag", "smoke", "scroll_katon_housenka", "scroll_suiton_suijinheki", "scroll_fuuton_daitoppa", "scroll_doton_doryuheki"])
+			Hud.shop("Silah Dükkânı", ["kunai", "shuriken", "omori", "kamp_takimi", "tag", "smoke", "scroll_katon_housenka", "scroll_suiton_suijinheki", "scroll_fuuton_daitoppa", "scroll_doton_doryuheki"])
 		"shop_items":
 			Hud.shop("Eczane", ["salve", "zoketsugan", "smoke"])
 		"shop_scrolls":
@@ -1611,8 +1631,7 @@ var _wt_last := Vector3.INF
 var _wt_dist := 0.0
 ## Bacak ağırlıkları: hız %25 düşer; yerde koşulan her 25 m dayanıklılık (+ az hız) ustalığı verir
 func _weights_tick() -> void:
-	var gs: Dictionary = LazyFx.g("Gear").equipped(p(), "set")
-	if gs.is_empty() or not LazyFx.g("Gear").item(String(gs["id"])).get("agirlik", false):   # ağırlıklı tozluklu set (Gōken Shōzoku)
+	if not preload("res://scripts/combat/omori.gd").takili(p()):   # ayrı alet: hangi kıyafet olursa olsun
 		_wt_last = Vector3.INF
 		return
 	var pl = Game.player
@@ -1902,10 +1921,10 @@ func _uzumaki_shrine() -> void:
 				var pl = Game.player
 				var sg = LazyFx.g("Shinigami").spawn(pl.get_tree().current_scene, pl.global_position - pl.face_dir() * 1.4, atan2(-pl.face_dir().x, -pl.face_dir().z))
 				sg.fade(0.6, 0.8)
-				pl.get_tree().create_timer(3.0).timeout.connect(func():
+				pl.get_tree().create_timer(3.0).timeout.connect(Combat.if_alive([sg], func():
 					if is_instance_valid(sg):
 						sg.fade(0.0, 0.6)
-						pl.get_tree().create_timer(0.7).timeout.connect(func(): if is_instance_valid(sg): sg.queue_free()))
+						pl.get_tree().create_timer(0.7).timeout.connect(Combat.if_alive([sg], func(): if is_instance_valid(sg): sg.queue_free()))))
 			learn("shiki_fujin")
 			Hud.banner("$progress_shiki_fujin$", "$progress_god_death_appeared_behind_know$", Color(0.7, 0.6, 0.85))
 			LazyFx.g("Journal").add("$progress_i_put_shinigami_mask_at$", "milestone")},

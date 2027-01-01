@@ -559,7 +559,7 @@ static func _yazi(pj, p: Vector3, z: Vector3, r: float, ters: float) -> MeshInst
 		return q), I.cached("hra_kivrim_m", func():
 		var m := ShaderMaterial.new()
 		m.shader = Shader.new()
-		m.shader.code = KIVRIM_SH
+		m.shader.code = Game.sh(KIVRIM_SH)
 		return m))
 	I.koy(pj, n, p)
 	n.global_basis = Basis.looking_at(-z, UP if absf(z.normalized().y) < 0.95 else Vector3.RIGHT).scaled(Vector3.ONE * r)
@@ -743,7 +743,7 @@ static func _yarik(pj, P: Array, en: float, dur: float, kirik := 0.0) -> void:  
 	var m := ShaderMaterial.new()
 	m.shader = I.cached("hra_yarik", func():
 		var s: Shader = Shader.new()
-		s.code = YARIK_SH
+		s.code = Game.sh(YARIK_SH)
 		return s)
 	m.set_shader_parameter("kirik", kirik)
 	var x := I.serit(pj, dur, en, SIM, func(u: float) -> Array:
@@ -794,7 +794,7 @@ static func chidori_ranbu(pj, c: Node3D, t: Node3D) -> void:
 		var m := ShaderMaterial.new()
 		m.shader = I.cached("hra_yarik", func():
 			var s: Shader = Shader.new()
-			s.code = YARIK_SH
+			s.code = Game.sh(YARIK_SH)
 			return s)
 		x.material_override = m
 	pj._jump_at(c, tt, 0.3, 8.0)
@@ -876,7 +876,7 @@ static func chidori_jinrai(pj, c: Node3D, t: Node3D) -> void:
 		var kama: MeshInstance3D = I.mi(_onkama_ag(), I.cached("hra_onkama_m", func():
 			var m := ShaderMaterial.new()
 			m.shader = Shader.new()
-			m.shader.code = ONKAMA_SH
+			m.shader.code = Game.sh(ONKAMA_SH)
 			return m))
 		I.koy(pj, kama, start)
 		kama.global_basis = Basis.looking_at(d, UP) * Basis.from_scale(Vector3(1.0, 1.0, 1.35))
@@ -913,7 +913,7 @@ static func chidori_jinrai(pj, c: Node3D, t: Node3D) -> void:
 					var m := ShaderMaterial.new()
 					m.shader = I.cached("hra_yarik", func():
 						var s: Shader = Shader.new()
-						s.code = YARIK_SH
+						s.code = Game.sh(YARIK_SH)
 						return s)
 					var x := I.serit(pj, 0.55, 0.20, SIM, func(u: float) -> Array:
 						m.set_shader_parameter("el", u)
@@ -1072,7 +1072,7 @@ static func jashin_kazik(pj, c: Node3D, t: Node3D) -> void:
 	var x: MeshInstance3D = I.mi(_kazik_ag(), I.cached("hra_kazik_m", func():
 		var m := ShaderMaterial.new()
 		m.shader = Shader.new()
-		m.shader.code = KAZIK_SH
+		m.shader.code = Game.sh(KAZIK_SH)
 		return m))
 	pj.scene_add(x, from)
 	x.extra_cull_margin = 20.0
@@ -1349,7 +1349,7 @@ static func jashin_kurban(pj, c: Node3D, _t: Node3D) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = I.cached("hra_ayin", func():
 		var s: Shader = Shader.new()
-		s.code = AYIN_SH
+		s.code = Game.sh(AYIN_SH)
 		return s)
 	var x: MeshInstance3D = I.mi(KB._yer_ag(pj, at, 6.6, 25), m)
 	x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

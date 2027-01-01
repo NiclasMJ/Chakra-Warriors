@@ -541,7 +541,7 @@ static func _shader_mat(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = code.replace("NOISE_FN", NOISE_FN)
+	sh.code = Game.sh(code.replace("NOISE_FN", NOISE_FN))
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[key] = m

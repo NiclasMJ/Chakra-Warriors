@@ -301,7 +301,7 @@ static func _shader(body: String, add := false, xray := false) -> Shader:
 		"ghost":
 			code = SH_GHOST
 	var s = Shader.new()
-	s.code = "shader_type spatial;\nrender_mode " + rm + ";\n" + SH_NOISE + "\n" + code
+	s.code = Game.sh("shader_type spatial;\nrender_mode " + rm + ";\n" + SH_NOISE + "\n" + code)
 	_shaders[key] = s
 	return s
 
@@ -1130,7 +1130,7 @@ static func _crater(pj: PathJutsu, p: Vector3, s := 1.0) -> void:
 static func _band_mat() -> ShaderMaterial:
 	if not _cache.has("omote_band"):
 		var sh = Shader.new()
-		sh.code = """
+		sh.code = Game.sh("""
 shader_type spatial;
 render_mode cull_disabled, unshaded;
 uniform vec3 base_col = vec3(0.93, 0.91, 0.85);
@@ -1152,7 +1152,7 @@ void fragment() {
 	if (!FRONT_FACING) { col *= 0.9; }
 	ALBEDO = col;
 }
-"""
+""")
 		var m = ShaderMaterial.new()
 		m.shader = sh
 		_cache["omote_band"] = m
@@ -1853,11 +1853,9 @@ static func izanami(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			"size": Vector2(0.8, 1.3), "cols": [Color.WHITE]})
 		if not pj.live(tt):
 			return
-		if not (tt is Player) and not tt.has_meta("boss") and "team" in tt:
-			# kaderini kabul etti: savaşmayı bırakır
-			tt.team = "neutral"
-			tt.set("target", null)
-			Missions.yola_geldi(tt)
+		if Combat.can_give_up(tt):
+			# kaderini kabul etti: savaşmayı bırakır (görev ve olaylar yenilmiş sayar)
+			Combat.give_up(tt, c if is_instance_valid(c) else null)
 			if tt.get("model"):
 				tt.model.play("idle", 0.2)
 			Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_samsaras_price$", Color(0.95, 0.85, 0.85))
@@ -2592,6 +2590,8 @@ static func sanbo_kyukai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.after(0.4, func():
 		_suction(pj, cen, units, dur)
 		pj.every(dur, 0.1, func(_i, _k):
+			if not pj.live(c):
+				return
 			for e in pj.enemies_near(c, cen, 9.0):
 				var dd = cen - e.global_position
 				dd.y = 0
@@ -2600,6 +2600,8 @@ static func sanbo_kyukai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				if dd.length() < 1.6 and randf() < 0.25:
 					e.take_hit(pj.inf(c, "sanbo_kyukai", 0.12, {"knock": 0.0, "kind": "crush", "pierce_guard": true})), func():
 			# ezilen her şey arkadan fırlatılır
+			if not pj.live(c):
+				return
 			var back = (cen - c.global_position)
 			back.y = 0
 			back = back.normalized()

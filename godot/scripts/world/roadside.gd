@@ -425,7 +425,7 @@ static func spawn_npcs_deferred(node: Node3D, reqs: Array) -> void:
 	var i := 0
 	for r in reqs:
 		i += 1
-		node.get_tree().create_timer(0.15 * i).timeout.connect(func():
+		node.get_tree().create_timer(0.15 * i).timeout.connect(Combat.if_alive([node], func():
 			if not is_instance_valid(node):
 				return
 			var vg = Villager.new()
@@ -433,7 +433,7 @@ static func spawn_npcs_deferred(node: Node3D, reqs: Array) -> void:
 			node.add_child(vg)
 			vg.global_position = r[1]
 			vg.home = r[1]
-			vg.goal = r[1])
+			vg.goal = r[1]))
 
 
 # ------------------------------------------------------------------ çiftlik evi: ev, ambar, sebze bahçesi, pirinç tarlası, çit, kuyu, çamaşır ipi, odun yığını

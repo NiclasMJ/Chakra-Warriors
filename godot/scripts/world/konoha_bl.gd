@@ -1327,6 +1327,41 @@ func level_at(x: float, z: float) -> float:
 	return y
 
 
+## Talim sahasının gölü: kıyıda 1, ortada 0 (plan/blender/konoha2/talim_saha.py golk / kiyi ile aynı şekil; model 180° dönük durur)
+static func talim_gol(x: float, z: float) -> float:
+	var p := Vector2((TALIM.x - x) / 50.0, (z - TALIM.y - 31.0) / 9.5)
+	var t := p.angle()
+	return p.length() / (1.0 + 0.10 * sin(2.0 * t + 0.6) + 0.07 * sin(5.0 * t + 1.2))
+
+
+## Gölün suyu: kıyı çizgisine kadar inen ağ + yüzme / suda yürüme kaydı
+func _talim_su(root: Node3D) -> void:
+	var c := Vector3(TALIM.x, TALIM_Y - 0.42, TALIM.y + 31.0)
+	var yari := Vector2(50.0, 9.5)
+	var kiyi := []
+	for i in 72:
+		var a := TAU * i / 72.0
+		kiyi.append(Vector2(cos(a) / yari.x, sin(a) / yari.y).length() / talim_gol(c.x + cos(a), c.z + sin(a)))   # kıyının elipse oranı
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 72:
+		for j in 5:
+			for e in [[i, j], [i, j + 1], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i + 1, j]]:
+				var a2 := TAU * float(e[0]) / 72.0
+				var u := Vector2(cos(a2), sin(a2))
+				var r: float = float(kiyi[e[0] % 72]) / Vector2(u.x / yari.x, u.y / yari.y).length() * float(e[1]) / 5.0
+				st.set_normal(Vector3.UP)
+				st.set_uv(u * r * 0.1)
+				st.add_vertex(Vector3(u.x * r, 0, u.y * r))
+	var mi := MeshInstance3D.new()
+	mi.name = "TalimGolu"
+	mi.mesh = st.commit()
+	mi.material_override = _water_mat(Vector2(0.15, 0.0))
+	mi.position = c
+	root.add_child(mi)
+	Game.add_water(mi, Vector2(O.x + c.x, O.z + c.z), yari * 2.0, 0.0, O.y + c.y, true, kiyi)
+
+
 func h(x: float, z: float) -> float:
 	# kayalık yüzü CLIFF_Z düz çizgisinde değil: kaya parçalarının dalgasında ve onların içinde (cz)
 	var cz := CLIFF_Z + _cliff_off(x) - 22.0
@@ -1338,8 +1373,9 @@ func h(x: float, z: float) -> float:
 	y = lerpf(y, nat, smoothstep(WALL_R + 6.0, WALL_R + 50.0, dw))
 	y = lerpf(y, K4, smoothstep(cz + 2.0, cz - 1.0, z))
 	# 3. talim sahası düz bir levha: altındaki arazi dalgalıyken yer yer toprağın altında kalıyordu
-	var td := maxf(absf(x - TALIM.x) - 34.0, absf(z - TALIM.y - 22.0) - 27.0)
-	y = lerpf(TALIM_Y, y, smoothstep(0.0, 26.0, td))
+	var td := maxf(absf(x - TALIM.x) - 62.0, absf(z - TALIM.y) - 46.0)
+	if td < 26.0:
+		y = lerpf(TALIM_Y - 2.4 * (1.0 - smoothstep(0.72, 1.04, talim_gol(x, z))), y, smoothstep(0.0, 26.0, td))
 	var hd := Vector2(x, z).distance_to(HILL)
 	var hill := 13.0 * (1.0 - smoothstep(60.0, 95.0, hd))
 	# tepe merdiveni (HILL.y + 95'ten kuzeye 34.7 m, 13 m çıkış) düz eğimli; tepenin S biçimli yamacı ortada merdivenin
@@ -2363,7 +2399,7 @@ var _sahip := {}   # placed dizini -> aynı yapının ilk dizini (çok hücreli 
 
 
 ## üstü açık, içinde yürünen / görev yapılan yerler: noktalar bunların içinde kalabilir
-const ACIK_ALAN := ["konoha_training_ground", "konoha_graveyard", "konoha_exam_arena", "konoha_invest_plot", "konoha_hyuga_compound", "konoha_quarry_yard",
+const ACIK_ALAN := ["k2_talim_saha", "konoha_graveyard", "konoha_exam_arena", "konoha_invest_plot", "konoha_hyuga_compound", "konoha_quarry_yard",
 	"konoha_paddy_plot", "konoha_fish_market", "konoha_caravan_stop", "konoha_pocket_park"]
 var _acik := {}
 var talim_c := Vector2.INF   # akademi talim avlusunun ortası (34 x 22 m; açık yüzü güneyde)
@@ -2517,18 +2553,20 @@ func _landmarks(root: Node3D) -> void:
 			kn.free()
 		for s in [-1.0, 1.0]:
 			_mark(Rect2(s * 7.2 - 2.3, kp.y - 2.2, 4.6, 3.2))
-	_put(root, "konoha_training_ground", TALIM.x, TALIM.y, PI, TALIM_Y + 0.12, "simge")
-	_put(root, "konoha_memorial_stone", TALIM.x - 31.0, TALIM.y + 4.0, 0.4, TALIM_Y, "simge")
+	_put(root, "k2_talim_saha", TALIM.x, TALIM.y, PI, TALIM_Y, "simge")
+	for e in TALIM_ESYA:
+		_put(root, e[0], TALIM.x + e[1], TALIM.y + e[2], e[3], TALIM_Y, "simge")
+	if not planning:
+		_talim_su(root)
 	_put(root, "konoha_hill_stair_long", HILL.x, HILL.y + 95.0, 0.0, K1, "simge")
 	# zikzak rampa (konoha_hill_ramp) kaldırıldı (2026-12-16 kullanıcı: "ters / saçma"): 4 kollu, giriş ve çıkış aynı yüzde;
 	# çıkışı tepeye değil yola bakıyordu, 13 m yüksekte boşluğa açılıyordu. Tepeye çıkış güneydeki uzun merdivenden
 	_put(root, "konoha_academy_swing_tree", -190.0, 646.0, 0.4, K1, "simge")
-	_put(root, "konoha_kunai_targets", 600.0, 770.0, 0.3, h(600.0, 770.0), "simge")
-	_put(root, "konoha_kunai_targets", 585.0, 812.0, -0.5, h(585.0, 812.0), "simge")
+	for q in [Vector2(-8.0, 24.0), Vector2(8.0, 24.0), Vector2(-24.0, 22.0), Vector2(24.0, 22.0), Vector2(-8.0, 38.0), Vector2(8.0, 38.0)]:   # akademinin önü
+		_put(root, "konoha_meydan_fener", -240.0 + q.x, 630.0 + q.y, 0.0, K1, "simge")
 	_places(root)
 	if PART != "koy" and not planning:
 		_death_forest(root)
-	_put(root, "konoha_training_stumps", 552.0, 755.0, 0.0, h(552.0, 755.0), "simge")
 	# bütün simge yapılar yerini aldıktan sonra: oyuncunun evi (ana caddeye yakın sokakta boş köşe) + akademinin talim avlusu
 	_put(root, "k3_oyuncu_ev", _ev_yer.x, _ev_yer.y, 0.0, K1, "simge")
 	if planning:
@@ -2536,6 +2574,8 @@ func _landmarks(root: Node3D) -> void:
 	elif talim_c != Vector2.INF:
 		_mark(Rect2(talim_c - Vector2(17.6, 11.6), Vector2(35.2, 23.2)))
 		_k2_es.append(["k2_esya_m_avlu", Transform3D(Basis.IDENTITY, Vector3(talim_c.x, K1, talim_c.y))])
+		for q in [Vector2(-18.4, 7.5), Vector2(18.4, 7.5), Vector2(-18.4, -4.0), Vector2(18.4, -4.0), Vector2(-7.0, 12.8), Vector2(7.0, 12.8), Vector2(-7.0, -12.4), Vector2(7.0, -12.4)]:   # gece avlu ve önü karanlıktı (2026-12-31 oyuncu)
+			_put(root, "konoha_meydan_fener", talim_c.x + q.x, talim_c.y + q.y, PI * 0.5 if absf(q.x) > 10.0 else 0.0, K1, "simge")
 
 
 ## Hokage kulesinin önündeki iki meydan (2026-12-24, kullanıcı: "çevresi çok boş, gece çok karanlık, güzel şeyler koy, ışıklandır").
@@ -2964,7 +3004,7 @@ func _critter_sys(root: Node3D, kind: int, at: Vector3, ext: Vector3, amount: in
 	var sm := ShaderMaterial.new()
 	if _kanat_sh == null:   # her sürü kendi kopyasını derliyordu (açılışta 3,4 sn)
 		_kanat_sh = Shader.new()
-		_kanat_sh.code = WING_SHADER
+		_kanat_sh.code = Game.sh(WING_SHADER)
 	sm.shader = _kanat_sh
 	sm.set_shader_parameter("kind", kind)
 	sm.set_shader_parameter("flap_speed", [18.0, 45.0, 7.0][kind])
@@ -3431,7 +3471,10 @@ static func mahalle(x: float, z: float) -> String:
 	return ad
 
 
-const TALIM := Vector2(650.0, 775.0)   # 3. talim sahası (50 x 46 m): surun güneydoğusu, kapı vadisinin yanında
+const TALIM := Vector2(650.0, 800.0)   # 3. talim sahasının ortası (~120 x 90 m açık çayır, plan/blender/konoha2/talim_saha.py; ormandaki açıklık plan/talim_acik.py)
+const TALIM_ESYA := [["konoha_memorial_stone", 34.0, 13.5, -1.96], ["konoha_training_stumps", -32.0, 9.0, 2.13], ["konoha_kunai_targets", 42.0, -12.5, -1.571],
+	["konoha_kunai_targets", 42.0, -3.5, -1.571]]   # sahanın ortasına göre x, z, yön
+const TALIM_KUKLA := [Vector2(-9.0, 9.0), Vector2(-3.0, 9.0), Vector2(3.0, 9.0), Vector2(9.0, 9.0)]
 const TALIM_Y := 7.0
 const UZ0 := -310.0   # Uchiha semti: nehrin doğusu, kendi armalı duvarıyla çevrili (anime: köyün kenarında kapalı semt)
 const UZ1 := 330.0
@@ -4295,7 +4338,7 @@ func _weather_mat(sm: StandardMaterial3D) -> Material:
 	if not _wcache.has(key):
 		var cm: String = ["cull_back", "cull_front", "cull_disabled"][clampi(sm.cull_mode, 0, 2)]
 		var sh := Shader.new()
-		sh.code = """shader_type spatial;
+		sh.code = Game.sh("""shader_type spatial;
 render_mode %s;
 uniform vec4 albedo : source_color = vec4(1.0);
 uniform sampler2D texture_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -4318,7 +4361,7 @@ void fragment() {
 	if (has_normal) { NORMAL_MAP = texture(texture_normal, UV).rgb; NORMAL_MAP_DEPTH = normal_scale; }
 %s
 }
-""" % [cm, WEATHER_CODE_OLD if OS.get_environment("KB_WX") == "old" else WEATHER_CODE]
+""" % [cm, WEATHER_CODE_OLD if OS.get_environment("KB_WX") == "old" else WEATHER_CODE])
 		_wcache[key] = sh
 	var out := ShaderMaterial.new()
 	out.resource_name = sm.resource_name   # yıkık model aynı malzemeyi adıyla bulur

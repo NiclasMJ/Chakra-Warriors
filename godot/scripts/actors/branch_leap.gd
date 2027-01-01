@@ -49,8 +49,15 @@ func _ready() -> void:
 	cl.add_child(_isaret)
 
 
+## Ayarlar > Genel (2026-12-31 oyuncu isteği): kapalıyken Ctrl yalnız süper zıplama; dal / çatı hedefi hiç aranmaz
+static func acik() -> bool:
+	return bool(Game.settings.get("dal_atlama", true))
+
+
 ## Ctrl: atlayabildiyse true
 func bas() -> bool:
+	if not acik() and not ucus:
+		return false
 	if ucus:
 		_basildi = true
 		return true
@@ -142,7 +149,7 @@ func _hemen() -> bool:
 	if hedef.is_empty() or not is_instance_valid(hedef["gv"]) or (not hedef.get("yer", false) and not is_instance_valid(hedef["cs"])):
 		hedef = _bul()
 	if hedef.is_empty():
-		if p.limb_on:   # dalda: basış kısa süre bekletilir (kamera dönerken), dalın ucundan boşluğa fırlatmaz
+		if p.limb_on and acik():   # dalda: basış kısa süre bekletilir (kamera dönerken), dalın ucundan boşluğa fırlatmaz
 			_bekle = 0.45
 			return true
 		return false
@@ -422,6 +429,8 @@ func _yakin_agac(at: Vector3) -> Array:
 
 
 func _bul() -> Dictionary:
+	if not acik():
+		return {}
 	var bas_n: Vector3 = _b if ucus else p.global_position
 	if not ucus and p.limb_on:
 		bas_n = p.limb_a + p.limb_u * p.limb_t + p.wall_n * p.limb_r

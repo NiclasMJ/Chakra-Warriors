@@ -18,6 +18,9 @@ void vertex() {
 
 float lin_depth(vec2 uv, mat4 inv_proj) {
 	float d = texture(depth_tex, uv).r;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	d = d * 2.0 - 1.0;
+#endif
 	vec4 v = inv_proj * vec4(uv * 2.0 - 1.0, d, 1.0);
 	return -v.z / v.w;
 }
@@ -39,6 +42,9 @@ void fragment() {
 	if (alcak.x > 0.0 && edge > 0.001) {   // siste kalan uzak çizgi solar
 		edge *= 1.0 - alcak_sis(uv, texture(depth_tex, uv).r, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX, CAMERA_POSITION_WORLD);
 	}
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	edge = 0.0;   // çizgiler ayrı geçişte (outline_lines_dx11): çimen / yaprak atlanabilsin
+#endif
 	vec2 q = uv - 0.5;
 	float vig = clamp(dot(q, q) * vignette, 0.0, 1.0);
 	vec3 col = vec3(0.0);

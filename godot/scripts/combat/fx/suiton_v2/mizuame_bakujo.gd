@@ -18,8 +18,8 @@ static var _sm: ShaderMaterial
 static func _sark_mat() -> ShaderMaterial:
 	if _sm == null:
 		var sh := Shader.new()
-		sh.code = O.SU_SH.replace("instance uniform float evre = 0.0;", "instance uniform float evre = 0.0;\ninstance uniform float sarkma = 0.0;") \
-			.replace("vc = COLOR;", "vc = COLOR;\n\tVERTEX.y += sarkma * VERTEX.z * (1.0 + VERTEX.z);")
+		sh.code = Game.sh(O.SU_SH.replace("instance uniform float evre = 0.0;", "instance uniform float evre = 0.0;\ninstance uniform float sarkma = 0.0;") \
+			.replace("vc = COLOR;", "vc = COLOR;\n\tVERTEX.y += sarkma * VERTEX.z * (1.0 + VERTEX.z);"))
 		_sm = ShaderMaterial.new()
 		_sm.shader = sh
 		for k in 3:

@@ -241,7 +241,7 @@ static func _cel_mat(two_sided := false) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = CEL_SHADER.replace("CULLMODE", "cull_disabled" if two_sided else "cull_back")
+	sh.code = Game.sh(CEL_SHADER.replace("CULLMODE", "cull_disabled" if two_sided else "cull_back"))
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[key] = m
@@ -252,7 +252,7 @@ static func _dust_mat() -> ShaderMaterial:
 	if _cache.has("dust"):
 		return _cache["dust"]
 	var sh = Shader.new()
-	sh.code = DUST_SHADER
+	sh.code = Game.sh(DUST_SHADER)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache["dust"] = m
@@ -263,7 +263,7 @@ static func _streak_mat() -> ShaderMaterial:
 	if _cache.has("streak"):
 		return _cache["streak"]
 	var sh = Shader.new()
-	sh.code = STREAK_SHADER
+	sh.code = Game.sh(STREAK_SHADER)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache["streak"] = m

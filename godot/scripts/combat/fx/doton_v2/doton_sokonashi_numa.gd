@@ -142,7 +142,7 @@ static func _zone(pos: Vector3, size: float, dur := 6.0) -> void:
 static func _batak() -> ShaderMaterial:
 	if _bmat == null:
 		var sh := Shader.new()
-		sh.code = BATAK_SH
+		sh.code = Game.sh(BATAK_SH)
 		_bmat = ShaderMaterial.new()
 		_bmat.shader = sh
 		var pal: Array = O.AILE["M"]

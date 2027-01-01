@@ -802,6 +802,9 @@ func _make_resident(g: Dictionary, i: int, plan := {}) -> void:
 		r.eye_kind = int(ek[0])
 		r.eye_lvl = int(ek[1])
 		r.set_meta("friend_id", fid)
+		if f.has("cf"):   # nüfustaki kendisi (yuvaya düşen rastgele üye değil)
+			r.set_meta("clan_folk", (f["cf"] as Array).duplicate())
+			LazyFx.g("ClanFolk").on_stage(String(f["cf"][2]), r)
 	var kind := int(EYE_KIND.get(c, 0))
 	if r.has_meta("friend_id"):
 		pass   # tanıdığın: gözü kaydındaki gibi (rastgele göz üstüne yazılıyordu)

@@ -19,7 +19,7 @@ static func siluet() -> ShaderMaterial:
 	if _sil == null:
 		_sil = ShaderMaterial.new()
 		_sil.shader = Shader.new()
-		_sil.shader.code = SILUET
+		_sil.shader.code = Game.sh(SILUET)
 	return _sil
 
 

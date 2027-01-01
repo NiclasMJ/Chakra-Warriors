@@ -263,7 +263,7 @@ void fragment() {
 static func _sh(key: String, code: String) -> Shader:
 	if not _shaders.has(key):
 		var s = Shader.new()
-		s.code = code
+		s.code = Game.sh(code)
 		_shaders[key] = s
 	return _shaders[key]
 
@@ -1205,7 +1205,7 @@ static func _sage_face(pj: PathJutsu, c: Node3D, kind: int, dur: float, buff := 
 		return
 	m.set_sage(kind)
 	var off := func():
-		if not is_instance_valid(m) or (is_instance_valid(c) and c is Player and Buffs.has("sage")):
+		if m == null or (is_instance_valid(c) and c is Player and Buffs.has("sage")):
 			return
 		if is_instance_valid(em) and em is ShaderMaterial and _pi(em, "sage_eyes") == kind:
 			em.set_shader_parameter("sage_eyes", 0)
@@ -1555,12 +1555,11 @@ static func gamadaira_kageayatsuri(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		c.global_position = g
 		if c is Player and c.get("combat"):
 			c.combat.invuln = dur
+		Jutsu.possess(tt, c, dur)
 		if c is Player:
 			c.input_locked = dur
 			c.set_meta("shintenshin_t", tt)
 			tt.set_meta("possessed_by", c)
-		tt.team = c.team
-		tt.target = null
 		tt.state = "chase"
 		_ripple(pj, g + Vector3.UP * 0.08, Vector3.UP, 0.4, 2.2, 0.4, INK, Color(0.2, 0.16, 0.24), 0.8, false, 2.0)
 		Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_blended_into_their_shadow$", Color(0.75, 0.75, 0.85)))
@@ -1579,8 +1578,6 @@ static func gamadaira_kageayatsuri(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			shadow_can.queue_free()
 		if pj.live(tt_can):
 			Jutsu.shintenshin_release(c_can, tt_can)
-			if tt_can.get("team") != "enemy" and not (c_can is Player):
-				tt_can.team = "enemy"
 		if pj.live(c_can) and c_can.get("model"):
 			c_can.model.visible = true
 			c_can.model.scale = Vector3.ONE * (float(c_can.model.age_scale) if "age_scale" in c_can.model else 1.0)

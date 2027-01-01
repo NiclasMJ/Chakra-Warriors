@@ -77,7 +77,7 @@ static func _agirlik(pj, v: Dictionary, tt: Node3D, dur: float) -> void:
 	# koyu bant: omuzdan bele 0.3 sn'de iner, sonra 0.4 sn'de ayağa doğru incelip kaybolur
 	if _sh == null:
 		_sh = Shader.new()
-		_sh.code = BANT_SH
+		_sh.code = Game.sh(BANT_SH)
 	var ov := ShaderMaterial.new()
 	ov.shader = _sh
 	var model = tt.get("model") if tt.get("model") else tt

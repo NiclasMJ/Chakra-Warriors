@@ -598,7 +598,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = code
+	sh.code = Game.sh(code)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[key] = m
@@ -2405,7 +2405,7 @@ static func _tsuki_world(host: Node) -> void:
 	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sh = Shader.new()
-	sh.code = TSUKI_SHADER
+	sh.code = Game.sh(TSUKI_SHADER)
 	var sm = ShaderMaterial.new()
 	sm.shader = sh
 	sm.set_shader_parameter("amount", 0.0)

@@ -12,6 +12,7 @@ extends RefCounted
 ##     atış (yalnız atışla düşen kuklalar), beş doğa (Rinnegan: beş temel doğa açılır + her doğadan bir temel teknik),
 ##     idman dövüşü (dostça; %25 cana inen kaybeder, kaybetmek de ders).
 ##  3) AYRILIK: hoca gider, turuncu saçlı arkadaş barış örgütü kurma kararını söyler; serbest oyun (sonrası WorldAkatsuki: 18 yaş pusu...)
+const SiteFit := preload("res://scripts/world/site_fit.gd")
 const JOBS_NEED := 4
 const RM = preload("res://scripts/world/road_map.gd")
 const SENNIN := "$akatsuki_wandering_sennin_toru$"
@@ -61,7 +62,10 @@ static func shelter_pos() -> Vector3:
 			q = Missions._spot("ame", r + 160.0, r + 320.0)
 		d["shelter"] = [float(q[0]), float(q[1])]
 	var w := Game.from_map(Vector2(float(d["shelter"][0]), float(d["shelter"][1])))
-	w = Missions.open_ground(w, 20.0)
+	if (d["shelter"] as Array).size() < 3 and SiteFit.ready():   # yer bir kez, tüm ayak iziyle seçilir; sonra hep aynı
+		w = SiteFit.place(w, Rect2(-5, -5, 10, 10))
+		var sm: Vector2 = Game.to_map(w)
+		d["shelter"] = [sm.x, sm.y, 1]
 	w.y = Game.ground_height(w.x, w.z)
 	return w
 
@@ -865,7 +869,7 @@ static func tick(dt: float) -> void:
 			if not is_instance_valid(_scene) and pl.global_position.distance_to(at2) < 120.0:
 				_scavenge_scene(at2)
 		"protect":
-			_nodes = _nodes.filter(func(n): return is_instance_valid(n) and not n.is_dead())
+			_nodes = _nodes.filter(func(n): return not Combat.out(n))
 			if _nodes.is_empty():
 				_job_end(true, L().t("$akatsuki_bandits_ran_shelter_yours$"))
 		"lesson1":

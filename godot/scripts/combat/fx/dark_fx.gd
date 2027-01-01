@@ -227,6 +227,9 @@ void fragment() {
 	vec3 col = mix(ink.rgb, glow.rgb, smoothstep(0.35, 0.85, dens - layer * 0.1 + n * 0.25));
 	col = mix(col, rim.rgb * 0.8, smoothstep(0.78, 1.05, dens + n * 0.2) * 0.45);
 	float depth = texture(dtex, SCREEN_UV).r;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	depth = depth * 2.0 - 1.0;
+#endif
 	vec4 vw = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, depth, 1.0);
 	vw.xyz /= vw.w;
 	float sf = clamp((VERTEX.z - vw.z) / soft, 0.0, 1.0);
@@ -365,7 +368,7 @@ static func _shader(key: String) -> Shader:
 		"fur":
 			body = SH_FUR
 	var s = Shader.new()
-	s.code = "shader_type spatial;\n" + String(RENDER[key]) + "\n" + SH_NOISE + "\n" + body
+	s.code = Game.sh("shader_type spatial;\n" + String(RENDER[key]) + "\n" + SH_NOISE + "\n" + body)
 	_shaders[key] = s
 	return s
 
@@ -934,7 +937,7 @@ static func _dalga_mesh() -> ArrayMesh:
 static func _dalga() -> MeshInstance3D:
 	if not _cache.has("m_dalga"):
 		var sh = Shader.new()
-		sh.code = SH_DALGA.replace("NOISE", SH_NOISE)
+		sh.code = Game.sh(SH_DALGA.replace("NOISE", SH_NOISE))
 		var m = ShaderMaterial.new()
 		m.shader = sh
 		_cache["m_dalga"] = m
@@ -1022,7 +1025,7 @@ void fragment() {
 static func _sis() -> MeshInstance3D:
 	if not _cache.has("m_sis"):
 		var sh = Shader.new()
-		sh.code = SH_SIS.replace("NOISE", SH_NOISE)
+		sh.code = Game.sh(SH_SIS.replace("NOISE", SH_NOISE))
 		var m = ShaderMaterial.new()
 		m.shader = sh
 		_cache["m_sis"] = m

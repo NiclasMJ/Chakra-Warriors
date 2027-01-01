@@ -453,7 +453,7 @@ void fragment() {
 static func _shader(key: String, code: String) -> Shader:
 	if not _sh.has(key):
 		var s := Shader.new()
-		s.code = code
+		s.code = Game.sh(code)
 		_sh[key] = s
 	return _sh[key]
 
@@ -1699,6 +1699,8 @@ static func danto_no_hiya(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				return
 			var o: Vector3 = pj.hand_pos(c, true)
 			var tgt = tt if (tt and pj.live(tt) and k % 2 == 0) or foes.is_empty() else foes[k % foes.size()]
+			if not is_instance_valid(tgt):
+				tgt = null   # bekleme sırasında silindi
 			var body := mi(mmesh, mmat)
 			var jet := mi(_quad(), flare_mat(Color(1.0, 0.6, 0.2), 2.0, true, true, 1.5, 9.0))
 			body.add_child(jet)

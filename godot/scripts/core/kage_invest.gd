@@ -301,10 +301,17 @@ static func find_spot(vid: String, pid: String) -> Dictionary:
 	if v.is_empty() or Game.world == null:
 		return {}
 	var p: Dictionary = P[pid]
+	# önce ek yapılara da (2. ve 3. kademe, iki yanda 6.4 m) yer olan arsa; köyde öylesi yoksa yalnız yapının kendisi
+	var wide := _find_spot(vid, p, 6.6)
+	return wide if not wide.is_empty() else _find_spot(vid, p, 2.0)
+
+
+static func _find_spot(vid: String, p: Dictionary, side: float) -> Dictionary:
+	var v: Dictionary = Game.village(vid)
 	var space = Game.world.get_world_3d().direct_space_state
 	var R := float(v["r"])
 	var c0 := Vector2(float(v["x"]), float(v["y"]))
-	var hw := float(p["w"]) * 0.5 + 2.0
+	var hw := float(p["w"]) * 0.5 + side
 	var hd := float(p["d"]) * 0.5 + 2.0
 	var ring: Array = p["ring"]
 	var cands := []
@@ -482,7 +489,7 @@ static func _free(key: String) -> void:
 
 
 ## Geliştirilen yatırım dünyada büyür: 2. kademede yanında depo (kura), 3. kademede öbür yanda ikinci ek yapı + fener direkleri
-static func _annex(b: Builder, x: float, n: float, yaw: float, sp: Dictionary, lv: int, rng: RandomNumberGenerator) -> void:
+static func _annex(b: Builder, x: float, n: float, yaw: float, sp: Dictionary, lv: int, rec: Dictionary, center: Vector3) -> void:
 	if lv < 2:
 		return
 	var w := float(sp["w"])
@@ -494,6 +501,13 @@ static func _annex(b: Builder, x: float, n: float, yaw: float, sp: Dictionary, l
 	for s in sides:
 		var o: Vector2 = Builder.rot(s * (w * 0.5 + 3.6), -d * 0.15, yaw)
 		var c := Vector3(x + o.x, 0.0, n + o.y)
+		# yanı komşu binaya / ağaca / yola denk gelen ek yapı kurulmaz; karar bir kez verilir, kayıtta kalır
+		var ax: Dictionary = rec.get_or_add("ax", {})
+		var sk := "1" if s > 0.0 else "-1"
+		if not ax.has(sk):
+			ax[sk] = _foot_ok(Vector3(center.x + c.x, 0.0, center.z - c.z), 2.8, 2.8, yaw, Game.world.get_world_3d().direct_space_state, 1.2)
+		if not bool(ax[sk]):
+			continue
 		b.box(c + Vector3(0, 0.25, 0), Vector3(5.2, 0.5, 5.2), Color(0.42, 0.4, 0.38), yaw)            # taş kaide
 		b.box(c + Vector3(0, 2.0, 0), Vector3(4.6, 3.0, 4.6), wall, yaw)                                # kura gövdesi (sıvalı)
 		b.box(c + Vector3(0, 0.95, 0), Vector3(4.7, 0.9, 4.7), wood, yaw, false)                       # ahşap etek
@@ -537,7 +551,7 @@ static func _spawn(vid: String, pid: String, par: Node) -> void:
 			"uogashi": _b_uogashi(b, x, n, yaw, vid, rng)
 			"kajiba": _b_kajiba(b, x, n, yaw, vid, rng)
 			"ishikiriba": _b_ishikiriba(b, x, n, yaw, vid, rng)
-		_annex(b, x, n, yaw, sp, lvl(vid, pid), rng)
+		_annex(b, x, n, yaw, sp, lvl(vid, pid), r, Game.from_map(Vector2(float(v["x"]), float(v["y"]))))
 		_sign(b, x, n, yaw, pid, vid)
 	b.finish()
 	# etkileşim + harita işareti: yapının önünde

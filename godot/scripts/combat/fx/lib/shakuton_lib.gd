@@ -320,7 +320,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = code.replace("SNOISE", SNOISE)
+	sh.code = Game.sh(code.replace("SNOISE", SNOISE))
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[key] = m
@@ -482,7 +482,7 @@ static func bloom(n: Node3D, r: float, t := 0.25) -> void:
 
 
 ## Küreyi söndürür: büzülür, ısısı düşer, silinir
-static func snuff(n: Node3D, t := 0.25) -> void:
+static func snuff(n, t := 0.25) -> void:
 	if not is_instance_valid(n):
 		return
 	var tw = n.create_tween()

@@ -280,7 +280,7 @@ static func _sh(key0: String, code: String, bb := false) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var s = Shader.new()
-	s.code = code.replace("NOISE", NOISE).replace("//BB", BBV if bb else "")
+	s.code = Game.sh(code.replace("NOISE", NOISE).replace("//BB", BBV if bb else ""))
 	var m = ShaderMaterial.new()
 	m.shader = s
 	_cache[key] = m

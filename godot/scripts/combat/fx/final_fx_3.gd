@@ -349,7 +349,7 @@ static func _sm(key: String, code: String) -> ShaderMaterial:
 	if _c.has(k):
 		return _c[k]
 	var sh = Shader.new()
-	sh.code = code
+	sh.code = Game.sh(code)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_c[k] = m
@@ -2414,8 +2414,7 @@ static func shinten_bunshin_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D, with_s
 	if others.is_empty():
 		pj.st(tt, "stun", 2.5)
 		return
-	var old = tt.team
-	tt.team = c.team
+	Combat.sway(tt, String(c.team), 1.2, func(): pj.st(tt, "stun", 1.5))
 	var jl: Array = tt.arch.get("jutsu", []) if tt.get("arch") else []
 	if jl.is_empty():
 		pj.hit(tt, others[0].global_position + Vector3.UP, 1.5, pj.inf(c, "shinten_bunshin_no_jutsu", 1.4, {"knock": 8.0, "kind": "heavy"}))
@@ -2423,7 +2422,3 @@ static func shinten_bunshin_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D, with_s
 		Jutsu.execute(tt, jl.pick_random(), others[0])
 	_mind_thread(pj, tt, others[0], 0.8, MIND, sdur, 0.045)
 	Combat.popup_text(tt.global_position + Vector3.UP * 2.6, "$combat_attacked_its_own_friend$", Color(0.8, 0.6, 1))
-	pj.after(1.2, func():
-		if is_instance_valid(tt):
-			tt.team = old
-			pj.st(tt, "stun", 1.5))

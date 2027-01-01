@@ -552,6 +552,8 @@ static func _tab_gorev(v: VBoxContainer) -> void:
 				_yenile("gorev"), 180))
 			if not ids.is_empty():
 				hr.add_child(UI.label(String(yr[0]), 15, yr[1]))
+		else:
+			hr.add_child(UI.label(L().t("$menus_must_lead_one_yourself$"), 14, Color(0.8, 0.8, 0.85)))
 		if String(oo["tur"]) == "darbe" and int(d.get("destek", 0)) < int(OS_().DARBE_DESTEK):
 			hr.get_child(0).disabled = true
 			cv.add_child(UI.label(Lang.tf("menus_gather_support_village_first", {"n": int(d.get("destek", 0)), "n2": OS_().DARBE_DESTEK}), 14, Color(0.95, 0.6, 0.45)))
@@ -615,5 +617,5 @@ static func _tab_rehine(v: VBoxContainer) -> void:
 			cv.add_child(UI.button(L().t("$family_interrogate$"), func(): _after(func(): K._interrogate(rr), "rehine"), 240))
 		if bool(rr["ninja"]):
 			cv.add_child(UI.button(L().t("$family_persuade_them_join$"), func(): _after(func(): K._persuade(rr), "rehine"), 240))
-		cv.add_child(UI.button(L().t("$family_release$"), func(): _after(func(): K._release(rr, true), "rehine"), 240))
+		cv.add_child(UI.button(L().t("$family_set_hostage_free$"), func(): _after(func(): K._release(rr, true), "rehine"), 240))
 		g.add_child(c)

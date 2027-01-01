@@ -1,12 +1,12 @@
 extends Node
 ## Derleme öncesi kıyafet pişirme (build.py çağırır, EL_PREBAKE=1): elle yapılmış her set iki cinsiyet için bir kez kurulur ve
-## user://el_prebake/ altına kaydedilir; build.py bunları godot/data/el'e koyar, oyun pakette hazır bulur (oyunda kurulum donması yok).
+## user://outfits_prebake/ altına kaydedilir; build.py bunları godot/data/el'e koyar, oyun pakette hazır bulur (oyunda kurulum donması yok).
 ## Yeni model saç + kıyafetleri de burada pişer (user://pb_prebake -> data/pbhair).
 ## 2026-12-12: tek açılışta 1300 kurulum belleği 10 GB'a çıkarıp derlemeyi öldürüyordu -> parça parça: her açılış CHUNK kurulum
 ## yapar, kaldığı yeri progress.txt'ye yazar, kapanır; build.py done.txt çıkana kadar yeniden açar.
 var main: Node
 const CHUNK := 200
-const DIR := "user://el_prebake"
+const DIR := "user://outfits_prebake"
 
 
 func _ready() -> void:

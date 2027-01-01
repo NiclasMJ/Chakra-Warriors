@@ -69,7 +69,7 @@ void fragment() {
 static func _lav() -> ShaderMaterial:
 	if not _mat.has("lav"):
 		var sh := Shader.new()
-		sh.code = LAV_SH
+		sh.code = Game.sh(LAV_SH)
 		var m := ShaderMaterial.new()
 		m.shader = sh
 		_mat["lav"] = m

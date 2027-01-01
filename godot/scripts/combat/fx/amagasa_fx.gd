@@ -212,7 +212,7 @@ static func _needle_mesh() -> Mesh:
 static func _needle_mat() -> ShaderMaterial:
 	if not _c.has("mat"):
 		var s = Shader.new()
-		s.code = NEEDLE_SH
+		s.code = Game.sh(NEEDLE_SH)
 		var m = ShaderMaterial.new()
 		m.shader = s
 		_c["mat"] = m
@@ -314,7 +314,7 @@ static func _swirl_mesh() -> ArrayMesh:
 static func _swirl_mat() -> ShaderMaterial:
 	if not _c.has("swirl_m"):
 		var s = Shader.new()
-		s.code = SWIRL_SH
+		s.code = Game.sh(SWIRL_SH)
 		var m = ShaderMaterial.new()
 		m.shader = s
 		_c["swirl_m"] = m

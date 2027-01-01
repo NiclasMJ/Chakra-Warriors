@@ -15,6 +15,8 @@ mode = sys.argv[1] if len(sys.argv) > 1 else 'test'
 assert mode in ('test', 'main', 'arena', 'konoha')   # konoha: yeni Blender Konoha'yı gezme deneme exe'si (adı KONOHA içerir)
 #   # arena: bire bir dövüş arenası deneme exe'si (adı ARENA içerince arena kipi açılır)
 subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'loop_guard.py')], check=True)   # süre harcamayan tekrarlı Tween yayın motorunu kilitler
+if mode == 'main':   # İngilizcesi olmayan yazıyla yayın çıkmasın (Discord 2026-12-30: yarım çeviri)
+    subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'loc_check.py')], check=True)
 
 ver_file = os.path.join(ROOT, 'VERSION')
 version = open(ver_file).read().strip() if os.path.exists(ver_file) else '0.2.0'
@@ -73,7 +75,7 @@ if mode not in ('test', 'konoha'):
     # build.json'da dünya anahtarı varken oyun kendi kayıt klasörüne (user://bake) pişirir; geliştirme koşusu _tmp/bake_dev'e
     _pj = open(os.path.join(PROJ, 'project.godot'), encoding='utf8').read()
     _cu = re.search(r'custom_user_dir_name="([^"]+)"', _pj)   # oyunun kayıt klasörü (project.godot'ta sabit; yeniden adlandırmada değişir)
-    _ud = os.path.join(os.environ.get('APPDATA', ''), *(_cu.group(1).split('/') if _cu else ['Godot', 'app_userdata', 'Shinobi Yolu']), 'bake')
+    _ud = os.path.join(os.environ.get('APPDATA', ''), *(_cu.group(1).split('/') if _cu else ['Godot', 'app_userdata', 'ChakraWarriors']), 'bake')
     def _find(vid):
         for d in (_bdir, _ud):
             c = [os.path.join(d, '%s_%s.%s' % (vid, _wk, e)) for e in ('scn', 'dat')]
@@ -107,7 +109,7 @@ if not (os.path.exists(_elstamp) and open(_elstamp).read().strip() == _elk):
     print('Kıyafetler pişiriliyor (~5-10 dk)...')
     _pj2 = open(os.path.join(PROJ, 'project.godot'), encoding='utf8').read()
     _cu2 = re.search(r'custom_user_dir_name="([^"]+)"', _pj2)
-    _src = os.path.join(os.environ.get('APPDATA', ''), *(_cu2.group(1).split('/') if _cu2 else ['Godot', 'app_userdata', 'Shinobi Yolu']), 'el_prebake')
+    _src = os.path.join(os.environ.get('APPDATA', ''), *(_cu2.group(1).split('/') if _cu2 else ['Godot', 'app_userdata', 'ChakraWarriors']), 'outfits_prebake')
     _psrc = os.path.join(os.path.dirname(_src), 'pb_prebake')
     shutil.rmtree(_src, ignore_errors=True)
     shutil.rmtree(_psrc, ignore_errors=True)
@@ -203,6 +205,9 @@ _nl = '\r\n' if '\r\n' in presets_orig2 else '\n'
 presets_orig2 = presets_orig2.replace('application/company_name=', 'application/file_version="%s.0"%sapplication/product_version="%s.0"%sapplication/company_name=' % (version, _nl, version, _nl), 1)
 assert 'exclude_filter="tests/*' in presets_orig2, 'export_presets.cfg dışarıda bırakma satırı değişmiş'
 open(presets, 'w', encoding='utf8', newline='').write(presets_orig2.replace('exclude_filter="tests/*', 'exclude_filter="%s' % ', '.join(excl), 1))
+# Godot çevirdiği malzemeleri (.tres -> .res) saklar ve yalnız .tres değişince yeniler: doku dosyası yokken çevrilen malzeme, doku sonradan
+# gelse de pakete DOKUSUZ giriyordu (2026-12-31: 46 köy malzemesi). Saklanan çeviriler her derlemede baştan yapılır (~60 dosya).
+shutil.rmtree(os.path.join(PROJ, '.godot', 'exported'), ignore_errors=True)
 try:
     subprocess.run([GODOT, '--log-file', os.path.join(ROOT, '_tmp', 'test_godot.log'), '--headless', '--path', PROJ, '--import'], capture_output=True)
     if _kartli:

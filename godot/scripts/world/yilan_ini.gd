@@ -55,7 +55,7 @@ static func kur(it: Interiors) -> void:
 		ay.global_position = it.L(q.x, 4.2, q.y - KAY).lerp(it.L(od[0], 4.2, od[1] - KAY), 0.3)
 		it.act(q.x, q.y - KAY, 3.0, "exit", "$places_climb_back_up$")
 	var sh := Shader.new()
-	sh.code = ALEV
+	sh.code = Game.sh(ALEV)
 	var mat := ShaderMaterial.new()
 	mat.shader = sh
 	var top := SphereMesh.new()

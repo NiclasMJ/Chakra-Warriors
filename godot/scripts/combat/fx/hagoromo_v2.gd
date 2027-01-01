@@ -75,7 +75,7 @@ static func hmat() -> ShaderMaterial:
 	return I.cached("hane_mat", func():
 		var m = ShaderMaterial.new()
 		m.shader = Shader.new()
-		m.shader.code = HANE_SH
+		m.shader.code = Game.sh(HANE_SH)
 		for i in 3:
 			m.set_shader_parameter("c%d" % i, HAG[i])
 		return m)

@@ -360,7 +360,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	if _c.has(k):
 		return _c[k]
 	var sh = Shader.new()
-	sh.code = code
+	sh.code = Game.sh(code)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_c[k] = m

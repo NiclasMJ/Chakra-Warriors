@@ -268,6 +268,9 @@ func _apply_atmo(night: float) -> void:
 
 const DAY_SHADE := 0.17  # gündüz güneş gölgesi tabanının çarpanı (1 = eski soluk gölge)
 const DAY_AMB := 0.13     # gündüz ortam ışığı (eski 0.3)
+const NIGHT_MOON := 1.6   # gece aydınlatması payı başına: ay ışığı artışı
+const NIGHT_SHADE := 0.29  # ay gölgesinin açılması
+const NIGHT_AMB := 4.0    # ortam ışığı (gök payı %75 olduğundan rengin yalnız dörtte biri görünür)
 const PAL := {
 	# zaman: [zenith, horizon, sun color, sun energy, ambient]
 	"night": [Color(0.012, 0.022, 0.065), Color(0.045, 0.065, 0.13), Color(0.67, 0.77, 1.0), 0.20, Color(0.13, 0.19, 0.32)],   # serin ay ışığı, koyu fakat okunur gece
@@ -348,8 +351,13 @@ func _ready() -> void:
 
 	# anime çizgi + renk post-efekti (kameraya yapışık tam ekran quad)
 	post_mat = ShaderMaterial.new()
-	post_mat.shader = load("res://shaders/outline_post.gdshader")
+	post_mat.shader = load("res://shaders/outline_post_mobile.gdshader" if Game.dx11 else "res://shaders/outline_post.gdshader")
 	post_mat.render_priority = 120
+	if Game.dx11:
+		var lines := ShaderMaterial.new()
+		lines.shader = load("res://shaders/outline_lines_dx11.gdshader")
+		lines.render_priority = 121
+		post_mat.next_pass = lines
 	post = MeshInstance3D.new()
 	var q = QuadMesh.new()
 	q.size = Vector2(2, 2)
@@ -370,6 +378,27 @@ func _ready() -> void:
 	_make_rain()
 	if OS.get_environment("OLD_SKY") == "":
 		use_bl_sky.call_deferred()   # yeni dünya: Blender gökyüzü + bulutlar varsayılan (2026-12-16)
+	if Game.dx11:
+		RenderingServer.frame_pre_draw.connect(_dx11_globals)
+
+
+## DirectX 11: güneş katmanının toplam düzeltmesi (scripts/core/dx11.gd) ortam ışığını ve pusu bilmek ister
+const DX_SKY_AMB := 6.0   # Vulkan görüntüsüyle ölçülerek ayarlandı (gölgede çimen / gövde, güneşte çimen)
+func _dx11_globals() -> void:
+	if not is_instance_valid(sun) or not sun.is_inside_tree():
+		return
+	var amb: Color = env.ambient_light_color.srgb_to_linear() * env.ambient_light_energy   # gök payı enerjiyle çarpılmaz
+	var fog: Color = env.fog_light_color.srgb_to_linear()
+	if env.background_mode == Environment.BG_SKY:
+		var zen: Color = Color(sky_mat.get_shader_parameter("zenith")) if sky_mat.get_shader_parameter("zenith") != null else Color(0.16, 0.45, 0.95)
+		var hor: Color = Color(sky_mat.get_shader_parameter("horizon")) if sky_mat.get_shader_parameter("horizon") != null else Color(0.62, 0.82, 1.0)
+		var sky_avg := zen.srgb_to_linear().lerp(hor.srgb_to_linear(), 0.5)
+		amb = amb.lerp(sky_avg, env.ambient_light_sky_contribution) * 0.45
+		fog = fog.lerp(hor.srgb_to_linear(), env.fog_aerial_perspective)
+	if is_instance_valid(Interiors.inst) and Interiors.inst.inside != "":
+		amb += Color(0.13, 0.12, 0.1)   # evde gölgesiz lambalar da tabanda: gölgeli lambanın katmanı ona göre hesaplansın
+	RenderingServer.global_shader_parameter_set("g_dx_amb", Vector4(amb.r, amb.g, amb.b, 1.0 if sun.visible and sun.shadow_enabled else 0.0))
+	RenderingServer.global_shader_parameter_set("g_dx_fog", Vector4(fog.r, fog.g, fog.b, env.fog_density if env.fog_enabled else 0.0))
 
 
 func _make_rain() -> void:
@@ -535,6 +564,31 @@ func _pal(t: float) -> Array:
 	return PAL["day"]
 
 
+## Oyuncunun parlaklık ayarı (Ayarlar > Görüntü): pozlama çarpanı; ton eşlemeden önce uygulandığı için parlak yerler patlamaz
+func _bright() -> float:
+	return clampf(float(Game.settings.get("brightness", 1.0)), 0.5, 1.8)
+
+
+## Gecenin temel ay ışığı payı. Zifiri seçiliyse 0.
+func _night_lift(night: float) -> float:
+	return 0.0 if bool(Game.settings.get("dark_night", false)) else night
+
+
+## Oyuncunun gece aydınlığı ayarı: -0.5 = en karanlık (%50), 0 = varsayılan (%100), 1.7 = en aydınlık (%200)
+func _night_extra() -> float:
+	var v := clampf(float(Game.settings.get("night_light", 1.0)), 0.5, 2.0)
+	return (v - 1.0) * (1.7 if v > 1.0 else 1.0)
+
+
+## Duraklatmada _process durur: ayar değişince görünümü zamanı ilerletmeden bir kez yenile
+func refresh_look() -> void:
+	# zihin dünyasının kendi görünümü var (oyuncu kamerasında)
+	if Game.player and is_instance_valid(Game.player) and Game.player.cam and Game.player.cam.environment:
+		Game.player.cam.environment.tonemap_exposure = _bright()
+	if is_node_ready() and is_inside_tree() and get_tree().paused:
+		_process(0.0)
+
+
 func _process(dt: float) -> void:
 	if not Game.paused:
 		time_of_day = fmod(time_of_day + dt / DAY_LENGTH, 1.0)
@@ -570,14 +624,16 @@ func _process(dt: float) -> void:
 	var warm = clampf((0.78 - p[2].b / maxf(p[2].r, 0.01)) / 0.32, 0.0, 1.0)
 	env.adjustment_saturation = lerpf(1.35, 1.05, warm)
 	sun.light_energy = float(p[3]) * horizon_fade * (1.0 - overcast * lerpf(0.4, 0.72, night))
+	var lift := _night_lift(night)   # gece ay ışığı + ortam ışığı (oyuncu: "geceler çok karanlık")
+	sun.light_energy *= 1.0 + NIGHT_MOON * lift
 	# gündüz gölgesi: öğle ışığında gölge tabanı açık kaldığından gölgeler seçilmiyordu ("gündüz gölge yok gibi"); güneş güçlendikçe
 	# gölge tabanı kısılır ve ortam ışığı düşer. Akşam / gece (beğenilen görünüş) aynı kalır.
 	var dayk = smoothstep(1.0, 1.5, float(p[3])) * (1.0 - overcast * 0.5)
 	var shade: float = lerpf(1.0, DAY_SHADE, dayk)
-	_shade = shade if space else lerpf(shade, 0.42, night)
+	_shade = shade if space else lerpf(shade, minf(0.42 + NIGHT_SHADE * lift, 1.0), night)
 	RenderingServer.global_shader_parameter_set("g_shade", _shade)
 	if not space:
-		env.ambient_light_energy = lerpf(lerpf(0.3, DAY_AMB, dayk), 0.12, night)
+		env.ambient_light_energy = lerpf(lerpf(0.3, DAY_AMB, dayk), 0.12, night) + NIGHT_AMB * lift
 	var storm_amb := Color(0.5, 0.52, 0.58).lerp(Color(0.09, 0.12, 0.19), night)
 	env.ambient_light_color = p[4].lerp(storm_amb, overcast * 0.35)
 	var fog_tint := Color(0.45, 0.65, 0.95).lerp(Color(0.045, 0.07, 0.14), night)
@@ -658,14 +714,14 @@ func _process(dt: float) -> void:
 		env.ambient_light_color = env.ambient_light_color.lerp(Color(0.86, 0.95, 0.78).lerp(Color(0.42, 0.58, 0.72), night), 0.9 * orman_k)
 		env.ambient_light_sky_contribution = lerpf(env.ambient_light_sky_contribution, lerpf(0.3, 0.05, night), orman_k)
 		env.tonemap_exposure = lerpf(env.tonemap_exposure, lerpf(0.88, 1.0, night), orman_k)
-	# Ayarlar > Grafik parlaklık seçenekleri: varsayılanda (1.0 / 0) hiçbir değere dokunulmaz
-	var gece_ek := float(Game.settings.get("gece_isik", 0.0))
-	if gece_ek > 0.0 and dark_night <= 0.0 and not space and not (indoors and MAGARA_ISIK.has(Interiors.inst.inside)):
+	# Ayarlar > Görüntü parlaklık / gece aydınlığı: köy, orman ve iç mekân ışığından SONRA tek yerde; varsayılanda hiçbir değere dokunulmaz
+	var gece_ek := _night_extra()
+	if gece_ek != 0.0 and dark_night <= 0.0 and not space and not (indoors and MAGARA_ISIK.has(Interiors.inst.inside)):
 		env.ambient_light_energy *= 1.0 + gece_ek * night
 		env.tonemap_exposure *= 1.0 + gece_ek * 0.35 * night
 		if not indoors:
 			sun.light_energy *= 1.0 + gece_ek * 0.5 * night
-	env.adjustment_brightness = float(Game.settings.get("parlaklik", 1.0))
+	env.tonemap_exposure *= _bright()
 	# Tonemap/ekrana karartma uygulama: meşale, fener ve jutsu ışıkları karanlığı gerçekten delmeli.
 	RenderingServer.global_shader_parameter_set("g_dark_night", dark_night)
 	sky_mat.set_shader_parameter("dark_night", dark_night)
@@ -678,6 +734,10 @@ func _process(dt: float) -> void:
 	if bl_sky:
 		_bl_sky_update(night, golden_hour, solar_dir, p[2], hor)
 
+	if Game.dx11 and not space and not indoors:
+		# DirectX 11'de gökten gelen ortam ışığı eksik (gök haritası sRGB'de süzülüyor, pozlama iki kez): gölgeler Vulkan'dan koyu ve sarıydı
+		var sky_c := zen.srgb_to_linear().lerp(hor.srgb_to_linear(), 0.5)
+		env.ambient_light_energy += sky_c.get_luminance() * DX_SKY_AMB * (1.0 - dark_night)
 	_kumo_simsek(dt)
 	# efekt uniform'ları
 	flash = maxf(0.0, flash - dt * 3.0)
@@ -774,6 +834,9 @@ func apply_sun_shadow_profile(quality: int, enabled: bool) -> void:
 	sun.directional_shadow_fade_start = 0.82
 	sun.light_angular_distance = 0.0
 	sun.shadow_blur = SUN_BLUR
+	if Game.dx11:   # bu çizicide güneşli eğimli zeminde basamak basamak kendi gölgesi düşüyordu
+		sun.shadow_normal_bias = 4.0
+		sun.shadow_bias = 0.15
 	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW if q >= 1 else RenderingServer.SHADOW_QUALITY_HARD)
 	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 4096][q], true)
 
@@ -802,7 +865,7 @@ func _space_look() -> void:
 	env.fog_sun_scatter = 0.0
 	env.volumetric_fog_enabled = false
 	_shaft_weight = 0.0
-	env.tonemap_exposure = 0.9
+	env.tonemap_exposure = 0.9 * _bright()
 	env.adjustment_saturation = 1.0
 	sun.light_color = Color(0.8, 0.88, 1.0)
 	sun.light_energy = 0.7

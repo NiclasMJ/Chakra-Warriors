@@ -458,7 +458,7 @@ static func _mat(key: String) -> ShaderMaterial:
 		"sheet": code = SHEET_SHADER % NOISE3
 		"fissure": code = FISSURE_SHADER % NOISE2
 	var sh = Shader.new()
-	sh.code = code
+	sh.code = Game.sh(code)
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache["m_" + key] = m

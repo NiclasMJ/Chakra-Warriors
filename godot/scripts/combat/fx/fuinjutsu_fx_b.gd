@@ -418,7 +418,7 @@ static func _mat(id: String, code: String) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var sh = Shader.new()
-	sh.code = code.replace("FUIN_LIB", LIB)
+	sh.code = Game.sh(code.replace("FUIN_LIB", LIB))
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache[key] = m

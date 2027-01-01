@@ -669,6 +669,7 @@ func _step(dt: float) -> void:
 	if _people_t <= 0.0:
 		_people_t += WorldPeople.TICK
 		_tasks.append(func(): LazyFx.g("Friends").inst().get_parent().get_node("WorldPeople").world_tick())
+		_tasks.append(func(): WorldDay.sync_deaths())   # ölen tanıdığın dünya kaydı aileden ÖNCE kapanır
 		_tasks.append(func(): LazyFx.g("WorldKin").world_tick(WorldPeople.TICK))
 		_tasks.append(func(): LazyFx.g("Adoption").world_tick(WorldPeople.TICK))
 		_tasks.append(func(): LazyFx.g("WorldAmbition").world_tick())

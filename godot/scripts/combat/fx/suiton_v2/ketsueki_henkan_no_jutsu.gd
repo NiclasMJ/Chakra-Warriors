@@ -64,7 +64,7 @@ static var _hat: ShaderMaterial = null
 static func _hat_mat() -> ShaderMaterial:
 	if _hat == null:
 		var sh := Shader.new()
-		sh.code = HAT_SH
+		sh.code = Game.sh(HAT_SH)
 		_hat = ShaderMaterial.new()
 		_hat.shader = sh
 		for k in 3:

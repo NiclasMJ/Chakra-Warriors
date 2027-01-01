@@ -156,7 +156,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	var k = "m:" + key
 	if not _c.has(k):
 		var s = Shader.new()
-		s.code = code
+		s.code = Game.sh(code)
 		var m = ShaderMaterial.new()
 		m.shader = s
 		_c[k] = m
@@ -860,6 +860,7 @@ static func chakura_no_hari(p, c: Node3D, t: Node3D) -> void:
 static func _needles(p, c: Node3D, tt, ally, d: Vector3, id: String) -> void:
 	var from = p.hand_pos(c, true) + d * 0.15
 	var s = {"n": 0}
+	var heals: bool = ally != null
 	for k in 5:
 		var fan = (k - 2) * 0.17
 		var dir = (d.rotated(Vector3.UP, fan) + Vector3.UP * (0.08 + absf(fan) * 0.25)).normalized()
@@ -867,8 +868,9 @@ static func _needles(p, c: Node3D, tt, ally, d: Vector3, id: String) -> void:
 			if not p.live(c):
 				return
 			Sfx.play("zap", from, 2.3, 0.2)
-			if ally != null:
-				_heal_needle(p, ally, from, dir)
+			if heals:
+				if ally != null:
+					_heal_needle(p, ally, from, dir)
 				return
 			var on_h = func(_pos: Vector3, h: Node3D) -> void:
 				if h == null or not p.live(h) or not p.live(c):

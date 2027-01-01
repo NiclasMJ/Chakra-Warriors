@@ -18,9 +18,9 @@ static func _sis() -> ShaderMaterial:
 	if _sis_mat == null:
 		var sh := Shader.new()
 		# yumuşak pus + yalnız vuruştan önce içten parlama
-		sh.code = SU.SIS_SH.replace("instance uniform float evre = 0.0;", "instance uniform float evre = 0.0; instance uniform float parla = 0.0;") \
+		sh.code = Game.sh(SU.SIS_SH.replace("instance uniform float evre = 0.0;", "instance uniform float evre = 0.0; instance uniform float parla = 0.0;") \
 			.replace("	// boyanmış his", "	ALPHA = min(1.0, ALPHA * (1.0 + parla));\n	// boyanmış his") \
-			.replace("	ALBEDO = mix(c, c2,", "	c += vec3(0.75, 0.85, 1.0) * 1.6 * parla * smoothstep(0.35, 0.60, f);\n	ALBEDO = mix(c, c2,")
+			.replace("	ALBEDO = mix(c, c2,", "	c += vec3(0.75, 0.85, 1.0) * 1.6 * parla * smoothstep(0.35, 0.60, f);\n	ALBEDO = mix(c, c2,"))
 		_sis_mat = ShaderMaterial.new()
 		_sis_mat.shader = sh
 		var rk := [Color("1E2438"), Color("343E5C"), Color("5F6E94")]   # koyu mavi-gri fırtına pusu

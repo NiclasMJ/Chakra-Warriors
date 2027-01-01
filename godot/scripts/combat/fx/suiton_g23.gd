@@ -60,7 +60,7 @@ static func ryokuu(pj, c: Node3D, t: Node3D) -> void:
 			rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			var sm := ShaderMaterial.new()
 			var sh := Shader.new()
-			sh.code = _S().VEIL
+			sh.code = Game.sh(_S().VEIL)
 			sm.shader = sh
 			rect.material = sm
 			cl.add_child(rect)

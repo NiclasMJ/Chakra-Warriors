@@ -356,11 +356,11 @@ static func player_cast(pj, c: Node3D) -> void:
 		var q2: Vector3 = c.global_position + _slot_off(p)
 		q2.y = Game.jutsu_floor_at(q2).y
 		fxb._rod_volley(pj, fxb._host(pj), c, q2 + Vector3.UP * 1.3, i * 0.2)
-		pj.after(0.2 + i * 0.2, func():
+		pj.after(0.2 + i * 0.2, Combat.if_alive([c], func():
 			if pj.live(c) and _alive(p) == null:
 				var e3 := _spawn(p, c, q2)
 				if e3:
-					Combat.popup_text(q2 + Vector3.UP * 2.6, NAMES[p], LAV))
+					Combat.popup_text(q2 + Vector3.UP * 2.6, NAMES[p], LAV)))
 		i += 1
 	if waiting > 0:
 		Hud.msg(Lang.tf("misc_bodies_not_repaired_yet", {"waiting": waiting}), LAV, 4.0)

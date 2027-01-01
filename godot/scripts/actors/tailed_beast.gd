@@ -160,6 +160,7 @@ func _end_fight() -> void:
 ## Mangekyō ile çağrılmış müttefik canavar: sahibinin düşmanlarına saldırır, süre bitince kaybolur
 var ally_owner: Node3D = null
 var ally_life := 0.0
+var _bound := false   # bir sahibi / taşıyıcısı oldu mu (silinen düğüm null'a eşit sayılır; vahşi canavardan ayırmak için)
 
 
 ## Kuchiyose komutları müttefik canavarda da geçer (J: Saldır -> Koru -> Bekle -> Takip, U: Bijūdama) — Summon.command_of
@@ -269,6 +270,16 @@ func make_ally(owner_n: Node3D, life: float) -> void:
 
 func _physics_process(dt: float) -> void:
 	if dead or Game.paused:
+		return
+	# sahibi / taşıyıcısı sahneden silindi (2026-12-30 Discord: baskın bitince köyde dost Matatabi kaldı, oyuncuyu hedef alıyordu,
+	# ikisi de birbirine vuramıyordu): sahipsiz kalan canavar vahşi canavar gibi davranmaz, dağılır
+	if ally_owner != null or jin_host != null:
+		_bound = true
+	elif _bound:
+		dead = true
+		LazyFx.g("BeastFX").vanish(global_position + Vector3.UP * height * 0.5, height, info["chakra"])
+		Sfx.play("poof", global_position, 0.5)
+		queue_free()   # aggro açıksa _exit_tree dövüş kamerasını ve can çubuğunu geri alır
 		return
 	# büyük form sahibinin chakrasını emer (ikinci form 3/sn, son form 6/sn); biterse eksik forma döner
 	if id == "jubi" and ally_owner != null and phase > 1 and is_instance_valid(ally_owner) and ally_owner.get("chakra") != null:
@@ -945,7 +956,7 @@ func absorbed_into(into: Node3D) -> void:
 	# 1) beden ruha döner: her parçaya kenarı parlayan yarı saydam chakra katmanı
 	var gm := ShaderMaterial.new()
 	var sh := Shader.new()
-	sh.code = """shader_type spatial;
+	sh.code = Game.sh("""shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_back;
 uniform vec4 col : source_color;
 uniform float k = 0.0;
@@ -954,7 +965,7 @@ void fragment() {
 	float flow = 0.5 + 0.5 * sin(TIME * 9.0 + (VERTEX.y + VERTEX.x) * 0.6);
 	ALBEDO = col.rgb * (0.9 + rim * 3.0) * (0.8 + flow * 0.4);
 	ALPHA = clamp(k * (0.55 + rim), 0.0, 1.0);
-}"""
+}""")
 	gm.shader = sh
 	gm.set_shader_parameter("col", col)
 	for mi in rig.find_children("*", "MeshInstance3D", true, false):
@@ -991,7 +1002,7 @@ void fragment() {
 	var dst := func() -> Vector3: return (mark.global_position if is_instance_valid(mark) else (pl.global_position + Vector3.UP if is_instance_valid(pl) else global_position))
 	var root = get_tree().current_scene
 	for i in 240:
-		get_tree().create_timer(0.3 + i * 0.014, false).timeout.connect(func():
+		get_tree().create_timer(0.3 + i * 0.014, false).timeout.connect(Combat.if_alive([root], func():
 			if not is_instance_valid(root):
 				return
 			var o := MeshInstance3D.new()
@@ -1013,7 +1024,7 @@ void fragment() {
 			var spin = randf_range(2.0, 3.5)
 			var dur = randf_range(0.7, 1.0)
 			var tw2 = o.create_tween()
-			tw2.tween_method(func(t: float):
+			tw2.tween_method(Combat.if_alive([o], func(t: float):
 				if not is_instance_valid(o):
 					return
 				var a0: Vector3 = src.call() if is_instance_valid(rig) else dst.call()
@@ -1026,20 +1037,20 @@ void fragment() {
 				var rad = a0.distance_to(b0) * 0.08 * (1.0 - t) + 0.05
 				var ang = ph + t * TAU * spin
 				o.global_position = p + (sd * cos(ang) + up2 * sin(ang)) * rad
-				o.scale = Vector3.ONE * maxf(0.06, 1.0 - t * 0.94), 0.0, 1.0, dur)   # karna vardıkça incelir (mühre akar).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-			tw2.tween_callback(o.queue_free))
+				o.scale = Vector3.ONE * maxf(0.06, 1.0 - t * 0.94)), 0.0, 1.0, dur)   # karna vardıkça incelir (mühre akar).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+			tw2.tween_callback(o.queue_free)))
 	# 3) beden akıntıyla çekilir: döner, uzar, küçülür, karna girer
 	var start: Vector3 = rig.global_position
 	var tw = create_tween()
 	tw.tween_interval(1.0)
-	tw.tween_method(func(t: float):
+	tw.tween_method(Combat.if_alive([rig], func(t: float):
 		if not is_instance_valid(rig):
 			return
 		var d: Vector3 = dst.call()
 		rig.global_position = start.lerp(d - Vector3.UP * height * 0.5 * (1.0 - t) * 0.02, t * t)
 		var s = lerpf(1.0, 0.006, pow(t, 0.7))
 		rig.scale = Vector3(s * (1.0 - t * 0.45), s * (1.0 + t * 0.8), s * (1.0 - t * 0.45))
-		rig.rotation.y += 0.08 + t * 0.35, 0.0, 1.0, 2.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		rig.rotation.y += 0.08 + t * 0.35), 0.0, 1.0, 2.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	tw.tween_callback(func():
 		if Game.world:
 			Game.world.env.add_shake(1.0)

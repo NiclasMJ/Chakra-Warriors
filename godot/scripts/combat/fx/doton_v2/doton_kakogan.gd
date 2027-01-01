@@ -86,7 +86,7 @@ static func cast(pj, c: Node3D, _t: Node3D) -> void:
 static func _malzeme() -> ShaderMaterial:
 	if _mat == null:
 		var sh := Shader.new()
-		sh.code = CILA_SH
+		sh.code = Game.sh(CILA_SH)
 		_mat = ShaderMaterial.new()
 		_mat.shader = sh
 		var pal: Array = O.AILE["A"]

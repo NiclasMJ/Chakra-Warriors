@@ -719,7 +719,7 @@ static func _dis() -> MeshInstance3D:
 	return I.mi(KB._tutam(), I.cached("klk_dis_m", func():
 		var m := ShaderMaterial.new()
 		m.shader = Shader.new()
-		m.shader.code = DIS_SH
+		m.shader.code = Game.sh(DIS_SH)
 		return m))
 
 
@@ -734,7 +734,7 @@ static func _ates_kutle(s: float) -> Node3D:
 		return k), I.cached("klk_kabuk_m", func():
 		var m := ShaderMaterial.new()
 		m.shader = Shader.new()
-		m.shader.code = KABUK_SH
+		m.shader.code = Game.sh(KABUK_SH)
 		return m))
 	g.extra_cull_margin = 3.0
 	n.add_child(g)
@@ -1072,7 +1072,7 @@ static func kakuzu_maske_suiton(pj, c: Node3D, t: Node3D) -> void:
 	var sm: Material = I.cached("klk_sudis_m", func():
 		var m := ShaderMaterial.new()
 		m.shader = Shader.new()
-		m.shader.code = SUDIS_SH
+		m.shader.code = Game.sh(SUDIS_SH)
 		return m)
 	var su := I.mi(I.cached("klk_su_yatak", func():                                  # alt çenede biriken su
 		var k: SphereMesh = SphereMesh.new()

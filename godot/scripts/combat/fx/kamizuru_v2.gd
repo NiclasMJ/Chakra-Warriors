@@ -890,7 +890,7 @@ static func hachi_bakudan_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 			var e = I.mi(_etiket_mesh(), I.cached("kmz_kagit", func():
 				var m = ShaderMaterial.new()
 				var s = Shader.new()
-				s.code = KAGIT_SH
+				s.code = Game.sh(KAGIT_SH)
 				m.shader = s
 				return m))
 			bee.add_child(e)
@@ -1496,7 +1496,7 @@ static func kamizuru_mitsu_bunshin(pj, c: Node3D, _t: Node3D) -> void:
 		var m = ShaderMaterial.new()
 		m.shader = I.cached("kmz_kat_sh", func():
 			var s = Shader.new()
-			s.code = KAT_SH
+			s.code = Game.sh(KAT_SH)
 			return s)
 		for i in 3:
 			m.set_shader_parameter("c%d" % i, BAL[i])

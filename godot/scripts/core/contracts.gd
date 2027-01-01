@@ -290,7 +290,7 @@ static func summon(c: Node3D, jd: Dictionary) -> void:
 	_circle(c, palm, maxf(2.6, palm.distance_to(pos) + maxf(1.2, sd["h"] * 0.45)), col)
 	var count = int(sd.get("count", 1))
 	var t0 = tree.create_timer(0.35)
-	t0.timeout.connect(func():
+	t0.timeout.connect(Combat.if_alive([c], func():
 		if not is_instance_valid(c):
 			return
 		FX.smoke_puff(pos + Vector3.UP * sd["h"] * 0.5, maxf(1.5, sd["h"] * 0.35), 30 + int(sd["h"] * 3))
@@ -310,7 +310,7 @@ static func summon(c: Node3D, jd: Dictionary) -> void:
 			s.global_position = pos + off
 			s.facing = c.facing
 			if i == 0:
-				s.say(sd["lines"].pick_random(), 3.0))
+				s.say(sd["lines"].pick_random(), 3.0)))
 
 
 ## Avuç yere vurur: çatlak, toz, yerden kalkan halka, hafif sarsıntı (çağrı büyüdükçe güçlenir)

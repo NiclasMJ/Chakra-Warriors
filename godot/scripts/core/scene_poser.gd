@@ -593,9 +593,9 @@ func _say(n, text: String, dur := 3.0) -> void:
 	if n.has_method("say"):
 		n.say(text, dur)
 		# sahnede dondurulmuş NPC'nin balonu kendi kendine kapanmaz: süre dolunca kapat
-		get_tree().create_timer(dur, false).timeout.connect(func():
+		get_tree().create_timer(dur, false).timeout.connect(Combat.if_alive([n], func():
 			if is_instance_valid(n) and n.get("bubble") != null and is_instance_valid(n.bubble) and n.bubble.text == text:
-				n.bubble.visible = false)
+				n.bubble.visible = false))
 	else:
 		Combat.popup_text(n.global_position + Vector3.UP * 2.0, text, Color(1.0, 0.9, 0.7))
 

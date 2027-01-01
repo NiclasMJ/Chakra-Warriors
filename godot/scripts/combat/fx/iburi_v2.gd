@@ -293,14 +293,13 @@ static func kemuri_hyoi(pj, c: Node3D, t: Node3D) -> void:
 		if x != null and pj.live(x) and x.get("model"):
 			x.model.play("hit_head", 0.08, 0.7, true))
 	var DUR = 6.0
-	var st0 = {"team": "", "on": false}
+	var st0 = {"id": 0, "on": false}
 	var leave = func():
 		var cc = cw.get_ref()
 		var x = tw.get_ref()
 		if x != null and is_instance_valid(x):
 			if st0["on"] and x is Enemy:
-				x.team = st0["team"]
-				x.target = null
+				Combat.unsway(x, int(st0["id"]))
 			x.remove_meta("gaki_hold")
 		st0["on"] = false
 		if cc != null and is_instance_valid(cc):
@@ -321,10 +320,8 @@ static func kemuri_hyoi(pj, c: Node3D, t: Node3D) -> void:
 		if cc is Player:
 			cc.input_locked = DUR
 		if x is Enemy:   # ele geçirir: yapanın tarafına geçer
-			st0["team"] = x.team
+			st0["id"] = Combat.sway(x, String(cc.team), DUR + 0.5)
 			st0["on"] = true
-			x.team = cc.team
-			x.target = null
 			Combat.popup_text(x.global_position + UP * 2.6, "$paths_body_possessed$", Color(0.85, 0.8, 0.8))
 		else:
 			x.set_meta("gaki_hold", true)

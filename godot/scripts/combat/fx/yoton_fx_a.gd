@@ -597,11 +597,11 @@ static func _armor_impact(pj: PathJutsu, at: Vector3, d: Vector3) -> void:
 ## ardında uzayan erimiş lav kuyruğu, düşen koyu kızıl damlalar; çarpınca yapışkan lav lekesine ezilir, kabuk kırıkları saçılır
 static func yoton_shakugaryugan_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 1.0)
-	var tt = pj.tg(c, t, 26.0)
+	var tt_w = Combat.weak(pj.tg(c, t, 26.0))
 	for k in 5:
 		pj.after(k * 0.13, func():
 			if pj.live(c):
-				_ryugan_shot(pj, c, tt, pj._mouth_pos(c), k))
+				_ryugan_shot(pj, c, tt_w.get_ref(), pj._mouth_pos(c), k))
 	Sfx.play("fire", c.global_position, 0.6)
 
 
@@ -708,7 +708,7 @@ void fragment() {
 static func _disc_mat() -> ShaderMaterial:
 	if not _cache.has("disc"):
 		var sh = Shader.new()
-		sh.code = DISC_SHADER
+		sh.code = Game.sh(DISC_SHADER)
 		var m = ShaderMaterial.new()
 		m.shader = sh
 		_cache["disc"] = m
@@ -889,12 +889,13 @@ static func _rsh_burst(pj: PathJutsu, p: Vector3) -> void:
 ## hedefe çamur yapışıp aşağı sarkan ipler halinde akar, cızırdayıp buhar tüter; değdiği yerde kabarcıklı birikinti kalır
 static func terumi_yoton_yokai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	pj.busy(c, 1.2)
-	var tt = pj.tg(c, t, 16.0)
+	var tt_w = Combat.weak(pj.tg(c, t, 16.0))
 	var d = pj.fwd(c, t)
 	pj.after(0.3, func():
 		if not pj.live(c):
 			return
 		var o = pj._mouth_pos(c) + d * 0.3
+		var tt = tt_w.get_ref()
 		var end = (tt.global_position + Vector3.UP * 1.0) if tt and pj.live(tt) else o + d * 12.0 - Vector3.UP * 0.8
 		var mi = L.lava_mi(L.blob_mesh(0), 1.05, 0.22, {"bub": 0.4, "wob": 0.06, "near": Vector2(1.2, 3.0), "nscale": 1.3})
 		mi.mesh = null
@@ -917,8 +918,9 @@ static func terumi_yoton_yokai(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 		tw.tween_callback(func():
 			L.lava_drops(pj, end, 14, 5.0, Vector3.UP, 0.9, 0.12, 1.0, 1.6)
 			L.lava_pool(pj, end, 1.5, 4.5)
-			if tt and pj.live(tt):
-				_goo_stick(pj, tt))
+			var t2 = tt_w.get_ref()
+			if t2 and pj.live(t2):
+				_goo_stick(pj, t2))
 		tw.tween_interval(0.35)
 		tw.tween_method(L.pf(mi, "fade"), 1.0, 0.0, 0.3)
 		tw.tween_callback(mi.queue_free)

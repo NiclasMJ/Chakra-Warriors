@@ -66,7 +66,7 @@ void light() {
 static func kaya_mat() -> ShaderMaterial:
 	if not _mat.has("kaya"):
 		var sh := Shader.new()
-		sh.code = KAYA_SH
+		sh.code = Game.sh(KAYA_SH)
 		var m := ShaderMaterial.new()
 		m.shader = sh
 		m.set_shader_parameter("c0", Color("3D332C"))
@@ -108,7 +108,7 @@ void fragment() {
 static func perde_mat() -> ShaderMaterial:
 	if not _mat.has("perde_sh"):
 		var sh := Shader.new()
-		sh.code = PERDE_SH
+		sh.code = Game.sh(PERDE_SH)
 		_mat["perde_sh"] = sh
 	var m := ShaderMaterial.new()
 	m.shader = _mat["perde_sh"]

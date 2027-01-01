@@ -81,7 +81,7 @@ static var _mat := {}
 static func _sh(ad: String, kod: String) -> ShaderMaterial:
 	if not _mat.has(ad):
 		var sh := Shader.new()
-		sh.code = kod
+		sh.code = Game.sh(kod)
 		var m := ShaderMaterial.new()
 		m.shader = sh
 		_mat[ad] = m

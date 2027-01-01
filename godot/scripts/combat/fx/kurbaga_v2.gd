@@ -1377,7 +1377,7 @@ static func gamadaira_kageayatsuri(pj, c: Node3D, t: Node3D) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = I.cached("krb_siluet", func():
 		var s := Shader.new()
-		s.code = SILUET_SH
+		s.code = Game.sh(SILUET_SH)
 		return s)
 	var x: MeshInstance3D = I.mi(I.cached("krb_duz", func():
 		var p := PlaneMesh.new()
@@ -1432,8 +1432,7 @@ static func gamadaira_kageayatsuri(pj, c: Node3D, t: Node3D) -> void:
 			c.input_locked = dur
 			c.set_meta("shintenshin_t", tt)
 			tt.set_meta("possessed_by", c)
-		tt.team = c.team
-		tt.target = null
+		Jutsu.possess(tt, c, dur)
 		tt.state = "chase"
 		Combat.popup_text(tt.global_position + UP * 2.6, "$combat_blended_into_their_shadow$", Color(0.75, 0.75, 0.85)))
 	pj.every(dur + 0.3, 0.2, func(_i, _k):
@@ -1445,8 +1444,6 @@ static func gamadaira_kageayatsuri(pj, c: Node3D, t: Node3D) -> void:
 		var h = VFX.canli(kt)
 		if pj.live(h):
 			Jutsu.shintenshin_release(y, h)
-			if h.get("team") != "enemy" and not (y is Player):
-				h.team = "enemy"
 		if y != null and y.get("model"):                                # çizgi yerden yukarı açılır, sonra hacme döner
 			var by: float = float(y.model.age_scale) if "age_scale" in y.model else 1.0
 			y.model.visible = true

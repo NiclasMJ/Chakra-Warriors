@@ -79,7 +79,7 @@ static var _sh: Shader
 static func yer_mat(aile, at: Vector3, yarim: float) -> ShaderMaterial:
 	if _sh == null:
 		_sh = Shader.new()
-		_sh.code = O.tas_boyali(YER_SH)
+		_sh.code = Game.sh(O.tas_boyali(YER_SH))
 	var r: Array = O.AILE.get(aile, O.AILE["T"]) if aile is String else aile
 	var m := ShaderMaterial.new()
 	m.shader = _sh

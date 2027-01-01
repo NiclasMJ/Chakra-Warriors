@@ -11,6 +11,7 @@ signal player_defected()
 signal player_pardoned()
 
 ## Akatsuki: iki kişilik takımlar (özgün üyeler; kanon karakter yok)
+const SiteFit := preload("res://scripts/world/site_fit.gd")
 const AKATSUKI := [
 	{"name": "Kuroshio Ren", "style": "kenjutsu", "alias": "$akatsuki_fang_depths$", "v": "kiri", "el": "suiton", "j": ["suiton_suiryuudan", "suiton_suikoudan"], "weapon": "nodachi", "hair": "dağınık", "hp": 3200.0, "pair": 0},
 	{"name": "Hibana Seiji", "style": "bakuton", "alias": "$akatsuki_ash_rain$", "v": "iwa", "el": "katon", "j": ["katon_goukakyuu", "katon_housenka"], "weapon": "", "hair": "uzun", "hp": 2900.0, "pair": 0},
@@ -369,23 +370,9 @@ func defect() -> void:
 	# sakin bir andaysan ve alnında bant varsa: çözüp sembolün üstüne kunaiyle çizik atarsın (kovalanırken / dövüşte sahnesiz)
 	var lk: Dictionary = p().get("look", {})
 	if Ceremony.calm() and lk.get("band") != null and String(lk.get("band_style", "none")) in ["head", "slashed"]:
-		flags()["band_cizik"] = true
 		Ceremony.start("rogue", {"vid": Progress.home(), "grant": _defect_apply})
 	else:
-		flags()["band_cizik"] = false   # törensiz ayrılış: çiziği sonra kendin atarsın
-		_defect_apply()
-
-
-## Kaçakken bandının sembolünü kendi elinle çizmek (aynı sahne, vedasız)
-func band_ciz() -> void:
-	if not Ceremony.calm():
-		Hud.msg("$akatsuki_need_somewhere_calm_open$", Color(1, 0.6, 0.5))
-		return
-	Ceremony.start("rogue", {"vid": String(flags().get("rogue_from", Progress.home())), "vedasiz": true, "grant": func():
-		flags()["band_cizik"] = true
-		LazyFx.g("Gear").apply_look(p())
-		if Game.player:
-			Game.player.rebuild_model()})
+		_defect_apply()   # kovalanırken / bant takılı değilken sahnesiz; çizik yine atılmış olur (2027-01-01 kullanıcı: "rogue olunca çizik yok")
 
 
 func _defect_apply() -> void:
@@ -733,7 +720,7 @@ func rogue_shop(kind: String) -> void:
 				{"label": "$akatsuki_give_mirror_scissors_want_change_looks$", "cb": func(): LazyFx.g("Berber").I().ac({"kendin": true})}])
 		"rogue_weapons":
 			Hud.dialog("$akatsuki_black_market_weaponsmith$", "$akatsuki_its_not_cheap_but_nobody$", [
-				{"label": "$akatsuki_ninja_tools$", "cb": func(): Hud.shop("$akatsuki_black_market_weaponsmith$", ["kunai", "shuriken", "mushu_dokugiri", "kosho_mimikazari", "hiko_tsubasa", "yuki_ita", "toge_dama", "kemuri_fuda", "chusha_bari", "senbon", "tag", "makibishi", "smoke", "kemuri_senkodan", "okarina", "agiz_kozu", "aobiko", "inochi_kare", "genjutsu_kosui", "genjutsu_yaku", "hikaridama", "togarashi_dama", "doku", "gedokuyaku", "kibaku_dama", "hyodama", "raizutsu", "suzu", "boenkyo", "bakusaidama", "kibaku_fuda", "kosen", "sode_kunai", "nuno_maki", "fuin_fuda", "kekkai_fuda", "salve"])},
+				{"label": "$akatsuki_ninja_tools$", "cb": func(): Hud.shop("$akatsuki_black_market_weaponsmith$", ["kunai", "shuriken", "omori", "mushu_dokugiri", "kosho_mimikazari", "hiko_tsubasa", "yuki_ita", "toge_dama", "kemuri_fuda", "chusha_bari", "senbon", "tag", "makibishi", "smoke", "kemuri_senkodan", "okarina", "agiz_kozu", "aobiko", "inochi_kare", "genjutsu_kosui", "genjutsu_yaku", "hikaridama", "togarashi_dama", "doku", "gedokuyaku", "kibaku_dama", "hyodama", "raizutsu", "suzu", "boenkyo", "bakusaidama", "kibaku_fuda", "kosen", "sode_kunai", "nuno_maki", "fuin_fuda", "kekkai_fuda", "salve"])},
 				{"label": "$akatsuki_weapons$", "cb": func(): Hud.gear_shop("$akatsuki_black_market_weaponsmith$", LazyFx.g("Gear").shop_stock("w", tag))}])
 		"rogue_scrolls":
 			var r = rogue_rank()
@@ -1687,7 +1674,7 @@ func _invasion_tick(dt: float) -> void:
 	_invasion["t"] = float(_invasion["t"]) + dt
 	var alive = 0
 	for e in _invasion["enemies"]:
-		if is_instance_valid(e) and not e.is_dead():
+		if not Combat.out(e):
 			alive += 1
 	Hud.objective_progress(Lang.f("akatsuki_invaders_left", {"alive": alive}))
 	if alive == 0 or float(_invasion["t"]) > 300.0:

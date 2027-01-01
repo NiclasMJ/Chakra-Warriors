@@ -59,7 +59,7 @@ void fragment() {
 static func _mal() -> ShaderMaterial:
 	return I.cached("uzs_uzu", func():
 		var s := Shader.new()
-		s.code = UZU_SH
+		s.code = Game.sh(UZU_SH)
 		var m := ShaderMaterial.new()
 		m.shader = s
 		return m)

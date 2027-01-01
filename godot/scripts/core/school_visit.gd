@@ -41,7 +41,7 @@ static func tick() -> void:
 	var s = SchoolVisit.new()
 	s.c = _yer(ac)
 	var wp = pr().get("waypoint")   # işaret kapıyı değil çocuğun durduğu yeri gösterir
-	if wp is Array and wp.size() > 3 and String(wp[3]).begins_with("Akademi ("):
+	if wp is Array and wp.size() > 3 and Lang.src(String(wp[3])).begins_with("Akademi ("):
 		pr()["waypoint"] = [s.c.x, s.c.y, s.c.z, wp[3]]
 	cur = s
 	Friends.inst().get_parent().add_child(s)

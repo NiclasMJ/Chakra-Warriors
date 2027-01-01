@@ -41,6 +41,12 @@ var max_chakra := 80.0
 var stamina := 100.0      # taijutsu bedeli (oyuncuyla aynı: Stats.tai_stamina_cost, aynı dolum)
 var _stam_rest := 9.0
 var ranged_cd = 3.0
+# gölge takibi: şüphelinin yürüdüğü yol (Missions._tick_tail; alanlar eskort kişisiyle aynı)
+var path: Array = []
+var path_i := 0
+var reroute := false
+var nav := {}
+var speed := 2.7
 var sub_cd = 0.0
 const SM = preload("res://scripts/combat/storm_moves.gd")   # arena kuralları: kombo dalları (oyuncuyla aynı hareketler)
 var e_style := ""   # dalın tarzı (oyuncuyla aynı: tarzın kendi dal hareketleri)
@@ -2684,6 +2690,8 @@ func die(info: Dictionary) -> void:
 		take_hit(info)   # hedef saldırandan güçlü: anında ölüm yerine kırpılmış darbe (cap_one_shot)
 		return
 	var bayin: bool = LazyFx.g("Bayilma").olur_mu(self, info)   # son darbe ölümcül değil: bayılır, kaydı yaşar
+	if bayin or has_meta("teammate"):
+		LazyFx.g("Yara").kisi_dustu(self, info)
 	if has_meta("pain_path"):   # Pein bedeni: ağır yıkımla düşerse (büyük darbe, Amaterasu, Jinton, patlama) kalıcı yok olur
 		var el := String(info.get("element", ""))
 		if float(info.get("dmg", 0.0)) >= max_hp * 0.35 or el in ["jinton", "bakuton", "amaterasu"] or bool(info.get("amaterasu", false)):
@@ -2802,6 +2810,7 @@ func yakin_oldu() -> void:
 		# öldürdüğün tanıdık: kaydı "öldü" (ilişki listesinde Ezeli Düşman diye yaşamaya devam ediyordu)
 		LazyFx.g("Friends").all()[fid]["status"] = "öldü"
 		LazyFx.g("Friends").all()[fid]["party"] = false
+		LazyFx.g("Friends").all()[fid]["slain_by_player"] = true
 		LazyFx.g("Friends").log_event(LazyFx.g("Friends").all()[fid], "$misc_killed_them_yourself$")
 	if fid != "" and LazyFx.g("Friends").closeness(fid) >= 60 and Game.player.combat and Game.player.combat.modes and Game.player.combat.modes.get("eyes"):
 		Game.player.combat.modes.eyes.on_close_kill(String(LazyFx.g("Friends").all().get(fid, {}).get("name", display_name)))

@@ -450,7 +450,7 @@ static func hyoton_roga_nadare(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 				wolf.position.y = -0.85
 				w.add_child(wolf)
 				var target: Node3D = tt
-				if not foes.is_empty():
+				if not foes.is_empty() and is_instance_valid(foes[k % foes.size()]):
 					target = foes[k % foes.size()]
 				var from = pj.gp(c.global_position + d * 1.8 + side * (k - 2.5) * 1.4) + Vector3.UP * 0.85
 				var pr = pj.shot(c, from, (d + side * (k - 2.5) * 0.12).normalized(), 19.0 + (k % 3) * 1.5, w, pj.inf(c, "hyoton_roga_nadare", 0.9, {"knock": 5.0, "kind": "heavy", "element": "hyoton", "bleed": 3.0, "slow": 2.5}), target, false, 2.6,
@@ -910,7 +910,7 @@ static func hyoton_jisarenhyo(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			Sfx.play("clink", tt.global_position, 0.7)
 		Jutsu.jutsu_cast.connect(surge)
 		var wt = weakref(tt)
-		var wc = weakref(c)
+		var wc = Combat.weak(c)
 		var j_tick = func(_i, _k):
 			var e = wt.get_ref()
 			var cc = wc.get_ref()

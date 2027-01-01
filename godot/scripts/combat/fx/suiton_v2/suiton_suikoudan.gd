@@ -35,7 +35,7 @@ static func _yuzen(aile) -> ShaderMaterial:
 		var sh := Shader.new()
 		var kod: String = O.SU_SH.replace("varying vec4 vc;", "varying vec4 vc;\n" + EK_UNI)
 		kod = kod.replace("\tVERTEX += NORMAL * n * dalga * (0.3 + vc.r);", "\tVERTEX += NORMAL * n * dalga * (0.3 + vc.r);\n" + EK_VTX)
-		sh.code = kod
+		sh.code = Game.sh(kod)
 		var m := ShaderMaterial.new()
 		m.shader = sh
 		for k in O.UNI:

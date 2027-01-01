@@ -137,7 +137,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 		ag.basis = bas.scaled(Vector3.ONE * AG_R)
 		if _sh == null:
 			_sh = Shader.new()
-			_sh.code = AG_SH
+			_sh.code = Game.sh(AG_SH)
 		var sm := ShaderMaterial.new()
 		sm.shader = _sh
 		var bos: Array = []

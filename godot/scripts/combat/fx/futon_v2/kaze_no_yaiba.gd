@@ -36,7 +36,7 @@ static var _km: ShaderMaterial
 static func _kirik_mat() -> ShaderMaterial:
 	if _km == null:
 		var sh := Shader.new()
-		sh.code = KIRIK_SH
+		sh.code = Game.sh(KIRIK_SH)
 		_km = ShaderMaterial.new()
 		_km.shader = sh
 	return _km

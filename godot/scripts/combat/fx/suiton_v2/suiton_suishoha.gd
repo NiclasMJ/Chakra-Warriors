@@ -17,8 +17,8 @@ static var _bm: ShaderMaterial
 static func _bukum_mat() -> ShaderMaterial:
 	if _bm == null:
 		var sh := Shader.new()
-		sh.code = O.SU_SH.replace("instance uniform float evre = 0.0;", "instance uniform float evre = 0.0;\ninstance uniform float bukum = 0.0;") \
-			.replace("vc = COLOR;", "vc = COLOR;\n\tVERTEX.z += bukum * VERTEX.x * VERTEX.x;")
+		sh.code = Game.sh(O.SU_SH.replace("instance uniform float evre = 0.0;", "instance uniform float evre = 0.0;\ninstance uniform float bukum = 0.0;") \
+			.replace("vc = COLOR;", "vc = COLOR;\n\tVERTEX.z += bukum * VERTEX.x * VERTEX.x;"))
 		_bm = ShaderMaterial.new()
 		_bm.shader = sh
 		for k in 3:

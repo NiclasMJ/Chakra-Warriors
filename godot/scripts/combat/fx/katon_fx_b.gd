@@ -306,7 +306,7 @@ static func _wind_mat() -> ShaderMaterial:
 	if _cache.has("wind"):
 		return _cache["wind"]
 	var sh = Shader.new()
-	sh.code = """
+	sh.code = Game.sh("""
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 
@@ -323,7 +323,7 @@ void fragment() {
 	ALBEDO = vec3(0.78, 0.9, 1.0);
 	ALPHA = a * 0.85;
 }
-"""
+""")
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache["wind"] = m
@@ -696,7 +696,7 @@ static func _oil_mat() -> ShaderMaterial:
 	if _cache.has("oil"):
 		return _cache["oil"]
 	var sh = Shader.new()
-	sh.code = """
+	sh.code = Game.sh("""
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_opaque, shadows_disabled;
 
@@ -727,7 +727,7 @@ void fragment() {
 	ALBEDO = pow(col, vec3(2.2));
 	ALPHA = fade;
 }
-"""
+""")
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	_cache["oil"] = m

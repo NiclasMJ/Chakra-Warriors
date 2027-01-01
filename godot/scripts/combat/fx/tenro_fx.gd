@@ -113,7 +113,7 @@ static func _mats() -> void:
 		return
 	for pair in [[FLOWER, "_flower_mat"], [BAND_SH, "_band_mat"], [BURST_SH, "_burst_mat"]]:
 		var sh := Shader.new()
-		sh.code = pair[0]
+		sh.code = Game.sh(pair[0])
 		var m := ShaderMaterial.new()
 		m.shader = sh
 		if pair[1] == "_flower_mat":

@@ -31,7 +31,7 @@ static var _sh: Shader
 static func _mat(glow := 1.0) -> ShaderMaterial:
 	if _sh == null:
 		_sh = Shader.new()
-		_sh.code = """shader_type spatial;
+		_sh.code = Game.sh("""shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
 uniform float cut = 1.0;
 uniform float tail = 0.0;
@@ -46,7 +46,7 @@ void fragment() {
 	ALBEDO = COLOR.rgb * glow;
 	if (hd_k < 0.5) { discard; }
 }
-"""
+""")
 	var m := ShaderMaterial.new()
 	m.shader = _sh
 	m.set_shader_parameter("glow", glow)

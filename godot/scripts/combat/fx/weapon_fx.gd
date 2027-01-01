@@ -357,7 +357,7 @@ static func _sh(key: String, code: String) -> ShaderMaterial:
 	if _cache.has(key):
 		return _cache[key]
 	var s = Shader.new()
-	s.code = code
+	s.code = Game.sh(code)
 	var m = ShaderMaterial.new()
 	m.shader = s
 	_cache[key] = m

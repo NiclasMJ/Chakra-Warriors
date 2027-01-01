@@ -179,7 +179,7 @@ static func su(aile = "W", kopuk_esik := 0.6, firca := {}) -> ShaderMaterial:
 	if not _mat.has(key):
 		if not _mat.has("_sh"):
 			var sh := Shader.new()
-			sh.code = SU_SH
+			sh.code = Game.sh(SU_SH)
 			_mat["_sh"] = sh
 		var m := ShaderMaterial.new()
 		m.shader = _mat["_sh"]
@@ -199,7 +199,7 @@ static func sis(aile = "K", opak := 0.6) -> ShaderMaterial:
 	if not _mat.has(key):
 		if not _mat.has("_ssh"):
 			var sh := Shader.new()
-			sh.code = SIS_SH
+			sh.code = Game.sh(SIS_SH)
 			_mat["_ssh"] = sh
 		var m := ShaderMaterial.new()
 		m.shader = _mat["_ssh"]

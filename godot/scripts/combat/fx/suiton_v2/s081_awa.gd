@@ -145,7 +145,7 @@ static func zar(renk: Array = AILE_B, su := "289BBF") -> ShaderMaterial:
 	if not _mat.has(key):
 		if not _mat.has("_zsh"):
 			var sh := Shader.new()
-			sh.code = ZAR_SH
+			sh.code = Game.sh(ZAR_SH)
 			_mat["_zsh"] = sh
 		var m := ShaderMaterial.new()
 		m.shader = _mat["_zsh"]
@@ -162,7 +162,7 @@ static func oz(renk: Array = ["FFFFFF", "9FE8FF", "4A9FD8"], parlak := 1.6) -> S
 	if not _mat.has(key):
 		if not _mat.has("_osh"):
 			var sh := Shader.new()
-			sh.code = OZ_SH
+			sh.code = Game.sh(OZ_SH)
 			_mat["_osh"] = sh
 		var m := ShaderMaterial.new()
 		m.shader = _mat["_osh"]

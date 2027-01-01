@@ -140,7 +140,7 @@ static func kanat(pj, c: Node3D, dur: float, k := 1.0) -> Node3D:
 				var x = ShaderMaterial.new()
 				x.shader = I.cached("aki_kanat2_sh", func():
 					var sh = Shader.new()
-					sh.code = KANAT2_SH
+					sh.code = Game.sh(KANAT2_SH)
 					return sh)
 				for i in 3:
 					x.set_shader_parameter("c%d" % i, pal[i])

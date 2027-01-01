@@ -17,7 +17,7 @@ const ROLE := {
 	"mission_board": ["konoha_mission_board", "konoha_mission_office"], "mission": ["konoha_mission_office"],
 	"bounty": ["konoha_bounty_board"], "anbu": ["konoha_anbu_hq"], "secret_hq": ["konoha_anbu_hq"], "police": ["konoha_uchiha_police"],
 	"graveyard": ["konoha_graveyard"], "chunin": ["konoha_exam_arena"], "exam": ["konoha_exam_arena"], "stadium": ["konoha_exam_arena"],
-	"training": ["konoha_training_ground"], "trainer": ["konoha_training_ground"], "invest": ["konoha_invest_plot"],
+	"training": ["k2_talim_saha"], "trainer": ["k2_talim_saha"], "invest": ["konoha_invest_plot"],
 	"dojo": ["konoha_dojo"], "hyuga": ["konoha_hyuga_compound"], "florist": ["konoha_florist"], "flower": ["konoha_florist"],
 	"bookshop": ["konoha_bookshop"], "dango": ["konoha_dango_shop"], "forge": ["konoha_forge"], "smith": ["konoha_forge"],
 	"fish": ["konoha_fish_market"], "orphan": ["konoha_orphan_shelter"], "naka_shrine": ["konoha_naka_shrine"],
@@ -356,8 +356,16 @@ static func _apply(data: Dictionary) -> void:
 		Interact.items.append(it)
 	_berber()
 	# NPC doğuş / köy yaşamı / yatırım arsaları
+	var kukla := 0
 	for sp in data.get("spawn", []):
 		var s2 = sp
+		if s2 is Array and String(s2[0]) == "dummy" and _yard(s2[1]) == Vector3.INF:   # talim sahasının kuklaları: dövüş alanının göl tarafında bir sıra
+			var kp := _move(s2[1])
+			if kukla < KB.TALIM_KUKLA.size() and Vector2(kp.x - KB.O.x, kp.z - KB.O.z).distance_to(KB.TALIM) < 70.0:
+				var kk: Vector2 = KB.TALIM + KB.TALIM_KUKLA[kukla]
+				kukla += 1
+				Spawner.pending.append(["dummy", Vector3(KB.O.x + kk.x, KB.O.y + KB.TALIM_Y + 0.05, KB.O.z + kk.y), false])
+				continue
 		if s2 is Dictionary and (s2 as Dictionary).has("pos"):
 			s2 = (s2 as Dictionary).duplicate()
 			s2["pos"] = _move(s2["pos"])

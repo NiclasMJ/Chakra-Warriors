@@ -102,7 +102,7 @@ static func akim(aile = "H") -> ShaderMaterial:
 	if not _mat.has(key):
 		if not _mat.has("_sh"):
 			var sh := Shader.new()
-			sh.code = AKIM_SH
+			sh.code = Game.sh(AKIM_SH)
 			_mat["_sh"] = sh
 		var m := ShaderMaterial.new()
 		m.shader = _mat["_sh"]
@@ -170,9 +170,9 @@ static func toz_kutle(renk3: Array, opak := 0.85) -> ShaderMaterial:
 		if not _mat.has("_tsh"):
 			var sh := Shader.new()
 			# ton tortudan ve yüzün baktığı yönden gelir: alt / oyuk koyu, üst sırtlar açık
-			sh.code = (preload("res://scripts/combat/fx/suiton_v2/ortak.gd").SIS_SH as String) \
+			sh.code = Game.sh((preload("res://scripts/combat/fx/suiton_v2/ortak.gd").SIS_SH as String) \
 				.replace("	vec3 c = mix(c0, c1, smoothstep(0.34, 0.46, f));", "	float ty = a2 * 0.60 + (normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz).y * 0.5 + 0.5) * 0.45 - vc.b * 0.05;\n	vec3 c = mix(c0, c1, smoothstep(0.32, 0.52, ty));") \
-				.replace("smoothstep(0.52, 0.64, f + (normalize(NORMAL).y) * 0.06)", "smoothstep(0.54, 0.76, ty)")
+				.replace("smoothstep(0.52, 0.64, f + (normalize(NORMAL).y) * 0.06)", "smoothstep(0.54, 0.76, ty)"))
 			_mat["_tsh"] = sh
 		var m := ShaderMaterial.new()
 		m.shader = _mat["_tsh"]

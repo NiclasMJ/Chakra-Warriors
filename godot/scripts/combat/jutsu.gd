@@ -831,6 +831,8 @@ func j_shousen(c: Node3D, _t: Node3D) -> void:
 	var tw = create_tween()
 	for i in 10:
 		tw.tween_callback(func():
+			if c == null:   # iyileştiren silindi
+				return
 			if c is Player:
 				c.hp = minf(c.max_hp, c.hp + 4.0 * LazyFx.g("Stats").jutsu_mult(Game.profile, "iryo"))
 			for f in get_tree().get_nodes_in_group("fighters"):
@@ -838,6 +840,8 @@ func j_shousen(c: Node3D, _t: Node3D) -> void:
 					f.hp = minf(f.max_hp, f.hp + 4.0))
 		tw.tween_interval(0.2)
 	tw.tween_callback(func():
+		if a == null:   # parıltı iyileştirenle birlikte silindi
+			return
 		a.emitting = false
 		get_tree().create_timer(1.0).timeout.connect(a.queue_free))
 
@@ -1638,23 +1642,39 @@ func j_shintenshin(c: Node3D, t: Node3D) -> void:
 		c.model.play("sit", 0.2)
 	# ruh bedenden çıktı: Yamanaka'nın bedeni yerde savunmasız (hareket edemez); bedene darbe gelirse ruh geri çekilir
 	var dur = 12.0
+	possess(t, c, dur)
 	if c is Player:
 		c.input_locked = dur
 		c.set_meta("shintenshin_t", t)
 		t.set_meta("possessed_by", c)
-	t.team = "player"
-	t.target = null
 	t.state = "chase"
-	var a = null   # referans: ele geçirilen bedende görünür aura yok (yalnız isim etiketi mora döner)
-	t.nameplate.modulate = Color(0.75, 0.6, 1.0)
 	Combat.popup_text(t.global_position + Vector3.UP * 2.6, "$combat_mind_taken_over$", Color(0.8, 0.65, 1))
-	get_tree().create_timer(dur).timeout.connect(func(): shintenshin_release(c if is_instance_valid(c) else null, t if is_instance_valid(t) else null, a if is_instance_valid(a) else null))
+
+
+## Beden ele geçirildi: süre bitince (yapan ölse de) ruh geri döner. Oyuncu ve NPC aynı yol.
+func possess(t: Node3D, c: Node3D, dur: float) -> void:
+	var col: Color = t.nameplate.modulate if t.nameplate else Color.WHITE
+	if t.has_meta("possess_id"):   # zaten ele geçirilmiş: önceki ruh çıkar
+		Combat.unsway(t, int(t.get_meta("possess_id")))
+		col = t.nameplate.modulate if t.nameplate else col
+	t.set_meta("possess_id", Combat.sway(t, String(c.team), dur, func():
+		t.remove_meta("possess_id")
+		if t.nameplate:
+			t.nameplate.modulate = col
+		Combat.popup_text(t.global_position + Vector3.UP * 2.6, "$combat_came$", Color(1, 0.7, 0.6))
+		shintenshin_release(c, t)))
+	var pid := int(t.get_meta("possess_id"))
+	if c is Player:
+		c.set_meta("shintenshin_id", pid)
+		get_tree().create_timer(dur).timeout.connect(func():   # ele geçirilen beden öldü / silindi: ruh yine süresinde bedene döner
+			if c != null and int(c.get_meta("shintenshin_id", 0)) == pid:
+				shintenshin_release(c, t))
+	if t.nameplate:
+		t.nameplate.modulate = Color(0.75, 0.6, 1.0)
 
 
 ## Ruh bedene döner (süre bitti ya da Yamanaka'nın bedenine darbe geldi)
-func shintenshin_release(c: Node3D, t: Node3D, a = null) -> void:
-	if a == null and is_instance_valid(t) and t.has_meta("possess_aura"):
-		a = t.get_meta("possess_aura")
+func shintenshin_release(c, t) -> void:
 	if is_instance_valid(c) and c.has_meta("shintenshin_t"):
 		c.remove_meta("shintenshin_t")
 		if c is Player:
@@ -1663,14 +1683,8 @@ func shintenshin_release(c: Node3D, t: Node3D, a = null) -> void:
 				c.model.play("idle", 0.2)
 	if is_instance_valid(t) and t.has_meta("possessed_by"):
 		t.remove_meta("possessed_by")
-		if not t.dead:
-			t.team = "enemy"
-			t.target = null
-			t.nameplate.modulate = Color(1, 0.6, 0.55)
-			Combat.popup_text(t.global_position + Vector3.UP * 2.6, "$combat_came$", Color(1, 0.7, 0.6))
-		if is_instance_valid(a):
-			a.emitting = false
-			get_tree().create_timer(1.0).timeout.connect(a.queue_free)
+	if is_instance_valid(t) and t.has_meta("possess_id"):
+		Combat.unsway(t, int(t.get_meta("possess_id")))
 
 
 # ---------------------------------------------------------------- Senju (Mokuton)

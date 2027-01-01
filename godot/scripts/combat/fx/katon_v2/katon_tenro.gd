@@ -72,7 +72,7 @@ static func _boya(ad: String) -> ShaderMaterial:
 static func _mat() -> ShaderMaterial:
 	if not _m.has("muhur"):
 		var sh := Shader.new()
-		sh.code = MUHUR_SH
+		sh.code = Game.sh(MUHUR_SH)
 		var m := ShaderMaterial.new()
 		m.shader = sh
 		m.set_shader_parameter("koyu", Color("52141D"))

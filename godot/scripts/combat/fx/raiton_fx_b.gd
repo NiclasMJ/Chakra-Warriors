@@ -403,7 +403,7 @@ void fragment() {
 static func _armor_shader() -> Shader:
 	if _armor_sh == null:
 		_armor_sh = Shader.new()
-		_armor_sh.code = "shader_type spatial;\nrender_mode unshaded, cull_back, blend_add, depth_draw_never, shadows_disabled;\n" + RaitonLib.SH_NOISE + "\n" + SH_ARMOR
+		_armor_sh.code = Game.sh("shader_type spatial;\nrender_mode unshaded, cull_back, blend_add, depth_draw_never, shadows_disabled;\n" + RaitonLib.SH_NOISE + "\n" + SH_ARMOR)
 	return _armor_sh
 
 

@@ -115,7 +115,7 @@ static func egri_mat(aile = "F", tel := false, parlak := 1.15) -> ShaderMaterial
 		return _mat[key]
 	if not _mat.has("_sh"):
 		var sh := Shader.new()
-		sh.code = EGRI_SH
+		sh.code = Game.sh(EGRI_SH)
 		_mat["_sh"] = sh
 	var m := ShaderMaterial.new()
 	m.shader = _mat["_sh"]

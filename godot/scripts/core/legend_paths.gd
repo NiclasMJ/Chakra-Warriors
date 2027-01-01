@@ -346,9 +346,9 @@ const EXTRA_JUTSU := {
 		"seals": [], "desc": "$paths_threaded_hand_dives_into_chest$"},
 	"hiraishin_kunai": {"name": "$paths_hiraishin_kunai_flying_thunder_god$", "cost": 20, "cd": 6, "element": "", "level": 16, "rank": 2, "tier": 3, "shape": "projectile", "learn": "path:hiraishin", "category": "ninjutsu",
 		"seals": [], "desc": "$paths_sealed_three_pronged_kunai_flies_where$"},
-	"hiraishin_ranbu": { "dmg_k": 2.0,"name": "$paths_hiraishin_ranbu_flying_thunder_god$", "cost": 40, "cd": 14, "element": "", "level": 20, "rank": 3, "tier": 4, "shape": "melee", "learn": "path:hiraishin", "category": "ninjutsu",
+	"hiraishin_ranbu": { "dmg_k": 1.3,"name": "$paths_hiraishin_ranbu_flying_thunder_god$", "cost": 40, "cd": 14, "element": "", "level": 20, "rank": 3, "tier": 4, "shape": "melee", "learn": "path:hiraishin", "category": "ninjutsu",
 		"seals": [], "desc": "$paths_leap_between_surrounding_enemies_like$"},
-	"hiraishin_rasengan": {"name": "$paths_hiraishin_rasengan_flying_thunder_god$", "cost": 50, "cd": 16, "element": "", "level": 26, "rank": 4, "tier": 5, "shape": "melee", "learn": "path:hiraishin", "category": "ninjutsu",
+	"hiraishin_rasengan": {"dmg_k": 0.55, "name": "$paths_hiraishin_rasengan_flying_thunder_god$", "cost": 50, "cd": 16, "element": "", "level": 26, "rank": 4, "tier": 5, "shape": "melee", "learn": "path:hiraishin", "category": "ninjutsu",
 		"seals": [], "desc": "$paths_rasengan_kneaded_hand_teleport_behind$"},
 	"chidori_ranbu": {"name": "$paths_chidori_ranbu_chidori_blade_dance$", "cost": 35, "cd": 12, "element": "raiton", "level": 20, "rank": 3, "tier": 4, "shape": "melee", "learn": "path:chidori", "category": "ninjutsu",
 		"seals": [], "desc": "$paths_five_quick_cuts_with_chidori$"},
@@ -586,6 +586,14 @@ func quest_done(m: Dictionary, ok: bool) -> void:
 	Game.save_soon()
 
 
+## Bu ustanın sınavı gerçekten elde mi (süren ya da araya giren iş yüzünden bekleyen görev)
+static func _sinav_elde(pid: String) -> bool:
+	for m in [Missions.active()] + (Game.profile.get("bekleyen_gorev", []) as Array):
+		if String((m as Dictionary).get("path", "")) == pid:
+			return true
+	return false
+
+
 # ------------------------------------------------------------------ usta diyaloğu
 static func interact(it: Dictionary) -> void:
 	var pid: String = it.get("path", "")
@@ -605,6 +613,10 @@ static func interact(it: Dictionary) -> void:
 		title = LazyFx.g("Lang").t("$paths_tailors_notes$")
 	var lv = int(pr().get("level", 1))
 	var s = state(pid)
+	if s < JOINED and (s == TRIAL or String(st_of(pid).get("q", "")) != "") and not _sinav_elde(pid):
+		st_of(pid)["s"] = FOUND   # sınav görevi bırakılmış / silinmiş: usta yeniden verir (eski kayıtlar da buradan kurtulur)
+		st_of(pid)["q"] = ""
+		s = FOUND
 	if s < JOINED:
 		if s == TRIAL or String(st_of(pid).get("q", "")) != "":
 			Hud.dialog(title, "$paths_trial_isnt_over_keep_word$", [])
@@ -792,10 +804,10 @@ func start_drill(pid: String, jid: String) -> void:
 			var ph = randf() * TAU
 			var rr = randf_range(1.5, 3.0)
 			var mt = Game.safe_loops(bf.create_tween())
-			mt.tween_method(func(v: float):
+			mt.tween_method(Combat.if_alive([bf], func(v: float):
 				if is_instance_valid(bf):
 					bf.global_position = q + Vector3(cos(v + ph) * rr, sin(v * 2.0) * 0.4, sin(v + ph) * rr)
-					bf.rotation.y = -(v + ph), 0.0, TAU, randf_range(5.0, 8.0))
+					bf.rotation.y = -(v + ph)), 0.0, TAU, randf_range(5.0, 8.0))
 			drill["dummies"].append(bf)
 	elif D["type"] == "collect":
 		# in çevresine dağılmış zehir keseleri (mor parlayan küçük keseler): yaklaşınca toplanır

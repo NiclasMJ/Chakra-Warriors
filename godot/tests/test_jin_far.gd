@@ -11,12 +11,13 @@ func ok(cond: bool, what: String) -> void:
 	print("%s %s" % ["GECTI" if cond else "KALDI", what])
 
 
-## sn boyunca oyuncunun yediği hasar ve oyuncuya başlatılan saldırı sayısı (yakındaki başka savaşçıya vurması serbest)
-func watch(b, sec: float) -> Array:
+## sn boyunca: oyuncunun yediği hasar, oyuncuya başlatılan saldırı, bunlardan menzil dışında başlayan (koşup yetişen canavarın saldırması serbest)
+func watch(b, sec: float, until_hit := false) -> Array:
 	var pl = main.player
 	var dmg := 0.0
 	var n := 0
-	var last := ""
+	var out := 0
+	var last: String = b.atk if is_instance_valid(b) else ""   # önceden başlamış (dövüş bitince donup kalan) saldırı yeni sayılmaz
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < sec * 1000.0:
 		pl.hp = 1e8
@@ -25,8 +26,14 @@ func watch(b, sec: float) -> Array:
 		var a: String = b.atk if is_instance_valid(b) else ""
 		if a != "" and a != "roar" and last == "" and b._foe() == pl:
 			n += 1
+			var d: float = b.global_position.distance_to(pl.global_position)
+			if d > b.reach() + 5.0:
+				out += 1
+			print("SALDIRI %s, uzaklık %.0f m, menzil %.0f m" % [a, d, b.reach()])
 		last = a
-	return [int(dmg), n]
+		if until_hit and n > 0 and a == "":
+			break   # bir saldırıyı bitirdi
+	return [int(dmg), n, out]
 
 
 func _ready() -> void:
@@ -62,7 +69,7 @@ func _ready() -> void:
 		e.state = "chase"
 		LazyFx.g("EnemyJin").set_level(e, 6)
 		var b = e.get_meta("jin_form")
-		var near: Array = await watch(b, 9.0)
+		var near: Array = await watch(b, 20.0, true)   # kükreme de seçebilir: ilk saldırısına dek beklenir
 		var far: Vector3 = base + Vector3(1500, 0, 0) if ctl else b.global_position + Vector3(600, 0, 0)
 		far.y = Game.ground_height(far.x, far.z)
 		pl.respawn(far)
@@ -71,7 +78,7 @@ func _ready() -> void:
 		var away: Array = await watch(b, 10.0)
 		print("OLCUM kontrollü=%s yakın hasar/saldırı %s | uzak (%.0f m) %s | dev beden duruyor=%s, taşıyıcı görünür=%s" % [ctl, near, d, away, is_instance_valid(b), is_instance_valid(e) and e.visible])
 		ok(near[1] >= 1, "yakında dövüşüyor")
-		ok(away[0] == 0 and away[1] == 0, "uzaktan saldırı gelmiyor")
+		ok(away[2] == 0 and (away[0] == 0 or away[1] > 0), "uzaktan saldırı gelmiyor")
 		if ctl:
 			ok(not is_instance_valid(b) and e.visible, "insan hâline döndü")
 		if is_instance_valid(b):

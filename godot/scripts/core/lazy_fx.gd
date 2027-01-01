@@ -362,6 +362,7 @@ const PATHS := {
 	"SonEkran": "res://scripts/ui/son_ekran.gd",
 	"UchihaLife": "res://scripts/core/uchiha_life.gd",
 	"Updater": "res://scripts/core/updater.gd",
+	"DiscordPresence": "res://scripts/core/discord_presence.gd",
 	"VfxSerpent": "res://scripts/combat/vfx_serpent.gd",
 	"VillageBake": "res://scripts/world/village_bake.gd",
 	"VillageRuin": "res://scripts/world/village_ruin.gd",
@@ -401,6 +402,7 @@ const PATHS := {
 	"Kidnap": "res://scripts/core/kidnap.gd",
 	"HaberAgi": "res://scripts/core/haber_agi.gd",
 	"Bayilma": "res://scripts/core/bayilma.gd",
+	"Yara": "res://scripts/core/yara.gd",
 	"Tarih": "res://scripts/core/tarih.gd",
 	"AtaDefteri": "res://scripts/core/ata_defteri.gd",
 	"BijuModes": "res://scripts/combat/biju_modes.gd",
@@ -448,7 +450,7 @@ static var _main_id := OS.get_main_thread_id()
 ## Her karede çalışan / ilk dakikada kesin kullanılan sistemler: ana menüde arka çekirdeklerde HEP BİRLİKTE derlenir (2026-12-02
 ## ölçüm: oyun sırasında ilk çağrıda her biri 100-400 ms donduruyordu — Kage zirvesi 340, hapis 407, Akatsuki paneli 302...)
 const CORE := ["Menus", "KeyedCombos", "PathJutsu", "ClanJutsu", "BijuuArts", "EnemyArts", "MissionWork", "BeastModels",   # açılış zincirinden koparılanlar (2026-12-23)
-	"ClanPolitics", "ClanFolk", "KageSummit", "KageGuard", "KageInvest", "ClanScene", "Epithet", "Kidnap", "HaberAgi", "Bayilma", "Tarih", "AtaDefteri", "AkatsukiPanel",
+	"ClanPolitics", "ClanFolk", "KageSummit", "KageGuard", "KageInvest", "ClanScene", "Epithet", "Kidnap", "HaberAgi", "Bayilma", "Yara", "Tarih", "AtaDefteri", "AkatsukiPanel",
 	"Capture", "AkaRecruit", "PlayerOrg", "Renown", "WorldKin", "WorldNews", "WorldAmbition", "WorldRelations", "VillageRise", "Furni",
 	"KageOffice", "SecretUnits", "KageAttire", "VillageFall", "Outfits", "Props", "Loft", "AkaExtract", "BeastTransfer", "OrgPanel",
 	"ClanCouncil", "ClanIssues", "ClanTopics", "WarFront", "CatNPC", "SchoolVisit", "RogueBonds", "Kin", "MealInvite", "RogueKin", "WorldFolk",

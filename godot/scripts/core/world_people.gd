@@ -63,6 +63,7 @@ func _process(dt: float) -> void:
 	Aging.tick(dt)
 	if Time.get_ticks_usec() - __h0 > 20000: print("HP Aging.tick(dt) %.0f" % ((Time.get_ticks_usec() - __h0) / 1000.0))  # HPROF
 	var __h3 := Time.get_ticks_usec()  # HPROF
+	WorldDay.sync_tick(dt)   # tanıdık kaydı ile dünya kaydı aynı hayatı yaşar (gezen aileden ÖNCE)
 	LazyFx.g("WorldKin").tick(dt)
 	LazyFx.g("Adoption").tick(dt)   # yuva bahçesindeki yetimler (evlat edinme)
 	if Time.get_ticks_usec() - __h3 > 20000: print("HP LazyFx.g('WorldKin').tick(dt) %.0f" % ((Time.get_ticks_usec() - __h3) / 1000.0))  # HPROF
@@ -206,8 +207,7 @@ static func new_person(vid: String, rank: int, force_clan := "") -> Dictionary:
 	var el = String(VIL_EL.get(vid, ELS.pick_random())) if randf() < 0.5 else String(ELS.pick_random())
 	var lr: Array = RANK_LV[rank]
 	var lv = randi_range(int(lr[0]), int(lr[1]))
-	var given = (ClanWorld.GIVEN_F if female else ClanWorld.GIVEN_M).pick_random()
-	var name = ClanWorld.person_name(clan, female) if clan != "" else "%s %s" % [String(Missions.BB_FAMILY.pick_random()), given]
+	var name = fresh_name(clan, female)
 	var p = {"id": id, "name": name, "female": female, "village": vid, "clan": clan, "nat": nat, "els": [el], "rank": rank, "level": lv,
 		"eye": [0, 0], "jutsu": [], "status": "", "log": [], "born": Time.get_unix_time_from_system(), "close": "", "loyalty": randi_range(25, 95)}
 	# klan gözü (Uchiha'nın hepsinde değil: uyanmamış olanlar var)
@@ -415,6 +415,29 @@ static func log_event(p: Dictionary, text: String) -> void:
 		lg.pop_front()
 
 
+## Dünyada (yaşayan ya da ölmüş) ve tanıdıklarında kimsenin taşımadığı ad: mezar taşındaki adla yeni biri gezmesin
+static func fresh_name(clan: String, female: bool, sur := "") -> String:
+	var nm := ""
+	for k in 30:
+		nm = ClanWorld.person_name(clan, female) if clan != "" else "%s %s" % [sur if sur != "" else String(Missions.BB_FAMILY.pick_random()), (ClanWorld.GIVEN_F if female else ClanWorld.GIVEN_M).pick_random()]
+		if not name_taken(nm):
+			break
+	return nm
+
+
+static func name_taken(nm: String) -> bool:
+	for p in data()["list"].values():
+		if String(p["name"]) == nm:
+			return true
+	for k in data().get("kids", {}).values():
+		if String(k["name"]) == nm:
+			return true
+	for f in LazyFx.g("Friends").all().values():
+		if String(f.get("name", "")) == nm:
+			return true
+	return false
+
+
 static func alive(p: Dictionary) -> bool:
 	return String(p.get("status", "")) != "öldü"
 
@@ -587,6 +610,29 @@ static func _die(p: Dictionary, why: String, kesin := false) -> void:
 		_learn(c)
 		if randf() < 0.5:
 			Hud.msg(Lang.f("world_rumor_uchihas_eyes_village_have", {"village": vname(String(c["village"]))}), Color(0.95, 0.4, 0.4), 6.0)
+
+
+## Dirilme (WorldDay.on_revive): eşi yeniden evlenmediyse evliliği sürer, onun için edilmiş öç yemini düşer
+static func revive(p: Dictionary, rogue := false) -> void:
+	p["status"] = "kaçak" if rogue else ""
+	p["missing"] = false
+	for k in ["slain_by_player", "run", "jailed", "hurt_t", "life", "natural"]:
+		p.erase(k)
+	var sp: Dictionary = get_p(String(p.get("spouse", "")))
+	if not sp.is_empty():
+		if alive(sp) and String(sp.get("spouse", "")) == "":
+			sp["spouse"] = String(p["id"])
+			sp.erase("widow")
+			sp.erase("late")
+		elif String(sp.get("spouse", "")) != String(p["id"]):
+			p["spouse"] = ""
+	for r in LazyFx.g("WorldKin").relatives(p):
+		var q: Dictionary = r[0]
+		if String(q.get("vendetta", "")) == String(p["name"]):
+			q.erase("vendetta")
+			q.erase("vendetta_rel")
+			(LazyFx.g("WorldKin").D()["avengers"] as Array).erase(String(q["id"]))
+	(data().get("extinct", {}) as Dictionary).erase(String(p.get("clan", "")) + "@" + String(p["village"]))
 
 
 ## Kaçak hayatı: güçlenir, suç işler; suçları Bingo kaydına da yazılır

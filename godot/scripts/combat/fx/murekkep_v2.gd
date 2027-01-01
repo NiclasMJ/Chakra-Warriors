@@ -171,7 +171,7 @@ static func hachibi_murekkep(pj, c: Node3D, t: Node3D) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = I.cached("mrk_perde", func():
 		var s: Shader = Shader.new()
-		s.code = PERDE_SH
+		s.code = Game.sh(PERDE_SH)
 		return s)
 	var x: MeshInstance3D = I.mi(_izgara(56, 12), m)
 	x.extra_cull_margin = 12.0
@@ -254,7 +254,7 @@ static func _yuze(pj, e, dur: float) -> void:
 		var m := ShaderMaterial.new()
 		m.shader = I.cached("mrk_kenar", func():
 			var s: Shader = Shader.new()
-			s.code = KENAR_SH
+			s.code = Game.sh(KENAR_SH)
 			return s)
 		r.material = m
 		cl.add_child(r)
@@ -339,7 +339,7 @@ static func _elek_m() -> ShaderMaterial:
 	return I.cached("mrk_elek_m", func():
 		var m := ShaderMaterial.new()
 		m.shader = Shader.new()
-		m.shader.code = ELEK_SH
+		m.shader.code = Game.sh(ELEK_SH)
 		return m)
 
 
@@ -570,7 +570,7 @@ static func _celik(pj, dur: float, en: float, yol: Callable) -> void:
 	x.material_override = I.cached("mrk_celik_m", func():
 		var m := ShaderMaterial.new()
 		m.shader = Shader.new()
-		m.shader.code = CELIK_SH
+		m.shader.code = Game.sh(CELIK_SH)
 		return m)
 
 
@@ -777,7 +777,7 @@ static func _top(s: float) -> MeshInstance3D:
 	var x: MeshInstance3D = I.mi(_kure(), I.cached("mrk_top_m", func():
 		var m := ShaderMaterial.new()
 		m.shader = Shader.new()
-		m.shader.code = TOP_SH
+		m.shader.code = Game.sh(TOP_SH)
 		return m))
 	x.scale = Vector3.ONE * s
 	return x
@@ -876,7 +876,7 @@ static func _bijupatla(pj, p: Vector3) -> void:
 		var m := ShaderMaterial.new()
 		m.shader = I.cached("mrk_kabuk", func():
 			var s: Shader = Shader.new()
-			s.code = KABUK_SH
+			s.code = Game.sh(KABUK_SH)
 			return s)
 		var x: MeshInstance3D = I.mi(_kure(), m)
 		x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -962,7 +962,7 @@ static func _tomar(pj, p: Vector3, en: Vector3, uz: Vector2, tur: int, adet: int
 	var m := ShaderMaterial.new()
 	m.shader = I.cached("mrk_tomar", func():
 		var s: Shader = Shader.new()
-		s.code = TOMAR_SH
+		s.code = Game.sh(TOMAR_SH)
 		return s)
 	m.set_shader_parameter("tur", float(tur))
 	m.set_shader_parameter("adet", float(adet))
@@ -1643,7 +1643,7 @@ static func _okto(pj, e: Node3D, from: Vector3, ek: int) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = I.cached("mrk_yazi", func():
 		var s: Shader = Shader.new()
-		s.code = YAZI_SH
+		s.code = Game.sh(YAZI_SH)
 		return s)
 	var x: MeshInstance3D = I.mi(I.cached("mrk_silindir", func():
 		var s: CylinderMesh = CylinderMesh.new()
@@ -1706,7 +1706,7 @@ static func _damga(pj, ke: Array, h: float, _fd: Vector3, dur: float) -> void:
 		return q), I.cached("mrk_damga_m", func():
 		var m := ShaderMaterial.new()
 		m.shader = Shader.new()
-		m.shader.code = DAMGA_SH
+		m.shader.code = Game.sh(DAMGA_SH)
 		return m))
 	I.koy(pj, x, ke[0].global_position)
 	var kx := [x]

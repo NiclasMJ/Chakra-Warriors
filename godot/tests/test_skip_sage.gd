@@ -26,7 +26,7 @@ func _ready() -> void:
 		done())
 	Lang.apply("en")
 	var src := OS.get_environment("SAVE")
-	var f := FileAccess.open(Game.save_dir().path_join("kayit_97.json"), FileAccess.WRITE)   # testlerin kendi kayıt klasörü
+	var f := FileAccess.open(Game.save_dir().path_join("save_97.json"), FileAccess.WRITE)   # testlerin kendi kayıt klasörü
 	f.store_buffer(FileAccess.get_file_as_bytes(src))
 	f.close()
 	while is_instance_valid(main.loading):   # açılış ekranı dururken yükleme isteği sessizce yok sayılıyor

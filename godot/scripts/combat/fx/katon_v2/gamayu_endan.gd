@@ -186,7 +186,7 @@ static func cast(pj, c: Node3D, t: Node3D) -> void:
 static func _shader(ad: String, kod: String) -> Shader:
 	if not _sh.has(ad):
 		var s := Shader.new()
-		s.code = kod
+		s.code = Game.sh(kod)
 		_sh[ad] = s
 	return _sh[ad]
 

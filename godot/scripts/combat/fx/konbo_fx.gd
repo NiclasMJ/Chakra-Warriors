@@ -301,7 +301,7 @@ static func _rock_mesh() -> Mesh:
 static func _rock_mat() -> ShaderMaterial:
 	if not _c.has("rm"):
 		var s = Shader.new()
-		s.code = ROCK_SH
+		s.code = Game.sh(ROCK_SH)
 		var m = ShaderMaterial.new()
 		m.shader = s
 		_c["rm"] = m

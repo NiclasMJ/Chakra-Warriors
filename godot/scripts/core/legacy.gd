@@ -478,9 +478,9 @@ func _duel_scene() -> void:
 	_clear_pose(pl)
 	_cine_off()
 	var b2 = body
-	Friends.inst().get_tree().create_timer(40.0, false).timeout.connect(func():
+	Friends.inst().get_tree().create_timer(40.0, false).timeout.connect(Combat.if_alive([b2], func():
 		if is_instance_valid(b2):
-			b2.queue_free())
+			b2.queue_free()))
 	if at_home:
 		pass   # cenaze köyün kendi akışında (Friends: ölü aile kaydı)
 
@@ -541,9 +541,9 @@ func _self_scene() -> void:
 	pl.model.play("idle", 0.3)
 	_cine_off()
 	var b2 = body
-	Friends.inst().get_tree().create_timer(40.0, false).timeout.connect(func():
+	Friends.inst().get_tree().create_timer(40.0, false).timeout.connect(Combat.if_alive([b2], func():
 		if is_instance_valid(b2):
-			b2.queue_free())
+			b2.queue_free()))
 
 
 func _last_breath() -> void:
@@ -772,7 +772,7 @@ func _cine_on() -> void:
 	r.set_anchors_preset(Control.PRESET_FULL_RECT)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sh := Shader.new()
-	sh.code = DeathScene.SHADER
+	sh.code = Game.sh(DeathScene.SHADER)
 	_cine_mat = ShaderMaterial.new()
 	_cine_mat.shader = sh
 	r.material = _cine_mat
@@ -1426,6 +1426,6 @@ func _ceremony() -> void:
 		old.wander_r = 6.0
 		old.set_physics_process(true)
 		var o2 = old
-		Friends.inst().get_tree().create_timer(60.0, false).timeout.connect(func():
+		Friends.inst().get_tree().create_timer(60.0, false).timeout.connect(Combat.if_alive([o2], func():
 			if is_instance_valid(o2):
-				o2.queue_free())
+				o2.queue_free()))

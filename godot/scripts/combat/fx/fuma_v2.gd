@@ -65,7 +65,7 @@ static func cark(size: float, kw := {}) -> Node3D:
 			return pm), I.cached("fuma_kenar", func():
 			var m = ShaderMaterial.new()
 			m.shader = Shader.new()
-			m.shader.code = KENAR_SH
+			m.shader.code = Game.sh(KENAR_SH)
 			for i in 3:
 				m.set_shader_parameter("c%d" % i, FUM[i])
 			return m))

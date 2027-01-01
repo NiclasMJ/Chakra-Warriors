@@ -188,19 +188,19 @@ static func _shader(key: String) -> Shader:
 	var s = Shader.new()
 	match key:
 		"trail":
-			s.code = TRAIL_SH
+			s.code = Game.sh(TRAIL_SH)
 		"trail_add":
-			s.code = TRAIL_SH.replace("blend_mix", "blend_add")
+			s.code = Game.sh(TRAIL_SH.replace("blend_mix", "blend_add"))
 		"air":
-			s.code = AIR_SH
+			s.code = Game.sh(AIR_SH)
 		"ring":
-			s.code = RING_SH
+			s.code = Game.sh(RING_SH)
 		"ring_add":
-			s.code = RING_SH.replace("blend_mix", "blend_add")
+			s.code = Game.sh(RING_SH.replace("blend_mix", "blend_add"))
 		"cel":
-			s.code = CEL_SH
+			s.code = Game.sh(CEL_SH)
 		"hull":
-			s.code = HULL_SH
+			s.code = Game.sh(HULL_SH)
 	_shaders[key] = s
 	return s
 

@@ -111,6 +111,15 @@ static func tick(_dt: float) -> void:
 			return
 	if p == Vector3.INF or p.distance_to(Game.player.global_position) > 130.0:
 		return
+	if not bool(pr()["wedding"].get("seen", false)):
+		# yer uzaktan seçilmişti (binalar yüklü değildi): yaklaşınca bir kez daha denetlenir
+		pr()["wedding"]["seen"] = true
+		if not is_flat(p):
+			var q2 = flat_site(p)
+			var mp2 = Game.to_map(q2)
+			pr()["wedding"]["pos"] = [mp2.x, mp2.y]
+			mark()
+			return
 	var w = Wedding.new()
 	w.sid = String(pr()["wedding"]["id"])
 	w.vid = Progress.home()

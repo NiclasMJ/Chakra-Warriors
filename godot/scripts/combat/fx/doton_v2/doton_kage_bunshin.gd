@@ -142,7 +142,7 @@ static func _serit(v: Dictionary, at: Vector3) -> void:
 static func _kapla(cm: Node) -> void:
 	if _sh == null:
 		_sh = Shader.new()
-		_sh.code = KAT_SH
+		_sh.code = Game.sh(KAT_SH)
 	var m := ShaderMaterial.new()
 	m.shader = _sh
 	m.set_shader_parameter("drain", 2.3)

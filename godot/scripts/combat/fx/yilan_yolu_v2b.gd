@@ -21,7 +21,7 @@ static func _golge(kod: String, ad: String, pal: Array) -> ShaderMaterial:
 	var ms := ShaderMaterial.new()
 	ms.shader = I.cached("yyb_sh_" + ad, func():
 		var s := Shader.new()
-		s.code = kod
+		s.code = Game.sh(kod)
 		return s)
 	for i in 3:
 		ms.set_shader_parameter("c%d" % i, pal[i])

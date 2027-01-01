@@ -118,8 +118,7 @@ static func _birth(fa: Dictionary, mo: Dictionary) -> void:
 	var oth: Dictionary = mo if is_same(dom, fa) else fa
 	var clan = String(dom["clan"]) if String(dom["clan"]) != "" else String(oth["clan"])
 	var sur = String(fa["name"]).split(" ")[0] if clan == "" else ""
-	var given = String((ClanWorld.GIVEN_F if fem else ClanWorld.GIVEN_M).pick_random())
-	var nm = ClanWorld.person_name(clan, fem) if clan != "" else "%s %s" % [sur, given]
+	var nm = WorldPeople.fresh_name(clan, fem, sur)
 	var dl: Dictionary = dom.get("look", {})
 	var ol: Dictionary = oth.get("look", {})
 	var lk = {}
@@ -215,6 +214,7 @@ static func on_death(p: Dictionary) -> void:
 		if not sp.is_empty():
 			sp["spouse"] = ""
 			sp["widow"] = true
+			sp["late"] = String(p["id"])   # rahmetli eşi: mezarı başında onu anar
 	# küçük çocuklar: öbür ebeveynle kalır (ikisi de öldüyse köy büyütür; kayıt sürer)
 
 
@@ -297,7 +297,7 @@ static func _walk_tick() -> void:
 	var vid2 = _village_at(pl.global_position)
 	var day = not HomeLife.night()
 	if is_instance_valid(walk):
-		if walk.vid != vid2 or not day or (is_instance_valid(walk.a) and walk.a.global_position.distance_to(pl.global_position) > 95.0):
+		if walk.vid != vid2 or not day or not _ok(walk.pa) or not _ok(walk.pb) or (is_instance_valid(walk.a) and walk.a.global_position.distance_to(pl.global_position) > 95.0):
 			walk.leave()
 		return
 	if vid2 == "" or not day or Interiors.inst == null or Interiors.inst.inside != "" or Missions.quiet():
@@ -660,15 +660,24 @@ func _moment() -> void:
 
 
 # ------------------------------------------------------------------ mezar başında yas tutan yakın
+## Yasını tuttuğu ölüler (rahmetli eşi dahil: ölümle evlilik bağı kaydı kapandığı için yakın listesinde görünmez)
+static func _lost(p: Dictionary) -> Array:
+	var o = relatives(p).filter(func(r): return not WorldPeople.alive(r[0]))
+	var lt = P(p.get("late", ""))
+	if not lt.is_empty() and not WorldPeople.alive(lt):
+		o.append([lt, "eşi"])
+	return o
+
+
 ## Mezarlık kurulurken çağrılır: o köyde yakınını kaybetmiş biri varsa onun taşı başında diz çöker (taşta ölenin adı)
 static func mourn_at(vid2: String, gy: Node3D) -> void:
 	if is_instance_valid(mourner):
 		mourner.leave()
-	var c = WorldPeople.all().values().filter(func(p): return _ok(p) and String(p["village"]) == vid2 and p.get("grief", false) and not relatives(p).filter(func(r): return not WorldPeople.alive(r[0])).is_empty())
+	var c = WorldPeople.all().values().filter(func(p): return _ok(p) and String(p["village"]) == vid2 and p.get("grief", false) and not _lost(p).is_empty())
 	if c.is_empty():
 		return
 	var p: Dictionary = c.pick_random()
-	var dead: Array = relatives(p).filter(func(r): return not WorldPeople.alive(r[0])).pick_random()
+	var dead: Array = _lost(p).pick_random()
 	var s = WorldKin.new()
 	s.mode = "mourn"
 	s.vid = vid2
@@ -677,7 +686,11 @@ static func mourn_at(vid2: String, gy: Node3D) -> void:
 	gy.add_child(s)
 	var dn = String(dead[0]["name"])
 	var slot = gy.global_position + Vector3(9.0, 0, -1.8)   # son sıranın köşe taşı
+	var own = (gy.stones as Dictionary).get(String(dead[0]["id"]))   # tanıdığınsa adlı taşı zaten var: onun başında (ikinci taş yok)
+	if own is Vector3:
+		slot = gy.global_position + own
 	var l = Label3D.new()
+	l.visible = not own is Vector3
 	l.text = dn
 	l.font_size = 30
 	l.pixel_size = 0.004

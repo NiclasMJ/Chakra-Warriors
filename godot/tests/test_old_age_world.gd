@@ -25,7 +25,7 @@ func _ready() -> void:
 		print("KALDI yarıda kesildi")
 		done())
 	Lang.apply(OS.get_environment("TSLANG") if OS.get_environment("TSLANG") != "" else "en")
-	var f := FileAccess.open(Game.save_dir().path_join("kayit_97.json"), FileAccess.WRITE)   # testlerin kendi kayıt klasörü
+	var f := FileAccess.open(Game.save_dir().path_join("save_97.json"), FileAccess.WRITE)   # testlerin kendi kayıt klasörü
 	f.store_buffer(FileAccess.get_file_as_bytes(OS.get_environment("SAVE")))
 	f.close()
 	while is_instance_valid(main.loading):   # açılış ekranı dururken yükleme isteği sessizce yok sayılıyor

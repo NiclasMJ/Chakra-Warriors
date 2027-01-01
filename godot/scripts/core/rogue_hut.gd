@@ -100,7 +100,7 @@ static func _raid_tick(h: Dictionary, pos: Vector3, dist: float) -> void:
 		Hud.banner("$misc_barracks_danger$", Lang.f("misc_hunting_party_found_trail_barracks", {"raid_at": int(float(h["raid_at"]) - now)}), Color(1, 0.5, 0.4))
 		Sfx.play("alarm", null, 1.0, 0.6)
 		return
-	var live = raiders.filter(func(e): return is_instance_valid(e) and not e.is_dead())
+	var live = raiders.filter(func(e): return not Combat.out(e))
 	if not raiders.is_empty():
 		if live.is_empty():
 			# takım yenildi: baraka kurtuldu

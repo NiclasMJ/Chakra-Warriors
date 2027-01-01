@@ -101,7 +101,7 @@ void fragment() {
 static func _mat() -> ShaderMaterial:
 	if _face_mat == null:
 		var sh := Shader.new()
-		sh.code = FACE_SHADER
+		sh.code = Game.sh(FACE_SHADER)
 		_face_mat = ShaderMaterial.new()
 		_face_mat.shader = sh
 		_quad = QuadMesh.new()

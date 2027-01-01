@@ -360,7 +360,7 @@ static func _shader(kind: String) -> Shader:
 		"disc_add":
 			src = SRC_DISC.replace("%BLEND%", "blend_add")
 	var s = Shader.new()
-	s.code = src
+	s.code = Game.sh(src)
 	_sh[kind] = s
 	return s
 

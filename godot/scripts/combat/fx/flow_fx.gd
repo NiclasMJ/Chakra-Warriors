@@ -252,7 +252,7 @@ static func _shader(key: String, code: String) -> Shader:
 	var k = "sh_" + key
 	if not _cache.has(k):
 		var s = Shader.new()
-		s.code = code
+		s.code = Game.sh(code)
 		_cache[k] = s
 	return _cache[k]
 
@@ -1860,7 +1860,7 @@ static func _kz_capped(counts: Dictionary) -> Array:
 	return ex
 
 
-static func _kz_head_hit(pj: PathJutsu, c: Node3D, goal: Vector3, kind: String, counts: Dictionary) -> void:
+static func _kz_head_hit(pj: PathJutsu, c, goal: Vector3, kind: String, counts: Dictionary) -> void:
 	if not pj.live(c):
 		return
 	var inf = pj.inf(c, "kanzeon_renge_o", 0.45, {"knock": 8.0, "kind": "heavy", "element": kind, "burn": 2.0 if kind == "katon" else 0.0, "stun": 0.4 if kind == "raiton" else 0.0})
@@ -1870,7 +1870,7 @@ static func _kz_head_hit(pj: PathJutsu, c: Node3D, goal: Vector3, kind: String, 
 	WorldDamage.impact(goal, 10.0, {"dmg": 80.0, "element": kind, "kind": "heavy"})
 
 
-static func _kz_arm_hit(pj: PathJutsu, c: Node3D, q: Vector3, counts: Dictionary, big: bool) -> void:
+static func _kz_arm_hit(pj: PathJutsu, c, q: Vector3, counts: Dictionary, big: bool) -> void:
 	_arm_slam(pj, q)
 	if not pj.live(c):
 		return
@@ -2156,8 +2156,13 @@ static func ranjishigami_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	var strand = hair.lightened(0.12)
 	var hm = _hair_mat(strand)
 	var hb = pj.bone_attach(c, "Head")
+	var seen = {"p": c.global_position + Vector3.UP * 1.75}   # atan silinirse teller son görülen kafada kalır
 	var head_at = func() -> Vector3:
-		return (hb.global_position + Vector3.UP * 0.12) if is_instance_valid(hb) else c.global_position + Vector3.UP * 1.75
+		if is_instance_valid(hb):
+			seen["p"] = hb.global_position + Vector3.UP * 0.12
+		elif c != null:
+			seen["p"] = c.global_position + Vector3.UP * 1.75
+		return seen["p"]
 	var h0: Vector3 = head_at.call()
 	var side = (tt.global_position - h0).cross(Vector3.UP).normalized()
 	# uzanma: 16 tel kafadan dalga dalga hedefe (her biri kendi dalgası), uçta yele ağzına toplanır

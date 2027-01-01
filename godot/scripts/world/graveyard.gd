@@ -6,6 +6,8 @@ extends Node3D
 var vid := ""
 var item := {}
 var center := Vector3.ZERO
+var stones := {}       # dünya kişisi -> adlı taşının yeri (mezarlığa göre)
+var named: Array = []  # taşında adı yazan tanıdıklar
 
 
 ## Köyün mezarlık yeri (harita [x, y]); bir kez seçilip kayda yazılır.
@@ -209,7 +211,7 @@ static func dead_of(v_id: String) -> Array:
 	var out = []
 	for id in Friends.all():
 		var f: Dictionary = Friends.all()[id]
-		if String(f.get("status", "")) == "öldü" and String(f.get("village", Progress.home())) == v_id:
+		if String(f.get("status", "")) == "öldü" and not f.get("twin", false) and String(f.get("village", Progress.home())) == v_id:
 			out.append(id)
 	out.sort_custom(func(a, b): return float(Friends.all()[a].get("died_t", 0.0)) < float(Friends.all()[b].get("died_t", 0.0)))
 	return out
@@ -246,18 +248,20 @@ func build(v_id: String, force := false) -> void:
 		b.add("cyl", Vector3(0, gy.call(0, -4.6) + 0.35, -4.6), Vector3(0.6, 0.7, 0.6), Color(0.3, 0.28, 0.25), Vector3.ZERO, 10)
 	# mezar sıraları: önce dostların taşları (adlı), kalanı eski taşlar
 	var dead = dead_of(v_id)
+	named = dead
 	var slots = taslar(v_id)
 	for i in (mini(slots.size(), dead.size()) if elle else slots.size()):
 		var p: Vector3 = slots[i]
 		var g = gy.call(p.x, p.z)
-		var named = i < dead.size()
-		var h = (1.2 if i < 6 else 0.5) if elle else (1.3 if named else rng.randf_range(0.8, 1.2))
+		var has_name = i < dead.size()
+		var h = (1.2 if i < 6 else 0.5) if elle else (1.3 if has_name else rng.randf_range(0.8, 1.2))
 		if not elle:
 			b.add("box", p + Vector3(0, g + 0.12, 0), Vector3(1.4, 0.24, 1.0), stone.darkened(0.15))
-			b.add("box", p + Vector3(0, g + 0.24 + h * 0.5, -0.2), Vector3(0.6, h, 0.35), stone.lightened(0.08 if named else rng.randf() * 0.1))
+			b.add("box", p + Vector3(0, g + 0.24 + h * 0.5, -0.2), Vector3(0.6, h, 0.35), stone.lightened(0.08 if has_name else rng.randf() * 0.1))
 			b.add("box", p + Vector3(0, g + 0.24 + h + 0.05, -0.2), Vector3(0.7, 0.1, 0.42), stone.darkened(0.05))
-		if named:
+		if has_name:
 			var f: Dictionary = Friends.all()[dead[i]]
+			stones[String(f.get("wid", ""))] = Vector3(p.x, 0, p.z)
 			for sx in [-0.45, 0.45]:   # çiçekler
 				b.add("sphere", p + Vector3(sx, g + 0.35, 0.25), Vector3(0.25, 0.22, 0.25), [Color(0.95, 0.85, 0.3), Color(0.95, 0.95, 0.95), Color(0.85, 0.3, 0.4)][i % 3], Vector3.ZERO, 6)
 			var l = Label3D.new()

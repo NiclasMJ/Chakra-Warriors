@@ -175,7 +175,7 @@ static func alev(aile = "F", parlak := 1.15) -> ShaderMaterial:
 		return _mat[key]
 	if not _mat.has("_sh"):
 		var sh := Shader.new()
-		sh.code = ALEV_SH
+		sh.code = Game.sh(ALEV_SH)
 		_mat["_sh"] = sh
 	var m := ShaderMaterial.new()
 	m.shader = _mat["_sh"]
@@ -190,7 +190,7 @@ static func alev(aile = "F", parlak := 1.15) -> ShaderMaterial:
 static func isi_mat() -> ShaderMaterial:
 	if not _mat.has("isi"):
 		var sh := Shader.new()
-		sh.code = ISI_SH
+		sh.code = Game.sh(ISI_SH)
 		var m := ShaderMaterial.new()
 		m.shader = sh
 		_mat["isi"] = m

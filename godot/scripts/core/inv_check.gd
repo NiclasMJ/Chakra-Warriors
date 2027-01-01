@@ -2,7 +2,7 @@
 extends RefCounted
 ## F9: bulunduğun yerin çevresinde görünmez çarpışma taraması (dbg_invis'in oyun içi hâli).
 ## Görünen geometri ayrı bir fizik katmanına kopyalanır; ızgara ışınları gerçek çarpışmaya çarpıp aynı yerde görünen
-## yüzeye çarpmıyorsa (0.3 m içinde görünen yüzey de yoksa) "görünmez" sayılır. Rapor: user://gorunmez_rapor.txt + ekran mesajı.
+## yüzeye çarpmıyorsa (0.3 m içinde görünen yüzey de yoksa) "görünmez" sayılır. Rapor: user://collision_report.txt + ekran mesajı.
 const VIS_LAYER := 1 << 19
 
 
@@ -91,8 +91,8 @@ static func run(tree: SceneTree, center: Vector3, R := 35.0) -> void:
 	lines.append(Lang.f("misc_invisible_collision_points", {"bad": bad.size()}))
 	for k in bad:
 		lines.append("  " + String(bad[k]))
-	var f = FileAccess.open("user://gorunmez_rapor.txt", FileAccess.READ_WRITE if FileAccess.file_exists("user://gorunmez_rapor.txt") else FileAccess.WRITE)
+	var f = FileAccess.open("user://collision_report.txt", FileAccess.READ_WRITE if FileAccess.file_exists("user://collision_report.txt") else FileAccess.WRITE)
 	if f:
 		f.seek_end()
 		f.store_string("\n".join(lines) + "\n\n")
-	Hud.msg(Lang.f("misc_invisible_structure_scan_points_report", {"bad": bad.size()}), Color(1, 0.8, 0.4) if bad.size() > 0 else Color(0.6, 1, 0.6), 6.0)
+	Hud.msg(Lang.f("misc_invisible_structure_scan_points_report_collision", {"n": bad.size()}), Color(1, 0.8, 0.4) if bad.size() > 0 else Color(0.6, 1, 0.6), 6.0)

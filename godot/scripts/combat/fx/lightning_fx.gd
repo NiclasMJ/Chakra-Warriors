@@ -170,7 +170,7 @@ static func _shader(key: String) -> Shader:
 		"scorch":
 			body = SH_SCORCH
 	var s = Shader.new()
-	s.code = "shader_type spatial;\n" + String(RENDER[key]) + "\n" + SH_NOISE + "\n" + body
+	s.code = Game.sh("shader_type spatial;\n" + String(RENDER[key]) + "\n" + SH_NOISE + "\n" + body)
 	_shaders[key] = s
 	return s
 

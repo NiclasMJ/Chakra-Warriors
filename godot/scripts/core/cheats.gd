@@ -18,6 +18,7 @@ const TOGGLES := [
 	["speed", "$menus_super_speed$", "$menus_running_sprinting_speed_multiplied_by$"],
 	["jump", "$menus_super_jump$", "$menus_jump_twice_as_high$"],
 	["fly", "$menus_free_flight$", "$menus_space_rise_ctrl_descend_shift$"],
+	["noclip", "$menus_walk_through_walls$", "$menus_run_straight_through_rocks_houses_trees$"],
 	["noblind", "$menus_no_mangekyo_blindness$", "$menus_mangekyo_doesnt_darken_eyes_accumulated$"],
 	["noage", "$menus_no_death_from_old_age$", "$menus_still_age_but_dont_die$"],
 	["nomodecost", "$menus_no_mode_costs$", "$menus_eight_gates_dont_drain_health$"],
@@ -88,7 +89,14 @@ static func set_on(k: String, v: bool) -> void:
 			if not v and p and is_instance_valid(p):
 				if p.fly_src == "hile":
 					p.stop_flight()
-				p.collision_mask = 1
+				p.collision_mask = 1 | 16
+		"noclip":
+			if not v and p and is_instance_valid(p) and p.has_meta("noclip"):
+				p.remove_meta("noclip")
+				p.collision_mask = 1 | 16
+				if _dunyada(p):   # kayanın / evin içinde kapatıldı: içeride kalmasın
+					p.global_position = _acik_yer(p)
+					p.velocity = Vector3.ZERO
 		"noblind":
 			if v:
 				pr["ms_blind"] = 0.0
@@ -155,7 +163,52 @@ static func tick(p: Node) -> void:
 	if cs.get("fly", false):
 		if p.fly_src == "" and p.hp > 0.0 and not p.has_meta("dying"):
 			p.start_flight("hile", {"name": "$menus_free_flight$", "drain": 0.0, "speed": 30.0, "lift": 16.0})
-		p.collision_mask = 0 if p.fly_src == "hile" else 1   # uçarken duvarlardan geçer (zemin altına inmez: uçuş yere yapışır)
+		p.collision_mask = 0 if p.fly_src == "hile" else 1 | 16   # uçarken duvarlardan geçer (zemin altına inmez: uçuş yere yapışır)
+
+
+	if cs.get("noclip", false) and p.fly_src != "hile":
+		var ac: bool = _dunyada(p) and p.hp > 0.0
+		if ac:
+			p.set_meta("noclip", true)
+			p.collision_mask = 0
+			p.wall_cd = maxf(p.wall_cd, 0.3)   # duvara / dala yapışmaz, içinden geçer
+		elif p.has_meta("noclip"):
+			p.remove_meta("noclip")
+			p.collision_mask = 1 | 16
+
+
+## Bulunduğun düzlükte en yakın açık yer (Kumo'nun kaya tepesinde kapatınca aşağıdaki araziye inilmesin); yoksa en yakın açık arazi
+static func _acik_yer(p: Node3D) -> Vector3:
+	var c: Vector3 = p.global_position
+	var space := p.get_world_3d().direct_space_state
+	var g := CapsuleShape3D.new()
+	g.radius = 0.4
+	g.height = 1.5
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = g
+	q.collision_mask = 1
+	q.exclude = [p.get_rid()]
+	for r in [0.0, 1.0, 2.0, 3.0, 5.0, 7.0, 10.0, 14.0, 19.0, 25.0, 32.0, 40.0, 50.0]:
+		for k in (1 if r == 0.0 else 16):
+			var x: float = c.x + cos(k * TAU / 16.0) * r
+			var z: float = c.z + sin(k * TAU / 16.0) * r
+			var gh: float = Game.ground_height(x, z)
+			var iz := PhysicsRayQueryParameters3D.create(Vector3(x, c.y + 260.0, z), Vector3(x, c.y - 5.0, z), 1, [p.get_rid()])
+			var h := space.intersect_ray(iz)
+			var y: float = maxf(gh, float(h["position"].y)) if not h.is_empty() else gh
+			if absf(y - c.y) > 4.0 + r * 0.3 or (not h.is_empty() and h["normal"].y < 0.7):
+				continue
+			q.transform = Transform3D(Basis.IDENTITY, Vector3(x, y + 1.0, z))
+			if space.intersect_shape(q, 1).is_empty():
+				return Vector3(x, y + 0.05, z)
+	return Missions.open_ground(c, 60.0) + Vector3.UP * 0.05
+
+
+## Açık dünyada mı (ev / mağara / başka boyutun zemini yalnız çarpışmayla tutar: orada duvardan geçme çalışmaz, boşluğa düşülürdü)
+static func _dunyada(p: Node3D) -> bool:
+	if Interiors.inst != null and Interiors.inst.inside != "":
+		return false
+	return p.global_position.y - Game.terrain_height(p.global_position.x, p.global_position.z) < 400.0
 
 
 static func _clear_cooldowns(p: Node) -> void:

@@ -422,7 +422,7 @@ static func _shader(key: String, code: String) -> Shader:
 	var k := "sh:" + key
 	if not _sh.has(k):
 		var s := Shader.new()
-		s.code = code
+		s.code = Game.sh(code)
 		_sh[k] = s
 	return _sh[k]
 
@@ -1282,7 +1282,7 @@ static func ikazuchi_koga(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 	hound.position.y = -0.9
 	head.add_child(hound)
 	var spd := 17.0
-	var hit_fx := func(p, _h) -> void:
+	var hit_fx := func(p: Vector3, _h) -> void:
 		_droplets(pj, p, 16, 4.0, 9.0, Vector3.UP, 80.0)
 		_ripple(pj, pj.gp(p), 2.2, 0.7, {"rings": 3.0, "pool": 0.3})
 		_crackle(pj, func() -> Array: return [p], 4, 0.25, 0.05, 1.6)

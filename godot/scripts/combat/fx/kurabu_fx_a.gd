@@ -364,7 +364,7 @@ static func _shader(key: String, modes: String, body: String) -> Shader:
 	var k = "sh:" + key
 	if not _cache.has(k):
 		var s = Shader.new()
-		s.code = "shader_type spatial;\nrender_mode " + modes + ";\n" + NOISE + body
+		s.code = Game.sh("shader_type spatial;\nrender_mode " + modes + ";\n" + NOISE + body)
 		_cache[k] = s
 	return _cache[k]
 
@@ -2512,6 +2512,8 @@ static func dokujin_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 			orbs.go("stream", {"from": orb_at, "to": c.global_position + Vector3.UP * 1.2 + d * 18.0, "dur": 1.0, "spread": 0.3, "arc": 0.4})
 		var hits = {}
 		pj.every(1.4, 0.07, func(_i, k):
+			if not pj.live(c):
+				return   # atan kişi bulut sürerken sahneden silindi
 			var p = c.global_position + Vector3.UP * 1.2 + d * (1.5 + k * 13.0)
 			var r = 0.8 + k * 3.2
 			if _i % 2 == 0:
@@ -2526,6 +2528,6 @@ static func dokujin_no_jutsu(pj: PathJutsu, c: Node3D, t: Node3D) -> void:
 					var ee_kutu := [ee]   # kişi ölüp silinirse motor her karede hata basmasın (VFX.canli)
 					pj.every(6.0, 0.5, func(_i2, _k2):
 						var ee_can = VFX.canli(ee_kutu)
-						if pj.live(ee_can):
+						if pj.live(ee_can) and is_instance_valid(c):
 							ee_can.take_hit(pj.inf(c, "dokujin_no_jutsu", 0.14, {"knock": 0.0, "kind": "light", "pierce_guard": true}))
 							pj.st(ee_can, "slow", 0.6), Callable()), Callable()))

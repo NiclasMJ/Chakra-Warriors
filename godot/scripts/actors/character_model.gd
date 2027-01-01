@@ -611,7 +611,7 @@ static func _donor_part(donor: String, mesh_name: String, mat_filter := "") -> D
 		var pre: Array = []
 		if not b.is_empty():
 			if _vh_jobs.has(donor):
-				WorkerThreadPool.wait_for_task_completion(_vh_jobs[donor])
+				preload("res://scripts/core/main_wait.gd").task(_vh_jobs[donor])
 				_vh_jobs.erase(donor)
 			_vh_mx.lock()
 			pre = _vh_done.get(donor, [])
@@ -2769,12 +2769,7 @@ static func ten_yaz(mat: ShaderMaterial, ad: String, deger) -> void:
 	if not mi.has_meta("ten_ozel"):
 		if not acik:
 			return
-		mi.set_meta("ten_ozel", true)
-		if mt == ort:   # ortak malzeme: bu kişi kendi kopyasını alır
-			mt = mt.duplicate()
-			mi.material_override = mt
-		var s0: Color = mi.mesh.get_meta("skin0", Color(0.9, 0.72, 0.58))
-		mt.set_shader_parameter("skin0", Vector4(s0.r, s0.g, s0.b, 1.0))
+		mt = _ten_ozel(mi)
 	if ad == "tint":
 		mt.set_shader_parameter("skin_now", yeni)
 	else:
@@ -2783,9 +2778,35 @@ static func ten_yaz(mat: ShaderMaterial, ad: String, deger) -> void:
 		_ten_konum(mi, acik)
 
 
+static func _ten_ozel(mi: MeshInstance3D) -> ShaderMaterial:
+	var mt: ShaderMaterial = mi.material_override
+	if mi.has_meta("ten_ozel"):
+		return mt
+	mi.set_meta("ten_ozel", true)
+	if mt == SetEl.set_toon():   # ortak malzeme: bu kişi kendi kopyasını alır
+		mt = mt.duplicate()
+		mi.material_override = mt
+	var s0: Color = mi.mesh.get_meta("skin0", Color(0.9, 0.72, 0.58))
+	mt.set_shader_parameter("skin0", Vector4(s0.r, s0.g, s0.b, 1.0))
+	return mt
+
+
+## Yara izi / yırtık (Yara): kıyafetin kişiye özel, dinlenme konumlu kopyası. ac = false: hiç açılmadıysa dokunulmaz
+static func kiyafet_ozel(mi: MeshInstance3D, ac: bool) -> ShaderMaterial:
+	var mt: ShaderMaterial = mi.material_override
+	if mt.shader != SetEl.set_toon().shader or (not ac and not mi.has_meta("yarali")):
+		return null
+	mi.set_meta("yarali", true)
+	mt = _ten_ozel(mi)
+	_ten_konum(mi, true)
+	return mt
+
+
 ## Desen tende sabit dursun diye kıyafetin dinlenme konumu gerekir: desen açıkken konumlu kopya takılır, kapanınca asıl model geri gelir
 static func _ten_konum(mi: MeshInstance3D, ac: bool) -> void:
 	if not ac:
+		if mi.has_meta("yarali"):
+			return   # yara / yırtık da bu konumu kullanır
 		if mi.has_meta("ten_asil"):
 			mi.mesh = mi.get_meta("ten_asil")
 			mi.remove_meta("ten_asil")
@@ -2821,6 +2842,7 @@ func ten_kiyafet(mi: MeshInstance3D) -> void:
 	for q in materials:
 		if q is ShaderMaterial:
 			q.set_meta("kiyafet", weakref(mi))
+	LazyFx.g("Yara").uygula.call_deferred(self)
 
 
 ## Ten rengini geçici boyar (Sekiz Kapı kızarması, lanet mührü...): k=0 normal, 1 = tamamen col
@@ -2859,7 +2881,7 @@ func _surface_flags(g: Dictionary) -> int:
 func _cloth_mat(layer: int) -> ShaderMaterial:
 	var g = _geo_for(look["gender"])
 	var mat = ShaderMaterial.new()
-	mat.shader = load("res://shaders/toon.gdshader")
+	mat.shader = load("res://shaders/toon_palette.gdshader" if Game.dx11 else "res://shaders/toon.gdshader")   # DirectX 11: palet kipi ayrı dosyada (derleme süresi)
 	mat.set_shader_parameter("rim_amount", 0.45)
 	mat.set_shader_parameter("spec_amount", 0.1 if layer == 0 else 0.0)
 	mat.set_shader_parameter("palette_mode", true)
@@ -9612,7 +9634,7 @@ func _hair_pump() -> void:
 
 static func _hair_lock_static() -> void:   # test yardımcısı: bekleyen işi bitir (sonuç atılır)
 	if _hair_job >= 0:
-		WorkerThreadPool.wait_for_task_completion(_hair_job)
+		preload("res://scripts/core/main_wait.gd").task(_hair_job)
 		_hair_job = -1
 		_hair_job_res = []
 
@@ -9620,7 +9642,7 @@ static func _hair_lock_static() -> void:   # test yardımcısı: bekleyen işi b
 func _hair_lock() -> void:
 	if _hair_job >= 0:
 		var _a = Time.get_ticks_usec()
-		WorkerThreadPool.wait_for_task_completion(_hair_job)
+		preload("res://scripts/core/main_wait.gd").task(_hair_job)
 		if PROF: print("PROF  lock wait %.0f" % [(Time.get_ticks_usec() - _a) / 1000.0])
 		_hair_job = -1
 		if _hair_job_res.size() == 3 and _hair_job_res[0] is ArrayMesh:
@@ -12429,6 +12451,8 @@ func _attachments() -> void:
 		_leg_warmers(look["leg_warmers"])
 	if look.get("neck_warmer") is Color:
 		_neck_warmer(look["neck_warmer"])
+	if look.get("omori") == true:
+		load("res://scripts/combat/omori.gd").tak(self)
 
 
 # ------------------------------------------------------------------ silahlar: tutuş, kın, çekme/sokma
@@ -15017,7 +15041,7 @@ static func _svg_symbol(village: String, slashed: bool) -> ImageTexture:
 	if slashed:
 		for x in w:
 			var yy := int(h * 0.5 - (x - w * 0.5) * 0.45 * float(h) / float(w) * 2.0)
-			for t in range(-2, 3):
+			for t in range(-4, 5):
 				if yy + t >= 0 and yy + t < h:
 					img.set_pixel(x, yy + t, ink)
 	var out := ImageTexture.create_from_image(img)
@@ -15269,7 +15293,7 @@ func blood_tear(side: float, dur := 9.0) -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if _tear_shader == null:
 		_tear_shader = Shader.new()
-		_tear_shader.code = TEAR_SH
+		_tear_shader.code = Game.sh(TEAR_SH)
 	var mt := ShaderMaterial.new()
 	mt.shader = _tear_shader
 	mi.material_override = mt
@@ -15961,6 +15985,8 @@ func _skel_sleep() -> void:
 		lod = maxi(lod, 0 if rk < LOD_R0 else (1 if rk < LOD_R0 + LOD_R1 else 2))
 	if lod != _lod:
 		_set_lod(lod)
+	if cam != null and not (get_parent() is Player):
+		_far_cull(cam)
 	_uz2 = cam.global_position.distance_squared_to(global_position) if cam != null else 0.0
 	if cam != null and not _uk.is_empty():
 		var ug := maxf(1.0, global_transform.basis.get_scale().y)
@@ -15971,6 +15997,43 @@ func _skel_sleep() -> void:
 		var pa = Node.PROCESS_MODE_DISABLED if (cam != null and cam.global_position.distance_squared_to(global_position) > r2 * r2) else Node.PROCESS_MODE_INHERIT
 		if anim.process_mode != pa:
 			anim.process_mode = pa
+
+
+## Uzak kişi çizilmez (2026-12-30 ölçüm: kişi başına ~75 bin üçgen ve sınır yoktu; Patates'te Konoha'da karenin 2,6 milyon
+## üçgeninin ~1 milyonu 1,5-3 km ötedeki, bir pikselden küçük kişilerdi). Sınır boyla ve dürbünün görüş açısıyla büyür;
+## kişiye bağlı dev parçalar (Susanoo, kuyruklu örtü) kendi boyuyla uzaktan görünmeye devam eder.
+const CULL_DIST := 500.0          # 1,8 m boyda ~3 piksel
+const CULL_DIST_POTATO := 220.0   # yarı çözünürlükte ~3 piksel
+const CULL_MARK := 0.05           # gizleme işareti: görünme sınırı bu kadar küçük olan parça buradan gizlenmiştir
+var _culled := false
+func _far_cull(cam: Camera3D) -> void:
+	var s := maxf(1.0, global_transform.basis.get_scale().y)
+	var lim: float = (CULL_DIST_POTATO if bool(Game.settings.get("potato", false)) else CULL_DIST) * s
+	lim *= maxf(1.0, tan(deg_to_rad(35.0)) / maxf(0.01, tan(deg_to_rad(cam.fov * 0.5))))
+	if _culled:
+		lim *= 0.92   # sınırda gidip gelmesin
+	var want := cam.global_position.distance_squared_to(global_position) > lim * lim
+	if want == _culled:
+		return
+	_culled = want
+	Game.call_deferred_thread_group("far_cull", self, want)   # model iş parçacığında olabilir; göz izi gibi parçalar ana iş parçacığındadır
+
+
+## Gizleme / geri açma: YALNIZ ana iş parçacığında (Game.far_cull). Model iş parçacığından taranınca göz izi parçalarına
+## dokunulamıyor, motor hata yazıp o parçaları atlıyordu (2026-12-30).
+func _far_cull_apply(want: bool) -> void:
+	var s := maxf(1.0, global_transform.basis.get_scale().y)
+	for mi in find_children("*", "MeshInstance3D", true, false):
+		if want:
+			if mi.visibility_range_end > 0.0 or mi.mesh == null:
+				continue
+			var sz: Vector3 = mi.get_aabb().size * mi.global_basis.get_scale()
+			if maxf(sz.x, maxf(sz.y, sz.z)) < 4.0 * s:
+				mi.visibility_range_end = CULL_MARK
+		elif mi.visibility_range_end > 0.0 and mi.visibility_range_end < CULL_MARK * 4.0:
+			mi.visibility_range_end = 0.0
+	if not want:
+		_queue_shadow_trim()   # gizliyken eklenen küçük parçalar 40 m sınırını alsın
 
 
 const LOD_R0 := 12

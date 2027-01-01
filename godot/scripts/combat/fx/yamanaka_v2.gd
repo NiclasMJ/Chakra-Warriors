@@ -223,13 +223,9 @@ static func shintenshin(pj, c: Node3D, t: Node3D) -> void:
 		c.input_locked = dur
 		c.set_meta("shintenshin_t", t)
 		t.set_meta("possessed_by", c)
-	t.team = "player"
-	t.target = null
+	Jutsu.possess(t, c, dur)   # taraf kaydı ortak: yapan ölse de süre bitince asıl tarafına döner
 	t.state = "chase"
-	t.nameplate.modulate = Color(0.75, 0.6, 1.0)
 	Combat.popup_text(t.global_position + UP * 2.6, "$combat_mind_taken_over$", Color(0.8, 0.65, 1))
-	var kt := [t]
-	pj.get_tree().create_timer(dur).timeout.connect(func(): Jutsu.shintenshin_release(VFX.canli(kc), VFX.canli(kt), null))
 
 
 # ------------------------------------------------------------------ 338 Shinranshin
@@ -261,9 +257,7 @@ static func shinranshin_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 	aktar(pj, _bas(pj, c, 1.4), 0.06, tt, ds, func(x):
 		_kargasa(pj, x)
 		_titre(pj, x, 1.1))
-	var old = tt.team
-	tt.team = "kargasa"   # herkese düşman
-	tt.target = null
+	var sid := Combat.sway(tt, "kargasa", 6.5)   # herkese düşman
 	Combat.popup_text(tt.global_position + UP * 2.6, "$clans_their_mind_disarray$", Color(0.85, 0.6, 1))
 	var kt := [tt]
 	pj.every(6.0, 0.5, func(_i, _k):
@@ -276,8 +270,7 @@ static func shinranshin_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 			x.target = best, func():
 		var x = VFX.canli(kt)
 		if x != null:
-			x.team = old
-			x.target = null)
+			Combat.unsway(x, sid))
 
 
 ## Karışan zihin: başın çevresinde birbirine oturamayan iki profil
@@ -421,17 +414,13 @@ static func shinten_kugutsu_juin_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 			J.poz(pj, x, g + 1.15, g, [J.K(0.0, 0.15, 0.0, 0.0, DUS_R, DUS_L, LG.FIGHT), J.K(g, 0.12, 0.0, 9.2, DUS_R, DUS_L, LG.FIGHT), J.K(g + 0.30, 0.12, 0.0, 0.0, KR, SL, LG.FIGHT), J.K(g + 0.85, 0.12, 0.0, 0.0, KR, SL, LG.FIGHT), J.K(g + 1.15, 0.15, 0.0, 0.0, J.G_R, J.G_L, LG.FIGHT)])
 			_bakis(x, 0.9)
 			_muska(pj, x, 6.0))
-	tt.team = c.team
-	tt.target = null
 	tt.power = float(tt.power) * 1.4
 	Combat.popup_text(tt.global_position + UP * 2.6, "$clans_mind_puppet$", Color(0.8, 0.5, 1))
 	var kt := [tt]
-	pj.after(15.0, func():
+	Combat.sway(tt, String(c.team), 15.0, func():
 		var x = VFX.canli(kt)
 		if x != null and pj.live(x):
-			x.team = "enemy"
 			x.power = float(x.power) / 1.4
-			x.target = null
 			pj.st(x, "stun", 3.0)
 			pj.seal_points(x, 6.0, Color(0.75, 0.4, 1.0)))
 
@@ -534,9 +523,7 @@ static func shinran_enbu_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 	pj.after(VUR, func(): Sfx.play("whoosh", o + d * 6.0, 0.9, 0.8))
 	var refs := []
 	for e in got:
-		refs.append([weakref(e), e.team])
-		e.team = "kargasa"
-		e.target = null
+		refs.append([weakref(e), Combat.sway(e, "kargasa", 5.5)])
 		Combat.popup_text(e.global_position + UP * 2.6, "$clans_their_mind_disarray$", Color(0.85, 0.6, 1))
 	var kc := [c]
 	pj.every(5.0, 0.5, func(_i, _k):
@@ -554,8 +541,7 @@ static func shinran_enbu_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 		for r in refs:
 			var x = r[0].get_ref()
 			if x != null and is_instance_valid(x):
-				x.team = r[1]
-				x.target = null)
+				Combat.unsway(x, r[1]))
 
 
 # ------------------------------------------------------------------ 342 Shindenshōsen
@@ -832,20 +818,17 @@ static func shinten_bunshin_no_jutsu(pj, c: Node3D, t: Node3D) -> void:
 	if others.is_empty():
 		pj.st(tt, "stun", 2.5)
 		return
-	var old = tt.team
-	tt.team = c.team
+	var kt := [tt]
+	Combat.sway(tt, String(c.team), 1.2, func():
+		var x = VFX.canli(kt)
+		if x != null:
+			pj.st(x, "stun", 1.5))
 	var jl: Array = tt.arch.get("jutsu", []) if tt.get("arch") else []
 	if jl.is_empty():
 		pj.hit(tt, others[0].global_position + UP, 1.5, pj.inf(c, "shinten_bunshin_no_jutsu", 1.4, {"knock": 8.0, "kind": "heavy"}))
 	else:
 		Jutsu.execute(tt, jl.pick_random(), others[0])
 	Combat.popup_text(tt.global_position + UP * 2.6, "$combat_attacked_its_own_friend$", Color(0.8, 0.6, 1))
-	var kt := [tt]
-	pj.after(1.2, func():
-		var x = VFX.canli(kt)
-		if x != null:
-			x.team = old
-			pj.st(x, "stun", 1.5))
 
 
 # ------------------------------------------------------------------ 345 Shindenshin no Jin

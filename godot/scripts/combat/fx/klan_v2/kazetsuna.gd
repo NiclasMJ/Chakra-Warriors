@@ -92,7 +92,7 @@ static func mat(ad: String) -> Material:
 			_m[ad] = y
 		else:
 			var s := Shader.new()
-			s.code = {"celik": CELIK, "kagit": KAGIT, "hat": HAT, "duman": DUMAN}[ad]
+			s.code = Game.sh({"celik": CELIK, "kagit": KAGIT, "hat": HAT, "duman": DUMAN}[ad])
 			var m := ShaderMaterial.new()
 			m.shader = s
 			_m[ad] = m

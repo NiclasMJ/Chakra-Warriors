@@ -79,7 +79,7 @@ static func _canak(p: Vector3, yr: float, hh: float, kop: float) -> void:
 	m.material_override = I.cached("kaisui_canak_m", func() -> ShaderMaterial:
 		var x := ShaderMaterial.new()
 		x.shader = Shader.new()
-		x.shader.code = CANAK_SH
+		x.shader.code = Game.sh(CANAK_SH)
 		return x)
 	O.sahne().add_child(m)
 	m.global_position = p

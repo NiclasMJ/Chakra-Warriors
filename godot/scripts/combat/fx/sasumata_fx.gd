@@ -193,7 +193,7 @@ static func _mat(key: String, code: String) -> ShaderMaterial:
 	key = "mat:" + key
 	if not _c.has(key):
 		var s = Shader.new()
-		s.code = code
+		s.code = Game.sh(code)
 		var m = ShaderMaterial.new()
 		m.shader = s
 		_c[key] = m

@@ -55,7 +55,7 @@ static var _km: ShaderMaterial
 static func kure_mat() -> ShaderMaterial:
 	if _km == null:
 		var sh := Shader.new()
-		sh.code = KURE_SH
+		sh.code = Game.sh(KURE_SH)
 		_km = ShaderMaterial.new()
 		_km.shader = sh
 	return _km

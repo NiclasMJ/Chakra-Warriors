@@ -615,10 +615,10 @@ static var _skip: ShaderMaterial
 static func _skip_mat() -> ShaderMaterial:
 	if _skip == null:
 		var sh := Shader.new()
-		sh.code = "shader_type spatial;
+		sh.code = Game.sh("shader_type spatial;
 render_mode unshaded;
 void fragment() { discard; }
-"
+")
 		_skip = ShaderMaterial.new()
 		_skip.shader = sh
 	return _skip
@@ -812,7 +812,7 @@ static func _tint_hair(m: CharacterModel, st: Dictionary, mat: Material) -> void
 		var yol: String = hsm.shader.resource_path
 		if not _hair_sh.has(yol):   # saç telleri ince kart: iç yüzleri de chakra (yoksa koyu çizik kalır)
 			var iki := Shader.new()
-			iki.code = hsm.shader.code.replace("cull_back", "cull_disabled")
+			iki.code = Game.sh(hsm.shader.code.replace("cull_back", "cull_disabled"))
 			_hair_sh[yol] = iki
 		hsm.shader = _hair_sh[yol]
 	var tl: Array = st.get("tint", [])

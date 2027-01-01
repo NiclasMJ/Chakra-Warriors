@@ -449,7 +449,7 @@ func _sarmal(pl: Node3D) -> MeshInstance3D:
 					st.set_uv(Vector2(v[2], v[3] / TAU))
 					st.add_vertex(v[0])
 	var sh := Shader.new()
-	sh.code = """shader_type spatial;
+	sh.code = Game.sh("""shader_type spatial;
 render_mode cull_disabled;
 uniform float ilerle = 0.0;
 uniform float sol = 0.0;
@@ -460,7 +460,7 @@ void fragment() {
 	ALBEDO = mix(vec3(0.20, 0.11, 0.05), vec3(0.42, 0.27, 0.14), lif);
 	ROUGHNESS = 0.8;
 	EMISSION = vec3(0.35, 1.0, 0.50) * (uc * 1.6 + 0.25 * step(0.86, lif));
-}"""
+}""")
 	var m := ShaderMaterial.new()
 	m.shader = sh
 	var n := MeshInstance3D.new()

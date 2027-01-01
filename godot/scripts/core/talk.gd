@@ -364,7 +364,7 @@ static func _data(s: String, f: Dictionary) -> String:
 	if s == "%FAM1" or s == "%FAM2":
 		return _family_line(f, s == "%FAM2")
 	if s == "%KIDS":
-		var kids = (pr().get("children", []) as Array)
+		var kids = (pr().get("children", []) as Array).filter(func(c): return c is Dictionary and not c.get("sib", false) and not c.has("aunt"))   # yalnız ikinizin çocukları
 		if kids.is_empty():
 			return ""
 		var k = kids.pick_random()

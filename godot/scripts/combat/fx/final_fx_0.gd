@@ -326,7 +326,7 @@ static func _mat(key: String) -> ShaderMaterial:
 			"rim":
 				code = RIM_SH
 		var sh = Shader.new()
-		sh.code = code
+		sh.code = Game.sh(code)
 		var m = ShaderMaterial.new()
 		m.shader = sh
 		_cache[k] = m

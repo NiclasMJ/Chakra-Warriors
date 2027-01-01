@@ -514,7 +514,7 @@ static func shikigami_no_mai(pj, c: Node3D, t: Node3D) -> void:
 	var ms := ShaderMaterial.new()
 	ms.shader = I.cached("kgt_sayfa", func():
 		var s := Shader.new()
-		s.code = SAYFA_SH
+		s.code = Game.sh(SAYFA_SH)
 		return s)
 	ms.set_shader_parameter("sag", sg)
 	var sil: Callable = Y._kat(c, ms)

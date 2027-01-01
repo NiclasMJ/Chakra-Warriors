@@ -107,6 +107,10 @@ func _lesson() -> void:
 		var j: Dictionary = Data.jutsu.get(id, {})
 		if id in learned or not Mastery.sart_var(Game.profile, j):
 			continue
+		# doğan / gözün yetmeyen teknik derste hiç seçilmez (sıradakine geçilir)
+		var lp := String(j.get("learn", ""))
+		if Progress.element_block(id) != "" or Progress.ms_block(id) != "" or (lp.begins_with("eye:") and not Progress.has_eye(lp.substr(4))):
+			continue
 		if LazyFx.g("JutsuCalisma").ogret(id):
 			Hud.dialog(display, Lang.f("clans_our_clans_technique_hold_hands", {"who": j.get("name", id)}), [])
 			return

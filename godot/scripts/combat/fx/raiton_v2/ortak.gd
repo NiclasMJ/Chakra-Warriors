@@ -169,7 +169,7 @@ static func simsek(aile = "E", parlak := 1.6, fr := {}) -> ShaderMaterial:
 	if not _mat.has(key):
 		if not _mat.has("_sh"):
 			var sh := Shader.new()
-			sh.code = SIMSEK_SH
+			sh.code = Game.sh(SIMSEK_SH)
 			_mat["_sh"] = sh
 		var m := ShaderMaterial.new()
 		m.shader = _mat["_sh"]
@@ -185,7 +185,7 @@ static func simsek(aile = "E", parlak := 1.6, fr := {}) -> ShaderMaterial:
 static func firca(m: ShaderMaterial, r: Array, fr: Dictionary) -> void:
 	if not _mat.has("_hsh"):
 		var sh := Shader.new()
-		sh.code = HALE_SH
+		sh.code = Game.sh(HALE_SH)
 		_mat["_hsh"] = sh
 	var h := ShaderMaterial.new()
 	h.shader = _mat["_hsh"]

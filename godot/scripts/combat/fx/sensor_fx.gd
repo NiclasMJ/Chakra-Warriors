@@ -172,7 +172,7 @@ static func kekkai_dome(c: Node3D, r: float, dur: float) -> void:
 	Combat.start_sensing(c, r, dur)
 	var center = c.global_position
 	var sh = Shader.new()
-	sh.code = """shader_type spatial;
+	sh.code = Game.sh("""shader_type spatial;
 render_mode unshaded, cull_disabled, blend_add, depth_draw_never, shadows_disabled;
 uniform vec4 tint : source_color = vec4(0.55, 0.75, 1.0, 1.0);
 uniform float vis = 1.0;
@@ -188,7 +188,7 @@ void fragment() {
 	float a = (hexl * 0.35 + fr * 0.5 + 0.03) * vis;
 	ALBEDO = tint.rgb;
 	ALPHA = a;
-}"""
+}""")
 	var m = ShaderMaterial.new()
 	m.shader = sh
 	var dome = MeshInstance3D.new()

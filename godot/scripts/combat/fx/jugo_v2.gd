@@ -1354,7 +1354,7 @@ static func _beden(pj, c: Node3D, DUR: float, stage: int, anahtar := "") -> void
 	var ms = ShaderMaterial.new()
 	ms.shader = I.cached("jug_desen_sh", func():
 		var s = Shader.new()
-		s.code = DESEN_SH
+		s.code = Game.sh(DESEN_SH)
 		return s)
 	for i in 3:
 		ms.set_shader_parameter("c%d" % i, JUG[i])
